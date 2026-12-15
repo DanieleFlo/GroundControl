@@ -22,7 +22,9 @@ def wiki_compile(
 ) -> None:
     """Compile IR knowledge into `docs/wiki/`, rebuild `docs/index.md`, generate `AGENTS.md`, and refresh search index."""
     try:
-        data = get_runtime(ctx).engine().generate_docs(include_agents_md=not no_agents_md)
+        data = get_runtime(ctx).engine().generate_docs(
+            include_agents_md=False if no_agents_md else None
+        )
     except OSError as exc:
         fail_command(ctx, "wiki.compile", str(exc), code=1, error_code="WIKI_WRITE_FAILED")
     emit_ok(ctx, "wiki.compile", data)

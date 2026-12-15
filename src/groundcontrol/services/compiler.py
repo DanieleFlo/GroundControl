@@ -7,6 +7,7 @@ import shutil
 import subprocess
 import sys
 import time
+from collections.abc import Sequence
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any
@@ -33,6 +34,48 @@ from groundcontrol.services.evidence import conformance_evidence
 from groundcontrol.services.graph import GraphService
 from groundcontrol.services.specifications import SpecificationService
 from groundcontrol.storage.repository import SpecRepository
+
+_PYTEST_EXECUTABLES = frozenset({"pytest", "pytest.exe", "py.test", "py.test.exe"})
+_WRAPPER_RUNNERS = frozenset(
+    {"uv", "uv.exe", "poetry", "poetry.exe", "pipenv", "pipenv.exe", "pdm", "pdm.exe"}
+)
+
+
+def _basename_lower(arg: str) -> str:
+    return arg.replace("\\", "/").rsplit("/", 1)[-1].lower()
+
+
+def is_pytest_command(cmd: Sequence[str], runner: str = "pytest") -> bool:
+    """Return True when `cmd` invokes pytest directly, via `-m pytest`, or via a run wrapper."""
+    if not cmd or runner.strip().lower() != "pytest":
+        return False
+    if _basename_lower(cmd[0]) in _PYTEST_EXECUTABLES:
+        return True
+    for idx, arg in enumerate(cmd):
+        if arg == "-mpytest" or (
+            arg == "-m" and idx + 1 < len(cmd) and _basename_lower(cmd[idx + 1]) in _PYTEST_EXECUTABLES
+        ):
+            return True
+    if _basename_lower(cmd[0]) in _WRAPPER_RUNNERS and "run" in cmd[1:]:
+        run_idx = list(cmd).index("run", 1)
+        return any(_basename_lower(tok) in _PYTEST_EXECUTABLES for tok in cmd[run_idx + 1 :])
+    return False
+
+
+def _configured_junitxml(cmd: Sequence[str], cwd: Path) -> Path | None:
+    for idx, arg in enumerate(cmd):
+        if arg.startswith("--junitxml="):
+            value = arg.split("=", 1)[1]
+            return (cwd / value).resolve() if value else None
+        if arg == "--junitxml" and idx + 1 < len(cmd):
+            return (cwd / cmd[idx + 1]).resolve()
+    return None
+
+
+def _has_junit_family_option(cmd: Sequence[str]) -> bool:
+    return any(
+        arg.startswith("junit_family=") or arg.startswith("-ojunit_family=") for arg in cmd
+    )
 
 
 def _parse_pytest_summary(output: str) -> dict[str, int]:
@@ -82,7 +125,14 @@ class SpecCompiler:
             test_status, test_summary, test_cmd, test_output, test_diags = self._run_application_tests(
                 cfg, report if nodes else None
             )
-            evidence = conformance_evidence(nodes, report, self.repo.project_root) if nodes else []
+            unsupported_runner = any(
+                d.reason == "CONFORMANCE_RUNNER_UNSUPPORTED" for d in test_diags
+            )
+            cwd = self.repo.resolve_project_path(cfg.testing.cwd) or self.repo.project_root
+            evidence_report = _configured_junitxml(test_cmd, cwd) or report
+            evidence = (
+                conformance_evidence(nodes, evidence_report, self.repo.project_root) if nodes else []
+            )
         checks["application_tests"] = test_status
         diagnostics.extend(test_diags)
 
@@ -110,8 +160,13 @@ class SpecCompiler:
 
         # 5. Conformance status (separate from model proofs and application tests).
         diagnostics.extend(evidence)
-        checks["conformance"] = (CheckStatus.not_configured if not nodes else
-                                 CheckStatus.failed if evidence else CheckStatus.passed)
+        checks["conformance"] = (
+            CheckStatus.not_configured
+            if not nodes
+            else CheckStatus.failed
+            if evidence or unsupported_runner
+            else CheckStatus.passed
+        )
 
         # 6. Verify workspace snapshot did not change during the run.
         snapshot_after = self.repo.compute_snapshot()
@@ -262,10 +317,30 @@ class SpecCompiler:
             cmd = [sys.executable, "-m", "pytest", *cmd[1:]]
         elif cmd[0] == "python":
             cmd = [sys.executable, *cmd[1:]]
-        if report and "pytest" in cmd:
-            cmd.extend(["--junitxml", str(report), "-o", "junit_family=xunit1"])
 
         cwd = self.repo.resolve_project_path(cfg.testing.cwd) or self.repo.project_root
+        if report is not None:
+            if is_pytest_command(cmd, cfg.testing.runner):
+                if _configured_junitxml(cmd, cwd) is None:
+                    cmd.extend(["--junitxml", str(report)])
+                if not _has_junit_family_option(cmd):
+                    cmd.extend(["-o", "junit_family=xunit1"])
+            else:
+                diags.append(
+                    Diagnostic(
+                        code="E402",
+                        severity="error",
+                        reason="CONFORMANCE_RUNNER_UNSUPPORTED",
+                        message=(
+                            f"Conformance evidence requires pytest JUnit XML, but testing.command "
+                            f"{cmd!r} (runner={cfg.testing.runner!r}) was not recognized as pytest."
+                        ),
+                        suggested_action=(
+                            "Configure `testing.command` to invoke pytest "
+                            "(e.g. `pytest`, `.venv/bin/pytest`, `python -m pytest`, or `uv run pytest`)."
+                        ),
+                    )
+                )
         try:
             proc = subprocess.run(
                 cmd,

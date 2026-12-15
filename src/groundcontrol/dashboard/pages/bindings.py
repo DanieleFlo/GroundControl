@@ -13,6 +13,7 @@ from groundcontrol.dashboard.layout import (
     status_badge,
 )
 from groundcontrol.dashboard.state import get_context
+from groundcontrol.services.symbol_resolvers import preview_language_for_path
 
 _BINDINGS_PAGE_SIZE = 15
 
@@ -235,7 +236,9 @@ def _bindings_view(selected_id: str | None = None) -> None:
                     ui.label("Read-Only Source Preview").classes("text-xs font-bold uppercase gc-muted mb-2")
                     preview = eng.bindings.read_source_preview(b.path, b.line_start, b.line_end)
                     if preview["ok"]:
-                        ui.code(preview["content"], language="python").classes("w-full text-xs")
+                        ui.code(
+                            preview["content"], language=preview_language_for_path(b.path)
+                        ).classes("w-full text-xs")
                     else:
                         ui.label(preview["error"]).classes("text-xs gc-text-danger")
 

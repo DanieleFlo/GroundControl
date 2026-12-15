@@ -50,16 +50,27 @@ def register_docs_page() -> None:
                     ).classes("text-xs gc-muted")
 
                 with ui.row().classes("items-center gap-2"):
+                    cfg = ctx.engine().get_config()
+
                     def do_compile() -> None:
                         if ctx.read_only:
                             ui.notify("Documentation generation is disabled in --read-only mode.", type="warning")
                             return
-                        res = ctx.engine().generate_docs(include_agents_md=True)
+                        current_cfg = ctx.engine().get_config()
+                        res = ctx.engine().generate_docs(include_agents_md=None)
                         total_pages = sum(v for k, v in res["counts"].items() if k != "raw")
-                        ui.notify(
-                            f"Generated docs/ ({total_pages} wiki pages) and AGENTS.md for snapshot {res['snapshot']}.",
-                            type="positive",
-                        )
+                        docs_label = current_cfg.docs_dir.rstrip("/") or "docs"
+                        if res.get("agents_md"):
+                            msg = (
+                                f"Generated {docs_label}/ ({total_pages} wiki pages) "
+                                f"and AGENTS.md for snapshot {res['snapshot']}."
+                            )
+                        else:
+                            msg = (
+                                f"Generated {docs_label}/ ({total_pages} wiki pages) for snapshot "
+                                f"{res['snapshot']} (AGENTS.md preserved because manage_agents_md is disabled)."
+                            )
+                        ui.notify(msg, type="positive")
                         redraw_wiki()
                         redraw_report()
 
@@ -78,7 +89,9 @@ def register_docs_page() -> None:
                         redraw_wiki()
 
                     compile_btn = ui.button(
-                        "Generate Docs & AGENTS.md", icon="auto_stories", on_click=do_compile
+                        "Generate Docs & AGENTS.md" if cfg.manage_agents_md else "Generate Docs",
+                        icon="auto_stories",
+                        on_click=do_compile,
                     ).props("unelevated no-caps color=indigo size=sm")
                     lint_btn = ui.button("Lint Wiki", icon="health_and_safety", on_click=do_lint).props(
                         "outline no-caps color=indigo size=sm"

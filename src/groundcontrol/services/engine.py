@@ -481,6 +481,8 @@ class GroundControlEngine:
         project_name: str | None = None,
         description: str = "",
         default_policy: PolicyMode = PolicyMode.mutable,
+        docs_dir: str = "docs",
+        formal_dir: str = "formal",
         test_command: list[str] | None = None,
         write_agents_md: bool = True,
         agents_mode: ConflictMode | str = ConflictMode.warn,
@@ -498,6 +500,16 @@ class GroundControlEngine:
         resolved_config_mode = self.skills.coerce_conflict_mode(config_mode, allow_append=False)
         resolved_skills_target = self.skills.coerce_target(skills_target)
 
+        docs_target = self.repo.resolve_project_path(docs_dir)
+        formal_target = self.repo.resolve_project_path(formal_dir)
+        if docs_target is None or formal_target is None:
+            raise ValueError("`--docs-dir` and `--formal-dir` must stay within the project root.")
+        norm_docs_dir = self.repo.relative_posix(docs_target) if docs_target != self.project_root else "."
+        norm_formal_dir = (
+            self.repo.relative_posix(formal_target) if formal_target != self.project_root else "."
+        )
+        manage_agents_md = bool(write_agents_md and resolved_agents_mode != ConflictMode.skip)
+
         warnings: list[dict[str, Any]] = []
         self.repo.ensure_dirs()
 
@@ -508,6 +520,9 @@ class GroundControlEngine:
                 project_name=project_name or self.project_root.name,
                 description=description,
                 default_policy=default_policy,
+                docs_dir=norm_docs_dir,
+                formal_dir=norm_formal_dir,
+                manage_agents_md=manage_agents_md,
                 testing=TestingConfig(command=test_command or ["pytest"]),
             )
             self.repo.save_config(cfg)
@@ -671,6 +686,9 @@ class GroundControlEngine:
             "project_root": str(self.project_root),
             "spec_dir": str(self.repo.spec_dir),
             "project_name": cfg.project_name,
+            "docs_dir": cfg.docs_dir,
+            "formal_dir": cfg.formal_dir,
+            "manage_agents_md": cfg.manage_agents_md,
             "config_action": config_action,
             "agents_md_created": agents_created,
             "agents_md_action": agents_action,
@@ -1675,9 +1693,12 @@ class GroundControlEngine:
             )
         return {"kind": kind, "json_schema": model_cls.model_json_schema()}
 
-    def generate_docs(self, *, include_agents_md: bool = True) -> dict[str, Any]:
+    def generate_docs(self, *, include_agents_md: bool | None = None) -> dict[str, Any]:
         """Generate the entire LLM Wiki (`docs/`), optionally root `AGENTS.md`, and refresh FTS5 index."""
-        result = self.wiki.compile_wiki(log_event=True, include_agents_md=include_agents_md)
+        should_write_agents = (
+            self.get_config().manage_agents_md if include_agents_md is None else include_agents_md
+        )
+        result = self.wiki.compile_wiki(log_event=True, include_agents_md=should_write_agents)
         result["fts5_indexed"] = self.repo.rebuild_index()
         return result
 
