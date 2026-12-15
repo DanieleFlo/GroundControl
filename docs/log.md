@@ -394,3 +394,11 @@
 ## [2026-12-15] lint | Wiki lint PASSED
 - Pages checked: 97, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
 
+## [2026-12-15] lint | Wiki lint PASSED
+- Pages checked: 97, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-15] suggest | [dx] Make snapshot verification portable across Git line endings
+- Problem: The identical dev tree produces a0318c2a8064 locally and 968e2b6b45ac in git archive due to CRLF conversion. This flags 94 stale wiki pages.
+- Proposal: Normalize line endings for bound text and Lean files when hashing and add cross-platform snapshot regression tests.
+- Delivery: pending_approval (APR-026)
+

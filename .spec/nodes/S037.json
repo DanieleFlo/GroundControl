@@ -1,0 +1,46 @@
+{
+  "created_at": "2026-12-15T13:28:30.445452Z",
+  "history": [],
+  "id": "S037",
+  "kind": "spec",
+  "payload": {
+    "acceptance_criteria": [],
+    "assumptions": [],
+    "constraints": [],
+    "intent": "Normalize line endings for bound text and Lean files when hashing and add cross-platform snapshot regression tests.",
+    "notes": {
+      "category": "dx",
+      "problem": "The identical dev tree produces a0318c2a8064 locally and 968e2b6b45ac in git archive due to CRLF conversion. This flags 94 stale wiki pages.",
+      "source_approval": "APR-026"
+    },
+    "out_of_scope": [],
+    "requirements": [
+      {
+        "id": "R01",
+        "pattern": "ubiquitous",
+        "statement": "The system SHALL normalize line endings for bound text and Lean files when hashing and add cross-platform snapshot regression tests.."
+      }
+    ],
+    "scenarios": [
+      {
+        "and_also": [],
+        "given": "The identical dev tree produces a0318c2a8064 locally and 968e2b6b45ac in git archive due to CRLF conversion. This flags 94 stale wiki pages.",
+        "name": "Approved proposal: Make snapshot verification portable across Git line endings",
+        "then": "Normalize line endings for bound text and Lean files when hashing and add cross-platform snapshot regression tests.",
+        "when": "the behavior described by 'Make snapshot verification portable across Git line endings' is executed"
+      }
+    ],
+    "spec_schema": "sdd-v1"
+  },
+  "policy": {
+    "mode": "mutable",
+    "reason": ""
+  },
+  "provenance": "approval:APR-026",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "groundcontrol.dx",
+  "status": "active",
+  "title": "Make snapshot verification portable across Git line endings",
+  "updated_at": "2026-12-15T13:28:30.445460Z"
+}

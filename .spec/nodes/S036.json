@@ -1,0 +1,46 @@
+{
+  "created_at": "2026-12-15T13:28:29.778626Z",
+  "history": [],
+  "id": "S036",
+  "kind": "spec",
+  "payload": {
+    "acceptance_criteria": [],
+    "assumptions": [],
+    "constraints": [],
+    "intent": "Avoid unchanged binding writes in inspect and retry transient sharing errors with a bounded delay. Add a Windows regression test and preserve permanent permission errors.",
+    "notes": {
+      "category": "dx",
+      "problem": "After R040, spec inspect failed in os.replace on B018.json with WinError 5, then passed on retry. Inspection rewrites binding files even on a verified snapshot.",
+      "source_approval": "APR-024"
+    },
+    "out_of_scope": [],
+    "requirements": [
+      {
+        "id": "R01",
+        "pattern": "ubiquitous",
+        "statement": "The system SHALL avoid unchanged binding writes in inspect and retry transient sharing errors with a bounded delay. Add a Windows regression test and preserve permanent permission errors.."
+      }
+    ],
+    "scenarios": [
+      {
+        "and_also": [],
+        "given": "After R040, spec inspect failed in os.replace on B018.json with WinError 5, then passed on retry. Inspection rewrites binding files even on a verified snapshot.",
+        "name": "Approved proposal: Make static inspection resilient to Windows file contention",
+        "then": "Avoid unchanged binding writes in inspect and retry transient sharing errors with a bounded delay. Add a Windows regression test and preserve permanent permission errors.",
+        "when": "the behavior described by 'Make static inspection resilient to Windows file contention' is executed"
+      }
+    ],
+    "spec_schema": "sdd-v1"
+  },
+  "policy": {
+    "mode": "mutable",
+    "reason": ""
+  },
+  "provenance": "approval:APR-024",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "groundcontrol.dx",
+  "status": "active",
+  "title": "Make static inspection resilient to Windows file contention",
+  "updated_at": "2026-12-15T13:28:29.778633Z"
+}
