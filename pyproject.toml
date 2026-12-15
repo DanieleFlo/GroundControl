@@ -1,0 +1,33 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "groundcontrol"
+version = "0.1.0"
+description = "Machine-first infrastructure for AI-driven software development with structured specs, Lean 4 formalization, continuous verification, and advisory governance."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "pydantic>=2.10,<3",
+    "typer>=0.15,<1",
+]
+
+[project.optional-dependencies]
+ui = [
+    "nicegui>=2.0,<4",
+]
+rag = [
+    "google-genai>=1.0,<3",
+]
+all = [
+    "nicegui>=2.0,<4",
+    "google-genai>=1.0,<3",
+]
+
+[project.scripts]
+spec = "groundcontrol.cli.app:app"
+groundcontrol = "groundcontrol.cli.app:app"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/groundcontrol"]

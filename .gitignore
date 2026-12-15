@@ -1,0 +1,47 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual environments & tooling
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# GroundControl derived local artifacts
+.spec/cache/
+.spec/runs/
+.spec/notifications/
+.spec/approvals/
+.spec/tasks/
+.env
+.env.*
+!.env.example
+formal/.lake/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

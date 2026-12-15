@@ -1,0 +1,30 @@
+"""Shared dashboard context and status helpers."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from pathlib import Path
+
+from groundcontrol.services.engine import GroundControlEngine
+
+
+@dataclass
+class DashboardContext:
+    project_root: Path
+    read_only: bool = False
+
+    def engine(self) -> GroundControlEngine:
+        return GroundControlEngine(self.project_root)
+
+
+_CONTEXT = DashboardContext(project_root=Path.cwd(), read_only=False)
+
+
+def configure_context(project_root: Path | str, *, read_only: bool = False) -> DashboardContext:
+    global _CONTEXT
+    _CONTEXT = DashboardContext(project_root=Path(project_root).resolve(), read_only=read_only)
+    return _CONTEXT
+
+
+def get_context() -> DashboardContext:
+    return _CONTEXT

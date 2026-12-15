@@ -1,0 +1,162 @@
+"""Instructions & Governance page (`/instructions`): catalog, guide simulator, protected map, rules."""
+
+from __future__ import annotations
+
+from nicegui import ui
+
+from groundcontrol.dashboard.layout import app_shell, loading_page, status_badge
+from groundcontrol.dashboard.state import get_context
+from groundcontrol.ir.models import PolicyMode
+
+
+def register_instructions_page() -> None:
+    @ui.page("/instructions")
+    @loading_page
+    def instructions_page() -> None:
+        ctx = get_context()
+        eng = ctx.engine()
+        instructions = eng.list_instructions()
+
+        with app_shell("/instructions", "Instructions & Governance") as live:
+            with ui.column().classes("gap-0"):
+                ui.label("Instructions & Governance").classes("text-2xl font-bold gc-heading")
+                ui.label(
+                    "Query persistent agent instructions, simulate `spec guide`, inspect protected specs, and view HITL rules."
+                ).classes("text-xs gc-muted")
+
+            with ui.tabs().classes("w-full") as tabs:
+                t_cat = ui.tab(f"Instructions Catalog ({len(instructions)})")
+                t_gov = ui.tab("Protected Entities Map")
+                t_hitl = ui.tab("Approval Trigger Rules")
+
+            with ui.tab_panels(tabs, value=t_cat).classes("w-full bg-transparent p-0"):
+                # Tab 1: Instructions Catalog + Simulator
+                with ui.tab_panel(t_cat).classes("p-0 pt-3 gap-4"):
+                    with ui.card().classes("gc-card p-4 w-full"):
+                        ui.label("Simulate `spec instructions query`").classes(
+                            "text-sm font-bold gc-heading mb-2"
+                        )
+                        with ui.row().classes("items-center gap-2 w-full mb-3 flex-wrap"):
+                            lang_in = ui.input(placeholder="Language (e.g. python, lean)").props(
+                                "dense outlined clearable"
+                            ).classes("w-48 text-xs")
+                            stage_in = ui.input(placeholder="Stage (e.g. implementation)").props(
+                                "dense outlined clearable"
+                            ).classes("w-48 text-xs")
+                            cat_in = ui.input(placeholder="Category (e.g. coding_convention)").props(
+                                "dense outlined clearable"
+                            ).classes("w-52 text-xs")
+
+                        results_col = ui.column().classes("w-full gap-2 gc-scroll-pane")
+
+                        def redraw_inst() -> None:
+                            results_col.clear()
+                            items = ctx.engine().query_instructions(
+                                language=(lang_in.value or "").strip() or None,
+                                stage=(stage_in.value or "").strip() or None,
+                                category=(cat_in.value or "").strip() or None,
+                            )
+                            with results_col:
+                                if not items:
+                                    ui.label("No active instructions match these filters.").classes(
+                                        "text-xs gc-muted italic py-2"
+                                    )
+                                for i in items:
+                                    with ui.card().classes("gc-card-subtle shadow-none w-full p-3"):
+                                        with ui.row().classes("items-center justify-between w-full"):
+                                            with ui.row().classes("items-center gap-2"):
+                                                ui.badge(i.id, color="indigo").classes("font-mono text-[10px]")
+                                                ui.badge(i.category, color="slate").props("outline").classes("text-[10px]")
+                                                ui.badge(
+                                                    i.priority.value.upper(),
+                                                    color="deep-orange" if i.priority.value == "required" else "teal",
+                                                ).classes("text-[10px]")
+                                            status_badge(i.policy.value)
+                                        ui.label(i.instruction).classes("text-sm font-medium gc-heading mt-1")
+                                        if i.reason:
+                                            ui.label(f"Reason: {i.reason}").classes("text-xs gc-muted mt-0.5")
+                                        if i.stages or i.scope:
+                                            ui.label(
+                                                f"Scope: {i.scope or 'global'} • Stages: {', '.join(i.stages) or 'all'}"
+                                            ).classes("text-[11px] font-mono gc-muted mt-1")
+
+                        lang_in.on_value_change(lambda _: redraw_inst())
+                        stage_in.on_value_change(lambda _: redraw_inst())
+                        cat_in.on_value_change(lambda _: redraw_inst())
+                        redraw_inst()
+
+                # Tab 2: Protected Entities Map (searchable + bounded scroll)
+                with ui.tab_panel(t_gov).classes("p-0 pt-3"):
+                    with ui.card().classes("gc-card p-4 w-full"):
+                        with ui.row().classes("items-center justify-between w-full flex-wrap gap-2 mb-2"):
+                            ui.label("Protected Specifications (`approval_required` / `immutable`)").classes(
+                                "text-sm font-bold gc-heading"
+                            )
+                            prot_search = ui.input(
+                                placeholder="Filter protected entities..."
+                            ).props("dense outlined clearable").classes("w-64 text-xs")
+                        prot_col = ui.column().classes("w-full gc-scroll-pane")
+
+                        def redraw_protected() -> None:
+                            prot_col.clear()
+                            fresh_eng = ctx.engine()
+                            protected_rows = []
+                            for n in fresh_eng.list_nodes():
+                                pol = fresh_eng.graph.resolve_effective_policy(n.id)
+                                if pol.effective in (PolicyMode.approval_required, PolicyMode.immutable):
+                                    protected_rows.append((n, pol))
+                            q = (prot_search.value or "").strip().lower()
+                            shown = [
+                                (n, pol)
+                                for n, pol in protected_rows
+                                if not q or q in n.id.lower() or q in n.title.lower()
+                            ]
+                            with prot_col:
+                                if not shown:
+                                    ui.label("No protected specifications match this filter.").classes(
+                                        "text-xs gc-muted italic"
+                                    )
+                                for n, pol in shown:
+                                    with ui.row().classes(
+                                        "items-center justify-between w-full py-2 gc-row-divider"
+                                    ):
+                                        with ui.column().classes("gap-0"):
+                                            ui.link(f"{n.id} — {n.title}", f"/specs/{n.id}").classes(
+                                                "text-sm font-semibold gc-link"
+                                            )
+                                            ui.label(
+                                                f"Declared: {pol.declared.value} • Effective source: {pol.source} • {pol.reason}"
+                                            ).classes("text-xs gc-muted font-mono")
+                                        status_badge(pol.effective.value)
+
+                        prot_search.on_value_change(lambda _: redraw_protected())
+                        redraw_protected()
+
+                # Tab 3: HITL Approval Trigger Rules
+                with ui.tab_panel(t_hitl).classes("p-0 pt-3"):
+                    with ui.card().classes("gc-card p-4 w-full"):
+                        ui.label("Human-in-the-Loop Approval Categories").classes(
+                            "text-sm font-bold gc-heading mb-2"
+                        )
+                        ui.label(
+                            "Categories set to `approval_gated` pause agent mutations and send a Before/After diff notification to /approvals."
+                        ).classes("text-xs gc-muted mb-3")
+                        hitl_col = ui.column().classes("w-full")
+
+                        def redraw_hitl() -> None:
+                            hitl_col.clear()
+                            fresh_cfg = ctx.engine().get_config()
+                            with hitl_col:
+                                for cat_name, mode in fresh_cfg.approval_modes.items():
+                                    with ui.row().classes(
+                                        "items-center justify-between w-full py-2 gc-row-divider"
+                                    ):
+                                        ui.label(cat_name).classes("text-xs font-mono font-bold gc-heading")
+                                        ui.badge(
+                                            mode.upper(),
+                                            color="deep-orange" if mode == "approval_gated" else "teal",
+                                        ).classes("text-[10px] font-semibold")
+
+                        redraw_hitl()
+
+            live.on_change(lambda: (redraw_inst(), redraw_protected(), redraw_hitl()))

@@ -1,0 +1,94 @@
+@layer layout {
+  .gc-shell-main {
+    container-type: inline-size;
+    container-name: main;
+    inline-size: 100%;
+    max-inline-size: 84rem;
+    margin-inline: auto;
+    padding-inline: clamp(1rem, 2.5vw, 1.75rem);
+    padding-block: 1.25rem;
+  }
+
+  .gc-header {
+    background-color: var(--gc-header-bg) !important;
+    color: var(--gc-header-fg) !important;
+    border-block-end: 1px solid color-mix(in oklch, var(--gc-header-fg) 10%, transparent);
+  }
+
+  .gc-sidebar {
+    background-color: var(--gc-surface) !important;
+    border-inline-end: 1px solid var(--gc-border);
+    color: var(--gc-fg);
+  }
+
+  .gc-drawer-right {
+    background-color: var(--gc-surface) !important;
+    border-inline-start: 1px solid var(--gc-border);
+    color: var(--gc-fg);
+  }
+
+  .gc-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+    inline-size: 100%;
+  }
+
+  .gc-split-view {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    inline-size: 100%;
+  }
+
+  .gc-spec-tree .q-tree__node--selected {
+    background: var(--gc-primary-soft);
+    box-shadow: inset 3px 0 var(--gc-primary);
+    font-weight: 700;
+  }
+
+  .gc-master-pane {
+    max-block-size: calc(100vh - 14.5rem);
+    overflow-y: auto;
+    padding-inline-end: 0.25rem;
+    scrollbar-gutter: stable;
+  }
+
+  .gc-scroll-pane {
+    max-block-size: 28rem;
+    overflow-y: auto;
+    padding-inline-end: 0.25rem;
+    scrollbar-gutter: stable;
+  }
+
+  .gc-scroll-pane-sm {
+    max-block-size: 18rem;
+    overflow-y: auto;
+    padding-inline-end: 0.25rem;
+    scrollbar-gutter: stable;
+  }
+
+  .gc-diff-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+    inline-size: 100%;
+  }
+
+  @container main (max-width: 900px) {
+    .gc-kpi-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .gc-split-view {
+      flex-direction: column;
+    }
+  }
+
+  @container main (max-width: 560px) {
+    .gc-kpi-grid,
+    .gc-diff-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+}

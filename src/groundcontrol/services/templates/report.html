@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>$title</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: oklch(98.5% 0.004 255);
+      --surface: oklch(100% 0 0);
+      --fg: oklch(19% 0.02 260);
+      --border: oklch(89% 0.01 255);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: oklch(16% 0.016 262);
+        --surface: oklch(21% 0.018 262);
+        --fg: oklch(94% 0.008 255);
+        --border: oklch(32% 0.02 262);
+      }
+    }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-inline-size: 960px;
+      margin-inline: auto;
+      padding-inline: 1.25rem;
+      padding-block: 2rem;
+      line-height: 1.6;
+      background-color: var(--bg);
+      color: var(--fg);
+    }
+    pre {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      padding: 1rem;
+      border-radius: 10px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <pre>$body</pre>
+</body>
+</html>

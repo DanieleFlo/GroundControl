@@ -1,0 +1,669 @@
+"""Spec Compiler (`spec run`): unified verification pipeline that always runs application tests."""
+
+from __future__ import annotations
+
+import re
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from typing import Any
+
+from groundcontrol.ir.models import (
+    BindingStatus,
+    CheckStatus,
+    Diagnostic,
+    LockEntry,
+    Lockfile,
+    NodeKind,
+    NodeStatus,
+    RunRecord,
+)
+from groundcontrol.ir.spec_schema import (
+    SPEC_SCHEMA_VERSION,
+    SPEC_STRICT_KINDS,
+    audit_node_payload,
+)
+from groundcontrol.services.approvals import ApprovalService
+from groundcontrol.services.binding import BindingService
+from groundcontrol.services.complexity import measure_files
+from groundcontrol.services.evidence import conformance_evidence
+from groundcontrol.services.graph import GraphService
+from groundcontrol.services.specifications import SpecificationService
+from groundcontrol.storage.repository import SpecRepository
+
+
+def _parse_pytest_summary(output: str) -> dict[str, int]:
+    summary = {"passed": 0, "failed": 0, "skipped": 0, "errors": 0}
+    for key, pattern in (
+        ("passed", r"(\d+)\s+passed"),
+        ("failed", r"(\d+)\s+failed"),
+        ("skipped", r"(\d+)\s+skipped"),
+        ("errors", r"(\d+)\s+error"),
+    ):
+        matches = re.findall(pattern, output)
+        if matches:
+            summary[key] = int(matches[-1])
+    return summary
+
+
+class SpecCompiler:
+    """Runs structure, binding, formal, conformance, and application test checks."""
+
+    def __init__(
+        self,
+        repo: SpecRepository,
+        graph: GraphService,
+        bindings: BindingService,
+        approvals: ApprovalService,
+    ) -> None:
+        self.repo = repo
+        self.graph = graph
+        self.bindings = bindings
+        self.approvals = approvals
+
+    def run(self, *, check_locked: bool = False) -> RunRecord:
+        start_time = time.monotonic()
+        cfg = self.repo.load_config()
+        run_id = self.repo.next_run_id()
+        snapshot_before = self.repo.compute_snapshot()
+        digest = self.repo.verification_digest()
+        diagnostics: list[Diagnostic] = []
+        checks: dict[str, CheckStatus] = {}
+
+        # 1. Always execute the configured application test suite regardless of IR/Lean state.
+        nodes = [n for n in self.repo.list_nodes() if n.kind == NodeKind.test
+                 and n.status == NodeStatus.active
+                 and n.payload.get("method") in ("differential", "exhaustive")]
+        with TemporaryDirectory() as temp:
+            report = Path(temp) / "evidence.xml"
+            test_status, test_summary, test_cmd, test_output, test_diags = self._run_application_tests(
+                cfg, report if nodes else None
+            )
+            evidence = conformance_evidence(nodes, report, self.repo.project_root) if nodes else []
+        checks["application_tests"] = test_status
+        diagnostics.extend(test_diags)
+
+        # 2. Validate IR structure, references, and acyclic hierarchy.
+        struct_status, struct_diags = self._check_structure()
+        checks["structure"] = struct_status
+        diagnostics.extend(struct_diags)
+
+        # 3. Resolve code bindings, compute fingerprints, and check coverage.
+        bind_status, invalidated, bind_diags = self._check_bindings_and_coverage(
+            check_locked=check_locked
+        )
+        checks["bindings"] = bind_status
+        diagnostics.extend(bind_diags)
+        _, complexity_errors = measure_files(self.repo)
+        checks["complexity"] = CheckStatus.failed if complexity_errors else CheckStatus.passed
+        diagnostics.extend(complexity_errors)
+
+        # 4. Check formal Lean models & proofs (explicitly distinguishing not_required vs failed).
+        lean_build, req_proofs, axiom_policy, lean_diags = self._check_lean(cfg)
+        checks["lean_build"] = lean_build
+        checks["required_proofs"] = req_proofs
+        checks["axiom_policy"] = axiom_policy
+        diagnostics.extend(lean_diags)
+
+        # 5. Conformance status (separate from model proofs and application tests).
+        diagnostics.extend(evidence)
+        checks["conformance"] = (CheckStatus.not_configured if not nodes else
+                                 CheckStatus.failed if evidence else CheckStatus.passed)
+
+        # 6. Verify workspace snapshot did not change during the run.
+        snapshot_after = self.repo.compute_snapshot()
+        snapshot_stable = snapshot_before == snapshot_after and digest == self.repo.verification_digest()
+        if not snapshot_stable:
+            diagnostics.append(
+                Diagnostic(
+                    code="E702",
+                    severity="error",
+                    reason="SNAPSHOT_CHANGED_DURING_RUN",
+                    message=(
+                        f"Snapshot or test inputs changed during verification ({snapshot_before} -> {snapshot_after}). "
+                        "Lockfile will not be updated."
+                    ),
+                    suggested_action="Re-run `spec run` once edits settle.",
+                )
+            )
+
+        required_check_keys = ["structure", "bindings", "application_tests"]
+        if cfg.require_lean or lean_build not in (
+            CheckStatus.not_required,
+            CheckStatus.not_configured,
+        ):
+            required_check_keys.extend(["lean_build", "required_proofs", "axiom_policy"])
+
+        failing_states = {
+            CheckStatus.failed,
+            CheckStatus.error,
+            CheckStatus.blocked,
+            CheckStatus.cancelled,
+        }
+        if cfg.require_lean:
+            failing_states.add(CheckStatus.not_configured)
+
+        has_error_diag = any(d.severity == "error" for d in diagnostics)
+        checks_ok = all(checks.get(k) not in failing_states for k in required_check_keys)
+        overall_ok = checks_ok and not has_error_diag and snapshot_stable
+
+        lock_updated = False
+        if overall_ok:
+            self._update_lockfile(run_id, snapshot_before, digest)
+            lock_updated = True
+
+        duration = round(time.monotonic() - start_time, 3)
+        record = RunRecord(
+            verification_digest=digest,
+            id=run_id,
+            duration_seconds=duration,
+            snapshot=snapshot_before,
+            snapshot_after=snapshot_after,
+            ok=overall_ok,
+            checks=checks,
+            diagnostics=diagnostics,
+            test_summary=test_summary,
+            test_command=test_cmd,
+            test_output=test_output[-8000:],
+            invalidated=sorted(set(invalidated)),
+            lock_updated=lock_updated,
+        )
+        self.repo.save_run(record)
+        self.approvals.emit_notification(
+            kind="run_finished",
+            severity="info" if overall_ok else "error",
+            title=f"Verification {run_id}: {'PASSED' if overall_ok else 'FAILED'}",
+            message=(
+                f"Snapshot {snapshot_before} | Tests: {test_summary.get('passed', 0)} passed, "
+                f"{test_summary.get('failed', 0)} failed | Diagnostics: {len(diagnostics)}"
+            ),
+            run_id=run_id,
+        )
+        return record
+
+    def inspect(self) -> dict[str, Any]:
+        """Run fast static diagnostics (structure, bindings, coverage, Lean sorry scan) without running tests or updating spec.lock."""
+        snapshot = self.repo.compute_snapshot()
+        struct_status, struct_diags = self._check_structure()
+        bind_status, invalidated, bind_diags = self._check_bindings_and_coverage(
+            check_locked=False
+        )
+        diags: list[Diagnostic] = [*struct_diags, *bind_diags]
+        complexity, complexity_errors = measure_files(self.repo)
+        diags.extend(complexity_errors)
+
+        # Static Lean sorry check without invoking external `lake build`
+        lean_files = self.repo.list_formal_files()
+        sorry_found = False
+        for lean_file in lean_files:
+            content = lean_file.read_text(encoding="utf-8", errors="replace")
+            if re.search(r"\bsorry\b", content):
+                sorry_found = True
+                rel = self.repo.relative_posix(lean_file)
+                diags.append(
+                    Diagnostic(
+                        code="E302",
+                        severity="error",
+                        reason="REQUIRED_PROOF_MISSING_OR_INCOMPLETE",
+                        message=f"Incomplete proof (`sorry`) detected in '{rel}'.",
+                        location=rel,
+                    )
+                )
+        lean_static = (
+            CheckStatus.not_required
+            if not lean_files
+            else (CheckStatus.failed if sorry_found else CheckStatus.passed)
+        )
+        ok = not any(d.severity == "error" for d in diags)
+        grounding = self.graph.compute_grounding_report()
+        return {
+            "ok": ok,
+            "snapshot": snapshot,
+            "replaces_spec_run": False,
+            "complexity": complexity,
+            "note": "Static inspection only; run `spec run` for full verification and lockfile updates.",
+            "checks": {
+                "structure": struct_status.value,
+                "bindings": bind_status.value,
+                "lean_static": lean_static.value,
+                "complexity": "failed" if complexity_errors else "passed",
+            },
+            "coverage": self.bindings.coverage_summary(),
+            "grounding": {
+                "spec": grounding["spec_grounding"],
+                "formal": grounding["formal_grounding"],
+            },
+            "invalidated": sorted(set(invalidated)),
+            "diagnostics": [d.model_dump(mode="json") for d in diags],
+        }
+
+    def _run_application_tests(
+        self, cfg: Any, report: Path | None = None
+    ) -> tuple[CheckStatus, dict[str, int], list[str], str, list[Diagnostic]]:
+        diags: list[Diagnostic] = []
+        cmd = list(cfg.testing.command)
+        if not cmd:
+            diags.append(
+                Diagnostic(
+                    code="E701",
+                    severity="error",
+                    reason="REQUIRED_CHECK_NOT_CONFIGURED",
+                    message="Application test command is not configured.",
+                    suggested_action="Configure `testing.command` in `.spec/config.json`.",
+                )
+            )
+            return CheckStatus.not_configured, {}, [], "", diags
+
+        # Prefer current interpreter when running pytest directly
+        if cmd[0] == "pytest":
+            cmd = [sys.executable, "-m", "pytest", *cmd[1:]]
+        elif cmd[0] == "python":
+            cmd = [sys.executable, *cmd[1:]]
+        if report and "pytest" in cmd:
+            cmd.extend(["--junitxml", str(report), "-o", "junit_family=xunit1"])
+
+        cwd = self.repo.resolve_project_path(cfg.testing.cwd) or self.repo.project_root
+        try:
+            proc = subprocess.run(
+                cmd,
+                cwd=str(cwd),
+                capture_output=True,
+                text=True,
+                timeout=cfg.testing.timeout_seconds,
+                check=False,
+            )
+        except subprocess.TimeoutExpired as exc:
+            diags.append(
+                Diagnostic(
+                    code="E703",
+                    severity="error",
+                    reason="RUNNER_ERROR_OR_TIMEOUT",
+                    message=f"Application test runner timed out after {cfg.testing.timeout_seconds}s.",
+                    suggested_action="Optimize slow tests or increase `testing.timeout_seconds`.",
+                )
+            )
+            return CheckStatus.error, {}, cmd, str(exc), diags
+        except OSError as exc:
+            diags.append(
+                Diagnostic(
+                    code="E703",
+                    severity="error",
+                    reason="RUNNER_ERROR_OR_TIMEOUT",
+                    message=f"Failed to launch application test runner: {exc}",
+                    suggested_action="Verify test runner binary and environment.",
+                )
+            )
+            return CheckStatus.error, {}, cmd, str(exc), diags
+
+        combined = (proc.stdout or "") + ("\n" + proc.stderr if proc.stderr else "")
+        summary = _parse_pytest_summary(combined)
+
+        # pytest exit code 5 means no tests collected
+        if proc.returncode == 5:
+            if cfg.testing.require_nonempty_suite:
+                diags.append(
+                    Diagnostic(
+                        code="E401",
+                        severity="error",
+                        reason="APPLICATION_TEST_FAILED",
+                        message="Application test suite is empty (0 tests collected).",
+                        suggested_action="Add at least one test or set `require_nonempty_suite=false`.",
+                    )
+                )
+                return CheckStatus.failed, summary, cmd, combined, diags
+            return CheckStatus.passed, summary, cmd, combined, diags
+
+        if proc.returncode != 0:
+            diags.append(
+                Diagnostic(
+                    code="E401",
+                    severity="error",
+                    reason="APPLICATION_TEST_FAILED",
+                    message=f"Application test suite failed with exit code {proc.returncode}.",
+                    suggested_action="Inspect test output and fix failing tests or implementation.",
+                )
+            )
+            return CheckStatus.failed, summary, cmd, combined, diags
+
+        return CheckStatus.passed, summary, cmd, combined, diags
+
+    def _check_structure(self) -> tuple[CheckStatus, list[Diagnostic]]:
+        diags: list[Diagnostic] = []
+        nodes = {n.id: n for n in self.repo.list_nodes()}
+        edges = self.repo.list_edges()
+
+        for edge in edges:
+            if edge.source not in nodes or edge.target not in nodes:
+                diags.append(
+                    Diagnostic(
+                        code="E102",
+                        severity="error",
+                        reason="UNRESOLVED_REFERENCE",
+                        message=(
+                            f"Edge {edge.id} references missing node(s): "
+                            f"{edge.source} -> {edge.target}."
+                        ),
+                        entity_refs=[edge.id, edge.source, edge.target],
+                        suggested_action="Remove the broken edge or create the missing node.",
+                    )
+                )
+
+        for cycle in self.graph.detect_hierarchy_cycles():
+            diags.append(
+                Diagnostic(
+                    code="E103",
+                    severity="error",
+                    reason="INVALID_HIERARCHY",
+                    message=f"Hierarchy cycle detected in `parent_of` edges: {' -> '.join(cycle)}.",
+                    entity_refs=cycle,
+                    suggested_action="Break the `parent_of` cycle so specification hierarchy is acyclic.",
+                )
+            )
+
+        cfg = self.repo.load_config()
+        enforce_grounding = bool(cfg.required_coverage_paths)
+        for node in sorted(nodes.values(), key=lambda n: n.id):
+            if (
+                node.kind not in SPEC_STRICT_KINDS and node.kind != NodeKind.decision
+            ) or node.status != NodeStatus.active:
+                continue
+            schema_issues = audit_node_payload(node.kind, node.payload)
+            if not schema_issues:
+                continue
+            has_marker = node.payload.get("spec_schema") == SPEC_SCHEMA_VERSION
+            is_blocking = has_marker or cfg.require_sdd_schema
+            diags.append(
+                Diagnostic(
+                    code="E101" if is_blocking else "W101",
+                    severity="error" if is_blocking else "warning",
+                    reason="INVALID_SCHEMA" if is_blocking else "NON_SDD_SPEC",
+                    message=(
+                        f"Specification '{node.id}' ({node.kind.value}) violates SDD v1 schema: "
+                        + "; ".join(schema_issues)
+                    ),
+                    entity_refs=[node.id],
+                    suggested_action=(
+                        f"Run `spec schema --kind {node.kind.value}` and update '{node.id}' with "
+                        "`--replace-payload` so it conforms cleanly to SDD v1."
+                    ),
+                )
+            )
+        grounding = self.graph.compute_grounding_report()
+        for sid in grounding["spec_grounding"]["ungrounded_specs"]:
+            diags.append(
+                Diagnostic(
+                    code="E502",
+                    severity="error" if enforce_grounding else "warning",
+                    reason="UNGROUNDED_SPECIFICATION",
+                    message=(
+                        f"Active specification '{sid}' is ungrounded: no resolved code bindings "
+                        "and no downward path to a code-bound leaf."
+                    ),
+                    entity_refs=[sid],
+                    suggested_action=(
+                        f"Bind code symbols (`spec bind {sid} --path ... --symbol ...`) "
+                        f"or connect `{sid}` to a grounded leaf specification."
+                    ),
+                )
+            )
+        for fid in grounding["formal_grounding"]["ungrounded_formal"]:
+            diags.append(
+                Diagnostic(
+                    code="E503",
+                    severity="error" if enforce_grounding else "warning",
+                    reason="UNGROUNDED_FORMAL_ARTIFACT",
+                    message=(
+                        f"Active Lean 4 artifact '{fid}' is ungrounded: neither formalizes a "
+                        "grounded specification nor is used by a grounded formal artifact."
+                    ),
+                    entity_refs=[fid],
+                    suggested_action=(
+                        f"Link `{fid}` via `formalizes` to a grounded spec or via `depends_on` "
+                        "from a grounded theorem."
+                    ),
+                )
+            )
+
+        status = CheckStatus.failed if any(d.severity == "error" for d in diags) else CheckStatus.passed
+        return status, diags
+
+    def _check_bindings_and_coverage(
+        self, *, check_locked: bool
+    ) -> tuple[CheckStatus, list[str], list[Diagnostic]]:
+        diags: list[Diagnostic] = []
+        invalidated: list[str] = []
+        nodes = {n.id: n for n in self.repo.list_nodes()}
+        lock = self.repo.load_lockfile()
+
+        for binding in self.repo.list_bindings():
+            if binding.spec_id not in nodes:
+                diags.append(
+                    Diagnostic(
+                        code="E102",
+                        severity="error",
+                        reason="UNRESOLVED_REFERENCE",
+                        message=f"Binding {binding.id} points to missing spec '{binding.spec_id}'.",
+                        entity_refs=[binding.id, binding.spec_id],
+                    )
+                )
+                continue
+
+            resolved = self.bindings.resolve_binding(binding)
+            self.repo.save_binding(resolved)
+
+            if resolved.status == BindingStatus.missing:
+                diags.append(
+                    Diagnostic(
+                        code="E205",
+                        severity="error",
+                        reason="SYMBOL_NOT_FOUND",
+                        message=(
+                            f"Bound symbol '{resolved.qualified_name}' not found in '{resolved.path}'."
+                        ),
+                        entity_refs=[resolved.id, resolved.spec_id],
+                        location=resolved.path,
+                        suggested_action="Update candidate binding with `spec bind` or restore symbol.",
+                    )
+                )
+                invalidated.append(resolved.spec_id)
+                continue
+
+            if resolved.status == BindingStatus.ambiguous:
+                diags.append(
+                    Diagnostic(
+                        code="E206",
+                        severity="error",
+                        reason="AMBIGUOUS_SYMBOL",
+                        message=(
+                            f"Symbol '{resolved.qualified_name}' in '{resolved.path}' matched multiple definitions."
+                        ),
+                        entity_refs=[resolved.id, resolved.spec_id],
+                        location=resolved.path,
+                    )
+                )
+                invalidated.append(resolved.spec_id)
+                continue
+
+            # Compare with verified lockfile entry
+            spec_node = nodes[resolved.spec_id]
+            current_spec_hash = SpecificationService.node_semantic_hash(spec_node)
+            prev = lock.entries.get(resolved.id)
+            if prev is not None:
+                if prev.spec_hash != current_spec_hash:
+                    invalidated.append(resolved.spec_id)
+                    diags.append(
+                        Diagnostic(
+                            code="W201",
+                            severity="error" if check_locked else "warning",
+                            reason="SPEC_CHANGED_SINCE_VERIFIED_RUN",
+                            message=f"Specification {resolved.spec_id} changed since last verified run.",
+                            entity_refs=[resolved.spec_id, resolved.id],
+                        )
+                    )
+                if prev.ast_hash and prev.ast_hash != resolved.ast_hash:
+                    invalidated.append(resolved.spec_id)
+                    diags.append(
+                        Diagnostic(
+                            code="W202",
+                            severity="error" if check_locked else "warning",
+                            reason="SYMBOL_CHANGED_SINCE_VERIFIED_RUN",
+                            message=(
+                                f"Bound symbol '{resolved.qualified_name}' changed since last verified run."
+                            ),
+                            entity_refs=[resolved.id, resolved.spec_id],
+                            location=resolved.path,
+                        )
+                    )
+
+        cov = self.bindings.coverage_summary()
+        for sym in cov["uncovered_symbols"]:
+            diags.append(
+                Diagnostic(
+                    code="E501",
+                    severity="error",
+                    reason="REQUIRED_SPEC_COVERAGE_MISSING",
+                    message=(
+                        f"Required symbol '{sym['qualified_name']}' in '{sym['path']}' has no specification binding."
+                    ),
+                    location=sym["path"],
+                    suggested_action="Create a leaf specification and bind it with `spec bind`.",
+                )
+            )
+
+        status = CheckStatus.failed if any(d.severity == "error" for d in diags) else CheckStatus.passed
+        return status, invalidated, diags
+
+    def _check_lean(
+        self, cfg: Any
+    ) -> tuple[CheckStatus, CheckStatus, CheckStatus, list[Diagnostic]]:
+        diags: list[Diagnostic] = []
+        formal_nodes = [
+            n
+            for n in self.repo.list_nodes()
+            if n.kind in (NodeKind.formal_model, NodeKind.theorem)
+        ]
+        formal_root = self.repo.formal_root()
+        has_lakefile = self.repo.has_lakefile()
+
+        if not formal_nodes and not has_lakefile and not cfg.require_lean:
+            return (
+                CheckStatus.not_required,
+                CheckStatus.not_required,
+                CheckStatus.not_required,
+                diags,
+            )
+
+        if not has_lakefile:
+            if cfg.require_lean:
+                diags.append(
+                    Diagnostic(
+                        code="E701",
+                        severity="error",
+                        reason="REQUIRED_CHECK_NOT_CONFIGURED",
+                        message=f"Lean project not configured under '{cfg.formal_dir}'.",
+                        suggested_action="Initialize a Lake project or disable `require_lean`.",
+                    )
+                )
+                return (
+                    CheckStatus.not_configured,
+                    CheckStatus.blocked,
+                    CheckStatus.blocked,
+                    diags,
+                )
+            return (
+                CheckStatus.not_configured,
+                CheckStatus.not_required,
+                CheckStatus.not_required,
+                diags,
+            )
+
+        lake_bin = shutil.which("lake")
+        if lake_bin is None:
+            severity = "error" if cfg.require_lean else "warning"
+            diags.append(
+                Diagnostic(
+                    code="E301",
+                    severity=severity,
+                    reason="LEAN_BUILD_FAILED",
+                    message="Lean `lake` executable not found in PATH.",
+                    suggested_action="Install Lean 4 / elan toolchain to verify formal models.",
+                )
+            )
+            state = CheckStatus.error if cfg.require_lean else CheckStatus.not_configured
+            return state, CheckStatus.blocked, CheckStatus.blocked, diags
+
+        try:
+            proc = subprocess.run(
+                [lake_bin, "build"],
+                cwd=str(formal_root),
+                capture_output=True,
+                text=True,
+                timeout=300,
+                check=False,
+            )
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            diags.append(
+                Diagnostic(
+                    code="E301",
+                    severity="error",
+                    reason="LEAN_BUILD_FAILED",
+                    message=f"Lake build failed to execute: {exc}",
+                )
+            )
+            return CheckStatus.error, CheckStatus.blocked, CheckStatus.blocked, diags
+
+        if proc.returncode != 0:
+            diags.append(
+                Diagnostic(
+                    code="E301",
+                    severity="error",
+                    reason="LEAN_BUILD_FAILED",
+                    message=(proc.stderr or proc.stdout or "Lake build failed.").strip()[:1000],
+                )
+            )
+            return CheckStatus.failed, CheckStatus.blocked, CheckStatus.blocked, diags
+
+        # Check for incomplete `sorry` proofs across formal Lean files
+        axiom_ok = True
+        for lean_file in self.repo.list_formal_files():
+            content = lean_file.read_text(encoding="utf-8", errors="replace")
+            if re.search(r"\bsorry\b", content):
+                axiom_ok = False
+                rel = self.repo.relative_posix(lean_file)
+                diags.append(
+                    Diagnostic(
+                        code="E302",
+                        severity="error",
+                        reason="REQUIRED_PROOF_MISSING_OR_INCOMPLETE",
+                        message=f"Incomplete proof (`sorry`) detected in '{rel}'.",
+                        location=rel,
+                    )
+                )
+
+        proof_status = CheckStatus.passed if axiom_ok else CheckStatus.failed
+        return CheckStatus.passed, proof_status, proof_status, diags
+
+    def _update_lockfile(self, run_id: str, snapshot: str, digest: str = "") -> None:
+        nodes = {n.id: n for n in self.repo.list_nodes()}
+        entries: dict[str, LockEntry] = {}
+        for binding in self.repo.list_bindings():
+            node = nodes.get(binding.spec_id)
+            if node is None:
+                continue
+            entries[binding.id] = LockEntry(
+                spec_id=binding.spec_id,
+                spec_hash=SpecificationService.node_semantic_hash(node),
+                symbol_hash=binding.source_hash,
+                ast_hash=binding.ast_hash,
+                signature_hash=binding.signature_hash,
+            )
+        lock = Lockfile(
+            verification_digest=digest,
+            verified_run=run_id,
+            verified_snapshot=snapshot,
+            entries=entries,
+        )
+        self.repo.save_lockfile(lock)

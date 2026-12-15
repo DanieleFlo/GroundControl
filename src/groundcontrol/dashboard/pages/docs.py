@@ -1,0 +1,269 @@
+"""Documentation & LLM Wiki page (`/docs`): Karpathy 3-layer Wiki Explorer + Report Exporter."""
+
+from __future__ import annotations
+
+from nicegui import ui
+
+from groundcontrol.dashboard.layout import app_shell, loading_page, status_badge
+from groundcontrol.dashboard.state import get_context
+
+REPORT_VIEWS: dict[str, str] = {
+    "overview": "Project Overview",
+    "specifications": "Specifications Hierarchy",
+    "architecture": "Architecture & Decisions",
+    "traceability": "Traceability Matrix",
+    "governance": "Governance & Approvals",
+    "verification": "Verification Report",
+    "workflows": "Workflow Documentation",
+    "formal": "Formal Lean Report",
+    "agent_suggestions": "Agent DX Notes & Suggestions",
+    "agents": "Agent Protocol (AGENTS.md)",
+}
+
+WIKI_GROUP_LABELS: dict[str, str] = {
+    "navigation": "Navigation (Index & Log)",
+    "overviews": "Overviews",
+    "entities": "Entities (Domains, Specs, Contracts)",
+    "concepts": "Concepts (Invariants, Constraints)",
+    "comparisons": "Comparisons & Decisions",
+    "summaries": "Raw Source Summaries",
+    "raw": "Raw Sources (Immutable)",
+}
+
+
+def register_docs_page() -> None:
+    @ui.page("/docs")
+    @loading_page
+    def docs_page(page: str = "index.md") -> None:
+        ctx = get_context()
+        wiki_state = {
+            "selected": page.replace("\\", "/").lstrip("/") or "index.md",
+            "search": "",
+        }
+
+        with app_shell("/docs", "LLM Wiki & Reports") as live:
+            with ui.row().classes("items-center justify-between w-full flex-wrap gap-2"):
+                with ui.column().classes("gap-0"):
+                    ui.label("LLM Wiki & Documentation").classes("text-2xl font-bold gc-heading")
+                    ui.label(
+                        "Karpathy-style three-layer documentation (`raw/` immutable, `wiki/` compiled, `index.md` & `log.md`)."
+                    ).classes("text-xs gc-muted")
+
+                with ui.row().classes("items-center gap-2"):
+                    def do_compile() -> None:
+                        if ctx.read_only:
+                            ui.notify("Documentation generation is disabled in --read-only mode.", type="warning")
+                            return
+                        res = ctx.engine().generate_docs(include_agents_md=True)
+                        total_pages = sum(v for k, v in res["counts"].items() if k != "raw")
+                        ui.notify(
+                            f"Generated docs/ ({total_pages} wiki pages) and AGENTS.md for snapshot {res['snapshot']}.",
+                            type="positive",
+                        )
+                        redraw_wiki()
+                        redraw_report()
+
+                    def do_lint() -> None:
+                        if ctx.read_only:
+                            ui.notify("Wiki lint logging is disabled in --read-only mode.", type="warning")
+                            return
+                        rep = ctx.engine().wiki.lint_wiki()
+                        ui.notify(
+                            "Wiki lint PASSED (0 issues)."
+                            if rep["ok"]
+                            else f"Wiki lint found {rep['issues_count']} issue(s).",
+                            type="positive" if rep["ok"] else "warning",
+                        )
+                        render_lint_summary(rep)
+                        redraw_wiki()
+
+                    compile_btn = ui.button(
+                        "Generate Docs & AGENTS.md", icon="auto_stories", on_click=do_compile
+                    ).props("unelevated no-caps color=indigo size=sm")
+                    lint_btn = ui.button("Lint Wiki", icon="health_and_safety", on_click=do_lint).props(
+                        "outline no-caps color=indigo size=sm"
+                    )
+                    if ctx.read_only:
+                        compile_btn.disable()
+                        compile_btn.tooltip("Disabled in --read-only mode")
+                        lint_btn.disable()
+                        lint_btn.tooltip("Disabled in --read-only mode")
+
+            lint_banner = ui.column().classes("w-full")
+
+            def render_lint_summary(rep: dict) -> None:
+                lint_banner.clear()
+                with lint_banner:
+                    cls = "gc-alert-info p-3 w-full" if rep["ok"] else "gc-alert-warning p-3 w-full"
+                    with ui.row().classes(f"items-center justify-between {cls}"):
+                        with ui.row().classes("items-center gap-2"):
+                            status_badge("passed" if rep["ok"] else "failed")
+                            ui.label(
+                                f"Checked {rep['total_wiki_pages']} wiki page(s) • "
+                                f"Broken links: {len(rep['broken_links'])} • "
+                                f"Stale: {len(rep['stale_pages'])} • "
+                                f"Unindexed: {len(rep['unindexed_pages'])} • "
+                                f"Orphans: {len(rep['orphan_pages'])}"
+                            ).classes("text-xs font-mono")
+
+            with ui.tabs().classes("w-full") as tabs:
+                t_wiki = ui.tab("LLM Wiki Explorer")
+                t_reports = ui.tab("On-Demand Report Generator")
+
+            with ui.tab_panels(tabs, value=t_wiki).classes("w-full bg-transparent p-0"):
+                # Tab 1: Karpathy LLM Wiki Explorer (bounded collapsible sidebar)
+                with ui.tab_panel(t_wiki).classes("p-0 pt-3"):
+                    with ui.element("div").classes("gc-split-view"):
+                        with ui.column().classes("w-80 shrink-0 gap-2"):
+                            wiki_filter = ui.input(
+                                placeholder="Filter wiki pages..."
+                            ).props("dense outlined clearable").classes("w-full text-xs")
+                            wiki_nav = ui.column().classes("w-full gap-2 gc-master-pane")
+                        wiki_content = ui.card().classes("gc-card p-5 flex-1 min-w-0")
+
+                # Tab 2: On-Demand Report Generator
+                prefs = ctx.engine().get_ui_preferences()
+                init_view = prefs.report_view if prefs.report_view in REPORT_VIEWS else "overview"
+                with ui.tab_panel(t_reports).classes("p-0 pt-3 gap-4"):
+                    with ui.card().classes("gc-card p-4 w-full"):
+                        with ui.row().classes("items-center gap-3 w-full flex-wrap"):
+                            view_sel = ui.select(
+                                REPORT_VIEWS, value=init_view, label="Report View"
+                            ).props("dense outlined").classes("w-56 text-xs")
+                            fmt_sel = ui.select(
+                                {
+                                    "markdown": "Markdown",
+                                    "html": "Safe HTML",
+                                    "mermaid": "Mermaid Graph",
+                                    "dot": "Graphviz DOT",
+                                },
+                                value=prefs.report_format,
+                                label="Format",
+                            ).props("dense outlined").classes("w-44 text-xs")
+                            scope_in = ui.input(
+                                label="Scope filter (optional)", placeholder="e.g. governance"
+                            ).props("dense outlined clearable").classes("w-52 text-xs")
+
+                            def download_report() -> None:
+                                eng = ctx.engine()
+                                content = eng.renderer.render(
+                                    view=view_sel.value,
+                                    fmt=fmt_sel.value,
+                                    scope=(scope_in.value or "").strip() or None,
+                                )
+                                ext_map = {
+                                    "markdown": "md",
+                                    "html": "html",
+                                    "mermaid": "mmd",
+                                    "dot": "dot",
+                                }
+                                filename = (
+                                    f"groundcontrol-{view_sel.value}.{ext_map.get(fmt_sel.value, 'txt')}"
+                                )
+                                ui.download(content.encode("utf-8"), filename)
+
+                            ui.button(
+                                "Download Export", icon="download", on_click=download_report
+                            ).props("unelevated no-caps color=indigo")
+
+                    preview_card = ui.card().classes("gc-card p-5 w-full")
+
+            def redraw_wiki(sel_path: str | None = None) -> None:
+                if sel_path is not None:
+                    wiki_state["selected"] = sel_path
+                eng = ctx.engine()
+                groups = eng.wiki.list_pages()
+                q = (wiki_state["search"] or "").strip().lower()
+
+                wiki_nav.clear()
+                with wiki_nav:
+                    total = sum(len(items) for items in groups.values())
+                    if total == 0:
+                        with ui.card().classes("gc-card p-4 w-full"):
+                            ui.label("LLM Wiki not compiled yet.").classes("text-xs font-semibold")
+                            ui.label("Click 'Compile Wiki' or run `spec wiki compile`.").classes(
+                                "text-xs gc-muted mt-1"
+                            )
+                    else:
+                        matched_groups = 0
+                        for group_key, items in groups.items():
+                            filtered_items = [
+                                item
+                                for item in items
+                                if not q
+                                or q in item["title"].lower()
+                                or q in item["rel_path"].lower()
+                            ]
+                            if not filtered_items:
+                                continue
+                            matched_groups += 1
+                            has_selected = any(
+                                it["rel_path"] == wiki_state["selected"] for it in filtered_items
+                            )
+                            should_open = group_key == "navigation" or has_selected or bool(q)
+                            with ui.expansion(
+                                f"{WIKI_GROUP_LABELS[group_key]} ({len(filtered_items)})",
+                                value=should_open,
+                            ).classes("w-full gc-expansion").props("dense"):
+                                for item in filtered_items:
+                                    rel = item["rel_path"]
+                                    is_sel = rel == wiki_state["selected"]
+                                    cls = "gc-nav-link cursor-pointer" + (
+                                        " gc-nav-active" if is_sel else ""
+                                    )
+                                    with ui.row().classes(cls).on(
+                                        "click", lambda _, p=rel: redraw_wiki(p)
+                                    ):
+                                        ui.label(item["title"]).classes("text-xs truncate")
+                        if matched_groups == 0:
+                            ui.label("No wiki pages match this filter.").classes(
+                                "text-xs gc-muted italic p-2"
+                            )
+
+                wiki_content.clear()
+                with wiki_content:
+                    doc = eng.wiki.read_page(wiki_state["selected"])
+                    if not doc["ok"]:
+                        ui.label(doc["error"]).classes("text-sm gc-muted italic")
+                    else:
+                        ui.label(doc["rel_path"]).classes("text-xs font-mono gc-muted mb-2")
+                        safe_md = eng.wiki.rewrite_links_for_ui(doc["rel_path"], doc["content"])
+                        ui.markdown(
+                            safe_md, extras=["tables", "fenced-code-blocks"], sanitize=True
+                        ).classes("w-full")
+
+            def redraw_report() -> None:
+                preview_card.clear()
+                eng = ctx.engine()
+                rendered = eng.renderer.render(
+                    view=view_sel.value,
+                    fmt=fmt_sel.value,
+                    scope=(scope_in.value or "").strip() or None,
+                )
+                with preview_card:
+                    if fmt_sel.value == "markdown":
+                        safe_report = eng.wiki.rewrite_links_for_ui("index.md", rendered)
+                        ui.markdown(
+                            safe_report, extras=["tables", "fenced-code-blocks"], sanitize=True
+                        ).classes("w-full")
+                    elif fmt_sel.value == "mermaid":
+                        ui.mermaid(rendered).classes("w-full mb-3")
+                        ui.code(rendered, language="text").classes("w-full text-xs")
+                    elif fmt_sel.value == "dot":
+                        ui.code(rendered, language="text").classes("w-full text-xs")
+                    else:
+                        ui.code(rendered, language="html").classes("w-full text-xs")
+
+            wiki_filter.on_value_change(
+                lambda e: (wiki_state.__setitem__("search", e.value or ""), redraw_wiki())
+            )
+            view_sel.on_value_change(
+                lambda e: (ctx.engine().update_ui_preferences(report_view=e.value), redraw_report())
+            )
+            fmt_sel.on_value_change(
+                lambda e: (ctx.engine().update_ui_preferences(report_format=e.value), redraw_report())
+            )
+            scope_in.on_value_change(lambda _: redraw_report())
+            redraw_wiki()
+            redraw_report()
+            live.on_change(lambda: (redraw_wiki(), redraw_report()))

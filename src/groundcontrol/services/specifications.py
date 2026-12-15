@@ -1,0 +1,636 @@
+"""Specification node & edge service: CRUD, patch preview/apply, batch apply, and cleanup."""
+
+from __future__ import annotations
+
+from typing import Any
+
+from groundcontrol.ir.models import (
+    ApprovalAction,
+    ApprovalCategory,
+    ApprovalDiff,
+    ApprovalDiffEntry,
+    ApprovalImpact,
+    ApprovalSource,
+    ApprovalTrigger,
+    EdgeType,
+    NodeHistoryEntry,
+    NodeKind,
+    NodeStatus,
+    PolicyConfig,
+    PolicyMode,
+    SpecEdge,
+    SpecNode,
+    utc_now,
+)
+from groundcontrol.ir.spec_schema import (
+    SPEC_SCHEMA_VERSION,
+    SPEC_STRICT_KINDS,
+    validate_node_payload,
+)
+from groundcontrol.services.approvals import ApprovalService
+from groundcontrol.services.binding import BindingService
+from groundcontrol.services.graph import GraphService
+from groundcontrol.storage.canonical import semantic_hash
+from groundcontrol.storage.repository import SpecRepository
+
+_KIND_PREFIXES: dict[NodeKind, str] = {
+    NodeKind.project: "PRJ",
+    NodeKind.domain: "DOM",
+    NodeKind.module: "MOD",
+    NodeKind.component: "CMP",
+    NodeKind.decision: "DEC",
+    NodeKind.formal_model: "L",
+    NodeKind.theorem: "P",
+    NodeKind.test: "TST",
+}
+
+
+class SpecificationService:
+    """Owns specification node and edge lifecycle, semantic hashing, and approval gating."""
+
+    def __init__(
+        self,
+        repo: SpecRepository,
+        graph: GraphService,
+        bindings: BindingService,
+        approvals: ApprovalService,
+    ) -> None:
+        self.repo = repo
+        self.graph = graph
+        self.bindings = bindings
+        self.approvals = approvals
+
+    @staticmethod
+    def node_semantic_hash(node: SpecNode) -> str:
+        """Compute deterministic semantic hash of a specification node."""
+        return semantic_hash({"title": node.title, "payload": node.payload, "scope": node.scope})
+
+    @staticmethod
+    def snapshot_node_fields(node: SpecNode) -> dict[str, Any]:
+        """Extract comparable fields of a SpecNode for Before/After diffs."""
+        return {
+            "title": node.title,
+            "status": node.status.value,
+            "scope": node.scope,
+            "policy": node.policy.model_dump(mode="json"),
+            "payload": node.payload,
+        }
+
+    @classmethod
+    def preview_node_patch(
+        cls, node: SpecNode, patch: dict[str, Any]
+    ) -> tuple[dict[str, Any], dict[str, Any]]:
+        """Return (before, after) dictionaries for a node update patch without mutating node."""
+        before = cls.snapshot_node_fields(node)
+        replace_payload = bool(patch.get("replace_payload", False))
+        new_payload = (
+            dict(patch["payload"])
+            if replace_payload and isinstance(patch.get("payload"), dict)
+            else (
+                {**node.payload, **patch["payload"]}
+                if isinstance(patch.get("payload"), dict)
+                else node.payload
+            )
+        )
+        after = {
+            "title": patch.get("title", node.title),
+            "status": patch.get("status", node.status.value),
+            "scope": patch.get("scope", node.scope),
+            "policy": (
+                PolicyConfig.model_validate(patch["policy"]).model_dump(mode="json")
+                if "policy" in patch
+                else node.policy.model_dump(mode="json")
+            ),
+            "payload": new_payload,
+        }
+        return before, after
+
+    @staticmethod
+    def apply_patch_in_memory(
+        node: SpecNode,
+        patch: dict[str, Any],
+        *,
+        approval_id: str | None = None,
+        note: str = "",
+    ) -> SpecNode:
+        """Apply a structured patch to a SpecNode and record prior state in `history`."""
+        node.history.append(
+            NodeHistoryEntry(
+                revision=node.revision,
+                title=node.title,
+                status=node.status,
+                policy=node.policy.model_copy(deep=True),
+                payload=dict(node.payload),
+                approval_id=approval_id,
+                note=note,
+            )
+        )
+        if "title" in patch:
+            node.title = str(patch["title"])
+        if "status" in patch:
+            node.status = NodeStatus(patch["status"])
+        if "scope" in patch:
+            node.scope = str(patch["scope"])
+        if "policy" in patch:
+            node.policy = PolicyConfig.model_validate(patch["policy"])
+        if "payload" in patch and isinstance(patch["payload"], dict):
+            if patch.get("replace_payload"):
+                node.payload = dict(patch["payload"])
+            else:
+                node.payload = {**node.payload, **patch["payload"]}
+        node.revision += 1
+        node.updated_at = utc_now()
+        return node
+
+    def list_nodes(self) -> list[SpecNode]:
+        return self.repo.list_nodes()
+
+    def get_node(self, node_id: str) -> SpecNode | None:
+        return self.repo.get_node(node_id)
+
+    def list_edges(self) -> list[SpecEdge]:
+        return self.repo.list_edges()
+
+    def create_node(
+        self,
+        *,
+        kind: NodeKind,
+        title: str,
+        node_id: str | None = None,
+        scope: str = "",
+        status: NodeStatus = NodeStatus.active,
+        payload: dict[str, Any] | None = None,
+        policy: PolicyConfig | None = None,
+        parent_id: str | None = None,
+        provenance: str = "agent",
+        strict_schema: bool = False,
+    ) -> dict[str, Any]:
+        nid = node_id or self.repo.next_node_id(_KIND_PREFIXES.get(kind, "S"))
+        if self.repo.get_node(nid) is not None:
+            raise ValueError(f"Node '{nid}' already exists.")
+        raw_payload = dict(payload or {})
+        if (
+            strict_schema or raw_payload.get("spec_schema") == SPEC_SCHEMA_VERSION
+        ) and kind in SPEC_STRICT_KINDS:
+            raw_payload = validate_node_payload(kind, raw_payload, status=status)
+        node = SpecNode(
+            id=nid,
+            kind=kind,
+            title=title,
+            scope=scope,
+            status=status,
+            payload=raw_payload,
+            policy=policy or PolicyConfig(),
+            provenance=provenance,
+        )
+        self.repo.save_node(node)
+        created_edge = None
+        if parent_id:
+            created_edge = self.add_edge(source=parent_id, target=node.id, edge_type=EdgeType.parent_of)
+        self.repo.rebuild_index()
+        return {
+            "node": node.model_dump(mode="json"),
+            "effective_policy": self.graph.resolve_effective_policy(node.id).model_dump(mode="json"),
+            "parent_edge": created_edge,
+        }
+
+    def get_node_detail(self, node_id: str) -> dict[str, Any] | None:
+        node = self.repo.get_node(node_id)
+        if node is None:
+            return None
+        edges = self.repo.list_edges()
+        bindings = [b for b in self.bindings.list_bindings() if b.spec_id == node_id]
+        pending_approvals = [
+            a.model_dump(mode="json")
+            for a in self.approvals.list_requests(entity_id=node_id)
+            if a.status.value == "pending"
+        ]
+        return {
+            "node": node.model_dump(mode="json"),
+            "effective_policy": self.graph.resolve_effective_policy(node_id).model_dump(mode="json"),
+            "ancestors": self.graph.ancestors(node_id),
+            "children": self.graph.children_of(node_id),
+            "outgoing_edges": [e.model_dump(mode="json") for e in edges if e.source == node_id],
+            "incoming_edges": [e.model_dump(mode="json") for e in edges if e.target == node_id],
+            "bindings": [b.model_dump(mode="json") for b in bindings],
+            "pending_approvals": pending_approvals,
+        }
+
+    def update_node(
+        self,
+        node_id: str,
+        patch: dict[str, Any],
+        *,
+        expected_revision: int | None = None,
+        rationale: str = "",
+        task_id: str | None = None,
+        dry_run: bool = False,
+        bypass_approval: bool = False,
+        strict_schema: bool = False,
+    ) -> dict[str, Any]:
+        node = self.repo.get_node(node_id)
+        if node is None:
+            raise ValueError(f"Node '{node_id}' not found.")
+        if expected_revision is not None and node.revision != expected_revision:
+            raise ValueError(
+                f"Revision conflict on {node_id}: expected {expected_revision}, current is {node.revision}."
+            )
+
+        patch = dict(patch)
+        next_status = NodeStatus(patch["status"]) if "status" in patch else node.status
+        if isinstance(patch.get("payload"), dict) and node.kind in SPEC_STRICT_KINDS:
+            merged_payload = (
+                dict(patch["payload"])
+                if patch.get("replace_payload")
+                else {**node.payload, **patch["payload"]}
+            )
+            if (
+                strict_schema
+                or merged_payload.get("spec_schema") == SPEC_SCHEMA_VERSION
+                or node.payload.get("spec_schema") == SPEC_SCHEMA_VERSION
+            ):
+                normalized = validate_node_payload(node.kind, merged_payload, status=next_status)
+                patch["payload"] = normalized
+                patch["replace_payload"] = True
+
+        effective_before = self.graph.resolve_effective_policy(node_id)
+        new_declared = (
+            PolicyConfig.model_validate(patch["policy"]).mode
+            if "policy" in patch
+            else node.policy.mode
+        )
+        policy_relaxed = (
+            "policy" in patch
+            and new_declared != PolicyMode.inherit
+            and self.graph.is_policy_relaxed(effective_before.effective, new_declared)
+        )
+        impact_raw = self.graph.impact_analysis(node_id)
+        before, after = self.preview_node_patch(node, patch)
+        diff = ApprovalDiff(
+            format="structured_fields",
+            entries=[
+                ApprovalDiffEntry(
+                    entity_id=node.id,
+                    entity_kind=node.kind.value,
+                    entity_title=node.title,
+                    before=before,
+                    after=after,
+                )
+            ],
+        )
+
+        requires_approval = (
+            effective_before.effective in (PolicyMode.approval_required, PolicyMode.immutable)
+            or policy_relaxed
+        )
+        category = (
+            ApprovalCategory.formal_modification
+            if node.kind in (NodeKind.formal_model, NodeKind.theorem)
+            else ApprovalCategory.spec_modification
+        )
+
+        if dry_run:
+            return {
+                "dry_run": True,
+                "id": node_id,
+                "revision": node.revision,
+                "requires_approval": requires_approval and self.approvals.is_gated(category),
+                "effective_policy": effective_before.model_dump(mode="json"),
+                "policy_relaxed": policy_relaxed,
+                "diff": diff.model_dump(mode="json"),
+                "impact": impact_raw,
+            }
+
+        if requires_approval and not bypass_approval and self.approvals.is_gated(category):
+            req = self.approvals.create_request(
+                category=category,
+                title=f"Update {node.kind.value} {node.id}: {node.title}",
+                rationale=rationale or f"Agent proposed updating protected {node.kind.value} {node.id}.",
+                action=ApprovalAction(
+                    operation="node.update",
+                    target_ids=[node.id],
+                    expected_revisions={node.id: node.revision},
+                    payload=patch,
+                ),
+                diff=diff,
+                impact=ApprovalImpact(
+                    direct=impact_raw["direct"],
+                    transitive=impact_raw["transitive"],
+                    protected=impact_raw["protected"],
+                    invalidated_evidence=impact_raw["invalidated_evidence"],
+                    policy_relaxed=policy_relaxed,
+                ),
+                source=ApprovalSource(actor="agent", task_id=task_id, command="node.update"),
+                trigger=ApprovalTrigger(
+                    policy=effective_before.effective.value,
+                    policy_source=effective_before.source,
+                    reason=effective_before.reason,
+                ),
+            )
+            return {
+                "status": "pending_approval",
+                "approval_id": req.id,
+                "id": node.id,
+                "revision": node.revision,
+                "effective_policy": effective_before.model_dump(mode="json"),
+                "diff": diff.model_dump(mode="json"),
+                "message": (
+                    f"Modification to protected entity {node.id} queued for frontend approval ({req.id})."
+                ),
+            }
+
+        res = self.execute_node_update(node.id, patch, note=rationale)
+        warnings = []
+        if requires_approval:
+            warnings.append(
+                {
+                    "code": "W601",
+                    "entity": node.id,
+                    "effective_policy": effective_before.effective.value,
+                    "source": effective_before.source,
+                }
+            )
+        if policy_relaxed:
+            warnings.append({"code": "W603", "entity": node.id, "reason": "GOVERNANCE_POLICY_RELAXED"})
+        return {
+            "status": "applied",
+            "id": res["id"],
+            "revision": res["revision"],
+            "warnings": warnings,
+            "invalidated": impact_raw["invalidated_evidence"],
+        }
+
+    def execute_node_update(
+        self,
+        node_id: str,
+        patch: dict[str, Any],
+        *,
+        approval_id: str | None = None,
+        note: str = "",
+    ) -> dict[str, Any]:
+        """Apply a node update directly (invoked directly or by ApprovalService on consent)."""
+        node = self.repo.get_node(node_id)
+        if node is None:
+            raise KeyError(f"Node '{node_id}' not found.")
+        updated = self.apply_patch_in_memory(node, patch, approval_id=approval_id, note=note)
+        self.repo.save_node(updated)
+        self.repo.rebuild_index()
+        return {"operation": "node.update", "id": updated.id, "revision": updated.revision}
+
+    def delete_node(
+        self,
+        node_id: str,
+        *,
+        rationale: str = "",
+        task_id: str | None = None,
+        bypass_approval: bool = False,
+    ) -> dict[str, Any]:
+        node = self.repo.get_node(node_id)
+        if node is None:
+            raise ValueError(f"Node '{node_id}' not found.")
+        effective = self.graph.resolve_effective_policy(node_id)
+        impact_raw = self.graph.impact_analysis(node_id)
+        has_dependents = bool(impact_raw["direct"])
+        needs_gate = (
+            effective.effective in (PolicyMode.approval_required, PolicyMode.immutable)
+            or has_dependents
+        )
+        category = (
+            ApprovalCategory.spec_modification
+            if effective.effective in (PolicyMode.approval_required, PolicyMode.immutable)
+            else ApprovalCategory.high_impact_action
+        )
+        if needs_gate and not bypass_approval and self.approvals.is_gated(category):
+            req = self.approvals.create_request(
+                category=category,
+                title=f"Delete {node.kind.value} {node.id}: {node.title}",
+                rationale=rationale or f"Agent requested deletion of {node.id}.",
+                action=ApprovalAction(
+                    operation="node.delete",
+                    target_ids=[node.id],
+                    expected_revisions={node.id: node.revision},
+                    payload={},
+                ),
+                diff=ApprovalDiff(
+                    format="structured_fields",
+                    entries=[
+                        ApprovalDiffEntry(
+                            entity_id=node.id,
+                            entity_kind=node.kind.value,
+                            entity_title=node.title,
+                            before=self.snapshot_node_fields(node),
+                            after={"deleted": True},
+                        )
+                    ],
+                ),
+                impact=ApprovalImpact(
+                    direct=impact_raw["direct"],
+                    transitive=impact_raw["transitive"],
+                    protected=impact_raw["protected"],
+                    invalidated_evidence=impact_raw["invalidated_evidence"],
+                ),
+                source=ApprovalSource(actor="agent", task_id=task_id, command="node.delete"),
+                trigger=ApprovalTrigger(
+                    policy=effective.effective.value,
+                    policy_source=effective.source,
+                    reason="Protected node or node with dependents",
+                ),
+            )
+            return {"status": "pending_approval", "approval_id": req.id, "id": node.id}
+
+        result = self.execute_node_delete(node_id)
+        return {"status": "deleted", **result}
+
+    def execute_node_delete(self, node_id: str) -> dict[str, Any]:
+        """Delete a node together with its incident edges and attached code bindings."""
+        removed_edges = []
+        for edge in self.repo.list_edges():
+            if edge.source == node_id or edge.target == node_id:
+                self.repo.delete_edge(edge.id)
+                removed_edges.append(edge.id)
+        removed_bindings = self.bindings.delete_for_spec(node_id)
+        deleted = self.repo.delete_node(node_id)
+        self.repo.rebuild_index()
+        return {
+            "operation": "node.delete",
+            "id": node_id,
+            "deleted": deleted,
+            "removed_edges": removed_edges,
+            "removed_bindings": removed_bindings,
+        }
+
+    def apply_batch(
+        self,
+        operations: list[dict[str, Any]],
+        *,
+        rationale: str = "",
+        task_id: str | None = None,
+        dry_run: bool = False,
+    ) -> dict[str, Any]:
+        """Apply a batch of node updates atomically, gating if any target is protected."""
+        if not operations:
+            raise ValueError("Batch operations list cannot be empty.")
+
+        entries: list[ApprovalDiffEntry] = []
+        expected_revs: dict[str, int] = {}
+        protected_targets: list[str] = []
+        policy_relaxed = False
+        target_ids: list[str] = []
+
+        for op in operations:
+            op_type = op.get("op")
+            if op_type != "node.update":
+                raise ValueError(f"Unsupported batch op '{op_type}'. Supported: node.update")
+            nid = str(op["id"])
+            patch = dict(op.get("patch", {}))
+            node = self.repo.get_node(nid)
+            if node is None:
+                raise ValueError(f"Node '{nid}' not found.")
+            if "expected_revision" in op and node.revision != int(op["expected_revision"]):
+                raise ValueError(
+                    f"Revision conflict on {nid}: expected {op['expected_revision']}, current is {node.revision}."
+                )
+            next_status = NodeStatus(patch["status"]) if "status" in patch else node.status
+            if isinstance(patch.get("payload"), dict) and (
+                node.kind in SPEC_STRICT_KINDS or node.kind == NodeKind.decision
+            ):
+                merged_payload = (
+                    dict(patch["payload"])
+                    if patch.get("replace_payload")
+                    else {**node.payload, **patch["payload"]}
+                )
+                if (
+                    merged_payload.get("spec_schema") == SPEC_SCHEMA_VERSION
+                    or node.payload.get("spec_schema") == SPEC_SCHEMA_VERSION
+                ):
+                    patch["payload"] = validate_node_payload(
+                        node.kind, merged_payload, status=next_status
+                    )
+                    patch["replace_payload"] = True
+                    op["patch"] = patch
+            target_ids.append(nid)
+            expected_revs[nid] = node.revision
+            before, after = self.preview_node_patch(node, patch)
+            entries.append(
+                ApprovalDiffEntry(
+                    entity_id=node.id,
+                    entity_kind=node.kind.value,
+                    entity_title=node.title,
+                    before=before,
+                    after=after,
+                )
+            )
+            eff = self.graph.resolve_effective_policy(nid)
+            if eff.effective in (PolicyMode.approval_required, PolicyMode.immutable):
+                protected_targets.append(nid)
+            if "policy" in patch:
+                new_pol = PolicyConfig.model_validate(patch["policy"]).mode
+                if new_pol != PolicyMode.inherit and self.graph.is_policy_relaxed(
+                    eff.effective, new_pol
+                ):
+                    policy_relaxed = True
+
+        diff = ApprovalDiff(format="structured_fields", entries=entries)
+        needs_approval = (bool(protected_targets) or policy_relaxed) and self.approvals.is_gated(
+            ApprovalCategory.spec_modification
+        )
+        if dry_run:
+            return {
+                "dry_run": True,
+                "operations": len(operations),
+                "requires_approval": needs_approval,
+                "protected_targets": protected_targets,
+                "policy_relaxed": policy_relaxed,
+                "diff": diff.model_dump(mode="json"),
+            }
+
+        if needs_approval:
+            req = self.approvals.create_request(
+                category=ApprovalCategory.spec_modification,
+                title=f"Batch update ({len(operations)} specs): {', '.join(target_ids[:3])}",
+                rationale=rationale
+                or f"Atomic batch update touching protected specs: {', '.join(protected_targets)}.",
+                action=ApprovalAction(
+                    operation="batch.apply",
+                    target_ids=target_ids,
+                    expected_revisions=expected_revs,
+                    payload={"operations": operations},
+                ),
+                diff=diff,
+                impact=ApprovalImpact(
+                    direct=target_ids,
+                    protected=protected_targets,
+                    policy_relaxed=policy_relaxed,
+                ),
+                source=ApprovalSource(actor="agent", task_id=task_id, command="apply"),
+                trigger=ApprovalTrigger(
+                    policy="approval_required",
+                    policy_source=protected_targets[0] if protected_targets else "policy_relaxation",
+                    reason="Atomic batch contains protected specifications",
+                ),
+            )
+            return {
+                "status": "pending_approval",
+                "approval_id": req.id,
+                "target_ids": target_ids,
+            }
+
+        res = self.execute_batch_apply(operations, note=rationale)
+        return {"status": "applied", "results": res["results"]}
+
+    def execute_batch_apply(
+        self,
+        operations: list[dict[str, Any]],
+        *,
+        approval_id: str | None = None,
+        note: str = "",
+    ) -> dict[str, Any]:
+        results = []
+        for item in operations:
+            nid = str(item["id"])
+            node = self.repo.get_node(nid)
+            if node is None:
+                raise KeyError(f"Node '{nid}' not found during batch apply.")
+            updated = self.apply_patch_in_memory(
+                node, dict(item.get("patch", {})), approval_id=approval_id, note=note
+            )
+            self.repo.save_node(updated)
+            results.append({"id": updated.id, "revision": updated.revision})
+        self.repo.rebuild_index()
+        return {"operation": "batch.apply", "results": results}
+
+    def add_edge(
+        self,
+        *,
+        source: str,
+        target: str,
+        edge_type: EdgeType,
+        reason: str = "",
+        origin: str = "declared",
+    ) -> dict[str, Any]:
+        if self.repo.get_node(source) is None:
+            raise ValueError(f"Source node '{source}' not found.")
+        if self.repo.get_node(target) is None:
+            raise ValueError(f"Target node '{target}' not found.")
+        if edge_type == EdgeType.parent_of:
+            err = self.graph.validate_hierarchy_edge(source, target)
+            if err:
+                raise ValueError(err)
+
+        for existing in self.repo.list_edges():
+            if existing.source == source and existing.target == target and existing.type == edge_type:
+                return existing.model_dump(mode="json")
+
+        edge = SpecEdge(
+            id=self.repo.next_edge_id(),
+            source=source,
+            target=target,
+            type=edge_type,
+            reason=reason,
+            origin=origin,
+        )
+        self.repo.save_edge(edge)
+        return edge.model_dump(mode="json")
+
+    def remove_edge(self, edge_id: str) -> bool:
+        return self.repo.delete_edge(edge_id)
