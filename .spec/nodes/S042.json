@@ -1,0 +1,52 @@
+{
+  "created_at": "2026-12-15T17:08:48.216361Z",
+  "history": [],
+  "id": "S042",
+  "kind": "spec",
+  "payload": {
+    "acceptance_criteria": [],
+    "assumptions": [],
+    "constraints": [],
+    "intent": "Allow existing repositories to initialize GroundControl into custom docs and formal directories while preserving manually managed AGENTS.md across CLI and dashboard wiki compilation.",
+    "notes": {},
+    "out_of_scope": [],
+    "requirements": [
+      {
+        "id": "R01",
+        "pattern": "event_driven",
+        "statement": "WHEN spec init is invoked with --docs-dir or --formal-dir, the system SHALL persist those validated paths in ProjectConfig before generating base wiki files."
+      },
+      {
+        "id": "R02",
+        "pattern": "ubiquitous",
+        "statement": "The repository markdown discovery service SHALL scan configured cfg.docs_dir rather than a hardcoded docs directory."
+      },
+      {
+        "id": "R03",
+        "pattern": "state_driven",
+        "statement": "WHILE ProjectConfig.manage_agents_md is false, spec wiki compile and the dashboard /docs compile action SHALL preserve existing AGENTS.md untouched unless explicitly overridden."
+      }
+    ],
+    "scenarios": [
+      {
+        "and_also": [],
+        "given": "an existing repository has docs/INDEX.md and a hand-written AGENTS.md",
+        "name": "Custom docs directory with protected AGENTS.md",
+        "then": "wiki files are created only under docs/groundcontrol, markdown discovery indexes docs/groundcontrol, and AGENTS.md remains untouched",
+        "when": "spec init --docs-dir docs/groundcontrol --no-agents-md is executed followed by wiki compilation in CLI or dashboard"
+      }
+    ],
+    "spec_schema": "sdd-v1"
+  },
+  "policy": {
+    "mode": "mutable",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "groundcontrol.cli",
+  "status": "active",
+  "title": "Safe existing-repository adoption with configurable docs_dir, formal_dir, and AGENTS.md protection",
+  "updated_at": "2026-12-15T17:08:48.216370Z"
+}

@@ -1,18 +1,18 @@
 {
-  "ast_hash": "5ed187e79b1576e744af2df6e6071c04bc7536c75e56107596270faf55698e3b",
+  "ast_hash": "c284991ff3371f5ac8a72880a8f80a4304b1a54383a09428f971fd26df9aa198",
   "candidates": [],
   "coverage": "direct",
   "dependency_mode": "conservative",
   "id": "B167",
   "kind": "class",
   "language": "python",
-  "line_end": 349,
-  "line_start": 101,
+  "line_end": 394,
+  "line_start": 125,
   "path": "src/groundcontrol/services/binding.py",
   "qualified_name": "groundcontrol.services.binding.BindingService",
   "signature_hash": "efa082fb3d449344ab641943a715920dd2c6c4f145bcf6687e2e90c11ba330f1",
-  "source_hash": "ae07396e126e4f8069410ed89960d0590f9000634c3796320961712b64f0f7db",
+  "source_hash": "be3ce0567b750ec621d5a4c641f8b6fa86160bfcea0a7425a88db4516ba6519d",
   "spec_id": "S004",
   "status": "resolved",
-  "updated_at": "2026-12-15T12:21:50.544118Z"
+  "updated_at": "2026-12-15T17:13:44.393191Z"
 }

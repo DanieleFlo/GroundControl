@@ -6,13 +6,13 @@
   "id": "B058",
   "kind": "function",
   "language": "python",
-  "line_end": 46,
-  "line_start": 32,
+  "line_end": 48,
+  "line_start": 34,
   "path": "src/groundcontrol/cli/commands/wiki.py",
   "qualified_name": "groundcontrol.cli.commands.wiki.wiki_ingest",
   "signature_hash": "0d7c40bec21042e35ad48a290639b83a9fdf8830bb1f1f15bd25a6513d16d326",
   "source_hash": "e81aa0ddc606ff55c3c96a252f07e765a40329ce4d13267ac2243fda7396d732",
   "spec_id": "S011",
   "status": "resolved",
-  "updated_at": "2026-12-15T14:35:15.387332Z"
+  "updated_at": "2026-12-15T17:12:37.698056Z"
 }

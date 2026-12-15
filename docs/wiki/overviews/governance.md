@@ -1,7 +1,7 @@
 ---
 id: overview:governance
 category: overviews
-snapshot: 3e0f08e79c1a
+snapshot: 2c32f2508d12
 summary: Protected specifications, inherited policies, and HITL approval history.
 ---
 
@@ -9,7 +9,7 @@ summary: Protected specifications, inherited policies, and HITL approval history
 
 # GroundControl — Governance Report
 
-> Generated deterministically from GroundControl IR | Snapshot: `3e0f08e79c1a`
+> Generated deterministically from GroundControl IR | Snapshot: `2c32f2508d12`
 
 
 ## Protected Entities
@@ -61,6 +61,8 @@ summary: Protected specifications, inherited policies, and HITL approval history
 | `S038` | Detect lost requirements during specification migrations | `mutable` | `approval_required` | `DOM001` |
 | `S039` | Exercise real graph canvas dimensions in browser tests | `mutable` | `approval_required` | `DOM001` |
 | `S040` | Keep the last complete wiki when page generation is interrupted | `mutable` | `approval_required` | `DOM001` |
+| `S041` | Robust pytest command detection for JUnit conformance evidence | `mutable` | `approval_required` | `DOM001` |
+| `S043` | Multi-language symbol binding registry supporting C, C++, CUDA, and Metal sources | `mutable` | `approval_required` | `DOM001` |
 | `THM001` | English-Only All-Surfaces Theorem | `inherit` | `approval_required` | `DOM001` |
 | `THM002` | Unified Verification Always-Run Tests & Snapshot Stability Theorem | `inherit` | `approval_required` | `DOM001` |
 | `THM003` | Conservative Policy Inheritance & Acyclic Hierarchy Theorem | `inherit` | `approval_required` | `DOM001` |
@@ -101,11 +103,15 @@ summary: Protected specifications, inherited policies, and HITL approval history
 | `THM038` | Changed requirements require a rationale and human approval | `inherit` | `approval_required` | `DOM001` |
 | `THM039` | Graph path and viewport bounds | `inherit` | `approval_required` | `DOM001` |
 | `THM040` | Failed publication retains the previous wiki | `inherit` | `approval_required` | `DOM001` |
+| `THM041` | Pytest command detection and non-duplicating JUnit attachment soundness | `inherit` | `approval_required` | `DOM001` |
+| `THM042` | Protected AGENTS.md preservation under manage_agents_md | `inherit` | `approval_required` | `DOM001` |
+| `THM043` | Multi-language binding lock invalidation and opt-in coverage soundness | `inherit` | `approval_required` | `DOM001` |
 
 ## Approval Requests History
 
 | ID | Category | Status | Title |
 |---|---|---|---|
+| `APR-030` | `workflow_human_gate` | `approved` | Workflow gate: TSK-029 (push_approval -> push) |
 | `APR-029` | `agent_decision_request` | `approved` | [Suggestion/dx] Keep the last complete wiki when page generation is interrupted |
 | `APR-028` | `agent_decision_request` | `approved` | [Suggestion/dx] Exercise real graph canvas dimensions in browser tests |
 | `APR-027` | `agent_decision_request` | `approved` | [Suggestion/dx] Detect lost requirements during specification migrations |

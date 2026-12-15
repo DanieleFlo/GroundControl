@@ -7,7 +7,7 @@ revision: 1
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 3e0f08e79c1a
+snapshot: 2c32f2508d12
 ---
 
 # FM005 — GroundControl.RetrievalWiki Formal Model
@@ -28,6 +28,7 @@ Formalizes Hybrid RRF search monotonicity/fallback and Three-Layer Karpathy LLM 
 - `parent_of` → [THM009 — Hybrid RRF Monotonicity & Lexical Fallback Theorem](../concepts/thm009-hybrid-rrf-monotonicity-lexical-fallback-theorem.md)
 - `parent_of` → [THM011 — Three-Layer LLM Wiki Immutability & Lint Soundness Theorem](../concepts/thm011-three-layer-llm-wiki-immutability-lint-soundness-theorem.md)
 - `parent_of` → [THM040 — Failed publication retains the previous wiki](../concepts/thm040-failed-publication-retains-the-previous-wiki.md)
+- `parent_of` → [THM042 — Protected AGENTS.md preservation under manage_agents_md](../concepts/thm042-protected-agents-md-preservation-under-manage-agents-md.md)
 
 ## Backlinks (Referenced By)
 

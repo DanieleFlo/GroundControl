@@ -1,0 +1,54 @@
+{
+  "created_at": "2026-12-15T17:08:47.727716Z",
+  "history": [],
+  "id": "S041",
+  "kind": "spec",
+  "payload": {
+    "acceptance_criteria": [],
+    "assumptions": [],
+    "constraints": [],
+    "intent": "Recognize pytest invocations across direct, path-qualified, module, and wrapper commands so spec run always generates JUnit XML conformance evidence without duplicating user flags.",
+    "notes": {},
+    "out_of_scope": [],
+    "requirements": [
+      {
+        "id": "R01",
+        "pattern": "event_driven",
+        "statement": "WHEN testing.command invokes pytest via bare name, explicit executable path, python -m pytest, or package-manager run wrappers under runner pytest, the system SHALL detect pytest and append JUnit XML evidence flags without duplicating existing --junitxml or junit_family options."
+      },
+      {
+        "id": "R02",
+        "pattern": "unwanted",
+        "statement": "IF conformance evidence is required and testing.command is not recognized as pytest, THEN the system SHALL report an explicit E402 runner-unsupported diagnostic instead of an ambiguous missing-evidence error."
+      }
+    ],
+    "scenarios": [
+      {
+        "and_also": [],
+        "given": "a project configures testing.command with .venv/bin/pytest or .venv\\\\Scripts\\\\pytest.exe and an active differential test node",
+        "name": "Explicit venv pytest path",
+        "then": "JUnit XML evidence is generated and conformance passes",
+        "when": "spec run executes the test suite"
+      },
+      {
+        "and_also": [],
+        "given": "a project configures a non-pytest command with an active differential test node",
+        "name": "Unsupported non-pytest runner",
+        "then": "spec run fails conformance with an explicit CONFORMANCE_RUNNER_UNSUPPORTED diagnostic",
+        "when": "spec run executes the test suite"
+      }
+    ],
+    "spec_schema": "sdd-v1"
+  },
+  "policy": {
+    "mode": "mutable",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "groundcontrol.compiler",
+  "status": "active",
+  "title": "Robust pytest command detection for JUnit conformance evidence",
+  "updated_at": "2026-12-15T17:08:47.727725Z"
+}

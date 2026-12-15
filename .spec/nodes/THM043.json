@@ -1,0 +1,23 @@
+{
+  "created_at": "2026-12-15T17:09:15.335710Z",
+  "history": [],
+  "id": "THM043",
+  "kind": "theorem",
+  "payload": {
+    "lean_theorem": "GroundControl.Graph.multilang_binding_grounding_and_optin_sound",
+    "module": "GroundControl.Graph",
+    "path": "formal/GroundControl/Graph.lean",
+    "statement": "Non-Python symbol hash changes invalidate spec.lock while Code-to-Spec coverage remains opt-in for non-Python extensions"
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "",
+  "status": "active",
+  "title": "Multi-language binding lock invalidation and opt-in coverage soundness",
+  "updated_at": "2026-12-15T17:09:15.335719Z"
+}

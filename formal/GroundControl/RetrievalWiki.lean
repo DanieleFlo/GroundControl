@@ -159,4 +159,15 @@ def publishPages (previous staged : List String) (success : Bool) :=
 theorem failed_publication_keeps_wiki (previous staged : List String) :
     publishPages previous staged false = previous := by rfl
 
+/-- `THM042` (`S042`): Default `AGENTS.md` compilation obeys `manage_agents_md`
+    and explicit `--no-agents-md` always preserves the existing file. -/
+def effectiveWriteAgentsMd (manageAgentsMd : Bool) (overrideFlag : Option Bool) : Bool :=
+  overrideFlag.getD manageAgentsMd
+
+theorem protected_agents_md_preserved (manageAgentsMd : Bool) :
+    effectiveWriteAgentsMd false none = false ∧
+    effectiveWriteAgentsMd manageAgentsMd (some false) = false ∧
+    effectiveWriteAgentsMd true none = true := by
+  simp [effectiveWriteAgentsMd]
+
 end GroundControl.RetrievalWiki

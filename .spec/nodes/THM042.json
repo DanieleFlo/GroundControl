@@ -1,0 +1,23 @@
+{
+  "created_at": "2026-12-15T17:09:14.890537Z",
+  "history": [],
+  "id": "THM042",
+  "kind": "theorem",
+  "payload": {
+    "lean_theorem": "GroundControl.RetrievalWiki.protected_agents_md_preserved",
+    "module": "GroundControl.RetrievalWiki",
+    "path": "formal/GroundControl/RetrievalWiki.lean",
+    "statement": "Default wiki compilation respects manage_agents_md and explicit --no-agents-md always preserves AGENTS.md"
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "",
+  "status": "active",
+  "title": "Protected AGENTS.md preservation under manage_agents_md",
+  "updated_at": "2026-12-15T17:09:14.890546Z"
+}

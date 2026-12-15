@@ -7,7 +7,7 @@ revision: 4
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 3e0f08e79c1a
+snapshot: 2c32f2508d12
 ---
 
 # S014 — Lean 4 Formalization Alignment and Separate Guarantee Matrix

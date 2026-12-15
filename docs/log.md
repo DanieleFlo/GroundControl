@@ -455,3 +455,11 @@
 ## [2026-12-15] lint | Wiki lint PASSED
 - Pages checked: 107, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
 
+## [2026-12-15] compile | Compiled LLM Wiki for snapshot 2c32f2508d12
+- Overviews: 7, Entities: 54, Concepts: 46, Comparisons: 3
+- Summaries preserved: 3, Pruned stale pages: 0
+- Generated AGENTS.md (11033 bytes)
+
+## [2026-12-15] lint | Wiki lint PASSED
+- Pages checked: 113, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+

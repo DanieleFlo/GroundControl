@@ -1,6 +1,6 @@
 # GroundControl — LLM Wiki Index
 
-> Content-oriented knowledge catalog compiled from GroundControl IR | Snapshot: `3e0f08e79c1a`
+> Content-oriented knowledge catalog compiled from GroundControl IR | Snapshot: `2c32f2508d12`
 > Start here when querying repository knowledge; raw immutable sources live in `raw/`, chronological history in [log.md](log.md).
 
 ## Overviews (7)
@@ -13,7 +13,7 @@
 - [GroundControl — Verification Report](wiki/overviews/verification.md) — Latest verification run checks, diagnostics, and test results.
 - [GroundControl — Workflows Report](wiki/overviews/workflows.md) — Configurable agent workflows, state transitions, and approval gates.
 
-## Entities (Domains, Specs, Contracts, Models) (51)
+## Entities (Domains, Specs, Contracts, Models) (54)
 
 - [DOM001 — Core Knowledge & Verification Engine](wiki/entities/dom001-core-knowledge-verification-engine.md) — Core Knowledge & Verification Engine
 - [DOM002 — Governance & Human-in-the-Loop Approvals](wiki/entities/dom002-governance-human-in-the-loop-approvals.md) — Governance & Human-in-the-Loop Approvals
@@ -65,9 +65,12 @@
 - [S038 — Detect lost requirements during specification migrations](wiki/entities/s038-detect-lost-requirements-during-specification-migrations.md) — For schema migrations show removed clauses alongside their destination requirement IDs. Require an explicit rationale for unmatched clauses…
 - [S039 — Exercise real graph canvas dimensions in browser tests](wiki/entities/s039-exercise-real-graph-canvas-dimensions-in-browser-tests.md) — Add a resize assertion for the canvas and test navigable path persistence over multiple edges.
 - [S040 — Keep the last complete wiki when page generation is interrupted](wiki/entities/s040-keep-the-last-complete-wiki-when-page-generation-is-interrupted.md) — Stage generated pages before publishing, report the failed page clearly and preserve previously valid documents on write failures.
+- [S041 — Robust pytest command detection for JUnit conformance evidence](wiki/entities/s041-robust-pytest-command-detection-for-junit-conformance-evidence.md) — Recognize pytest invocations across direct, path-qualified, module, and wrapper commands so spec run always generates JUnit XML conformance…
+- [S042 — Safe existing-repository adoption with configurable docs_dir, formal_dir, and AGENTS.md protection](wiki/entities/s042-safe-existing-repository-adoption-with-configurable-docs-dir-for.md) — Allow existing repositories to initialize GroundControl into custom docs and formal directories while preserving manually managed AGENTS.md…
+- [S043 — Multi-language symbol binding registry supporting C, C++, CUDA, and Metal sources](wiki/entities/s043-multi-language-symbol-binding-registry-supporting-c-c-cuda-and-m.md) — Resolve, fingerprint, preview, and ground leaf specifications against non-Python C/C++/CUDA/Metal symbols via an extensible per-extension…
 - [T001 — Python-to-Lean 4 Differential Conformance Test Suite](wiki/entities/t001-python-to-lean-4-differential-conformance-test-suite.md) — Verify Python Service Layer behavior conforms to all kernel-checked Lean 4 models across policy inheritance, HITL gates, workflow…
 
-## Concepts (Invariants, Constraints, Theorems) (43)
+## Concepts (Invariants, Constraints, Theorems) (46)
 
 - [S001 — Strict English-Only Repository Language](wiki/concepts/s001-strict-english-only-repository-language.md) — Enforce strict English across every repository source file, CLI response, UI label, test, and specification.
 - [S003 — Acyclic Specification Hierarchy and Conservative Policy Inheritance](wiki/concepts/s003-acyclic-specification-hierarchy-and-conservative-policy-inherita.md) — Maintain a strictly acyclic `parent_of` hierarchy, enforce conservative policy inheritance, and guarantee Trunk-Branch-Leaf grounding…
@@ -112,6 +115,9 @@
 - [THM038 — Changed requirements require a rationale and human approval](wiki/concepts/thm038-changed-requirements-require-a-rationale-and-human-approval.md) — Changed requirements require a rationale and human approval
 - [THM039 — Graph path and viewport bounds](wiki/concepts/thm039-graph-path-and-viewport-bounds.md) — Graph path and viewport bounds
 - [THM040 — Failed publication retains the previous wiki](wiki/concepts/thm040-failed-publication-retains-the-previous-wiki.md) — Failed publication retains the previous wiki
+- [THM041 — Pytest command detection and non-duplicating JUnit attachment soundness](wiki/concepts/thm041-pytest-command-detection-and-non-duplicating-junit-attachment-so.md) — Pytest command detection and non-duplicating JUnit attachment soundness
+- [THM042 — Protected AGENTS.md preservation under manage_agents_md](wiki/concepts/thm042-protected-agents-md-preservation-under-manage-agents-md.md) — Protected AGENTS.md preservation under manage_agents_md
+- [THM043 — Multi-language binding lock invalidation and opt-in coverage soundness](wiki/concepts/thm043-multi-language-binding-lock-invalidation-and-opt-in-coverage-sou.md) — Multi-language binding lock invalidation and opt-in coverage soundness
 
 ## Comparisons & Decisions (3)
 

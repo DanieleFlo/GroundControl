@@ -192,4 +192,23 @@ theorem complexity_gate_monotone (l s c l' s' c' limit : Nat)
   unfold fileCost at *
   omega
 
+/-- `THM041` (`S041`): Pytest command detection attaches JUnit XML conformance evidence
+    whenever the runner and command represent pytest, never duplicates an existing
+    `--junitxml` option, and rejects unrecognized runners cleanly. -/
+def pytestEvidenceAttached (runnerIsPytest hasPytestToken : Bool) : Bool :=
+  runnerIsPytest && hasPytestToken
+
+def shouldAppendJunitFlag (runnerIsPytest hasPytestToken hasExistingJunit : Bool) : Bool :=
+  pytestEvidenceAttached runnerIsPytest hasPytestToken && !hasExistingJunit
+
+theorem pytest_junit_attachment_sound (runnerIsPytest hasPytestToken hasExistingJunit : Bool) :
+    (runnerIsPytest = true → hasPytestToken = true →
+      pytestEvidenceAttached runnerIsPytest hasPytestToken = true) ∧
+    (hasExistingJunit = true →
+      shouldAppendJunitFlag runnerIsPytest hasPytestToken hasExistingJunit = false) ∧
+    ((runnerIsPytest = false ∨ hasPytestToken = false) →
+      pytestEvidenceAttached runnerIsPytest hasPytestToken = false) := by
+  cases runnerIsPytest <;> cases hasPytestToken <;> cases hasExistingJunit <;>
+    simp [pytestEvidenceAttached, shouldAppendJunitFlag]
+
 end GroundControl.Verification

@@ -1,0 +1,18 @@
+{
+  "ast_hash": "c22e239f009facfde27bbbb2c046c6bfad7aa6c39121c1b0ad1198351be31804",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B250",
+  "kind": "method",
+  "language": "python",
+  "line_end": 140,
+  "line_start": 121,
+  "path": "src/groundcontrol/storage/repository.py",
+  "qualified_name": "groundcontrol.storage.repository.SpecRepository.list_markdown_docs",
+  "signature_hash": "41011a5aeb9993f5a99399ab39add7f971f0a93860b2c81b34755c689d906800",
+  "source_hash": "d0728f6a9ec0e57d319693341688cd3b061756215a4febe63b5311ce49aa51ff",
+  "spec_id": "S042",
+  "status": "resolved",
+  "updated_at": "2026-12-15T17:13:42.681444Z"
+}

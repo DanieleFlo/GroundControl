@@ -78,6 +78,18 @@ def test_explorer_controls(tmp_path: Path):
                 assert not series["labelLayout"]["hideOverlap"]
                 assert displayed["DOM003"]["symbolSize"] > displayed["S007"]["symbolSize"]
                 assert sum(edge["lineStyle"].get("width", 1) > 1 for edge in series["links"]) >= 2
+                # Clicking an already-visited node via neighbor button rewinds the path (`follow` -> `go_back`)
+                neighbor_s007 = next(
+                    b
+                    for b in user.find(
+                        kind=ui.button, content="Optional NiceGUI Frontend Dashboard (S007)"
+                    ).elements
+                    if "gc-graph-path" not in b.parent_slot.parent.classes
+                )
+                next(e.handler for e in neighbor_s007._event_listeners.values() if e.type == "click")(
+                    None
+                )
+                await user.should_see("S007 and direct neighbors")
                 user.find(
                     kind=ui.button, content="Route-specific dashboard loading skeletons"
                 ).click()

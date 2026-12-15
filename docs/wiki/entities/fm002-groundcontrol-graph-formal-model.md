@@ -7,7 +7,7 @@ revision: 1
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 3e0f08e79c1a
+snapshot: 2c32f2508d12
 ---
 
 # FM002 — GroundControl.Graph Formal Model
@@ -30,6 +30,7 @@ Formalizes specification hierarchy acyclicity, conservative policy inheritance, 
 - `parent_of` → [THM014 — Separate Model Proof vs Code Conformance Guarantee Matrix Theorem](../concepts/thm014-separate-model-proof-vs-code-conformance-guarantee-matrix-theore.md)
 - `parent_of` → [THM023 — Trunk-Branch-Leaf Dual Specification & Lean Grounding Theorem](../concepts/thm023-trunk-branch-leaf-dual-specification-lean-grounding-theorem.md)
 - `parent_of` → [THM026 — Transparent Code Exclusions & Protected .spec/ Boundary Theorem](../concepts/thm026-transparent-code-exclusions-protected-spec-boundary-theorem.md)
+- `parent_of` → [THM043 — Multi-language binding lock invalidation and opt-in coverage soundness](../concepts/thm043-multi-language-binding-lock-invalidation-and-opt-in-coverage-sou.md)
 
 ## Backlinks (Referenced By)
 

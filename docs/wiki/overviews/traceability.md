@@ -1,7 +1,7 @@
 ---
 id: overview:traceability
 category: overviews
-snapshot: 3e0f08e79c1a
+snapshot: 2c32f2508d12
 summary: End-to-end links from specifications to code bindings and formal artifacts.
 ---
 
@@ -9,7 +9,7 @@ summary: End-to-end links from specifications to code bindings and formal artifa
 
 # GroundControl — Traceability Report
 
-> Generated deterministically from GroundControl IR | Snapshot: `3e0f08e79c1a`
+> Generated deterministically from GroundControl IR | Snapshot: `2c32f2508d12`
 
 
 | Spec | Kind | Policy | Code Bindings | Formal Refs |
@@ -70,6 +70,9 @@ summary: End-to-end links from specifications to code bindings and formal artifa
 | `S038` Detect lost requirements during specification migrations | `spec` | `approval_required` | `groundcontrol.services.specifications.SpecificationService._review_requirements` (resolved) | THM038 |
 | `S039` Exercise real graph canvas dimensions in browser tests | `spec` | `approval_required` | `groundcontrol.dashboard.pages.graph.register_graph_page` (resolved) | THM039 |
 | `S040` Keep the last complete wiki when page generation is interrupted | `spec` | `approval_required` | `groundcontrol.services.wiki.WikiService._publish_pages` (resolved) | THM040 |
+| `S041` Robust pytest command detection for JUnit conformance evidence | `spec` | `approval_required` | `groundcontrol.services.compiler.is_pytest_command` (resolved) | THM041 |
+| `S042` Safe existing-repository adoption with configurable docs_dir, formal_dir, and AGENTS.md protection | `spec` | `mutable` | `groundcontrol.cli.app.init` (resolved), `groundcontrol.storage.repository.SpecRepository.list_markdown_docs` (resolved) | THM042 |
+| `S043` Multi-language symbol binding registry supporting C, C++, CUDA, and Metal sources | `spec` | `approval_required` | `groundcontrol.services.symbol_resolvers.SymbolResolver` (resolved), `groundcontrol.services.symbol_resolvers.CFamilySymbolResolver` (resolved), `groundcontrol.services.symbol_resolvers.build_symbol_resolver_registry` (resolved), `groundcontrol.services.symbol_resolvers.preview_language_for_path` (resolved) | THM043 |
 | `T001` Python-to-Lean 4 Differential Conformance Test Suite | `test` | `mutable` | - | - |
 | `THM001` English-Only All-Surfaces Theorem | `theorem` | `approval_required` | - | - |
 | `THM002` Unified Verification Always-Run Tests & Snapshot Stability Theorem | `theorem` | `approval_required` | - | - |
@@ -111,3 +114,6 @@ summary: End-to-end links from specifications to code bindings and formal artifa
 | `THM038` Changed requirements require a rationale and human approval | `theorem` | `approval_required` | - | - |
 | `THM039` Graph path and viewport bounds | `theorem` | `approval_required` | - | - |
 | `THM040` Failed publication retains the previous wiki | `theorem` | `approval_required` | - | - |
+| `THM041` Pytest command detection and non-duplicating JUnit attachment soundness | `theorem` | `approval_required` | - | - |
+| `THM042` Protected AGENTS.md preservation under manage_agents_md | `theorem` | `approval_required` | - | - |
+| `THM043` Multi-language binding lock invalidation and opt-in coverage soundness | `theorem` | `approval_required` | - | - |

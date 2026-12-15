@@ -7,7 +7,7 @@ revision: 2
 status: active
 effective_policy: mutable
 policy_source: S010
-snapshot: 3e0f08e79c1a
+snapshot: 2c32f2508d12
 ---
 
 # S010 — Modern Baseline CSS Design System for Frontend

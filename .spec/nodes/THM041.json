@@ -1,0 +1,23 @@
+{
+  "created_at": "2026-12-15T17:09:14.442726Z",
+  "history": [],
+  "id": "THM041",
+  "kind": "theorem",
+  "payload": {
+    "lean_theorem": "GroundControl.Verification.pytest_junit_attachment_sound",
+    "module": "GroundControl.Verification",
+    "path": "formal/GroundControl/Verification.lean",
+    "statement": "Pytest commands attach JUnit XML evidence without duplicating existing --junitxml options and unrecognized runners fail closed"
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "",
+  "status": "active",
+  "title": "Pytest command detection and non-duplicating JUnit attachment soundness",
+  "updated_at": "2026-12-15T17:09:14.442735Z"
+}

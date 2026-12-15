@@ -126,14 +126,14 @@ class SpecRepository:
         exclusions = ExclusionService(self)
         rules = exclusions.list_rules()
         candidates: list[Path] = list(sorted(self.project_root.glob("*.md")))
-        docs_dir = self.project_root / "docs"
-        if docs_dir.is_dir():
+        docs_dir = self.resolve_project_path(self.load_config().docs_dir)
+        if docs_dir is not None and docs_dir.is_dir():
             candidates.extend(sorted(docs_dir.rglob("*.md")))
+        unique_paths = list(dict.fromkeys(path.resolve() for path in candidates if path.is_file()))
         return [
-            path.resolve()
-            for path in candidates
-            if path.is_file()
-            and exclusions.matches_path(
+            path
+            for path in unique_paths
+            if exclusions.matches_path(
                 self.relative_posix(path), scope=ExclusionScope.search, rules=rules
             )
             is None

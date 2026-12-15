@@ -1,0 +1,18 @@
+{
+  "ast_hash": "6939c9cea51a42873b2af0523f23dcd798bd9d03da099da3ea6041d62654e949",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B251",
+  "kind": "class",
+  "language": "python",
+  "line_end": 63,
+  "line_start": 58,
+  "path": "src/groundcontrol/services/symbol_resolvers.py",
+  "qualified_name": "groundcontrol.services.symbol_resolvers.SymbolResolver",
+  "signature_hash": "09884483c0fc3dc5214c974001d3fb7d2816217a803449c5ab865be1258af93f",
+  "source_hash": "c142ddc0a1149497479c5f16885804c17d386a48ed8f11128db324a36d464941",
+  "spec_id": "S043",
+  "status": "resolved",
+  "updated_at": "2026-12-15T17:13:43.123868Z"
+}

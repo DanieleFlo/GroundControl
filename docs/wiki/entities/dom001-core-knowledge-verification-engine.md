@@ -7,7 +7,7 @@ revision: 1
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 3e0f08e79c1a
+snapshot: 2c32f2508d12
 ---
 
 # DOM001 — Core Knowledge & Verification Engine
@@ -54,6 +54,8 @@ Core Knowledge & Verification Engine
 - `parent_of` → [S038 — Detect lost requirements during specification migrations](../entities/s038-detect-lost-requirements-during-specification-migrations.md)
 - `parent_of` → [S039 — Exercise real graph canvas dimensions in browser tests](../entities/s039-exercise-real-graph-canvas-dimensions-in-browser-tests.md)
 - `parent_of` → [S040 — Keep the last complete wiki when page generation is interrupted](../entities/s040-keep-the-last-complete-wiki-when-page-generation-is-interrupted.md)
+- `parent_of` → [S041 — Robust pytest command detection for JUnit conformance evidence](../entities/s041-robust-pytest-command-detection-for-junit-conformance-evidence.md)
+- `parent_of` → [S043 — Multi-language symbol binding registry supporting C, C++, CUDA, and Metal sources](../entities/s043-multi-language-symbol-binding-registry-supporting-c-c-cuda-and-m.md)
 
 ## Backlinks (Referenced By)
 

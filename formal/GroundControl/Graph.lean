@@ -305,4 +305,24 @@ theorem exclusions_transparent_and_bounded
     unfold exclusionApplies
     simp [hSpec]
 
+/-- `THM043` (`S043`): Non-Python bindings invalidate the verified lock whenever their
+    normalized fingerprint changes, while Code-to-Spec coverage stays Python-first
+    and opt-in for non-Python extensions. -/
+def bindingLockValid (savedHash currentHash : Nat) : Bool :=
+  savedHash == currentHash
+
+def extensionRequiresCoverage (isPython optedIn : Bool) : Bool :=
+  isPython || optedIn
+
+theorem multilang_binding_grounding_and_optin_sound
+    (savedHash currentHash : Nat) (optedIn : Bool) :
+    (savedHash ≠ currentHash → bindingLockValid savedHash currentHash = false) ∧
+    extensionRequiresCoverage true optedIn = true ∧
+    extensionRequiresCoverage false false = false := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro hNe
+    simp [bindingLockValid, hNe]
+  · simp [extensionRequiresCoverage]
+  · simp [extensionRequiresCoverage]
+
 end GroundControl.Graph

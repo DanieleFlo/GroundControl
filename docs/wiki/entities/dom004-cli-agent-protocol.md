@@ -7,7 +7,7 @@ revision: 1
 status: active
 effective_policy: mutable
 policy_source: DOM004
-snapshot: 3e0f08e79c1a
+snapshot: 2c32f2508d12
 ---
 
 # DOM004 — CLI & Agent Protocol
@@ -24,6 +24,7 @@ CLI & Agent Protocol
 - `parent_of` → [S020 — Coverage Reporting, Fast Static Inspection, and Lean Formal Artifact CLI](../entities/s020-coverage-reporting-fast-static-inspection-and-lean-formal-artifa.md)
 - `parent_of` → [T001 — Python-to-Lean 4 Differential Conformance Test Suite](../entities/t001-python-to-lean-4-differential-conformance-test-suite.md)
 - `parent_of` → [S028 — Single-Command Non-Destructive Project Init, Bundled Agent Skills, and AGENTS.md Skill Discovery](../entities/s028-single-command-non-destructive-project-init-bundled-agent-skills.md)
+- `parent_of` → [S042 — Safe existing-repository adoption with configurable docs_dir, formal_dir, and AGENTS.md protection](../entities/s042-safe-existing-repository-adoption-with-configurable-docs-dir-for.md)
 
 ## Backlinks (Referenced By)
 

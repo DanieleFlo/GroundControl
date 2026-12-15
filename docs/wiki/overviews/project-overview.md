@@ -1,7 +1,7 @@
 ---
 id: overview:project-overview
 category: overviews
-snapshot: 3e0f08e79c1a
+snapshot: 2c32f2508d12
 summary: High-level project summary, metrics, and architecture diagram.
 ---
 
@@ -9,7 +9,7 @@ summary: High-level project summary, metrics, and architecture diagram.
 
 # GroundControl — Overview Report
 
-> Generated deterministically from GroundControl IR | Snapshot: `3e0f08e79c1a`
+> Generated deterministically from GroundControl IR | Snapshot: `2c32f2508d12`
 
 
 Machine-first infrastructure for AI-assisted software development with structured specs, Lean 4 formalization, continuous verification, HITL approvals, and NiceGUI dashboard.
@@ -18,12 +18,12 @@ Machine-first infrastructure for AI-assisted software development with structure
 
 | Dimension | Value |
 |---|---|
-| Specifications / Nodes | 97 |
-| Code Bindings | 245 |
+| Specifications / Nodes | 103 |
+| Code Bindings | 252 |
 | Instructions | 17 |
 | Pending Approvals | 0 |
-| Last Run | R046 (PASSED) |
-| Last Verified Run | R046 |
+| Last Run | R047 (PASSED) |
+| Last Verified Run | R047 |
 
 ## Architecture Diagram
 
@@ -85,6 +85,9 @@ flowchart TD
     S038["S038: Detect lost requirements during specification migrations"]
     S039["S039: Exercise real graph canvas dimensions in browser tests"]
     S040["S040: Keep the last complete wiki when page generation is interrupted"]
+    S041["S041: Robust pytest command detection for JUnit conformance evidence"]
+    S042["S042: Safe existing-repository adoption with configurable docs_dir, formal_dir, and AGENTS.md protection"]
+    S043["S043: Multi-language symbol binding registry supporting C, C++, CUDA, and Metal sources"]
     T001["T001: Python-to-Lean 4 Differential Conformance Test Suite"]
     THM001["THM001: English-Only All-Surfaces Theorem"]
     THM002["THM002: Unified Verification Always-Run Tests & Snapshot Stability Theorem"]
@@ -126,6 +129,9 @@ flowchart TD
     THM038["THM038: Changed requirements require a rationale and human approval"]
     THM039["THM039: Graph path and viewport bounds"]
     THM040["THM040: Failed publication retains the previous wiki"]
+    THM041["THM041: Pytest command detection and non-duplicating JUnit attachment soundness"]
+    THM042["THM042: Protected AGENTS.md preservation under manage_agents_md"]
+    THM043["THM043: Multi-language binding lock invalidation and opt-in coverage soundness"]
     PRJ001 -->|"parent_of"| DOM001
     PRJ001 -->|"parent_of"| DOM002
     PRJ001 -->|"parent_of"| DOM003
@@ -358,4 +364,13 @@ flowchart TD
     DOM001 -->|"parent_of"| S040
     FM005 -->|"parent_of"| THM040
     THM040 -->|"formalizes"| S040
+    DOM001 -->|"parent_of"| S041
+    DOM004 -->|"parent_of"| S042
+    DOM001 -->|"parent_of"| S043
+    FM003 -->|"parent_of"| THM041
+    THM041 -->|"formalizes"| S041
+    FM005 -->|"parent_of"| THM042
+    THM042 -->|"formalizes"| S042
+    FM002 -->|"parent_of"| THM043
+    THM043 -->|"formalizes"| S043
 ```

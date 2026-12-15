@@ -7,7 +7,7 @@ revision: 1
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 3e0f08e79c1a
+snapshot: 2c32f2508d12
 ---
 
 # FM003 — GroundControl.Verification Formal Model
@@ -30,6 +30,7 @@ Formalizes unified verification pipeline guarantees, snapshot-stable lock update
 - `parent_of` → [THM030 — Changed verification inputs invalidate a stable snapshot](../concepts/thm030-changed-verification-inputs-invalidate-a-stable-snapshot.md)
 - `parent_of` → [THM031 — Missing, skipped or failed evidence prevents conformance](../concepts/thm031-missing-skipped-or-failed-evidence-prevents-conformance.md)
 - `parent_of` → [THM032 — Increasing file metrics preserves a refactoring requirement](../concepts/thm032-increasing-file-metrics-preserves-a-refactoring-requirement.md)
+- `parent_of` → [THM041 — Pytest command detection and non-duplicating JUnit attachment soundness](../concepts/thm041-pytest-command-detection-and-non-duplicating-junit-attachment-so.md)
 
 ## Backlinks (Referenced By)
 

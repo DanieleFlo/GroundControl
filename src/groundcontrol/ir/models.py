@@ -427,9 +427,11 @@ class ProjectConfig(BaseModel):
     default_policy: PolicyMode = PolicyMode.mutable
     docs_dir: str = "docs"
     formal_dir: str = "formal"
+    manage_agents_md: bool = True
     require_lean: bool = False
     require_sdd_schema: bool = False
     required_coverage_paths: list[str] = Field(default_factory=list)
+    required_coverage_extensions: list[str] = Field(default_factory=lambda: [".py"])
     exclusions: list[ExclusionRule] = Field(default_factory=list)
     approval_modes: dict[str, str] = Field(
         default_factory=lambda: {

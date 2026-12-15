@@ -100,6 +100,12 @@ def init(
     default_policy: PolicyMode = typer.Option(
         PolicyMode.mutable, "--default-policy", help="Default governance policy."
     ),
+    docs_dir: str = typer.Option(
+        "docs", "--docs-dir", help="Relative directory for GroundControl LLM Wiki documentation."
+    ),
+    formal_dir: str = typer.Option(
+        "formal", "--formal-dir", help="Relative directory for Lean 4 formal models and proofs."
+    ),
     no_agents_md: bool = typer.Option(
         False, "--no-agents-md", help="Do not create or update AGENTS.md."
     ),
@@ -141,6 +147,8 @@ def init(
             project_name=name,
             description=description,
             default_policy=default_policy,
+            docs_dir=docs_dir,
+            formal_dir=formal_dir,
             write_agents_md=not no_agents_md,
             agents_mode=agents_mode,
             write_docs=not no_docs,
@@ -391,7 +399,7 @@ def bind(
     module: str | None = typer.Option(
         None, "--module", help="Bulk-bind all uncovered public symbols in this Python file."
     ),
-    kind: str = typer.Option("function", "--kind", help="Symbol kind: function|method|class."),
+    kind: str = typer.Option("function", "--kind", help="Symbol kind: function|method|class|struct|enum."),
 ) -> None:
     """Register or refresh a single code binding or bulk-bind a module for a specification."""
     eng = get_runtime(ctx).engine()

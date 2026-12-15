@@ -1,14 +1,19 @@
-"""Static Python AST symbol binding, fingerprinting, safe source preview, and coverage."""
+"""Static multi-language symbol binding, fingerprinting, safe source preview, and coverage."""
 
 from __future__ import annotations
 
 import ast
 import hashlib
 import textwrap
+from pathlib import Path
 from typing import Any
 
 from groundcontrol.ir.models import BindingRecord, BindingStatus, ExclusionScope, utc_now
 from groundcontrol.services.exclusions import ExclusionService, parse_inline_directives
+from groundcontrol.services.symbol_resolvers import (
+    SymbolResolver,
+    build_symbol_resolver_registry,
+)
 from groundcontrol.storage.repository import SpecRepository
 
 
@@ -66,6 +71,7 @@ class _SymbolVisitor(ast.NodeVisitor):
                 "qualified_name": self._qualname(node.name),
                 "local_name": self._short_qualname(node.name),
                 "kind": "class",
+                "language": "python",
                 "node": node,
                 "lineno": node.lineno,
                 "end_lineno": node.end_lineno or node.lineno,
@@ -82,6 +88,7 @@ class _SymbolVisitor(ast.NodeVisitor):
                 "qualified_name": self._qualname(node.name),
                 "local_name": self._short_qualname(node.name),
                 "kind": "method" if self.stack else "function",
+                "language": "python",
                 "node": node,
                 "lineno": node.lineno,
                 "end_lineno": node.end_lineno or node.lineno,
@@ -98,11 +105,34 @@ class _SymbolVisitor(ast.NodeVisitor):
         self._visit_func(node)
 
 
+class _PythonAstResolver:
+    """Static Python AST symbol resolver used by BindingService."""
+
+    def discover(self, source: str, rel_path: str) -> list[dict[str, Any]]:
+        tree = ast.parse(source, filename=rel_path)
+        visitor = _SymbolVisitor(BindingService._module_prefix(rel_path))
+        visitor.visit(tree)
+        return visitor.symbols
+
+    def fingerprint(self, snippet: str, symbol: dict[str, Any]) -> tuple[str, str, str]:
+        return (
+            sha256_text(snippet, prefix="source-v1"),
+            ast_fingerprint(snippet),
+            signature_fingerprint(symbol["node"]),
+        )
+
+
 class BindingService:
-    """Resolves Python code symbols statically and tracks candidate/verified fingerprints."""
+    """Resolves code symbols statically via per-extension resolvers and tracks fingerprints."""
 
     def __init__(self, repo: SpecRepository) -> None:
         self.repo = repo
+        self._resolvers: dict[str, SymbolResolver] = build_symbol_resolver_registry(
+            _PythonAstResolver()
+        )
+
+    def _resolver_for(self, rel_path: str) -> SymbolResolver | None:
+        return self._resolvers.get(Path(rel_path).suffix.lower())
 
     def list_bindings(self) -> list[BindingRecord]:
         return self.repo.list_bindings()
@@ -131,23 +161,22 @@ class BindingService:
         return norm.replace("/", ".").strip(".")
 
     def discover_file_symbols(self, rel_path: str) -> list[dict[str, Any]]:
-        """Parse a Python file statically and list symbols."""
+        """Parse a supported source file statically and list symbols."""
+        resolver = self._resolver_for(rel_path)
         target = self.repo.resolve_project_path(rel_path)
-        if target is None or not target.is_file():
+        if resolver is None or target is None or not target.is_file():
             return []
         try:
             source = target.read_text(encoding="utf-8")
-            tree = ast.parse(source, filename=str(target))
+            return resolver.discover(source, rel_path)
         except (OSError, SyntaxError):
             return []
-        visitor = _SymbolVisitor(self._module_prefix(rel_path))
-        visitor.visit(tree)
-        return visitor.symbols
 
     def resolve_binding(self, binding: BindingRecord) -> BindingRecord:
         """Resolve symbol on disk and refresh observed hashes (without altering spec.lock)."""
         target = self.repo.resolve_project_path(binding.path)
-        if target is None or not target.is_file():
+        resolver = self._resolver_for(binding.path)
+        if target is None or not target.is_file() or resolver is None:
             binding.status = BindingStatus.missing
             binding.source_hash = ""
             binding.ast_hash = ""
@@ -161,18 +190,15 @@ class BindingService:
         try:
             full_source = target.read_text(encoding="utf-8")
             lines = full_source.splitlines()
-            tree = ast.parse(full_source, filename=str(target))
+            symbols = resolver.discover(full_source, binding.path)
         except (OSError, SyntaxError):
             binding.status = BindingStatus.error
             binding.updated_at = utc_now()
             return binding
 
-        visitor = _SymbolVisitor(self._module_prefix(binding.path))
-        visitor.visit(tree)
-
         matches = [
             s
-            for s in visitor.symbols
+            for s in symbols
             if binding.qualified_name in (s["qualified_name"], s["local_name"], s["name"])
         ]
         exact = [s for s in matches if s["qualified_name"] == binding.qualified_name]
@@ -190,7 +216,7 @@ class BindingService:
             binding.signature_hash = ""
             binding.line_start = None
             binding.line_end = None
-            binding.candidates = [s["qualified_name"] for s in visitor.symbols[:8]]
+            binding.candidates = [s["qualified_name"] for s in symbols[:8]]
         elif len(matches) > 1:
             binding.status = BindingStatus.ambiguous
             binding.candidates = [s["qualified_name"] for s in matches]
@@ -199,13 +225,15 @@ class BindingService:
             start = sym["lineno"]
             end = sym["end_lineno"]
             snippet = "\n".join(lines[start - 1 : end])
+            src_hash, ast_hash, sig_hash = resolver.fingerprint(snippet, sym)
             binding.status = BindingStatus.resolved
+            binding.language = sym.get("language", binding.language)
             binding.kind = sym["kind"]
             binding.line_start = start
             binding.line_end = end
-            binding.source_hash = sha256_text(snippet, prefix="source-v1")
-            binding.ast_hash = ast_fingerprint(snippet)
-            binding.signature_hash = signature_fingerprint(sym["node"])
+            binding.source_hash = src_hash
+            binding.ast_hash = ast_hash
+            binding.signature_hash = sig_hash
             binding.candidates = []
 
         binding.updated_at = utc_now()
@@ -220,7 +248,7 @@ class BindingService:
         kind: str = "function",
         binding_id: str | None = None,
     ) -> BindingRecord:
-        """Create or update a candidate code binding and resolve its current AST hashes."""
+        """Create or update a candidate code binding and resolve its current hashes."""
         norm_path = path.replace("\\", "/")
         existing = self.repo.get_binding(binding_id) if binding_id else None
         if existing is None and binding_id is None:
@@ -268,8 +296,15 @@ class BindingService:
         cfg = self.repo.load_config()
         exclusions = ExclusionService(self.repo)
         rules = list(cfg.exclusions)
+        allowed_exts = {
+            ext.lower() if ext.startswith(".") else f".{ext.lower()}"
+            for ext in (cfg.required_coverage_extensions or [".py"])
+        }
         bindings = self.repo.list_bindings()
         bound_names = {b.qualified_name for b in bindings if b.status == BindingStatus.resolved}
+        bound_by_file = {
+            (b.path, b.qualified_name) for b in bindings if b.status == BindingStatus.resolved
+        }
         total_discovered = 0
         total_required = 0
         covered_required = 0
@@ -282,12 +317,17 @@ class BindingService:
             folder = self.repo.resolve_project_path(rel_dir)
             if folder is None or not folder.exists():
                 continue
-            files = [folder] if folder.is_file() else sorted(folder.rglob("*.py"))
-            for py_file in files:
-                if py_file.name.startswith("_"):
+            if folder.is_file():
+                files = [folder] if folder.suffix.lower() in allowed_exts else []
+            else:
+                files = sorted(
+                    p for p in folder.rglob("*") if p.is_file() and p.suffix.lower() in allowed_exts
+                )
+            for src_file in files:
+                if src_file.suffix.lower() == ".py" and src_file.name.startswith("_"):
                     continue
-                rel = self.repo.relative_posix(py_file)
-                source = py_file.read_text(encoding="utf-8", errors="replace")
+                rel = self.repo.relative_posix(src_file)
+                source = src_file.read_text(encoding="utf-8", errors="replace")
                 inline_info = parse_inline_directives(rel, source)
                 if (
                     exclusions.matches_path(rel, scope=ExclusionScope.coverage, rules=rules) is not None
@@ -296,7 +336,7 @@ class BindingService:
                     excluded_files.add(rel)
 
                 for sym in self.discover_file_symbols(rel):
-                    if sym["name"].startswith("_") or sym["kind"] not in ("function", "class"):
+                    if sym["name"].startswith("_") or sym["kind"] not in ("function", "class", "struct"):
                         continue
                     total_discovered += 1
                     excl = exclusions.match_symbol_exclusion(
@@ -316,7 +356,12 @@ class BindingService:
                             rule_excluded += 1
                         continue
                     total_required += 1
-                    if sym["qualified_name"] in bound_names:
+                    is_covered = (
+                        sym["qualified_name"] in bound_names
+                        or (rel, sym["local_name"]) in bound_by_file
+                        or (rel, sym["name"]) in bound_by_file
+                    )
+                    if is_covered:
                         covered_required += 1
                     else:
                         uncovered.append(

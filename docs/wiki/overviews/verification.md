@@ -1,7 +1,7 @@
 ---
 id: overview:verification
 category: overviews
-snapshot: 3e0f08e79c1a
+snapshot: 2c32f2508d12
 summary: Latest verification run checks, diagnostics, and test results.
 ---
 
@@ -9,13 +9,13 @@ summary: Latest verification run checks, diagnostics, and test results.
 
 # GroundControl — Verification Report
 
-> Generated deterministically from GroundControl IR | Snapshot: `3e0f08e79c1a`
+> Generated deterministically from GroundControl IR | Snapshot: `2c32f2508d12`
 
 
-- **Run ID:** `R046`
+- **Run ID:** `R047`
 - **Result:** `PASSED`
 - **Snapshot:** `3e0f08e79c1a`
-- **Duration:** `116.022s`
+- **Duration:** `68.66s`
 - **Lock Updated:** `True`
 
 ## Checks
@@ -30,23 +30,3 @@ summary: Latest verification run checks, diagnostics, and test results.
 | `lean_build` | `passed` |
 | `required_proofs` | `passed` |
 | `structure` | `passed` |
-
-## Diagnostics
-
-- **[W201] (warning)** SPEC_CHANGED_SINCE_VERIFIED_RUN: Specification S007 changed since last verified run.
-- **[W202] (warning)** SYMBOL_CHANGED_SINCE_VERIFIED_RUN: Bound symbol 'groundcontrol.services.wiki.WikiService.compile_wiki' changed since last verified run.
-- **[W202] (warning)** SYMBOL_CHANGED_SINCE_VERIFIED_RUN: Bound symbol 'groundcontrol.cli.commands.wiki.wiki_compile' changed since last verified run.
-- **[W201] (warning)** SPEC_CHANGED_SINCE_VERIFIED_RUN: Specification S007 changed since last verified run.
-- **[W201] (warning)** SPEC_CHANGED_SINCE_VERIFIED_RUN: Specification S007 changed since last verified run.
-- **[W201] (warning)** SPEC_CHANGED_SINCE_VERIFIED_RUN: Specification S007 changed since last verified run.
-- **[W201] (warning)** SPEC_CHANGED_SINCE_VERIFIED_RUN: Specification S007 changed since last verified run.
-- **[W202] (warning)** SYMBOL_CHANGED_SINCE_VERIFIED_RUN: Bound symbol 'groundcontrol.dashboard.pages.graph.register_graph_page' changed since last verified run.
-- **[W201] (warning)** SPEC_CHANGED_SINCE_VERIFIED_RUN: Specification S007 changed since last verified run.
-- **[W201] (warning)** SPEC_CHANGED_SINCE_VERIFIED_RUN: Specification S007 changed since last verified run.
-- **[W201] (warning)** SPEC_CHANGED_SINCE_VERIFIED_RUN: Specification S007 changed since last verified run.
-- **[W201] (warning)** SPEC_CHANGED_SINCE_VERIFIED_RUN: Specification S007 changed since last verified run.
-- **[W201] (warning)** SPEC_CHANGED_SINCE_VERIFIED_RUN: Specification S007 changed since last verified run.
-- **[W202] (warning)** SYMBOL_CHANGED_SINCE_VERIFIED_RUN: Bound symbol 'groundcontrol.services.wiki.WikiService' changed since last verified run.
-- **[W202] (warning)** SYMBOL_CHANGED_SINCE_VERIFIED_RUN: Bound symbol 'groundcontrol.services.wiki.WikiService.compile_agents_md' changed since last verified run.
-- **[W201] (warning)** SPEC_CHANGED_SINCE_VERIFIED_RUN: Specification S007 changed since last verified run.
-- **[W201] (warning)** SPEC_CHANGED_SINCE_VERIFIED_RUN: Specification S007 changed since last verified run.
