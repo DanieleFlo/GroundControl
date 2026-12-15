@@ -6,13 +6,13 @@
   "id": "B174",
   "kind": "function",
   "language": "python",
-  "line_end": 60,
-  "line_start": 57,
+  "line_end": 61,
+  "line_start": 58,
   "path": "src/groundcontrol/services/wiki.py",
   "qualified_name": "groundcontrol.services.wiki.slugify",
   "signature_hash": "12c937feb0a917fa463cba07814b1e3da86dcc85014c1b47c5cb5bc348c360c9",
   "source_hash": "3b89564658d28796cc508996bce291593794595bfd33c44b1594ef9fd76b992a",
   "spec_id": "S011",
   "status": "resolved",
-  "updated_at": "2026-12-15T12:21:50.647615Z"
+  "updated_at": "2026-12-15T14:35:15.891415Z"
 }

@@ -13,6 +13,7 @@ from __future__ import annotations
 import math
 import re
 import shutil
+import tempfile
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -97,11 +98,11 @@ class WikiService:
     def agents_md_path(self) -> Path:
         return self.repo.project_root / "AGENTS.md"
 
-    def compile_agents_md(self) -> dict[str, Any]:
+    def compile_agents_md(self, *, _stage: Path | None = None) -> dict[str, Any]:
         """Generate repository root `AGENTS.md` deterministically from `.spec/` IR."""
         rendered = self.renderer.render(view="agents", fmt="markdown")
         target = self.agents_md_path()
-        target.write_text(rendered, encoding="utf-8", newline="\n")
+        self._write_page((_stage / "AGENTS.md") if _stage else target, rendered)
         return {
             "path": self.repo.relative_posix(target),
             "bytes": len(rendered.encode("utf-8")),
@@ -203,7 +204,7 @@ class WikiService:
             break
         return title, summary or "Compiled wiki page."
 
-    def rebuild_index_md(self) -> dict[str, Any]:
+    def rebuild_index_md(self, *, _stage: Path | None = None) -> dict[str, Any]:
         """Compile `docs/index.md` as a compact content-oriented routing table for LLMs and humans."""
         self.ensure_structure()
         cfg = self.repo.load_config()
@@ -224,7 +225,7 @@ class WikiService:
             "summaries": "Raw Source Summaries",
         }
         for cat in WIKI_CATEGORIES:
-            folder = self.wiki_dir() / cat
+            folder = (_stage if _stage and cat != "summaries" else self.wiki_dir()) / cat
             pages = sorted(folder.glob("*.md"))
             counts[cat] = len(pages)
             lines.append(f"## {section_titles[cat]} ({len(pages)})")
@@ -252,27 +253,32 @@ class WikiService:
                 lines.append(f"- [{rf.name}](raw/{rf.name}) _(immutable raw source)_")
         lines.append("")
 
-        self.index_path().write_text("\n".join(lines), encoding="utf-8", newline="\n")
+        self._write_page((_stage / "index.md") if _stage else self.index_path(), "\n".join(lines))
         return {"index_path": self.repo.relative_posix(self.index_path()), "counts": counts}
 
-    def compile_wiki(
-        self, *, log_event: bool = True, include_agents_md: bool = True
-    ) -> dict[str, Any]:
-        """Compile all IR nodes, synthesized views, `docs/index.md`, and optionally root `AGENTS.md`."""
-        self.ensure_structure()
-        snap = self.repo.compute_snapshot()
+    @staticmethod
+    def _write_page(path: Path, text: str) -> None:
+        try:
+            path.write_text(text, encoding="utf-8", newline="\n")
+        except OSError as exc:
+            raise OSError(f"Cannot write wiki page {path.name}: {exc}") from exc
+
+    def _stage_pages(self, stage: Path, snap: str) -> dict[str, set[str]]:
         nodes = self.repo.list_nodes()
         node_map = {n.id: n for n in nodes}
         edges = self.repo.list_edges()
         bindings = self.repo.list_bindings()
 
-        # Track generated files inside entities/concepts/comparisons/overviews to prune removed specs
+        # Keep raw material and ingested summaries outside the publication set.
         expected_files: dict[str, set[str]] = {
             "overviews": set(),
             "entities": set(),
             "concepts": set(),
             "comparisons": set(),
         }
+
+        for cat in expected_files:
+            (stage / cat).mkdir()
 
         # 1. Compile Overviews with cross-links to index and node pages
         for slug, view_name, _title, desc in OVERVIEW_VIEWS:
@@ -288,9 +294,7 @@ class WikiService:
                 "---\n\n"
                 "[Back to Wiki Index](../../index.md)\n\n"
             )
-            (self.wiki_dir() / "overviews" / fname).write_text(
-                frontmatter + body, encoding="utf-8", newline="\n"
-            )
+            self._write_page(stage / "overviews" / fname, frontmatter + body)
 
         # 2. Compile each IR node into entities/, concepts/, or comparisons/ with bi-directional links
         for node in nodes:
@@ -442,20 +446,55 @@ class WikiService:
             page_lines.append("---")
             page_lines.append("Navigation: [Wiki Index](../../index.md) | [Project Overview](../overviews/project-overview.md)")
             page_lines.append("")
-            (self.wiki_dir() / cat / fname).write_text(
-                "\n".join(page_lines), encoding="utf-8", newline="\n"
-            )
+            self._write_page(stage / cat / fname, "\n".join(page_lines))
 
-        # Prune stale compiled pages (never touches `summaries/` or `raw/`)
-        pruned = 0
-        for cat, keep in expected_files.items():
-            for existing in (self.wiki_dir() / cat).glob("*.md"):
-                if existing.name not in keep:
-                    existing.unlink()
-                    pruned += 1
+        return expected_files
 
-        idx_info = self.rebuild_index_md()
-        agents_info = self.compile_agents_md() if include_agents_md else None
+    def _publish_pages(self, stage: Path, expected: dict[str, set[str]], agents: bool) -> int:
+        """Replace staged pages atomically per file and undo earlier changes on failure."""
+        updates: dict[Path, Path | None] = {}
+        for category, names in expected.items():
+            folder = self.wiki_dir() / category
+            for name in sorted(names):
+                updates[folder / name] = stage / category / name
+            for old in folder.glob("*.md"):
+                if old.name not in names:
+                    updates[old] = None
+        if agents:
+            updates[self.agents_md_path()] = stage / "AGENTS.md"
+        updates[self.index_path()] = stage / "index.md"
+        published: dict[Path, Path | None] = {}
+        for target, source in updates.items():
+            try:
+                backup = stage / f"previous-{len(published)}" if target.exists() else None
+                if backup:
+                    shutil.copy2(target, backup)
+                if source is None:
+                    target.unlink()
+                else:
+                    source.replace(target)
+                published[target] = backup
+            except OSError as exc:
+                for page, previous in reversed(published.items()):
+                    if previous is None:
+                        page.unlink(missing_ok=True)
+                    else:
+                        previous.replace(page)
+                raise OSError(f"Cannot publish wiki page {target.name}: {exc}") from exc
+        return sum(source is None for source in updates.values())
+
+    def compile_wiki(
+        self, *, log_event: bool = True, include_agents_md: bool = True
+    ) -> dict[str, Any]:
+        """Compile all IR nodes, synthesized views, `docs/index.md`, and optionally root `AGENTS.md`."""
+        self.ensure_structure()
+        snap = self.repo.compute_snapshot()
+        with tempfile.TemporaryDirectory(dir=self.docs_root(), prefix=".wiki-") as directory:
+            stage = Path(directory)
+            expected = self._stage_pages(stage, snap)
+            idx_info = self.rebuild_index_md(_stage=stage)
+            agents_info = self.compile_agents_md(_stage=stage) if include_agents_md else None
+            pruned = self._publish_pages(stage, expected, include_agents_md)
         if log_event:
             details = [
                 f"Overviews: {idx_info['counts']['overviews']}, Entities: {idx_info['counts']['entities']}, "

@@ -1,7 +1,7 @@
 ---
 id: overview:architecture
 category: overviews
-snapshot: a0318c2a8064
+snapshot: 3e0f08e79c1a
 summary: Domains, modules, components, and architectural decisions.
 ---
 
@@ -9,7 +9,7 @@ summary: Domains, modules, components, and architectural decisions.
 
 # GroundControl — Architecture Report
 
-> Generated deterministically from GroundControl IR | Snapshot: `a0318c2a8064`
+> Generated deterministically from GroundControl IR | Snapshot: `3e0f08e79c1a`
 
 
 ## Components & Decisions
@@ -89,6 +89,11 @@ flowchart TD
     S033["S033: Keep dashboard connections responsive during slow overview reads"]
     S034["S034: Capture requirement changes after the specification stage"]
     S035["S035: Separate proposed tasks from active work"]
+    S036["S036: Make static inspection resilient to Windows file contention"]
+    S037["S037: Make snapshot verification portable across Git line endings"]
+    S038["S038: Detect lost requirements during specification migrations"]
+    S039["S039: Exercise real graph canvas dimensions in browser tests"]
+    S040["S040: Keep the last complete wiki when page generation is interrupted"]
     T001["T001: Python-to-Lean 4 Differential Conformance Test Suite"]
     THM001["THM001: English-Only All-Surfaces Theorem"]
     THM002["THM002: Unified Verification Always-Run Tests & Snapshot Stability Theorem"]
@@ -125,6 +130,11 @@ flowchart TD
     THM033["THM033: Only pending loads past the delay show a skeleton"]
     THM034["THM034: Requirement checkpoints preserve existing workflow gates"]
     THM035["THM035: Proposals require activation and ordinary gates"]
+    THM036["THM036: Unchanged binding evidence requires no write"]
+    THM037["THM037: CRLF and LF produce identical normalized input at each line break"]
+    THM038["THM038: Changed requirements require a rationale and human approval"]
+    THM039["THM039: Graph path and viewport bounds"]
+    THM040["THM040: Failed publication retains the previous wiki"]
     PRJ001 -->|"parent_of"| DOM001
     PRJ001 -->|"parent_of"| DOM002
     PRJ001 -->|"parent_of"| DOM003
@@ -342,4 +352,19 @@ flowchart TD
     DOM001 -->|"parent_of"| S035
     FM006 -->|"parent_of"| THM035
     THM035 -->|"formalizes"| S035
+    DOM001 -->|"parent_of"| S036
+    DOM001 -->|"parent_of"| S037
+    DOM001 -->|"parent_of"| S038
+    FM004 -->|"parent_of"| THM036
+    THM036 -->|"formalizes"| S036
+    FM004 -->|"parent_of"| THM037
+    THM037 -->|"formalizes"| S037
+    FM004 -->|"parent_of"| THM038
+    THM038 -->|"formalizes"| S038
+    DOM001 -->|"parent_of"| S039
+    FM007 -->|"parent_of"| THM039
+    THM039 -->|"formalizes"| S039
+    DOM001 -->|"parent_of"| S040
+    FM005 -->|"parent_of"| THM040
+    THM040 -->|"formalizes"| S040
 ```

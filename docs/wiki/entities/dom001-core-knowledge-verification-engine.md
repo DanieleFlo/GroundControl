@@ -7,7 +7,7 @@ revision: 1
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: a0318c2a8064
+snapshot: 3e0f08e79c1a
 ---
 
 # DOM001 — Core Knowledge & Verification Engine
@@ -49,6 +49,11 @@ Core Knowledge & Verification Engine
 - `parent_of` → [S033 — Keep dashboard connections responsive during slow overview reads](../entities/s033-keep-dashboard-connections-responsive-during-slow-overview-reads.md)
 - `parent_of` → [S034 — Capture requirement changes after the specification stage](../entities/s034-capture-requirement-changes-after-the-specification-stage.md)
 - `parent_of` → [S035 — Separate proposed tasks from active work](../entities/s035-separate-proposed-tasks-from-active-work.md)
+- `parent_of` → [S036 — Make static inspection resilient to Windows file contention](../entities/s036-make-static-inspection-resilient-to-windows-file-contention.md)
+- `parent_of` → [S037 — Make snapshot verification portable across Git line endings](../entities/s037-make-snapshot-verification-portable-across-git-line-endings.md)
+- `parent_of` → [S038 — Detect lost requirements during specification migrations](../entities/s038-detect-lost-requirements-during-specification-migrations.md)
+- `parent_of` → [S039 — Exercise real graph canvas dimensions in browser tests](../entities/s039-exercise-real-graph-canvas-dimensions-in-browser-tests.md)
+- `parent_of` → [S040 — Keep the last complete wiki when page generation is interrupted](../entities/s040-keep-the-last-complete-wiki-when-page-generation-is-interrupted.md)
 
 ## Backlinks (Referenced By)
 

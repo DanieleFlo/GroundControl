@@ -61,6 +61,7 @@ def _flatten_fields(data: dict[str, Any]) -> dict[str, Any]:
 def _render_side_by_side_entry(entry: ApprovalDiffEntry, *, show_unchanged: bool) -> None:
     before_flat = _flatten_fields(entry.before)
     after_flat = _flatten_fields(entry.after)
+    review = after_flat.pop("requirement_review", [])
     all_keys = sorted(set(before_flat) | set(after_flat))
 
     with ui.card().classes("gc-card w-full shadow-none p-3"):
@@ -70,6 +71,14 @@ def _render_side_by_side_entry(entry: ApprovalDiffEntry, *, show_unchanged: bool
                 ui.label(f"{entry.entity_id} — {entry.entity_title}").classes(
                     "font-semibold gc-heading"
                 )
+        if review:
+            ui.label(f"Changed or removed clauses ({len(review)})").classes("font-bold gc-text-warning")
+            ui.label("Verify boundary tests before approval. A matching ID alone does not guarantee equivalent behavior.").classes("text-xs gc-muted")
+            with ui.column().classes("w-full gc-scroll-pane-sm"):
+                for item in review:
+                    targets = ", ".join(item["destination_ids"]) or "No matching requirement"
+                    ui.label(f"{item['source']} -> {targets}").classes("font-bold text-xs gc-heading")
+                    ui.label(_pretty_value(item["clause"])).classes("text-xs whitespace-pre-wrap break-words")
         changed_count = 0
         for key in all_keys:
             b_val = before_flat.get(key)

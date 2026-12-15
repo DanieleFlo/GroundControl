@@ -1,7 +1,7 @@
 ---
 id: overview:governance
 category: overviews
-snapshot: a0318c2a8064
+snapshot: 3e0f08e79c1a
 summary: Protected specifications, inherited policies, and HITL approval history.
 ---
 
@@ -9,7 +9,7 @@ summary: Protected specifications, inherited policies, and HITL approval history
 
 # GroundControl — Governance Report
 
-> Generated deterministically from GroundControl IR | Snapshot: `a0318c2a8064`
+> Generated deterministically from GroundControl IR | Snapshot: `3e0f08e79c1a`
 
 
 ## Protected Entities
@@ -56,6 +56,11 @@ summary: Protected specifications, inherited policies, and HITL approval history
 | `S033` | Keep dashboard connections responsive during slow overview reads | `mutable` | `approval_required` | `DOM001` |
 | `S034` | Capture requirement changes after the specification stage | `mutable` | `approval_required` | `DOM001` |
 | `S035` | Separate proposed tasks from active work | `mutable` | `approval_required` | `DOM001` |
+| `S036` | Make static inspection resilient to Windows file contention | `mutable` | `approval_required` | `DOM001` |
+| `S037` | Make snapshot verification portable across Git line endings | `mutable` | `approval_required` | `DOM001` |
+| `S038` | Detect lost requirements during specification migrations | `mutable` | `approval_required` | `DOM001` |
+| `S039` | Exercise real graph canvas dimensions in browser tests | `mutable` | `approval_required` | `DOM001` |
+| `S040` | Keep the last complete wiki when page generation is interrupted | `mutable` | `approval_required` | `DOM001` |
 | `THM001` | English-Only All-Surfaces Theorem | `inherit` | `approval_required` | `DOM001` |
 | `THM002` | Unified Verification Always-Run Tests & Snapshot Stability Theorem | `inherit` | `approval_required` | `DOM001` |
 | `THM003` | Conservative Policy Inheritance & Acyclic Hierarchy Theorem | `inherit` | `approval_required` | `DOM001` |
@@ -91,12 +96,22 @@ summary: Protected specifications, inherited policies, and HITL approval history
 | `THM033` | Only pending loads past the delay show a skeleton | `inherit` | `approval_required` | `DOM001` |
 | `THM034` | Requirement checkpoints preserve existing workflow gates | `inherit` | `approval_required` | `DOM001` |
 | `THM035` | Proposals require activation and ordinary gates | `inherit` | `approval_required` | `DOM001` |
+| `THM036` | Unchanged binding evidence requires no write | `inherit` | `approval_required` | `DOM001` |
+| `THM037` | CRLF and LF produce identical normalized input at each line break | `inherit` | `approval_required` | `DOM001` |
+| `THM038` | Changed requirements require a rationale and human approval | `inherit` | `approval_required` | `DOM001` |
+| `THM039` | Graph path and viewport bounds | `inherit` | `approval_required` | `DOM001` |
+| `THM040` | Failed publication retains the previous wiki | `inherit` | `approval_required` | `DOM001` |
 
 ## Approval Requests History
 
 | ID | Category | Status | Title |
 |---|---|---|---|
-| `APR-024` | `agent_decision_request` | `pending` | [Suggestion/dx] Make static inspection resilient to Windows file contention |
+| `APR-029` | `agent_decision_request` | `approved` | [Suggestion/dx] Keep the last complete wiki when page generation is interrupted |
+| `APR-028` | `agent_decision_request` | `approved` | [Suggestion/dx] Exercise real graph canvas dimensions in browser tests |
+| `APR-027` | `agent_decision_request` | `approved` | [Suggestion/dx] Detect lost requirements during specification migrations |
+| `APR-026` | `agent_decision_request` | `approved` | [Suggestion/dx] Make snapshot verification portable across Git line endings |
+| `APR-025` | `workflow_human_gate` | `approved` | Workflow gate: TSK-022 (push_approval -> push) |
+| `APR-024` | `agent_decision_request` | `approved` | [Suggestion/dx] Make static inspection resilient to Windows file contention |
 | `APR-023` | `agent_decision_request` | `approved` | [Suggestion/workflow] Separate proposed tasks from active work |
 | `APR-022` | `agent_decision_request` | `approved` | [Suggestion/ui] Keep dashboard connections responsive during slow overview reads |
 | `APR-021` | `agent_decision_request` | `approved` | [Suggestion/workflow] Capture requirement changes after the specification stage |

@@ -247,3 +247,36 @@ def test_full_docs_and_agents_md_generation_from_ir(tmp_path: Path) -> None:
     assert res_no.exit_code == 0
     assert (tmp_path / "AGENTS.md").read_text(encoding="utf-8") == "CUSTOM"
 
+
+
+def test_interrupted_publication_preserves_previous_wiki(tmp_path, monkeypatch):
+    eng = GroundControlEngine(tmp_path)
+    eng.init_project(project_name="Preserved")
+    eng.wiki.compile_wiki()
+    prior = {p: p.read_bytes() for p in tmp_path.rglob("*.md")}
+    eng.create_node(node_id="S901", kind=NodeKind.spec, title="New page")
+    original = Path.write_text
+
+    def fail_page(path, *args, **kwargs):
+        if path.name.startswith("s901-"):
+            raise OSError("Simulated interruption")
+        return original(path, *args, **kwargs)
+
+    with monkeypatch.context() as context:
+        context.setattr(Path, "write_text", fail_page)
+        result = runner.invoke(app, ["-p", str(tmp_path), "wiki", "compile"])
+        assert result.exit_code == 1
+        assert "s901-new-page.md" in result.stdout
+        assert {p: p.read_bytes() for p in tmp_path.rglob("*.md")} == prior
+
+    replace = Path.replace
+
+    def fail_index(path, target):
+        if target == eng.wiki.index_path():
+            raise PermissionError("locked")
+        return replace(path, target)
+
+    monkeypatch.setattr(Path, "replace", fail_index)
+    with pytest.raises(OSError, match="index.md"):
+        eng.wiki.compile_wiki()
+    assert {p: p.read_bytes() for p in tmp_path.rglob("*.md")} == prior

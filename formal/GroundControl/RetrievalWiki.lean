@@ -152,4 +152,11 @@ theorem wiki_raw_immutable_and_lint_sound (w : WikiState) (batches : List (List 
     dsimp only
     omega
 
+/-- A failed publication retains the previous collection. -/
+def publishPages (previous staged : List String) (success : Bool) :=
+  if success then staged else previous
+
+theorem failed_publication_keeps_wiki (previous staged : List String) :
+    publishPages previous staged false = previous := by rfl
+
 end GroundControl.RetrievalWiki

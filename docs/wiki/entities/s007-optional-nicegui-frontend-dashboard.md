@@ -3,18 +3,18 @@ id: S007
 kind: spec
 category: entities
 scope: groundcontrol.dashboard
-revision: 10
+revision: 13
 status: active
 effective_policy: mutable
 policy_source: S007
-snapshot: a0318c2a8064
+snapshot: 3e0f08e79c1a
 ---
 
 # S007 — Optional NiceGUI Frontend Dashboard
 
 Provide a local-first NiceGUI human supervision dashboard backed exclusively by the Python Service Layer, with bounded anti-infinite-scroll navigation, live Lean 4 source inspection, dedicated exclusions management, and non-destructive real-time live sync across all 13 routes.
 
-- **Kind:** `spec` | **Status:** `active` | **Revision:** `10`
+- **Kind:** `spec` | **Status:** `active` | **Revision:** `13`
 - **Scope:** `groundcontrol.dashboard` | **Effective Policy:** `mutable` (from `S007`)
 
 ## Purpose
@@ -66,6 +66,18 @@ WHEN a large graph opens, the explorer SHALL show a bounded neighborhood, name t
 
 WHEN selecting or opening a specification, the hierarchy SHALL reveal and mark its path, preserve expanded branches across filtering and live refresh, and avoid rebuilding the tree on selection.
 
+### Requirement: REQ-21 (`ubiquitous`)
+
+The Knowledge Graph SHALL format every node label with a readable title and ID at every density, expose full titles in a browsable list, and allow following incoming and outgoing links and returning to the previous view.
+
+### Requirement: REQ-22 (`event_driven`)
+
+WHEN a user follows graph connections, the explorer SHALL retain the visited route on the map with highlighted links and clickable named steps, mark the current node, support jumping back to a step and fit narrow viewports.
+
+### Requirement: REQ-23 (`ubiquitous`)
+
+The map panel SHALL group Back, Full graph and Reset view in the upper right inside its border, above the path and canvas, including on narrow screens.
+
 ## Scenarios
 
 #### Scenario: Paginate large code bindings list
@@ -97,6 +109,21 @@ WHEN selecting or opening a specification, the hierarchy SHALL reveal and mark i
 - **GIVEN** two expanded branches
 - **WHEN** the user selects a nested leaf and clears a filter
 - **THEN** the selected leaf remains visible and the other branch stays open
+
+#### Scenario: Browse a dense graph by name
+- **GIVEN** More than sixteen nodes including long titles
+- **WHEN** The user opens Full graph, selects a named node, follows a relationship and goes back
+- **THEN** Labels contain titles and IDs, the selected neighborhood changes on navigation and Back restores the previous view.
+
+#### Scenario: Retrace the graph path
+- **GIVEN** Three connected nodes A to B to C and no direct edge A to C
+- **WHEN** The user follows A to B to C and returns to A
+- **THEN** At C the map includes A and B alongside direct neighbors. Returning to A trims the path. On a narrow viewport the map fits the available width.
+
+#### Scenario: Locate graph controls
+- **GIVEN** The graph panel in desktop or narrow view
+- **WHEN** The user explores nodes
+- **THEN** The panel retains a right-aligned navigation toolbar above the path and graph.
 
 ## Assumptions
 

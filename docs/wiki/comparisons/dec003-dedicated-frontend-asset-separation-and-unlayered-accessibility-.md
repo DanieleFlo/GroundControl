@@ -7,7 +7,7 @@ revision: 2
 status: active
 effective_policy: mutable
 policy_source: DEC003
-snapshot: a0318c2a8064
+snapshot: 3e0f08e79c1a
 ---
 
 # DEC003 — Dedicated Frontend Asset Separation and Unlayered Accessibility Overrides

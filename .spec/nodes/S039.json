@@ -1,0 +1,46 @@
+{
+  "created_at": "2026-12-15T14:24:19.152275Z",
+  "history": [],
+  "id": "S039",
+  "kind": "spec",
+  "payload": {
+    "acceptance_criteria": [],
+    "assumptions": [],
+    "constraints": [],
+    "intent": "Add a resize assertion for the canvas and test navigable path persistence over multiple edges.",
+    "notes": {
+      "category": "dx",
+      "problem": "Existing tests verify named nodes but miss clipped content when the graph canvas stays 505px wide on a 430px viewport.",
+      "source_approval": "APR-028"
+    },
+    "out_of_scope": [],
+    "requirements": [
+      {
+        "id": "R01",
+        "pattern": "ubiquitous",
+        "statement": "The system SHALL add a resize assertion for the canvas and test navigable path persistence over multiple edges.."
+      }
+    ],
+    "scenarios": [
+      {
+        "and_also": [],
+        "given": "Existing tests verify named nodes but miss clipped content when the graph canvas stays 505px wide on a 430px viewport.",
+        "name": "Approved proposal: Exercise real graph canvas dimensions in browser tests",
+        "then": "Add a resize assertion for the canvas and test navigable path persistence over multiple edges.",
+        "when": "the behavior described by 'Exercise real graph canvas dimensions in browser tests' is executed"
+      }
+    ],
+    "spec_schema": "sdd-v1"
+  },
+  "policy": {
+    "mode": "mutable",
+    "reason": ""
+  },
+  "provenance": "approval:APR-028",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "groundcontrol.dx",
+  "status": "active",
+  "title": "Exercise real graph canvas dimensions in browser tests",
+  "updated_at": "2026-12-15T14:24:19.152283Z"
+}

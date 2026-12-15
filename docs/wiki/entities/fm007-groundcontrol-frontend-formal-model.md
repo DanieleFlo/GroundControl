@@ -7,7 +7,7 @@ revision: 1
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: a0318c2a8064
+snapshot: 3e0f08e79c1a
 ---
 
 # FM007 — GroundControl.Frontend Formal Model
@@ -30,6 +30,7 @@ Formalizes NiceGUI read-only safety, Baseline CSS token compliance, EU EN 301 54
 - `parent_of` → [THM012 — EU EN 301 549 / WCAG 2.1 AA Dual-Theme Contrast Theorem](../concepts/thm012-eu-en-301-549-wcag-2-1-aa-dual-theme-contrast-theorem.md)
 - `parent_of` → [THM021 — Persistent UI Preferences Snapshot Invariance Theorem](../concepts/thm021-persistent-ui-preferences-snapshot-invariance-theorem.md)
 - `parent_of` → [THM033 — Only pending loads past the delay show a skeleton](../concepts/thm033-only-pending-loads-past-the-delay-show-a-skeleton.md)
+- `parent_of` → [THM039 — Graph path and viewport bounds](../concepts/thm039-graph-path-and-viewport-bounds.md)
 
 ## Backlinks (Referenced By)
 

@@ -1,0 +1,46 @@
+{
+  "created_at": "2026-12-15T14:10:06.155849Z",
+  "history": [],
+  "id": "S038",
+  "kind": "spec",
+  "payload": {
+    "acceptance_criteria": [],
+    "assumptions": [],
+    "constraints": [],
+    "intent": "For schema migrations show removed clauses alongside their destination requirement IDs. Require an explicit rationale for unmatched clauses and flag missing boundary tests in review.",
+    "notes": {
+      "category": "dx",
+      "problem": "S007 revision 6 required readable Title (ID) labels. The SDD migration to revision 7 lost this constraint. The small graph test missed the ID-only branch above 16 nodes.",
+      "source_approval": "APR-027"
+    },
+    "out_of_scope": [],
+    "requirements": [
+      {
+        "id": "R01",
+        "pattern": "ubiquitous",
+        "statement": "The system SHALL for schema migrations show removed clauses alongside their destination requirement IDs. Require an explicit rationale for unmatched clauses and flag missing boundary tests in review.."
+      }
+    ],
+    "scenarios": [
+      {
+        "and_also": [],
+        "given": "S007 revision 6 required readable Title (ID) labels. The SDD migration to revision 7 lost this constraint. The small graph test missed the ID-only branch above 16 nodes.",
+        "name": "Approved proposal: Detect lost requirements during specification migrations",
+        "then": "For schema migrations show removed clauses alongside their destination requirement IDs. Require an explicit rationale for unmatched clauses and flag missing boundary tests in review.",
+        "when": "the behavior described by 'Detect lost requirements during specification migrations' is executed"
+      }
+    ],
+    "spec_schema": "sdd-v1"
+  },
+  "policy": {
+    "mode": "mutable",
+    "reason": ""
+  },
+  "provenance": "approval:APR-027",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "groundcontrol.dx",
+  "status": "active",
+  "title": "Detect lost requirements during specification migrations",
+  "updated_at": "2026-12-15T14:10:06.155857Z"
+}

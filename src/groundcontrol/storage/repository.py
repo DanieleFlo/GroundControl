@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 import tempfile
+import time
 from pathlib import Path
 from typing import TypeVar
 
@@ -153,7 +154,14 @@ class SpecRepository:
         try:
             with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as fh:
                 fh.write(content)
-            os.replace(tmp_name, path)
+            for attempt in range(4):
+                try:
+                    os.replace(tmp_name, path)
+                    break
+                except PermissionError as exc:
+                    if getattr(exc, "winerror", None) not in {5, 32, 33} or attempt == 3:
+                        raise
+                    time.sleep(0.01 * (2**attempt))
         except Exception:
             if os.path.exists(tmp_name):
                 os.unlink(tmp_name)
@@ -435,12 +443,17 @@ class SpecRepository:
                 paths.add(self.resolve_project_path(str(node.payload["path"])))
         return sorted(p for p in paths if p and p.is_file() and p.resolve().is_relative_to(self.project_root))
 
+    @staticmethod
+    def _portable_text(path: Path) -> bytes:
+        """Hash text as stored by Git irrespective of checkout line endings."""
+        return path.read_bytes().replace(b"\r\n", b"\n")
+
     def verification_digest(self) -> str:
         """Fingerprint test inputs independently of the semantic snapshot."""
         digest = hashlib.sha256(canonical_dumps(self.load_config().testing.model_dump()).encode())
         for path in self._verification_files():
             digest.update(self.relative_posix(path).encode() + b"\0")
-            digest.update(hashlib.sha256(path.read_bytes()).digest())
+            digest.update(hashlib.sha256(self._portable_text(path)).digest())
         return digest.hexdigest()
 
     def compute_snapshot(self) -> str:
@@ -475,11 +488,11 @@ class SpecRepository:
             if target is not None and target.is_file() and target not in seen_paths:
                 seen_paths.add(target)
                 hasher.update(f"src:{binding.path}:".encode())
-                hasher.update(target.read_bytes())
+                hasher.update(self._portable_text(target))
 
         for lean_file in self.list_formal_files():
             hasher.update(f"lean:{self.relative_posix(lean_file)}:".encode())
-            hasher.update(lean_file.read_bytes())
+            hasher.update(self._portable_text(lean_file))
 
         return hasher.hexdigest()[:12]
 

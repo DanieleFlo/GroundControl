@@ -87,3 +87,16 @@ in `docs/raw/` and regenerate derived pages after changing the specifications.
 
 Commit the project definitions, bindings and workflows with the code they describe.
 Keep credentials, caches and local operational records out of published artifacts.
+
+## Reviewing requirement changes
+
+Preview a migration with `spec node update S001 --file patch.json --dry-run`.
+Review the original clauses in `diff.entries[].after.requirement_review`.
+Matches use requirement IDs or exact statement text. A shared ID can hide a
+change in meaning. Compare both versions and identify tests for the affected
+boundaries before deciding. Missing matches deserve particular attention.
+
+Changing or removing an active requirement, scenario or constraint through
+an update or a batch requires a rationale and a human decision, even on a
+mutable specification. Check the JSON status for `pending_approval` before
+assuming that any changes have been applied.

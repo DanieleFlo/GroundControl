@@ -1,0 +1,18 @@
+{
+  "ast_hash": "b08d9af6a928ddd1969f07701b3c9c2f016e5c77d95a389606a550c064e144b6",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B242",
+  "kind": "method",
+  "language": "python",
+  "line_end": 539,
+  "line_start": 433,
+  "path": "src/groundcontrol/services/compiler.py",
+  "qualified_name": "groundcontrol.services.compiler.SpecCompiler._check_bindings_and_coverage",
+  "signature_hash": "e5943b02588e46c2d2384783118dfde21beedc03693e86685add6de3284b80ce",
+  "source_hash": "7f45b6fd79fb3f19c0c74389ba031cc26dc8fa9f3180279587bda2dea49eee80",
+  "spec_id": "S036",
+  "status": "resolved",
+  "updated_at": "2026-12-15T14:13:24.503483Z"
+}

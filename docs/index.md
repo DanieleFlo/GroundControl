@@ -1,6 +1,6 @@
 # GroundControl — LLM Wiki Index
 
-> Content-oriented knowledge catalog compiled from GroundControl IR | Snapshot: `a0318c2a8064`
+> Content-oriented knowledge catalog compiled from GroundControl IR | Snapshot: `3e0f08e79c1a`
 > Start here when querying repository knowledge; raw immutable sources live in `raw/`, chronological history in [log.md](log.md).
 
 ## Overviews (7)
@@ -13,7 +13,7 @@
 - [GroundControl — Verification Report](wiki/overviews/verification.md) — Latest verification run checks, diagnostics, and test results.
 - [GroundControl — Workflows Report](wiki/overviews/workflows.md) — Configurable agent workflows, state transitions, and approval gates.
 
-## Entities (Domains, Specs, Contracts, Models) (46)
+## Entities (Domains, Specs, Contracts, Models) (51)
 
 - [DOM001 — Core Knowledge & Verification Engine](wiki/entities/dom001-core-knowledge-verification-engine.md) — Core Knowledge & Verification Engine
 - [DOM002 — Governance & Human-in-the-Loop Approvals](wiki/entities/dom002-governance-human-in-the-loop-approvals.md) — Governance & Human-in-the-Loop Approvals
@@ -60,9 +60,14 @@
 - [S033 — Keep dashboard connections responsive during slow overview reads](wiki/entities/s033-keep-dashboard-connections-responsive-during-slow-overview-reads.md) — Batch graph policy resolution and reuse per-request status and coverage. Move slow read-only work off the NiceGUI event loop, and verify…
 - [S034 — Capture requirement changes after the specification stage](wiki/entities/s034-capture-requirement-changes-after-the-specification-stage.md) — Support a requirement-change checkpoint from implementation and verification. Record the new requirement, linked spec revision, acceptance…
 - [S035 — Separate proposed tasks from active work](wiki/entities/s035-separate-proposed-tasks-from-active-work.md) — Add a proposed state and explicit activation in CLI and dashboard. Show proposals separately from active work, allow deferral of untouched…
+- [S036 — Make static inspection resilient to Windows file contention](wiki/entities/s036-make-static-inspection-resilient-to-windows-file-contention.md) — Avoid unchanged binding writes in inspect and retry transient sharing errors with a bounded delay. Add a Windows regression test and…
+- [S037 — Make snapshot verification portable across Git line endings](wiki/entities/s037-make-snapshot-verification-portable-across-git-line-endings.md) — Normalize line endings for bound text and Lean files when hashing and add cross-platform snapshot regression tests.
+- [S038 — Detect lost requirements during specification migrations](wiki/entities/s038-detect-lost-requirements-during-specification-migrations.md) — For schema migrations show removed clauses alongside their destination requirement IDs. Require an explicit rationale for unmatched clauses…
+- [S039 — Exercise real graph canvas dimensions in browser tests](wiki/entities/s039-exercise-real-graph-canvas-dimensions-in-browser-tests.md) — Add a resize assertion for the canvas and test navigable path persistence over multiple edges.
+- [S040 — Keep the last complete wiki when page generation is interrupted](wiki/entities/s040-keep-the-last-complete-wiki-when-page-generation-is-interrupted.md) — Stage generated pages before publishing, report the failed page clearly and preserve previously valid documents on write failures.
 - [T001 — Python-to-Lean 4 Differential Conformance Test Suite](wiki/entities/t001-python-to-lean-4-differential-conformance-test-suite.md) — Verify Python Service Layer behavior conforms to all kernel-checked Lean 4 models across policy inheritance, HITL gates, workflow…
 
-## Concepts (Invariants, Constraints, Theorems) (38)
+## Concepts (Invariants, Constraints, Theorems) (43)
 
 - [S001 — Strict English-Only Repository Language](wiki/concepts/s001-strict-english-only-repository-language.md) — Enforce strict English across every repository source file, CLI response, UI label, test, and specification.
 - [S003 — Acyclic Specification Hierarchy and Conservative Policy Inheritance](wiki/concepts/s003-acyclic-specification-hierarchy-and-conservative-policy-inherita.md) — Maintain a strictly acyclic `parent_of` hierarchy, enforce conservative policy inheritance, and guarantee Trunk-Branch-Leaf grounding…
@@ -102,6 +107,11 @@
 - [THM033 — Only pending loads past the delay show a skeleton](wiki/concepts/thm033-only-pending-loads-past-the-delay-show-a-skeleton.md) — Only pending loads past the delay show a skeleton
 - [THM034 — Requirement checkpoints preserve existing workflow gates](wiki/concepts/thm034-requirement-checkpoints-preserve-existing-workflow-gates.md) — Requirement checkpoints preserve existing workflow gates
 - [THM035 — Proposals require activation and ordinary gates](wiki/concepts/thm035-proposals-require-activation-and-ordinary-gates.md) — Proposals require activation and ordinary gates
+- [THM036 — Unchanged binding evidence requires no write](wiki/concepts/thm036-unchanged-binding-evidence-requires-no-write.md) — Unchanged binding evidence requires no write
+- [THM037 — CRLF and LF produce identical normalized input at each line break](wiki/concepts/thm037-crlf-and-lf-produce-identical-normalized-input-at-each-line-brea.md) — CRLF and LF produce identical normalized input at each line break
+- [THM038 — Changed requirements require a rationale and human approval](wiki/concepts/thm038-changed-requirements-require-a-rationale-and-human-approval.md) — Changed requirements require a rationale and human approval
+- [THM039 — Graph path and viewport bounds](wiki/concepts/thm039-graph-path-and-viewport-bounds.md) — Graph path and viewport bounds
+- [THM040 — Failed publication retains the previous wiki](wiki/concepts/thm040-failed-publication-retains-the-previous-wiki.md) — Failed publication retains the previous wiki
 
 ## Comparisons & Decisions (3)
 

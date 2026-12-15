@@ -1,0 +1,23 @@
+{
+  "created_at": "2026-12-15T14:25:39.367025Z",
+  "history": [],
+  "id": "THM039",
+  "kind": "theorem",
+  "payload": {
+    "lean_theorem": "GroundControl.Frontend.graph_path_and_viewport",
+    "module": "GroundControl.Frontend",
+    "path": "formal/GroundControl/Frontend.lean",
+    "statement": "Following a link preserves visited steps and a bounded canvas fits its container."
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "",
+  "status": "active",
+  "title": "Graph path and viewport bounds",
+  "updated_at": "2026-12-15T14:25:39.367033Z"
+}

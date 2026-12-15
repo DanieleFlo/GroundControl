@@ -451,8 +451,10 @@ class SpecCompiler:
                 )
                 continue
 
+            previous = binding.model_dump(exclude={"updated_at"})
             resolved = self.bindings.resolve_binding(binding)
-            self.repo.save_binding(resolved)
+            if resolved.model_dump(exclude={"updated_at"}) != previous:
+                self.repo.save_binding(resolved)
 
             if resolved.status == BindingStatus.missing:
                 diags.append(

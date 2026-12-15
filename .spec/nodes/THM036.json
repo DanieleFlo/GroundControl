@@ -1,0 +1,23 @@
+{
+  "created_at": "2026-12-15T14:13:21.317545Z",
+  "history": [],
+  "id": "THM036",
+  "kind": "theorem",
+  "payload": {
+    "lean_theorem": "GroundControl.Storage.unchanged_binding_skips_write",
+    "module": "GroundControl.Storage",
+    "path": "formal/GroundControl/Storage.lean",
+    "statement": "Unchanged binding evidence requires no write"
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "",
+  "status": "active",
+  "title": "Unchanged binding evidence requires no write",
+  "updated_at": "2026-12-15T14:13:21.317553Z"
+}

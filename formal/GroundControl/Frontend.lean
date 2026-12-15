@@ -172,4 +172,10 @@ theorem skeleton_only_during_slow_load (pending delayElapsed : Bool) :
     skeletonVisible pending delayElapsed = true ↔ pending = true ∧ delayElapsed = true := by
   simp [skeletonVisible]
 
+/-- The panel bounds the canvas and following a link extends the visited prefix. -/
+theorem graph_path_and_viewport (visited : List String) (next : String)
+    (available requested : Nat) :
+    (visited ++ [next]).take visited.length = visited /\ min requested available <= available := by
+  exact And.intro (by simp) (Nat.min_le_right _ _)
+
 end GroundControl.Frontend

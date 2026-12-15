@@ -1,7 +1,7 @@
 ---
 id: overview:traceability
 category: overviews
-snapshot: a0318c2a8064
+snapshot: 3e0f08e79c1a
 summary: End-to-end links from specifications to code bindings and formal artifacts.
 ---
 
@@ -9,7 +9,7 @@ summary: End-to-end links from specifications to code bindings and formal artifa
 
 # GroundControl — Traceability Report
 
-> Generated deterministically from GroundControl IR | Snapshot: `a0318c2a8064`
+> Generated deterministically from GroundControl IR | Snapshot: `3e0f08e79c1a`
 
 
 | Spec | Kind | Policy | Code Bindings | Formal Refs |
@@ -65,6 +65,11 @@ summary: End-to-end links from specifications to code bindings and formal artifa
 | `S033` Keep dashboard connections responsive during slow overview reads | `spec` | `approval_required` | `groundcontrol.services.graph.GraphService.effective_policies` (resolved), `groundcontrol.services.engine.GroundControlEngine.overview` (resolved) | THM003 |
 | `S034` Capture requirement changes after the specification stage | `spec` | `approval_required` | `groundcontrol.services.workflows.WorkflowService.requirement_change` (resolved), `groundcontrol.cli.commands.workflow.workflow_change` (resolved) | THM034 |
 | `S035` Separate proposed tasks from active work | `spec` | `approval_required` | `groundcontrol.services.workflows.WorkflowService.set_proposed` (resolved), `groundcontrol.cli.commands.workflow.workflow_schedule` (resolved) | THM035 |
+| `S036` Make static inspection resilient to Windows file contention | `spec` | `approval_required` | `groundcontrol.services.compiler.SpecCompiler._check_bindings_and_coverage` (resolved), `groundcontrol.storage.repository.SpecRepository._atomic_write_text` (resolved) | THM036 |
+| `S037` Make snapshot verification portable across Git line endings | `spec` | `approval_required` | `groundcontrol.storage.repository.SpecRepository._portable_text` (resolved) | THM037 |
+| `S038` Detect lost requirements during specification migrations | `spec` | `approval_required` | `groundcontrol.services.specifications.SpecificationService._review_requirements` (resolved) | THM038 |
+| `S039` Exercise real graph canvas dimensions in browser tests | `spec` | `approval_required` | `groundcontrol.dashboard.pages.graph.register_graph_page` (resolved) | THM039 |
+| `S040` Keep the last complete wiki when page generation is interrupted | `spec` | `approval_required` | `groundcontrol.services.wiki.WikiService._publish_pages` (resolved) | THM040 |
 | `T001` Python-to-Lean 4 Differential Conformance Test Suite | `test` | `mutable` | - | - |
 | `THM001` English-Only All-Surfaces Theorem | `theorem` | `approval_required` | - | - |
 | `THM002` Unified Verification Always-Run Tests & Snapshot Stability Theorem | `theorem` | `approval_required` | - | - |
@@ -101,3 +106,8 @@ summary: End-to-end links from specifications to code bindings and formal artifa
 | `THM033` Only pending loads past the delay show a skeleton | `theorem` | `approval_required` | - | - |
 | `THM034` Requirement checkpoints preserve existing workflow gates | `theorem` | `approval_required` | - | - |
 | `THM035` Proposals require activation and ordinary gates | `theorem` | `approval_required` | - | - |
+| `THM036` Unchanged binding evidence requires no write | `theorem` | `approval_required` | - | - |
+| `THM037` CRLF and LF produce identical normalized input at each line break | `theorem` | `approval_required` | - | - |
+| `THM038` Changed requirements require a rationale and human approval | `theorem` | `approval_required` | - | - |
+| `THM039` Graph path and viewport bounds | `theorem` | `approval_required` | - | - |
+| `THM040` Failed publication retains the previous wiki | `theorem` | `approval_required` | - | - |

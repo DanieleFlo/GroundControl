@@ -1,0 +1,23 @@
+{
+  "created_at": "2026-12-15T14:13:23.364003Z",
+  "history": [],
+  "id": "THM038",
+  "kind": "theorem",
+  "payload": {
+    "lean_theorem": "GroundControl.Storage.changed_clauses_need_consent",
+    "module": "GroundControl.Storage",
+    "path": "formal/GroundControl/Storage.lean",
+    "statement": "Changed requirements require a rationale and human approval"
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "",
+  "status": "active",
+  "title": "Changed requirements require a rationale and human approval",
+  "updated_at": "2026-12-15T14:13:23.364011Z"
+}

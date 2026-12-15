@@ -41,6 +41,55 @@
     inline-size: 100%;
   }
 
+  .gc-graph-actions {
+    border-block-end: 1px solid var(--gc-border);
+    padding-block-end: 0.5rem;
+  }
+
+  .gc-graph-actions .q-btn {
+    font-size: 0.8rem !important;
+    padding-inline: 0.55rem;
+    min-block-size: 2rem;
+  }
+
+  .gc-graph-path {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    inline-size: 100%;
+    max-block-size: 7rem;
+    overflow-y: auto;
+    gap: 0.25rem;
+    padding: 0.4rem 0.65rem;
+    background: var(--gc-surface);
+    border: 1px solid var(--gc-border);
+    border-radius: 0.65rem;
+    overflow-wrap: anywhere;
+  }
+
+  .gc-graph-current {
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 0.35rem 0.6rem;
+    border-radius: 0.4rem;
+    background: var(--gc-primary-soft);
+    color: var(--gc-fg);
+  }
+
+  .gc-graph-map { flex: 1 1 0; max-inline-size: 100%; }
+  .gc-graph-inspector {
+    inline-size: clamp(19rem, 33%, 25rem);
+    max-inline-size: 100%;
+    max-block-size: clamp(27rem, 63dvh, 40rem);
+  }
+  .gc-graph-canvas { block-size: clamp(22rem, 52dvh, 34rem); }
+
+  @container main (max-width: 900px) {
+    .gc-graph-map, .gc-graph-inspector { flex: none; inline-size: 100%; }
+    .gc-graph-actions .q-btn { padding-inline: 0.25rem; }
+    .gc-graph-filters > .q-field { flex: 1 1 9rem; min-inline-size: 0; }
+  }
+
   .gc-spec-tree .q-tree__node--selected {
     background: var(--gc-primary-soft);
     box-shadow: inset 3px 0 var(--gc-primary);

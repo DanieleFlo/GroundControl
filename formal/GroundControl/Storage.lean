@@ -307,4 +307,28 @@ theorem spec_schema_enforces_sdd_structure (c : SpecSchemaCheck) :
     unfold SpecSchemaCheck.passes
     simp [hActive, Bool.and_eq_true, decide_eq_true_eq, and_assoc]
 
+/-- Unchanged evidence never triggers a binding write. -/
+def needsBindingWrite (before after : String) : Bool := before != after
+
+theorem unchanged_binding_skips_write (record : String) :
+    needsBindingWrite record record = false := by simp [needsBindingWrite]
+
+/-- Normalize CRLF pairs while retaining other bytes. -/
+def portableBytes : List Nat -> List Nat
+  | 13 :: 10 :: tail => 10 :: portableBytes tail
+  | byte :: tail => byte :: portableBytes tail
+  | [] => []
+
+theorem checkout_newline_invariant (tail : List Nat) :
+    portableBytes (13 :: 10 :: tail) = portableBytes (10 :: tail) := by
+  simp [portableBytes]
+
+/-- A changed obligation needs both a justification and human consent. -/
+def mayReplaceClauses (changed justified approved : Bool) :=
+  !changed || (justified && approved)
+
+theorem changed_clauses_need_consent (j a : Bool) :
+    mayReplaceClauses true j a = true <-> j = true /\ a = true := by
+  cases j <;> cases a <;> decide
+
 end GroundControl.Storage

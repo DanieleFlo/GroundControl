@@ -1,7 +1,7 @@
 ---
 id: overview:agent-suggestions
 category: overviews
-snapshot: a0318c2a8064
+snapshot: 3e0f08e79c1a
 summary: Firsthand AI-agent friction notes and improvement proposals.
 ---
 
@@ -9,17 +9,42 @@ summary: Firsthand AI-agent friction notes and improvement proposals.
 
 # GroundControl — Agent Suggestions Report
 
-> Generated deterministically from GroundControl IR | Snapshot: `a0318c2a8064`
+> Generated deterministically from GroundControl IR | Snapshot: `3e0f08e79c1a`
 
 
 Firsthand AI-agent DX friction notes and improvement proposals compiled from `.spec/`.
 
-## Actionable Proposals in `/approvals` (14)
+## Actionable Proposals in `/approvals` (18)
 
-### APR-024 — [Suggestion/dx] Make static inspection resilient to Windows file contention (`pending`)
+### APR-029 — [Suggestion/dx] Keep the last complete wiki when page generation is interrupted (`approved`)
+
+- **Observed Friction:** Wiki compilation stopped on a Windows write error for THM020 during TSK-027, leaving a partially refreshed wiki until a successful retry.
+- **Proposal:** Stage generated pages before publishing, report the failed page clearly and preserve previously valid documents on write failures.
+- **Resolution:** `approved` (implement) — No note
+
+### APR-028 — [Suggestion/dx] Exercise real graph canvas dimensions in browser tests (`approved`)
+
+- **Observed Friction:** Existing tests verify named nodes but miss clipped content when the graph canvas stays 505px wide on a 430px viewport.
+- **Proposal:** Add a resize assertion for the canvas and test navigable path persistence over multiple edges.
+- **Resolution:** `approved` (implement) — No note
+
+### APR-027 — [Suggestion/dx] Detect lost requirements during specification migrations (`approved`)
+
+- **Observed Friction:** S007 revision 6 required readable Title (ID) labels. The SDD migration to revision 7 lost this constraint. The small graph test missed the ID-only branch above 16 nodes.
+- **Proposal:** For schema migrations show removed clauses alongside their destination requirement IDs. Require an explicit rationale for unmatched clauses and flag missing boundary tests in review.
+- **Resolution:** `approved` (implement) — No note
+
+### APR-026 — [Suggestion/dx] Make snapshot verification portable across Git line endings (`approved`)
+
+- **Observed Friction:** The identical dev tree produces a0318c2a8064 locally and 968e2b6b45ac in git archive due to CRLF conversion. This flags 94 stale wiki pages.
+- **Proposal:** Normalize line endings for bound text and Lean files when hashing and add cross-platform snapshot regression tests.
+- **Resolution:** `approved` (implement) — No note
+
+### APR-024 — [Suggestion/dx] Make static inspection resilient to Windows file contention (`approved`)
 
 - **Observed Friction:** After R040, spec inspect failed in os.replace on B018.json with WinError 5, then passed on retry. Inspection rewrites binding files even on a verified snapshot.
 - **Proposal:** Avoid unchanged binding writes in inspect and retry transient sharing errors with a bounded delay. Add a Windows regression test and preserve permanent permission errors.
+- **Resolution:** `approved` (implement) — No note
 
 ### APR-023 — [Suggestion/workflow] Separate proposed tasks from active work (`approved`)
 

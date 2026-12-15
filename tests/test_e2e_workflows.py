@@ -760,7 +760,7 @@ def test_e2e_knowledge_graph_click_displays_node_knowledge(tmp_path: Path) -> No
             dash_app.register_all_pages(force=True)
 
             await user.open("/graph")
-            await user.should_see("Select a node or focus by ID or title to inspect its connections.")
+            await user.should_see("Choose a node below to see its connections.")
 
             # Verify graph nodes use descriptive human-readable labels (`Title\n(ID)`) + rich tooltips
             chart = next(iter(user.find(ui.echart).elements))
@@ -775,7 +775,7 @@ def test_e2e_knowledge_graph_click_displays_node_knowledge(tmp_path: Path) -> No
             # Clicking an edge is ignored and keeps the placeholder prompt
             with user.client:
                 _emit_chart_click(chart, name="S010 > S002", data_type="edge", value="depends_on")
-            await user.should_see("Select a node or focus by ID or title to inspect its connections.")
+            await user.should_see("Choose a node below to see its connections.")
 
             # Clicking S010 displays full node knowledge in the Node Inspector
             with user.client:

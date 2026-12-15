@@ -1,0 +1,23 @@
+{
+  "created_at": "2026-12-15T14:13:22.229082Z",
+  "history": [],
+  "id": "THM037",
+  "kind": "theorem",
+  "payload": {
+    "lean_theorem": "GroundControl.Storage.checkout_newline_invariant",
+    "module": "GroundControl.Storage",
+    "path": "formal/GroundControl/Storage.lean",
+    "statement": "CRLF and LF produce identical normalized input at each line break"
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "",
+  "status": "active",
+  "title": "CRLF and LF produce identical normalized input at each line break",
+  "updated_at": "2026-12-15T14:13:22.229091Z"
+}

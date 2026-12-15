@@ -1,0 +1,46 @@
+{
+  "created_at": "2026-12-15T14:32:46.368025Z",
+  "history": [],
+  "id": "S040",
+  "kind": "spec",
+  "payload": {
+    "acceptance_criteria": [],
+    "assumptions": [],
+    "constraints": [],
+    "intent": "Stage generated pages before publishing, report the failed page clearly and preserve previously valid documents on write failures.",
+    "notes": {
+      "category": "dx",
+      "problem": "Wiki compilation stopped on a Windows write error for THM020 during TSK-027, leaving a partially refreshed wiki until a successful retry.",
+      "source_approval": "APR-029"
+    },
+    "out_of_scope": [],
+    "requirements": [
+      {
+        "id": "R01",
+        "pattern": "ubiquitous",
+        "statement": "The system SHALL stage generated pages before publishing, report the failed page clearly and preserve previously valid documents on write failures.."
+      }
+    ],
+    "scenarios": [
+      {
+        "and_also": [],
+        "given": "Wiki compilation stopped on a Windows write error for THM020 during TSK-027, leaving a partially refreshed wiki until a successful retry.",
+        "name": "Approved proposal: Keep the last complete wiki when page generation is interrupted",
+        "then": "Stage generated pages before publishing, report the failed page clearly and preserve previously valid documents on write failures.",
+        "when": "the behavior described by 'Keep the last complete wiki when page generation is interrupted' is executed"
+      }
+    ],
+    "spec_schema": "sdd-v1"
+  },
+  "policy": {
+    "mode": "mutable",
+    "reason": ""
+  },
+  "provenance": "approval:APR-029",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "groundcontrol.dx",
+  "status": "active",
+  "title": "Keep the last complete wiki when page generation is interrupted",
+  "updated_at": "2026-12-15T14:32:46.368033Z"
+}

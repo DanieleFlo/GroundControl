@@ -52,23 +52,62 @@ def test_explorer_controls(tmp_path: Path):
 
             await user.open("/graph")
             with user.client:
+                toolbar = next(
+                    row for row in user.find(ui.row).elements if "gc-graph-actions" in row.classes
+                )
+                assert [button.text for button in toolbar] == ["Back", "Full graph", "Reset view"]
+                assert "gc-graph-map" in toolbar.parent_slot.parent.classes
                 search = next(
                     i
                     for i in user.find(ui.input).elements
                     if i.props.get("placeholder") == "Find by ID or title"
                 )
                 search.set_value("missing-node")
-                user.find(kind=ui.button, content="Focus").click()
+                user.find(kind=ui.button, content="Explore").click()
                 await user.should_see("No matching node.")
                 search.set_value("dashboard loading skeletons")
-                user.find(kind=ui.button, content="Focus").click()
+                user.find(kind=ui.button, content="Explore").click()
                 await user.should_see("S032 and direct neighbors")
-                user.find("Focus here").click()
+                user.find(
+                    kind=ui.button, content="Optional NiceGUI Frontend Dashboard (S007)"
+                ).click()
+                user.find(kind=ui.button, content="Frontend Dashboard (NiceGUI) (DOM003)").click()
+                series = next(iter(user.find(ui.echart).elements)).options["series"][0]
+                displayed = {n["id"]: n for n in series["data"]}
+                assert {"DOM003", "S007", "S032"} <= displayed.keys()
+                assert not series["labelLayout"]["hideOverlap"]
+                assert displayed["DOM003"]["symbolSize"] > displayed["S007"]["symbolSize"]
+                assert sum(edge["lineStyle"].get("width", 1) > 1 for edge in series["links"]) >= 2
+                user.find(
+                    kind=ui.button, content="Route-specific dashboard loading skeletons"
+                ).click()
+                await user.should_see("S032 and direct neighbors")
                 user.find("Full graph").click()
                 await user.should_see("Full graph")
-                next(s for s in user.find(ui.select).elements if "contract" in s.options).set_value(
-                    "contract"
+                data = next(iter(user.find(ui.echart).elements)).options["series"][0]["data"]
+                assert len(data) > 16
+                for item in data:
+                    label = item["label"]["formatter"]
+                    assert label.endswith(f"\n({item['id']})")
+                    assert item["value"].startswith(label.splitlines()[0].removesuffix(chr(8230)))
+                user.find("Back").click()
+                await user.should_see("S032 and direct neighbors")
+                user.find("Full graph").click()
+                kinds = next(s for s in user.find(ui.select).elements if "contract" in s.options)
+                kinds.set_value("spec")
+                await user.should_see("Filtered graph")
+                filtered = next(iter(user.find(ui.echart).elements)).options["series"][0]["data"]
+                assert len(filtered) > 16
+                assert all(
+                    item["label"]["formatter"].endswith(f"\n({item['id']})") for item in filtered
                 )
+                user.find(
+                    kind=ui.button, content="Route-specific dashboard loading skeletons"
+                ).click()
+                await user.should_see("S032 and direct neighbors")
+                user.find("Back").click()
+                await user.should_see("Filtered graph")
+                assert kinds.value == "spec"
                 user.find("Reset view").click()
                 assert search.value == ""
                 assert (

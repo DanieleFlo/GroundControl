@@ -7,7 +7,7 @@ revision: 1
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: a0318c2a8064
+snapshot: 3e0f08e79c1a
 ---
 
 # FM004 — GroundControl.Storage Formal Model
@@ -32,6 +32,9 @@ Formalizes English-only repository compliance, Service Layer encapsulation bound
 - `parent_of` → [THM019 — Monotonic Revision History & Deterministic Rendering Theorem](../concepts/thm019-monotonic-revision-history-deterministic-rendering-theorem.md)
 - `parent_of` → [THM024 — Task Prefix Disjoint From Test Prefix Theorem](../concepts/thm024-task-prefix-disjoint-from-test-prefix-theorem.md)
 - `parent_of` → [THM027 — Standardized SDD Specification Schema Soundness Theorem](../concepts/thm027-standardized-sdd-specification-schema-soundness-theorem.md)
+- `parent_of` → [THM036 — Unchanged binding evidence requires no write](../concepts/thm036-unchanged-binding-evidence-requires-no-write.md)
+- `parent_of` → [THM037 — CRLF and LF produce identical normalized input at each line break](../concepts/thm037-crlf-and-lf-produce-identical-normalized-input-at-each-line-brea.md)
+- `parent_of` → [THM038 — Changed requirements require a rationale and human approval](../concepts/thm038-changed-requirements-require-a-rationale-and-human-approval.md)
 
 ## Backlinks (Referenced By)
 

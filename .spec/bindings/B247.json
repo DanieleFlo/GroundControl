@@ -1,0 +1,18 @@
+{
+  "ast_hash": "756ac5179d30648add52f38754f90f8eaa8c54506e7a9e1cc7da9bf644077903",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B247",
+  "kind": "method",
+  "language": "python",
+  "line_end": 484,
+  "line_start": 453,
+  "path": "src/groundcontrol/services/wiki.py",
+  "qualified_name": "groundcontrol.services.wiki.WikiService._publish_pages",
+  "signature_hash": "5b9ea8d173a3a945c5a76651c9a8f5bcded2fa45e826076d74d6cf06e576bcf2",
+  "source_hash": "51a1d7cbe2bcb9a94b3813af1b3350ee19d3108cc81a8e728012179a72e58644",
+  "spec_id": "S040",
+  "status": "resolved",
+  "updated_at": "2026-12-15T14:35:11.620021Z"
+}

@@ -7,7 +7,7 @@ revision: 1
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: a0318c2a8064
+snapshot: 3e0f08e79c1a
 ---
 
 # THM012 — EU EN 301 549 / WCAG 2.1 AA Dual-Theme Contrast Theorem

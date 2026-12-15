@@ -353,6 +353,23 @@ def test_cli_enforces_sdd_schema_on_create_update_and_exposes_spec_schema(tmp_pa
         ],
     )
     assert good_upd.exit_code == 0
+    proposal = json.loads(good_upd.stdout)["data"]
+    assert proposal["status"] == "pending_approval"
+    assert eng.get_node("S010").payload["inputs"] == ["amount: int"]
+    changes = proposal["diff"]["entries"][0]["after"]["requirement_review"]
+    assert any("REQ-01" in change["destination_ids"] for change in changes)
+    configure_context(tmp_path, read_only=True)
+
+    async def review_migration():
+        async with user_simulation() as user:
+            dash_app.register_all_pages(force=True)
+            await user.open(f"/approvals/{proposal['approval_id']}")
+            await user.should_see("Changed or removed clauses")
+            await user.should_see("Verify boundary tests")
+            await user.should_see("requirements[0] -> REQ-01")
+
+    asyncio.run(review_migration())
+    eng.approvals.approve(proposal["approval_id"], decided_by="human")
     assert eng.get_node("S010").payload["inputs"] == ["x: int"]
 
     # 6. Wiki compilation and `/specs/S010` render OpenSpec / EARS / Given-When-Then cleanly

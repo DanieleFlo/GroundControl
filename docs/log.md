@@ -402,3 +402,56 @@
 - Proposal: Normalize line endings for bound text and Lean files when hashing and add cross-platform snapshot regression tests.
 - Delivery: pending_approval (APR-026)
 
+## [2026-12-15] suggest | [dx] Detect lost requirements during specification migrations
+- Problem: S007 revision 6 required readable Title (ID) labels. The SDD migration to revision 7 lost this constraint. The small graph test missed the ID-only branch above 16 nodes.
+- Proposal: For schema migrations show removed clauses alongside their destination requirement IDs. Require an explicit rationale for unmatched clauses and flag missing boundary tests in review.
+- Delivery: pending_approval (APR-027)
+
+## [2026-12-15] compile | Compiled LLM Wiki for snapshot 1686da486e45
+- Overviews: 7, Entities: 49, Concepts: 41, Comparisons: 3
+- Summaries preserved: 3, Pruned stale pages: 0
+- Generated AGENTS.md (11033 bytes)
+
+## [2026-12-15] lint | Wiki lint PASSED
+- Pages checked: 103, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-15] lint | Wiki lint PASSED
+- Pages checked: 103, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-15] suggest | [dx] Exercise real graph canvas dimensions in browser tests
+- Problem: Existing tests verify named nodes but miss clipped content when the graph canvas stays 505px wide on a 430px viewport.
+- Proposal: Add a resize assertion for the canvas and test navigable path persistence over multiple edges.
+- Delivery: pending_approval (APR-028)
+
+## [2026-12-15] lint | Wiki lint FOUND 22 ISSUE(S)
+- Pages checked: 104, Broken links: 2, Stale: 19, Unindexed: 1, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-15] compile | Compiled LLM Wiki for snapshot 566e81967a73
+- Overviews: 7, Entities: 50, Concepts: 42, Comparisons: 3
+- Summaries preserved: 3, Pruned stale pages: 0
+- Generated AGENTS.md (11033 bytes)
+
+## [2026-12-15] lint | Wiki lint PASSED
+- Pages checked: 105, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-15] suggest | [dx] Keep the last complete wiki when page generation is interrupted
+- Problem: Wiki compilation stopped on a Windows write error for THM020 during TSK-027, leaving a partially refreshed wiki until a successful retry.
+- Proposal: Stage generated pages before publishing, report the failed page clearly and preserve previously valid documents on write failures.
+- Delivery: pending_approval (APR-029)
+
+## [2026-12-15] compile | Compiled LLM Wiki for snapshot 3e0f08e79c1a
+- Overviews: 7, Entities: 51, Concepts: 43, Comparisons: 3
+- Summaries preserved: 3, Pruned stale pages: 0
+- Generated AGENTS.md (11033 bytes)
+
+## [2026-12-15] lint | Wiki lint PASSED
+- Pages checked: 107, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-15] compile | Compiled LLM Wiki for snapshot 3e0f08e79c1a
+- Overviews: 7, Entities: 51, Concepts: 43, Comparisons: 3
+- Summaries preserved: 3, Pruned stale pages: 0
+- Generated AGENTS.md (11033 bytes)
+
+## [2026-12-15] lint | Wiki lint PASSED
+- Pages checked: 107, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+

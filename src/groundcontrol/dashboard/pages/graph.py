@@ -130,11 +130,10 @@ def _render_node_inspector_content(
             on_click=lambda nid=node["id"]: on_run_impact(nid),
         ).props("dense unelevated no-caps size=sm color=amber")
 
-    ui.separator().classes("my-3")
-    ui.label("Node Knowledge").classes("text-xs font-bold uppercase tracking-wide gc-heading")
-    _render_payload_knowledge(node.get("payload", {}))
-
     if outgoing or incoming:
+        ui.label("Follow a link to explore that node and its neighbors.").classes(
+            "text-xs gc-muted"
+        )
         ui.separator().classes("my-3")
         ui.label(f"Relationships ({len(outgoing) + len(incoming)})").classes(
             "text-xs font-bold uppercase tracking-wide gc-heading mb-1"
@@ -142,7 +141,7 @@ def _render_node_inspector_content(
         if outgoing:
             ui.label("Outgoing").classes("text-[11px] font-bold uppercase gc-muted")
             for edge in outgoing:
-                with ui.row().classes("items-center gap-1.5 py-0.5 flex-wrap"):
+                with ui.row().classes("items-center gap-1.5 py-0.5 flex-wrap gc-graph-link"):
                     ui.badge(edge["type"], color="indigo").props("outline").classes("text-[10px]")
                     ui.button(
                         _format_node_ref(edge["target"], node_titles),
@@ -155,7 +154,7 @@ def _render_node_inspector_content(
         if incoming:
             ui.label("Incoming").classes("text-[11px] font-bold uppercase gc-muted mt-1")
             for edge in incoming:
-                with ui.row().classes("items-center gap-1.5 py-0.5 flex-wrap"):
+                with ui.row().classes("items-center gap-1.5 py-0.5 flex-wrap gc-graph-link"):
                     ui.button(
                         _format_node_ref(edge["source"], node_titles),
                         on_click=lambda sid=edge["source"]: on_select_node(sid),
@@ -165,6 +164,10 @@ def _render_node_inspector_content(
                     ui.badge(edge["type"], color="teal").props("outline").classes("text-[10px]")
                     if edge.get("reason"):
                         ui.label(f"— {edge['reason']}").classes("text-[11px] gc-muted")
+
+    ui.separator().classes("my-3")
+    ui.label("Node Knowledge").classes("text-xs font-bold uppercase tracking-wide gc-heading")
+    _render_payload_knowledge(node.get("payload", {}))
 
     if bindings:
         ui.separator().classes("my-3")
@@ -195,6 +198,7 @@ def register_graph_page() -> None:
             "highlight_ungrounded": False,
             "selected": impact or "",
             "impact_data": None,
+            "path": (),
         }
 
         with app_shell("/graph", "Knowledge Graph Explorer") as live:
@@ -202,7 +206,7 @@ def register_graph_page() -> None:
                 with ui.column().classes("gap-0"):
                     ui.label("Knowledge Graph Explorer").classes("text-2xl font-bold gc-heading")
                     ui.label(
-                        "Focus shows direct neighbors. Click a node to inspect it, drag to pan and scroll to zoom."
+                        "Select a node to explore its neighbors. Follow the highlighted path or choose an earlier step to go back."
                     ).classes("text-xs gc-muted")
                 ui.link("Export diagrams ->", "/docs").classes("text-xs font-semibold gc-link")
 
@@ -212,16 +216,10 @@ def register_graph_page() -> None:
                     .props("dense outlined clearable")
                     .classes("w-64")
                 )
-                ui.button("Focus", icon="center_focus_strong", on_click=lambda: find_node()).props(
-                    "no-caps"
-                )
-                ui.button("Full graph", on_click=lambda: change_scope(full=True)).props(
-                    "outline no-caps"
-                )
-                ui.button("Reset view", on_click=lambda: change_scope()).props("flat no-caps")
+                ui.button("Explore", icon="search", on_click=lambda: find_node()).props("no-caps")
                 feedback = ui.label().classes("text-xs gc-text-warning").props("role=status")
 
-            with ui.row().classes("w-full items-center gap-2 flex-wrap"):
+            with ui.row().classes("w-full items-center gap-2 flex-wrap gc-graph-filters"):
                 kind_sel = (
                     ui.select(
                         {"all": "All node kinds"} | {k.value: k.value for k in NodeKind},
@@ -258,11 +256,29 @@ def register_graph_page() -> None:
                     "Mark nodes without a path to code in red with a yellow outline."
                 )
 
-            with ui.element("div").classes("gc-split-view"):
-                chart_card = ui.card().classes("gc-card p-3 flex-1 min-w-0")
-                inspector_card = ui.card().classes(
-                    "gc-card p-4 w-[26rem] max-w-full shrink-0 max-h-[620px] overflow-y-auto"
-                )
+            with ui.element("div").classes("gc-split-view gc-graph-view"):
+                with ui.card().classes("gc-card p-3 min-w-0 gc-graph-map gap-2"):
+                    with (
+                        ui.row()
+                        .classes("gc-graph-actions w-full items-center justify-end gap-1")
+                        .props('role="group" aria-label="Graph navigation"')
+                    ):
+                        back = ui.button(
+                            "Back", icon="arrow_back", on_click=lambda: go_back()
+                        ).props("flat dense no-caps size=sm")
+                        ui.button(
+                            "Full graph", icon="hub", on_click=lambda: change_scope(full=True)
+                        ).props("outline dense no-caps size=sm")
+                        ui.button(
+                            "Reset view", icon="restart_alt", on_click=lambda: change_scope()
+                        ).props("flat dense no-caps size=sm")
+                    path_bar = (
+                        ui.element("nav")
+                        .classes("gc-graph-path")
+                        .props('aria-label="Exploration path"')
+                    )
+                    chart_card = ui.column().classes("w-full min-w-0 gap-1")
+                inspector_card = ui.card().classes("gc-card p-4 gc-graph-inspector overflow-y-auto")
 
             eng = ctx.engine()
             all_nodes, all_edges = [], []
@@ -281,17 +297,56 @@ def register_graph_page() -> None:
                 state["impact_data"] = None
                 redraw()
 
-            def change_scope(nid="", *, full=False, analyze=False):
+            history = []
+            visible_nodes = []
+
+            def go_back(steps=1):
+                if 0 < steps <= len(history):
+                    previous, full, saved = history[-steps]
+                    del history[-steps:]
+                    change_scope(previous, full=full, restore=saved)
+
+            def follow(nid):
+                route = state["path"]
+                if nid in route:
+                    go_back(len(route) - route.index(nid) - 1)
+                else:
+                    change_scope(nid, route=(*route, nid))
+
+            def render_path(route):
+                path_bar.clear()
+                path_bar.set_visibility(bool(route))
+                with path_bar:
+                    for index, key in enumerate(route):
+                        title = _format_node_ref(key, node_titles)
+                        distance = len(route) - index - 1
+                        if distance:
+                            ui.button(title, on_click=lambda count=distance: go_back(count)).props(
+                                "flat dense no-caps"
+                            ).classes("gc-link text-xs").tooltip(f"Return to {title}")
+                            ui.icon("chevron_right").classes("gc-muted")
+                        else:
+                            ui.label(title).props("aria-current=step").classes("gc-graph-current")
+
+            def change_scope(nid="", *, full=False, analyze=False, restore=None, route=()):
                 nonlocal focus, full_graph, resetting
+                if restore is None:
+                    history.append(
+                        (focus, full_graph, {k: v for k, v in state.items() if k != "impact_data"})
+                    )
+                state["path"] = route or ((nid,) if nid and not analyze else ())
                 focus, full_graph = nid, full
                 state.update(selected=nid, impact_root=nid if analyze else "", impact_data=None)
+                if restore is not None:
+                    state.update({key: restore[key] for key in ("selected", "impact_root", "path")})
+                    state["impact_data"] = None
                 feedback.set_text("")
-                search.set_value(nid)
+                search.set_value(nid or state["impact_root"])
                 resetting = True
-                kind_sel.set_value("all")
-                edge_sel.set_value("all")
-                formal_sw.set_value(True)
-                ungrounded_sw.set_value(False)
+                kind_sel.set_value(restore["kind_filter"] if restore else "all")
+                edge_sel.set_value(restore["edge_filter"] if restore else "all")
+                formal_sw.set_value(restore["show_formal"] if restore else True)
+                ungrounded_sw.set_value(restore["highlight_ungrounded"] if restore else False)
                 resetting = False
                 redraw()
 
@@ -339,13 +394,18 @@ def register_graph_page() -> None:
                     and (state["edge_filter"] == "all" or e.type.value == state["edge_filter"])
                 ]
 
+                route = state["path"]
+                render_path(route)
+                traversed = {frozenset(pair) for pair in zip(route, route[1:], strict=False)}
                 scope = "Full graph" if full_graph else "Overview"
                 if impact_set:
                     scope = f"Impact from {impact_root}"
                     node_ids &= impact_set
                 elif focus:
                     scope = f"{focus} and direct neighbors"
-                    node_ids &= {focus} | {
+                    if len(route) > 1:
+                        scope += f" + path ({len(route)} steps)"
+                    node_ids &= set(route) | {
                         v
                         for e in edges
                         if focus in (e.source, e.target)
@@ -363,6 +423,8 @@ def register_graph_page() -> None:
                 if state["edge_filter"] != "all":
                     node_ids = {v for e in edges for v in (e.source, e.target)}
                 nodes = [n for n in nodes if n.id in node_ids]
+                visible_nodes[:] = sorted(nodes, key=lambda node: node.title.casefold())
+                back.set_enabled(bool(history))
                 tier_buckets: dict[int, list[str]] = {}
                 for n in nodes:
                     grole = grounding_map.get(n.id, {}).get("role", "branch")
@@ -406,6 +468,8 @@ def register_graph_page() -> None:
                             color, size = "#dc2626", 36
                         else:
                             color = "#f59e0b"
+                    if n.id in route:
+                        size = 34 if n.id == focus else 27
                     node_entry: dict[str, Any] = {
                         "id": n.id,
                         "name": n.id,
@@ -415,16 +479,17 @@ def register_graph_page() -> None:
                             "color": color,
                             "borderColor": border_c,
                             "borderWidth": border_w,
+                            "shadowBlur": 12 if n.id in route else 0,
+                            "shadowColor": "#0d9488",
                         },
                         "label": {
                             "show": True,
                             "position": "bottom",
                             "distance": 6,
-                            "formatter": n.id
-                            if len(nodes) > 16
-                            else _format_graph_node_label(n.id, n.title),
+                            "formatter": _format_graph_node_label(n.id, n.title),
                             "color": label_color,
-                            "fontSize": 11,
+                            "fontSize": 12 if n.id in route else 11,
+                            "fontWeight": "bold" if n.id in route else "normal",
                             "lineHeight": 14,
                         },
                         "tooltip": {
@@ -446,7 +511,11 @@ def register_graph_page() -> None:
                         "source": e.source,
                         "target": e.target,
                         "value": e.type.value,
-                        "lineStyle": {"curveness": 0.12},
+                        "lineStyle": (
+                            {"curveness": 0.12, "color": "#0d9488", "width": 4, "opacity": 1}
+                            if frozenset((e.source, e.target)) in traversed
+                            else {"curveness": 0.12}
+                        ),
                         "tooltip": {
                             "formatter": (
                                 f"{html.escape(_format_node_ref(e.source, node_titles))} → "
@@ -471,8 +540,11 @@ def register_graph_page() -> None:
 
                         def handle_point_click(e: EChartPointClickEventArguments) -> None:
                             if e.data_type == "node" and e.name:
-                                state["selected"] = str(e.name)
-                                redraw_inspector()
+                                if impact_data:
+                                    state["selected"] = str(e.name)
+                                    redraw_inspector()
+                                else:
+                                    follow(str(e.name))
 
                         ui.echart(
                             {
@@ -485,23 +557,62 @@ def register_graph_page() -> None:
                                         "type": "graph",
                                         "layout": "none" if is_tree_layout else "force",
                                         "roam": True,
-                                        "labelLayout": {"hideOverlap": True},
-                                        "emphasis": {"focus": "adjacency"},
+                                        "top": "10%",
+                                        "bottom": "15%",
+                                        "left": "17%",
+                                        "right": "17%",
+                                        "labelLayout": {
+                                            "hideOverlap": len(nodes) > 16,
+                                            "moveOverlap": "shiftY",
+                                        },
+                                        "emphasis": {"focus": "adjacency", "label": {"show": True}},
                                         "draggable": not is_tree_layout,
                                         "edgeSymbol": ["circle", "arrow"],
                                         "edgeSymbolSize": [3, 8],
                                         "force": {
                                             "layoutAnimation": False,
-                                            "repulsion": 420,
-                                            "edgeLength": [110, 180],
+                                            "initLayout": "circular",
                                         },
                                         "data": chart_nodes,
                                         "links": chart_links,
                                     }
                                 ],
+                                "media": [
+                                    {
+                                        "query": {"maxWidth": 480},
+                                        "option": {
+                                            "series": [
+                                                {
+                                                    "left": "22%",
+                                                    "right": "22%",
+                                                    "force": {
+                                                        "repulsion": 245,
+                                                        "edgeLength": [78, 115],
+                                                    },
+                                                    "label": {"width": 105, "overflow": "truncate"},
+                                                }
+                                            ]
+                                        },
+                                    },
+                                    {
+                                        "option": {
+                                            "series": [
+                                                {
+                                                    "left": "17%",
+                                                    "right": "17%",
+                                                    "force": {
+                                                        "repulsion": 420,
+                                                        "edgeLength": [110, 180],
+                                                    },
+                                                    "label": {"width": 160, "overflow": "truncate"},
+                                                }
+                                            ]
+                                        },
+                                    },
+                                ],
                             },
                             on_point_click=handle_point_click,
-                        ).classes("w-full h-[540px]")
+                        ).classes("w-full gc-graph-canvas")
 
                 redraw_inspector()
 
@@ -514,29 +625,35 @@ def register_graph_page() -> None:
                     depth_num = ui.number("Impact depth", value=state["depth"], min=1, max=8).props(
                         "dense outlined"
                     )
+                    depth_num.classes("w-36")
                     depth_num.on_value_change(on_depth_change)
-                    ui.label("Impact analysis follows links up to this many steps.").classes(
-                        "text-xs gc-muted"
-                    )
+                    depth_num.tooltip("Maximum number of links followed by Run Impact.")
                     sel = str(state["selected"] or "")
                     detail = eng.get_node_detail(sel) if sel else None
                     if detail is None:
-                        ui.label(
-                            "Select a node or focus by ID or title to inspect its connections."
-                        ).classes("text-xs gc-muted italic")
+                        ui.label("Choose a node below to see its connections.").classes(
+                            "text-xs gc-muted italic"
+                        )
+                        with ui.column().classes("w-full gap-1 gc-graph-directory"):
+                            for item in visible_nodes:
+                                ui.button(
+                                    _format_node_ref(item.id, node_titles),
+                                    icon="chevron_right",
+                                    on_click=lambda nid=item.id: change_scope(nid),
+                                ).props("flat dense no-caps align=left").classes(
+                                    "w-full text-left text-xs"
+                                )
                     else:
                         ginfo = grounding_map.get(sel, {})
-                        ui.button("Focus here", on_click=lambda: change_scope(sel)).props(
-                            "outline no-caps"
-                        )
+                        if focus != sel or impact_data:
+                            ui.button(
+                                "Explore neighbors", on_click=lambda: change_scope(sel)
+                            ).props("outline no-caps")
                         _render_node_inspector_content(
                             detail,
                             node_titles,
                             ginfo,
-                            on_select_node=lambda nid: (
-                                state.__setitem__("selected", nid),
-                                redraw_inspector(),
-                            ),
+                            on_select_node=follow,
                             on_run_impact=lambda nid: change_scope(nid, analyze=True),
                         )
 
