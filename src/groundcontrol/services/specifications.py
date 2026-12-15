@@ -106,6 +106,42 @@ class SpecificationService:
         return before, after
 
     @staticmethod
+    def _review_requirements(node: SpecNode, after: dict[str, Any]) -> bool:
+        """Expose lost or edited obligations, including legacy lists such as grounding_ux_requirements."""
+        if node.kind not in SPEC_STRICT_KINDS or node.status != NodeStatus.active:
+            return False
+        payload = after["payload"]
+        destinations = [r for r in (payload.get("requirements") or []) if isinstance(r, dict)]
+        changes = []
+        for field, clauses in node.payload.items():
+            if not ("requirement" in field.lower() or field in {
+                "constraints", "acceptance_criteria", "scenarios", "preconditions", "postconditions"
+            }):
+                continue
+            remaining = payload.get(field)
+            for index, clause in enumerate(clauses if isinstance(clauses, list) else [clauses]):
+                if clause in (remaining if isinstance(remaining, list) else [remaining]):
+                    continue
+                old_id = clause.get("id") if isinstance(clause, dict) else None
+                text = clause.get("statement") if isinstance(clause, dict) else clause
+                matches = [r.get("id") for r in destinations if
+                           (old_id and old_id == r.get("id")) or (text and text == r.get("statement"))]
+                changes.append({"source": f"{field}[{index}]", "clause": clause,
+                                "destination_ids": matches})
+        if changes:
+            after["requirement_review"] = changes
+        return bool(changes)
+
+    @staticmethod
+    def _review_reason(rationale: str) -> str:
+        if not rationale.strip():
+            raise ValueError("Provide a rationale for removed or changed requirements. "
+                             "Use --dry-run to review the affected clauses.")
+        return ("Requirement review: verify each removed or edited clause and its destination. "
+                "Boundary test coverage is unverified. Check regression evidence before approval. "
+                + rationale.strip())
+
+    @staticmethod
     def apply_patch_in_memory(
         node: SpecNode,
         patch: dict[str, Any],
@@ -266,6 +302,7 @@ class SpecificationService:
         )
         impact_raw = self.graph.impact_analysis(node_id)
         before, after = self.preview_node_patch(node, patch)
+        review = self._review_requirements(node, after)
         diff = ApprovalDiff(
             format="structured_fields",
             entries=[
@@ -294,17 +331,19 @@ class SpecificationService:
                 "dry_run": True,
                 "id": node_id,
                 "revision": node.revision,
-                "requires_approval": requires_approval and self.approvals.is_gated(category),
+                "requires_approval": review or (requires_approval and self.approvals.is_gated(category)),
                 "effective_policy": effective_before.model_dump(mode="json"),
                 "policy_relaxed": policy_relaxed,
                 "diff": diff.model_dump(mode="json"),
                 "impact": impact_raw,
             }
 
-        if requires_approval and not bypass_approval and self.approvals.is_gated(category):
+        if review:
+            rationale = self._review_reason(rationale)
+        if review or (requires_approval and not bypass_approval and self.approvals.is_gated(category)):
             req = self.approvals.create_request(
                 category=category,
-                title=f"Update {node.kind.value} {node.id}: {node.title}",
+                title=("Review requirement changes: " if review else "Update ") + f"{node.kind.value} {node.id}: {node.title}",
                 rationale=rationale or f"Agent proposed updating protected {node.kind.value} {node.id}.",
                 action=ApprovalAction(
                     operation="node.update",
@@ -322,9 +361,9 @@ class SpecificationService:
                 ),
                 source=ApprovalSource(actor="agent", task_id=task_id, command="node.update"),
                 trigger=ApprovalTrigger(
-                    policy=effective_before.effective.value,
+                    policy="requirement_review" if review else effective_before.effective.value,
                     policy_source=effective_before.source,
-                    reason=effective_before.reason,
+                    reason="Requirement changes" if review else effective_before.reason,
                 ),
             )
             return {
@@ -335,7 +374,7 @@ class SpecificationService:
                 "effective_policy": effective_before.model_dump(mode="json"),
                 "diff": diff.model_dump(mode="json"),
                 "message": (
-                    f"Modification to protected entity {node.id} queued for frontend approval ({req.id})."
+                    f"Modification to {node.id} queued for frontend approval ({req.id})."
                 ),
             }
 
@@ -511,6 +550,7 @@ class SpecificationService:
             target_ids.append(nid)
             expected_revs[nid] = node.revision
             before, after = self.preview_node_patch(node, patch)
+            self._review_requirements(node, after)
             entries.append(
                 ApprovalDiffEntry(
                     entity_id=node.id,
@@ -531,8 +571,10 @@ class SpecificationService:
                     policy_relaxed = True
 
         diff = ApprovalDiff(format="structured_fields", entries=entries)
-        needs_approval = (bool(protected_targets) or policy_relaxed) and self.approvals.is_gated(
-            ApprovalCategory.spec_modification
+        review = any("requirement_review" in entry.after for entry in entries)
+        needs_approval = review or (
+            (bool(protected_targets) or policy_relaxed)
+            and self.approvals.is_gated(ApprovalCategory.spec_modification)
         )
         if dry_run:
             return {
@@ -544,6 +586,8 @@ class SpecificationService:
                 "diff": diff.model_dump(mode="json"),
             }
 
+        if review:
+            rationale = self._review_reason(rationale)
         if needs_approval:
             req = self.approvals.create_request(
                 category=ApprovalCategory.spec_modification,
@@ -565,8 +609,8 @@ class SpecificationService:
                 source=ApprovalSource(actor="agent", task_id=task_id, command="apply"),
                 trigger=ApprovalTrigger(
                     policy="approval_required",
-                    policy_source=protected_targets[0] if protected_targets else "policy_relaxation",
-                    reason="Atomic batch contains protected specifications",
+                    policy_source="requirement_review" if review else (protected_targets[0] if protected_targets else "policy_relaxation"),
+                    reason="Requirement changes" if review else "Atomic batch contains protected specifications",
                 ),
             )
             return {
