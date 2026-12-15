@@ -1,0 +1,22 @@
+{
+  "created_at": "2026-12-14T16:07:53.661144Z",
+  "history": [],
+  "id": "FM002",
+  "kind": "formal_model",
+  "payload": {
+    "intent": "Formalizes specification hierarchy acyclicity, conservative policy inheritance, static AST binding uniqueness, Lean/conformance separation, and Trunk-Branch-Leaf grounding.",
+    "module": "GroundControl.Graph",
+    "path": "formal/GroundControl/Graph.lean"
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "groundcontrol.graph",
+  "status": "active",
+  "title": "GroundControl.Graph Formal Model",
+  "updated_at": "2026-12-14T16:07:53.661152Z"
+}

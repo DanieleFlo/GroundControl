@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-14T11:52:40.741271Z",
+  "id": "E059",
+  "origin": "declared",
+  "reason": "Uses frontend notification and approval delivery channel",
+  "revision": 1,
+  "source": "S022",
+  "target": "S005",
+  "type": "depends_on"
+}

@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-14T11:35:03.545623Z",
+  "id": "E039",
+  "origin": "declared",
+  "reason": "Workflow human gates are a first-class approval category",
+  "revision": 1,
+  "source": "S013",
+  "target": "S006",
+  "type": "refines"
+}

@@ -1,0 +1,320 @@
+import GroundControl.Core
+
+/-!
+# GroundControl.Cli (`FM008`)
+
+Formal models and proofs for GroundControl's machine-first CLI contract:
+- **Deterministic JSON Envelope & Semantic Exit Codes (`THM008` -> `S008`)**:
+  Models all semantic CLI outcomes (`success`, `validation`, `approval_pending`,
+  `verification_failed`, `internal_error`) and proves `schema_version = 1`, exact exit-code
+  mapping, and `exitCode = 0 ↔ ok = true`.
+- **Side-Effect-Free `spec inspect` & Independent Coverage Dimensions (`THM020` -> `S020`)**:
+  Proves by induction over repeated `spec inspect` invocations that `spec.lock` is never
+  modified, and proves independence of Code, Spec Grounding, and Lean Formalization coverage.
+- **Read-Only `spec workflow tasks` Filtering (`THM025` -> `S025`)**:
+  Models real task list filtering by state and workflow ID, proving lockfile preservation,
+  exact filter soundness, subset membership, and length upper bound.
+- **Non-Destructive Single-Command Init & Agent Skill Sync (`THM028` -> `S028`)**:
+  Models per-file conflict resolution (`warn`, `skip`, `replace`, `append`) across managed
+  and custom files, proving that default `warn` mode never overwrites any pre-existing file
+  and always emits a per-file warning with actionable remediation commands, `append` mode
+  preserves existing user content verbatim as a prefix, and custom non-managed user skills
+  are never overwritten even under `replace`.
+- **Lean Theorem Validation & Governed Binding Removal (`THM029` -> `S029`)**:
+  Models `--lean-theorem` declaration validation on `spec formal create` and policy-gated
+  `spec bindings remove`, proving invalid theorem references are rejected and protected or
+  immutable specifications never bypass HITL governance.
+
+## Module Connections
+- Imports: `GroundControl.Core` (`FM001`)
+- Formalizes: `S008`, `S020`, `S025`, `S028`, `S029`
+-/
+
+namespace GroundControl.Cli
+
+open GroundControl
+
+/-! ## 1. Machine-First CLI Envelope & Semantic Exit Codes (`S008`) -/
+
+/-- Semantic CLI execution outcomes mapped to deterministic process exit codes. -/
+inductive CliOutcome where
+  | success
+  | internalError
+  | validationError
+  | approvalPending
+  | verificationFailed
+  deriving DecidableEq, Repr
+
+def CliOutcome.isOk : CliOutcome → Bool
+  | .success => true
+  | _        => false
+
+def CliOutcome.toExitCode : CliOutcome → Nat
+  | .success            => 0
+  | .internalError      => 1
+  | .validationError    => 2
+  | .approvalPending    => 3
+  | .verificationFailed => 4
+
+structure CliResponse where
+  schemaVersion : Nat
+  ok : Bool
+  exitCode : Nat
+  deriving DecidableEq, Repr
+
+def buildCliResponse (outcome : CliOutcome) : CliResponse :=
+  { schemaVersion := 1, ok := outcome.isOk, exitCode := outcome.toExitCode }
+
+/-- `THM008` (`S008`): Every machine-first CLI envelope emits `schema_version = 1`, maps
+    `exitCode = 0` strictly iff `ok = true`, and maps `approvalPending` to non-zero exit code `3`. -/
+theorem cli_envelope_well_formed (outcome : CliOutcome) :
+    (buildCliResponse outcome).schemaVersion = 1 ∧
+    ((buildCliResponse outcome).exitCode = 0 ↔ (buildCliResponse outcome).ok = true) ∧
+    (buildCliResponse .approvalPending).exitCode = 3 := by
+  unfold buildCliResponse
+  cases outcome <;> simp [CliOutcome.isOk, CliOutcome.toExitCode]
+
+/-! ## 2. Side-Effect-Free `spec inspect` & Three-Dimension Coverage (`S020`) -/
+
+structure WorkspaceLock where
+  lockSnapshot : Option String
+  deriving DecidableEq, Repr
+
+/-- `spec inspect` performs read-only static diagnostics without mutating `spec.lock`. -/
+def runStaticInspect (w : WorkspaceLock) : WorkspaceLock × Bool :=
+  (w, false)
+
+/-- Repeat `spec inspect` `n` times sequentially. -/
+def repeatStaticInspect : Nat → WorkspaceLock → WorkspaceLock
+  | 0,     w => w
+  | n + 1, w => repeatStaticInspect n (runStaticInspect w).1
+
+/-- Three independent coverage percentages (basis points, `10000 = 100.00%`). -/
+structure ThreeDimensionCoverage where
+  codeSymbolPct100 : Nat
+  specGroundingPct100 : Nat
+  leanFormalPct100 : Nat
+  deriving DecidableEq, Repr
+
+/-- `THM020` (`S020`):
+    1. Any number `n` of `spec inspect` runs leaves `spec.lock` completely unchanged and
+       never replaces `spec run` (`replacesSpecRun = false`);
+    2. Code symbol coverage, Spec->Code grounding, and Lean formalization coverage are
+       tracked as three independent dimensions (100% code coverage never masks 0% Lean coverage). -/
+theorem inspect_preserves_lock_and_separates_coverage (n : Nat) (w : WorkspaceLock) :
+    repeatStaticInspect n w = w ∧
+    (runStaticInspect w).2 = false ∧
+    (∀ codePct specPct leanPct : Nat, ∃ c : ThreeDimensionCoverage,
+      c.codeSymbolPct100 = codePct ∧
+      c.specGroundingPct100 = specPct ∧
+      c.leanFormalPct100 = leanPct) := by
+  refine ⟨?_, rfl, ?_⟩
+  · induction n generalizing w with
+    | zero => rfl
+    | succ k ih =>
+      simp only [repeatStaticInspect, runStaticInspect]
+      exact ih w
+  · intro codePct specPct leanPct
+    exact ⟨{
+      codeSymbolPct100 := codePct
+      specGroundingPct100 := specPct
+      leanFormalPct100 := leanPct
+    }, rfl, rfl, rfl⟩
+
+/-! ## 3. Read-Only `spec workflow tasks` Query & Filter Soundness (`S025`) -/
+
+structure TaskSummary where
+  id : String
+  workflowId : String
+  state : WorkflowTaskState
+  deriving DecidableEq, Repr
+
+structure TaskFilter where
+  stateFilter : Option WorkflowTaskState
+  workflowFilter : Option String
+  deriving DecidableEq, Repr
+
+/-- Predicate matching a task summary against optional `--state` and `--workflow` filters. -/
+def matchesTaskFilter (flt : TaskFilter) (t : TaskSummary) : Bool :=
+  let stateOk := match flt.stateFilter with
+    | none   => true
+    | some s => t.state == s
+  let wfOk := match flt.workflowFilter with
+    | none   => true
+    | some w => t.workflowId == w
+  stateOk && wfOk
+
+/-- Pure read-only query model for `spec workflow tasks`: filters tasks without touching `spec.lock`. -/
+def listWorkflowTasks (lock : WorkspaceLock) (tasks : List TaskSummary) (flt : TaskFilter) :
+    WorkspaceLock × List TaskSummary :=
+  (lock, tasks.filter (matchesTaskFilter flt))
+
+/-- `THM025` (`S025`): `spec workflow tasks` is strictly read-only (preserves `spec.lock`),
+    returns a subset of the repository's tasks whose length never exceeds the input list,
+    and every returned task satisfies both optional filters. -/
+theorem workflow_tasks_listing_read_only
+    (lock : WorkspaceLock) (tasks : List TaskSummary) (flt : TaskFilter) :
+    (listWorkflowTasks lock tasks flt).1 = lock ∧
+    (listWorkflowTasks lock tasks flt).2.length ≤ tasks.length ∧
+    (∀ t ∈ (listWorkflowTasks lock tasks flt).2,
+      t ∈ tasks ∧ matchesTaskFilter flt t = true) := by
+  unfold listWorkflowTasks
+  refine ⟨rfl, List.length_filter_le _ _, ?_⟩
+  intro t ht
+  exact List.mem_filter.mp ht
+
+/-! ## 4. Non-Destructive Single-Command Init & Agent Skill Sync (`S028`) -/
+
+/-- Conflict handling policy for files materialized by `groundcontrol init` and `spec skills sync`. -/
+inductive ConflictMode where
+  | warn
+  | skip
+  | replace
+  | append
+  deriving DecidableEq, Repr
+
+/-- Per-file entry considered during initialization or skill synchronization. -/
+structure InitFileEntry where
+  path : String
+  existsOnDisk : Bool
+  managedByGroundControl : Bool
+  existingContent : String
+  generatedContent : String
+  deriving DecidableEq, Repr
+
+/-- Structured conflict warning emitted whenever an existing file is preserved under `warn` mode. -/
+structure InitConflictWarning where
+  path : String
+  suggestedCommands : List String
+  deriving DecidableEq, Repr
+
+/-- Outcome of applying `ConflictMode` to a single target file. -/
+structure InitFileResult where
+  path : String
+  finalContent : String
+  overwritten : Bool
+  warning : Option InitConflictWarning
+  deriving DecidableEq, Repr
+
+/-- Deterministic non-destructive file resolution rule mirroring `GroundControlEngine.init_project`
+    and `SkillService.sync_skills`. Custom user files (`managedByGroundControl = false`) are
+    never overwritten even when `replace` is requested. -/
+def resolveInitFile (mode : ConflictMode) (entry : InitFileEntry) : InitFileResult :=
+  if !entry.existsOnDisk then
+    { path := entry.path
+      finalContent := entry.generatedContent
+      overwritten := false
+      warning := none }
+  else
+    match mode with
+    | .warn =>
+      { path := entry.path
+        finalContent := entry.existingContent
+        overwritten := false
+        warning := some {
+          path := entry.path
+          suggestedCommands := [
+            "groundcontrol init --agents-mode append",
+            "groundcontrol init --agents-mode replace"
+          ]
+        } }
+    | .skip =>
+      { path := entry.path
+        finalContent := entry.existingContent
+        overwritten := false
+        warning := none }
+    | .append =>
+      { path := entry.path
+        finalContent := entry.existingContent ++ "\n\n" ++ entry.generatedContent
+        overwritten := false
+        warning := none }
+    | .replace =>
+      if entry.managedByGroundControl then
+        { path := entry.path
+          finalContent := entry.generatedContent
+          overwritten := true
+          warning := none }
+      else
+        { path := entry.path
+          finalContent := entry.existingContent
+          overwritten := false
+          warning := some {
+            path := entry.path
+            suggestedCommands := ["keep custom user file untouched"]
+          } }
+
+/-- `THM028` (`S028`): Non-destructive initialization and skill synchronization safety:
+    1. Under default `ConflictMode.warn`, every pre-existing file is preserved byte-for-byte
+       (`finalContent = existingContent`, `overwritten = false`) and emits a dedicated warning
+       carrying at least one actionable remediation command;
+    2. Under `ConflictMode.append`, pre-existing file content is preserved verbatim as a prefix;
+    3. Missing files are always materialized with `generatedContent` and zero warnings;
+    4. Custom non-managed user skills (`managedByGroundControl = false`) are never overwritten
+       under any `ConflictMode`, including `replace`. -/
+theorem init_non_destructive_conflict_safety (entry : InitFileEntry) :
+    (entry.existsOnDisk = true →
+      let r := resolveInitFile .warn entry
+      r.finalContent = entry.existingContent ∧
+      r.overwritten = false ∧
+      ∃ w, r.warning = some w ∧ w.path = entry.path ∧ 0 < w.suggestedCommands.length) ∧
+    (entry.existsOnDisk = true →
+      (resolveInitFile .append entry).finalContent =
+        entry.existingContent ++ "\n\n" ++ entry.generatedContent ∧
+      (resolveInitFile .append entry).overwritten = false) ∧
+    (entry.existsOnDisk = false → ∀ mode : ConflictMode,
+      (resolveInitFile mode entry).finalContent = entry.generatedContent ∧
+      (resolveInitFile mode entry).warning = none) ∧
+    (entry.managedByGroundControl = false → ∀ mode : ConflictMode,
+      (resolveInitFile mode entry).overwritten = false) := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · intro hExists
+    simp [resolveInitFile, hExists]
+  · intro hExists
+    simp [resolveInitFile, hExists]
+  · intro hMissing mode
+    simp [resolveInitFile, hMissing]
+  · intro hCustom mode
+    cases hEx : entry.existsOnDisk
+    · simp [resolveInitFile, hEx]
+    · cases mode <;> simp [resolveInitFile, hEx, hCustom]
+
+/-! ## 5. Lean Theorem Validation & Governed Binding Removal (`S029`) -/
+
+/-- Outcome of evaluating `spec bindings remove` against the bound specification's effective policy. -/
+inductive BindingRemoveDecision where
+  | removed
+  | pendingApproval
+  | forbiddenImmutable
+  deriving DecidableEq, Repr
+
+/-- Validate optional `--lean-theorem` argument against whether the theorem declaration
+    actually exists in the target `.lean` file. -/
+def validateLeanTheoremDecl (leanTheorem : Option String) (declPresent : Bool) : Bool :=
+  match leanTheorem with
+  | none   => true
+  | some _ => declPresent
+
+/-- Policy gate for `spec bindings remove`: respects conservative effective policy inheritance. -/
+def evaluateBindingRemove : PolicyMode → BindingRemoveDecision
+  | .mutable           => .removed
+  | .inherit           => .removed
+  | .approval_required => .pendingApproval
+  | .immutable         => .forbiddenImmutable
+
+/-- `THM029` (`S029`):
+    1. When `--lean-theorem` is supplied to `spec formal create`, validation succeeds strictly iff
+       the corresponding Lean `theorem` declaration exists in the target file;
+    2. `spec bindings remove` strictly forbids removal on `immutable` specs, strictly gates
+       `approval_required` specs behind HITL approval, and allows direct removal only when
+       effective policy is unprotected (`mutable` or `inherit`). -/
+theorem formal_create_and_binding_remove_policy_soundness
+    (thmName : String) (declPresent : Bool) (pol : PolicyMode) :
+    (validateLeanTheoremDecl (some thmName) declPresent = true ↔ declPresent = true) ∧
+    (evaluateBindingRemove .immutable = .forbiddenImmutable) ∧
+    (evaluateBindingRemove .approval_required = .pendingApproval) ∧
+    (evaluateBindingRemove pol = .removed ↔ (pol = .mutable ∨ pol = .inherit)) := by
+  refine ⟨?_, rfl, rfl, ?_⟩
+  · simp [validateLeanTheoremDecl]
+  · cases pol <;> simp [evaluateBindingRemove]
+
+end GroundControl.Cli

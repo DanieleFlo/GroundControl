@@ -1,0 +1,138 @@
+{
+  "description": "Fast, minimal-blast-radius incident fix with mandatory failing regression test, full verification gate, and human release sign-off.",
+  "id": "hotfix",
+  "initial_stage": "triage",
+  "policy": "mutable",
+  "revision": 1,
+  "stages": {
+    "cancelled": {
+      "checks": [],
+      "context": [],
+      "expected_outputs": [],
+      "instructions": [],
+      "title": "Cancelled",
+      "transitions": []
+    },
+    "completed": {
+      "checks": [],
+      "context": [],
+      "expected_outputs": [],
+      "instructions": [],
+      "title": "Completed",
+      "transitions": []
+    },
+    "patch": {
+      "checks": [],
+      "context": [],
+      "expected_outputs": [
+        "minimal_patch"
+      ],
+      "instructions": [
+        "Apply the smallest clean fix required to resolve the defect without unrelated refactors.",
+        "Refresh any affected AST bindings (`spec bind`)."
+      ],
+      "title": "Apply Minimal Targeted Fix",
+      "transitions": [
+        {
+          "gate": "expected",
+          "to": "verification",
+          "when": "agent_reported_done"
+        }
+      ]
+    },
+    "regression_test": {
+      "checks": [],
+      "context": [],
+      "expected_outputs": [
+        "failing_regression_test"
+      ],
+      "instructions": [
+        "Reproduce the incident with a deterministic failing regression test before patching production code."
+      ],
+      "title": "Write Failing Regression Test",
+      "transitions": [
+        {
+          "gate": "expected",
+          "to": "patch",
+          "when": "reproduction_confirmed"
+        }
+      ]
+    },
+    "release_approval": {
+      "checks": [],
+      "context": [],
+      "expected_outputs": [
+        "hotfix_approval"
+      ],
+      "instructions": [
+        "Present root cause, minimal diff, and passing `spec run` evidence for explicit human approval before deploying or pushing."
+      ],
+      "title": "Human Hotfix Sign-Off",
+      "transitions": [
+        {
+          "gate": "human_approval",
+          "to": "completed",
+          "when": "hotfix_approved"
+        },
+        {
+          "gate": "advisory",
+          "to": "patch",
+          "when": "changes_requested"
+        }
+      ]
+    },
+    "triage": {
+      "checks": [],
+      "context": [],
+      "expected_outputs": [
+        "root_cause",
+        "affected_specs"
+      ],
+      "instructions": [
+        "Run `spec guide` and `spec impact` to locate the root cause and affected specifications.",
+        "Confirm protected specifications (`approval_required` / `immutable`) are not weakened."
+      ],
+      "title": "Triage & Blast-Radius Impact",
+      "transitions": [
+        {
+          "gate": "expected",
+          "to": "regression_test",
+          "when": "root_cause_identified"
+        }
+      ]
+    },
+    "verification": {
+      "checks": [
+        "structure",
+        "bindings",
+        "lean_build",
+        "application_tests"
+      ],
+      "context": [],
+      "expected_outputs": [
+        "verified_spec_run"
+      ],
+      "instructions": [
+        "Run all tests (`pytest --cov=src/groundcontrol --cov-fail-under=100 -W error::ResourceWarning`), `ruff check .`, `spec audit`, and `spec run`."
+      ],
+      "title": "Full Verification Gate",
+      "transitions": [
+        {
+          "gate": "verified",
+          "to": "release_approval",
+          "when": "current_run_passed"
+        },
+        {
+          "gate": "advisory",
+          "to": "patch",
+          "when": "check_failed"
+        }
+      ]
+    }
+  },
+  "terminal_stages": [
+    "completed",
+    "cancelled"
+  ],
+  "title": "Urgent Production Hotfix"
+}

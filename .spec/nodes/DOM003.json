@@ -1,0 +1,18 @@
+{
+  "created_at": "2026-12-14T10:40:20.946351Z",
+  "history": [],
+  "id": "DOM003",
+  "kind": "domain",
+  "payload": {},
+  "policy": {
+    "mode": "mutable",
+    "reason": "Iterative UI presentation layer"
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "groundcontrol.dashboard",
+  "status": "active",
+  "title": "Frontend Dashboard (NiceGUI)",
+  "updated_at": "2026-12-14T10:40:20.946357Z"
+}

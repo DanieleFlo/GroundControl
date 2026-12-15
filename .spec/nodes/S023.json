@@ -1,0 +1,242 @@
+{
+  "created_at": "2026-12-14T15:59:23.519155Z",
+  "history": [
+    {
+      "approval_id": "APR-010",
+      "note": "",
+      "payload": {
+        "dual_lean_tree_rule": [
+          "Every active Lean 4 formal_model or theorem MUST either directly formalize/verify a grounded specification (formalizes/verifies edge) OR be transitively used/imported/refined by another formally grounded Lean artifact (incoming depends_on/refines or outgoing parent_of).",
+          "Any active Lean 4 artifact disconnected from both grounded specifications and downstream grounded formal artifacts is flagged as an ungrounded formal island (E503).",
+          "Model proofs (Lean 4) and Python code conformance remain explicitly separated guarantee dimensions (DEC002 / S014)."
+        ],
+        "grounding_roles": {
+          "formal": [
+            "spec_grounded",
+            "supporting",
+            "ungrounded"
+          ],
+          "spec": [
+            "trunk",
+            "branch",
+            "leaf",
+            "ungrounded"
+          ]
+        },
+        "intent": "Enforce a Trunk-Branch-Leaf Grounding Invariant across both the Specification hierarchy and the Dual Lean 4 Formalization hierarchy so no active specification or formal artifact floats disconnected from code.",
+        "specification_tree_rule": [
+          "Leaf specifications bind directly to Python symbols via resolved AST CodeBindings.",
+          "High-level trunk and branch specifications (domains, architectural constraints, invariants, decisions) without direct code bindings MUST transitively reach at least one code-bound leaf via directed grounding relations (parent_of, constrains, applies_to, affects, or incoming refines/implements from grounded lower-level specs).",
+          "Any active specification with neither a resolved code binding nor a downward grounding path to a code-bound leaf is flagged as ungrounded (E502).",
+          "Draft specifications may remain temporarily ungrounded while being authored top-down (advisory warning only) and must be grounded before activation."
+        ]
+      },
+      "policy": {
+        "mode": "inherit",
+        "reason": ""
+      },
+      "revision": 1,
+      "status": "active",
+      "timestamp": "2026-12-14T16:18:41.451541Z",
+      "title": "Hierarchical Trunk-Branch-Leaf Grounding for Specifications and Dual Lean 4 Artifacts"
+    },
+    {
+      "approval_id": "APR-015",
+      "note": "",
+      "payload": {
+        "approval_trigger_rule": "Approving an agent improvement suggestion with selected_option == 'implement' creates an active ungrounded leaf specification so Spec->Code Grounding coverage visibly reflects pending implementation work (E502).",
+        "dual_lean_tree_rule": [
+          "Every active Lean 4 formal_model or theorem MUST either directly formalize/verify a grounded specification (formalizes/verifies edge) OR be transitively used/imported/refined by another formally grounded Lean artifact (incoming depends_on/refines or outgoing parent_of).",
+          "Any active Lean 4 artifact disconnected from both grounded specifications and downstream grounded formal artifacts is flagged as an ungrounded formal island (E503).",
+          "Model proofs (Lean 4) and Python code conformance remain explicitly separated guarantee dimensions (DEC002 / S014)."
+        ],
+        "grounding_roles": {
+          "formal": [
+            "spec_grounded",
+            "supporting",
+            "ungrounded"
+          ],
+          "spec": [
+            "trunk",
+            "branch",
+            "leaf",
+            "ungrounded"
+          ]
+        },
+        "intent": "Enforce a Trunk-Branch-Leaf Grounding Invariant across both the Specification hierarchy and the Dual Lean 4 Formalization hierarchy so no active specification or formal artifact floats disconnected from code.",
+        "specification_tree_rule": [
+          "Leaf specifications bind directly to Python symbols via resolved AST CodeBindings.",
+          "High-level trunk and branch specifications (domains, architectural constraints, invariants, decisions) without direct code bindings MUST transitively reach at least one code-bound leaf via directed grounding relations (parent_of, constrains, applies_to, affects, or incoming refines/implements from grounded lower-level specs).",
+          "Any active specification with neither a resolved code binding nor a downward grounding path to a code-bound leaf is flagged as ungrounded (E502).",
+          "Draft specifications may remain temporarily ungrounded while being authored top-down (advisory warning only) and must be grounded before activation."
+        ]
+      },
+      "policy": {
+        "mode": "inherit",
+        "reason": ""
+      },
+      "revision": 2,
+      "status": "active",
+      "timestamp": "2026-12-15T08:53:11.903643Z",
+      "title": "Hierarchical Trunk-Branch-Leaf Grounding for Specifications and Dual Lean 4 Artifacts"
+    },
+    {
+      "approval_id": "APR-018",
+      "note": "",
+      "payload": {
+        "acceptance_criteria": [],
+        "approval_trigger_rule": "Approving an agent improvement suggestion with selected_option == 'implement' creates an active ungrounded leaf specification so Spec->Code Grounding coverage visibly reflects pending implementation work (E502).",
+        "assumptions": [
+          "Grounding roles are classified as `trunk|branch|leaf|ungrounded` (specs) and `spec_grounded|supporting|ungrounded` (Lean)."
+        ],
+        "constraints": [],
+        "domain": "groundcontrol.services.graph",
+        "dual_lean_tree_rule": [
+          "Every active Lean 4 formal_model or theorem MUST either directly formalize/verify a grounded specification (formalizes/verifies edge) OR be transitively used/imported/refined by another formally grounded Lean artifact (incoming depends_on/refines or outgoing parent_of).",
+          "Any active Lean 4 artifact disconnected from both grounded specifications and downstream grounded formal artifacts is flagged as an ungrounded formal island (E503).",
+          "Model proofs (Lean 4) and Python code conformance remain explicitly separated guarantee dimensions (DEC002 / S014)."
+        ],
+        "grounding_roles": {
+          "formal": [
+            "spec_grounded",
+            "supporting",
+            "ungrounded"
+          ],
+          "spec": [
+            "trunk",
+            "branch",
+            "leaf",
+            "ungrounded"
+          ]
+        },
+        "intent": "Enforce the Trunk-Branch-Leaf Grounding Invariant across both the Specification hierarchy and the Dual Lean 4 Formalization tree so no active spec or formal artifact floats disconnected from code.",
+        "notes": {},
+        "out_of_scope": [
+          "Requiring 1-to-1 symbol bindings on high-level domain/trunk specifications."
+        ],
+        "property": "Every active spec either has >= 1 resolved code binding (leaf) or reaches a leaf via directed grounding edges (trunk/branch); every active Lean artifact either formalizes a grounded spec (spec_grounded) or is transitively used by a grounded Lean artifact (supporting).",
+        "requirements": [
+          {
+            "id": "REQ-01",
+            "pattern": "ubiquitous",
+            "statement": "Every active specification without direct code bindings MUST transitively reach at least one code-bound leaf specification or be flagged as E502 (`ungrounded`)."
+          },
+          {
+            "id": "REQ-02",
+            "pattern": "ubiquitous",
+            "statement": "Every active Lean 4 `formal_model` or `theorem` MUST either formalize/verify a grounded specification or be transitively used by a formally grounded Lean artifact, or be flagged as E503 (`ungrounded`)."
+          },
+          {
+            "id": "REQ-03",
+            "pattern": "state_driven",
+            "statement": "While a specification or formal artifact is in `draft` status, it MAY remain temporarily ungrounded with an advisory warning only."
+          }
+        ],
+        "scenarios": [
+          {
+            "and_also": [],
+            "given": "An active spec S999 has no code bindings and no downward path to a leaf, and active theorem THM999 formalizes S999",
+            "name": "Detect floating active specification and formal island",
+            "then": "Both E502 (for S999) and E503 (for THM999) are reported",
+            "when": "`spec audit` runs"
+          }
+        ],
+        "spec_schema": "sdd-v1",
+        "specification_tree_rule": [
+          "Leaf specifications bind directly to Python symbols via resolved AST CodeBindings.",
+          "High-level trunk and branch specifications (domains, architectural constraints, invariants, decisions) without direct code bindings MUST transitively reach at least one code-bound leaf via directed grounding relations (parent_of, constrains, applies_to, affects, or incoming refines/implements from grounded lower-level specs).",
+          "Any active specification with neither a resolved code binding nor a downward grounding path to a code-bound leaf is flagged as ungrounded (E502).",
+          "Draft specifications may remain temporarily ungrounded while being authored top-down (advisory warning only) and must be grounded before activation."
+        ]
+      },
+      "policy": {
+        "mode": "inherit",
+        "reason": ""
+      },
+      "revision": 3,
+      "status": "active",
+      "timestamp": "2026-12-15T09:52:47.972742Z",
+      "title": "Hierarchical Trunk-Branch-Leaf Grounding for Specifications and Dual Lean 4 Artifacts"
+    }
+  ],
+  "id": "S023",
+  "kind": "invariant",
+  "payload": {
+    "acceptance_criteria": [],
+    "assumptions": [
+      "Grounding roles are classified as `trunk|branch|leaf|ungrounded` (specs) and `spec_grounded|supporting|ungrounded` (Lean)."
+    ],
+    "constraints": [],
+    "domain": "groundcontrol.services.graph",
+    "intent": "Enforce the Trunk-Branch-Leaf Grounding Invariant across both the Specification hierarchy and the Dual Lean 4 Formalization tree so no active spec or formal artifact floats disconnected from code.",
+    "notes": {
+      "legacy_approval_trigger_rule": "Approving an agent improvement suggestion with selected_option == 'implement' creates an active ungrounded leaf specification so Spec->Code Grounding coverage visibly reflects pending implementation work (E502).",
+      "legacy_dual_lean_tree_rule": [
+        "Every active Lean 4 formal_model or theorem MUST either directly formalize/verify a grounded specification (formalizes/verifies edge) OR be transitively used/imported/refined by another formally grounded Lean artifact (incoming depends_on/refines or outgoing parent_of).",
+        "Any active Lean 4 artifact disconnected from both grounded specifications and downstream grounded formal artifacts is flagged as an ungrounded formal island (E503).",
+        "Model proofs (Lean 4) and Python code conformance remain explicitly separated guarantee dimensions (DEC002 / S014)."
+      ],
+      "legacy_grounding_roles": {
+        "formal": [
+          "spec_grounded",
+          "supporting",
+          "ungrounded"
+        ],
+        "spec": [
+          "trunk",
+          "branch",
+          "leaf",
+          "ungrounded"
+        ]
+      },
+      "legacy_specification_tree_rule": [
+        "Leaf specifications bind directly to Python symbols via resolved AST CodeBindings.",
+        "High-level trunk and branch specifications (domains, architectural constraints, invariants, decisions) without direct code bindings MUST transitively reach at least one code-bound leaf via directed grounding relations (parent_of, constrains, applies_to, affects, or incoming refines/implements from grounded lower-level specs).",
+        "Any active specification with neither a resolved code binding nor a downward grounding path to a code-bound leaf is flagged as ungrounded (E502).",
+        "Draft specifications may remain temporarily ungrounded while being authored top-down (advisory warning only) and must be grounded before activation."
+      ]
+    },
+    "out_of_scope": [
+      "Requiring 1-to-1 symbol bindings on high-level domain/trunk specifications."
+    ],
+    "property": "Every active spec either has >= 1 resolved code binding (leaf) or reaches a leaf via directed grounding edges (trunk/branch); every active Lean artifact either formalizes a grounded spec (spec_grounded) or is transitively used by a grounded Lean artifact (supporting).",
+    "requirements": [
+      {
+        "id": "REQ-01",
+        "pattern": "ubiquitous",
+        "statement": "Every active specification without direct code bindings MUST transitively reach at least one code-bound leaf specification or be flagged as E502 (`ungrounded`)."
+      },
+      {
+        "id": "REQ-02",
+        "pattern": "ubiquitous",
+        "statement": "Every active Lean 4 `formal_model` or `theorem` MUST either formalize/verify a grounded specification or be transitively used by a formally grounded Lean artifact, or be flagged as E503 (`ungrounded`)."
+      },
+      {
+        "id": "REQ-03",
+        "pattern": "state_driven",
+        "statement": "While a specification or formal artifact is in `draft` status, it MAY remain temporarily ungrounded with an advisory warning only."
+      }
+    ],
+    "scenarios": [
+      {
+        "and_also": [],
+        "given": "An active spec S999 has no code bindings and no downward path to a leaf, and active theorem THM999 formalizes S999",
+        "name": "Detect floating active specification and formal island",
+        "then": "Both E502 (for S999) and E503 (for THM999) are reported",
+        "when": "`spec audit` runs"
+      }
+    ],
+    "spec_schema": "sdd-v1"
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 4,
+  "schema_version": 1,
+  "scope": "groundcontrol.graph.grounding",
+  "status": "active",
+  "title": "Hierarchical Trunk-Branch-Leaf Grounding for Specifications and Dual Lean 4 Artifacts",
+  "updated_at": "2026-12-15T09:52:47.972753Z"
+}

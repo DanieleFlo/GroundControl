@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-14T15:59:43.070149Z",
+  "id": "E063",
+  "origin": "declared",
+  "reason": "Extends hierarchy invariants with transitive grounding reachability to code leaves (E502)",
+  "revision": 1,
+  "source": "S023",
+  "target": "S003",
+  "type": "constrains"
+}

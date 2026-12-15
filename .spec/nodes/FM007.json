@@ -1,0 +1,22 @@
+{
+  "created_at": "2026-12-14T16:07:53.935621Z",
+  "history": [],
+  "id": "FM007",
+  "kind": "formal_model",
+  "payload": {
+    "intent": "Formalizes NiceGUI read-only safety, Baseline CSS token compliance, EU EN 301 549 / WCAG 2.1 AA contrast thresholds, and snapshot-invariant UI preferences.",
+    "module": "GroundControl.Frontend",
+    "path": "formal/GroundControl/Frontend.lean"
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "groundcontrol.dashboard",
+  "status": "active",
+  "title": "GroundControl.Frontend Formal Model",
+  "updated_at": "2026-12-14T16:07:53.935627Z"
+}

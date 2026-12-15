@@ -1,0 +1,18 @@
+{
+  "ast_hash": "f8154774e08de625fd2321fb1c5678b062226b3f5c4c7d55edaa9903bc273269",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B147",
+  "kind": "class",
+  "language": "python",
+  "line_end": 324,
+  "line_start": 314,
+  "path": "src/groundcontrol/ir/models.py",
+  "qualified_name": "groundcontrol.ir.models.NotificationEvent",
+  "signature_hash": "84568ca537ddc254ba3ab0945c59af39a49405888857443d3b081b2d689c0fca",
+  "source_hash": "c1ab41b7c3098dfa1f69856dd9b05e6bc97d5155f01703db31086b94a2d2e21c",
+  "spec_id": "S017",
+  "status": "resolved",
+  "updated_at": "2026-12-15T12:21:50.405218Z"
+}

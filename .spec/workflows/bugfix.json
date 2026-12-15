@@ -1,0 +1,87 @@
+{
+  "description": "Reproduce defect, add regression test, fix code, and verify.",
+  "id": "bugfix",
+  "initial_stage": "guidance",
+  "policy": "mutable",
+  "revision": 1,
+  "stages": {
+    "cancelled": {
+      "checks": [],
+      "context": [],
+      "expected_outputs": [],
+      "instructions": [],
+      "title": "Cancelled",
+      "transitions": []
+    },
+    "completed": {
+      "checks": [],
+      "context": [],
+      "expected_outputs": [],
+      "instructions": [],
+      "title": "Completed",
+      "transitions": []
+    },
+    "guidance": {
+      "checks": [],
+      "context": [],
+      "expected_outputs": [],
+      "instructions": [
+        "Query affected specs and reproduce the bug with a failing test."
+      ],
+      "title": "Reproduce & Locate",
+      "transitions": [
+        {
+          "gate": "expected",
+          "to": "implementation",
+          "when": "agent_reported_done"
+        }
+      ]
+    },
+    "implementation": {
+      "checks": [],
+      "context": [],
+      "expected_outputs": [],
+      "instructions": [
+        "Fix the implementation without weakening protected specifications."
+      ],
+      "title": "Fix & Regression Test",
+      "transitions": [
+        {
+          "gate": "expected",
+          "to": "verification",
+          "when": "agent_reported_done"
+        }
+      ]
+    },
+    "verification": {
+      "checks": [
+        "structure",
+        "bindings",
+        "application_tests"
+      ],
+      "context": [],
+      "expected_outputs": [],
+      "instructions": [
+        "Run `spec run` to confirm all tests and checks pass."
+      ],
+      "title": "Verification",
+      "transitions": [
+        {
+          "gate": "verified",
+          "to": "completed",
+          "when": "current_run_passed"
+        },
+        {
+          "gate": "advisory",
+          "to": "implementation",
+          "when": "check_failed"
+        }
+      ]
+    }
+  },
+  "terminal_stages": [
+    "completed",
+    "cancelled"
+  ],
+  "title": "Bugfix"
+}

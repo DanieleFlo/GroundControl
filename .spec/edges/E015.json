@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-14T10:40:21.210782Z",
+  "id": "E015",
+  "origin": "declared",
+  "reason": "All UI labels and notifications must be in English",
+  "revision": 1,
+  "source": "S001",
+  "target": "DOM003",
+  "type": "constrains"
+}

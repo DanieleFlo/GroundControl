@@ -1,0 +1,22 @@
+{
+  "created_at": "2026-12-14T16:07:53.613957Z",
+  "history": [],
+  "id": "FM001",
+  "kind": "formal_model",
+  "payload": {
+    "intent": "Foundational Lean 4 types (PolicyMode lattice, CheckStatus, BindingStatus, ApprovalStatus, WorkflowTaskState, GroundingRole, FormalRole) shared by all domain models.",
+    "module": "GroundControl.Core",
+    "path": "formal/GroundControl/Core.lean"
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "groundcontrol.formal.core",
+  "status": "active",
+  "title": "GroundControl.Core Foundational Formal Model",
+  "updated_at": "2026-12-14T16:07:53.613968Z"
+}

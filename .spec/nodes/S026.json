@@ -1,0 +1,305 @@
+{
+  "created_at": "2026-12-15T08:15:27.478182Z",
+  "history": [
+    {
+      "approval_id": "APR-015",
+      "note": "",
+      "payload": {
+        "applies_to_scopes": [
+          "coverage: excludes matched files/symbols/regions from required_coverage_paths (E501) and bulk `spec bind --module`.",
+          "search: excludes matched files/documents from FTS5 and semantic RAG indexing.",
+          "all: applies to both coverage/binding discovery and search/RAG indexing."
+        ],
+        "cli_contract": [
+          "spec ignore list — list configured exclusion rules and live impact counts.",
+          "spec ignore preview — show exact files, Python symbols, and inline directives currently ignored.",
+          "spec ignore add --kind path_glob|symbol_pattern|code_region --pattern <PAT> --reason <WHY> [--scope coverage|search|all] — add a rule (HITL-gated when process_modification is approval_gated).",
+          "spec ignore remove <EXC_ID> [--reason <WHY>] — remove a rule.",
+          "spec ignore toggle <EXC_ID> --enable|--disable — enable or disable a rule."
+        ],
+        "frontend_page_spec": {
+          "constraints": [
+            "Strictly respect `--read-only` mode (disable add/toggle/delete controls with tooltips).",
+            "Use bounded scroll containers and `render_pagination_bar` (zero infinite scrolling).",
+            "Use only semantic `gc-*` CSS tokens for EN 301 549 / WCAG 2.1 AA contrast in Light & Dark themes.",
+            "Route all rule validation, persistence, and live impact preview through GroundControlEngine (Law of Demeter)."
+          ],
+          "icon": "visibility_off",
+          "nav_group": "Process",
+          "nav_label": "Exclusions & Ignores",
+          "route": "/exclusions",
+          "sections": [
+            "KPI Strip (4 cards): Active / Total Rules, Ignored Files (live), Rule-Excluded Symbols, Inline Ignore Directives.",
+            "Add Exclusion Rule Form (disabled in --read-only): Kind selector, Pattern input with contextual examples, Scope selector (`coverage | search | all`), mandatory Reason input, Live Match Preview button, and Add Rule action.",
+            "Tab 1 — Configured Rules: Search + Kind/Status filters, bounded `.gc-master-pane` with `render_pagination_bar`, per-rule match count badge, Enable/Disable switch, and Delete action.",
+            "Tab 2 — Live Excluded Preview: Searchable paginated list of all currently excluded files and symbols, clearly distinguishing Rule-Excluded (`EXC-xxx` + reason) vs Inline-Ignored (`# groundcontrol: ignore*` + file:line).",
+            "Tab 3 — Inline Directives & Guide: Quick reference for `# groundcontrol: ignore`, `# groundcontrol: ignore-file`, and `# groundcontrol: ignore-start/end`, plus live list of all inline directives detected across the repository."
+          ]
+        },
+        "governance_and_safety_invariants": [
+          "Every configured ExclusionRule (ID EXC-001, ...) MUST store a non-empty `reason`, `kind`, `pattern`, `applies_to`, `enabled` flag, and `created_by` ('human' | 'agent').",
+          "Exclusions are persisted inside authoritative `.spec/config.json` and therefore participate in the deterministic workspace snapshot (changing rules invalidates stale verification until `spec run` passes).",
+          "Rules MUST reject path traversal (`..` / absolute paths) and MUST NEVER match authoritative `.spec/` metadata files.",
+          "Disabled rules (`enabled = false`) MUST have zero effect on coverage or search.",
+          "Transparent Coverage Accounting: `spec coverage` and `/bindings` MUST always expose `excluded_files_count`, `excluded_symbols_count`, and `inline_ignored_symbols_count` so exclusions are never hidden (`required + excluded == discovered`).",
+          "HITL Protection: agent CLI mutations (`spec ignore add|remove|toggle`) pass through the `process_modification` approval gate when `approval_modes['process_modification'] == 'approval_gated'` (with comparative Before/After diff in `/approvals`), while direct human edits in `/exclusions` respect `--read-only`."
+        ],
+        "inline_directives": [
+          "# groundcontrol: ignore — excludes the Python function/class defined on that line (or immediately following decorator/def line).",
+          "# groundcontrol: ignore-file — placed in the file header (first 10 lines) to exclude the entire file.",
+          "# groundcontrol: ignore-start ... # groundcontrol: ignore-end — excludes every symbol whose definition falls within the annotated block."
+        ],
+        "intent": "Allow projects to explicitly exclude files, directories, Python symbols, line regions, and inline-annotated code blocks from coverage, binding discovery, and search/RAG indexing with mandatory rationale, full coverage transparency, HITL governance, and a dedicated dashboard page.",
+        "rule_kinds": [
+          "path_glob: POSIX relative path or glob pattern (e.g. 'src/generated/**', '**/migrations/*.py', 'scripts/proto.py').",
+          "symbol_pattern: Python qualified or short symbol wildcard pattern (e.g. 'pkg.debug.*', '*.legacy_helper').",
+          "code_region: Exact file line interval in '<rel_path>:<start>-<end>' format (1-indexed inclusive, e.g. 'src/app.py:45-80')."
+        ]
+      },
+      "policy": {
+        "mode": "mutable",
+        "reason": ""
+      },
+      "revision": 1,
+      "status": "active",
+      "timestamp": "2026-12-15T08:53:11.909626Z",
+      "title": "File, Symbol, and Inline Code Exclusion Rules & Dedicated Management Page"
+    },
+    {
+      "approval_id": "APR-018",
+      "note": "",
+      "payload": {
+        "acceptance_criteria": [],
+        "applies_to_scopes": [
+          "coverage: excludes matched files/symbols/regions from required_coverage_paths (E501) and bulk `spec bind --module`.",
+          "search: excludes matched files/documents from FTS5 and semantic RAG indexing.",
+          "all: applies to both coverage/binding discovery and search/RAG indexing."
+        ],
+        "assumptions": [
+          "Changing exclusion rules updates `.spec/config.json` and therefore invalidates stale verification snapshots."
+        ],
+        "cli_contract": [
+          "spec ignore list — list configured exclusion rules and live impact counts.",
+          "spec ignore preview — show exact files, Python symbols, and inline directives currently ignored.",
+          "spec ignore add --kind path_glob|symbol_pattern|code_region --pattern <PAT> --reason <WHY> [--scope coverage|search|all] — add a rule (HITL-gated when process_modification is approval_gated).",
+          "spec ignore remove <EXC_ID> [--reason <WHY>] — remove a rule.",
+          "spec ignore toggle <EXC_ID> --enable|--disable — enable or disable a rule."
+        ],
+        "constraints": [],
+        "frontend_page_spec": {
+          "constraints": [
+            "Strictly respect `--read-only` mode (disable add/toggle/delete controls with tooltips).",
+            "Use bounded scroll containers and `render_pagination_bar` (zero infinite scrolling).",
+            "Use only semantic `gc-*` CSS tokens for EN 301 549 / WCAG 2.1 AA contrast in Light & Dark themes.",
+            "Route all rule validation, persistence, and live impact preview through GroundControlEngine (Law of Demeter)."
+          ],
+          "icon": "visibility_off",
+          "nav_group": "Process",
+          "nav_label": "Exclusions & Ignores",
+          "route": "/exclusions",
+          "sections": [
+            "KPI Strip (4 cards): Active / Total Rules, Ignored Files (live), Rule-Excluded Symbols, Inline Ignore Directives.",
+            "Add Exclusion Rule Form (disabled in --read-only): Kind selector, Pattern input with contextual examples, Scope selector (`coverage | search | all`), mandatory Reason input, Live Match Preview button, and Add Rule action.",
+            "Tab 1 — Configured Rules: Search + Kind/Status filters, bounded `.gc-master-pane` with `render_pagination_bar`, per-rule match count badge, Enable/Disable switch, and Delete action.",
+            "Tab 2 — Live Excluded Preview: Searchable paginated list of all currently excluded files and symbols, clearly distinguishing Rule-Excluded (`EXC-xxx` + reason) vs Inline-Ignored (`# groundcontrol: ignore*` + file:line).",
+            "Tab 3 — Inline Directives & Guide: Quick reference for `# groundcontrol: ignore`, `# groundcontrol: ignore-file`, and `# groundcontrol: ignore-start/end`, plus live list of all inline directives detected across the repository."
+          ]
+        },
+        "governance_and_safety_invariants": [
+          "Every configured ExclusionRule (ID EXC-001, ...) MUST store a non-empty `reason`, `kind`, `pattern`, `applies_to`, `enabled` flag, and `created_by` ('human' | 'agent').",
+          "Exclusions are persisted inside authoritative `.spec/config.json` and therefore participate in the deterministic workspace snapshot (changing rules invalidates stale verification until `spec run` passes).",
+          "Rules MUST reject path traversal (`..` / absolute paths) and MUST NEVER match authoritative `.spec/` metadata files.",
+          "Disabled rules (`enabled = false`) MUST have zero effect on coverage or search.",
+          "Transparent Coverage Accounting: `spec coverage` and `/bindings` MUST always expose `excluded_files_count`, `excluded_symbols_count`, and `inline_ignored_symbols_count` so exclusions are never hidden (`required + excluded == discovered`).",
+          "HITL Protection: agent CLI mutations (`spec ignore add|remove|toggle`) pass through the `process_modification` approval gate when `approval_modes['process_modification'] == 'approval_gated'` (with comparative Before/After diff in `/approvals`), while direct human edits in `/exclusions` respect `--read-only`."
+        ],
+        "inline_directives": [
+          "# groundcontrol: ignore — excludes the Python function/class defined on that line (or immediately following decorator/def line).",
+          "# groundcontrol: ignore-file — placed in the file header (first 10 lines) to exclude the entire file.",
+          "# groundcontrol: ignore-start ... # groundcontrol: ignore-end — excludes every symbol whose definition falls within the annotated block."
+        ],
+        "intent": "Allow projects to explicitly exclude files, directories, Python symbols, line regions, and inline-annotated code blocks from coverage and search/RAG indexing with mandatory rationale, transparent coverage accounting, HITL governance, and a dedicated `/exclusions` management page.",
+        "notes": {},
+        "out_of_scope": [
+          "Excluding authoritative `.spec/` metadata or disabling structural IR integrity checks."
+        ],
+        "requirements": [
+          {
+            "id": "REQ-01",
+            "pattern": "ubiquitous",
+            "statement": "GroundControl SHALL support three configured exclusion rule kinds (`path_glob`, `symbol_pattern`, `code_region`) stored in `.spec/config.json` plus three `tokenize`-parsed inline Python comment directives (`# groundcontrol: ignore`, `# groundcontrol: ignore-file`, `# groundcontrol: ignore-start/end`)."
+          },
+          {
+            "id": "REQ-02",
+            "pattern": "ubiquitous",
+            "statement": "Every exclusion rule MUST require a non-empty `reason`, reject path traversal (`..` / absolute paths), never match authoritative `.spec/` metadata, and have zero effect when `enabled = false`."
+          },
+          {
+            "id": "REQ-03",
+            "pattern": "ubiquitous",
+            "statement": "Coverage reports MUST transparently satisfy the conservation invariant `total_required_symbols + excluded_symbols_count == total_discovered_symbols`."
+          },
+          {
+            "id": "REQ-04",
+            "pattern": "event_driven",
+            "statement": "When an agent mutates exclusion rules via `spec ignore add|toggle|remove` and `process_modification` is `approval_gated`, the Service Layer SHALL queue an HITL approval with Before/After diff in `/approvals`."
+          },
+          {
+            "id": "REQ-05",
+            "pattern": "ubiquitous",
+            "statement": "The NiceGUI dashboard SHALL expose a dedicated `/exclusions` page with 4 live KPIs, an Add Rule form with live impact preview (disabled in `--read-only`), paginated Configured Rules, Live Excluded Preview, and Inline Directives Guide & scanner."
+          }
+        ],
+        "rule_kinds": [
+          "path_glob: POSIX relative path or glob pattern (e.g. 'src/generated/**', '**/migrations/*.py', 'scripts/proto.py').",
+          "symbol_pattern: Python qualified or short symbol wildcard pattern (e.g. 'pkg.debug.*', '*.legacy_helper').",
+          "code_region: Exact file line interval in '<rel_path>:<start>-<end>' format (1-indexed inclusive, e.g. 'src/app.py:45-80')."
+        ],
+        "scenarios": [
+          {
+            "and_also": [],
+            "given": "A project defines `src/generated/auto.py` and adds a `path_glob` rule `src/generated/**` with a valid reason",
+            "name": "Exclude generated directory transparently from coverage",
+            "then": "`auto.py` symbols are counted in `excluded_symbols_count`, `required + excluded == discovered`, and `coverage_pct` reflects remaining required symbols",
+            "when": "`spec coverage` runs"
+          },
+          {
+            "and_also": [],
+            "given": "`approval_modes['process_modification']` is `approval_gated`",
+            "name": "Gate agent CLI exclusion changes behind HITL approvals",
+            "then": "The CLI exits with code 3 and queues an approval request in `/approvals` without immediately mutating `config.json`",
+            "when": "An agent runs `spec ignore add --kind path_glob --pattern 'src/generated/**' --reason 'Generated'`"
+          }
+        ],
+        "spec_schema": "sdd-v1"
+      },
+      "policy": {
+        "mode": "mutable",
+        "reason": ""
+      },
+      "revision": 2,
+      "status": "active",
+      "timestamp": "2026-12-15T09:52:47.977409Z",
+      "title": "File, Symbol, and Inline Code Exclusion Rules & Dedicated Management Page"
+    }
+  ],
+  "id": "S026",
+  "kind": "spec",
+  "payload": {
+    "acceptance_criteria": [],
+    "assumptions": [
+      "Changing exclusion rules updates `.spec/config.json` and therefore invalidates stale verification snapshots."
+    ],
+    "constraints": [],
+    "intent": "Allow projects to explicitly exclude files, directories, Python symbols, line regions, and inline-annotated code blocks from coverage and search/RAG indexing with mandatory rationale, transparent coverage accounting, HITL governance, and a dedicated `/exclusions` management page.",
+    "notes": {
+      "legacy_applies_to_scopes": [
+        "coverage: excludes matched files/symbols/regions from required_coverage_paths (E501) and bulk `spec bind --module`.",
+        "search: excludes matched files/documents from FTS5 and semantic RAG indexing.",
+        "all: applies to both coverage/binding discovery and search/RAG indexing."
+      ],
+      "legacy_cli_contract": [
+        "spec ignore list — list configured exclusion rules and live impact counts.",
+        "spec ignore preview — show exact files, Python symbols, and inline directives currently ignored.",
+        "spec ignore add --kind path_glob|symbol_pattern|code_region --pattern <PAT> --reason <WHY> [--scope coverage|search|all] — add a rule (HITL-gated when process_modification is approval_gated).",
+        "spec ignore remove <EXC_ID> [--reason <WHY>] — remove a rule.",
+        "spec ignore toggle <EXC_ID> --enable|--disable — enable or disable a rule."
+      ],
+      "legacy_frontend_page_spec": {
+        "constraints": [
+          "Strictly respect `--read-only` mode (disable add/toggle/delete controls with tooltips).",
+          "Use bounded scroll containers and `render_pagination_bar` (zero infinite scrolling).",
+          "Use only semantic `gc-*` CSS tokens for EN 301 549 / WCAG 2.1 AA contrast in Light & Dark themes.",
+          "Route all rule validation, persistence, and live impact preview through GroundControlEngine (Law of Demeter)."
+        ],
+        "icon": "visibility_off",
+        "nav_group": "Process",
+        "nav_label": "Exclusions & Ignores",
+        "route": "/exclusions",
+        "sections": [
+          "KPI Strip (4 cards): Active / Total Rules, Ignored Files (live), Rule-Excluded Symbols, Inline Ignore Directives.",
+          "Add Exclusion Rule Form (disabled in --read-only): Kind selector, Pattern input with contextual examples, Scope selector (`coverage | search | all`), mandatory Reason input, Live Match Preview button, and Add Rule action.",
+          "Tab 1 — Configured Rules: Search + Kind/Status filters, bounded `.gc-master-pane` with `render_pagination_bar`, per-rule match count badge, Enable/Disable switch, and Delete action.",
+          "Tab 2 — Live Excluded Preview: Searchable paginated list of all currently excluded files and symbols, clearly distinguishing Rule-Excluded (`EXC-xxx` + reason) vs Inline-Ignored (`# groundcontrol: ignore*` + file:line).",
+          "Tab 3 — Inline Directives & Guide: Quick reference for `# groundcontrol: ignore`, `# groundcontrol: ignore-file`, and `# groundcontrol: ignore-start/end`, plus live list of all inline directives detected across the repository."
+        ]
+      },
+      "legacy_governance_and_safety_invariants": [
+        "Every configured ExclusionRule (ID EXC-001, ...) MUST store a non-empty `reason`, `kind`, `pattern`, `applies_to`, `enabled` flag, and `created_by` ('human' | 'agent').",
+        "Exclusions are persisted inside authoritative `.spec/config.json` and therefore participate in the deterministic workspace snapshot (changing rules invalidates stale verification until `spec run` passes).",
+        "Rules MUST reject path traversal (`..` / absolute paths) and MUST NEVER match authoritative `.spec/` metadata files.",
+        "Disabled rules (`enabled = false`) MUST have zero effect on coverage or search.",
+        "Transparent Coverage Accounting: `spec coverage` and `/bindings` MUST always expose `excluded_files_count`, `excluded_symbols_count`, and `inline_ignored_symbols_count` so exclusions are never hidden (`required + excluded == discovered`).",
+        "HITL Protection: agent CLI mutations (`spec ignore add|remove|toggle`) pass through the `process_modification` approval gate when `approval_modes['process_modification'] == 'approval_gated'` (with comparative Before/After diff in `/approvals`), while direct human edits in `/exclusions` respect `--read-only`."
+      ],
+      "legacy_inline_directives": [
+        "# groundcontrol: ignore — excludes the Python function/class defined on that line (or immediately following decorator/def line).",
+        "# groundcontrol: ignore-file — placed in the file header (first 10 lines) to exclude the entire file.",
+        "# groundcontrol: ignore-start ... # groundcontrol: ignore-end — excludes every symbol whose definition falls within the annotated block."
+      ],
+      "legacy_rule_kinds": [
+        "path_glob: POSIX relative path or glob pattern (e.g. 'src/generated/**', '**/migrations/*.py', 'scripts/proto.py').",
+        "symbol_pattern: Python qualified or short symbol wildcard pattern (e.g. 'pkg.debug.*', '*.legacy_helper').",
+        "code_region: Exact file line interval in '<rel_path>:<start>-<end>' format (1-indexed inclusive, e.g. 'src/app.py:45-80')."
+      ]
+    },
+    "out_of_scope": [
+      "Excluding authoritative `.spec/` metadata or disabling structural IR integrity checks."
+    ],
+    "requirements": [
+      {
+        "id": "REQ-01",
+        "pattern": "ubiquitous",
+        "statement": "GroundControl SHALL support three configured exclusion rule kinds (`path_glob`, `symbol_pattern`, `code_region`) stored in `.spec/config.json` plus three `tokenize`-parsed inline Python comment directives (`# groundcontrol: ignore`, `# groundcontrol: ignore-file`, `# groundcontrol: ignore-start/end`)."
+      },
+      {
+        "id": "REQ-02",
+        "pattern": "ubiquitous",
+        "statement": "Every exclusion rule MUST require a non-empty `reason`, reject path traversal (`..` / absolute paths), never match authoritative `.spec/` metadata, and have zero effect when `enabled = false`."
+      },
+      {
+        "id": "REQ-03",
+        "pattern": "ubiquitous",
+        "statement": "Coverage reports MUST transparently satisfy the conservation invariant `total_required_symbols + excluded_symbols_count == total_discovered_symbols`."
+      },
+      {
+        "id": "REQ-04",
+        "pattern": "event_driven",
+        "statement": "When an agent mutates exclusion rules via `spec ignore add|toggle|remove` and `process_modification` is `approval_gated`, the Service Layer SHALL queue an HITL approval with Before/After diff in `/approvals`."
+      },
+      {
+        "id": "REQ-05",
+        "pattern": "ubiquitous",
+        "statement": "The NiceGUI dashboard SHALL expose a dedicated `/exclusions` page with 4 live KPIs, an Add Rule form with live impact preview (disabled in `--read-only`), paginated Configured Rules, Live Excluded Preview, and Inline Directives Guide & scanner."
+      }
+    ],
+    "scenarios": [
+      {
+        "and_also": [],
+        "given": "A project defines `src/generated/auto.py` and adds a `path_glob` rule `src/generated/**` with a valid reason",
+        "name": "Exclude generated directory transparently from coverage",
+        "then": "`auto.py` symbols are counted in `excluded_symbols_count`, `required + excluded == discovered`, and `coverage_pct` reflects remaining required symbols",
+        "when": "`spec coverage` runs"
+      },
+      {
+        "and_also": [],
+        "given": "`approval_modes['process_modification']` is `approval_gated`",
+        "name": "Gate agent CLI exclusion changes behind HITL approvals",
+        "then": "The CLI exits with code 3 and queues an approval request in `/approvals` without immediately mutating `config.json`",
+        "when": "An agent runs `spec ignore add --kind path_glob --pattern 'src/generated/**' --reason 'Generated'`"
+      }
+    ],
+    "spec_schema": "sdd-v1"
+  },
+  "policy": {
+    "mode": "mutable",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 3,
+  "schema_version": 1,
+  "scope": "groundcontrol.exclusions",
+  "status": "active",
+  "title": "File, Symbol, and Inline Code Exclusion Rules & Dedicated Management Page",
+  "updated_at": "2026-12-15T09:52:47.977420Z"
+}

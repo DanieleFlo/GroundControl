@@ -1,0 +1,18 @@
+{
+  "ast_hash": "a281a5f7009bfa4f8553a3b4caac72d86be62db46e6dbbcdf69c95d14bd71f73",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B213",
+  "kind": "class",
+  "language": "python",
+  "line_end": 150,
+  "line_start": 138,
+  "path": "src/groundcontrol/ir/spec_schema.py",
+  "qualified_name": "groundcontrol.ir.spec_schema.ConstraintPayload",
+  "signature_hash": "4881a6fbd4b74c3daf85b01ef80ffe147f185032fd257bc4c0a0dd8504d6d018",
+  "source_hash": "78ea5feab4d0dd43e4c7210fdae891e3316b88017906bc007bc104a29e4c8818",
+  "spec_id": "S027",
+  "status": "resolved",
+  "updated_at": "2026-12-15T12:21:50.961041Z"
+}

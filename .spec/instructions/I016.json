@@ -1,0 +1,19 @@
+{
+  "category": "architectural_rule",
+  "created_at": "2026-12-14T15:59:44.811702Z",
+  "id": "I016",
+  "instruction": "Follow the Trunk-Branch-Leaf Grounding Invariant (S023): high-level specifications and foundational Lean 4 models do not require direct 1-to-1 code bindings, but every active specification MUST transitively connect to code-bound leaf specs and every active Lean 4 artifact MUST either formalize a grounded spec or be used by a formally grounded Lean artifact.",
+  "policy": "approval_required",
+  "priority": "required",
+  "reason": "Prevent floating high-level specs and dead Lean proofs across the dual knowledge trees (S023).",
+  "revision": 1,
+  "scope": {},
+  "stages": [
+    "specification",
+    "lean_formalization",
+    "implementation",
+    "code_review"
+  ],
+  "status": "active",
+  "updated_at": "2026-12-14T15:59:44.811707Z"
+}

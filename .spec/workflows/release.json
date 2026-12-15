@@ -1,0 +1,121 @@
+{
+  "description": "Semantic Versioning release pipeline: version bump, wiki/changelog sync, locked full verification gate, human release approval, and annotated Git tag.",
+  "id": "release",
+  "initial_stage": "prepare",
+  "policy": "mutable",
+  "revision": 1,
+  "stages": {
+    "cancelled": {
+      "checks": [],
+      "context": [],
+      "expected_outputs": [],
+      "instructions": [],
+      "title": "Cancelled",
+      "transitions": []
+    },
+    "completed": {
+      "checks": [],
+      "context": [],
+      "expected_outputs": [],
+      "instructions": [],
+      "title": "Completed",
+      "transitions": []
+    },
+    "full_verification": {
+      "checks": [
+        "structure",
+        "bindings",
+        "lean_build",
+        "application_tests"
+      ],
+      "context": [],
+      "expected_outputs": [
+        "rc_verified_run"
+      ],
+      "instructions": [
+        "Run full test suite at 100% coverage (`-W error::ResourceWarning`), `ruff check .`, `spec coverage` (100%), `spec audit` (0 issues), `spec wiki lint` (0 issues), and `spec run`.",
+        "Confirm working tree cleanliness before requesting release approval."
+      ],
+      "title": "Release Candidate Full Verification",
+      "transitions": [
+        {
+          "gate": "verified",
+          "to": "release_gate",
+          "when": "current_run_passed"
+        },
+        {
+          "gate": "advisory",
+          "to": "prepare",
+          "when": "check_failed"
+        }
+      ]
+    },
+    "prepare": {
+      "checks": [],
+      "context": [],
+      "expected_outputs": [
+        "target_version",
+        "release_notes"
+      ],
+      "instructions": [
+        "Determine the next SemVer version (`MAJOR.MINOR.PATCH`) and update `pyproject.toml` and package `__version__`.",
+        "Review commits since the previous tag, update release notes, and run `spec wiki compile` + `spec wiki lint`."
+      ],
+      "title": "Version Bump & Release Notes",
+      "transitions": [
+        {
+          "gate": "expected",
+          "to": "full_verification",
+          "when": "agent_reported_done"
+        }
+      ]
+    },
+    "release_gate": {
+      "checks": [],
+      "context": [],
+      "expected_outputs": [
+        "release_approval"
+      ],
+      "instructions": [
+        "Request explicit human sign-off on the target version, changelog, and verified snapshot before tagging and publishing."
+      ],
+      "title": "Human Release Approval",
+      "transitions": [
+        {
+          "gate": "human_approval",
+          "to": "tag_and_publish",
+          "when": "release_approved"
+        },
+        {
+          "gate": "advisory",
+          "to": "prepare",
+          "when": "changes_requested"
+        }
+      ]
+    },
+    "tag_and_publish": {
+      "checks": [],
+      "context": [],
+      "expected_outputs": [
+        "git_tag",
+        "build_artifacts"
+      ],
+      "instructions": [
+        "Create an annotated Git tag (`git tag -a vX.Y.Z -m \"Release vX.Y.Z\"`), verify package build (`uv build`), and push commits and tags."
+      ],
+      "title": "Annotated Git Tag & Build Verification",
+      "transitions": [
+        {
+          "gate": "expected",
+          "to": "completed",
+          "when": "agent_reported_done"
+        }
+      ]
+    }
+  },
+  "terminal_stages": [
+    "completed",
+    "cancelled"
+  ],
+  "title": "Versioned Release & Tagging"
+}

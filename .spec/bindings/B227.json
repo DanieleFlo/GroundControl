@@ -1,0 +1,18 @@
+{
+  "ast_hash": "944e55db31473bd865a0f805d3cabe635e5eb8dc51df9cdaddd0523d15b9a06c",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B227",
+  "kind": "class",
+  "language": "python",
+  "line_end": 297,
+  "line_start": 80,
+  "path": "src/groundcontrol/services/skills.py",
+  "qualified_name": "groundcontrol.services.skills.SkillService",
+  "signature_hash": "75a642cc4bd141ee57b78710d5265f1a7c0967627c724d9f1b196053207cac7a",
+  "source_hash": "f2546259c53535e8dfc4b59f44d10b9153cbed5041d614a717818896c7ba55df",
+  "spec_id": "S028",
+  "status": "resolved",
+  "updated_at": "2026-12-15T12:21:51.042551Z"
+}

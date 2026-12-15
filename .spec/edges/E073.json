@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-14T16:07:53.760687Z",
+  "id": "E073",
+  "origin": "declared",
+  "reason": "GroundControl.Verification imports FM001",
+  "revision": 1,
+  "source": "FM003",
+  "target": "FM001",
+  "type": "depends_on"
+}

@@ -1,0 +1,216 @@
+{
+  "created_at": "2026-12-14T10:40:21.046278Z",
+  "history": [
+    {
+      "approval_id": "APR-007",
+      "note": "",
+      "payload": {
+        "behavior": [
+          "Parse Python files via ast.parse to compute source_hash, ast_hash, and signature_hash.",
+          "Report missing or ambiguous symbols explicitly without silent rebinding.",
+          "Restrict read-only source previews strictly inside the authorized project root."
+        ],
+        "intent": "Bind leaf specs to Python symbols statically without importing project code."
+      },
+      "policy": {
+        "mode": "inherit",
+        "reason": ""
+      },
+      "revision": 1,
+      "status": "active",
+      "timestamp": "2026-12-14T16:00:34.790295Z",
+      "title": "Static Python AST Binding and Safe Source Preview"
+    },
+    {
+      "approval_id": "APR-015",
+      "note": "",
+      "payload": {
+        "behavior": [
+          "Parse Python files via ast.parse to compute source_hash, ast_hash, and signature_hash.",
+          "Report missing or ambiguous symbols explicitly without silent rebinding.",
+          "Restrict read-only source previews strictly inside the authorized project root.",
+          "Serve as the terminal Leaf anchors of the specification hierarchy: high-level trunk/branch specifications need not bind directly to single symbols provided they transitively reach code-bound leaf specifications (S023)."
+        ],
+        "intent": "Bind leaf specifications to Python symbols statically without importing project code, anchoring the Trunk-Branch-Leaf specification tree."
+      },
+      "policy": {
+        "mode": "inherit",
+        "reason": ""
+      },
+      "revision": 2,
+      "status": "active",
+      "timestamp": "2026-12-15T08:53:11.878491Z",
+      "title": "Static Python AST Binding and Safe Source Preview"
+    },
+    {
+      "approval_id": "APR-018",
+      "note": "",
+      "payload": {
+        "acceptance_criteria": [],
+        "assumptions": [
+          "Target Python files are UTF-8 encoded valid Python syntax."
+        ],
+        "behavior": [
+          "Parse Python files via ast.parse to compute source_hash, ast_hash, and signature_hash.",
+          "Report missing or ambiguous symbols explicitly without silent rebinding.",
+          "Restrict read-only source previews strictly inside the authorized project root.",
+          "Serve as the terminal Leaf anchors of the specification hierarchy: high-level trunk/branch specifications need not bind directly to single symbols provided they transitively reach code-bound leaf specifications (S023)."
+        ],
+        "constraints": [],
+        "errors": [
+          "Path outside authorized project root",
+          "SyntaxError during static AST parse",
+          "E205 missing/ambiguous binding"
+        ],
+        "inputs": [
+          "spec_id: str",
+          "rel_path: str (inside project root)",
+          "qualified_name: str"
+        ],
+        "intent": "Bind leaf specifications statically to Python symbols via AST parsing without importing project code, providing root-bounded source previews and leaf anchors for the specification tree.",
+        "notes": {},
+        "out_of_scope": [
+          "Dynamic runtime monkey-patch symbol discovery."
+        ],
+        "outputs": [
+          "BindingRecord with status (resolved|missing|ambiguous|error), source_hash, ast_hash, signature_hash, line_start, line_end"
+        ],
+        "postconditions": [
+          "Unique AST match produces `resolved` with deterministic hashes.",
+          "Zero or multiple matches produce explicit `missing` or `ambiguous` statuses without silent rebinding."
+        ],
+        "preconditions": [
+          "Target file path stays strictly inside `project_root`."
+        ],
+        "requirements": [
+          {
+            "id": "REQ-01",
+            "pattern": "ubiquitous",
+            "statement": "Binding resolution SHALL parse Python files statically via `ast.parse` without executing or importing target modules."
+          },
+          {
+            "id": "REQ-02",
+            "pattern": "unwanted",
+            "statement": "If zero or multiple AST symbols match a binding, then `BindingService` SHALL report `missing` or `ambiguous` explicitly and MUST NOT silently rebind."
+          },
+          {
+            "id": "REQ-03",
+            "pattern": "ubiquitous",
+            "statement": "Read-only source previews MUST reject any path resolving outside `project_root`."
+          }
+        ],
+        "scenarios": [
+          {
+            "and_also": [],
+            "given": "File `pkg.py` inside project root defines a single `unique_fn`",
+            "name": "Resolve unique Python symbol statically",
+            "then": "Status is `resolved` with populated `source_hash`, `ast_hash`, and `signature_hash`",
+            "when": "A binding is registered for `pkg.unique_fn`"
+          },
+          {
+            "and_also": [],
+            "given": "A caller requests a source preview for `../../etc/passwd`",
+            "name": "Block path traversal in source preview",
+            "then": "The call returns `ok=False` without reading outside the project root",
+            "when": "`read_source_preview` validates the path"
+          }
+        ],
+        "spec_schema": "sdd-v1"
+      },
+      "policy": {
+        "mode": "inherit",
+        "reason": ""
+      },
+      "revision": 3,
+      "status": "active",
+      "timestamp": "2026-12-15T09:52:47.952019Z",
+      "title": "Static Python AST Binding and Safe Source Preview"
+    }
+  ],
+  "id": "S004",
+  "kind": "contract",
+  "payload": {
+    "acceptance_criteria": [],
+    "assumptions": [
+      "Target Python files are UTF-8 encoded valid Python syntax."
+    ],
+    "constraints": [],
+    "errors": [
+      "Path outside authorized project root",
+      "SyntaxError during static AST parse",
+      "E205 missing/ambiguous binding"
+    ],
+    "inputs": [
+      "spec_id: str",
+      "rel_path: str (inside project root)",
+      "qualified_name: str"
+    ],
+    "intent": "Bind leaf specifications statically to Python symbols via AST parsing without importing project code, providing root-bounded source previews and leaf anchors for the specification tree.",
+    "notes": {
+      "legacy_behavior": [
+        "Parse Python files via ast.parse to compute source_hash, ast_hash, and signature_hash.",
+        "Report missing or ambiguous symbols explicitly without silent rebinding.",
+        "Restrict read-only source previews strictly inside the authorized project root.",
+        "Serve as the terminal Leaf anchors of the specification hierarchy: high-level trunk/branch specifications need not bind directly to single symbols provided they transitively reach code-bound leaf specifications (S023)."
+      ]
+    },
+    "out_of_scope": [
+      "Dynamic runtime monkey-patch symbol discovery."
+    ],
+    "outputs": [
+      "BindingRecord with status (resolved|missing|ambiguous|error), source_hash, ast_hash, signature_hash, line_start, line_end"
+    ],
+    "postconditions": [
+      "Unique AST match produces `resolved` with deterministic hashes.",
+      "Zero or multiple matches produce explicit `missing` or `ambiguous` statuses without silent rebinding."
+    ],
+    "preconditions": [
+      "Target file path stays strictly inside `project_root`."
+    ],
+    "requirements": [
+      {
+        "id": "REQ-01",
+        "pattern": "ubiquitous",
+        "statement": "Binding resolution SHALL parse Python files statically via `ast.parse` without executing or importing target modules."
+      },
+      {
+        "id": "REQ-02",
+        "pattern": "unwanted",
+        "statement": "If zero or multiple AST symbols match a binding, then `BindingService` SHALL report `missing` or `ambiguous` explicitly and MUST NOT silently rebind."
+      },
+      {
+        "id": "REQ-03",
+        "pattern": "ubiquitous",
+        "statement": "Read-only source previews MUST reject any path resolving outside `project_root`."
+      }
+    ],
+    "scenarios": [
+      {
+        "and_also": [],
+        "given": "File `pkg.py` inside project root defines a single `unique_fn`",
+        "name": "Resolve unique Python symbol statically",
+        "then": "Status is `resolved` with populated `source_hash`, `ast_hash`, and `signature_hash`",
+        "when": "A binding is registered for `pkg.unique_fn`"
+      },
+      {
+        "and_also": [],
+        "given": "A caller requests a source preview for `../../etc/passwd`",
+        "name": "Block path traversal in source preview",
+        "then": "The call returns `ok=False` without reading outside the project root",
+        "when": "`read_source_preview` validates the path"
+      }
+    ],
+    "spec_schema": "sdd-v1"
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 4,
+  "schema_version": 1,
+  "scope": "groundcontrol.binding",
+  "status": "active",
+  "title": "Static Python AST Binding and Safe Source Preview",
+  "updated_at": "2026-12-15T09:52:47.952030Z"
+}

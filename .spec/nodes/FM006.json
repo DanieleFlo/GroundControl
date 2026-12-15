@@ -1,0 +1,22 @@
+{
+  "created_at": "2026-12-14T16:07:53.881542Z",
+  "history": [],
+  "id": "FM006",
+  "kind": "formal_model",
+  "payload": {
+    "intent": "Formalizes HITL approval gates, multi-category revision freshness, non-bypassable workflow state machine transitions, and agent DX suggestion delivery.",
+    "module": "GroundControl.Governance",
+    "path": "formal/GroundControl/Governance.lean"
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "groundcontrol.governance",
+  "status": "active",
+  "title": "GroundControl.Governance Formal Model",
+  "updated_at": "2026-12-14T16:07:53.881547Z"
+}

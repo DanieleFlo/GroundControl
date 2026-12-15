@@ -1,0 +1,17 @@
+{
+  "category": "architectural_rule",
+  "created_at": "2026-12-14T10:40:21.358931Z",
+  "id": "I005",
+  "instruction": "Keep all domain validation, policy resolution, and state mutations in the shared Python Service Layer; CLI and NiceGUI are presentation adapters only.",
+  "policy": "mutable",
+  "priority": "required",
+  "reason": "Shared single source of truth between CLI and dashboard (S007).",
+  "revision": 1,
+  "scope": {
+    "component": "dashboard",
+    "language": "python"
+  },
+  "stages": [],
+  "status": "active",
+  "updated_at": "2026-12-14T10:40:21.358942Z"
+}

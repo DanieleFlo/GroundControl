@@ -1,0 +1,18 @@
+{
+  "ast_hash": "6df871dd3a7940adc411d28b9434d01db23ba654a5b22ad4c12babc5c6816f72",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B138",
+  "kind": "class",
+  "language": "python",
+  "line_end": 243,
+  "line_start": 228,
+  "path": "src/groundcontrol/ir/models.py",
+  "qualified_name": "groundcontrol.ir.models.TaskRecord",
+  "signature_hash": "9f9c70f44e1fa6c8d902da85123704bc2d79866de5a145bce110e93d08055e4c",
+  "source_hash": "ea405b9ec13e28c26310937837860110fed6b0f27dbdb20aeb4b6446de5e8f22",
+  "spec_id": "S017",
+  "status": "resolved",
+  "updated_at": "2026-12-15T12:21:50.343816Z"
+}

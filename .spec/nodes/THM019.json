@@ -1,0 +1,26 @@
+{
+  "created_at": "2026-12-14T16:07:55.483065Z",
+  "history": [],
+  "id": "THM019",
+  "kind": "theorem",
+  "payload": {
+    "assumptions": [
+      "Standard Lean 4 core axioms only (zero sorry, zero custom axioms)"
+    ],
+    "lean_theorem": "GroundControl.Storage.renderer_deterministic_and_history_monotonic",
+    "module": "GroundControl.Storage",
+    "path": "formal/GroundControl/Storage.lean",
+    "statement": "theorem renderer_deterministic_and_history_monotonic : applySpecUpdate strictly increments revision and history length"
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "groundcontrol.formal.s019",
+  "status": "active",
+  "title": "Monotonic Revision History & Deterministic Rendering Theorem",
+  "updated_at": "2026-12-14T16:07:55.483071Z"
+}

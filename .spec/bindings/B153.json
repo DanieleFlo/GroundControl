@@ -1,0 +1,18 @@
+{
+  "ast_hash": "41c8853a070477c7f715b5fb605f46891e3b27f59b2dd0718fcd8db88fdd871a",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B153",
+  "kind": "class",
+  "language": "python",
+  "line_end": 394,
+  "line_start": 387,
+  "path": "src/groundcontrol/ir/models.py",
+  "qualified_name": "groundcontrol.ir.models.EmbeddingConfig",
+  "signature_hash": "50654d94781e949de153f1b4f7048daf0cd5e3d31d38aeb53f903941bba01542",
+  "source_hash": "df53385e026db3c504142c99cc832395a20ad11662bc23970d932fe3f899aa3c",
+  "spec_id": "S017",
+  "status": "resolved",
+  "updated_at": "2026-12-15T12:21:50.439080Z"
+}

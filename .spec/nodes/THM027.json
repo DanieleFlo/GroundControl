@@ -1,0 +1,24 @@
+{
+  "created_at": "2026-12-15T08:39:12.650602Z",
+  "history": [],
+  "id": "THM027",
+  "kind": "theorem",
+  "payload": {
+    "intent": "Proves that active specifications pass SDD schema validation iff intent, normative EARS/RFC 2119 requirements, complete Given/When/Then scenarios, and kind-specific fields are valid, while drafts may remain incomplete.",
+    "lean_theorem": "GroundControl.Storage.spec_schema_enforces_sdd_structure",
+    "module": "GroundControl.Storage",
+    "path": "formal/GroundControl/Storage.lean",
+    "statement": "theorem spec_schema_enforces_sdd_structure (c : SpecSchemaCheck) : (c.isDraft = true -> c.passes = true) /\\ (c.isDraft = false -> (c.passes = true <-> ...))"
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "groundcontrol.formal.storage",
+  "status": "active",
+  "title": "Standardized SDD Specification Schema Soundness Theorem",
+  "updated_at": "2026-12-15T08:39:12.650609Z"
+}

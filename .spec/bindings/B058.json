@@ -1,0 +1,18 @@
+{
+  "ast_hash": "fb7cafd762950f50ec0d1603dbf19039a087574ae985d64fa5edf4443e4bbfa5",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B058",
+  "kind": "function",
+  "language": "python",
+  "line_end": 43,
+  "line_start": 29,
+  "path": "src/groundcontrol/cli/commands/wiki.py",
+  "qualified_name": "groundcontrol.cli.commands.wiki.wiki_ingest",
+  "signature_hash": "0d7c40bec21042e35ad48a290639b83a9fdf8830bb1f1f15bd25a6513d16d326",
+  "source_hash": "e81aa0ddc606ff55c3c96a252f07e765a40329ce4d13267ac2243fda7396d732",
+  "spec_id": "S011",
+  "status": "resolved",
+  "updated_at": "2026-12-15T12:21:49.839207Z"
+}

@@ -1,0 +1,18 @@
+{
+  "ast_hash": "72b2960a0160aadb48370f3e1287a0b33850732ac4b5bfc521c79e713dc35213",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B130",
+  "kind": "class",
+  "language": "python",
+  "line_end": 142,
+  "line_start": 129,
+  "path": "src/groundcontrol/ir/models.py",
+  "qualified_name": "groundcontrol.ir.models.SpecNode",
+  "signature_hash": "559fb2d617dc69704c47599a9ef797353c3fb247205fdbe9638736b7835ca3d5",
+  "source_hash": "61a19634fff3c88dae2fcceb04128ee8e5ea50239b92cfe6079b8085f8be95fb",
+  "spec_id": "S017",
+  "status": "resolved",
+  "updated_at": "2026-12-15T12:21:50.291160Z"
+}

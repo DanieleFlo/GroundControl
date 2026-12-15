@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-14T11:35:03.523298Z",
+  "id": "E036",
+  "origin": "declared",
+  "reason": "Contrast guarantees constrain all 11 NiceGUI dashboard pages",
+  "revision": 1,
+  "source": "S012",
+  "target": "S007",
+  "type": "constrains"
+}

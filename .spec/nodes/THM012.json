@@ -1,0 +1,26 @@
+{
+  "created_at": "2026-12-14T16:07:54.867980Z",
+  "history": [],
+  "id": "THM012",
+  "kind": "theorem",
+  "payload": {
+    "assumptions": [
+      "Standard Lean 4 core axioms only (zero sorry, zero custom axioms)"
+    ],
+    "lean_theorem": "GroundControl.Frontend.wcag_aa_contrast_sound",
+    "module": "GroundControl.Frontend",
+    "path": "formal/GroundControl/Frontend.lean",
+    "statement": "theorem wcag_aa_contrast_sound : passesEU -> lightMinRatio100 >= 450 /\\ darkMinRatio100 >= 450 /\\ large-text AA holds"
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "groundcontrol.formal.s012",
+  "status": "active",
+  "title": "EU EN 301 549 / WCAG 2.1 AA Dual-Theme Contrast Theorem",
+  "updated_at": "2026-12-14T16:07:54.867989Z"
+}

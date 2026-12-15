@@ -1,0 +1,18 @@
+{
+  "ast_hash": "ba615a766800e03886d2b4d10137c2d1b7d2263e13e48e813988e260b3005e03",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B212",
+  "kind": "class",
+  "language": "python",
+  "line_end": 135,
+  "line_start": 123,
+  "path": "src/groundcontrol/ir/spec_schema.py",
+  "qualified_name": "groundcontrol.ir.spec_schema.InvariantPayload",
+  "signature_hash": "f07626133514620bc63d28a457fab19aebba6f33650863cfe49d578f7cbb155e",
+  "source_hash": "8cbcd3b01e839311f62518731c1d37b8c1b985928e56f5ca8f97fe4e4435cb60",
+  "spec_id": "S027",
+  "status": "resolved",
+  "updated_at": "2026-12-15T12:21:50.954751Z"
+}

@@ -1,0 +1,26 @@
+{
+  "created_at": "2026-12-14T16:07:54.953326Z",
+  "history": [],
+  "id": "THM013",
+  "kind": "theorem",
+  "payload": {
+    "assumptions": [
+      "Standard Lean 4 core axioms only (zero sorry, zero custom axioms)"
+    ],
+    "lean_theorem": "GroundControl.Governance.workflow_gates_non_bypassable",
+    "module": "GroundControl.Governance",
+    "path": "formal/GroundControl/Governance.lean",
+    "statement": "theorem workflow_gates_non_bypassable : blocked_on_approval cannot advance, unverified fails verified gate, human_gate cannot advance directly"
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "groundcontrol.formal.s013",
+  "status": "active",
+  "title": "Non-Bypassable Workflow State Machine Gates Theorem",
+  "updated_at": "2026-12-14T16:07:54.953333Z"
+}

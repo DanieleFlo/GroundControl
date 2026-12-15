@@ -1,0 +1,18 @@
+{
+  "category": "workflow_rule",
+  "created_at": "2026-12-14T11:53:22.068985Z",
+  "id": "I015",
+  "instruction": "Whenever you encounter CLI, workflow, test, or UI friction while working in this repository, record it via `spec suggest --title ... --problem ... --proposal ...` (add `--request-approval` to send an actionable proposal card to `/approvals` in the frontend) so future agents benefit.",
+  "policy": "mutable",
+  "priority": "suggestion",
+  "reason": "Captures real agent DX friction continuously and surfaces improvement proposals in the dashboard (S022).",
+  "revision": 1,
+  "scope": {},
+  "stages": [
+    "guidance",
+    "implementation",
+    "review"
+  ],
+  "status": "active",
+  "updated_at": "2026-12-14T11:53:22.068991Z"
+}

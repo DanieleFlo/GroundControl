@@ -1,0 +1,18 @@
+{
+  "ast_hash": "b20e21eee44909a7d820897554463c2d023e3734357e32cd9207bf77c3d53373",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B183",
+  "kind": "method",
+  "language": "python",
+  "line_end": 311,
+  "line_start": 305,
+  "path": "src/groundcontrol/services/engine.py",
+  "qualified_name": "groundcontrol.services.engine.GroundControlEngine.update_ui_preferences",
+  "signature_hash": "7407b4cd23cea583945f1eb92b7708ddf75d68a36e80c529b896a338f5cb869e",
+  "source_hash": "a15089866a74633037e27f3664e3a0fe307e5d12f0d98136b80b4b3dce7a6016",
+  "spec_id": "S021",
+  "status": "resolved",
+  "updated_at": "2026-12-15T12:21:50.753468Z"
+}

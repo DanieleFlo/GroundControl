@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-15T08:39:12.730844Z",
+  "id": "E182",
+  "origin": "declared",
+  "reason": "Defined in GroundControl.Storage",
+  "revision": 1,
+  "source": "THM027",
+  "target": "FM004",
+  "type": "depends_on"
+}

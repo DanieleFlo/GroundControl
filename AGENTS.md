@@ -1,0 +1,55 @@
+# GroundControl — Repository Agent Protocol
+
+> Generated deterministically from GroundControl IR (Snapshot: `a0318c2a8064`). Regenerate via the Frontend (`Docs & Reports -> Generate Docs & AGENTS.md`) or `spec wiki compile`.
+
+Machine-first infrastructure for AI-assisted software development with structured specs, Lean 4 formalization, continuous verification, HITL approvals, and NiceGUI dashboard.
+
+## Mandatory CLI Startup Sequence
+
+Before editing code or specifications, run the CLI to load protocol rules, check all coverage dimensions (Code, Spec Grounding, Lean 4), and open a tracked workflow task:
+
+1. `spec bootstrap` — Single-call startup brief: rules, snapshot, active tasks, pending approvals, 3-dimension coverage, wiki staleness, and `next_actions`.
+2. `spec workflow start <workflow> --task "<goal>" --spec <ID>` — **REQUIRED before non-trivial edits.** Always work through tracked tasks (`spec workflow current`, `spec workflow next`) so progress is visible in `/workflows` and every gate is exercised.
+3. `spec coverage --suggest`, `spec tree`, & `spec audit` — Verify 100% Code->Spec coverage (`E501`), 100% Spec->Code Grounding (`E502`), and 100% Dual Lean 4 Grounding (`E503`).
+4. `spec formal list` & `spec status` — Check Lean 4 formalization alignment and separate proof vs. conformance dimensions.
+5. `spec wiki query "<question>" --hops 1` & `spec wiki read <page-or-id> --level summary|outline|full` — Retrieve focused knowledge with progressive disclosure before editing code.
+
+## Mandatory Task-First Workflow & Open Agent Suggestions
+
+- **Always use workflow tasks (`bugfix`, `commit_and_push`, `feature`, `hotfix`, `refactor`, `release`, `security_audit`):** Do NOT make untracked ad-hoc edits. Start a task (`spec workflow start`), inspect stage instructions (`spec workflow current`), and advance stage-by-stage (`spec workflow next`).
+- **Suggestions are ALWAYS open (`spec suggest`):** Whenever you hit ANY friction, bug, missing flag, awkward UX, or workflow limitation while using this repository, immediately log it via `spec suggest --title "..." --problem "..." --proposal "..." --request-approval` so the user receives an actionable proposal in `/approvals`.
+- **Respect HITL approval gates:** Never bypass approval gates on protected (`approval_required` / `immutable`) specifications; submit structured proposals (`spec node update`) with clear rationale and await user decision in `/approvals` (`spec dashboard`).
+- **Verification & Docs:** Use `spec inspect` for fast static diagnostics during development, ALWAYS finish with `spec run` (application tests + bindings + Lean 4 + conformance), and regenerate docs & this file via `spec wiki compile` followed by `spec wiki lint`.
+
+## Agent Skills
+
+Specialized GroundControl skills live under `.agents/skills/` (and optionally `.claude/skills/`). Load only the skill relevant to your current phase via progressive disclosure, or run `spec skills list` / `spec skills sync`:
+
+| Skill | Location | When to Use |
+|---|---|---|
+| `groundcontrol-architecture` | `.agents/skills/groundcontrol-architecture/SKILL.md` | Global mental model of GroundControl repositories — `.spec/` IR, Service Layer vs CLI/Dashboard adapters, 3-dimension coverage, Lean 4 dual tree, LLM Wiki, and startup protocol. Activate at session start or whenever orienting in a GroundControl-managed repository. |
+| `groundcontrol-coverage-exclusions` | `.agents/skills/groundcontrol-coverage-exclusions/SKILL.md` | Maintaining 100% 3-dimension coverage (Code->Spec, Spec->Code Grounding, Dual Lean 4 Grounding), managing Python AST bindings (`spec bind`), and configuring transparent exclusions (`spec ignore` and inline directives). Activate when resolving `E205`, `E501`, `E502`, `E503` or excluding generated/non-domain files. |
+| `groundcontrol-dashboard-ui` | `.agents/skills/groundcontrol-dashboard-ui/SKILL.md` | Repo-local skill for developing GroundControl's own NiceGUI dashboard — Baseline CSS (`@layer`, OKLCH tokens, dark-mode `color-mix()` re-declaration), EU EN 301 549 / WCAG 2.1 AA contrast auditing, bounded layouts, real-time live sync, and NiceGUI testing patterns. Activate when editing `src/groundcontrol/dashboard/` or `tests/test_accessibility.py`. |
+| `groundcontrol-lean4-formal` | `.agents/skills/groundcontrol-lean4-formal/SKILL.md` | Writing sorry-free Lean 4 formal models and theorems in `formal/`, linking Dual Tree `formalizes`/`depends_on` edges, writing differential conformance tests, and running `lake build`. Activate when formalizing specifications or fixing Lean verification errors (`E301`-`E304`, `E503`). |
+| `groundcontrol-llm-wiki` | `.agents/skills/groundcontrol-llm-wiki/SKILL.md` | Working with GroundControl's Karpathy 3-Layer LLM Wiki (`docs/raw/`, `docs/wiki/`, `docs/index.md`, `docs/log.md`), token-efficient progressive retrieval (`spec wiki query`, `spec wiki read`), deterministic compilation (`spec wiki compile`), and health linting (`spec wiki lint`). Activate before reading large docs or after modifying specs/code. |
+| `groundcontrol-review-release` | `.agents/skills/groundcontrol-review-release/SKILL.md` | Executing the mandatory `I013` Clean Code & Law of Demeter review pass, full verification gate (`pytest` at 100% coverage with `-W error::ResourceWarning`, `ruff check .`, `spec run`, `spec wiki compile`, `spec wiki lint`), and `commit_and_push` (`I014`). Activate before completing any workflow task or committing/pushing changes. |
+| `groundcontrol-sdd-specs` | `.agents/skills/groundcontrol-sdd-specs/SKILL.md` | Authoring and updating standardized SDD v1 specifications (OpenSpec + EARS + RFC 2119 + Given/When/Then + Design-by-Contract) and enforcing Trunk-Branch-Leaf grounding (`S023`). Activate when creating or modifying spec, contract, invariant, constraint, requirement, or decision nodes. |
+| `groundcontrol-workflow-hitl` | `.agents/skills/groundcontrol-workflow-hitl/SKILL.md` | Mandatory task-first workflow execution (`spec workflow start\|current\|next\|tasks`), stage gates, HITL approval handling (exit code 3), and reporting agent DX friction via `spec suggest`. Activate before any non-trivial change or when encountering protected specs. |
+
+## Mandatory Repository Instructions
+
+- **`I001` (coding_convention):** All source code, identifiers, comments, docstrings, CLI output, UI labels, notifications, error messages, tests, and repository specifications MUST be written strictly in English.
+- **`I002` (workflow_rule):** Query applicable specifications (spec guide, spec context, spec query) before editing code.
+- **`I003` (workflow_rule):** Never bypass approval gates on protected specifications; submit structured proposals with clear rationale and await user decision in the frontend.
+- **`I004` (testing_rule):** Always verify changes with spec run; never skip application tests.
+- **`I005` (architectural_rule):** Keep all domain validation, policy resolution, and state mutations in the shared Python Service Layer; CLI and NiceGUI are presentation adapters only.
+- **`I006` (coding_convention):** Follow Google Modern Web Guidance Baseline CSS patterns (@layer, OKLCH semantic tokens, color-scheme light/dark, @container queries, :focus-visible, prefers-reduced-motion) in frontend styles.
+- **`I007` (workflow_rule):** Follow the three-layer LLM Wiki documentation architecture: keep docs/raw/ immutable, compile structured pages into docs/wiki/, route queries through docs/index.md, log operations in docs/log.md, and run spec wiki lint for health checks.
+- **`I008` (workflow_rule):** At session start, inspect specification-to-code coverage (`spec bindings list`, `spec audit`) and Lean formalization alignment (`spec query --kind formal_model`, `spec query --kind theorem`, `spec status`) before making architectural or code changes.
+- **`I009` (testing_rule):** Maintain 100.00% pytest statement coverage across `src/groundcontrol/` with `-W error::ResourceWarning`, zero `ruff check .` issues, and passing multi-step E2E UX/UI and accessibility tests.
+- **`I010` (coding_convention):** Enforce EU EN 301 549 / WCAG 2.1 Level AA color contrast in both Light and Dark dashboard themes: re-declare every derived `color-mix()` token in `body.body--dark`, never use hardcoded static Tailwind color classes in dashboard Python files, and verify with `tests/test_accessibility.py`.
+- **`I011` (architectural_rule):** Keep CSS, JavaScript, and HTML in dedicated asset files (`src/groundcontrol/dashboard/assets/` and `src/groundcontrol/services/templates/`), enforce Law of Demeter (no `engine.repo.*` access from `cli/` or `dashboard/`), and close all SQLite connections via `contextlib.closing`.
+- **`I013` (code_review):** Re-read all code modified in this task as well as recent commits since the last review pass. Audit both the changed files and the broader repository for opportunities to improve clarity, readability, cohesion, and maintainability: (1) Clean Code & Uniformity: verify Clean Code principles (single responsibility, small focused functions, expressive naming, zero dead code, uniform behavior and error handling) and eliminate any illogical or inconsistent logic; (2) Responsibility & Encapsulation (SRP + Law of Demeter): ensure every method belongs to the class that owns that responsibility, and whenever a class collaborates with another, verify it uses only the collaborator's public interface without knowing or reaching into its internals; (3) Architectural Boundaries & Quality Gates: verify strict separation of concerns (service layer vs CLI/UI adapters, dedicated CSS/JS/HTML assets), 100% test statement coverage, 100% spec-to-code coverage, and zero warnings. If refactoring is performed, return to `implementation`, re-run both application tests and `spec run`, and confirm the final `spec run` passes on the current snapshot.
+- **`I014` (workflow_rule):** Before any `git commit` or `git push`, follow the `commit_and_push` workflow: run all unit, CLI, E2E UX/UI, and EU accessibility tests at 100% coverage (`-W error::ResourceWarning`), `ruff check .`, `spec coverage`, `spec audit`, `spec wiki lint`, and `spec run`; create atomic Conventional Commits free of secrets, and obtain explicit human approval before pushing to remote.
+- **`I016` (architectural_rule):** Follow the Trunk-Branch-Leaf Grounding Invariant (S023): high-level specifications and foundational Lean 4 models do not require direct 1-to-1 code bindings, but every active specification MUST transitively connect to code-bound leaf specs and every active Lean 4 artifact MUST either formalize a grounded spec or be used by a formally grounded Lean artifact.
+- **`I017` (workflow_rule):** Always start and track non-trivial changes through a GroundControl workflow task (`spec workflow start <workflow> --task ...`, `spec workflow current`, `spec workflow next`), and actively report any CLI, workflow, wiki, verification, or UI friction via `spec suggest --title ... --problem ... --proposal ... --request-approval` (suggestions are always open).

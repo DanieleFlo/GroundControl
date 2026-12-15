@@ -1,0 +1,18 @@
+{
+  "ast_hash": "fdb0881f6fbd3a164c8a78e2970114671c563fab9ada832b55cb38d0ccd664b7",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B090",
+  "kind": "function",
+  "language": "python",
+  "line_end": 299,
+  "line_start": 212,
+  "path": "src/groundcontrol/dashboard/accessibility.py",
+  "qualified_name": "groundcontrol.dashboard.accessibility.parse_css_color",
+  "signature_hash": "538dfa8826a3a21a0cd0604784ebcf7593b9b886040e3708a48018bd58e750e2",
+  "source_hash": "9efdc585bc4edb7f8d8ed48996fd4cda565405462b7e4272b59901690a4aeeed",
+  "spec_id": "S012",
+  "status": "resolved",
+  "updated_at": "2026-12-15T12:21:50.035425Z"
+}

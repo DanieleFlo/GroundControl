@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-14T15:59:43.081486Z",
+  "id": "E064",
+  "origin": "declared",
+  "reason": "Defines code-bound leaf specs as the terminal anchors of the specification tree",
+  "revision": 1,
+  "source": "S023",
+  "target": "S004",
+  "type": "constrains"
+}

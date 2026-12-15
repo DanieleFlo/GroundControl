@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-14T11:35:03.560984Z",
+  "id": "E041",
+  "origin": "declared",
+  "reason": "Direct Lean 4 modeling without automatic Python transpiler",
+  "revision": 1,
+  "source": "DEC002",
+  "target": "S014",
+  "type": "applies_to"
+}

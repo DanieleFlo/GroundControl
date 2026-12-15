@@ -1,0 +1,215 @@
+{
+  "created_at": "2026-12-14T11:34:37.100841Z",
+  "history": [
+    {
+      "approval_id": "APR-008",
+      "note": "",
+      "payload": {
+        "guarantee_boundary": "Lean proofs verify properties of the formal model under declared assumptions; Python implementation conformance is verified separately via bindings and tests.",
+        "intent": "Track Lean 4 formal models and theorems linked to specifications via `formalizes` edges while strictly separating model proofs from code conformance.",
+        "startup_checks": [
+          "Inspect `spec query --kind formal_model` and `spec query --kind theorem` to identify formalized specifications.",
+          "Inspect `spec status` and `spec run` for separate check dimensions: `lean_build`, `required_proofs`, `axiom_policy`, `conformance`, and `application_tests`.",
+          "Detect incomplete `sorry` proofs (`E302`) and missing Lake configurations (`E701` when `require_lean=true`) without silently skipping application tests."
+        ]
+      },
+      "policy": {
+        "mode": "inherit",
+        "reason": ""
+      },
+      "revision": 1,
+      "status": "active",
+      "timestamp": "2026-12-14T16:00:08.072163Z",
+      "title": "Lean 4 Formalization Alignment and Separate Guarantee Matrix"
+    },
+    {
+      "approval_id": "APR-015",
+      "note": "",
+      "payload": {
+        "dual_tree_grounding": [
+          "High-level foundational Lean models and supporting lemmas need not formalize a single code-bound leaf directly, provided they are transitively used/imported/refined (depends_on, refines, parent_of) by a Lean artifact that formalizes/verifies a grounded specification.",
+          "Any active formal_model or theorem disconnected from both grounded specifications and downstream grounded Lean artifacts is flagged as an ungrounded formal island (E503)."
+        ],
+        "guarantee_boundary": "Lean proofs verify properties of the formal model under declared assumptions; Python implementation conformance is verified separately via bindings and tests.",
+        "intent": "Track Lean 4 formal models and theorems as a Dual Formalization Tree grounded in specifications via `formalizes` and Lean usage chains while strictly separating model proofs from code conformance.",
+        "startup_checks": [
+          "Inspect `spec formal list` (`spec query --kind formal_model` and `spec query --kind theorem`) and `spec coverage` to verify formalization alignment and dual tree grounding.",
+          "Inspect `spec status` and `spec run` for separate check dimensions: `lean_build`, `required_proofs`, `axiom_policy`, `conformance`, and `application_tests`.",
+          "Detect incomplete `sorry` proofs (`E302`), ungrounded formal islands (`E503`), and missing Lake configurations (`E701` when `require_lean=true`) without silently skipping application tests."
+        ]
+      },
+      "policy": {
+        "mode": "inherit",
+        "reason": ""
+      },
+      "revision": 2,
+      "status": "active",
+      "timestamp": "2026-12-15T08:53:11.890325Z",
+      "title": "Lean 4 Formalization Alignment and Separate Guarantee Matrix"
+    },
+    {
+      "approval_id": "APR-018",
+      "note": "",
+      "payload": {
+        "acceptance_criteria": [],
+        "assumptions": [
+          "Lean 4 proofs verify mathematical properties of the formal model under declared assumptions."
+        ],
+        "constraints": [],
+        "dual_tree_grounding": [
+          "High-level foundational Lean models and supporting lemmas need not formalize a single code-bound leaf directly, provided they are transitively used/imported/refined (depends_on, refines, parent_of) by a Lean artifact that formalizes/verifies a grounded specification.",
+          "Any active formal_model or theorem disconnected from both grounded specifications and downstream grounded Lean artifacts is flagged as an ungrounded formal island (E503)."
+        ],
+        "errors": [
+          "E301: Lean build failed",
+          "E302: Incomplete proof (`sorry`) or missing required theorem",
+          "E303: Custom axiom violation",
+          "E503: Ungrounded formal island",
+          "E701: Missing Lake config when require_lean=true"
+        ],
+        "guarantee_boundary": "Lean proofs verify properties of the formal model under declared assumptions; Python implementation conformance is verified separately via bindings and tests.",
+        "inputs": [
+          "Lean 4 Lake project under `formal/`, `formal_model` and `theorem` IR nodes, and `formalizes`/`depends_on` edges"
+        ],
+        "intent": "Track Lean 4 formal models and theorems as a Dual Formalization Tree grounded in specifications via `formalizes` and Lean dependency chains while strictly separating model proofs from code conformance.",
+        "notes": {},
+        "out_of_scope": [
+          "Automated transpilation of arbitrary Python into Lean 4."
+        ],
+        "outputs": [
+          "Separate verification dimensions (`lean_build`, `required_proofs`, `axiom_policy`, `conformance`), Dual-Tree Grounding report, and live extracted Lean source"
+        ],
+        "postconditions": [
+          "Model proof status never implies Python code conformance status.",
+          "Every active formal artifact is either spec-grounded or transitively used by a grounded formal artifact (no E503 islands)."
+        ],
+        "preconditions": [
+          "`formal/lakefile.toml` and Lean 4 toolchain are configured when `require_lean = true`."
+        ],
+        "requirements": [
+          {
+            "id": "REQ-01",
+            "pattern": "ubiquitous",
+            "statement": "GroundControl SHALL track Lean model proofs (`lean_build`, `required_proofs`, `axiom_policy`) independently from Python implementation conformance (`conformance`, `application_tests`)."
+          },
+          {
+            "id": "REQ-02",
+            "pattern": "ubiquitous",
+            "statement": "Every active `formal_model` or `theorem` MUST either formalize a grounded specification or be transitively imported/used by a formally grounded Lean artifact, or be flagged as E503."
+          },
+          {
+            "id": "REQ-03",
+            "pattern": "unwanted",
+            "statement": "If any Lean file contains `sorry` or a custom `axiom`, then verification SHALL fail with E302/E303 without skipping application tests."
+          }
+        ],
+        "scenarios": [
+          {
+            "and_also": [],
+            "given": "All Lean 4 proofs compile cleanly with zero sorry and zero custom axioms, while a Python conformance test fails",
+            "name": "Keep model proof and code conformance independent",
+            "then": "`lean_build` and `required_proofs` report `passed`, `application_tests` reports `failed`, and overall run fails",
+            "when": "`spec run` executes"
+          }
+        ],
+        "spec_schema": "sdd-v1",
+        "startup_checks": [
+          "Inspect `spec formal list` (`spec query --kind formal_model` and `spec query --kind theorem`) and `spec coverage` to verify formalization alignment and dual tree grounding.",
+          "Inspect `spec status` and `spec run` for separate check dimensions: `lean_build`, `required_proofs`, `axiom_policy`, `conformance`, and `application_tests`.",
+          "Detect incomplete `sorry` proofs (`E302`), ungrounded formal islands (`E503`), and missing Lake configurations (`E701` when `require_lean=true`) without silently skipping application tests."
+        ]
+      },
+      "policy": {
+        "mode": "inherit",
+        "reason": ""
+      },
+      "revision": 3,
+      "status": "active",
+      "timestamp": "2026-12-15T09:52:47.964183Z",
+      "title": "Lean 4 Formalization Alignment and Separate Guarantee Matrix"
+    }
+  ],
+  "id": "S014",
+  "kind": "contract",
+  "payload": {
+    "acceptance_criteria": [],
+    "assumptions": [
+      "Lean 4 proofs verify mathematical properties of the formal model under declared assumptions."
+    ],
+    "constraints": [],
+    "errors": [
+      "E301: Lean build failed",
+      "E302: Incomplete proof (`sorry`) or missing required theorem",
+      "E303: Custom axiom violation",
+      "E503: Ungrounded formal island",
+      "E701: Missing Lake config when require_lean=true"
+    ],
+    "inputs": [
+      "Lean 4 Lake project under `formal/`, `formal_model` and `theorem` IR nodes, and `formalizes`/`depends_on` edges"
+    ],
+    "intent": "Track Lean 4 formal models and theorems as a Dual Formalization Tree grounded in specifications via `formalizes` and Lean dependency chains while strictly separating model proofs from code conformance.",
+    "notes": {
+      "legacy_dual_tree_grounding": [
+        "High-level foundational Lean models and supporting lemmas need not formalize a single code-bound leaf directly, provided they are transitively used/imported/refined (depends_on, refines, parent_of) by a Lean artifact that formalizes/verifies a grounded specification.",
+        "Any active formal_model or theorem disconnected from both grounded specifications and downstream grounded Lean artifacts is flagged as an ungrounded formal island (E503)."
+      ],
+      "legacy_guarantee_boundary": "Lean proofs verify properties of the formal model under declared assumptions; Python implementation conformance is verified separately via bindings and tests.",
+      "legacy_startup_checks": [
+        "Inspect `spec formal list` (`spec query --kind formal_model` and `spec query --kind theorem`) and `spec coverage` to verify formalization alignment and dual tree grounding.",
+        "Inspect `spec status` and `spec run` for separate check dimensions: `lean_build`, `required_proofs`, `axiom_policy`, `conformance`, and `application_tests`.",
+        "Detect incomplete `sorry` proofs (`E302`), ungrounded formal islands (`E503`), and missing Lake configurations (`E701` when `require_lean=true`) without silently skipping application tests."
+      ]
+    },
+    "out_of_scope": [
+      "Automated transpilation of arbitrary Python into Lean 4."
+    ],
+    "outputs": [
+      "Separate verification dimensions (`lean_build`, `required_proofs`, `axiom_policy`, `conformance`), Dual-Tree Grounding report, and live extracted Lean source"
+    ],
+    "postconditions": [
+      "Model proof status never implies Python code conformance status.",
+      "Every active formal artifact is either spec-grounded or transitively used by a grounded formal artifact (no E503 islands)."
+    ],
+    "preconditions": [
+      "`formal/lakefile.toml` and Lean 4 toolchain are configured when `require_lean = true`."
+    ],
+    "requirements": [
+      {
+        "id": "REQ-01",
+        "pattern": "ubiquitous",
+        "statement": "GroundControl SHALL track Lean model proofs (`lean_build`, `required_proofs`, `axiom_policy`) independently from Python implementation conformance (`conformance`, `application_tests`)."
+      },
+      {
+        "id": "REQ-02",
+        "pattern": "ubiquitous",
+        "statement": "Every active `formal_model` or `theorem` MUST either formalize a grounded specification or be transitively imported/used by a formally grounded Lean artifact, or be flagged as E503."
+      },
+      {
+        "id": "REQ-03",
+        "pattern": "unwanted",
+        "statement": "If any Lean file contains `sorry` or a custom `axiom`, then verification SHALL fail with E302/E303 without skipping application tests."
+      }
+    ],
+    "scenarios": [
+      {
+        "and_also": [],
+        "given": "All Lean 4 proofs compile cleanly with zero sorry and zero custom axioms, while a Python conformance test fails",
+        "name": "Keep model proof and code conformance independent",
+        "then": "`lean_build` and `required_proofs` report `passed`, `application_tests` reports `failed`, and overall run fails",
+        "when": "`spec run` executes"
+      }
+    ],
+    "spec_schema": "sdd-v1"
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 4,
+  "schema_version": 1,
+  "scope": "groundcontrol.formal",
+  "status": "active",
+  "title": "Lean 4 Formalization Alignment and Separate Guarantee Matrix",
+  "updated_at": "2026-12-15T09:52:47.964196Z"
+}

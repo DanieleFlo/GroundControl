@@ -29,5 +29,25 @@ all = [
 spec = "groundcontrol.cli.app:app"
 groundcontrol = "groundcontrol.cli.app:app"
 
+[dependency-groups]
+dev = [
+    "google-genai>=1.0,<3",
+    "nicegui>=2.0,<4",
+    "pytest>=8.0,<10",
+    "pytest-cov>=6.0,<8",
+    "ruff>=0.9,<1",
+]
+
 [tool.hatch.build.targets.wheel]
 packages = ["src/groundcontrol"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["E501", "B008"]

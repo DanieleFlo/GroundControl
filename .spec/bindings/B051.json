@@ -1,0 +1,18 @@
+{
+  "ast_hash": "32c93ecdfc9ef453485b11940d49cc73b5308209aa972481d8a75299f36c5955",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B051",
+  "kind": "function",
+  "language": "python",
+  "line_end": 289,
+  "line_start": 285,
+  "path": "src/groundcontrol/cli/commands/specs.py",
+  "qualified_name": "groundcontrol.cli.commands.specs.edge_remove",
+  "signature_hash": "f2ab7c6ad10953458bf38a6ad0df288cc73e1a49ae3820cee93359fef7cb47f2",
+  "source_hash": "e0dc4a2da820833d1adbfb6a7842c4341ce6b14fc079168100a3ac15b885a993",
+  "spec_id": "S008",
+  "status": "resolved",
+  "updated_at": "2026-12-15T12:21:49.799667Z"
+}

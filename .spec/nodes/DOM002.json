@@ -1,0 +1,18 @@
+{
+  "created_at": "2026-12-14T10:40:20.926814Z",
+  "history": [],
+  "id": "DOM002",
+  "kind": "domain",
+  "payload": {},
+  "policy": {
+    "mode": "approval_required",
+    "reason": "Human oversight and approval workflow integrity"
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "groundcontrol.governance",
+  "status": "active",
+  "title": "Governance & Human-in-the-Loop Approvals",
+  "updated_at": "2026-12-14T10:40:20.926821Z"
+}

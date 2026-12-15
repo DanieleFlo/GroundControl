@@ -1,0 +1,16 @@
+{
+  "category": "code_review",
+  "created_at": "2026-12-14T11:43:13.291763Z",
+  "id": "I013",
+  "instruction": "Re-read all code modified in this task as well as recent commits since the last review pass. Audit both the changed files and the broader repository for opportunities to improve clarity, readability, cohesion, and maintainability: (1) Clean Code & Uniformity: verify Clean Code principles (single responsibility, small focused functions, expressive naming, zero dead code, uniform behavior and error handling) and eliminate any illogical or inconsistent logic; (2) Responsibility & Encapsulation (SRP + Law of Demeter): ensure every method belongs to the class that owns that responsibility, and whenever a class collaborates with another, verify it uses only the collaborator's public interface without knowing or reaching into its internals; (3) Architectural Boundaries & Quality Gates: verify strict separation of concerns (service layer vs CLI/UI adapters, dedicated CSS/JS/HTML assets), 100% test statement coverage, 100% spec-to-code coverage, and zero warnings. If refactoring is performed, return to `implementation`, re-run both application tests and `spec run`, and confirm the final `spec run` passes on the current snapshot.",
+  "policy": "approval_required",
+  "priority": "required",
+  "reason": "Mandatory repository-wide Clean Code, SRP, and Law of Demeter review prompt executed at the end of every feature workflow.",
+  "revision": 1,
+  "scope": {},
+  "stages": [
+    "review"
+  ],
+  "status": "active",
+  "updated_at": "2026-12-14T11:43:13.291772Z"
+}

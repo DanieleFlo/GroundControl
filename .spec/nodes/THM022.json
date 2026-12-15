@@ -1,0 +1,26 @@
+{
+  "created_at": "2026-12-14T16:07:55.746098Z",
+  "history": [],
+  "id": "THM022",
+  "kind": "theorem",
+  "payload": {
+    "assumptions": [
+      "Standard Lean 4 core axioms only (zero sorry, zero custom axioms)"
+    ],
+    "lean_theorem": "GroundControl.Governance.suggestion_always_reaches_frontend",
+    "module": "GroundControl.Governance",
+    "path": "formal/GroundControl/Governance.lean",
+    "statement": "theorem suggestion_always_reaches_frontend : deliverSuggestion always targets approval_queue or notification_drawer"
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "groundcontrol.formal.s022",
+  "status": "active",
+  "title": "Agent Suggestion Guaranteed Frontend Delivery Theorem",
+  "updated_at": "2026-12-14T16:07:55.746103Z"
+}

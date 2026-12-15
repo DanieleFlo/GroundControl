@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-14T10:40:21.169654Z",
+  "id": "E013",
+  "origin": "declared",
+  "reason": "",
+  "revision": 1,
+  "source": "DOM001",
+  "target": "DEC001",
+  "type": "parent_of"
+}

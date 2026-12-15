@@ -1,0 +1,24 @@
+{
+  "created_at": "2026-12-15T08:15:58.946609Z",
+  "history": [],
+  "id": "THM026",
+  "kind": "theorem",
+  "payload": {
+    "intent": "Proves that disabled exclusion rules never match, authoritative `.spec/` metadata can never be excluded, and required + excluded symbols always sum exactly to all discovered symbols.",
+    "lean_theorem": "GroundControl.Graph.exclusions_transparent_and_bounded",
+    "module": "GroundControl.Graph",
+    "path": "formal/GroundControl/Graph.lean",
+    "statement": "theorem exclusions_transparent_and_bounded (e : ExclusionEval) (discovered : List Bool) : (e.ruleEnabled = false -> exclusionApplies e = false) /\\ (e.targetsSpecMeta = true -> exclusionApplies e = false) /\\ (partitionDiscoveredSymbols discovered).1 + (partitionDiscoveredSymbols discovered).2 = discovered.length"
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "groundcontrol.formal.graph",
+  "status": "active",
+  "title": "Transparent Code Exclusions & Protected .spec/ Boundary Theorem",
+  "updated_at": "2026-12-15T08:15:58.946618Z"
+}

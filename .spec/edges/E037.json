@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-14T11:35:03.530992Z",
+  "id": "E037",
+  "origin": "declared",
+  "reason": "Unlayered overrides enforce dark/light contrast over Quasar defaults",
+  "revision": 1,
+  "source": "DEC003",
+  "target": "S012",
+  "type": "applies_to"
+}

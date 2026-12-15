@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-14T16:07:54.707184Z",
+  "id": "E110",
+  "origin": "declared",
+  "reason": "Kernel-checked Lean 4 theorem formalizing S009",
+  "revision": 1,
+  "source": "THM009",
+  "target": "S009",
+  "type": "formalizes"
+}

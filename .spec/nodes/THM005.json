@@ -1,0 +1,26 @@
+{
+  "created_at": "2026-12-14T16:07:54.323855Z",
+  "history": [],
+  "id": "THM005",
+  "kind": "theorem",
+  "payload": {
+    "assumptions": [
+      "Standard Lean 4 core axioms only (zero sorry, zero custom axioms)"
+    ],
+    "lean_theorem": "GroundControl.Governance.protected_spec_mutation_gated",
+    "module": "GroundControl.Governance",
+    "path": "formal/GroundControl/Governance.lean",
+    "statement": "theorem protected_spec_mutation_gated : protected mutation without ticket -> pending_approval /\\ revision drift -> rejected_revision_conflict"
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "groundcontrol.formal.s005",
+  "status": "active",
+  "title": "Protected Specification HITL Gate & Revision Conflict Theorem",
+  "updated_at": "2026-12-14T16:07:54.323861Z"
+}

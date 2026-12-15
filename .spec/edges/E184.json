@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-15T08:39:12.763535Z",
+  "id": "E184",
+  "origin": "declared",
+  "reason": "Differential conformance checks for S027",
+  "revision": 1,
+  "source": "T001",
+  "target": "S027",
+  "type": "verifies"
+}

@@ -1,0 +1,17 @@
+{
+  "category": "coding_convention",
+  "created_at": "2026-12-14T10:45:44.115921Z",
+  "id": "I006",
+  "instruction": "Follow Google Modern Web Guidance Baseline CSS patterns (@layer, OKLCH semantic tokens, color-scheme light/dark, @container queries, :focus-visible, prefers-reduced-motion) in frontend styles.",
+  "policy": "mutable",
+  "priority": "required",
+  "reason": "Keep frontend styling interoperable, accessible, and theme-consistent (S010).",
+  "revision": 1,
+  "scope": {
+    "component": "dashboard",
+    "language": "css"
+  },
+  "stages": [],
+  "status": "active",
+  "updated_at": "2026-12-14T10:45:44.115926Z"
+}

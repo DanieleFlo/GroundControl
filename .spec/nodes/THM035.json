@@ -1,0 +1,23 @@
+{
+  "created_at": "2026-12-15T12:08:15.840411Z",
+  "history": [],
+  "id": "THM035",
+  "kind": "theorem",
+  "payload": {
+    "lean_theorem": "GroundControl.Governance.proposal_requires_activation_and_gate",
+    "module": "GroundControl.Governance",
+    "path": "formal/GroundControl/Governance.lean",
+    "statement": "A proposed task must be activated and satisfy the ordinary workflow gate before it advances"
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "",
+  "status": "active",
+  "title": "Proposals require activation and ordinary gates",
+  "updated_at": "2026-12-15T12:08:15.840420Z"
+}

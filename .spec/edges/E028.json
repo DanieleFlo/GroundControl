@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-14T11:09:32.836394Z",
+  "id": "E028",
+  "origin": "declared",
+  "reason": "Wiki query fuses index.md routing with hybrid Google Gemini Embedding 2 RAG",
+  "revision": 1,
+  "source": "S011",
+  "target": "S009",
+  "type": "depends_on"
+}

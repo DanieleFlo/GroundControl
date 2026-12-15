@@ -1,0 +1,23 @@
+{
+  "created_at": "2026-12-15T09:36:13.206523Z",
+  "history": [],
+  "id": "THM029",
+  "kind": "theorem",
+  "payload": {
+    "lean_theorem": "GroundControl.Cli.formal_create_and_binding_remove_policy_soundness",
+    "module": "GroundControl.Cli",
+    "path": "formal/GroundControl/Cli.lean",
+    "statement": "theorem formal_create_and_binding_remove_policy_soundness: --lean-theorem validates real Lean declaration presence and spec bindings remove strictly enforces mutable/approval_required/immutable policies."
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "",
+  "status": "active",
+  "title": "Lean Theorem Validation and Governed Binding Removal Soundness Theorem",
+  "updated_at": "2026-12-15T09:36:13.206531Z"
+}

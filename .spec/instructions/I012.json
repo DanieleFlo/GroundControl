@@ -1,0 +1,20 @@
+{
+  "category": "workflow_rule",
+  "created_at": "2026-12-14T11:35:30.097287Z",
+  "id": "I012",
+  "instruction": "On Windows while `spec dashboard` is running, invoke commands with `uv run --no-sync ...` to avoid executable lock errors on `.venv/Scripts/spec.exe`, and restart the dashboard process after modifying CSS/JS/HTML assets cached in `loader.py`.",
+  "policy": "mutable",
+  "priority": "suggestion",
+  "reason": "Prevents Windows file-lock failures and stale cached frontend assets during local development.",
+  "revision": 1,
+  "scope": {
+    "os": "windows"
+  },
+  "stages": [
+    "guidance",
+    "implementation",
+    "verification"
+  ],
+  "status": "active",
+  "updated_at": "2026-12-14T11:35:30.097296Z"
+}

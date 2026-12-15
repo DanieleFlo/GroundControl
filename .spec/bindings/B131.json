@@ -1,0 +1,18 @@
+{
+  "ast_hash": "2f7211793526896e6b113636689aa2db1ada3e0598b41ebe890ad75469515fb8",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B131",
+  "kind": "class",
+  "language": "python",
+  "line_end": 153,
+  "line_start": 145,
+  "path": "src/groundcontrol/ir/models.py",
+  "qualified_name": "groundcontrol.ir.models.SpecEdge",
+  "signature_hash": "d2dd5a0c45978ac6b4137c1c45f284cd719b8c95074ecb4207df70b5242d2d96",
+  "source_hash": "b0b7867cbbbb9fd817ff4751c26b0883d2b70fe7e48932680d0e6d071a685191",
+  "spec_id": "S017",
+  "status": "resolved",
+  "updated_at": "2026-12-15T12:21:50.296989Z"
+}

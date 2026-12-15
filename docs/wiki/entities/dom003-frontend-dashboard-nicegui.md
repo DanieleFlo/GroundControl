@@ -1,0 +1,34 @@
+---
+id: DOM003
+kind: domain
+category: entities
+scope: groundcontrol.dashboard
+revision: 1
+status: active
+effective_policy: mutable
+policy_source: DOM003
+snapshot: a0318c2a8064
+---
+
+# DOM003 — Frontend Dashboard (NiceGUI)
+
+Frontend Dashboard (NiceGUI)
+
+- **Kind:** `domain` | **Status:** `active` | **Revision:** `1`
+- **Scope:** `groundcontrol.dashboard` | **Effective Policy:** `mutable` (from `DOM003`)
+
+## Outgoing Relations
+
+- `parent_of` → [S007 — Optional NiceGUI Frontend Dashboard](../entities/s007-optional-nicegui-frontend-dashboard.md)
+- `parent_of` → [S010 — Modern Baseline CSS Design System for Frontend](../entities/s010-modern-baseline-css-design-system-for-frontend.md)
+- `parent_of` → [S012 — EU Accessibility Compliance (EN 301 549 / WCAG 2.1 AA) and Automated Contrast Auditing](../entities/s012-eu-accessibility-compliance-en-301-549-wcag-2-1-aa-and-automated.md)
+- `parent_of` → [DEC003 — Dedicated Frontend Asset Separation and Unlayered Accessibility Overrides](../comparisons/dec003-dedicated-frontend-asset-separation-and-unlayered-accessibility-.md)
+- `parent_of` → [S021 — Persistent Frontend User Preferences Across Sessions](../entities/s021-persistent-frontend-user-preferences-across-sessions.md)
+
+## Backlinks (Referenced By)
+
+- [PRJ001 — GroundControl](../entities/prj001-groundcontrol.md) (`parent_of`)
+- [S001 — Strict English-Only Repository Language](../concepts/s001-strict-english-only-repository-language.md) (`constrains`)
+
+---
+Navigation: [Wiki Index](../../index.md) | [Project Overview](../overviews/project-overview.md)

@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-14T15:59:43.136744Z",
+  "id": "E068",
+  "origin": "declared",
+  "reason": "Requires tree inspection, dual formal creation CLI, and 3-dimension grounding coverage reporting",
+  "revision": 1,
+  "source": "S023",
+  "target": "S020",
+  "type": "constrains"
+}

@@ -1,0 +1,101 @@
+{
+  "description": "Periodic hardening workflow checking OWASP/XSS/path-traversal defenses, read-only boundaries, EU EN 301 549 / WCAG 2.1 AA contrast, and dependency hygiene.",
+  "id": "security_audit",
+  "initial_stage": "scope_and_scan",
+  "policy": "mutable",
+  "revision": 1,
+  "stages": {
+    "cancelled": {
+      "checks": [],
+      "context": [],
+      "expected_outputs": [],
+      "instructions": [],
+      "title": "Cancelled",
+      "transitions": []
+    },
+    "completed": {
+      "checks": [],
+      "context": [],
+      "expected_outputs": [],
+      "instructions": [],
+      "title": "Completed",
+      "transitions": []
+    },
+    "remediation": {
+      "checks": [],
+      "context": [],
+      "expected_outputs": [
+        "security_fixes",
+        "regression_tests"
+      ],
+      "instructions": [
+        "Fix all discovered security or accessibility issues and add permanent regression tests guarding each finding."
+      ],
+      "title": "Remediate Findings & Add Security Tests",
+      "transitions": [
+        {
+          "gate": "expected",
+          "to": "verification",
+          "when": "agent_reported_done"
+        }
+      ]
+    },
+    "scope_and_scan": {
+      "checks": [],
+      "context": [],
+      "expected_outputs": [
+        "audit_findings"
+      ],
+      "instructions": [
+        "Audit path-traversal guards, HTML/Markdown XSS sanitization, `--read-only` mutation blocks, secret hygiene, and dependency versions.",
+        "Run EU EN 301 549 / WCAG 2.1 AA contrast checks (`tests/test_accessibility.py`) across Light and Dark modes."
+      ],
+      "title": "Threat Surface & Compliance Scan",
+      "transitions": [
+        {
+          "gate": "expected",
+          "to": "remediation",
+          "when": "findings_identified"
+        },
+        {
+          "gate": "expected",
+          "to": "verification",
+          "when": "no_findings"
+        }
+      ]
+    },
+    "verification": {
+      "checks": [
+        "structure",
+        "bindings",
+        "lean_build",
+        "application_tests"
+      ],
+      "context": [],
+      "expected_outputs": [
+        "verified_audit_run"
+      ],
+      "instructions": [
+        "Run complete pytest suite (100% coverage, `-W error::ResourceWarning`), `ruff check .`, `spec coverage`, `spec audit`, and `spec run`."
+      ],
+      "title": "Full Verification & Compliance Gate",
+      "transitions": [
+        {
+          "gate": "verified",
+          "to": "completed",
+          "when": "current_run_passed"
+        },
+        {
+          "gate": "advisory",
+          "to": "remediation",
+          "when": "check_failed"
+        }
+      ]
+    }
+  },
+  "terminal_stages": [
+    "completed",
+    "cancelled"
+  ],
+  "title": "Security, Accessibility & Dependency Audit"
+}

@@ -1,0 +1,18 @@
+{
+  "ast_hash": "ebbbd99c75ab6c1f38e2184a9f26f42ce73ed8d5f26f7e60643a1b8428299de8",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B117",
+  "kind": "function",
+  "language": "python",
+  "line_end": 14,
+  "line_start": 12,
+  "path": "src/groundcontrol/ir/models.py",
+  "qualified_name": "groundcontrol.ir.models.utc_now",
+  "signature_hash": "7e30e069c363a61f2a929264b35f336895c3fe9e4369bd7c661d7a51b874cedc",
+  "source_hash": "70379852e4b7ca64b69c0255b56243643a7f53034cdff9822b871baf16270d00",
+  "spec_id": "S017",
+  "status": "resolved",
+  "updated_at": "2026-12-15T12:21:50.198941Z"
+}

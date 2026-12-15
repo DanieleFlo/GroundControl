@@ -1,0 +1,18 @@
+{
+  "ast_hash": "631e07b4a9f05b64e1a0b4e1e66ba35bde10b0b1e34e959f0e2614b501ba61f6",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B127",
+  "kind": "class",
+  "language": "python",
+  "line_end": 108,
+  "line_start": 106,
+  "path": "src/groundcontrol/ir/models.py",
+  "qualified_name": "groundcontrol.ir.models.PolicyConfig",
+  "signature_hash": "e60f092adb770aea4c3285d959637f913ed9c4c60be25faea67d92af53903e6a",
+  "source_hash": "833d6be2ae2e5b82a03eeb57396dbe1beb8ba7e9a1aa5e6bfa6a927da2a47f8c",
+  "spec_id": "S017",
+  "status": "resolved",
+  "updated_at": "2026-12-15T12:21:50.272944Z"
+}

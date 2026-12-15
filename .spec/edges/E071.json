@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-14T16:07:53.707047Z",
+  "id": "E071",
+  "origin": "declared",
+  "reason": "GroundControl.Graph imports FM001",
+  "revision": 1,
+  "source": "FM002",
+  "target": "FM001",
+  "type": "depends_on"
+}

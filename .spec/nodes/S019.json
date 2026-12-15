@@ -1,0 +1,72 @@
+{
+  "created_at": "2026-12-14T11:38:59.567996Z",
+  "history": [
+    {
+      "approval_id": "APR-015",
+      "note": "",
+      "payload": {
+        "intent": "Provide specification CRUD with revision history, queryable persistent agent instructions, and deterministic Markdown/HTML/Mermaid/DOT report rendering."
+      },
+      "policy": {
+        "mode": "mutable",
+        "reason": ""
+      },
+      "revision": 1,
+      "status": "active",
+      "timestamp": "2026-12-15T08:53:11.896425Z",
+      "title": "Deterministic Documentation Renderer, Specification CRUD, and Instruction Engine"
+    }
+  ],
+  "id": "S019",
+  "kind": "spec",
+  "payload": {
+    "acceptance_criteria": [],
+    "assumptions": [
+      "HTML exports escape all untrusted strings."
+    ],
+    "constraints": [],
+    "intent": "Provide specification CRUD with immutable revision history, queryable persistent agent instructions, and deterministic Markdown/HTML/Mermaid/DOT report rendering.",
+    "notes": {},
+    "out_of_scope": [
+      "WYSIWYG rich-text PDF layout generation."
+    ],
+    "requirements": [
+      {
+        "id": "REQ-01",
+        "pattern": "event_driven",
+        "statement": "When a specification update is applied, `SpecificationService` SHALL increment `revision` by 1 and append the prior snapshot to immutable `history`."
+      },
+      {
+        "id": "REQ-02",
+        "pattern": "ubiquitous",
+        "statement": "`InstructionService` SHALL support filtering active instructions by language, workflow stage, and category."
+      },
+      {
+        "id": "REQ-03",
+        "pattern": "ubiquitous",
+        "statement": "`RenderingService` MUST render deterministic Markdown, safe HTML, Mermaid, and Graphviz DOT views purely from authoritative IR state."
+      }
+    ],
+    "scenarios": [
+      {
+        "and_also": [],
+        "given": "Mutable specification S010 is at revision 1 with 0 history entries",
+        "name": "Monotonic revision history on consecutive updates",
+        "then": "S010 reaches revision 3 with 2 archived history snapshots",
+        "when": "Two sequential updates are applied to S010"
+      }
+    ],
+    "spec_schema": "sdd-v1"
+  },
+  "policy": {
+    "mode": "mutable",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 2,
+  "schema_version": 1,
+  "scope": "groundcontrol.services",
+  "status": "active",
+  "title": "Deterministic Documentation Renderer, Specification CRUD, and Instruction Engine",
+  "updated_at": "2026-12-15T08:53:11.896435Z"
+}

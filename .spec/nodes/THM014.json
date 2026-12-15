@@ -1,0 +1,26 @@
+{
+  "created_at": "2026-12-14T16:07:55.043004Z",
+  "history": [],
+  "id": "THM014",
+  "kind": "theorem",
+  "payload": {
+    "assumptions": [
+      "Standard Lean 4 core axioms only (zero sorry, zero custom axioms)"
+    ],
+    "lean_theorem": "GroundControl.Graph.model_proof_and_conformance_independent",
+    "module": "GroundControl.Graph",
+    "path": "formal/GroundControl/Graph.lean",
+    "statement": "theorem model_proof_and_conformance_independent : exists GuaranteeMatrix with modelProofPassed = true /\\ codeConformancePassed = false"
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "groundcontrol.formal.s014",
+  "status": "active",
+  "title": "Separate Model Proof vs Code Conformance Guarantee Matrix Theorem",
+  "updated_at": "2026-12-14T16:07:55.043012Z"
+}

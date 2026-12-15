@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-14T11:35:03.589790Z",
+  "id": "E045",
+  "origin": "declared",
+  "reason": "Quality gates run via pytest and `spec run`",
+  "revision": 1,
+  "source": "S016",
+  "target": "S002",
+  "type": "depends_on"
+}

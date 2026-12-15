@@ -1,0 +1,336 @@
+---
+id: overview:project-overview
+category: overviews
+snapshot: a0318c2a8064
+summary: High-level project summary, metrics, and architecture diagram.
+---
+
+[Back to Wiki Index](../../index.md)
+
+# GroundControl — Overview Report
+
+> Generated deterministically from GroundControl IR | Snapshot: `a0318c2a8064`
+
+
+Machine-first infrastructure for AI-assisted software development with structured specs, Lean 4 formalization, continuous verification, HITL approvals, and NiceGUI dashboard.
+
+## Summary Metrics
+
+| Dimension | Value |
+|---|---|
+| Specifications / Nodes | 87 |
+| Code Bindings | 239 |
+| Instructions | 17 |
+| Pending Approvals | 1 |
+| Last Run | R040 (PASSED) |
+| Last Verified Run | R040 |
+
+## Architecture Diagram
+
+```mermaid
+flowchart TD
+    DEC001["DEC001: Canonical JSON Storage with Rebuildable SQLite FTS5 Index"]
+    DEC002["DEC002: No Automatic Python-to-Lean Transpiler"]
+    DEC003["DEC003: Dedicated Frontend Asset Separation and Unlayered Accessibility Overrides"]
+    DOM001["DOM001: Core Knowledge & Verification Engine"]
+    DOM002["DOM002: Governance & Human-in-the-Loop Approvals"]
+    DOM003["DOM003: Frontend Dashboard (NiceGUI)"]
+    DOM004["DOM004: CLI & Agent Protocol"]
+    FM001["FM001: GroundControl.Core Foundational Formal Model"]
+    FM002["FM002: GroundControl.Graph Formal Model"]
+    FM003["FM003: GroundControl.Verification Formal Model"]
+    FM004["FM004: GroundControl.Storage Formal Model"]
+    FM005["FM005: GroundControl.RetrievalWiki Formal Model"]
+    FM006["FM006: GroundControl.Governance Formal Model"]
+    FM007["FM007: GroundControl.Frontend Formal Model"]
+    FM008["FM008: GroundControl.Cli Formal Model"]
+    PRJ001["PRJ001: GroundControl"]
+    S001["S001: Strict English-Only Repository Language"]
+    S002["S002: Unified Verification Pipeline Always Runs Application Tests"]
+    S003["S003: Acyclic Specification Hierarchy and Conservative Policy Inheritance"]
+    S004["S004: Static Python AST Binding and Safe Source Preview"]
+    S005["S005: Frontend Notification and Before/After Diff Approval Gate"]
+    S006["S006: Generalized Multi-Category Human-in-the-Loop Approvals"]
+    S007["S007: Optional NiceGUI Frontend Dashboard"]
+    S008["S008: Machine-First Typer CLI"]
+    S009["S009: Documentation RAG and Hybrid Search via Google Gemini Embedding 2"]
+    S010["S010: Modern Baseline CSS Design System for Frontend"]
+    S011["S011: Karpathy LLM Wiki Hierarchical Documentation Architecture"]
+    S012["S012: EU Accessibility Compliance (EN 301 549 / WCAG 2.1 AA) and Automated Contrast Auditing"]
+    S013["S013: Configurable Workflow State Machine with Non-Bypassable Human and Verified Gates"]
+    S014["S014: Lean 4 Formalization Alignment and Separate Guarantee Matrix"]
+    S015["S015: Service Layer Architecture, Encapsulation, and Zero-Leak Boundaries"]
+    S016["S016: End-to-End Verification, 100% Coverage, and Clean Resource Hygiene"]
+    S017["S017: Canonical Intermediate Representation (IR) Models and Deterministic Serialization"]
+    S018["S018: Repository Persistence, Deterministic Snapshots, and SQLite FTS5 Search Index"]
+    S019["S019: Deterministic Documentation Renderer, Specification CRUD, and Instruction Engine"]
+    S020["S020: Coverage Reporting, Fast Static Inspection, and Lean Formal Artifact CLI"]
+    S021["S021: Persistent Frontend User Preferences Across Sessions"]
+    S022["S022: Agent Friction Notes and Frontend Improvement Notifications"]
+    S023["S023: Hierarchical Trunk-Branch-Leaf Grounding for Specifications and Dual Lean 4 Artifacts"]
+    S024["S024: Disambiguate workflow task ID prefix (TSK-) from test node ID prefix (T)"]
+    S025["S025: Add spec workflow tasks subcommand to list active and historical tasks"]
+    S026["S026: File, Symbol, and Inline Code Exclusion Rules & Dedicated Management Page"]
+    S027["S027: Standardized SDD Specification Schema & CLI Enforcement"]
+    S028["S028: Single-Command Non-Destructive Project Init, Bundled Agent Skills, and AGENTS.md Skill Discovery"]
+    S029["S029: Add --lean-theorem to spec formal create and add spec bindings remove"]
+    S030["S030: Track verification inputs separately from the semantic snapshot"]
+    S031["S031: Require evidence for conformance results"]
+    S032["S032: Route-specific dashboard loading skeletons"]
+    S033["S033: Keep dashboard connections responsive during slow overview reads"]
+    S034["S034: Capture requirement changes after the specification stage"]
+    S035["S035: Separate proposed tasks from active work"]
+    T001["T001: Python-to-Lean 4 Differential Conformance Test Suite"]
+    THM001["THM001: English-Only All-Surfaces Theorem"]
+    THM002["THM002: Unified Verification Always-Run Tests & Snapshot Stability Theorem"]
+    THM003["THM003: Conservative Policy Inheritance & Acyclic Hierarchy Theorem"]
+    THM004["THM004: Static AST Binding Unique Symbol & Root Containment Theorem"]
+    THM005["THM005: Protected Specification HITL Gate & Revision Conflict Theorem"]
+    THM006["THM006: Multi-Category Uniform HITL Freshness Gate Theorem"]
+    THM007["THM007: Read-Only Dashboard Mutation Guard Theorem"]
+    THM008["THM008: Machine-First CLI Envelope & Exit Code Soundness Theorem"]
+    THM009["THM009: Hybrid RRF Monotonicity & Lexical Fallback Theorem"]
+    THM010["THM010: Baseline CSS Cascade Layers & Dark Token Redeclaration Theorem"]
+    THM011["THM011: Three-Layer LLM Wiki Immutability & Lint Soundness Theorem"]
+    THM012["THM012: EU EN 301 549 / WCAG 2.1 AA Dual-Theme Contrast Theorem"]
+    THM013["THM013: Non-Bypassable Workflow State Machine Gates Theorem"]
+    THM014["THM014: Separate Model Proof vs Code Conformance Guarantee Matrix Theorem"]
+    THM015["THM015: Service Layer Boundary & Zero-Leak Adapter Theorem"]
+    THM016["THM016: 100% Coverage & Zero-Warning Quality Gate Theorem"]
+    THM017["THM017: Canonical IR Deterministic Serialization Theorem"]
+    THM018["THM018: Timestamp-Invariant Deterministic Snapshot Theorem"]
+    THM019["THM019: Monotonic Revision History & Deterministic Rendering Theorem"]
+    THM020["THM020: Static Inspect Lock Preservation & Separate Coverage Dimensions Theorem"]
+    THM021["THM021: Persistent UI Preferences Snapshot Invariance Theorem"]
+    THM022["THM022: Agent Suggestion Guaranteed Frontend Delivery Theorem"]
+    THM023["THM023: Trunk-Branch-Leaf Dual Specification & Lean Grounding Theorem"]
+    THM024["THM024: Task Prefix Disjoint From Test Prefix Theorem"]
+    THM025["THM025: Workflow Tasks Listing Read-Only Theorem"]
+    THM026["THM026: Transparent Code Exclusions & Protected .spec/ Boundary Theorem"]
+    THM027["THM027: Standardized SDD Specification Schema Soundness Theorem"]
+    THM028["THM028: Non-Destructive Single-Command Init and Agent Skill Conflict Safety Theorem"]
+    THM029["THM029: Lean Theorem Validation and Governed Binding Removal Soundness Theorem"]
+    THM030["THM030: Changed verification inputs invalidate a stable snapshot"]
+    THM031["THM031: Missing, skipped or failed evidence prevents conformance"]
+    THM032["THM032: Increasing file metrics preserves a refactoring requirement"]
+    THM033["THM033: Only pending loads past the delay show a skeleton"]
+    THM034["THM034: Requirement checkpoints preserve existing workflow gates"]
+    THM035["THM035: Proposals require activation and ordinary gates"]
+    PRJ001 -->|"parent_of"| DOM001
+    PRJ001 -->|"parent_of"| DOM002
+    PRJ001 -->|"parent_of"| DOM003
+    PRJ001 -->|"parent_of"| DOM004
+    DOM001 -->|"parent_of"| S001
+    DOM001 -->|"parent_of"| S002
+    DOM001 -->|"parent_of"| S003
+    DOM001 -->|"parent_of"| S004
+    DOM002 -->|"parent_of"| S005
+    DOM002 -->|"parent_of"| S006
+    DOM003 -->|"parent_of"| S007
+    DOM004 -->|"parent_of"| S008
+    DOM001 -->|"parent_of"| DEC001
+    DOM001 -->|"parent_of"| DEC002
+    S001 -->|"constrains"| DOM003
+    S001 -->|"constrains"| DOM004
+    S005 -->|"depends_on"| S007
+    S006 -->|"refines"| S005
+    S002 -->|"depends_on"| S003
+    S002 -->|"depends_on"| S004
+    S008 -->|"depends_on"| S005
+    DOM001 -->|"parent_of"| S009
+    S009 -->|"depends_on"| S007
+    DOM003 -->|"parent_of"| S010
+    S010 -->|"refines"| S007
+    DOM001 -->|"parent_of"| S011
+    S011 -->|"depends_on"| S007
+    S011 -->|"depends_on"| S009
+    DOM003 -->|"parent_of"| S012
+    DOM002 -->|"parent_of"| S013
+    DOM001 -->|"parent_of"| S014
+    DOM001 -->|"parent_of"| S015
+    DOM004 -->|"parent_of"| S016
+    DOM003 -->|"parent_of"| DEC003
+    S012 -->|"depends_on"| S010
+    S012 -->|"constrains"| S007
+    DEC003 -->|"applies_to"| S012
+    S013 -->|"depends_on"| S005
+    S013 -->|"refines"| S006
+    S013 -->|"depends_on"| S002
+    DEC002 -->|"applies_to"| S014
+    S014 -->|"depends_on"| S002
+    S015 -->|"constrains"| S007
+    S015 -->|"constrains"| S008
+    S016 -->|"depends_on"| S002
+    DOM001 -->|"parent_of"| S017
+    DOM001 -->|"parent_of"| S018
+    DOM001 -->|"parent_of"| S019
+    DOM004 -->|"parent_of"| S020
+    DEC001 -->|"applies_to"| S017
+    DEC001 -->|"applies_to"| S018
+    S019 -->|"depends_on"| S017
+    S020 -->|"depends_on"| S004
+    S020 -->|"depends_on"| S014
+    DOM003 -->|"parent_of"| S021
+    S021 -->|"constrains"| S007
+    S021 -->|"depends_on"| S012
+    DOM002 -->|"parent_of"| S022
+    S022 -->|"depends_on"| S005
+    S022 -->|"refines"| S006
+    S022 -->|"depends_on"| S011
+    DOM001 -->|"parent_of"| S023
+    S023 -->|"constrains"| S003
+    S023 -->|"constrains"| S004
+    S023 -->|"constrains"| S007
+    S023 -->|"constrains"| S008
+    S023 -->|"constrains"| S014
+    S023 -->|"constrains"| S020
+    DOM001 -->|"parent_of"| FM001
+    DOM001 -->|"parent_of"| FM002
+    FM002 -->|"depends_on"| FM001
+    DOM001 -->|"parent_of"| FM003
+    FM003 -->|"depends_on"| FM001
+    DOM001 -->|"parent_of"| FM004
+    FM004 -->|"depends_on"| FM001
+    DOM001 -->|"parent_of"| FM005
+    FM005 -->|"depends_on"| FM001
+    DOM001 -->|"parent_of"| FM006
+    FM006 -->|"depends_on"| FM001
+    DOM001 -->|"parent_of"| FM007
+    FM007 -->|"depends_on"| FM001
+    DOM001 -->|"parent_of"| FM008
+    FM008 -->|"depends_on"| FM001
+    FM004 -->|"parent_of"| THM001
+    THM001 -->|"depends_on"| FM004
+    THM001 -->|"formalizes"| S001
+    FM003 -->|"parent_of"| THM002
+    THM002 -->|"depends_on"| FM003
+    THM002 -->|"formalizes"| S002
+    FM002 -->|"parent_of"| THM003
+    THM003 -->|"depends_on"| FM002
+    THM003 -->|"formalizes"| S003
+    FM002 -->|"parent_of"| THM004
+    THM004 -->|"depends_on"| FM002
+    THM004 -->|"formalizes"| S004
+    FM006 -->|"parent_of"| THM005
+    THM005 -->|"depends_on"| FM006
+    THM005 -->|"formalizes"| S005
+    FM006 -->|"parent_of"| THM006
+    THM006 -->|"depends_on"| FM006
+    THM006 -->|"formalizes"| S006
+    FM007 -->|"parent_of"| THM007
+    THM007 -->|"depends_on"| FM007
+    THM007 -->|"formalizes"| S007
+    FM008 -->|"parent_of"| THM008
+    THM008 -->|"depends_on"| FM008
+    THM008 -->|"formalizes"| S008
+    FM005 -->|"parent_of"| THM009
+    THM009 -->|"depends_on"| FM005
+    THM009 -->|"formalizes"| S009
+    FM007 -->|"parent_of"| THM010
+    THM010 -->|"depends_on"| FM007
+    THM010 -->|"formalizes"| S010
+    FM005 -->|"parent_of"| THM011
+    THM011 -->|"depends_on"| FM005
+    THM011 -->|"formalizes"| S011
+    FM007 -->|"parent_of"| THM012
+    THM012 -->|"depends_on"| FM007
+    THM012 -->|"formalizes"| S012
+    FM006 -->|"parent_of"| THM013
+    THM013 -->|"depends_on"| FM006
+    THM013 -->|"formalizes"| S013
+    FM002 -->|"parent_of"| THM014
+    THM014 -->|"depends_on"| FM002
+    THM014 -->|"formalizes"| S014
+    FM004 -->|"parent_of"| THM015
+    THM015 -->|"depends_on"| FM004
+    THM015 -->|"formalizes"| S015
+    FM003 -->|"parent_of"| THM016
+    THM016 -->|"depends_on"| FM003
+    THM016 -->|"formalizes"| S016
+    FM004 -->|"parent_of"| THM017
+    THM017 -->|"depends_on"| FM004
+    THM017 -->|"formalizes"| S017
+    FM004 -->|"parent_of"| THM018
+    THM018 -->|"depends_on"| FM004
+    THM018 -->|"formalizes"| S018
+    FM004 -->|"parent_of"| THM019
+    THM019 -->|"depends_on"| FM004
+    THM019 -->|"formalizes"| S019
+    FM008 -->|"parent_of"| THM020
+    THM020 -->|"depends_on"| FM008
+    THM020 -->|"formalizes"| S020
+    FM007 -->|"parent_of"| THM021
+    THM021 -->|"depends_on"| FM007
+    THM021 -->|"formalizes"| S021
+    FM006 -->|"parent_of"| THM022
+    THM022 -->|"depends_on"| FM006
+    THM022 -->|"formalizes"| S022
+    FM002 -->|"parent_of"| THM023
+    THM023 -->|"depends_on"| FM002
+    THM023 -->|"formalizes"| S023
+    DOM004 -->|"parent_of"| T001
+    T001 -->|"verifies"| S002
+    T001 -->|"verifies"| S003
+    T001 -->|"verifies"| S005
+    T001 -->|"verifies"| S006
+    T001 -->|"verifies"| S012
+    T001 -->|"verifies"| S013
+    T001 -->|"verifies"| S014
+    T001 -->|"verifies"| S021
+    T001 -->|"verifies"| S023
+    S018 -->|"parent_of"| S024
+    S013 -->|"parent_of"| S025
+    FM004 -->|"parent_of"| THM024
+    THM024 -->|"formalizes"| S024
+    THM024 -->|"depends_on"| FM004
+    FM008 -->|"parent_of"| THM025
+    THM025 -->|"formalizes"| S025
+    THM025 -->|"depends_on"| FM008
+    DOM001 -->|"parent_of"| S026
+    S026 -->|"depends_on"| S004
+    S026 -->|"depends_on"| S007
+    FM002 -->|"parent_of"| THM026
+    THM026 -->|"depends_on"| FM002
+    THM026 -->|"formalizes"| S026
+    T001 -->|"verifies"| S026
+    DOM001 -->|"parent_of"| S027
+    S027 -->|"depends_on"| S008
+    S027 -->|"depends_on"| S017
+    FM004 -->|"parent_of"| THM027
+    THM027 -->|"depends_on"| FM004
+    THM027 -->|"formalizes"| S027
+    T001 -->|"verifies"| S027
+    DOM004 -->|"parent_of"| S028
+    FM008 -->|"parent_of"| THM028
+    THM028 -->|"formalizes"| S028
+    THM028 -->|"depends_on"| FM008
+    DOM001 -->|"parent_of"| S029
+    FM008 -->|"parent_of"| THM029
+    THM029 -->|"formalizes"| S029
+    THM029 -->|"depends_on"| FM008
+    DOM001 -->|"parent_of"| S030
+    DOM001 -->|"parent_of"| S031
+    FM003 -->|"parent_of"| THM030
+    THM030 -->|"formalizes"| S030
+    THM030 -->|"depends_on"| FM003
+    FM003 -->|"parent_of"| THM031
+    THM031 -->|"formalizes"| S031
+    THM031 -->|"depends_on"| FM003
+    FM003 -->|"parent_of"| THM032
+    THM032 -->|"formalizes"| S020
+    THM032 -->|"depends_on"| FM003
+    FM007 -->|"parent_of"| THM033
+    THM033 -->|"formalizes"| S007
+    THM033 -->|"depends_on"| FM007
+    S007 -->|"parent_of"| S032
+    THM033 -->|"formalizes"| S032
+    DOM001 -->|"parent_of"| S033
+    THM003 -->|"formalizes"| S033
+    DOM001 -->|"parent_of"| S034
+    FM006 -->|"parent_of"| THM034
+    THM034 -->|"formalizes"| S034
+    THM034 -->|"depends_on"| FM006
+    DOM001 -->|"parent_of"| S035
+    FM006 -->|"parent_of"| THM035
+    THM035 -->|"formalizes"| S035
+```

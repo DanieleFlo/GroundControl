@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-14T15:59:43.107768Z",
+  "id": "E066",
+  "origin": "declared",
+  "reason": "Requires grounded creation flags and immediate grounding feedback in CLI authoring commands",
+  "revision": 1,
+  "source": "S023",
+  "target": "S008",
+  "type": "constrains"
+}

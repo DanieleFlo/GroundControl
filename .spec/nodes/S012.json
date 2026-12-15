@@ -1,0 +1,168 @@
+{
+  "created_at": "2026-12-14T11:34:37.039745Z",
+  "history": [
+    {
+      "approval_id": "APR-015",
+      "note": "",
+      "payload": {
+        "intent": "Guarantee both Light and Dark dashboard themes satisfy European Accessibility Act / EN 301 549 / WCAG 2.1 Level AA color contrast and enforce it via automated tests.",
+        "requirements": [
+          "Normal text, links, and status badges MUST achieve >= 4.5:1 contrast ratio (WCAG 2.1 SC 1.4.3) in both Light and Dark themes.",
+          "UI component borders, icons, and focus indicators MUST achieve >= 3.0:1 contrast ratio (WCAG 2.1 SC 1.4.11).",
+          "Every derived `color-mix()` custom property in `tokens.css` MUST be re-declared on `body.body--dark` to avoid inheriting light-computed values.",
+          "Dashboard Python files MUST NOT use hardcoded non-adaptive Tailwind color classes (enforced by `audit_dashboard_source_classes()`).",
+          "Unlayered `.gc-*` and `body.body--dark` Quasar overrides in `components.css` ensure CSS Cascade Level 5 precedence over Quasar defaults."
+        ],
+        "verification": "tests/test_accessibility.py executes `audit_dashboard_contrast()`, `audit_dashboard_source_classes()`, and a Dark Mode DOM audit across all 11 routes."
+      },
+      "policy": {
+        "mode": "approval_required",
+        "reason": "EU accessibility compliance is mandatory"
+      },
+      "revision": 1,
+      "status": "active",
+      "timestamp": "2026-12-15T08:53:11.887264Z",
+      "title": "EU Accessibility Compliance (EN 301 549 / WCAG 2.1 AA) and Automated Contrast Auditing"
+    },
+    {
+      "approval_id": "APR-018",
+      "note": "",
+      "payload": {
+        "acceptance_criteria": [],
+        "assumptions": [
+          "WCAG 2.1 relative luminance is computed accurately from OKLCH to linear sRGB."
+        ],
+        "constraints": [],
+        "errors": [
+          "Contrast ratio below 4.50:1 (SC 1.4.3) or 3.00:1 (SC 1.4.11)",
+          "Hardcoded non-adaptive Tailwind color class in dashboard Python"
+        ],
+        "inputs": [
+          "Dashboard CSS token definitions (`tokens.css`, `components.css`) and dashboard Python source files"
+        ],
+        "intent": "Guarantee both Light and Dark dashboard themes satisfy EU Accessibility Act / EN 301 549 / WCAG 2.1 Level AA color contrast and enforce it via automated mathematical auditing.",
+        "notes": {},
+        "out_of_scope": [
+          "Automated screen-reader audio synthesis testing."
+        ],
+        "outputs": [
+          "Contrast audit report covering every foreground/background pair in both Light and Dark themes plus static Tailwind color scan"
+        ],
+        "postconditions": [
+          "All normal text, links, and badges achieve >= 4.50:1 contrast ratio in both Light and Dark themes.",
+          "All UI borders, icons, and focus indicators achieve >= 3.00:1 contrast ratio in both themes."
+        ],
+        "preconditions": [
+          "OKLCH and `color-mix()` token definitions are parseable from `assets/css/`."
+        ],
+        "requirements": [
+          {
+            "id": "REQ-01",
+            "pattern": "ubiquitous",
+            "statement": "Normal text, links, and status badges MUST achieve at least 4.50:1 WCAG 2.1 contrast ratio in both Light and Dark themes."
+          },
+          {
+            "id": "REQ-02",
+            "pattern": "ubiquitous",
+            "statement": "UI borders, icons, and focus rings MUST achieve at least 3.00:1 WCAG 2.1 contrast ratio in both Light and Dark themes."
+          },
+          {
+            "id": "REQ-03",
+            "pattern": "ubiquitous",
+            "statement": "Automated tests in `tests/test_accessibility.py` SHALL audit token contrast, derived dark-mode `color-mix()` tokens, and dashboard Python source classes on every test run."
+          }
+        ],
+        "scenarios": [
+          {
+            "and_also": [],
+            "given": "Dashboard tokens and components CSS are loaded",
+            "name": "Pass EU EN 301 549 contrast audit in Light and Dark themes",
+            "then": "Zero contrast failures and zero static Tailwind color violations are reported across both themes",
+            "when": "`audit_dashboard_contrast()` and `audit_dashboard_source_classes()` execute"
+          }
+        ],
+        "spec_schema": "sdd-v1",
+        "verification": "tests/test_accessibility.py executes `audit_dashboard_contrast()`, `audit_dashboard_source_classes()`, and a Dark Mode DOM audit across all 11 routes."
+      },
+      "policy": {
+        "mode": "approval_required",
+        "reason": "EU accessibility compliance is mandatory"
+      },
+      "revision": 2,
+      "status": "active",
+      "timestamp": "2026-12-15T09:52:47.960729Z",
+      "title": "EU Accessibility Compliance (EN 301 549 / WCAG 2.1 AA) and Automated Contrast Auditing"
+    }
+  ],
+  "id": "S012",
+  "kind": "contract",
+  "payload": {
+    "acceptance_criteria": [],
+    "assumptions": [
+      "WCAG 2.1 relative luminance is computed accurately from OKLCH to linear sRGB."
+    ],
+    "constraints": [],
+    "errors": [
+      "Contrast ratio below 4.50:1 (SC 1.4.3) or 3.00:1 (SC 1.4.11)",
+      "Hardcoded non-adaptive Tailwind color class in dashboard Python"
+    ],
+    "inputs": [
+      "Dashboard CSS token definitions (`tokens.css`, `components.css`) and dashboard Python source files"
+    ],
+    "intent": "Guarantee both Light and Dark dashboard themes satisfy EU Accessibility Act / EN 301 549 / WCAG 2.1 Level AA color contrast and enforce it via automated mathematical auditing.",
+    "notes": {
+      "legacy_verification": "tests/test_accessibility.py executes `audit_dashboard_contrast()`, `audit_dashboard_source_classes()`, and a Dark Mode DOM audit across all 11 routes."
+    },
+    "out_of_scope": [
+      "Automated screen-reader audio synthesis testing."
+    ],
+    "outputs": [
+      "Contrast audit report covering every foreground/background pair in both Light and Dark themes plus static Tailwind color scan"
+    ],
+    "postconditions": [
+      "All normal text, links, and badges achieve >= 4.50:1 contrast ratio in both Light and Dark themes.",
+      "All UI borders, icons, and focus indicators achieve >= 3.00:1 contrast ratio in both themes."
+    ],
+    "preconditions": [
+      "OKLCH and `color-mix()` token definitions are parseable from `assets/css/`."
+    ],
+    "requirements": [
+      {
+        "id": "REQ-01",
+        "pattern": "ubiquitous",
+        "statement": "Normal text, links, and status badges MUST achieve at least 4.50:1 WCAG 2.1 contrast ratio in both Light and Dark themes."
+      },
+      {
+        "id": "REQ-02",
+        "pattern": "ubiquitous",
+        "statement": "UI borders, icons, and focus rings MUST achieve at least 3.00:1 WCAG 2.1 contrast ratio in both Light and Dark themes."
+      },
+      {
+        "id": "REQ-03",
+        "pattern": "ubiquitous",
+        "statement": "Automated tests in `tests/test_accessibility.py` SHALL audit token contrast, derived dark-mode `color-mix()` tokens, and dashboard Python source classes on every test run."
+      }
+    ],
+    "scenarios": [
+      {
+        "and_also": [],
+        "given": "Dashboard tokens and components CSS are loaded",
+        "name": "Pass EU EN 301 549 contrast audit in Light and Dark themes",
+        "then": "Zero contrast failures and zero static Tailwind color violations are reported across both themes",
+        "when": "`audit_dashboard_contrast()` and `audit_dashboard_source_classes()` execute"
+      }
+    ],
+    "spec_schema": "sdd-v1"
+  },
+  "policy": {
+    "mode": "approval_required",
+    "reason": "EU accessibility compliance is mandatory"
+  },
+  "provenance": "agent",
+  "revision": 3,
+  "schema_version": 1,
+  "scope": "groundcontrol.dashboard.accessibility",
+  "status": "active",
+  "title": "EU Accessibility Compliance (EN 301 549 / WCAG 2.1 AA) and Automated Contrast Auditing",
+  "updated_at": "2026-12-15T09:52:47.960739Z"
+}

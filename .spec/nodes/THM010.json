@@ -1,0 +1,26 @@
+{
+  "created_at": "2026-12-14T16:07:54.708994Z",
+  "history": [],
+  "id": "THM010",
+  "kind": "theorem",
+  "payload": {
+    "assumptions": [
+      "Standard Lean 4 core axioms only (zero sorry, zero custom axioms)"
+    ],
+    "lean_theorem": "GroundControl.Frontend.baseline_css_tokens_complete",
+    "module": "GroundControl.Frontend",
+    "path": "formal/GroundControl/Frontend.lean",
+    "statement": "theorem baseline_css_tokens_complete : usesCascadeLayers /\\ redeclaresDarkDerivedTokens /\\ staticTailwindColorViolations = 0"
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "groundcontrol.formal.s010",
+  "status": "active",
+  "title": "Baseline CSS Cascade Layers & Dark Token Redeclaration Theorem",
+  "updated_at": "2026-12-14T16:07:54.709005Z"
+}

@@ -1,0 +1,18 @@
+{
+  "ast_hash": "5f7b7637daf38137a31ee75bb3f91d1bf4e5a8994154d35336e3238727d4a14f",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B070",
+  "kind": "function",
+  "language": "python",
+  "line_end": 190,
+  "line_start": 169,
+  "path": "src/groundcontrol/cli/commands/workflow.py",
+  "qualified_name": "groundcontrol.cli.commands.workflow.workflow_next",
+  "signature_hash": "5fd35c7e9bd76b92f12bd7d383ffbe88584a2b4a1b273303bdb21cc722f96ccc",
+  "source_hash": "a03ba34e5d3f3db8e75b467d2990307f8905a6ef33991648878fcff70197b040",
+  "spec_id": "S013",
+  "status": "resolved",
+  "updated_at": "2026-12-15T12:21:49.906800Z"
+}

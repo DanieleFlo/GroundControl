@@ -1,0 +1,18 @@
+{
+  "ast_hash": "a7ea968abe5db9afb63a0566216ea68018b40ab7ce51e7775a73b5d45542f616",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B050",
+  "kind": "function",
+  "language": "python",
+  "line_end": 281,
+  "line_start": 267,
+  "path": "src/groundcontrol/cli/commands/specs.py",
+  "qualified_name": "groundcontrol.cli.commands.specs.edge_add",
+  "signature_hash": "2cafe6745a6945a9df89950a4e371d1450272f7a5b67e76024b707b098870f75",
+  "source_hash": "a9b6bd88e194c043d9dc5836782652dab2c243727aad5c5b965d564fb64cad99",
+  "spec_id": "S008",
+  "status": "resolved",
+  "updated_at": "2026-12-15T12:21:49.793195Z"
+}

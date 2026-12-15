@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-14T11:38:59.668300Z",
+  "id": "E053",
+  "origin": "declared",
+  "reason": "Coverage and binding inspection build on static AST bindings",
+  "revision": 1,
+  "source": "S020",
+  "target": "S004",
+  "type": "depends_on"
+}

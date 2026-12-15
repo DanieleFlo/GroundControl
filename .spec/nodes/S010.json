@@ -1,0 +1,77 @@
+{
+  "created_at": "2026-12-14T10:45:44.071870Z",
+  "history": [
+    {
+      "approval_id": null,
+      "note": "Migrate mutable S010 to standardized SDD v1 schema (OpenSpec + EARS + Given/When/Then + DbC) per S027",
+      "payload": {
+        "behavior": [
+          "Organize styles with CSS Cascade Layers (@layer) and semantic OKLCH / color-mix() tokens.",
+          "Support light and dark modes natively with color-scheme: light dark.",
+          "Use Container Queries (@container), logical properties, tabular-nums, :focus-visible, and prefers-reduced-motion."
+        ],
+        "intent": "Apply Google Modern Web Guidance Baseline CSS patterns across the NiceGUI dashboard."
+      },
+      "policy": {
+        "mode": "mutable",
+        "reason": ""
+      },
+      "revision": 1,
+      "status": "active",
+      "timestamp": "2026-12-15T08:45:50.480559Z",
+      "title": "Modern Baseline CSS Design System for Frontend"
+    }
+  ],
+  "id": "S010",
+  "kind": "spec",
+  "payload": {
+    "acceptance_criteria": [],
+    "assumptions": [
+      "Target browsers support Baseline Modern CSS features (Chrome, Edge, Firefox, Safari)."
+    ],
+    "constraints": [],
+    "intent": "Apply Google Modern Web Guidance Baseline CSS architecture across the NiceGUI dashboard using cascade layers, OKLCH semantic tokens, container queries, and reduced-motion respect.",
+    "notes": {},
+    "out_of_scope": [
+      "Legacy IE11 fallback stylesheets."
+    ],
+    "requirements": [
+      {
+        "id": "REQ-01",
+        "pattern": "ubiquitous",
+        "statement": "Dashboard stylesheets MUST organize rules using CSS Cascade Layers (`@layer`) and OKLCH / `color-mix()` semantic custom properties in dedicated asset files."
+      },
+      {
+        "id": "REQ-02",
+        "pattern": "ubiquitous",
+        "statement": "Dashboard stylesheets SHALL declare `color-scheme: light dark`, re-declare derived `color-mix()` tokens in `body.body--dark`, and support `@container` queries, `:focus-visible`, tabular numerals, and `prefers-reduced-motion`."
+      },
+      {
+        "id": "REQ-03",
+        "pattern": "ubiquitous",
+        "statement": "Dashboard Python files MUST NOT contain hardcoded non-adaptive Tailwind color classes."
+      }
+    ],
+    "scenarios": [
+      {
+        "and_also": [],
+        "given": "Dashboard CSS assets and Python page modules exist",
+        "name": "Verify Baseline CSS tokens and zero Tailwind color leaks",
+        "then": "Cascade layers, dark-mode derived tokens, and zero static Tailwind color violations are confirmed",
+        "when": "The accessibility and CSS token audit runs"
+      }
+    ],
+    "spec_schema": "sdd-v1"
+  },
+  "policy": {
+    "mode": "mutable",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 2,
+  "schema_version": 1,
+  "scope": "groundcontrol.dashboard.styles",
+  "status": "active",
+  "title": "Modern Baseline CSS Design System for Frontend",
+  "updated_at": "2026-12-15T08:45:50.480571Z"
+}

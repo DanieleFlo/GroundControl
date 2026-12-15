@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-14T16:07:54.853168Z",
+  "id": "E115",
+  "origin": "declared",
+  "reason": "Proven inside GroundControl.RetrievalWiki",
+  "revision": 1,
+  "source": "THM011",
+  "target": "FM005",
+  "type": "depends_on"
+}

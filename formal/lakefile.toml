@@ -1,0 +1,6 @@
+name = "GroundControlFormal"
+version = "0.1.0"
+defaultTargets = ["GroundControl"]
+
+[[lean_lib]]
+name = "GroundControl"

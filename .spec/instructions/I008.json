@@ -1,0 +1,18 @@
+{
+  "category": "workflow_rule",
+  "created_at": "2026-12-14T11:35:30.028021Z",
+  "id": "I008",
+  "instruction": "At session start, inspect specification-to-code coverage (`spec bindings list`, `spec audit`) and Lean formalization alignment (`spec query --kind formal_model`, `spec query --kind theorem`, `spec status`) before making architectural or code changes.",
+  "policy": "approval_required",
+  "priority": "required",
+  "reason": "Ensures every agent session verifies spec-to-code bindings and Lean-to-spec alignment upfront.",
+  "revision": 1,
+  "scope": {},
+  "stages": [
+    "guidance",
+    "specification",
+    "verification"
+  ],
+  "status": "active",
+  "updated_at": "2026-12-14T11:35:30.028032Z"
+}

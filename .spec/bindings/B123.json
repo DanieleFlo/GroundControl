@@ -1,0 +1,18 @@
+{
+  "ast_hash": "d0d910513b4868a485ada854947488be692a121a765fd0c474f4c0159a5f0555",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B123",
+  "kind": "class",
+  "language": "python",
+  "line_end": 78,
+  "line_start": 74,
+  "path": "src/groundcontrol/ir/models.py",
+  "qualified_name": "groundcontrol.ir.models.BindingStatus",
+  "signature_hash": "a1ed6d3f50fb35d7a2f609a9160c333a5f759f21d79e7dc0dd4bb10247059237",
+  "source_hash": "7ffec8799484ad06370083c4bf3cea2adf9eeee1be838f3c394eed50f936a433",
+  "spec_id": "S017",
+  "status": "resolved",
+  "updated_at": "2026-12-15T12:21:50.246277Z"
+}

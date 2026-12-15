@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-14T11:38:59.650108Z",
+  "id": "E051",
+  "origin": "declared",
+  "reason": "Granular JSON files + rebuildable SQLite FTS5 index",
+  "revision": 1,
+  "source": "DEC001",
+  "target": "S018",
+  "type": "applies_to"
+}

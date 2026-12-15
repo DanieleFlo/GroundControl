@@ -1,0 +1,14 @@
+{
+  "category": "coding_convention",
+  "created_at": "2026-12-14T10:40:21.302569Z",
+  "id": "I001",
+  "instruction": "All source code, identifiers, comments, docstrings, CLI output, UI labels, notifications, error messages, tests, and repository specifications MUST be written strictly in English.",
+  "policy": "approval_required",
+  "priority": "required",
+  "reason": "Core repository language constraint (S001).",
+  "revision": 1,
+  "scope": {},
+  "stages": [],
+  "status": "active",
+  "updated_at": "2026-12-14T10:40:21.302574Z"
+}

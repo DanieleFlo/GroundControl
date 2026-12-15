@@ -1,0 +1,46 @@
+{
+  "created_at": "2026-12-15T11:14:55.722587Z",
+  "history": [],
+  "id": "S031",
+  "kind": "spec",
+  "payload": {
+    "acceptance_criteria": [],
+    "assumptions": [],
+    "constraints": [],
+    "intent": "Match active test paths to executed pytest cases and report missing or skipped evidence separately. Add a regression with a skipped T001 and a passing unrelated test.",
+    "notes": {
+      "category": "testing",
+      "problem": "Compiler._check_conformance returns aggregate test status when a differential node exists, even if its tests were skipped.",
+      "source_approval": "APR-019"
+    },
+    "out_of_scope": [],
+    "requirements": [
+      {
+        "id": "R01",
+        "pattern": "ubiquitous",
+        "statement": "The system SHALL match active test paths to executed pytest cases and report missing or skipped evidence separately. Add a regression with a skipped T001 and a passing unrelated test.."
+      }
+    ],
+    "scenarios": [
+      {
+        "and_also": [],
+        "given": "Compiler._check_conformance returns aggregate test status when a differential node exists, even if its tests were skipped.",
+        "name": "Approved proposal: Require evidence for conformance results",
+        "then": "Match active test paths to executed pytest cases and report missing or skipped evidence separately. Add a regression with a skipped T001 and a passing unrelated test.",
+        "when": "the behavior described by 'Require evidence for conformance results' is executed"
+      }
+    ],
+    "spec_schema": "sdd-v1"
+  },
+  "policy": {
+    "mode": "mutable",
+    "reason": ""
+  },
+  "provenance": "approval:APR-019",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "groundcontrol.testing",
+  "status": "active",
+  "title": "Require evidence for conformance results",
+  "updated_at": "2026-12-15T11:14:55.722594Z"
+}

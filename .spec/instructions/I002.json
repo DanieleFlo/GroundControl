@@ -1,0 +1,18 @@
+{
+  "category": "workflow_rule",
+  "created_at": "2026-12-14T10:40:21.314119Z",
+  "id": "I002",
+  "instruction": "Query applicable specifications (spec guide, spec context, spec query) before editing code.",
+  "policy": "approval_required",
+  "priority": "required",
+  "reason": "Spec-first development discipline.",
+  "revision": 1,
+  "scope": {},
+  "stages": [
+    "guidance",
+    "specification",
+    "implementation"
+  ],
+  "status": "active",
+  "updated_at": "2026-12-14T10:40:21.314128Z"
+}

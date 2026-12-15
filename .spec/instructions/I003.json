@@ -1,0 +1,14 @@
+{
+  "category": "workflow_rule",
+  "created_at": "2026-12-14T10:40:21.328348Z",
+  "id": "I003",
+  "instruction": "Never bypass approval gates on protected specifications; submit structured proposals with clear rationale and await user decision in the frontend.",
+  "policy": "approval_required",
+  "priority": "required",
+  "reason": "Human-in-the-loop governance contract (S005).",
+  "revision": 1,
+  "scope": {},
+  "stages": [],
+  "status": "active",
+  "updated_at": "2026-12-14T10:40:21.328358Z"
+}

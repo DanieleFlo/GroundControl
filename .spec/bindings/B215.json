@@ -1,0 +1,18 @@
+{
+  "ast_hash": "5e0890e2486e437152e73a9ffa84376d5243f20566566bd8ffe4712e9edfb667",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B215",
+  "kind": "function",
+  "language": "python",
+  "line_end": 201,
+  "line_start": 176,
+  "path": "src/groundcontrol/ir/spec_schema.py",
+  "qualified_name": "groundcontrol.ir.spec_schema.validate_node_payload",
+  "signature_hash": "6f3c3ca8a48fa730607f10faa91493423554f8a3b9798d6a4e5c71a9c52a95ff",
+  "source_hash": "e226d4d702c8c5dfbc4a7ab33945879aca4ddc6a20df20a9d8500754a247180d",
+  "spec_id": "S027",
+  "status": "resolved",
+  "updated_at": "2026-12-15T12:21:50.973158Z"
+}

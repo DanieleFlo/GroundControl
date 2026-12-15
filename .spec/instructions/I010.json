@@ -1,0 +1,19 @@
+{
+  "category": "coding_convention",
+  "created_at": "2026-12-14T11:35:30.064059Z",
+  "id": "I010",
+  "instruction": "Enforce EU EN 301 549 / WCAG 2.1 Level AA color contrast in both Light and Dark dashboard themes: re-declare every derived `color-mix()` token in `body.body--dark`, never use hardcoded static Tailwind color classes in dashboard Python files, and verify with `tests/test_accessibility.py`.",
+  "policy": "approval_required",
+  "priority": "required",
+  "reason": "Guarantees full legibility and European accessibility compliance across Light and Dark modes (S012).",
+  "revision": 1,
+  "scope": {
+    "component": "dashboard"
+  },
+  "stages": [
+    "implementation",
+    "review"
+  ],
+  "status": "active",
+  "updated_at": "2026-12-14T11:35:30.064069Z"
+}

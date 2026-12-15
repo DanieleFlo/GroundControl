@@ -1,0 +1,209 @@
+{
+  "created_at": "2026-12-14T10:40:21.004252Z",
+  "history": [
+    {
+      "approval_id": "APR-015",
+      "note": "",
+      "payload": {
+        "behavior": [
+          "Always attempt to execute the configured application test suite even when IR, binding, or Lean checks fail.",
+          "Check snapshot immutability before and after execution (E702 on drift).",
+          "Update .spec/spec.lock atomically only when all required checks pass on an unchanged snapshot."
+        ],
+        "errors": [
+          "E102",
+          "E103",
+          "E205",
+          "E301",
+          "E401",
+          "E501",
+          "E702",
+          "E703"
+        ],
+        "intent": "Execute full verification without silently skipping application tests."
+      },
+      "policy": {
+        "mode": "inherit",
+        "reason": ""
+      },
+      "revision": 1,
+      "status": "active",
+      "timestamp": "2026-12-15T08:53:11.874408Z",
+      "title": "Unified Verification Pipeline Always Runs Application Tests"
+    },
+    {
+      "approval_id": "APR-018",
+      "note": "",
+      "payload": {
+        "acceptance_criteria": [],
+        "assumptions": [
+          "Configured pytest command is executable inside the workspace virtual environment."
+        ],
+        "behavior": [
+          "Always attempt to execute the configured application test suite even when IR, binding, or Lean checks fail.",
+          "Check snapshot immutability before and after execution (E702 on drift).",
+          "Update .spec/spec.lock atomically only when all required checks pass on an unchanged snapshot."
+        ],
+        "constraints": [],
+        "errors": [
+          "E102: Structural IR reference error",
+          "E103: Hierarchy cycle detected",
+          "E205: Missing or ambiguous code binding",
+          "E301: Lean build or proof verification failure",
+          "E401: Application test suite failed",
+          "E501: Uncovered required Python symbols",
+          "E702: Workspace snapshot drifted during verification run",
+          "E703: Lockfile or verification execution error"
+        ],
+        "inputs": [
+          "Configured project workspace, IR nodes/edges, AST bindings, Lean project, and TestingConfig command"
+        ],
+        "intent": "Execute the full unified verification pipeline (`spec run`) without silently skipping application tests and update `spec.lock` atomically only on a clean, unchanged snapshot.",
+        "notes": {},
+        "out_of_scope": [
+          "Remote CI orchestration beyond local deterministic `spec run` execution."
+        ],
+        "outputs": [
+          "Persisted RunRecord (R###) with independent check statuses, diagnostics, test summary, and conditional spec.lock update"
+        ],
+        "postconditions": [
+          "Application tests are executed regardless of earlier static/IR/Lean failures.",
+          "`spec.lock` is updated atomically if and only if all required checks pass and snapshotBefore == snapshotAfter."
+        ],
+        "preconditions": [
+          "Workspace is initialized under `.spec/` with valid `config.json`."
+        ],
+        "requirements": [
+          {
+            "id": "REQ-01",
+            "pattern": "ubiquitous",
+            "statement": "The verification pipeline SHALL always attempt to execute the configured application test suite even when IR, binding, or Lean checks fail."
+          },
+          {
+            "id": "REQ-02",
+            "pattern": "event_driven",
+            "statement": "When the workspace snapshot changes between run start and run completion, the compiler SHALL emit E702 and MUST NOT update `.spec/spec.lock`."
+          },
+          {
+            "id": "REQ-03",
+            "pattern": "state_driven",
+            "statement": "While `require_lean` is true, `spec run` SHALL require `lean_build`, `required_proofs`, and `axiom_policy` to pass before updating `.spec/spec.lock`."
+          }
+        ],
+        "scenarios": [
+          {
+            "and_also": [],
+            "given": "All application tests, bindings, structure, and required Lean checks pass",
+            "name": "Update lockfile only on passing stable snapshot",
+            "then": "`.spec/spec.lock` is atomically updated to the verified snapshot and `lock_updated` is true",
+            "when": "`spec run` completes with snapshotBefore == snapshotAfter"
+          },
+          {
+            "and_also": [],
+            "given": "A previous verified `spec.lock` exists and either a test fails or a file changes mid-run",
+            "name": "Preserve prior lockfile on failure or drift",
+            "then": "`RunRecord.ok` is false, `lock_updated` is false, and the previous `spec.lock` remains untouched",
+            "when": "`spec run` finishes"
+          }
+        ],
+        "spec_schema": "sdd-v1"
+      },
+      "policy": {
+        "mode": "inherit",
+        "reason": ""
+      },
+      "revision": 2,
+      "status": "active",
+      "timestamp": "2026-12-15T09:52:47.947344Z",
+      "title": "Unified Verification Pipeline Always Runs Application Tests"
+    }
+  ],
+  "id": "S002",
+  "kind": "contract",
+  "payload": {
+    "acceptance_criteria": [],
+    "assumptions": [
+      "Configured pytest command is executable inside the workspace virtual environment."
+    ],
+    "constraints": [],
+    "errors": [
+      "E102: Structural IR reference error",
+      "E103: Hierarchy cycle detected",
+      "E205: Missing or ambiguous code binding",
+      "E301: Lean build or proof verification failure",
+      "E401: Application test suite failed",
+      "E501: Uncovered required Python symbols",
+      "E702: Workspace snapshot drifted during verification run",
+      "E703: Lockfile or verification execution error"
+    ],
+    "inputs": [
+      "Configured project workspace, IR nodes/edges, AST bindings, Lean project, and TestingConfig command"
+    ],
+    "intent": "Execute the full unified verification pipeline (`spec run`) without silently skipping application tests and update `spec.lock` atomically only on a clean, unchanged snapshot.",
+    "notes": {
+      "legacy_behavior": [
+        "Always attempt to execute the configured application test suite even when IR, binding, or Lean checks fail.",
+        "Check snapshot immutability before and after execution (E702 on drift).",
+        "Update .spec/spec.lock atomically only when all required checks pass on an unchanged snapshot."
+      ]
+    },
+    "out_of_scope": [
+      "Remote CI orchestration beyond local deterministic `spec run` execution."
+    ],
+    "outputs": [
+      "Persisted RunRecord (R###) with independent check statuses, diagnostics, test summary, and conditional spec.lock update"
+    ],
+    "postconditions": [
+      "Application tests are executed regardless of earlier static/IR/Lean failures.",
+      "`spec.lock` is updated atomically if and only if all required checks pass and snapshotBefore == snapshotAfter."
+    ],
+    "preconditions": [
+      "Workspace is initialized under `.spec/` with valid `config.json`."
+    ],
+    "requirements": [
+      {
+        "id": "REQ-01",
+        "pattern": "ubiquitous",
+        "statement": "The verification pipeline SHALL always attempt to execute the configured application test suite even when IR, binding, or Lean checks fail."
+      },
+      {
+        "id": "REQ-02",
+        "pattern": "event_driven",
+        "statement": "When the workspace snapshot changes between run start and run completion, the compiler SHALL emit E702 and MUST NOT update `.spec/spec.lock`."
+      },
+      {
+        "id": "REQ-03",
+        "pattern": "state_driven",
+        "statement": "While `require_lean` is true, `spec run` SHALL require `lean_build`, `required_proofs`, and `axiom_policy` to pass before updating `.spec/spec.lock`."
+      }
+    ],
+    "scenarios": [
+      {
+        "and_also": [],
+        "given": "All application tests, bindings, structure, and required Lean checks pass",
+        "name": "Update lockfile only on passing stable snapshot",
+        "then": "`.spec/spec.lock` is atomically updated to the verified snapshot and `lock_updated` is true",
+        "when": "`spec run` completes with snapshotBefore == snapshotAfter"
+      },
+      {
+        "and_also": [],
+        "given": "A previous verified `spec.lock` exists and either a test fails or a file changes mid-run",
+        "name": "Preserve prior lockfile on failure or drift",
+        "then": "`RunRecord.ok` is false, `lock_updated` is false, and the previous `spec.lock` remains untouched",
+        "when": "`spec run` finishes"
+      }
+    ],
+    "spec_schema": "sdd-v1"
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 3,
+  "schema_version": 1,
+  "scope": "groundcontrol.compiler",
+  "status": "active",
+  "title": "Unified Verification Pipeline Always Runs Application Tests",
+  "updated_at": "2026-12-15T09:52:47.947357Z"
+}

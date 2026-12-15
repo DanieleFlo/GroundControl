@@ -1,0 +1,176 @@
+{
+  "created_at": "2026-12-14T10:40:21.026737Z",
+  "history": [
+    {
+      "approval_id": "APR-006",
+      "note": "",
+      "payload": {
+        "behavior": [
+          "Reject any parent_of edge that introduces a cycle.",
+          "Resolve effective policy conservatively along ancestors (immutable > approval_required > mutable)."
+        ],
+        "intent": "Maintain an acyclic parent_of tree and prevent silent policy weakening."
+      },
+      "policy": {
+        "mode": "inherit",
+        "reason": ""
+      },
+      "revision": 1,
+      "status": "active",
+      "timestamp": "2026-12-14T16:00:44.835385Z",
+      "title": "Acyclic Specification Hierarchy and Conservative Policy Inheritance"
+    },
+    {
+      "approval_id": "APR-015",
+      "note": "",
+      "payload": {
+        "behavior": [
+          "Reject any parent_of edge that introduces a cycle.",
+          "Resolve effective policy conservatively along ancestors (immutable > approval_required > mutable).",
+          "Verify that every active specification without direct code bindings reaches at least one code-bound leaf specification along directed grounding paths (parent_of, constrains, applies_to, affects, or incoming refines/implements); report floating branches as E502."
+        ],
+        "intent": "Maintain an acyclic parent_of tree, prevent silent policy weakening, and guarantee Trunk-Branch-Leaf grounding reachability to code leaves."
+      },
+      "policy": {
+        "mode": "inherit",
+        "reason": ""
+      },
+      "revision": 2,
+      "status": "active",
+      "timestamp": "2026-12-15T08:53:11.876758Z",
+      "title": "Acyclic Specification Hierarchy and Conservative Policy Inheritance"
+    },
+    {
+      "approval_id": "APR-018",
+      "note": "",
+      "payload": {
+        "acceptance_criteria": [],
+        "assumptions": [
+          "Every node belongs to at most one parent chain without cycles."
+        ],
+        "behavior": [
+          "Reject any parent_of edge that introduces a cycle.",
+          "Resolve effective policy conservatively along ancestors (immutable > approval_required > mutable).",
+          "Verify that every active specification without direct code bindings reaches at least one code-bound leaf specification along directed grounding paths (parent_of, constrains, applies_to, affects, or incoming refines/implements); report floating branches as E502."
+        ],
+        "constraints": [],
+        "domain": "groundcontrol.services.graph",
+        "intent": "Maintain a strictly acyclic `parent_of` hierarchy, enforce conservative policy inheritance, and guarantee Trunk-Branch-Leaf grounding reachability to code-bound leaves.",
+        "notes": {},
+        "out_of_scope": [
+          "Cross-repository graph federation."
+        ],
+        "property": "parent_of is a strict partial order (irreflexive, asymmetric, acyclic) AND rank(effectivePolicy(n)) >= max(rank(declared(n)), max_{a in ancestors(n)} rank(a)) AND every active spec reaches a code-bound leaf.",
+        "requirements": [
+          {
+            "id": "REQ-01",
+            "pattern": "unwanted",
+            "statement": "If a `parent_of` edge introduces a self-loop or directed cycle, then `GraphService` SHALL reject the edge immediately."
+          },
+          {
+            "id": "REQ-02",
+            "pattern": "ubiquitous",
+            "statement": "Effective policy resolution MUST conservatively preserve the strictest policy along all ancestors (`immutable > approval_required > mutable`)."
+          },
+          {
+            "id": "REQ-03",
+            "pattern": "ubiquitous",
+            "statement": "Every active specification without direct code bindings SHALL transitively reach at least one code-bound leaf specification or be reported as E502."
+          }
+        ],
+        "scenarios": [
+          {
+            "and_also": [],
+            "given": "Node A is an ancestor of node B via `parent_of`",
+            "name": "Reject cyclic parent_of edge",
+            "then": "GraphService raises a cycle validation error and leaves edges unchanged",
+            "when": "An agent attempts to add `parent_of` from B to A"
+          },
+          {
+            "and_also": [],
+            "given": "Domain DOM001 has `approval_required` and child spec S010 declares `mutable`",
+            "name": "Inherit stricter ancestor protection",
+            "then": "Effective policy resolves to `approval_required` with `source = DOM001`",
+            "when": "Effective policy is resolved for S010"
+          }
+        ],
+        "spec_schema": "sdd-v1"
+      },
+      "policy": {
+        "mode": "inherit",
+        "reason": ""
+      },
+      "revision": 3,
+      "status": "active",
+      "timestamp": "2026-12-15T09:52:47.950122Z",
+      "title": "Acyclic Specification Hierarchy and Conservative Policy Inheritance"
+    }
+  ],
+  "id": "S003",
+  "kind": "invariant",
+  "payload": {
+    "acceptance_criteria": [],
+    "assumptions": [
+      "Every node belongs to at most one parent chain without cycles."
+    ],
+    "constraints": [],
+    "domain": "groundcontrol.services.graph",
+    "intent": "Maintain a strictly acyclic `parent_of` hierarchy, enforce conservative policy inheritance, and guarantee Trunk-Branch-Leaf grounding reachability to code-bound leaves.",
+    "notes": {
+      "legacy_behavior": [
+        "Reject any parent_of edge that introduces a cycle.",
+        "Resolve effective policy conservatively along ancestors (immutable > approval_required > mutable).",
+        "Verify that every active specification without direct code bindings reaches at least one code-bound leaf specification along directed grounding paths (parent_of, constrains, applies_to, affects, or incoming refines/implements); report floating branches as E502."
+      ]
+    },
+    "out_of_scope": [
+      "Cross-repository graph federation."
+    ],
+    "property": "parent_of is a strict partial order (irreflexive, asymmetric, acyclic) AND rank(effectivePolicy(n)) >= max(rank(declared(n)), max_{a in ancestors(n)} rank(a)) AND every active spec reaches a code-bound leaf.",
+    "requirements": [
+      {
+        "id": "REQ-01",
+        "pattern": "unwanted",
+        "statement": "If a `parent_of` edge introduces a self-loop or directed cycle, then `GraphService` SHALL reject the edge immediately."
+      },
+      {
+        "id": "REQ-02",
+        "pattern": "ubiquitous",
+        "statement": "Effective policy resolution MUST conservatively preserve the strictest policy along all ancestors (`immutable > approval_required > mutable`)."
+      },
+      {
+        "id": "REQ-03",
+        "pattern": "ubiquitous",
+        "statement": "Every active specification without direct code bindings SHALL transitively reach at least one code-bound leaf specification or be reported as E502."
+      }
+    ],
+    "scenarios": [
+      {
+        "and_also": [],
+        "given": "Node A is an ancestor of node B via `parent_of`",
+        "name": "Reject cyclic parent_of edge",
+        "then": "GraphService raises a cycle validation error and leaves edges unchanged",
+        "when": "An agent attempts to add `parent_of` from B to A"
+      },
+      {
+        "and_also": [],
+        "given": "Domain DOM001 has `approval_required` and child spec S010 declares `mutable`",
+        "name": "Inherit stricter ancestor protection",
+        "then": "Effective policy resolves to `approval_required` with `source = DOM001`",
+        "when": "Effective policy is resolved for S010"
+      }
+    ],
+    "spec_schema": "sdd-v1"
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 4,
+  "schema_version": 1,
+  "scope": "groundcontrol.graph",
+  "status": "active",
+  "title": "Acyclic Specification Hierarchy and Conservative Policy Inheritance",
+  "updated_at": "2026-12-15T09:52:47.950142Z"
+}

@@ -1,0 +1,18 @@
+{
+  "ast_hash": "4b4f6f7d4211128df91e92beb21d09dac78b1962ec1d36faaeb3b7bf2f9b3ddf",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B134",
+  "kind": "class",
+  "language": "python",
+  "line_end": 193,
+  "line_start": 190,
+  "path": "src/groundcontrol/ir/models.py",
+  "qualified_name": "groundcontrol.ir.models.WorkflowTransition",
+  "signature_hash": "4bc956e2831ce0aed0583278b0828156a4b3a403086ca2a07d0dccd4641818ad",
+  "source_hash": "455b0aeb642641cab912a97d5dbf26e3bfb6d0ac3e66bd68e722d1edff0eff2a",
+  "spec_id": "S017",
+  "status": "resolved",
+  "updated_at": "2026-12-15T12:21:50.317341Z"
+}

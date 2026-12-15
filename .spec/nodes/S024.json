@@ -1,0 +1,123 @@
+{
+  "created_at": "2026-12-14T16:34:21.496897Z",
+  "history": [
+    {
+      "approval_id": "APR-015",
+      "note": "",
+      "payload": {
+        "category": "cli",
+        "intent": "Keep composite `(entity_type, id)` primary key in `SearchIndex` AND consider migrating new workflow task IDs to `TSK-001` so humans and agents never confuse test node `T001` with task `T001` in logs or UI.",
+        "problem": "Starting the very first workflow task (`spec workflow start`) crashed `SearchIndex.rebuild()` with `UNIQUE constraint failed: entities.id` because both `NodeKind.test` and `TaskRecord` generate `T001`.",
+        "source_approval": "APR-013"
+      },
+      "policy": {
+        "mode": "mutable",
+        "reason": ""
+      },
+      "revision": 1,
+      "status": "active",
+      "timestamp": "2026-12-15T08:53:11.905526Z",
+      "title": "Disambiguate workflow task ID prefix (TSK-) from test node ID prefix (T)"
+    },
+    {
+      "approval_id": "APR-018",
+      "note": "",
+      "payload": {
+        "acceptance_criteria": [],
+        "assumptions": [
+          "Approved from agent suggestion `APR-013`."
+        ],
+        "category": "cli",
+        "constraints": [],
+        "intent": "Use strictly disjoint `TSK-` prefixes for workflow task IDs alongside the composite `(entity_type, id)` primary key so workflow tasks never collide with `T###` test node IDs in storage, search, logs, or UI.",
+        "notes": {},
+        "out_of_scope": [
+          "Retroactively renaming historical archived task JSON files."
+        ],
+        "problem": "Starting the very first workflow task (`spec workflow start`) crashed `SearchIndex.rebuild()` with `UNIQUE constraint failed: entities.id` because both `NodeKind.test` and `TaskRecord` generate `T001`.",
+        "requirements": [
+          {
+            "id": "REQ-01",
+            "pattern": "ubiquitous",
+            "statement": "`SpecRepository.next_task_id()` SHALL generate workflow task identifiers with the prefix `TSK-` (e.g. `TSK-001`) strictly disjoint from test node IDs (`T001`)."
+          },
+          {
+            "id": "REQ-02",
+            "pattern": "ubiquitous",
+            "statement": "Existing historical tasks with legacy `T###` IDs MUST remain readable and co-exist safely via `SearchIndex` composite `(entity_type, id)` keys."
+          }
+        ],
+        "scenarios": [
+          {
+            "and_also": [],
+            "given": "A workspace contains test node `T001`",
+            "name": "Start new workflow task without colliding with T001 test node",
+            "then": "The new task receives ID `TSK-001` and `SearchIndex.rebuild()` succeeds with zero UNIQUE conflicts",
+            "when": "An agent runs `spec workflow start feature --task 'New goal'`"
+          }
+        ],
+        "source_approval": "APR-013",
+        "spec_schema": "sdd-v1"
+      },
+      "policy": {
+        "mode": "mutable",
+        "reason": ""
+      },
+      "revision": 2,
+      "status": "active",
+      "timestamp": "2026-12-15T09:52:47.974281Z",
+      "title": "Disambiguate workflow task ID prefix (TSK-) from test node ID prefix (T)"
+    }
+  ],
+  "id": "S024",
+  "kind": "spec",
+  "payload": {
+    "acceptance_criteria": [],
+    "assumptions": [
+      "Approved from agent suggestion `APR-013`."
+    ],
+    "constraints": [],
+    "intent": "Use strictly disjoint `TSK-` prefixes for workflow task IDs alongside the composite `(entity_type, id)` primary key so workflow tasks never collide with `T###` test node IDs in storage, search, logs, or UI.",
+    "notes": {
+      "legacy_category": "cli",
+      "legacy_problem": "Starting the very first workflow task (`spec workflow start`) crashed `SearchIndex.rebuild()` with `UNIQUE constraint failed: entities.id` because both `NodeKind.test` and `TaskRecord` generate `T001`.",
+      "legacy_source_approval": "APR-013"
+    },
+    "out_of_scope": [
+      "Retroactively renaming historical archived task JSON files."
+    ],
+    "requirements": [
+      {
+        "id": "REQ-01",
+        "pattern": "ubiquitous",
+        "statement": "`SpecRepository.next_task_id()` SHALL generate workflow task identifiers with the prefix `TSK-` (e.g. `TSK-001`) strictly disjoint from test node IDs (`T001`)."
+      },
+      {
+        "id": "REQ-02",
+        "pattern": "ubiquitous",
+        "statement": "Existing historical tasks with legacy `T###` IDs MUST remain readable and co-exist safely via `SearchIndex` composite `(entity_type, id)` keys."
+      }
+    ],
+    "scenarios": [
+      {
+        "and_also": [],
+        "given": "A workspace contains test node `T001`",
+        "name": "Start new workflow task without colliding with T001 test node",
+        "then": "The new task receives ID `TSK-001` and `SearchIndex.rebuild()` succeeds with zero UNIQUE conflicts",
+        "when": "An agent runs `spec workflow start feature --task 'New goal'`"
+      }
+    ],
+    "spec_schema": "sdd-v1"
+  },
+  "policy": {
+    "mode": "mutable",
+    "reason": ""
+  },
+  "provenance": "approval:APR-013",
+  "revision": 3,
+  "schema_version": 1,
+  "scope": "groundcontrol.cli",
+  "status": "active",
+  "title": "Disambiguate workflow task ID prefix (TSK-) from test node ID prefix (T)",
+  "updated_at": "2026-12-15T09:52:47.974291Z"
+}

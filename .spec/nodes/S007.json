@@ -1,0 +1,762 @@
+{
+  "created_at": "2026-12-14T10:40:21.115362Z",
+  "history": [
+    {
+      "approval_id": null,
+      "note": "Add Trunk-Branch-Leaf tree UX/UI and Dual Lean visualization requirements (S023)",
+      "payload": {
+        "constraints": [
+          "Installable as optional extra groundcontrol[ui]",
+          "Bind to 127.0.0.1 by default",
+          "Escape untrusted text against XSS",
+          "Respect --read-only mode"
+        ],
+        "intent": "Provide a local-first human supervision UI backed directly by the Python Service Layer.",
+        "pages": [
+          "Overview",
+          "Approvals & Notifications",
+          "Specifications Explorer",
+          "Knowledge Graph",
+          "Lean & Formal",
+          "Code Bindings",
+          "Workflows & Tasks",
+          "Instructions & Governance",
+          "Verification & Runs",
+          "Unified Search",
+          "Documentation & Reports"
+        ]
+      },
+      "policy": {
+        "mode": "mutable",
+        "reason": ""
+      },
+      "revision": 1,
+      "status": "active",
+      "timestamp": "2026-12-14T15:59:43.439508Z",
+      "title": "Optional NiceGUI Frontend Dashboard"
+    },
+    {
+      "approval_id": null,
+      "note": "Add Start Workflow Task UI requirement to S007 (T002)",
+      "payload": {
+        "constraints": [
+          "Installable as optional extra groundcontrol[ui]",
+          "Bind to 127.0.0.1 by default",
+          "Escape untrusted text against XSS",
+          "Respect --read-only mode",
+          "Maintain EN 301 549 / WCAG 2.1 AA contrast in Light and Dark themes using semantic gc-* tokens"
+        ],
+        "grounding_ux_requirements": [
+          "Specifications Explorer (/specs): provide a collapsible Trunk-Branch-Leaf hierarchy tree view (with flat filter toggle), Grounding Role badges (Trunk, Branch -> N leaves, Leaf: N symbols, Ungrounded), a Grounding filter, and Grounding Chain breadcrumbs down to code leaves.",
+          "Knowledge Graph (/graph): display descriptive human-readable node labels (`Title (ID)`), rich clickable Node Inspector showing full knowledge and grounding paths, a layout toggle between Hierarchical Tree (Trunk -> Branch -> Leaf tiers) and Force Network (persisted in UiPreferences), an optional Dual Lean Layer overlay, and a Highlight Ungrounded toggle.",
+          "Lean & Formal Explorer (/lean): present a Dual Formalization Tree (Foundational Models -> Supporting Lemmas -> Spec-Grounding Theorems) showing Used By / Uses dependencies, Spec-Grounded vs Supporting vs Ungrounded badges, and linked spec grounding paths to Python code.",
+          "Overview (/) and Code Bindings (/bindings): surface three separate coverage KPIs — Code->Spec Symbol Coverage, Spec->Code Tree Grounding, and Lean->Spec Formal Grounding — with explicit alerts for ungrounded nodes."
+        ],
+        "intent": "Provide a local-first human supervision UI backed directly by the Python Service Layer, visualizing both the Trunk-Branch-Leaf Specification tree and Dual Lean 4 Formalization tree.",
+        "pages": [
+          "Overview",
+          "Approvals & Notifications",
+          "Specifications Explorer",
+          "Knowledge Graph",
+          "Lean & Formal",
+          "Code Bindings",
+          "Workflows & Tasks",
+          "Instructions & Governance",
+          "Verification & Runs",
+          "Unified Search",
+          "Documentation & Reports"
+        ]
+      },
+      "policy": {
+        "mode": "mutable",
+        "reason": ""
+      },
+      "revision": 2,
+      "status": "active",
+      "timestamp": "2026-12-14T16:34:08.956202Z",
+      "title": "Optional NiceGUI Frontend Dashboard"
+    },
+    {
+      "approval_id": null,
+      "note": "Add anti-infinite-scroll UX requirements across all dashboard pages and rich formatted Lean 4 source & dependency visualization on /lean (TSK-002)",
+      "payload": {
+        "constraints": [
+          "Installable as optional extra groundcontrol[ui]",
+          "Bind to 127.0.0.1 by default",
+          "Escape untrusted text against XSS",
+          "Respect --read-only mode",
+          "Maintain EN 301 549 / WCAG 2.1 AA contrast in Light and Dark themes using semantic gc-* tokens"
+        ],
+        "grounding_ux_requirements": [
+          "Specifications Explorer (/specs): provide a collapsible Trunk-Branch-Leaf hierarchy tree view (with flat filter toggle), Grounding Role badges (Trunk, Branch -> N leaves, Leaf: N symbols, Ungrounded), a Grounding filter, and Grounding Chain breadcrumbs down to code leaves.",
+          "Knowledge Graph (/graph): display descriptive human-readable node labels (`Title (ID)`), rich clickable Node Inspector showing full knowledge and grounding paths, a layout toggle between Hierarchical Tree (Trunk -> Branch -> Leaf tiers) and Force Network (persisted in UiPreferences), an optional Dual Lean Layer overlay, and a Highlight Ungrounded toggle.",
+          "Lean & Formal Explorer (/lean): present a Dual Formalization Tree (Foundational Models -> Supporting Lemmas -> Spec-Grounding Theorems) showing Used By / Uses dependencies, Spec-Grounded vs Supporting vs Ungrounded badges, and linked spec grounding paths to Python code.",
+          "Overview (/) and Code Bindings (/bindings): surface three separate coverage KPIs — Code->Spec Symbol Coverage, Spec->Code Tree Grounding, and Lean->Spec Formal Grounding — with explicit alerts for ungrounded nodes."
+        ],
+        "intent": "Provide a local-first human supervision UI backed directly by the Python Service Layer, visualizing both the Trunk-Branch-Leaf Specification tree and Dual Lean 4 Formalization tree.",
+        "pages": [
+          "Overview",
+          "Approvals & Notifications",
+          "Specifications Explorer",
+          "Knowledge Graph",
+          "Lean & Formal",
+          "Code Bindings",
+          "Workflows & Tasks",
+          "Instructions & Governance",
+          "Verification & Runs",
+          "Unified Search",
+          "Documentation & Reports"
+        ],
+        "workflow_ux_requirements": [
+          "Workflows & Tasks (/workflows): provide an inline 'Start Workflow Task' form (respecting --read-only) so supervisors and agents can launch tracked tasks directly alongside Mermaid state diagrams and live stage timelines."
+        ]
+      },
+      "policy": {
+        "mode": "mutable",
+        "reason": ""
+      },
+      "revision": 3,
+      "status": "active",
+      "timestamp": "2026-12-14T16:51:40.579726Z",
+      "title": "Optional NiceGUI Frontend Dashboard"
+    },
+    {
+      "approval_id": null,
+      "note": "Register dedicated /exclusions (Exclusions & Ignores) dashboard page specification (TSK-003 / S026)",
+      "payload": {
+        "constraints": [
+          "Installable as optional extra groundcontrol[ui]",
+          "Bind to 127.0.0.1 by default",
+          "Escape untrusted text against XSS",
+          "Respect --read-only mode",
+          "Maintain EN 301 549 / WCAG 2.1 AA contrast in Light and Dark themes using semantic gc-* tokens"
+        ],
+        "grounding_ux_requirements": [
+          "Specifications Explorer (/specs): provide a collapsible Trunk-Branch-Leaf hierarchy tree view (with flat filter toggle), Grounding Role badges (Trunk, Branch -> N leaves, Leaf: N symbols, Ungrounded), a Grounding filter, and Grounding Chain breadcrumbs down to code leaves.",
+          "Knowledge Graph (/graph): display descriptive human-readable node labels (`Title (ID)`), rich clickable Node Inspector showing full knowledge and grounding paths, a layout toggle between Hierarchical Tree (Trunk -> Branch -> Leaf tiers) and Force Network (persisted in UiPreferences), an optional Dual Lean Layer overlay, and a Highlight Ungrounded toggle.",
+          "Lean & Formal Explorer (/lean): present a Dual Formalization Tree (Foundational Models -> Supporting Lemmas -> Spec-Grounding Theorems) showing Used By / Uses dependencies, Spec-Grounded vs Supporting vs Ungrounded badges, and linked spec grounding paths to Python code.",
+          "Overview (/) and Code Bindings (/bindings): surface three separate coverage KPIs — Code->Spec Symbol Coverage, Spec->Code Tree Grounding, and Lean->Spec Formal Grounding — with explicit alerts for ungrounded nodes."
+        ],
+        "intent": "Provide a local-first human supervision UI backed directly by the Python Service Layer, visualizing both the Trunk-Branch-Leaf Specification tree and Dual Lean 4 Formalization tree.",
+        "navigation_and_scroll_ux_requirements": [
+          "No dashboard page may render unbounded vertical lists that create useless infinite scrolling: master-detail sidebars and dense collections MUST use bounded viewport scroll containers (`.gc-master-pane`, `.gc-scroll-pane`) combined with search/filtering, collapsible grouping, or pagination.",
+          "Lean & Formal Explorer (/lean): group formal artifacts under collapsible Lean 4 module accordions (Model -> nested Theorems) with search/kind/grounding filters, and render live-extracted formatted Lean 4 source code with docstrings, line numbers, clickable Imports/Used-By dependency chains, linked specification grounding cards, and conformance test links.",
+          "Code Bindings (/bindings): provide live search (symbol, path, spec ID), status filtering, and deterministic pagination (`page_size = 15` with Prev/Next controls and item counts) inside a bounded master pane.",
+          "LLM Wiki & Docs (/docs): provide quick page filtering and collapsible category accordions (auto-expanding only Navigation and the active page category) inside a bounded sidebar.",
+          "Workflows & Tasks (/workflows): replace stacked full-height Mermaid diagrams with an interactive single-workflow selector (showing one Mermaid diagram and its stage instructions at a time) plus a bounded tasks list.",
+          "Specifications (/specs), Approvals (/approvals), Verification (/verification), and Instructions (/instructions): bound vertical navigation panes and provide search or pagination for long lists (runs, history, notifications, protected entities)."
+        ],
+        "pages": [
+          "Overview",
+          "Approvals & Notifications",
+          "Specifications Explorer",
+          "Knowledge Graph",
+          "Lean & Formal",
+          "Code Bindings",
+          "Workflows & Tasks",
+          "Instructions & Governance",
+          "Verification & Runs",
+          "Unified Search",
+          "Documentation & Reports"
+        ],
+        "workflow_ux_requirements": [
+          "Workflows & Tasks (/workflows): provide an inline 'Start Workflow Task' form (respecting --read-only) so supervisors and agents can launch tracked tasks directly alongside Mermaid state diagrams and live stage timelines."
+        ]
+      },
+      "policy": {
+        "mode": "mutable",
+        "reason": ""
+      },
+      "revision": 4,
+      "status": "active",
+      "timestamp": "2026-12-15T08:15:28.707050Z",
+      "title": "Optional NiceGUI Frontend Dashboard"
+    },
+    {
+      "approval_id": null,
+      "note": "Add real-time non-destructive live sync requirements across all 13 dashboard routes (TSK-004)",
+      "payload": {
+        "constraints": [
+          "Installable as optional extra groundcontrol[ui]",
+          "Bind to 127.0.0.1 by default",
+          "Escape untrusted text against XSS",
+          "Respect --read-only mode",
+          "Maintain EN 301 549 / WCAG 2.1 AA contrast in Light and Dark themes using semantic gc-* tokens"
+        ],
+        "exclusions_page_ux_requirements": [
+          "Exclusions & Ignores (/exclusions): dedicated management page in the Process sidebar section showing 4 live KPIs (Active Rules, Ignored Files, Excluded Symbols, Inline Directives), an Add Rule form with live impact preview and mandatory reason (disabled in --read-only), a filterable paginated Configured Rules tab (with enable/disable toggle & delete), a Live Excluded Preview tab distinguishing rule-based vs inline directives, and an Inline Directives reference & scanner tab."
+        ],
+        "grounding_ux_requirements": [
+          "Specifications Explorer (/specs): provide a collapsible Trunk-Branch-Leaf hierarchy tree view (with flat filter toggle), Grounding Role badges (Trunk, Branch -> N leaves, Leaf: N symbols, Ungrounded), a Grounding filter, and Grounding Chain breadcrumbs down to code leaves.",
+          "Knowledge Graph (/graph): display descriptive human-readable node labels (`Title (ID)`), rich clickable Node Inspector showing full knowledge and grounding paths, a layout toggle between Hierarchical Tree (Trunk -> Branch -> Leaf tiers) and Force Network (persisted in UiPreferences), an optional Dual Lean Layer overlay, and a Highlight Ungrounded toggle.",
+          "Lean & Formal Explorer (/lean): present a Dual Formalization Tree (Foundational Models -> Supporting Lemmas -> Spec-Grounding Theorems) showing Used By / Uses dependencies, Spec-Grounded vs Supporting vs Ungrounded badges, and linked spec grounding paths to Python code.",
+          "Overview (/) and Code Bindings (/bindings): surface three separate coverage KPIs — Code->Spec Symbol Coverage, Spec->Code Tree Grounding, and Lean->Spec Formal Grounding — with explicit alerts for ungrounded nodes."
+        ],
+        "intent": "Provide a local-first human supervision UI backed directly by the Python Service Layer, visualizing both the Trunk-Branch-Leaf Specification tree and Dual Lean 4 Formalization tree.",
+        "navigation_and_scroll_ux_requirements": [
+          "No dashboard page may render unbounded vertical lists that create useless infinite scrolling: master-detail sidebars and dense collections MUST use bounded viewport scroll containers (`.gc-master-pane`, `.gc-scroll-pane`) combined with search/filtering, collapsible grouping, or pagination.",
+          "Lean & Formal Explorer (/lean): group formal artifacts under collapsible Lean 4 module accordions (Model -> nested Theorems) with search/kind/grounding filters, and render live-extracted formatted Lean 4 source code with docstrings, line numbers, clickable Imports/Used-By dependency chains, linked specification grounding cards, and conformance test links.",
+          "Code Bindings (/bindings): provide live search (symbol, path, spec ID), status filtering, and deterministic pagination (`page_size = 15` with Prev/Next controls and item counts) inside a bounded master pane.",
+          "LLM Wiki & Docs (/docs): provide quick page filtering and collapsible category accordions (auto-expanding only Navigation and the active page category) inside a bounded sidebar.",
+          "Workflows & Tasks (/workflows): replace stacked full-height Mermaid diagrams with an interactive single-workflow selector (showing one Mermaid diagram and its stage instructions at a time) plus a bounded tasks list.",
+          "Specifications (/specs), Approvals (/approvals), Verification (/verification), and Instructions (/instructions): bound vertical navigation panes and provide search or pagination for long lists (runs, history, notifications, protected entities)."
+        ],
+        "pages": [
+          "Overview",
+          "Approvals & Notifications",
+          "Specifications Explorer",
+          "Knowledge Graph",
+          "Lean & Formal",
+          "Code Bindings",
+          "Workflows & Tasks",
+          "Instructions & Governance",
+          "Verification & Runs",
+          "Unified Search",
+          "Documentation & Reports",
+          "Exclusions & Ignores"
+        ],
+        "workflow_ux_requirements": [
+          "Workflows & Tasks (/workflows): provide an inline 'Start Workflow Task' form (respecting --read-only) so supervisors and agents can launch tracked tasks directly alongside Mermaid state diagrams and live stage timelines."
+        ]
+      },
+      "policy": {
+        "mode": "mutable",
+        "reason": ""
+      },
+      "revision": 5,
+      "status": "active",
+      "timestamp": "2026-12-15T08:27:49.109720Z",
+      "title": "Optional NiceGUI Frontend Dashboard"
+    },
+    {
+      "approval_id": null,
+      "note": "Migrate mutable S007 to standardized SDD v1 schema (OpenSpec + EARS + Given/When/Then + DbC) per S027",
+      "payload": {
+        "constraints": [
+          "Installable as optional extra groundcontrol[ui]",
+          "Bind to 127.0.0.1 by default",
+          "Escape untrusted text against XSS",
+          "Respect --read-only mode",
+          "Maintain EN 301 549 / WCAG 2.1 AA contrast in Light and Dark themes using semantic gc-* tokens"
+        ],
+        "exclusions_page_ux_requirements": [
+          "Exclusions & Ignores (/exclusions): dedicated management page in the Process sidebar section showing 4 live KPIs (Active Rules, Ignored Files, Excluded Symbols, Inline Directives), an Add Rule form with live impact preview and mandatory reason (disabled in --read-only), a filterable paginated Configured Rules tab (with enable/disable toggle & delete), a Live Excluded Preview tab distinguishing rule-based vs inline directives, and an Inline Directives reference & scanner tab."
+        ],
+        "grounding_ux_requirements": [
+          "Specifications Explorer (/specs): provide a collapsible Trunk-Branch-Leaf hierarchy tree view (with flat filter toggle), Grounding Role badges (Trunk, Branch -> N leaves, Leaf: N symbols, Ungrounded), a Grounding filter, and Grounding Chain breadcrumbs down to code leaves.",
+          "Knowledge Graph (/graph): display descriptive human-readable node labels (`Title (ID)`), rich clickable Node Inspector showing full knowledge and grounding paths, a layout toggle between Hierarchical Tree (Trunk -> Branch -> Leaf tiers) and Force Network (persisted in UiPreferences), an optional Dual Lean Layer overlay, and a Highlight Ungrounded toggle.",
+          "Lean & Formal Explorer (/lean): present a Dual Formalization Tree (Foundational Models -> Supporting Lemmas -> Spec-Grounding Theorems) showing Used By / Uses dependencies, Spec-Grounded vs Supporting vs Ungrounded badges, and linked spec grounding paths to Python code.",
+          "Overview (/) and Code Bindings (/bindings): surface three separate coverage KPIs — Code->Spec Symbol Coverage, Spec->Code Tree Grounding, and Lean->Spec Formal Grounding — with explicit alerts for ungrounded nodes."
+        ],
+        "intent": "Provide a local-first human supervision UI backed directly by the Python Service Layer, visualizing both the Trunk-Branch-Leaf Specification tree and Dual Lean 4 Formalization tree.",
+        "navigation_and_scroll_ux_requirements": [
+          "No dashboard page may render unbounded vertical lists that create useless infinite scrolling: master-detail sidebars and dense collections MUST use bounded viewport scroll containers (`.gc-master-pane`, `.gc-scroll-pane`) combined with search/filtering, collapsible grouping, or pagination.",
+          "Lean & Formal Explorer (/lean): group formal artifacts under collapsible Lean 4 module accordions (Model -> nested Theorems) with search/kind/grounding filters, and render live-extracted formatted Lean 4 source code with docstrings, line numbers, clickable Imports/Used-By dependency chains, linked specification grounding cards, and conformance test links.",
+          "Code Bindings (/bindings): provide live search (symbol, path, spec ID), status filtering, and deterministic pagination (`page_size = 15` with Prev/Next controls and item counts) inside a bounded master pane.",
+          "LLM Wiki & Docs (/docs): provide quick page filtering and collapsible category accordions (auto-expanding only Navigation and the active page category) inside a bounded sidebar.",
+          "Workflows & Tasks (/workflows): replace stacked full-height Mermaid diagrams with an interactive single-workflow selector (showing one Mermaid diagram and its stage instructions at a time) plus a bounded tasks list.",
+          "Specifications (/specs), Approvals (/approvals), Verification (/verification), and Instructions (/instructions): bound vertical navigation panes and provide search or pagination for long lists (runs, history, notifications, protected entities)."
+        ],
+        "pages": [
+          "Overview",
+          "Approvals & Notifications",
+          "Specifications Explorer",
+          "Knowledge Graph",
+          "Lean & Formal",
+          "Code Bindings",
+          "Workflows & Tasks",
+          "Instructions & Governance",
+          "Verification & Runs",
+          "Unified Search",
+          "Documentation & Reports",
+          "Exclusions & Ignores"
+        ],
+        "realtime_live_sync_requirements": [
+          "All 13 dashboard routes (/, /approvals, /specs, /graph, /lean, /bindings, /workflows, /tasks/{id}, /instructions, /exclusions, /verification, /search, /docs) MUST subscribe to non-destructive real-time live sync via `app_shell(...)` so changes appear automatically without manual browser reloads.",
+          "State change detection (`compute_state_token`) MUST track lightweight stat metadata (`mtime_ns`, `size`) across authoritative `.spec/` files, `config.json`, `spec.lock`, Lean sources (`formal/**/*.lean`), documentation (`docs/**/*.md`), and Python files under `required_coverage_paths`.",
+          "Non-destructive refresh invariant: live updates MUST refresh dynamic data containers from a fresh engine instance while preserving active user form inputs, search/filter queries, pagination page numbers, selected items, and in-progress approval feedback notes."
+        ],
+        "workflow_ux_requirements": [
+          "Workflows & Tasks (/workflows): provide an inline 'Start Workflow Task' form (respecting --read-only) so supervisors and agents can launch tracked tasks directly alongside Mermaid state diagrams and live stage timelines."
+        ]
+      },
+      "policy": {
+        "mode": "mutable",
+        "reason": ""
+      },
+      "revision": 6,
+      "status": "active",
+      "timestamp": "2026-12-15T08:45:48.008872Z",
+      "title": "Optional NiceGUI Frontend Dashboard"
+    },
+    {
+      "approval_id": null,
+      "note": "WHEN a route loads, the dashboard SHALL show a delayed accessible skeleton before slow work, honor reduced motion and clear on success or error without masking live updates.",
+      "payload": {
+        "acceptance_criteria": [],
+        "assumptions": [
+          "Dashboard operates locally against the workspace `.spec/` directory."
+        ],
+        "constraints": [
+          "Maintain EN 301 549 / WCAG 2.1 AA contrast in Light and Dark themes using semantic `gc-*` tokens only.",
+          "Keep CSS, JS, and HTML in dedicated asset files under `src/groundcontrol/dashboard/assets/`.",
+          "Never access `engine.repo.*` from dashboard pages (Law of Demeter)."
+        ],
+        "intent": "Provide a local-first NiceGUI human supervision dashboard backed exclusively by the Python Service Layer, with bounded anti-infinite-scroll navigation, live Lean 4 source inspection, dedicated exclusions management, and non-destructive real-time live sync across all 13 routes.",
+        "notes": {
+          "pages": [
+            "Overview (/)",
+            "Approvals & Notifications (/approvals)",
+            "Specifications Explorer (/specs)",
+            "Knowledge Graph (/graph)",
+            "Lean & Formal (/lean)",
+            "Code Bindings (/bindings)",
+            "Workflows & Tasks (/workflows, /tasks/{id})",
+            "Instructions & Governance (/instructions)",
+            "Exclusions & Ignores (/exclusions)",
+            "Verification & Runs (/verification, /runs/{id})",
+            "Unified Search (/search)",
+            "Documentation & Reports (/docs)"
+          ]
+        },
+        "out_of_scope": [
+          "Multi-tenant cloud hosting or remote internet exposure without reverse-proxy auth."
+        ],
+        "requirements": [
+          {
+            "id": "REQ-01",
+            "pattern": "ubiquitous",
+            "statement": "The dashboard SHALL be installable as optional extra `groundcontrol[ui]`, bind to `127.0.0.1` by default, escape untrusted text against XSS, and strictly disable mutating controls in `--read-only` mode."
+          },
+          {
+            "id": "REQ-02",
+            "pattern": "ubiquitous",
+            "statement": "Every dashboard page MUST prevent unbounded infinite scrolling by using bounded viewport containers (`.gc-master-pane`, `.gc-scroll-pane`) paired with search/filtering, collapsible grouping, pagination (`render_pagination_bar`), or a single-workflow blueprint selector."
+          },
+          {
+            "id": "REQ-03",
+            "pattern": "ubiquitous",
+            "statement": "Lean & Formal Explorer (`/lean`) SHALL group artifacts under collapsible Lean module accordions and render live-extracted formatted Lean 4 source code, docstrings, line numbers, clickable Imports/Used-By links, formalized specs, and conformance test links."
+          },
+          {
+            "id": "REQ-04",
+            "pattern": "ubiquitous",
+            "statement": "Exclusions & Ignores (`/exclusions`) SHALL provide 4 live KPIs, an Add Rule form with live impact preview and mandatory reason, a filterable paginated Configured Rules tab, a Live Excluded Preview tab, and an Inline Directives Guide & scanner."
+          },
+          {
+            "id": "REQ-05",
+            "pattern": "event_driven",
+            "statement": "When `.spec/`, `formal/**/*.lean`, `docs/**/*.md`, search indexes, or required Python files change on disk, all 13 dashboard routes SHALL update live without manual browser reloads while preserving active form inputs, search filters, pagination pages, selections, and in-progress approval notes."
+          },
+          {
+            "id": "REQ-06",
+            "pattern": "ubiquitous",
+            "statement": "Overview (`/`), Specifications (`/specs`), Knowledge Graph (`/graph`), and Workflows (`/workflows`) SHALL visualize the Trunk-Branch-Leaf tree, Dual Lean overlay, inline Start Workflow Task form, and separate 3-dimension coverage KPIs."
+          }
+        ],
+        "scenarios": [
+          {
+            "and_also": [],
+            "given": "A project has more than 15 registered Python code bindings",
+            "name": "Paginate large code bindings list",
+            "then": "The left pane renders at most 15 items per page with Previous/Next pagination controls and search/status filters",
+            "when": "A supervisor opens `/bindings`"
+          },
+          {
+            "and_also": [],
+            "given": "A supervisor is typing feedback in `/approvals` or drafting an exclusion rule in `/exclusions`",
+            "name": "Non-destructive live refresh preserves user work",
+            "then": "The page updates its live list/KPIs automatically while preserving the supervisor's unsaved text input",
+            "when": "An agent creates a new approval or updates a backend file"
+          },
+          {
+            "and_also": [],
+            "given": "The dashboard is started with `--read-only`",
+            "name": "Enforce read-only mode across mutating pages",
+            "then": "All mutating buttons are disabled and state mutations are rejected",
+            "when": "A user visits `/approvals`, `/workflows`, `/exclusions`, or `/docs`"
+          }
+        ],
+        "spec_schema": "sdd-v1"
+      },
+      "policy": {
+        "mode": "mutable",
+        "reason": ""
+      },
+      "revision": 7,
+      "status": "active",
+      "timestamp": "2026-12-15T11:18:49.003135Z",
+      "title": "Optional NiceGUI Frontend Dashboard"
+    },
+    {
+      "approval_id": null,
+      "note": "WHEN a large graph opens, the explorer SHALL show a bounded neighborhood, name the active scope, support focus by ID or title, full graph, filters, reset and explicit impact analysis without rereading policies for every node.",
+      "payload": {
+        "acceptance_criteria": [],
+        "assumptions": [
+          "Dashboard operates locally against the workspace `.spec/` directory."
+        ],
+        "constraints": [
+          "Maintain EN 301 549 / WCAG 2.1 AA contrast in Light and Dark themes using semantic `gc-*` tokens only.",
+          "Keep CSS, JS, and HTML in dedicated asset files under `src/groundcontrol/dashboard/assets/`.",
+          "Never access `engine.repo.*` from dashboard pages (Law of Demeter)."
+        ],
+        "intent": "Provide a local-first NiceGUI human supervision dashboard backed exclusively by the Python Service Layer, with bounded anti-infinite-scroll navigation, live Lean 4 source inspection, dedicated exclusions management, and non-destructive real-time live sync across all 13 routes.",
+        "notes": {
+          "pages": [
+            "Overview (/)",
+            "Approvals & Notifications (/approvals)",
+            "Specifications Explorer (/specs)",
+            "Knowledge Graph (/graph)",
+            "Lean & Formal (/lean)",
+            "Code Bindings (/bindings)",
+            "Workflows & Tasks (/workflows, /tasks/{id})",
+            "Instructions & Governance (/instructions)",
+            "Exclusions & Ignores (/exclusions)",
+            "Verification & Runs (/verification, /runs/{id})",
+            "Unified Search (/search)",
+            "Documentation & Reports (/docs)"
+          ]
+        },
+        "out_of_scope": [
+          "Multi-tenant cloud hosting or remote internet exposure without reverse-proxy auth."
+        ],
+        "requirements": [
+          {
+            "id": "REQ-01",
+            "pattern": "ubiquitous",
+            "statement": "The dashboard SHALL be installable as optional extra `groundcontrol[ui]`, bind to `127.0.0.1` by default, escape untrusted text against XSS, and strictly disable mutating controls in `--read-only` mode."
+          },
+          {
+            "id": "REQ-02",
+            "pattern": "ubiquitous",
+            "statement": "Every dashboard page MUST prevent unbounded infinite scrolling by using bounded viewport containers (`.gc-master-pane`, `.gc-scroll-pane`) paired with search/filtering, collapsible grouping, pagination (`render_pagination_bar`), or a single-workflow blueprint selector."
+          },
+          {
+            "id": "REQ-03",
+            "pattern": "ubiquitous",
+            "statement": "Lean & Formal Explorer (`/lean`) SHALL group artifacts under collapsible Lean module accordions and render live-extracted formatted Lean 4 source code, docstrings, line numbers, clickable Imports/Used-By links, formalized specs, and conformance test links."
+          },
+          {
+            "id": "REQ-04",
+            "pattern": "ubiquitous",
+            "statement": "Exclusions & Ignores (`/exclusions`) SHALL provide 4 live KPIs, an Add Rule form with live impact preview and mandatory reason, a filterable paginated Configured Rules tab, a Live Excluded Preview tab, and an Inline Directives Guide & scanner."
+          },
+          {
+            "id": "REQ-05",
+            "pattern": "event_driven",
+            "statement": "When `.spec/`, `formal/**/*.lean`, `docs/**/*.md`, search indexes, or required Python files change on disk, all 13 dashboard routes SHALL update live without manual browser reloads while preserving active form inputs, search filters, pagination pages, selections, and in-progress approval notes."
+          },
+          {
+            "id": "REQ-06",
+            "pattern": "ubiquitous",
+            "statement": "Overview (`/`), Specifications (`/specs`), Knowledge Graph (`/graph`), and Workflows (`/workflows`) SHALL visualize the Trunk-Branch-Leaf tree, Dual Lean overlay, inline Start Workflow Task form, and separate 3-dimension coverage KPIs."
+          },
+          {
+            "id": "R8",
+            "pattern": "event_driven",
+            "statement": "WHEN a route loads, the dashboard SHALL show a delayed accessible skeleton before slow work, honor reduced motion and clear on success or error without masking live updates."
+          }
+        ],
+        "scenarios": [
+          {
+            "and_also": [],
+            "given": "A project has more than 15 registered Python code bindings",
+            "name": "Paginate large code bindings list",
+            "then": "The left pane renders at most 15 items per page with Previous/Next pagination controls and search/status filters",
+            "when": "A supervisor opens `/bindings`"
+          },
+          {
+            "and_also": [],
+            "given": "A supervisor is typing feedback in `/approvals` or drafting an exclusion rule in `/exclusions`",
+            "name": "Non-destructive live refresh preserves user work",
+            "then": "The page updates its live list/KPIs automatically while preserving the supervisor's unsaved text input",
+            "when": "An agent creates a new approval or updates a backend file"
+          },
+          {
+            "and_also": [],
+            "given": "The dashboard is started with `--read-only`",
+            "name": "Enforce read-only mode across mutating pages",
+            "then": "All mutating buttons are disabled and state mutations are rejected",
+            "when": "A user visits `/approvals`, `/workflows`, `/exclusions`, or `/docs`"
+          },
+          {
+            "and_also": [],
+            "given": "a slow dashboard route",
+            "name": "TSK-008",
+            "then": "a busy placeholder appears and clears when the route settles",
+            "when": "the user navigates"
+          }
+        ],
+        "spec_schema": "sdd-v1"
+      },
+      "policy": {
+        "mode": "mutable",
+        "reason": ""
+      },
+      "revision": 8,
+      "status": "active",
+      "timestamp": "2026-12-15T12:00:03.721471Z",
+      "title": "Optional NiceGUI Frontend Dashboard"
+    },
+    {
+      "approval_id": null,
+      "note": "WHEN selecting or opening a specification, the hierarchy SHALL reveal and mark its path, preserve expanded branches across filtering and live refresh, and avoid rebuilding the tree on selection.",
+      "payload": {
+        "acceptance_criteria": [],
+        "assumptions": [
+          "Dashboard operates locally against the workspace `.spec/` directory."
+        ],
+        "constraints": [
+          "Maintain EN 301 549 / WCAG 2.1 AA contrast in Light and Dark themes using semantic `gc-*` tokens only.",
+          "Keep CSS, JS, and HTML in dedicated asset files under `src/groundcontrol/dashboard/assets/`.",
+          "Never access `engine.repo.*` from dashboard pages (Law of Demeter)."
+        ],
+        "intent": "Provide a local-first NiceGUI human supervision dashboard backed exclusively by the Python Service Layer, with bounded anti-infinite-scroll navigation, live Lean 4 source inspection, dedicated exclusions management, and non-destructive real-time live sync across all 13 routes.",
+        "notes": {
+          "pages": [
+            "Overview (/)",
+            "Approvals & Notifications (/approvals)",
+            "Specifications Explorer (/specs)",
+            "Knowledge Graph (/graph)",
+            "Lean & Formal (/lean)",
+            "Code Bindings (/bindings)",
+            "Workflows & Tasks (/workflows, /tasks/{id})",
+            "Instructions & Governance (/instructions)",
+            "Exclusions & Ignores (/exclusions)",
+            "Verification & Runs (/verification, /runs/{id})",
+            "Unified Search (/search)",
+            "Documentation & Reports (/docs)"
+          ]
+        },
+        "out_of_scope": [
+          "Multi-tenant cloud hosting or remote internet exposure without reverse-proxy auth."
+        ],
+        "requirements": [
+          {
+            "id": "REQ-01",
+            "pattern": "ubiquitous",
+            "statement": "The dashboard SHALL be installable as optional extra `groundcontrol[ui]`, bind to `127.0.0.1` by default, escape untrusted text against XSS, and strictly disable mutating controls in `--read-only` mode."
+          },
+          {
+            "id": "REQ-02",
+            "pattern": "ubiquitous",
+            "statement": "Every dashboard page MUST prevent unbounded infinite scrolling by using bounded viewport containers (`.gc-master-pane`, `.gc-scroll-pane`) paired with search/filtering, collapsible grouping, pagination (`render_pagination_bar`), or a single-workflow blueprint selector."
+          },
+          {
+            "id": "REQ-03",
+            "pattern": "ubiquitous",
+            "statement": "Lean & Formal Explorer (`/lean`) SHALL group artifacts under collapsible Lean module accordions and render live-extracted formatted Lean 4 source code, docstrings, line numbers, clickable Imports/Used-By links, formalized specs, and conformance test links."
+          },
+          {
+            "id": "REQ-04",
+            "pattern": "ubiquitous",
+            "statement": "Exclusions & Ignores (`/exclusions`) SHALL provide 4 live KPIs, an Add Rule form with live impact preview and mandatory reason, a filterable paginated Configured Rules tab, a Live Excluded Preview tab, and an Inline Directives Guide & scanner."
+          },
+          {
+            "id": "REQ-05",
+            "pattern": "event_driven",
+            "statement": "When `.spec/`, `formal/**/*.lean`, `docs/**/*.md`, search indexes, or required Python files change on disk, all 13 dashboard routes SHALL update live without manual browser reloads while preserving active form inputs, search filters, pagination pages, selections, and in-progress approval notes."
+          },
+          {
+            "id": "REQ-06",
+            "pattern": "ubiquitous",
+            "statement": "Overview (`/`), Specifications (`/specs`), Knowledge Graph (`/graph`), and Workflows (`/workflows`) SHALL visualize the Trunk-Branch-Leaf tree, Dual Lean overlay, inline Start Workflow Task form, and separate 3-dimension coverage KPIs."
+          },
+          {
+            "id": "R8",
+            "pattern": "event_driven",
+            "statement": "WHEN a route loads, the dashboard SHALL show a delayed accessible skeleton before slow work, honor reduced motion and clear on success or error without masking live updates."
+          },
+          {
+            "id": "REQ-19",
+            "pattern": "event_driven",
+            "statement": "WHEN a large graph opens, the explorer SHALL show a bounded neighborhood, name the active scope, support focus by ID or title, full graph, filters, reset and explicit impact analysis without rereading policies for every node."
+          }
+        ],
+        "scenarios": [
+          {
+            "and_also": [],
+            "given": "A project has more than 15 registered Python code bindings",
+            "name": "Paginate large code bindings list",
+            "then": "The left pane renders at most 15 items per page with Previous/Next pagination controls and search/status filters",
+            "when": "A supervisor opens `/bindings`"
+          },
+          {
+            "and_also": [],
+            "given": "A supervisor is typing feedback in `/approvals` or drafting an exclusion rule in `/exclusions`",
+            "name": "Non-destructive live refresh preserves user work",
+            "then": "The page updates its live list/KPIs automatically while preserving the supervisor's unsaved text input",
+            "when": "An agent creates a new approval or updates a backend file"
+          },
+          {
+            "and_also": [],
+            "given": "The dashboard is started with `--read-only`",
+            "name": "Enforce read-only mode across mutating pages",
+            "then": "All mutating buttons are disabled and state mutations are rejected",
+            "when": "A user visits `/approvals`, `/workflows`, `/exclusions`, or `/docs`"
+          },
+          {
+            "and_also": [],
+            "given": "a slow dashboard route",
+            "name": "TSK-008",
+            "then": "a busy placeholder appears and clears when the route settles",
+            "when": "the user navigates"
+          },
+          {
+            "and_also": [],
+            "given": "a dense project",
+            "name": "Explore a dense graph",
+            "then": "the local view is restored and hidden nodes remain discoverable",
+            "when": "the user focuses a node and resets"
+          }
+        ],
+        "spec_schema": "sdd-v1"
+      },
+      "policy": {
+        "mode": "mutable",
+        "reason": ""
+      },
+      "revision": 9,
+      "status": "active",
+      "timestamp": "2026-12-15T12:00:07.605292Z",
+      "title": "Optional NiceGUI Frontend Dashboard"
+    }
+  ],
+  "id": "S007",
+  "kind": "spec",
+  "payload": {
+    "acceptance_criteria": [],
+    "assumptions": [
+      "Dashboard operates locally against the workspace `.spec/` directory."
+    ],
+    "constraints": [
+      "Maintain EN 301 549 / WCAG 2.1 AA contrast in Light and Dark themes using semantic `gc-*` tokens only.",
+      "Keep CSS, JS, and HTML in dedicated asset files under `src/groundcontrol/dashboard/assets/`.",
+      "Never access `engine.repo.*` from dashboard pages (Law of Demeter)."
+    ],
+    "intent": "Provide a local-first NiceGUI human supervision dashboard backed exclusively by the Python Service Layer, with bounded anti-infinite-scroll navigation, live Lean 4 source inspection, dedicated exclusions management, and non-destructive real-time live sync across all 13 routes.",
+    "notes": {
+      "pages": [
+        "Overview (/)",
+        "Approvals & Notifications (/approvals)",
+        "Specifications Explorer (/specs)",
+        "Knowledge Graph (/graph)",
+        "Lean & Formal (/lean)",
+        "Code Bindings (/bindings)",
+        "Workflows & Tasks (/workflows, /tasks/{id})",
+        "Instructions & Governance (/instructions)",
+        "Exclusions & Ignores (/exclusions)",
+        "Verification & Runs (/verification, /runs/{id})",
+        "Unified Search (/search)",
+        "Documentation & Reports (/docs)"
+      ]
+    },
+    "out_of_scope": [
+      "Multi-tenant cloud hosting or remote internet exposure without reverse-proxy auth."
+    ],
+    "requirements": [
+      {
+        "id": "REQ-01",
+        "pattern": "ubiquitous",
+        "statement": "The dashboard SHALL be installable as optional extra `groundcontrol[ui]`, bind to `127.0.0.1` by default, escape untrusted text against XSS, and strictly disable mutating controls in `--read-only` mode."
+      },
+      {
+        "id": "REQ-02",
+        "pattern": "ubiquitous",
+        "statement": "Every dashboard page MUST prevent unbounded infinite scrolling by using bounded viewport containers (`.gc-master-pane`, `.gc-scroll-pane`) paired with search/filtering, collapsible grouping, pagination (`render_pagination_bar`), or a single-workflow blueprint selector."
+      },
+      {
+        "id": "REQ-03",
+        "pattern": "ubiquitous",
+        "statement": "Lean & Formal Explorer (`/lean`) SHALL group artifacts under collapsible Lean module accordions and render live-extracted formatted Lean 4 source code, docstrings, line numbers, clickable Imports/Used-By links, formalized specs, and conformance test links."
+      },
+      {
+        "id": "REQ-04",
+        "pattern": "ubiquitous",
+        "statement": "Exclusions & Ignores (`/exclusions`) SHALL provide 4 live KPIs, an Add Rule form with live impact preview and mandatory reason, a filterable paginated Configured Rules tab, a Live Excluded Preview tab, and an Inline Directives Guide & scanner."
+      },
+      {
+        "id": "REQ-05",
+        "pattern": "event_driven",
+        "statement": "When `.spec/`, `formal/**/*.lean`, `docs/**/*.md`, search indexes, or required Python files change on disk, all 13 dashboard routes SHALL update live without manual browser reloads while preserving active form inputs, search filters, pagination pages, selections, and in-progress approval notes."
+      },
+      {
+        "id": "REQ-06",
+        "pattern": "ubiquitous",
+        "statement": "Overview (`/`), Specifications (`/specs`), Knowledge Graph (`/graph`), and Workflows (`/workflows`) SHALL visualize the Trunk-Branch-Leaf tree, Dual Lean overlay, inline Start Workflow Task form, and separate 3-dimension coverage KPIs."
+      },
+      {
+        "id": "R8",
+        "pattern": "event_driven",
+        "statement": "WHEN a route loads, the dashboard SHALL show a delayed accessible skeleton before slow work, honor reduced motion and clear on success or error without masking live updates."
+      },
+      {
+        "id": "REQ-19",
+        "pattern": "event_driven",
+        "statement": "WHEN a large graph opens, the explorer SHALL show a bounded neighborhood, name the active scope, support focus by ID or title, full graph, filters, reset and explicit impact analysis without rereading policies for every node."
+      },
+      {
+        "id": "REQ-20",
+        "pattern": "event_driven",
+        "statement": "WHEN selecting or opening a specification, the hierarchy SHALL reveal and mark its path, preserve expanded branches across filtering and live refresh, and avoid rebuilding the tree on selection."
+      }
+    ],
+    "scenarios": [
+      {
+        "and_also": [],
+        "given": "A project has more than 15 registered Python code bindings",
+        "name": "Paginate large code bindings list",
+        "then": "The left pane renders at most 15 items per page with Previous/Next pagination controls and search/status filters",
+        "when": "A supervisor opens `/bindings`"
+      },
+      {
+        "and_also": [],
+        "given": "A supervisor is typing feedback in `/approvals` or drafting an exclusion rule in `/exclusions`",
+        "name": "Non-destructive live refresh preserves user work",
+        "then": "The page updates its live list/KPIs automatically while preserving the supervisor's unsaved text input",
+        "when": "An agent creates a new approval or updates a backend file"
+      },
+      {
+        "and_also": [],
+        "given": "The dashboard is started with `--read-only`",
+        "name": "Enforce read-only mode across mutating pages",
+        "then": "All mutating buttons are disabled and state mutations are rejected",
+        "when": "A user visits `/approvals`, `/workflows`, `/exclusions`, or `/docs`"
+      },
+      {
+        "and_also": [],
+        "given": "a slow dashboard route",
+        "name": "TSK-008",
+        "then": "a busy placeholder appears and clears when the route settles",
+        "when": "the user navigates"
+      },
+      {
+        "and_also": [],
+        "given": "a dense project",
+        "name": "Explore a dense graph",
+        "then": "the local view is restored and hidden nodes remain discoverable",
+        "when": "the user focuses a node and resets"
+      },
+      {
+        "and_also": [],
+        "given": "two expanded branches",
+        "name": "Retain the selected path",
+        "then": "the selected leaf remains visible and the other branch stays open",
+        "when": "the user selects a nested leaf and clears a filter"
+      }
+    ],
+    "spec_schema": "sdd-v1"
+  },
+  "policy": {
+    "mode": "mutable",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 10,
+  "schema_version": 1,
+  "scope": "groundcontrol.dashboard",
+  "status": "active",
+  "title": "Optional NiceGUI Frontend Dashboard",
+  "updated_at": "2026-12-15T12:00:07.605327Z"
+}

@@ -1,0 +1,18 @@
+{
+  "created_at": "2026-12-14T10:40:20.965348Z",
+  "history": [],
+  "id": "DOM004",
+  "kind": "domain",
+  "payload": {},
+  "policy": {
+    "mode": "mutable",
+    "reason": "Machine-first CLI presentation layer"
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "groundcontrol.cli",
+  "status": "active",
+  "title": "CLI & Agent Protocol",
+  "updated_at": "2026-12-14T10:40:20.965354Z"
+}

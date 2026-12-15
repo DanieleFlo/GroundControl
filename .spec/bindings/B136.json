@@ -1,0 +1,18 @@
+{
+  "ast_hash": "d4198c8b274d2a72a9a45d6298a304f2f3651bc66f766ed82eb88ac18d1f60a1",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B136",
+  "kind": "class",
+  "language": "python",
+  "line_end": 213,
+  "line_start": 205,
+  "path": "src/groundcontrol/ir/models.py",
+  "qualified_name": "groundcontrol.ir.models.WorkflowDefinition",
+  "signature_hash": "e9904b842145bbaba4f62d1ffca3abb9a93d875f390967998e29ba531e18c482",
+  "source_hash": "0b27e2a164e1615ac6a9b8bd36e2e8b6273f84ae15756b29d413f0c4887e5a3a",
+  "spec_id": "S017",
+  "status": "resolved",
+  "updated_at": "2026-12-15T12:21:50.331982Z"
+}

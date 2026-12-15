@@ -1,0 +1,18 @@
+{
+  "ast_hash": "a29dfbf9e8c598c95021ee330e993eb8b2f34eecc36a688e1e9a9fbcd17276d2",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B011",
+  "kind": "method",
+  "language": "python",
+  "line_end": 1025,
+  "line_start": 892,
+  "path": "src/groundcontrol/services/workflows.py",
+  "qualified_name": "groundcontrol.services.workflows.WorkflowService.transition",
+  "signature_hash": "af106506a1155e68da3ab062c248557ab1ad8f44c73173f9437b2f4f0c6ed47b",
+  "source_hash": "3ac24b72c3751e4a165cc96e92b44e67ac682e64c13572c26a9bb59272035574",
+  "spec_id": "S013",
+  "status": "resolved",
+  "updated_at": "2026-12-15T12:21:49.532946Z"
+}

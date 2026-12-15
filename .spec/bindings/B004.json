@@ -1,0 +1,18 @@
+{
+  "ast_hash": "9f8dcad9467be924a23369340cc3bbc14e05d286d3d1a1d81ca1cbbb375dbbaf",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B004",
+  "kind": "method",
+  "language": "python",
+  "line_end": 344,
+  "line_start": 308,
+  "path": "src/groundcontrol/services/approvals.py",
+  "qualified_name": "groundcontrol.services.approvals.ApprovalService.approve",
+  "signature_hash": "a3901076d51b78f984afd71e6246da1ddb25d7164a28643fa0cfaa7bb3683b87",
+  "source_hash": "cf1af52927b864af6c809e9b584aff0f54edcdec7a2e16b56c15acfc3999f463",
+  "spec_id": "S005",
+  "status": "resolved",
+  "updated_at": "2026-12-15T12:21:49.478294Z"
+}

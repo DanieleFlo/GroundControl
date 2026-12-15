@@ -1,0 +1,18 @@
+{
+  "ast_hash": "bb5fa993c01d7dd5e48c7623246462a6336a9a56025707d0ba99b73b3c90ac52",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B042",
+  "kind": "function",
+  "language": "python",
+  "line_end": 86,
+  "line_start": 76,
+  "path": "src/groundcontrol/cli/commands/approvals.py",
+  "qualified_name": "groundcontrol.cli.commands.approvals.approvals_request_changes",
+  "signature_hash": "ca325493c2ef2d66f6acc0cce9b9a5807e649e03e3a8d1c6d2c493dcaff5deab",
+  "source_hash": "365fdcf64bcfa31ccaed31feb46c3854ba0541a26964a703436b1dc1b5ac7be6",
+  "spec_id": "S020",
+  "status": "resolved",
+  "updated_at": "2026-12-15T12:21:49.743956Z"
+}

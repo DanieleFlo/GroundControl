@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-14T11:35:03.582516Z",
+  "id": "E044",
+  "origin": "declared",
+  "reason": "CLI delegates all domain operations to GroundControlEngine",
+  "revision": 1,
+  "source": "S015",
+  "target": "S008",
+  "type": "constrains"
+}

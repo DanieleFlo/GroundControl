@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-14T11:38:59.659464Z",
+  "id": "E052",
+  "origin": "declared",
+  "reason": "Services operate on canonical Pydantic IR models",
+  "revision": 1,
+  "source": "S019",
+  "target": "S017",
+  "type": "depends_on"
+}

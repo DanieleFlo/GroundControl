@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-14T16:07:53.934070Z",
+  "id": "E079",
+  "origin": "declared",
+  "reason": "GroundControl.Governance imports FM001",
+  "revision": 1,
+  "source": "FM006",
+  "target": "FM001",
+  "type": "depends_on"
+}

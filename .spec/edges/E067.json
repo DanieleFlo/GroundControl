@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-14T15:59:43.122410Z",
+  "id": "E067",
+  "origin": "declared",
+  "reason": "Establishes the dual Lean 4 formalization tree grounding invariant (E503)",
+  "revision": 1,
+  "source": "S023",
+  "target": "S014",
+  "type": "constrains"
+}

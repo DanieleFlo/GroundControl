@@ -1,0 +1,144 @@
+---
+id: S007
+kind: spec
+category: entities
+scope: groundcontrol.dashboard
+revision: 10
+status: active
+effective_policy: mutable
+policy_source: S007
+snapshot: a0318c2a8064
+---
+
+# S007 — Optional NiceGUI Frontend Dashboard
+
+Provide a local-first NiceGUI human supervision dashboard backed exclusively by the Python Service Layer, with bounded anti-infinite-scroll navigation, live Lean 4 source inspection, dedicated exclusions management, and non-destructive real-time live sync across all 13 routes.
+
+- **Kind:** `spec` | **Status:** `active` | **Revision:** `10`
+- **Scope:** `groundcontrol.dashboard` | **Effective Policy:** `mutable` (from `S007`)
+
+## Purpose
+
+Provide a local-first NiceGUI human supervision dashboard backed exclusively by the Python Service Layer, with bounded anti-infinite-scroll navigation, live Lean 4 source inspection, dedicated exclusions management, and non-destructive real-time live sync across all 13 routes.
+
+
+## Constraints
+
+- Maintain EN 301 549 / WCAG 2.1 AA contrast in Light and Dark themes using semantic `gc-*` tokens only.
+- Keep CSS, JS, and HTML in dedicated asset files under `src/groundcontrol/dashboard/assets/`.
+- Never access `engine.repo.*` from dashboard pages (Law of Demeter).
+
+## Requirements
+
+### Requirement: REQ-01 (`ubiquitous`)
+
+The dashboard SHALL be installable as optional extra `groundcontrol[ui]`, bind to `127.0.0.1` by default, escape untrusted text against XSS, and strictly disable mutating controls in `--read-only` mode.
+
+### Requirement: REQ-02 (`ubiquitous`)
+
+Every dashboard page MUST prevent unbounded infinite scrolling by using bounded viewport containers (`.gc-master-pane`, `.gc-scroll-pane`) paired with search/filtering, collapsible grouping, pagination (`render_pagination_bar`), or a single-workflow blueprint selector.
+
+### Requirement: REQ-03 (`ubiquitous`)
+
+Lean & Formal Explorer (`/lean`) SHALL group artifacts under collapsible Lean module accordions and render live-extracted formatted Lean 4 source code, docstrings, line numbers, clickable Imports/Used-By links, formalized specs, and conformance test links.
+
+### Requirement: REQ-04 (`ubiquitous`)
+
+Exclusions & Ignores (`/exclusions`) SHALL provide 4 live KPIs, an Add Rule form with live impact preview and mandatory reason, a filterable paginated Configured Rules tab, a Live Excluded Preview tab, and an Inline Directives Guide & scanner.
+
+### Requirement: REQ-05 (`event_driven`)
+
+When `.spec/`, `formal/**/*.lean`, `docs/**/*.md`, search indexes, or required Python files change on disk, all 13 dashboard routes SHALL update live without manual browser reloads while preserving active form inputs, search filters, pagination pages, selections, and in-progress approval notes.
+
+### Requirement: REQ-06 (`ubiquitous`)
+
+Overview (`/`), Specifications (`/specs`), Knowledge Graph (`/graph`), and Workflows (`/workflows`) SHALL visualize the Trunk-Branch-Leaf tree, Dual Lean overlay, inline Start Workflow Task form, and separate 3-dimension coverage KPIs.
+
+### Requirement: R8 (`event_driven`)
+
+WHEN a route loads, the dashboard SHALL show a delayed accessible skeleton before slow work, honor reduced motion and clear on success or error without masking live updates.
+
+### Requirement: REQ-19 (`event_driven`)
+
+WHEN a large graph opens, the explorer SHALL show a bounded neighborhood, name the active scope, support focus by ID or title, full graph, filters, reset and explicit impact analysis without rereading policies for every node.
+
+### Requirement: REQ-20 (`event_driven`)
+
+WHEN selecting or opening a specification, the hierarchy SHALL reveal and mark its path, preserve expanded branches across filtering and live refresh, and avoid rebuilding the tree on selection.
+
+## Scenarios
+
+#### Scenario: Paginate large code bindings list
+- **GIVEN** A project has more than 15 registered Python code bindings
+- **WHEN** A supervisor opens `/bindings`
+- **THEN** The left pane renders at most 15 items per page with Previous/Next pagination controls and search/status filters
+
+#### Scenario: Non-destructive live refresh preserves user work
+- **GIVEN** A supervisor is typing feedback in `/approvals` or drafting an exclusion rule in `/exclusions`
+- **WHEN** An agent creates a new approval or updates a backend file
+- **THEN** The page updates its live list/KPIs automatically while preserving the supervisor's unsaved text input
+
+#### Scenario: Enforce read-only mode across mutating pages
+- **GIVEN** The dashboard is started with `--read-only`
+- **WHEN** A user visits `/approvals`, `/workflows`, `/exclusions`, or `/docs`
+- **THEN** All mutating buttons are disabled and state mutations are rejected
+
+#### Scenario: TSK-008
+- **GIVEN** a slow dashboard route
+- **WHEN** the user navigates
+- **THEN** a busy placeholder appears and clears when the route settles
+
+#### Scenario: Explore a dense graph
+- **GIVEN** a dense project
+- **WHEN** the user focuses a node and resets
+- **THEN** the local view is restored and hidden nodes remain discoverable
+
+#### Scenario: Retain the selected path
+- **GIVEN** two expanded branches
+- **WHEN** the user selects a nested leaf and clears a filter
+- **THEN** the selected leaf remains visible and the other branch stays open
+
+## Assumptions
+
+- Dashboard operates locally against the workspace `.spec/` directory.
+
+## Out Of Scope
+
+- Multi-tenant cloud hosting or remote internet exposure without reverse-proxy auth.
+
+## Code Bindings
+
+- `B005` → `groundcontrol.dashboard.app.register_all_pages` in `src/groundcontrol/dashboard/app.py` (`resolved`)
+- `B093` → `groundcontrol.dashboard.app.run_dashboard` in `src/groundcontrol/dashboard/app.py` (`resolved`)
+- `B100` → `groundcontrol.dashboard.layout.status_badge` in `src/groundcontrol/dashboard/layout.py` (`resolved`)
+- `B101` → `groundcontrol.dashboard.layout.app_shell` in `src/groundcontrol/dashboard/layout.py` (`resolved`)
+- `B105` → `groundcontrol.dashboard.pages.graph.register_graph_page` in `src/groundcontrol/dashboard/pages/graph.py` (`resolved`)
+- `B108` → `groundcontrol.dashboard.pages.overview.register_overview_page` in `src/groundcontrol/dashboard/pages/overview.py` (`resolved`)
+- `B110` → `groundcontrol.dashboard.pages.specifications.register_specifications_pages` in `src/groundcontrol/dashboard/pages/specifications.py` (`resolved`)
+- `B113` → `groundcontrol.dashboard.state.DashboardContext` in `src/groundcontrol/dashboard/state.py` (`resolved`)
+- `B114` → `groundcontrol.dashboard.state.configure_context` in `src/groundcontrol/dashboard/state.py` (`resolved`)
+- `B115` → `groundcontrol.dashboard.state.get_context` in `src/groundcontrol/dashboard/state.py` (`resolved`)
+- `B195` → `groundcontrol.dashboard.layout.render_pagination_bar` in `src/groundcontrol/dashboard/layout.py` (`resolved`)
+- `B229` → `groundcontrol.dashboard.layout.loading_page` in `src/groundcontrol/dashboard/layout.py` (`resolved`)
+
+## Outgoing Relations
+
+- `parent_of` → [S032 — Route-specific dashboard loading skeletons](../entities/s032-route-specific-dashboard-loading-skeletons.md)
+
+## Backlinks (Referenced By)
+
+- [DOM003 — Frontend Dashboard (NiceGUI)](../entities/dom003-frontend-dashboard-nicegui.md) (`parent_of`)
+- [S005 — Frontend Notification and Before/After Diff Approval Gate](../entities/s005-frontend-notification-and-before-after-diff-approval-gate.md) (`depends_on`)
+- [S009 — Documentation RAG and Hybrid Search via Google Gemini Embedding 2](../entities/s009-documentation-rag-and-hybrid-search-via-google-gemini-embedding-.md) (`depends_on`)
+- [S010 — Modern Baseline CSS Design System for Frontend](../entities/s010-modern-baseline-css-design-system-for-frontend.md) (`refines`)
+- [S011 — Karpathy LLM Wiki Hierarchical Documentation Architecture](../entities/s011-karpathy-llm-wiki-hierarchical-documentation-architecture.md) (`depends_on`)
+- [S012 — EU Accessibility Compliance (EN 301 549 / WCAG 2.1 AA) and Automated Contrast Auditing](../entities/s012-eu-accessibility-compliance-en-301-549-wcag-2-1-aa-and-automated.md) (`constrains`)
+- [S015 — Service Layer Architecture, Encapsulation, and Zero-Leak Boundaries](../entities/s015-service-layer-architecture-encapsulation-and-zero-leak-boundarie.md) (`constrains`)
+- [S021 — Persistent Frontend User Preferences Across Sessions](../entities/s021-persistent-frontend-user-preferences-across-sessions.md) (`constrains`)
+- [S023 — Hierarchical Trunk-Branch-Leaf Grounding for Specifications and Dual Lean 4 Artifacts](../concepts/s023-hierarchical-trunk-branch-leaf-grounding-for-specifications-and-.md) (`constrains`)
+- [THM007 — Read-Only Dashboard Mutation Guard Theorem](../concepts/thm007-read-only-dashboard-mutation-guard-theorem.md) (`formalizes`)
+- [S026 — File, Symbol, and Inline Code Exclusion Rules & Dedicated Management Page](../entities/s026-file-symbol-and-inline-code-exclusion-rules-dedicated-management.md) (`depends_on`)
+- [THM033 — Only pending loads past the delay show a skeleton](../concepts/thm033-only-pending-loads-past-the-delay-show-a-skeleton.md) (`formalizes`)
+
+---
+Navigation: [Wiki Index](../../index.md) | [Project Overview](../overviews/project-overview.md)

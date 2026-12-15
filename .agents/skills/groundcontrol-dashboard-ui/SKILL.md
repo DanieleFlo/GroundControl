@@ -1,0 +1,48 @@
+---
+name: groundcontrol-dashboard-ui
+description: Repo-local skill for developing GroundControl's own NiceGUI dashboard — Baseline CSS (`@layer`, OKLCH tokens, dark-mode `color-mix()` re-declaration), EU EN 301 549 / WCAG 2.1 AA contrast auditing, bounded layouts, real-time live sync, and NiceGUI testing patterns. Activate when editing `src/groundcontrol/dashboard/` or `tests/test_accessibility.py`.
+scope: repo-local
+---
+
+# GroundControl Dashboard UI & Accessibility Guide (Repo-Local)
+
+This skill applies **only** to developing GroundControl's own NiceGUI frontend (`src/groundcontrol/dashboard/`). It is intentionally NOT bundled into external projects initialized via `groundcontrol init`.
+
+## 1. Strict Asset & Service Separation (`I005`, `I011`)
+
+- Keep all CSS, JS, and HTML templates in dedicated files under `src/groundcontrol/dashboard/assets/` (`tokens.css`, `layout.css`, `components.css`, etc.) and `src/groundcontrol/services/templates/`.
+- Dashboard pages are **thin presentation adapters**: call only public `GroundControlEngine` methods—never access `engine.repo.*` or mutate `.spec/` directly.
+- Respect read-only mode (`S007`) and persist user preferences (`S021`, e.g. dark/light theme) via engine preference methods.
+
+## 2. Google Modern Web Baseline CSS & EU Accessibility (`I006`, `I010`, `S012`)
+
+- Use `@layer` cascade layers, OKLCH semantic tokens, `color-scheme: light dark`, `@container` queries, `:focus-visible`, and `prefers-reduced-motion`.
+- **CRITICAL dark-mode rule:** Every derived `color-mix()` CSS custom property declared in `:root` MUST be re-declared inside `body.body--dark` so CSS variable inheritance computes against dark-mode tokens!
+- **NEVER use hardcoded static Tailwind color classes** (like `text-gray-600`, `bg-slate-100`, `text-emerald-700`) in dashboard Python files—always use semantic CSS classes backed by tokens.
+- Verify both Light and Dark themes pass EU EN 301 549 / WCAG 2.1 Level AA contrast ratios via `uv run --no-sync pytest tests/test_accessibility.py`.
+
+## 3. Bounded Viewport Layouts & Pagination (`S007`)
+
+Avoid unbounded infinite scrolling lists across all pages:
+- Use `.gc-master-pane`, `.gc-scroll-pane`, `.gc-scroll-pane-sm`, `.gc-lean-code`, and `.gc-pagination-bar`.
+- Reuse the shared `render_pagination_bar(...)` helper from `src/groundcontrol/dashboard/layout.py`.
+
+## 4. Non-Destructive Real-Time Live Sync
+
+All 13 routes use `app_shell(...)` which yields a `_LiveSyncHandle` polling lightweight `compute_state_token()` every `1.5s`:
+
+```python
+with app_shell(engine, title="...", active_path="...") as live:
+    ...
+    live.on_change(refresh_panel)
+```
+
+- Refresh ONLY dynamic display containers—never reset active form inputs, search boxes, pagination cursors, selected items, or in-progress `/approvals` reviewer notes.
+- In `/approvals`, approving/rejecting a pending request MUST keep the user on the `pending` tab if other pending approvals remain.
+
+## 5. NiceGUI Testing Patterns
+
+- Run NiceGUI `user_simulation()` inside `asyncio.run(...)` (do NOT use `@pytest.mark.asyncio`).
+- Call `dash_app.register_all_pages(force=True)` inside `user_simulation()`.
+- Wrap programmatic `.set_value(...)` calls in `with user.client:`.
+- Because `user.find(...).elements` returns an unordered `set`, locate inputs by `placeholder` or specific props rather than positional indexing.

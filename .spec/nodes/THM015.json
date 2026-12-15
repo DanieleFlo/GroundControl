@@ -1,0 +1,26 @@
+{
+  "created_at": "2026-12-14T16:07:55.137726Z",
+  "history": [],
+  "id": "THM015",
+  "kind": "theorem",
+  "payload": {
+    "assumptions": [
+      "Standard Lean 4 core axioms only (zero sorry, zero custom axioms)"
+    ],
+    "lean_theorem": "GroundControl.Storage.adapters_mutate_only_via_service_layer",
+    "module": "GroundControl.Storage",
+    "path": "formal/GroundControl/Storage.lean",
+    "statement": "theorem adapters_mutate_only_via_service_layer : CLI and Dashboard adapters never call repository directly"
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "groundcontrol.formal.s015",
+  "status": "active",
+  "title": "Service Layer Boundary & Zero-Leak Adapter Theorem",
+  "updated_at": "2026-12-14T16:07:55.137732Z"
+}

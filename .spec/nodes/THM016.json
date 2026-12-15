@@ -1,0 +1,26 @@
+{
+  "created_at": "2026-12-14T16:07:55.226213Z",
+  "history": [],
+  "id": "THM016",
+  "kind": "theorem",
+  "payload": {
+    "assumptions": [
+      "Standard Lean 4 core axioms only (zero sorry, zero custom axioms)"
+    ],
+    "lean_theorem": "GroundControl.Verification.full_coverage_iff_zero_uncovered",
+    "module": "GroundControl.Verification",
+    "path": "formal/GroundControl/Verification.lean",
+    "statement": "theorem full_coverage_iff_zero_uncovered : passes -> zero uncovered symbols /\\ 100.00% statements /\\ 0 ResourceWarnings /\\ 0 ruff errors"
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "groundcontrol.formal.s016",
+  "status": "active",
+  "title": "100% Coverage & Zero-Warning Quality Gate Theorem",
+  "updated_at": "2026-12-14T16:07:55.226219Z"
+}

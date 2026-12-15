@@ -1,0 +1,249 @@
+"""Comprehensive tests for Karpathy LLM Wiki compilation, ingestion, querying, linting, and CLI."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+from typer.testing import CliRunner
+
+from groundcontrol.cli.app import app
+from groundcontrol.ir.models import EdgeType, NodeKind, PolicyConfig, PolicyMode
+from groundcontrol.services.engine import GroundControlEngine
+from groundcontrol.services.wiki import slugify
+
+runner = CliRunner()
+
+
+def test_wiki_compile_ingest_query_lint_and_edge_cases(tmp_path: Path) -> None:
+    assert slugify("Hello, World! 123") == "hello-world-123"
+    assert slugify("!!!") == "untitled"
+
+    eng = GroundControlEngine(tmp_path)
+    eng.init_project(
+        project_name="WikiDemo",
+        description="Karpathy LLM Wiki demo",
+        write_agents_md=False,
+        write_docs=False,
+    )
+
+    # Empty state before compile
+    assert eng.wiki.read_log() == []
+    assert eng.wiki.list_pages()["navigation"] == []
+    assert eng.wiki.read_page("../../etc/passwd")["ok"] is False
+    assert eng.wiki.read_page("index.md")["ok"] is False
+
+    # Seed entities, concepts, comparisons, code bindings, and edges
+    eng.create_node(
+        node_id="PRJ001",
+        kind=NodeKind.project,
+        title="Wiki Project",
+        scope="wiki",
+        payload={"intent": "Root project"},
+    )
+    eng.create_node(
+        node_id="S001",
+        kind=NodeKind.contract,
+        title="Core Contract",
+        scope="wiki.core",
+        parent_id="PRJ001",
+        policy=PolicyConfig(mode=PolicyMode.approval_required, reason="Stable"),
+        payload={"intent": "Enforce contract", "rules": ["Rule A"], "owner": "core-team"},
+    )
+    eng.create_node(
+        node_id="C001",
+        kind=NodeKind.invariant,
+        title="Consistency Invariant",
+        scope="wiki.core",
+        parent_id="PRJ001",
+        payload={"intent": "Never contradict"},
+    )
+    eng.create_node(
+        node_id="DEC001",
+        kind=NodeKind.decision,
+        title="JSON vs SQLite Comparison",
+        scope="wiki.storage",
+        parent_id="PRJ001",
+        payload={"rationale": "JSON authoritative with SQLite derived index"},
+    )
+    eng.add_edge(source="C001", target="S001", edge_type=EdgeType.constrains, reason="Applies globally")
+    src = tmp_path / "mod.py"
+    src.write_text("def run():\n    return 1\n", encoding="utf-8")
+    eng.bindings.register_binding("S001", "mod.py", "mod.run")
+
+    # Compile LLM Wiki
+    comp = eng.wiki.compile_wiki()
+    assert comp["counts"]["overviews"] == 7
+    assert comp["counts"]["entities"] == 2
+    assert comp["counts"]["concepts"] == 1
+    assert comp["counts"]["comparisons"] == 1
+    assert (tmp_path / "docs" / "index.md").is_file()
+    assert (tmp_path / "docs" / "log.md").is_file()
+
+    # Lint cleanly on freshly compiled wiki
+    lint_ok = eng.wiki.lint_wiki()
+    assert lint_ok["ok"] is True
+    assert lint_ok["issues_count"] == 0
+
+    # Delete a node and recompile -> prunes stale compiled page
+    eng.create_node(node_id="S999", kind=NodeKind.spec, title="Temp Spec", parent_id="PRJ001")
+    eng.wiki.compile_wiki(log_event=False)
+    eng.delete_node("S999", bypass_approval=True)
+    comp2 = eng.wiki.compile_wiki(log_event=False)
+    assert comp2["pruned"] == 1
+
+    # Ingest raw markdown source + binary source + immutability protection + missing file
+    with pytest.raises(ValueError, match="not found"):
+        eng.wiki.ingest_raw(tmp_path / "missing.md")
+
+    raw_note = tmp_path / "research_note.md"
+    raw_note.write_text("# Research Note\n\nImportant insights about LLM Wiki.\n", encoding="utf-8")
+    ing = eng.wiki.ingest_raw(raw_note, title="Research Note", related_ids=["S001"])
+    assert ing["raw_path"].startswith("docs/raw/")
+    assert ing["summary_path"].startswith("docs/wiki/summaries/")
+
+    # Re-ingesting same raw name is rejected (immutable Layer 1)
+    with pytest.raises(ValueError, match="immutable"):
+        eng.wiki.ingest_raw(raw_note, title="Research Note")
+
+    # Binary raw source (no text excerpt)
+    raw_bin = tmp_path / "diagram.png"
+    raw_bin.write_bytes(b"\x89PNG\r\n")
+    ing_bin = eng.wiki.ingest_raw(raw_bin, title="Diagram Asset")
+    assert ing_bin["raw_path"].endswith(".png")
+
+    # Query wiki (index-first + search + log_query=True)
+    q_res = eng.query_wiki("Core Contract", mode="lexical", log_query=True)
+    assert q_res["index_present"] is True
+    assert q_res["index_matches"]
+    assert any(e["action"] == "query" for e in eng.wiki.read_log())
+
+    # List & read pages
+    pages = eng.wiki.list_pages()
+    assert len(pages["raw"]) == 2
+    assert eng.wiki.read_page("index.md")["ok"] is True
+
+    # Introduce all lint conditions: broken link, external link, unindexed page, orphan page,
+    # missing raw summary, stale snapshot, and graph contradiction
+    unindexed = tmp_path / "docs" / "wiki" / "entities" / "orphan-manual.md"
+    unindexed.write_text(
+        "---\nsnapshot: stale123\n---\n\n# Orphan Page\n\n"
+        "[Broken](./does-not-exist.md) [External](https://example.com)\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "docs" / "raw" / "unsummarized.md").write_text("# Raw Only\n", encoding="utf-8")
+    eng.add_edge(source="S001", target="C001", edge_type=EdgeType.contradicts, reason="Conflict")
+    lint_bad = eng.wiki.lint_wiki(log_event=False)
+    assert lint_bad["ok"] is False
+    assert lint_bad["broken_links"]
+    assert lint_bad["unindexed_pages"]
+    assert lint_bad["orphan_pages"]
+    assert lint_bad["missing_raw_summaries"]
+    assert lint_bad["stale_pages"]
+    assert lint_bad["contradictions"]
+
+
+def test_wiki_cli_commands(tmp_path: Path) -> None:
+    p = str(tmp_path)
+    assert runner.invoke(app, ["-p", p, "init", "--name", "CLIDocs"]).exit_code == 0
+    assert (
+        runner.invoke(
+            app,
+            [
+                "-p",
+                p,
+                "node",
+                "create",
+                "--id",
+                "S001",
+                "--title",
+                "Alpha",
+                "--intent",
+                "Alpha specification.",
+                "--req",
+                "REQ-01|The system SHALL satisfy alpha.",
+                "--scenario",
+                "Alpha check|Given ready|When run|Then passes",
+            ],
+        ).exit_code
+        == 0
+    )
+    assert runner.invoke(app, ["-p", p, "wiki", "compile"]).exit_code == 0
+    assert runner.invoke(app, ["-p", p, "wiki", "lint"]).exit_code == 0
+    assert runner.invoke(app, ["-p", p, "wiki", "index"]).exit_code == 0
+
+    raw_src = tmp_path / "brief.md"
+    raw_src.write_text("# Brief\n\nSummary text.\n", encoding="utf-8")
+    assert runner.invoke(app, ["-p", p, "wiki", "ingest", str(raw_src), "--related", "S001"]).exit_code == 0
+    assert runner.invoke(app, ["-p", p, "wiki", "ingest", str(tmp_path / "missing.md")]).exit_code == 1
+
+    res_q = runner.invoke(app, ["-p", p, "wiki", "query", "Alpha", "--mode", "lexical", "--log"])
+    assert res_q.exit_code == 0
+    assert json.loads(res_q.stdout)["data"]["index_present"] is True
+
+    res_log = runner.invoke(app, ["-p", p, "wiki", "log"])
+    assert res_log.exit_code == 0
+    assert json.loads(res_log.stdout)["data"]["count"] >= 3
+
+    # Break wiki lint -> exit code 1
+    (tmp_path / "docs" / "raw" / "extra.md").write_text("# Unsummarized\n", encoding="utf-8")
+    assert runner.invoke(app, ["-p", p, "wiki", "lint"]).exit_code == 1
+
+
+def test_full_docs_and_agents_md_generation_from_ir(tmp_path: Path) -> None:
+    """Verify clicking Generate Docs & AGENTS.md (or `generate_docs()`) reproduces all docs/ and root AGENTS.md from `.spec/`."""
+    eng = GroundControlEngine(tmp_path)
+    eng.init_project(project_name="GenDocsDemo", description="IR-generated docs & AGENTS.md", write_agents_md=False)
+
+    # Reading AGENTS.md before generation fails cleanly
+    assert eng.wiki.read_page("AGENTS.md")["ok"] is False
+
+    eng.create_instruction(instruction="Keep everything strictly in English.", category="coding_convention")
+    # Add both an advisory notification suggestion AND a resolved actionable suggestion
+    eng.submit_suggestion(
+        title="Advisory Note",
+        problem="Minor UX friction",
+        proposal="Polish label",
+        category="ui",
+        request_approval=False,
+        log_to_wiki=False,
+    )
+    apr_res = eng.submit_suggestion(
+        title="Actionable CLI Improvement",
+        problem="Need inline patch flag",
+        proposal="Add --patch option",
+        category="cli",
+        request_approval=True,
+        log_to_wiki=False,
+    )
+    eng.approvals.approve(apr_res["approval_id"], selected_option="implement", note="Approved")
+
+    # Generate all docs + AGENTS.md from IR
+    gen = eng.generate_docs(include_agents_md=True)
+    assert gen["agents_md"]["path"] == "AGENTS.md"
+    assert gen["fts5_indexed"] > 0
+
+    agents_read = eng.wiki.read_page("AGENTS.md")
+    assert agents_read["ok"] is True
+    assert "GenDocsDemo — Repository Agent Protocol" in agents_read["content"]
+    assert "Keep everything strictly in English." in agents_read["content"]
+    assert "spec coverage" in agents_read["content"]
+    assert "spec formal list" in agents_read["content"]
+
+    # Compiled agent-suggestions overview contains both actionable proposal & advisory notification
+    sugg_page = eng.wiki.read_page("wiki/overviews/agent-suggestions.md")
+    assert sugg_page["ok"] is True
+    assert "Actionable CLI Improvement" in sugg_page["content"]
+    assert "Advisory Note" in sugg_page["content"]
+
+    # Navigation group exposes AGENTS.md for live preview in `/docs`
+    nav_paths = [item["rel_path"] for item in eng.wiki.list_pages()["navigation"]]
+    assert "AGENTS.md" in nav_paths
+
+    # Verify `--no-agents-md` option skips regenerating AGENTS.md
+    (tmp_path / "AGENTS.md").write_text("CUSTOM", encoding="utf-8")
+    res_no = runner.invoke(app, ["-p", str(tmp_path), "wiki", "compile", "--no-agents-md"])
+    assert res_no.exit_code == 0
+    assert (tmp_path / "AGENTS.md").read_text(encoding="utf-8") == "CUSTOM"
+

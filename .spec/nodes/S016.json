@@ -1,0 +1,84 @@
+{
+  "created_at": "2026-12-14T11:34:37.161972Z",
+  "history": [
+    {
+      "approval_id": null,
+      "note": "Migrate mutable S016 to standardized SDD v1 schema (OpenSpec + EARS + Given/When/Then + DbC) per S027",
+      "payload": {
+        "hygiene_rules": [
+          "All SQLite connections (`SearchIndex._session`, `RAGService._session`) MUST use `contextlib.closing` so pytest passes with `-W error::ResourceWarning`.",
+          "Multi-step E2E CLI+UI workflows live in `tests/test_e2e_workflows.py` using NiceGUI `user_simulation`.",
+          "Use `uv run --no-sync` on Windows when `spec dashboard` is running to prevent executable lock errors (`os error 32`)."
+        ],
+        "intent": "Enforce comprehensive automated quality gates across unit, service, CLI, NiceGUI UI, E2E multi-step workflows, and EU accessibility tests.",
+        "verification_commands": [
+          "uv run --no-sync pytest --cov=src/groundcontrol --cov-report=term-missing --cov-fail-under=100 -W error::ResourceWarning",
+          "uv run --no-sync ruff check .",
+          "uv run --no-sync spec wiki compile && uv run --no-sync spec wiki lint",
+          "uv run --no-sync spec audit",
+          "uv run --no-sync spec run"
+        ]
+      },
+      "policy": {
+        "mode": "mutable",
+        "reason": ""
+      },
+      "revision": 1,
+      "status": "active",
+      "timestamp": "2026-12-15T08:45:51.696412Z",
+      "title": "End-to-End Verification, 100% Coverage, and Clean Resource Hygiene"
+    }
+  ],
+  "id": "S016",
+  "kind": "spec",
+  "payload": {
+    "acceptance_criteria": [],
+    "assumptions": [
+      "Use `uv run --no-sync` on Windows when `spec dashboard` is running to avoid executable lock errors."
+    ],
+    "constraints": [],
+    "intent": "Enforce automated 100.00% statement coverage, zero warnings, zero lint errors, E2E multi-step workflows, and EU accessibility quality gates across the repository.",
+    "notes": {},
+    "out_of_scope": [
+      "Performance load-testing against multi-million-file monorepos."
+    ],
+    "requirements": [
+      {
+        "id": "REQ-01",
+        "pattern": "ubiquitous",
+        "statement": "The test suite MUST achieve 100.00% pytest statement coverage across `src/groundcontrol/` with `-W error::ResourceWarning`."
+      },
+      {
+        "id": "REQ-02",
+        "pattern": "ubiquitous",
+        "statement": "All SQLite connections MUST be closed deterministically via `contextlib.closing`."
+      },
+      {
+        "id": "REQ-03",
+        "pattern": "ubiquitous",
+        "statement": "Before completing any task or commit, `ruff check .`, `spec coverage`, `spec audit`, `spec wiki lint`, and `spec run` MUST all pass with zero errors."
+      }
+    ],
+    "scenarios": [
+      {
+        "and_also": [],
+        "given": "Code and specification changes are ready for verification",
+        "name": "Enforce full quality gate before release",
+        "then": "All tests pass at 100.00% coverage with zero ResourceWarnings, zero Ruff issues, and zero audit errors",
+        "when": "The verification suite (`pytest --cov-fail-under=100 -W error::ResourceWarning`, `ruff check .`, `spec audit`, `spec run`) executes"
+      }
+    ],
+    "spec_schema": "sdd-v1"
+  },
+  "policy": {
+    "mode": "mutable",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 2,
+  "schema_version": 1,
+  "scope": "groundcontrol.quality",
+  "status": "active",
+  "title": "End-to-End Verification, 100% Coverage, and Clean Resource Hygiene",
+  "updated_at": "2026-12-15T08:45:51.696424Z"
+}

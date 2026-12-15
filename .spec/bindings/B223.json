@@ -1,0 +1,18 @@
+{
+  "ast_hash": "50b339c3d0ba07c2bbd785ea789642d3ded279685ad2e1684e7ceb6d79fc6269",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B223",
+  "kind": "class",
+  "language": "python",
+  "line_end": 27,
+  "line_start": 22,
+  "path": "src/groundcontrol/services/skills.py",
+  "qualified_name": "groundcontrol.services.skills.SkillTarget",
+  "signature_hash": "b2797026206352493f8de9e619465d8c7f20b507ee55fe0a9505f851dc00ef2e",
+  "source_hash": "6496aeb8e6afc35a13925eb9bc848a531b87b84352aa99096afca08abc30deb2",
+  "spec_id": "S028",
+  "status": "resolved",
+  "updated_at": "2026-12-15T12:21:51.016683Z"
+}

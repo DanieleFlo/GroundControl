@@ -1,0 +1,18 @@
+{
+  "ast_hash": "631c1b4f9f797c5c828ec6568fa07ead70ba70861b7c52dc936e3176ac3f6057",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B082",
+  "kind": "class",
+  "language": "python",
+  "line_end": 61,
+  "line_start": 49,
+  "path": "src/groundcontrol/dashboard/accessibility.py",
+  "qualified_name": "groundcontrol.dashboard.accessibility.RGBA",
+  "signature_hash": "93b99c4887352790bb22cebcc1867ea277e3de2d27e9cb594be2ee09f11d1e27",
+  "source_hash": "01c1165e12c0454e759f4b9cf8be9ae423e3ab905ae0f8475e968396a70278ab",
+  "spec_id": "S012",
+  "status": "resolved",
+  "updated_at": "2026-12-15T12:21:49.969552Z"
+}

@@ -1,0 +1,26 @@
+{
+  "created_at": "2026-12-14T16:07:54.400352Z",
+  "history": [],
+  "id": "THM006",
+  "kind": "theorem",
+  "payload": {
+    "assumptions": [
+      "Standard Lean 4 core axioms only (zero sorry, zero custom axioms)"
+    ],
+    "lean_theorem": "GroundControl.Governance.all_hitl_categories_share_freshness_gate",
+    "module": "GroundControl.Governance",
+    "path": "formal/GroundControl/Governance.lean",
+    "statement": "theorem all_hitl_categories_share_freshness_gate : executeApproval cat status expRev curRev = .executed <-> status = .pending /\\ expRev = curRev"
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "groundcontrol.formal.s006",
+  "status": "active",
+  "title": "Multi-Category Uniform HITL Freshness Gate Theorem",
+  "updated_at": "2026-12-14T16:07:54.400358Z"
+}

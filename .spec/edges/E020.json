@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-14T10:40:21.239948Z",
+  "id": "E020",
+  "origin": "declared",
+  "reason": "Compiler resolves AST bindings and fingerprints",
+  "revision": 1,
+  "source": "S002",
+  "target": "S004",
+  "type": "depends_on"
+}

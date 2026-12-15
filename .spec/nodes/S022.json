@@ -1,0 +1,194 @@
+{
+  "created_at": "2026-12-14T11:52:40.699033Z",
+  "history": [
+    {
+      "approval_id": "APR-009",
+      "note": "",
+      "payload": {
+        "intent": "Enable AI coding agents to log real workflow/DX friction encountered while using the repository and send structured improvement proposals directly to the Frontend Notification Center (and optionally the HITL Approvals queue).",
+        "requirements": [
+          "Expose `spec suggest --title ... --problem ... --proposal ... [--category ...] [--request-approval]` in the CLI and `GroundControlEngine.submit_suggestion(...)` in the Service Layer.",
+          "Every suggestion emits a persistent `NotificationEvent(kind='agent_suggestion')` that appears live in the NiceGUI header notification drawer and `/approvals` notifications tab.",
+          "When `request_approval=True`, also create an `ApprovalRequest(category='agent_decision_request')` with actionable options (`implement`, `backlog`, `dismiss`) so the human user can decide directly in `/approvals/{id}`.",
+          "Record every suggestion chronologically in `docs/log.md` so future agent sessions can review open DX friction and past proposals."
+        ]
+      },
+      "policy": {
+        "mode": "inherit",
+        "reason": ""
+      },
+      "revision": 1,
+      "status": "active",
+      "timestamp": "2026-12-14T16:18:49.329817Z",
+      "title": "Agent Friction Notes and Frontend Improvement Notifications"
+    },
+    {
+      "approval_id": "APR-015",
+      "note": "",
+      "payload": {
+        "approval_implementation_hook": "When a user approves an agent_decision_request with selected_option == 'implement', the Service Layer automatically materializes a new active leaf SpecNode (anchored to the target parent/domain with 0 code bindings), immediately dropping Spec->Code Grounding below 100% and triggering E502 until the feature is implemented and bound.",
+        "intent": "Enable AI coding agents to log real workflow/DX friction encountered while using the repository and send structured improvement proposals directly to the Frontend Notification Center (and optionally the HITL Approvals queue).",
+        "requirements": [
+          "Expose `spec suggest --title ... --problem ... --proposal ... [--category ...] [--request-approval]` in the CLI and `GroundControlEngine.submit_suggestion(...)` in the Service Layer.",
+          "Every suggestion emits a persistent `NotificationEvent(kind='agent_suggestion')` that appears live in the NiceGUI header notification drawer and `/approvals` notifications tab.",
+          "When `request_approval=True`, also create an `ApprovalRequest(category='agent_decision_request')` with actionable options (`implement`, `backlog`, `dismiss`) so the human user can decide directly in `/approvals/{id}`.",
+          "Record every suggestion chronologically in `docs/log.md` so future agent sessions can review open DX friction and past proposals."
+        ]
+      },
+      "policy": {
+        "mode": "inherit",
+        "reason": ""
+      },
+      "revision": 2,
+      "status": "active",
+      "timestamp": "2026-12-15T08:53:11.902017Z",
+      "title": "Agent Friction Notes and Frontend Improvement Notifications"
+    },
+    {
+      "approval_id": "APR-018",
+      "note": "",
+      "payload": {
+        "acceptance_criteria": [],
+        "approval_implementation_hook": "When a user approves an agent_decision_request with selected_option == 'implement', the Service Layer automatically materializes a new active leaf SpecNode (anchored to the target parent/domain with 0 code bindings), immediately dropping Spec->Code Grounding below 100% and triggering E502 until the feature is implemented and bound.",
+        "assumptions": [
+          "Suggestions remain open at all times so agents continuously surface real repository friction."
+        ],
+        "constraints": [],
+        "errors": [
+          "Validation error on empty title/problem/proposal"
+        ],
+        "inputs": [
+          "title: str",
+          "problem: str",
+          "proposal: str",
+          "category: str",
+          "request_approval: bool"
+        ],
+        "intent": "Enable AI agents to submit real DX friction notes and improvement proposals to the frontend Notification Center and HITL Approvals queue, automatically materializing an ungrounded leaf spec when approved with `implement`.",
+        "notes": {},
+        "out_of_scope": [
+          "Auto-implementing code without human approval."
+        ],
+        "outputs": [
+          "Persisted NotificationEvent (`agent_suggestion`), chronological `docs/log.md` entry, and optional ApprovalRequest (`agent_decision_request`)"
+        ],
+        "postconditions": [
+          "Every `spec suggest` reaches the frontend via notification drawer or approval queue.",
+          "Approving an `agent_decision_request` with `selected_option == 'implement'` creates a new active ungrounded leaf spec, immediately lowering Spec->Code Grounding below 100% until implemented and bound."
+        ],
+        "preconditions": [
+          "Project is initialized under `.spec/`."
+        ],
+        "requirements": [
+          {
+            "id": "REQ-01",
+            "pattern": "event_driven",
+            "statement": "When an agent runs `spec suggest`, the system SHALL emit a persistent `NotificationEvent(kind='agent_suggestion')` and append an entry to `docs/log.md`."
+          },
+          {
+            "id": "REQ-02",
+            "pattern": "optional",
+            "statement": "Where `--request-approval` is set, the system SHALL also create an `ApprovalRequest(category='agent_decision_request')` with actionable options (`implement`, `backlog`, `dismiss`)."
+          },
+          {
+            "id": "REQ-03",
+            "pattern": "event_driven",
+            "statement": "When a human approves an `agent_decision_request` selecting `implement`, the Service Layer SHALL automatically materialize a new active leaf `SpecNode` with 0 bindings so coverage visibly drops (E502) until implemented."
+          }
+        ],
+        "scenarios": [
+          {
+            "and_also": [],
+            "given": "Workspace has 100% Spec->Code Grounding and an agent submits a suggestion with `--request-approval`",
+            "name": "Approve suggestion with implement drops spec grounding",
+            "then": "A new active `SpecNode` is created with 0 bindings and `spec coverage` immediately reports it under `ungrounded_specs`",
+            "when": "The user approves the request with option `implement`"
+          }
+        ],
+        "spec_schema": "sdd-v1"
+      },
+      "policy": {
+        "mode": "inherit",
+        "reason": ""
+      },
+      "revision": 3,
+      "status": "active",
+      "timestamp": "2026-12-15T09:52:47.970621Z",
+      "title": "Agent Friction Notes and Frontend Improvement Notifications"
+    }
+  ],
+  "id": "S022",
+  "kind": "contract",
+  "payload": {
+    "acceptance_criteria": [],
+    "assumptions": [
+      "Suggestions remain open at all times so agents continuously surface real repository friction."
+    ],
+    "constraints": [],
+    "errors": [
+      "Validation error on empty title/problem/proposal"
+    ],
+    "inputs": [
+      "title: str",
+      "problem: str",
+      "proposal: str",
+      "category: str",
+      "request_approval: bool"
+    ],
+    "intent": "Enable AI agents to submit real DX friction notes and improvement proposals to the frontend Notification Center and HITL Approvals queue, automatically materializing an ungrounded leaf spec when approved with `implement`.",
+    "notes": {
+      "legacy_approval_implementation_hook": "When a user approves an agent_decision_request with selected_option == 'implement', the Service Layer automatically materializes a new active leaf SpecNode (anchored to the target parent/domain with 0 code bindings), immediately dropping Spec->Code Grounding below 100% and triggering E502 until the feature is implemented and bound."
+    },
+    "out_of_scope": [
+      "Auto-implementing code without human approval."
+    ],
+    "outputs": [
+      "Persisted NotificationEvent (`agent_suggestion`), chronological `docs/log.md` entry, and optional ApprovalRequest (`agent_decision_request`)"
+    ],
+    "postconditions": [
+      "Every `spec suggest` reaches the frontend via notification drawer or approval queue.",
+      "Approving an `agent_decision_request` with `selected_option == 'implement'` creates a new active ungrounded leaf spec, immediately lowering Spec->Code Grounding below 100% until implemented and bound."
+    ],
+    "preconditions": [
+      "Project is initialized under `.spec/`."
+    ],
+    "requirements": [
+      {
+        "id": "REQ-01",
+        "pattern": "event_driven",
+        "statement": "When an agent runs `spec suggest`, the system SHALL emit a persistent `NotificationEvent(kind='agent_suggestion')` and append an entry to `docs/log.md`."
+      },
+      {
+        "id": "REQ-02",
+        "pattern": "optional",
+        "statement": "Where `--request-approval` is set, the system SHALL also create an `ApprovalRequest(category='agent_decision_request')` with actionable options (`implement`, `backlog`, `dismiss`)."
+      },
+      {
+        "id": "REQ-03",
+        "pattern": "event_driven",
+        "statement": "When a human approves an `agent_decision_request` selecting `implement`, the Service Layer SHALL automatically materialize a new active leaf `SpecNode` with 0 bindings so coverage visibly drops (E502) until implemented."
+      }
+    ],
+    "scenarios": [
+      {
+        "and_also": [],
+        "given": "Workspace has 100% Spec->Code Grounding and an agent submits a suggestion with `--request-approval`",
+        "name": "Approve suggestion with implement drops spec grounding",
+        "then": "A new active `SpecNode` is created with 0 bindings and `spec coverage` immediately reports it under `ungrounded_specs`",
+        "when": "The user approves the request with option `implement`"
+      }
+    ],
+    "spec_schema": "sdd-v1"
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 4,
+  "schema_version": 1,
+  "scope": "groundcontrol.governance.feedback",
+  "status": "active",
+  "title": "Agent Friction Notes and Frontend Improvement Notifications",
+  "updated_at": "2026-12-15T09:52:47.970631Z"
+}

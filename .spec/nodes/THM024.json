@@ -1,0 +1,22 @@
+{
+  "created_at": "2026-12-14T16:42:42.264095Z",
+  "history": [],
+  "id": "THM024",
+  "kind": "theorem",
+  "payload": {
+    "module": "GroundControl.Storage",
+    "path": "formal/GroundControl/Storage.lean",
+    "statement": "theorem task_prefix_disjoint_from_test_prefix (num : Nat) : (TSK- ++ toString num) != (T ++ toString num)"
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "",
+  "status": "active",
+  "title": "Task Prefix Disjoint From Test Prefix Theorem",
+  "updated_at": "2026-12-14T16:42:42.264103Z"
+}

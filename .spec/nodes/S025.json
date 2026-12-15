@@ -1,0 +1,123 @@
+{
+  "created_at": "2026-12-14T16:41:24.537805Z",
+  "history": [
+    {
+      "approval_id": "APR-015",
+      "note": "",
+      "payload": {
+        "category": "workflow",
+        "intent": "Add spec workflow tasks [--state active|blocked_on_approval|completed|cancelled] to cli/commands/workflow.py returning compact task summaries.",
+        "problem": "While working intensively through T001 and T002, spec workflow list only returns workflow definitions and there is no dedicated spec workflow tasks command to list active/completed/blocked tasks with their current stages.",
+        "source_approval": "APR-014"
+      },
+      "policy": {
+        "mode": "mutable",
+        "reason": ""
+      },
+      "revision": 1,
+      "status": "active",
+      "timestamp": "2026-12-15T08:53:11.908089Z",
+      "title": "Add spec workflow tasks subcommand to list active and historical tasks"
+    },
+    {
+      "approval_id": "APR-018",
+      "note": "",
+      "payload": {
+        "acceptance_criteria": [],
+        "assumptions": [
+          "Approved from agent suggestion `APR-014`."
+        ],
+        "category": "workflow",
+        "constraints": [],
+        "intent": "Provide a dedicated read-only `spec workflow tasks` CLI subcommand to list and filter active, blocked, completed, and cancelled workflow tasks.",
+        "notes": {},
+        "out_of_scope": [
+          "Mutating or deleting tasks from the listing subcommand."
+        ],
+        "problem": "While working intensively through T001 and T002, spec workflow list only returns workflow definitions and there is no dedicated spec workflow tasks command to list active/completed/blocked tasks with their current stages.",
+        "requirements": [
+          {
+            "id": "REQ-01",
+            "pattern": "event_driven",
+            "statement": "When an agent runs `spec workflow tasks [--state <state>] [--workflow <wf_id>]`, the CLI SHALL return compact task summaries filtered strictly by the supplied criteria."
+          },
+          {
+            "id": "REQ-02",
+            "pattern": "ubiquitous",
+            "statement": "`spec workflow tasks` MUST be strictly read-only and MUST NOT mutate `.spec/spec.lock` or any task state."
+          }
+        ],
+        "scenarios": [
+          {
+            "and_also": [],
+            "given": "Workspace contains one `active` task and one `completed` task",
+            "name": "Filter workflow tasks by state",
+            "then": "Only the active task is returned with exit code 0 and `spec.lock` remains untouched",
+            "when": "An agent runs `spec workflow tasks --state active`"
+          }
+        ],
+        "source_approval": "APR-014",
+        "spec_schema": "sdd-v1"
+      },
+      "policy": {
+        "mode": "mutable",
+        "reason": ""
+      },
+      "revision": 2,
+      "status": "active",
+      "timestamp": "2026-12-15T09:52:47.975787Z",
+      "title": "Add spec workflow tasks subcommand to list active and historical tasks"
+    }
+  ],
+  "id": "S025",
+  "kind": "spec",
+  "payload": {
+    "acceptance_criteria": [],
+    "assumptions": [
+      "Approved from agent suggestion `APR-014`."
+    ],
+    "constraints": [],
+    "intent": "Provide a dedicated read-only `spec workflow tasks` CLI subcommand to list and filter active, blocked, completed, and cancelled workflow tasks.",
+    "notes": {
+      "legacy_category": "workflow",
+      "legacy_problem": "While working intensively through T001 and T002, spec workflow list only returns workflow definitions and there is no dedicated spec workflow tasks command to list active/completed/blocked tasks with their current stages.",
+      "legacy_source_approval": "APR-014"
+    },
+    "out_of_scope": [
+      "Mutating or deleting tasks from the listing subcommand."
+    ],
+    "requirements": [
+      {
+        "id": "REQ-01",
+        "pattern": "event_driven",
+        "statement": "When an agent runs `spec workflow tasks [--state <state>] [--workflow <wf_id>]`, the CLI SHALL return compact task summaries filtered strictly by the supplied criteria."
+      },
+      {
+        "id": "REQ-02",
+        "pattern": "ubiquitous",
+        "statement": "`spec workflow tasks` MUST be strictly read-only and MUST NOT mutate `.spec/spec.lock` or any task state."
+      }
+    ],
+    "scenarios": [
+      {
+        "and_also": [],
+        "given": "Workspace contains one `active` task and one `completed` task",
+        "name": "Filter workflow tasks by state",
+        "then": "Only the active task is returned with exit code 0 and `spec.lock` remains untouched",
+        "when": "An agent runs `spec workflow tasks --state active`"
+      }
+    ],
+    "spec_schema": "sdd-v1"
+  },
+  "policy": {
+    "mode": "mutable",
+    "reason": ""
+  },
+  "provenance": "approval:APR-014",
+  "revision": 3,
+  "schema_version": 1,
+  "scope": "groundcontrol.workflow",
+  "status": "active",
+  "title": "Add spec workflow tasks subcommand to list active and historical tasks",
+  "updated_at": "2026-12-15T09:52:47.975796Z"
+}

@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-15T08:39:12.633465Z",
+  "id": "E179",
+  "origin": "declared",
+  "reason": "Enforced on CLI node create/update and exposed via `spec schema`",
+  "revision": 1,
+  "source": "S027",
+  "target": "S008",
+  "type": "depends_on"
+}

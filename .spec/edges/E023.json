@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-14T10:45:44.061960Z",
+  "id": "E023",
+  "origin": "declared",
+  "reason": "Unified Search page exposes hybrid Google RAG search and index rebuild",
+  "revision": 1,
+  "source": "S009",
+  "target": "S007",
+  "type": "depends_on"
+}

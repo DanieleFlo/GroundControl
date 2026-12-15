@@ -1,0 +1,22 @@
+{
+  "created_at": "2026-12-14T16:07:53.816053Z",
+  "history": [],
+  "id": "FM005",
+  "kind": "formal_model",
+  "payload": {
+    "intent": "Formalizes Hybrid RRF search monotonicity/fallback and Three-Layer Karpathy LLM Wiki raw-layer immutability and lint soundness.",
+    "module": "GroundControl.RetrievalWiki",
+    "path": "formal/GroundControl/RetrievalWiki.lean"
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "groundcontrol.wiki",
+  "status": "active",
+  "title": "GroundControl.RetrievalWiki Formal Model",
+  "updated_at": "2026-12-14T16:07:53.816059Z"
+}

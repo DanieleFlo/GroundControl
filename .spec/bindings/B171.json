@@ -1,0 +1,18 @@
+{
+  "ast_hash": "7ba9384b5ed0f0c1c01c81179950de372cc1d1024eea0f5b5b3f5984cd766586",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B171",
+  "kind": "class",
+  "language": "python",
+  "line_end": 174,
+  "line_start": 30,
+  "path": "src/groundcontrol/services/instructions.py",
+  "qualified_name": "groundcontrol.services.instructions.InstructionService",
+  "signature_hash": "762f48788985244cc813ea09db631db646a06b102a45e6c22195bc9e57db15a4",
+  "source_hash": "55710e740d7354f35d13115a59e13474c8573cb6f889344190dcfe8fde95a33e",
+  "spec_id": "S019",
+  "status": "resolved",
+  "updated_at": "2026-12-15T12:21:50.609143Z"
+}

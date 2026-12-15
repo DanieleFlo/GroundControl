@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-14T11:38:59.677778Z",
+  "id": "E054",
+  "origin": "declared",
+  "reason": "Formal CLI exposes Lean 4 alignment and artifact inspection",
+  "revision": 1,
+  "source": "S020",
+  "target": "S014",
+  "type": "depends_on"
+}

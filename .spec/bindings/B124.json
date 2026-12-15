@@ -1,0 +1,18 @@
+{
+  "ast_hash": "12f337b2d6d2a97fac854a82ce28af607c9193ffa4878edc86e00e469a5996d5",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B124",
+  "kind": "class",
+  "language": "python",
+  "line_end": 84,
+  "line_start": 81,
+  "path": "src/groundcontrol/ir/models.py",
+  "qualified_name": "groundcontrol.ir.models.InstructionPriority",
+  "signature_hash": "e0334e383f5e6cd39cd12db9d04b7bb9b53e19efd89790ee80e51e55c5591722",
+  "source_hash": "fcbac5f359ec70a0eeb6e72e07af04f8c358fc23996a43b49cf1241132cf1c50",
+  "spec_id": "S017",
+  "status": "resolved",
+  "updated_at": "2026-12-15T12:21:50.251876Z"
+}

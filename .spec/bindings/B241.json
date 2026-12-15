@@ -1,0 +1,18 @@
+{
+  "ast_hash": "8efced51388d6fbc86829942f96a86bc713852be10d742c743fd0c8d2af9e4ab",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B241",
+  "kind": "function",
+  "language": "python",
+  "line_end": 280,
+  "line_start": 271,
+  "path": "src/groundcontrol/cli/commands/workflow.py",
+  "qualified_name": "groundcontrol.cli.commands.workflow.workflow_schedule",
+  "signature_hash": "25fa2485771500a1b464dcab6e5569e2c10836dab417dd9524f8b2a6fe9c3172",
+  "source_hash": "8de4aa766f87f2a48509812dc965f79d387080dd405480339222622c59fc45da",
+  "spec_id": "S035",
+  "status": "resolved",
+  "updated_at": "2026-12-15T12:21:51.161813Z"
+}

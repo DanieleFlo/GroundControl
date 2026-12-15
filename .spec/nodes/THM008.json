@@ -1,0 +1,26 @@
+{
+  "created_at": "2026-12-14T16:07:54.551477Z",
+  "history": [],
+  "id": "THM008",
+  "kind": "theorem",
+  "payload": {
+    "assumptions": [
+      "Standard Lean 4 core axioms only (zero sorry, zero custom axioms)"
+    ],
+    "lean_theorem": "GroundControl.Cli.cli_envelope_well_formed",
+    "module": "GroundControl.Cli",
+    "path": "formal/GroundControl/Cli.lean",
+    "statement": "theorem cli_envelope_well_formed : schemaVersion = 1 /\\ (exitCode = 0 <-> ok = true)"
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "groundcontrol.formal.s008",
+  "status": "active",
+  "title": "Machine-First CLI Envelope & Exit Code Soundness Theorem",
+  "updated_at": "2026-12-14T16:07:54.551483Z"
+}

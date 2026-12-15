@@ -1,0 +1,18 @@
+{
+  "ast_hash": "f660ecd353fb3ff07cc4d25d0c15feafebaca1aa79b93faf22a73822e35ce0ca",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B154",
+  "kind": "class",
+  "language": "python",
+  "line_end": 445,
+  "line_start": 422,
+  "path": "src/groundcontrol/ir/models.py",
+  "qualified_name": "groundcontrol.ir.models.ProjectConfig",
+  "signature_hash": "075e3e2a1f3d7f73cb9c6803cdca604741eef7d9ee98610f2a251b906b717cb1",
+  "source_hash": "a3c288add18c07b33d5b40ebf6caa65540b9beabaabeb33d3a1c903729f5956b",
+  "spec_id": "S017",
+  "status": "resolved",
+  "updated_at": "2026-12-15T12:21:50.444686Z"
+}

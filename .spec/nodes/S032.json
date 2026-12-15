@@ -1,0 +1,66 @@
+{
+  "created_at": "2026-12-15T11:30:08.469819Z",
+  "history": [],
+  "id": "S032",
+  "kind": "spec",
+  "payload": {
+    "acceptance_criteria": [],
+    "assumptions": [],
+    "constraints": [],
+    "intent": "Anticipate the destination layout while data loads and keep navigation stable.",
+    "notes": {},
+    "out_of_scope": [],
+    "requirements": [
+      {
+        "id": "REQ-01",
+        "pattern": "event_driven",
+        "statement": "WHEN opening a dashboard route, the initial response SHALL render the actual navigation and reserve the destination header, controls, cards and panel geometry before expensive data access."
+      },
+      {
+        "id": "REQ-02",
+        "pattern": "ubiquitous",
+        "statement": "Each route MUST mirror the order, number and responsive widths of its principal regions. Detail routes SHALL use their own layout or their matching parent explorer."
+      },
+      {
+        "id": "REQ-03",
+        "pattern": "state_driven",
+        "statement": "WHILE awaiting data, placeholders SHALL appear only after a short delay, expose loading status and animate unless reduced motion is requested. Success and failure MUST clear placeholders. Live refresh MUST preserve user input."
+      }
+    ],
+    "scenarios": [
+      {
+        "and_also": [],
+        "given": "a delayed overview",
+        "name": "Overview",
+        "then": "four KPI cards precede the paired panels and activity region",
+        "when": "the browser receives the initial shell"
+      },
+      {
+        "and_also": [],
+        "given": "a delayed binding or graph route",
+        "name": "Explorers",
+        "then": "bindings reserve the left list and wider detail pane while the graph reserves its right inspector",
+        "when": "the skeleton appears"
+      },
+      {
+        "and_also": [],
+        "given": "a delayed workflows list",
+        "name": "Workflow navigation",
+        "then": "the task diagram replaces the list form and task rows",
+        "when": "the user opens task detail"
+      }
+    ],
+    "spec_schema": "sdd-v1"
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "groundcontrol.dashboard.loading",
+  "status": "active",
+  "title": "Route-specific dashboard loading skeletons",
+  "updated_at": "2026-12-15T11:30:08.469828Z"
+}

@@ -1,0 +1,18 @@
+{
+  "ast_hash": "3448372a3dcd7d625788a7a88bdc65ca5f509023854184412d5d081874905fc6",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B207",
+  "kind": "class",
+  "language": "python",
+  "line_end": 37,
+  "line_start": 30,
+  "path": "src/groundcontrol/ir/spec_schema.py",
+  "qualified_name": "groundcontrol.ir.spec_schema.EarsPattern",
+  "signature_hash": "c4849cb15c5ba764912f7a5504d1fe0588a2d93c46df77649e59d3623b2c0775",
+  "source_hash": "569024a950db6c967eab6289698a090bb0a5a880324e6ffa3534ae2507c6d492",
+  "spec_id": "S027",
+  "status": "resolved",
+  "updated_at": "2026-12-15T12:21:50.927406Z"
+}

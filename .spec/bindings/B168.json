@@ -1,0 +1,18 @@
+{
+  "ast_hash": "5e8697189b319e5de7f41f70057f072ccba0bf80e0ff5aab072f63be7cb9d668",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B168",
+  "kind": "class",
+  "language": "python",
+  "line_end": 669,
+  "line_start": 52,
+  "path": "src/groundcontrol/services/compiler.py",
+  "qualified_name": "groundcontrol.services.compiler.SpecCompiler",
+  "signature_hash": "3af04f0da70d1beba83d2a6674e8d59fb8ade59953af8026c9377a0d7ec4b40a",
+  "source_hash": "13283e09837da77c80224a709c6d08c9df4c0acae1b7764f72a41a56e336d875",
+  "spec_id": "S002",
+  "status": "resolved",
+  "updated_at": "2026-12-15T12:21:50.560338Z"
+}

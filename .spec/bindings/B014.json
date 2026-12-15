@@ -1,0 +1,18 @@
+{
+  "ast_hash": "68243121afcd7c17103e6a97fc504b6327cc00fa8f5e301b737b1da379bed9cd",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B014",
+  "kind": "method",
+  "language": "python",
+  "line_end": 69,
+  "line_start": 65,
+  "path": "src/groundcontrol/storage/index.py",
+  "qualified_name": "groundcontrol.storage.index.SearchIndex._session",
+  "signature_hash": "0d6e6d106d3296c5ccc9497090ef24d9d067f9b0d1532c0183fd8a54bd9c56b3",
+  "source_hash": "295ad2d52a672a165e8f4d0f7b13401bfd373b1a712edce72e348fa2a918a2f0",
+  "spec_id": "S016",
+  "status": "resolved",
+  "updated_at": "2026-12-15T12:21:49.565323Z"
+}

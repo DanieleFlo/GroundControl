@@ -1,0 +1,18 @@
+{
+  "ast_hash": "ff065e3d953a4ece9441404ee9f14c8bb0e0fbb298d5f007013a25e0d894477a",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B211",
+  "kind": "class",
+  "language": "python",
+  "line_end": 120,
+  "line_start": 113,
+  "path": "src/groundcontrol/ir/spec_schema.py",
+  "qualified_name": "groundcontrol.ir.spec_schema.ContractPayload",
+  "signature_hash": "26603844d8a969d0d292cf2e37e2a5ab2808ed48318b2b7ca1fab2aa0b2d1268",
+  "source_hash": "240f3b6297694dd8d5a614dcb47f8f855c49984a678f8139f625350ec762f589",
+  "spec_id": "S027",
+  "status": "resolved",
+  "updated_at": "2026-12-15T12:21:50.949308Z"
+}

@@ -1,0 +1,26 @@
+{
+  "created_at": "2026-12-14T16:07:54.253073Z",
+  "history": [],
+  "id": "THM004",
+  "kind": "theorem",
+  "payload": {
+    "assumptions": [
+      "Standard Lean 4 core axioms only (zero sorry, zero custom axioms)"
+    ],
+    "lean_theorem": "GroundControl.Graph.binding_resolution_requires_unique_symbol_and_root",
+    "module": "GroundControl.Graph",
+    "path": "formal/GroundControl/Graph.lean",
+    "statement": "theorem binding_resolution_requires_unique_symbol_and_root : resolveStaticBinding withinRoot matchCount = .resolved <-> withinRoot = true /\\ matchCount = 1"
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "groundcontrol.formal.s004",
+  "status": "active",
+  "title": "Static AST Binding Unique Symbol & Root Containment Theorem",
+  "updated_at": "2026-12-14T16:07:54.253079Z"
+}

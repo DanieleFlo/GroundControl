@@ -1,0 +1,18 @@
+{
+  "ast_hash": "2c42f14b455df0af674b2a8b4f9739177af11826c1633984916515ec0dc9a8fb",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B224",
+  "kind": "class",
+  "language": "python",
+  "line_end": 36,
+  "line_start": 30,
+  "path": "src/groundcontrol/services/skills.py",
+  "qualified_name": "groundcontrol.services.skills.ConflictMode",
+  "signature_hash": "a4554e5778bbcf2fa0346a9dbe68dd167f7bf0bfc10a9062868a3e2ebb38005e",
+  "source_hash": "e7ecaa8f9501827c4069cb1b2560aaef3e6b683031d8f17c6c9049ea73fad145",
+  "spec_id": "S028",
+  "status": "resolved",
+  "updated_at": "2026-12-15T12:21:51.023813Z"
+}

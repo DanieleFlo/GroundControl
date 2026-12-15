@@ -1,0 +1,18 @@
+{
+  "ast_hash": "0561e1c43edefa1259f1703d9b3c8d07b623daf3c6b65a8bd224ea87b6426ba5",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B106",
+  "kind": "function",
+  "language": "python",
+  "line_end": 162,
+  "line_start": 12,
+  "path": "src/groundcontrol/dashboard/pages/instructions.py",
+  "qualified_name": "groundcontrol.dashboard.pages.instructions.register_instructions_page",
+  "signature_hash": "aaef92bd161f9d6076c3f510bcbcefe47e56a3d619d14815ca106ba8c729c39a",
+  "source_hash": "98710e1de5f0e49d2911785f5ee5efbee0941242ae48ea90fbcbf0c5e4ee42ba",
+  "spec_id": "S019",
+  "status": "resolved",
+  "updated_at": "2026-12-15T12:21:50.135310Z"
+}

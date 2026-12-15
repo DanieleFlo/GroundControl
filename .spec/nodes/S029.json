@@ -1,0 +1,77 @@
+{
+  "created_at": "2026-12-15T09:34:06.721357Z",
+  "history": [
+    {
+      "approval_id": "APR-018",
+      "note": "",
+      "payload": {
+        "category": "dx",
+        "intent": "Add --lean-theorem to spec formal create (auto-validating the theorem exists in the target .lean file) and add spec bindings remove <BINDING_ID> respecting governance policy.",
+        "problem": "During TSK-006, spec formal create did not accept --lean-theorem (causing newly created protected theorem nodes to miss lean_theorem and require a follow-up HITL approval), and spec bindings had no remove subcommand to clean up candidate bindings created during spec_compile_red.",
+        "source_approval": "APR-017"
+      },
+      "policy": {
+        "mode": "mutable",
+        "reason": ""
+      },
+      "revision": 1,
+      "status": "active",
+      "timestamp": "2026-12-15T09:52:47.939764Z",
+      "title": "Add --lean-theorem to spec formal create and add spec bindings remove"
+    }
+  ],
+  "id": "S029",
+  "kind": "spec",
+  "payload": {
+    "acceptance_criteria": [],
+    "assumptions": [],
+    "constraints": [],
+    "intent": "Validate --lean-theorem declarations during spec formal create and provide policy-governed spec bindings remove.",
+    "notes": {
+      "category": "dx",
+      "problem": "During TSK-006, spec formal create lacked --lean-theorem and spec bindings lacked a remove subcommand.",
+      "source_approval": "APR-017"
+    },
+    "out_of_scope": [],
+    "requirements": [
+      {
+        "id": "R01",
+        "pattern": "event_driven",
+        "statement": "WHEN spec formal create is invoked with --lean-theorem and --path, the system SHALL validate that the declared Lean 4 theorem exists in the target file and store payload.lean_theorem."
+      },
+      {
+        "id": "R02",
+        "pattern": "event_driven",
+        "statement": "WHEN spec bindings remove is invoked for a binding ID, the system SHALL remove bindings on mutable specs directly, queue HITL approval (exit code 3) for approval_required specs, and reject removal on immutable specs (exit code 2)."
+      }
+    ],
+    "scenarios": [
+      {
+        "and_also": [],
+        "given": "a Lean 4 file containing theorem formal_create_and_binding_remove_policy_soundness",
+        "name": "Validated --lean-theorem creation",
+        "then": "the theorem node is created with payload.lean_theorem populated and invalid theorem names are rejected with exit code 2",
+        "when": "spec formal create is executed with --lean-theorem and --path"
+      },
+      {
+        "and_also": [],
+        "given": "code bindings attached to mutable, approval_required, and immutable specs",
+        "name": "Policy-governed binding removal",
+        "then": "mutable bindings are removed immediately, protected bindings enter HITL approval queue (exit code 3), and immutable bindings are rejected (exit code 2)",
+        "when": "spec bindings remove is invoked for each binding"
+      }
+    ],
+    "spec_schema": "sdd-v1"
+  },
+  "policy": {
+    "mode": "mutable",
+    "reason": ""
+  },
+  "provenance": "approval:APR-017",
+  "revision": 2,
+  "schema_version": 1,
+  "scope": "groundcontrol.dx",
+  "status": "active",
+  "title": "Add --lean-theorem to spec formal create and add spec bindings remove",
+  "updated_at": "2026-12-15T09:52:47.939782Z"
+}

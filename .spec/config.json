@@ -1,0 +1,40 @@
+{
+  "approval_modes": {
+    "agent_decision_request": "approval_gated",
+    "formal_modification": "approval_gated",
+    "high_impact_action": "approval_gated",
+    "process_modification": "approval_gated",
+    "spec_modification": "approval_gated",
+    "workflow_human_gate": "approval_gated"
+  },
+  "default_policy": "mutable",
+  "description": "Machine-first infrastructure for AI-assisted software development with structured specs, Lean 4 formalization, continuous verification, HITL approvals, and NiceGUI dashboard.",
+  "docs_dir": "docs",
+  "embedding": {
+    "chunk_overlap": 200,
+    "chunk_size": 1200,
+    "enabled": true,
+    "index_markdown_docs": true,
+    "model": "gemini-embedding-2-preview",
+    "output_dimensionality": 768,
+    "provider": "google-genai"
+  },
+  "exclusions": [],
+  "formal_dir": "formal",
+  "project_name": "GroundControl",
+  "require_lean": true,
+  "require_sdd_schema": true,
+  "required_coverage_paths": [
+    "src/groundcontrol"
+  ],
+  "schema_version": 1,
+  "testing": {
+    "command": [
+      "pytest"
+    ],
+    "cwd": ".",
+    "require_nonempty_suite": true,
+    "runner": "pytest",
+    "timeout_seconds": 300
+  }
+}

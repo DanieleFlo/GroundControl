@@ -1,0 +1,18 @@
+{
+  "ast_hash": "30558f3be94623ebaa6794b3c213b30b27944b82499f492c506b43a64e222541",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B125",
+  "kind": "class",
+  "language": "python",
+  "line_end": 93,
+  "line_start": 87,
+  "path": "src/groundcontrol/ir/models.py",
+  "qualified_name": "groundcontrol.ir.models.ApprovalCategory",
+  "signature_hash": "6f0b6f81c594633967a42026d04d18b233fcdb8739804dc32ef45b28aa253969",
+  "source_hash": "00a482298083df2cd73726f97ab8e608186ed4c8121c395fede261152de2fba5",
+  "spec_id": "S017",
+  "status": "resolved",
+  "updated_at": "2026-12-15T12:21:50.257795Z"
+}

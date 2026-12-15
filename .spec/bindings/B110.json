@@ -1,0 +1,18 @@
+{
+  "ast_hash": "374f34223fd590c2cd47f7aba65a4c06117666a6cf61357ced9e29eaad6edf93",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B110",
+  "kind": "function",
+  "language": "python",
+  "line_end": 649,
+  "line_start": 640,
+  "path": "src/groundcontrol/dashboard/pages/specifications.py",
+  "qualified_name": "groundcontrol.dashboard.pages.specifications.register_specifications_pages",
+  "signature_hash": "5a05bd2c4c2f0580a8c260a26747eb4e4400622b40abae378e57654320563e30",
+  "source_hash": "e9e42a0c7eea4811c2cf0e4e69bca9b8832d5d3a89b5ddc12e3e5e2fae31dd67",
+  "spec_id": "S007",
+  "status": "resolved",
+  "updated_at": "2026-12-15T12:21:50.164352Z"
+}

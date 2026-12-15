@@ -1,0 +1,18 @@
+{
+  "ast_hash": "b4e89594e923f9c2fccfb7dbdd8d6b101c6d144e7216688b057c79dd421f4722",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B152",
+  "kind": "class",
+  "language": "python",
+  "line_end": 384,
+  "line_start": 379,
+  "path": "src/groundcontrol/ir/models.py",
+  "qualified_name": "groundcontrol.ir.models.TestingConfig",
+  "signature_hash": "f44ef51da76bdb54a18918e1b120923da20b3d3f6fa4cefdbbab936ed27f7be6",
+  "source_hash": "8c46eb9c7c3161e04b4fb8ef436b36816d0fbfd500c7431980cc2415fee319a1",
+  "spec_id": "S017",
+  "status": "resolved",
+  "updated_at": "2026-12-15T12:21:50.433673Z"
+}

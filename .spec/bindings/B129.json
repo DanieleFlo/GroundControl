@@ -1,0 +1,18 @@
+{
+  "ast_hash": "a4673a8f3f31c426ea4304af066c4cffee0b3ef911dc0fe335336335925b663b",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B129",
+  "kind": "class",
+  "language": "python",
+  "line_end": 126,
+  "line_start": 118,
+  "path": "src/groundcontrol/ir/models.py",
+  "qualified_name": "groundcontrol.ir.models.NodeHistoryEntry",
+  "signature_hash": "b9e0fb17563486fe23817e58cd1ab61c607887bbe28f985cb0f973eb9c6a3034",
+  "source_hash": "ea8118c1767edb5f8558cbd9f5fca48dffc795ba441f238a3f2c9518584b3d96",
+  "spec_id": "S017",
+  "status": "resolved",
+  "updated_at": "2026-12-15T12:21:50.284911Z"
+}

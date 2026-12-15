@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-14T16:07:53.879988Z",
+  "id": "E077",
+  "origin": "declared",
+  "reason": "GroundControl.RetrievalWiki imports FM001",
+  "revision": 1,
+  "source": "FM005",
+  "target": "FM001",
+  "type": "depends_on"
+}

@@ -1,0 +1,18 @@
+{
+  "ast_hash": "81c3fea854ad0668254a86482fd89e6fed4bd6e4c379e0e8362e833ae954040e",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B232",
+  "kind": "function",
+  "language": "python",
+  "line_end": 43,
+  "line_start": 10,
+  "path": "src/groundcontrol/services/evidence.py",
+  "qualified_name": "groundcontrol.services.evidence.conformance_evidence",
+  "signature_hash": "c7509fe4a82feb274cf8d09610469f3e8e4aa715b9364bbf16f49d7b073b417a",
+  "source_hash": "910b7d97da704ea38848c8ca78f9c27b0c1771a56c6d924afd0e3d56129b7418",
+  "spec_id": "S031",
+  "status": "resolved",
+  "updated_at": "2026-12-15T12:21:51.073368Z"
+}

@@ -1,0 +1,26 @@
+{
+  "created_at": "2026-12-14T16:07:54.471996Z",
+  "history": [],
+  "id": "THM007",
+  "kind": "theorem",
+  "payload": {
+    "assumptions": [
+      "Standard Lean 4 core axioms only (zero sorry, zero custom axioms)"
+    ],
+    "lean_theorem": "GroundControl.Frontend.readonly_dashboard_forbids_mutations",
+    "module": "GroundControl.Frontend",
+    "path": "formal/GroundControl/Frontend.lean",
+    "statement": "theorem readonly_dashboard_forbids_mutations : permitDashboardAction true .mutateState = false /\\ permitDashboardAction true .readView = true"
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "groundcontrol.formal.s007",
+  "status": "active",
+  "title": "Read-Only Dashboard Mutation Guard Theorem",
+  "updated_at": "2026-12-14T16:07:54.472002Z"
+}

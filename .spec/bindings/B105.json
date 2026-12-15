@@ -1,0 +1,18 @@
+{
+  "ast_hash": "1d9a609e4d983e363de2c0d16de4d89c0680053a10621d723c93f486e216b794",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B105",
+  "kind": "function",
+  "language": "python",
+  "line_end": 586,
+  "line_start": 182,
+  "path": "src/groundcontrol/dashboard/pages/graph.py",
+  "qualified_name": "groundcontrol.dashboard.pages.graph.register_graph_page",
+  "signature_hash": "87b2e3eef9d72168c7e69ec65ad82dc0a4de373b5d08830280c95bdcd7859e59",
+  "source_hash": "224b069b0938039561bd43f4db09c0f04fe945f6b0592f3f446ead9fc5091361",
+  "spec_id": "S007",
+  "status": "resolved",
+  "updated_at": "2026-12-15T12:21:50.128546Z"
+}

@@ -1,0 +1,18 @@
+{
+  "ast_hash": "57a7fb2135070ff8b024d01f2fcd1fe640803d297515d3bd2093aa05e3c508d1",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B006",
+  "kind": "function",
+  "language": "python",
+  "line_end": 246,
+  "line_start": 185,
+  "path": "src/groundcontrol/cli/commands/specs.py",
+  "qualified_name": "groundcontrol.cli.commands.specs.node_update",
+  "signature_hash": "77a09dd1fdfbd75ca4e74f9ed9aa146ee28f3f3bd8c71e8a3c12b90fb76d1681",
+  "source_hash": "d2fc2120cb2ec1a589979f50f144d311bc3076e2e9cd905008141248125a224a",
+  "spec_id": "S008",
+  "status": "resolved",
+  "updated_at": "2026-12-15T12:21:49.488995Z"
+}

@@ -1,0 +1,18 @@
+{
+  "ast_hash": "c069610f8e0614ddc5d22cf410fe7d612d8177bff5ff990dd6ae5d14c595c38e",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B148",
+  "kind": "class",
+  "language": "python",
+  "line_end": 337,
+  "line_start": 327,
+  "path": "src/groundcontrol/ir/models.py",
+  "qualified_name": "groundcontrol.ir.models.Diagnostic",
+  "signature_hash": "2649332239b291f99f1e01c0271499ddf0691f2bf45134fcf453e5c490d45493",
+  "source_hash": "0e88ba6f1a685a48ae966aea5b309c7f6c03ddec0ef6f20d7f9f3457647be6fe",
+  "spec_id": "S017",
+  "status": "resolved",
+  "updated_at": "2026-12-15T12:21:50.410752Z"
+}

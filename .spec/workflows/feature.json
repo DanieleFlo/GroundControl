@@ -1,0 +1,260 @@
+{
+  "description": "Disciplined spec-first, Lean-first, red/green TDD feature workflow ending with a repository-wide Clean Code and encapsulation review.",
+  "id": "feature",
+  "initial_stage": "guidance",
+  "policy": "mutable",
+  "revision": 2,
+  "stages": {
+    "cancelled": {
+      "checks": [],
+      "context": [],
+      "expected_outputs": [],
+      "instructions": [],
+      "title": "Cancelled",
+      "transitions": []
+    },
+    "completed": {
+      "checks": [],
+      "context": [],
+      "expected_outputs": [],
+      "instructions": [],
+      "title": "Completed",
+      "transitions": []
+    },
+    "formalization": {
+      "checks": [],
+      "context": [
+        "affected_specs",
+        "formal_artifacts"
+      ],
+      "expected_outputs": [
+        "lean_models",
+        "lean_theorems"
+      ],
+      "instructions": [
+        "Create or update Lean 4 formal models and theorems (`formal_model` / `theorem` nodes linked via `formalizes` edges) for formalizable specifications.",
+        "Verify model assumptions and guarantee boundaries without conflating model proofs with implementation conformance.",
+        "If a specification is explicitly non-formalizable under project policy, document the justification before proceeding."
+      ],
+      "title": "Insert Lean 4 Formalization",
+      "transitions": [
+        {
+          "gate": "expected",
+          "to": "spec_compile_red",
+          "when": "agent_reported_done"
+        }
+      ]
+    },
+    "guidance": {
+      "checks": [],
+      "context": [],
+      "expected_outputs": [
+        "task_scope",
+        "affected_specs"
+      ],
+      "instructions": [
+        "Run `spec guide`, `spec status`, `spec coverage`, `spec formal list`, and `spec audit`.",
+        "Query existing specifications (`spec context`, `spec wiki query`) and inspect governance policies for affected entities."
+      ],
+      "title": "Guidance & Scope",
+      "transitions": [
+        {
+          "gate": "expected",
+          "to": "specification",
+          "when": "agent_reported_done"
+        }
+      ]
+    },
+    "implementation": {
+      "checks": [],
+      "context": [
+        "affected_specs",
+        "applicable_instructions"
+      ],
+      "expected_outputs": [
+        "production_code",
+        "resolved_bindings"
+      ],
+      "instructions": [
+        "Implement production code strictly in English adhering to Clean Code, SRP, Law of Demeter, and EU accessibility rules where applicable.",
+        "Bind every new public class/function (`spec bind`) so Spec-to-Code coverage reaches 100%."
+      ],
+      "title": "Write Production Code",
+      "transitions": [
+        {
+          "gate": "expected",
+          "to": "verification",
+          "when": "agent_reported_done"
+        }
+      ]
+    },
+    "review": {
+      "checks": [],
+      "context": [
+        "affected_specs",
+        "applicable_instructions"
+      ],
+      "expected_outputs": [
+        "clean_code_audit",
+        "final_verified_run"
+      ],
+      "instructions": [
+        "Re-read all code modified in this task as well as recent commits since the last review pass. Audit both the changed files and the broader repository for opportunities to improve clarity, readability, cohesion, and maintainability: (1) Clean Code & Uniformity: verify Clean Code principles (single responsibility, small focused functions, expressive naming, zero dead code, uniform behavior and error handling) and eliminate any illogical or inconsistent logic; (2) Responsibility & Encapsulation (SRP + Law of Demeter): ensure every method belongs to the class that owns that responsibility, and whenever a class collaborates with another, verify it uses only the collaborator's public interface without knowing or reaching into its internals; (3) Architectural Boundaries & Quality Gates: verify strict separation of concerns (service layer vs CLI/UI adapters, dedicated CSS/JS/HTML assets), 100% test statement coverage, 100% spec-to-code coverage, and zero warnings. If refactoring is performed, return to `implementation`, re-run both application tests and `spec run`, and confirm the final `spec run` passes on the current snapshot.",
+        "After any refactoring, recompile the LLM Wiki (`spec wiki compile` & `spec wiki lint`) and confirm final `spec run` passes on the current snapshot."
+      ],
+      "title": "Clean Code & Architectural Review",
+      "transitions": [
+        {
+          "gate": "verified",
+          "to": "completed",
+          "when": "current_run_passed"
+        },
+        {
+          "gate": "advisory",
+          "to": "implementation",
+          "when": "refactoring_required"
+        }
+      ]
+    },
+    "spec_compile_red": {
+      "checks": [
+        "structure",
+        "bindings",
+        "lean_static"
+      ],
+      "context": [],
+      "expected_outputs": [
+        "red_spec_compile_evidence"
+      ],
+      "instructions": [
+        "Run `spec inspect` (and `spec coverage`) BEFORE writing production code.",
+        "Confirm that IR structure and Lean formalization are valid while specification-to-code compilation FAILS as expected (`E205` missing bound symbols / `E501` uncovered symbols) because production code has not been written yet."
+      ],
+      "title": "Compile Specifications (Red Phase — Expected Failure)",
+      "transitions": [
+        {
+          "gate": "expected",
+          "to": "test_authoring",
+          "when": "expected_red_failure_observed"
+        },
+        {
+          "gate": "advisory",
+          "to": "specification",
+          "when": "spec_or_lean_invalid"
+        }
+      ]
+    },
+    "specification": {
+      "checks": [],
+      "context": [
+        "affected_specs",
+        "applicable_instructions"
+      ],
+      "expected_outputs": [
+        "updated_specs",
+        "planned_bindings"
+      ],
+      "instructions": [
+        "Create or update structured specifications, contracts, invariants, and typed graph edges (`spec node create/update`, `spec edge add`).",
+        "Register candidate code bindings (`spec bind`) for the planned public symbols.",
+        "Submit approval proposals for any protected (`approval_required`) specifications and await frontend consent."
+      ],
+      "title": "Insert New Specifications",
+      "transitions": [
+        {
+          "gate": "expected",
+          "to": "formalization",
+          "when": "agent_reported_done"
+        },
+        {
+          "gate": "human_approval",
+          "to": "formalization",
+          "when": "design_approved"
+        }
+      ]
+    },
+    "test_authoring": {
+      "checks": [],
+      "context": [
+        "affected_specs",
+        "applicable_instructions"
+      ],
+      "expected_outputs": [
+        "new_tests"
+      ],
+      "instructions": [
+        "Write failing unit, integration, contract, and multi-step E2E tests covering all new specifications, edge cases, and error paths strictly in English.",
+        "Do NOT implement production code yet; ensure assertions validate real specification behavior."
+      ],
+      "title": "Write Tests (Red TDD Authoring)",
+      "transitions": [
+        {
+          "gate": "expected",
+          "to": "test_run_red",
+          "when": "agent_reported_done"
+        }
+      ]
+    },
+    "test_run_red": {
+      "checks": [
+        "application_tests"
+      ],
+      "context": [],
+      "expected_outputs": [
+        "red_test_run_evidence"
+      ],
+      "instructions": [
+        "Execute the application test suite (`pytest`) BEFORE writing production code.",
+        "Confirm that the newly authored tests FAIL for the expected reason (missing production implementation), proving the test suite genuinely guards the specification."
+      ],
+      "title": "Run Tests (Red Phase — Expected Failure)",
+      "transitions": [
+        {
+          "gate": "expected",
+          "to": "implementation",
+          "when": "expected_test_failure_observed"
+        },
+        {
+          "gate": "advisory",
+          "to": "test_authoring",
+          "when": "tests_did_not_fail_as_expected"
+        }
+      ]
+    },
+    "verification": {
+      "checks": [
+        "structure",
+        "bindings",
+        "lean_build",
+        "application_tests"
+      ],
+      "context": [],
+      "expected_outputs": [
+        "passing_tests",
+        "verified_spec_run"
+      ],
+      "instructions": [
+        "Run BOTH the application test suite (`pytest --cov=src/groundcontrol --cov-fail-under=100 -W error::ResourceWarning`) AND full specification verification (`spec run`, `spec coverage`, `spec audit`, `ruff check .`).",
+        "Confirm 100% test coverage, 100% Spec-to-Code coverage, passing Lean/conformance checks, and updated `spec.lock`."
+      ],
+      "title": "Run Tests & Specification Verification (Green Phase)",
+      "transitions": [
+        {
+          "gate": "verified",
+          "to": "review",
+          "when": "current_run_passed"
+        },
+        {
+          "gate": "advisory",
+          "to": "implementation",
+          "when": "check_failed"
+        }
+      ]
+    }
+  },
+  "terminal_stages": [
+    "completed",
+    "cancelled"
+  ],
+  "title": "Feature Development (Spec -> Lean -> Red Compile -> TDD -> Code -> Verify -> Clean Code Review)"
+}

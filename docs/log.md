@@ -1,0 +1,396 @@
+# GroundControl Wiki Log
+
+> Append-only chronological audit trail (`## [YYYY-MM-DD] action | Title`).
+
+## [2026-12-14] ingest | GroundControl Technical Specification
+- Raw source: raw/2026-12-14-groundcontrol-technical-specification.md
+- Summary page: wiki/summaries/2026-12-14-groundcontrol-technical-specification.md
+- Linked specs: PRJ001, DOM001, DOM002, S002, S003, S004
+
+## [2026-12-14] ingest | Frontend Specification
+- Raw source: raw/2026-12-14-frontend-specification.md
+- Summary page: wiki/summaries/2026-12-14-frontend-specification.md
+- Linked specs: S005, S006, S007, S010
+
+## [2026-12-14] compile | Compiled LLM Wiki for snapshot 107a7f830d3d
+- Overviews: 6, Entities: 14, Concepts: 2, Comparisons: 2
+- Summaries preserved: 2, Pruned stale pages: 0
+
+## [2026-12-14] lint | Wiki lint FOUND 1 ISSUE(S)
+- Pages checked: 26, Broken links: 1, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-14] compile | Compiled LLM Wiki for snapshot 508393d7e6ff
+- Overviews: 6, Entities: 14, Concepts: 2, Comparisons: 2
+- Summaries preserved: 2, Pruned stale pages: 0
+
+## [2026-12-14] lint | Wiki lint PASSED
+- Pages checked: 26, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-14] compile | Compiled LLM Wiki for snapshot 3a4200f69bcd
+- Overviews: 6, Entities: 14, Concepts: 2, Comparisons: 2
+- Summaries preserved: 2, Pruned stale pages: 0
+
+## [2026-12-14] lint | Wiki lint PASSED
+- Pages checked: 26, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-14] lint | Wiki lint FOUND 24 ISSUE(S)
+- Pages checked: 26, Broken links: 0, Stale: 24, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-14] compile | Compiled LLM Wiki for snapshot 8dd216eae5aa
+- Overviews: 6, Entities: 14, Concepts: 2, Comparisons: 2
+- Summaries preserved: 2, Pruned stale pages: 0
+
+## [2026-12-14] compile | Compiled LLM Wiki for snapshot 8dda0d9274db
+- Overviews: 6, Entities: 14, Concepts: 2, Comparisons: 2
+- Summaries preserved: 2, Pruned stale pages: 0
+
+## [2026-12-14] lint | Wiki lint PASSED
+- Pages checked: 26, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-14] compile | Compiled LLM Wiki for snapshot dccca6d4a573
+- Overviews: 6, Entities: 19, Concepts: 2, Comparisons: 3
+- Summaries preserved: 2, Pruned stale pages: 0
+
+## [2026-12-14] lint | Wiki lint PASSED
+- Pages checked: 32, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-14] compile | Compiled LLM Wiki for snapshot acc6fe0bd538
+- Overviews: 6, Entities: 23, Concepts: 2, Comparisons: 3
+- Summaries preserved: 2, Pruned stale pages: 0
+
+## [2026-12-14] lint | Wiki lint PASSED
+- Pages checked: 36, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-14] compile | Compiled LLM Wiki for snapshot dd3d01695349
+- Overviews: 6, Entities: 23, Concepts: 2, Comparisons: 3
+- Summaries preserved: 2, Pruned stale pages: 0
+
+## [2026-12-14] lint | Wiki lint PASSED
+- Pages checked: 36, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-14] compile | Compiled LLM Wiki for snapshot c6a591d255fd
+- Overviews: 6, Entities: 23, Concepts: 2, Comparisons: 3
+- Summaries preserved: 2, Pruned stale pages: 0
+
+## [2026-12-14] lint | Wiki lint PASSED
+- Pages checked: 36, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-14] compile | Compiled LLM Wiki for snapshot 4dd830739df2
+- Overviews: 6, Entities: 23, Concepts: 2, Comparisons: 3
+- Summaries preserved: 2, Pruned stale pages: 0
+
+## [2026-12-14] lint | Wiki lint PASSED
+- Pages checked: 36, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-14] compile | Compiled LLM Wiki for snapshot 702a962589a3
+- Overviews: 6, Entities: 24, Concepts: 2, Comparisons: 3
+- Summaries preserved: 2, Pruned stale pages: 0
+
+## [2026-12-14] lint | Wiki lint PASSED
+- Pages checked: 37, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-14] suggest | [cli] Add inline --patch JSON option to spec node update
+- Problem: Agents routinely attempt 'spec node update <ID> --patch {...}' and must fall back to creating temporary JSON files on disk, which adds friction on Windows PowerShell.
+- Proposal: Support an inline '--patch <JSON>' option on 'spec node update' (and '--ops <JSON>' on 'spec apply') in addition to '--file' and stdin.
+- Delivery: pending_approval (APR-001)
+
+## [2026-12-14] suggest | [ui] Key dashboard asset cache by file mtime for live CSS/JS reload
+- Problem: assets/loader.py uses unbounded @lru_cache, so editing CSS/JS/HTML assets requires restarting a running 'spec dashboard' server before changes appear in the browser.
+- Proposal: Cache assets by (file_path, stat().st_mtime_ns) so browser refreshes immediately pick up updated stylesheets and scripts without restarting the server.
+- Delivery: pending_approval (APR-002)
+
+## [2026-12-14] suggest | [dx] Add bulk binding helper (spec coverage --suggest / spec bind --from-file)
+- Problem: With required_coverage_paths enforcing 100% Spec-to-Code coverage, adding several public functions/classes requires repetitive one-by-one 'spec bind' invocations.
+- Proposal: Add a '--suggest' flag to 'spec coverage' emitting ready-to-run 'spec bind' commands (and/or 'spec bind --module <path> --spec <ID>') to accelerate 100% coverage compliance.
+- Delivery: pending_approval (APR-003)
+
+## [2026-12-14] suggest | [cli] Expose canonical enum values in spec schema --kind enums
+- Problem: Agents writing scripts or CLI calls had to probe enum definitions to discover valid values (e.g. EdgeType 'applies_to' vs 'relates_to', InstructionPriority 'suggestion' vs 'recommended').
+- Proposal: Add 'spec schema --kind enums' returning all valid enum values for NodeKind, EdgeType, PolicyMode, InstructionPriority, and ApprovalCategory in one JSON call.
+- Delivery: pending_approval (APR-004)
+
+## [2026-12-14] suggest | [docs] Surface LLM Wiki staleness indicator in spec status and spec audit
+- Problem: Modifying .spec/ nodes or workflows leaves docs/wiki/ snapshot metadata stale until an agent remembers to run 'spec wiki compile' manually.
+- Proposal: Report a lightweight 'wiki_stale_pages' count in 'spec status' (and optionally support '--compile-wiki' on 'spec run') so agents never leave docs/wiki/ out of sync.
+- Delivery: pending_approval (APR-005)
+
+## [2026-12-14] compile | Compiled LLM Wiki for snapshot e57c668f7988
+- Overviews: 6, Entities: 25, Concepts: 2, Comparisons: 3
+- Summaries preserved: 3, Pruned stale pages: 0
+
+## [2026-12-14] lint | Wiki lint PASSED
+- Pages checked: 39, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-14] ingest | Implementation Tasks
+- Raw source: raw/2026-12-14-implementation-tasks.md
+- Summary page: wiki/summaries/2026-12-14-implementation-tasks.md
+- Linked specs: PRJ001, S007
+
+## [2026-12-14] compile | Compiled LLM Wiki for snapshot 9406c2f4157c
+- Overviews: 7, Entities: 25, Concepts: 2, Comparisons: 3
+- Summaries preserved: 3, Pruned stale pages: 0
+- Generated AGENTS.md (6509 bytes)
+
+## [2026-12-14] lint | Wiki lint PASSED
+- Pages checked: 40, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-14] lint | Wiki lint FOUND 37 ISSUE(S)
+- Pages checked: 40, Broken links: 0, Stale: 37, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-14] compile | Compiled LLM Wiki for snapshot 57912f12e8a7
+- Overviews: 7, Entities: 25, Concepts: 2, Comparisons: 3
+- Summaries preserved: 3, Pruned stale pages: 0
+- Generated AGENTS.md (6509 bytes)
+
+## [2026-12-14] lint | Wiki lint PASSED
+- Pages checked: 40, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-14] compile | Compiled LLM Wiki for snapshot 01f98f5e9863
+- Overviews: 7, Entities: 25, Concepts: 2, Comparisons: 3
+- Summaries preserved: 3, Pruned stale pages: 0
+- Generated AGENTS.md (6509 bytes)
+
+## [2026-12-14] lint | Wiki lint PASSED
+- Pages checked: 40, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-14] compile | Compiled LLM Wiki for snapshot c8523669e6fa
+- Overviews: 7, Entities: 25, Concepts: 3, Comparisons: 3
+- Summaries preserved: 3, Pruned stale pages: 0
+- Generated AGENTS.md (6904 bytes)
+
+## [2026-12-14] lint | Wiki lint PASSED
+- Pages checked: 41, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-14] compile | Compiled LLM Wiki for snapshot 77e2876436e8
+- Overviews: 7, Entities: 25, Concepts: 3, Comparisons: 3
+- Summaries preserved: 3, Pruned stale pages: 0
+- Generated AGENTS.md (6904 bytes)
+
+## [2026-12-14] lint | Wiki lint PASSED
+- Pages checked: 41, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-14] compile | Compiled LLM Wiki for snapshot 3240e1a98a7a
+- Overviews: 7, Entities: 25, Concepts: 3, Comparisons: 3
+- Summaries preserved: 3, Pruned stale pages: 0
+- Generated AGENTS.md (6904 bytes)
+
+## [2026-12-14] lint | Wiki lint PASSED
+- Pages checked: 41, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-14] compile | Compiled LLM Wiki for snapshot efb503a8eb17
+- Overviews: 7, Entities: 34, Concepts: 26, Comparisons: 3
+- Summaries preserved: 3, Pruned stale pages: 0
+- Generated AGENTS.md (6904 bytes)
+
+## [2026-12-14] lint | Wiki lint PASSED
+- Pages checked: 73, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-14] compile | Compiled LLM Wiki for snapshot 3202ffa04175
+- Overviews: 7, Entities: 34, Concepts: 26, Comparisons: 3
+- Summaries preserved: 3, Pruned stale pages: 0
+- Generated AGENTS.md (6904 bytes)
+
+## [2026-12-14] lint | Wiki lint PASSED
+- Pages checked: 73, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-14] compile | Compiled LLM Wiki for snapshot 3202ffa04175
+- Overviews: 7, Entities: 34, Concepts: 26, Comparisons: 3
+- Summaries preserved: 3, Pruned stale pages: 0
+- Generated AGENTS.md (6904 bytes)
+
+## [2026-12-14] lint | Wiki lint PASSED
+- Pages checked: 73, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-14] lint | Wiki lint PASSED
+- Pages checked: 73, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-14] suggest | [cli] Disambiguate workflow task ID prefix (TSK-) from test node ID prefix (T)
+- Problem: Starting the very first workflow task (`spec workflow start`) crashed `SearchIndex.rebuild()` with `UNIQUE constraint failed: entities.id` because both `NodeKind.test` and `TaskRecord` generate `T001`.
+- Proposal: Keep composite `(entity_type, id)` primary key in `SearchIndex` AND consider migrating new workflow task IDs to `TSK-001` so humans and agents never confuse test node `T001` with task `T001` in logs or UI.
+- Delivery: pending_approval (APR-013)
+
+## [2026-12-14] suggest | [workflow] Add spec workflow tasks subcommand to list active and historical tasks
+- Problem: While working intensively through T001 and T002, spec workflow list only returns workflow definitions and there is no dedicated spec workflow tasks command to list active/completed/blocked tasks with their current stages.
+- Proposal: Add spec workflow tasks [--state active|blocked_on_approval|completed|cancelled] to cli/commands/workflow.py returning compact task summaries.
+- Delivery: pending_approval (APR-014)
+
+## [2026-12-14] compile | Compiled LLM Wiki for snapshot 8e9f2afbf8c1
+- Overviews: 7, Entities: 36, Concepts: 28, Comparisons: 3
+- Summaries preserved: 3, Pruned stale pages: 0
+- Generated AGENTS.md (7672 bytes)
+
+## [2026-12-14] lint | Wiki lint PASSED
+- Pages checked: 77, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-14] compile | Compiled LLM Wiki for snapshot 0269d8954ab4
+- Overviews: 7, Entities: 36, Concepts: 28, Comparisons: 3
+- Summaries preserved: 3, Pruned stale pages: 0
+- Generated AGENTS.md (7672 bytes)
+
+## [2026-12-14] lint | Wiki lint PASSED
+- Pages checked: 77, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-14] compile | Compiled LLM Wiki for snapshot c48c8fb7c074
+- Overviews: 7, Entities: 36, Concepts: 28, Comparisons: 3
+- Summaries preserved: 3, Pruned stale pages: 0
+- Generated AGENTS.md (7672 bytes)
+
+## [2026-12-14] lint | Wiki lint PASSED
+- Pages checked: 77, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-14] compile | Compiled LLM Wiki for snapshot c48c8fb7c074
+- Overviews: 7, Entities: 36, Concepts: 28, Comparisons: 3
+- Summaries preserved: 3, Pruned stale pages: 0
+- Generated AGENTS.md (7672 bytes)
+
+## [2026-12-14] lint | Wiki lint PASSED
+- Pages checked: 77, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-15] compile | Compiled LLM Wiki for snapshot c46dae07dcb5
+- Overviews: 7, Entities: 37, Concepts: 29, Comparisons: 3
+- Summaries preserved: 3, Pruned stale pages: 0
+- Generated AGENTS.md (7672 bytes)
+
+## [2026-12-15] lint | Wiki lint PASSED
+- Pages checked: 79, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-15] compile | Compiled LLM Wiki for snapshot dca1f1ef4fad
+- Overviews: 7, Entities: 37, Concepts: 29, Comparisons: 3
+- Summaries preserved: 3, Pruned stale pages: 0
+- Generated AGENTS.md (7672 bytes)
+
+## [2026-12-15] lint | Wiki lint PASSED
+- Pages checked: 79, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-15] compile | Compiled LLM Wiki for snapshot 549882b182f6
+- Overviews: 7, Entities: 38, Concepts: 30, Comparisons: 3
+- Summaries preserved: 3, Pruned stale pages: 0
+- Generated AGENTS.md (7672 bytes)
+
+## [2026-12-15] lint | Wiki lint PASSED
+- Pages checked: 81, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-15] suggest | [dx] Add --lean-theorem to spec formal create and add spec bindings remove
+- Problem: During TSK-006, spec formal create did not accept --lean-theorem (causing newly created protected theorem nodes to miss lean_theorem and require a follow-up HITL approval), and spec bindings had no remove subcommand to clean up candidate bindings created during spec_compile_red.
+- Proposal: Add --lean-theorem to spec formal create (auto-validating the theorem exists in the target .lean file) and add spec bindings remove <BINDING_ID> respecting governance policy.
+- Delivery: pending_approval (APR-017)
+
+## [2026-12-15] compile | Compiled LLM Wiki for snapshot 1c95cda47f8b
+- Overviews: 7, Entities: 39, Concepts: 31, Comparisons: 3
+- Summaries preserved: 3, Pruned stale pages: 0
+- Generated AGENTS.md (11144 bytes)
+
+## [2026-12-15] lint | Wiki lint PASSED
+- Pages checked: 83, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-15] compile | Compiled LLM Wiki for snapshot aa4d5ef1f110
+- Overviews: 7, Entities: 40, Concepts: 32, Comparisons: 3
+- Summaries preserved: 3, Pruned stale pages: 0
+- Generated AGENTS.md (11144 bytes)
+
+## [2026-12-15] lint | Wiki lint PASSED
+- Pages checked: 85, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-15] compile | Compiled LLM Wiki for snapshot 66a2cc23d0f0
+- Overviews: 7, Entities: 40, Concepts: 32, Comparisons: 3
+- Summaries preserved: 3, Pruned stale pages: 0
+- Generated AGENTS.md (11144 bytes)
+
+## [2026-12-15] lint | Wiki lint PASSED
+- Pages checked: 85, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-15] compile | Compiled LLM Wiki for snapshot a617dca37a71
+- Overviews: 7, Entities: 40, Concepts: 32, Comparisons: 3
+- Summaries preserved: 3, Pruned stale pages: 0
+- Generated AGENTS.md (11144 bytes)
+
+## [2026-12-15] lint | Wiki lint PASSED
+- Pages checked: 85, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-15] suggest | [testing] Require evidence for conformance results
+- Problem: Compiler._check_conformance returns aggregate test status when a differential node exists, even if its tests were skipped.
+- Proposal: Match active test paths to executed pytest cases and report missing or skipped evidence separately. Add a regression with a skipped T001 and a passing unrelated test.
+- Delivery: pending_approval (APR-019)
+
+## [2026-12-15] suggest | [testing] Track verification inputs separately from the semantic snapshot
+- Problem: Editing tests/test_lean_conformance.py alone leaves the snapshot used by is_verified unchanged.
+- Proposal: Record a verification digest covering test sources, runner configuration and dependency locks. Mark verification stale when it changes while preserving the semantic snapshot.
+- Delivery: pending_approval (APR-020)
+
+## [2026-12-15] compile | Compiled LLM Wiki for snapshot 5203864ccb18
+- Overviews: 7, Entities: 42, Concepts: 36, Comparisons: 3
+- Summaries preserved: 3, Pruned stale pages: 0
+- Generated AGENTS.md (11144 bytes)
+
+## [2026-12-15] lint | Wiki lint PASSED
+- Pages checked: 91, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-15] suggest | [workflow] Capture requirement changes after the specification stage
+- Problem: Returning from verification to implementation allowed a new route-specific loading requirement to enter code before the affected SDD specification was updated.
+- Proposal: Support a requirement-change checkpoint from implementation and verification. Record the new requirement, linked spec revision, acceptance scenario and test before resuming implementation. Keep editorial fixes separate and preserve approval gates.
+- Delivery: pending_approval (APR-021)
+
+## [2026-12-15] compile | Compiled LLM Wiki for snapshot a0b9d3675f37
+- Overviews: 7, Entities: 43, Concepts: 36, Comparisons: 3
+- Summaries preserved: 3, Pruned stale pages: 0
+- Generated AGENTS.md (11144 bytes)
+
+## [2026-12-15] lint | Wiki lint PASSED
+- Pages checked: 92, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-15] compile | Compiled LLM Wiki for snapshot afc6b1748156
+- Overviews: 7, Entities: 43, Concepts: 36, Comparisons: 3
+- Summaries preserved: 3, Pruned stale pages: 0
+- Generated AGENTS.md (11144 bytes)
+
+## [2026-12-15] lint | Wiki lint PASSED
+- Pages checked: 92, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-15] suggest | [ui] Keep dashboard connections responsive during slow overview reads
+- Problem: On this repository overview takes several seconds. Adding two seconds to each status call during a read-only browser check triggered the reconnect banner. The normal route loaded successfully.
+- Proposal: Batch graph policy resolution and reuse per-request status and coverage. Move slow read-only work off the NiceGUI event loop, and verify delayed routes with a real browser heartbeat test.
+- Delivery: pending_approval (APR-022)
+
+## [2026-12-15] lint | Wiki lint PASSED
+- Pages checked: 92, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-15] compile | Compiled LLM Wiki for snapshot 643674fa67b5
+- Overviews: 7, Entities: 45, Concepts: 37, Comparisons: 3
+- Summaries preserved: 3, Pruned stale pages: 0
+- Generated AGENTS.md (11144 bytes)
+
+## [2026-12-15] lint | Wiki lint PASSED
+- Pages checked: 95, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-15] lint | Wiki lint PASSED
+- Pages checked: 95, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-15] lint | Wiki lint PASSED
+- Pages checked: 95, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-15] suggest | [workflow] Separate proposed tasks from active work
+- Problem: Tasks created for discussion appear as active in the dashboard and bootstrap even when implementation has not started. The three deferred proposals TSK-014 through TSK-016 illustrate the ambiguity.
+- Proposal: Add a proposed state and explicit activation in CLI and dashboard. Show proposals separately from active work, allow deferral of untouched tasks with history preserved and keep existing approval gates on activation.
+- Delivery: pending_approval (APR-023)
+
+## [2026-12-15] compile | Compiled LLM Wiki for snapshot c19df4808ed8
+- Overviews: 7, Entities: 46, Concepts: 38, Comparisons: 3
+- Summaries preserved: 3, Pruned stale pages: 0
+- Generated AGENTS.md (11144 bytes)
+
+## [2026-12-15] lint | Wiki lint PASSED
+- Pages checked: 97, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-15] suggest | [dx] Make static inspection resilient to Windows file contention
+- Problem: After R040, spec inspect failed in os.replace on B018.json with WinError 5, then passed on retry. Inspection rewrites binding files even on a verified snapshot.
+- Proposal: Avoid unchanged binding writes in inspect and retry transient sharing errors with a bounded delay. Add a Windows regression test and preserve permanent permission errors.
+- Delivery: pending_approval (APR-024)
+
+## [2026-12-15] compile | Compiled LLM Wiki for snapshot a0318c2a8064
+- Overviews: 7, Entities: 46, Concepts: 38, Comparisons: 3
+- Summaries preserved: 3, Pruned stale pages: 0
+- Generated AGENTS.md (11033 bytes)
+
+## [2026-12-15] lint | Wiki lint PASSED
+- Pages checked: 97, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+

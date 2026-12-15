@@ -1,0 +1,18 @@
+{
+  "ast_hash": "d362a24ec6726e761cc7dba4a91e6aed52029a07854ac3a52644efd2e6fbef4d",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B199",
+  "kind": "function",
+  "language": "python",
+  "line_end": 69,
+  "line_start": 45,
+  "path": "src/groundcontrol/cli/commands/exclusions.py",
+  "qualified_name": "groundcontrol.cli.commands.exclusions.ignore_add",
+  "signature_hash": "62492c9184e808e11d56a5ae227030a123bc2c326409f6eb11605b6a24c32e3c",
+  "source_hash": "2903329d1515dbd882a38c04764567cc1c5a5f0ca0b5e6f73f8ca9b01a84e5c1",
+  "spec_id": "S026",
+  "status": "resolved",
+  "updated_at": "2026-12-15T12:21:50.872796Z"
+}

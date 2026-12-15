@@ -1,0 +1,18 @@
+{
+  "ast_hash": "afdebd05eeb7631bfc38085905fed2cf61efdc46481ed0fe1ab305b6a76545d7",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B122",
+  "kind": "class",
+  "language": "python",
+  "line_end": 71,
+  "line_start": 63,
+  "path": "src/groundcontrol/ir/models.py",
+  "qualified_name": "groundcontrol.ir.models.CheckStatus",
+  "signature_hash": "2efb38d55268c261d3eedb83e4442de059766db5a4b177540b51fc65419ae926",
+  "source_hash": "a9fd30a7d5eeb907aed31712cb7478b81638bafce2f15c1457d2bb35c7b40432",
+  "spec_id": "S017",
+  "status": "resolved",
+  "updated_at": "2026-12-15T12:21:50.239101Z"
+}

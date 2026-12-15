@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-14T11:35:03.514855Z",
+  "id": "E035",
+  "origin": "declared",
+  "reason": "Accessibility tokens and overrides build on Baseline CSS design system",
+  "revision": 1,
+  "source": "S012",
+  "target": "S010",
+  "type": "depends_on"
+}

@@ -1,0 +1,122 @@
+---
+id: overview:governance
+category: overviews
+snapshot: a0318c2a8064
+summary: Protected specifications, inherited policies, and HITL approval history.
+---
+
+[Back to Wiki Index](../../index.md)
+
+# GroundControl — Governance Report
+
+> Generated deterministically from GroundControl IR | Snapshot: `a0318c2a8064`
+
+
+## Protected Entities
+
+| ID | Title | Declared | Effective | Source |
+|---|---|---|---|---|
+| `DEC001` | Canonical JSON Storage with Rebuildable SQLite FTS5 Index | `inherit` | `approval_required` | `DOM001` |
+| `DEC002` | No Automatic Python-to-Lean Transpiler | `inherit` | `approval_required` | `DOM001` |
+| `DOM001` | Core Knowledge & Verification Engine | `approval_required` | `approval_required` | `DOM001` |
+| `DOM002` | Governance & Human-in-the-Loop Approvals | `approval_required` | `approval_required` | `DOM002` |
+| `FM001` | GroundControl.Core Foundational Formal Model | `inherit` | `approval_required` | `DOM001` |
+| `FM002` | GroundControl.Graph Formal Model | `inherit` | `approval_required` | `DOM001` |
+| `FM003` | GroundControl.Verification Formal Model | `inherit` | `approval_required` | `DOM001` |
+| `FM004` | GroundControl.Storage Formal Model | `inherit` | `approval_required` | `DOM001` |
+| `FM005` | GroundControl.RetrievalWiki Formal Model | `inherit` | `approval_required` | `DOM001` |
+| `FM006` | GroundControl.Governance Formal Model | `inherit` | `approval_required` | `DOM001` |
+| `FM007` | GroundControl.Frontend Formal Model | `inherit` | `approval_required` | `DOM001` |
+| `FM008` | GroundControl.Cli Formal Model | `inherit` | `approval_required` | `DOM001` |
+| `S001` | Strict English-Only Repository Language | `approval_required` | `approval_required` | `S001` |
+| `S002` | Unified Verification Pipeline Always Runs Application Tests | `inherit` | `approval_required` | `DOM001` |
+| `S003` | Acyclic Specification Hierarchy and Conservative Policy Inheritance | `inherit` | `approval_required` | `DOM001` |
+| `S004` | Static Python AST Binding and Safe Source Preview | `inherit` | `approval_required` | `DOM001` |
+| `S005` | Frontend Notification and Before/After Diff Approval Gate | `inherit` | `approval_required` | `DOM002` |
+| `S006` | Generalized Multi-Category Human-in-the-Loop Approvals | `inherit` | `approval_required` | `DOM002` |
+| `S009` | Documentation RAG and Hybrid Search via Google Gemini Embedding 2 | `inherit` | `approval_required` | `DOM001` |
+| `S011` | Karpathy LLM Wiki Hierarchical Documentation Architecture | `inherit` | `approval_required` | `DOM001` |
+| `S012` | EU Accessibility Compliance (EN 301 549 / WCAG 2.1 AA) and Automated Contrast Auditing | `approval_required` | `approval_required` | `S012` |
+| `S013` | Configurable Workflow State Machine with Non-Bypassable Human and Verified Gates | `inherit` | `approval_required` | `DOM002` |
+| `S014` | Lean 4 Formalization Alignment and Separate Guarantee Matrix | `inherit` | `approval_required` | `DOM001` |
+| `S015` | Service Layer Architecture, Encapsulation, and Zero-Leak Boundaries | `mutable` | `approval_required` | `DOM001` |
+| `S017` | Canonical Intermediate Representation (IR) Models and Deterministic Serialization | `inherit` | `approval_required` | `DOM001` |
+| `S018` | Repository Persistence, Deterministic Snapshots, and SQLite FTS5 Search Index | `inherit` | `approval_required` | `DOM001` |
+| `S019` | Deterministic Documentation Renderer, Specification CRUD, and Instruction Engine | `mutable` | `approval_required` | `DOM001` |
+| `S021` | Persistent Frontend User Preferences Across Sessions | `approval_required` | `approval_required` | `S021` |
+| `S022` | Agent Friction Notes and Frontend Improvement Notifications | `inherit` | `approval_required` | `DOM002` |
+| `S023` | Hierarchical Trunk-Branch-Leaf Grounding for Specifications and Dual Lean 4 Artifacts | `inherit` | `approval_required` | `DOM001` |
+| `S024` | Disambiguate workflow task ID prefix (TSK-) from test node ID prefix (T) | `mutable` | `approval_required` | `DOM001` |
+| `S025` | Add spec workflow tasks subcommand to list active and historical tasks | `mutable` | `approval_required` | `DOM002` |
+| `S026` | File, Symbol, and Inline Code Exclusion Rules & Dedicated Management Page | `mutable` | `approval_required` | `DOM001` |
+| `S027` | Standardized SDD Specification Schema & CLI Enforcement | `mutable` | `approval_required` | `DOM001` |
+| `S029` | Add --lean-theorem to spec formal create and add spec bindings remove | `mutable` | `approval_required` | `DOM001` |
+| `S030` | Track verification inputs separately from the semantic snapshot | `mutable` | `approval_required` | `DOM001` |
+| `S031` | Require evidence for conformance results | `mutable` | `approval_required` | `DOM001` |
+| `S033` | Keep dashboard connections responsive during slow overview reads | `mutable` | `approval_required` | `DOM001` |
+| `S034` | Capture requirement changes after the specification stage | `mutable` | `approval_required` | `DOM001` |
+| `S035` | Separate proposed tasks from active work | `mutable` | `approval_required` | `DOM001` |
+| `THM001` | English-Only All-Surfaces Theorem | `inherit` | `approval_required` | `DOM001` |
+| `THM002` | Unified Verification Always-Run Tests & Snapshot Stability Theorem | `inherit` | `approval_required` | `DOM001` |
+| `THM003` | Conservative Policy Inheritance & Acyclic Hierarchy Theorem | `inherit` | `approval_required` | `DOM001` |
+| `THM004` | Static AST Binding Unique Symbol & Root Containment Theorem | `inherit` | `approval_required` | `DOM001` |
+| `THM005` | Protected Specification HITL Gate & Revision Conflict Theorem | `inherit` | `approval_required` | `DOM001` |
+| `THM006` | Multi-Category Uniform HITL Freshness Gate Theorem | `inherit` | `approval_required` | `DOM001` |
+| `THM007` | Read-Only Dashboard Mutation Guard Theorem | `inherit` | `approval_required` | `DOM001` |
+| `THM008` | Machine-First CLI Envelope & Exit Code Soundness Theorem | `inherit` | `approval_required` | `DOM001` |
+| `THM009` | Hybrid RRF Monotonicity & Lexical Fallback Theorem | `inherit` | `approval_required` | `DOM001` |
+| `THM010` | Baseline CSS Cascade Layers & Dark Token Redeclaration Theorem | `inherit` | `approval_required` | `DOM001` |
+| `THM011` | Three-Layer LLM Wiki Immutability & Lint Soundness Theorem | `inherit` | `approval_required` | `DOM001` |
+| `THM012` | EU EN 301 549 / WCAG 2.1 AA Dual-Theme Contrast Theorem | `inherit` | `approval_required` | `DOM001` |
+| `THM013` | Non-Bypassable Workflow State Machine Gates Theorem | `inherit` | `approval_required` | `DOM001` |
+| `THM014` | Separate Model Proof vs Code Conformance Guarantee Matrix Theorem | `inherit` | `approval_required` | `DOM001` |
+| `THM015` | Service Layer Boundary & Zero-Leak Adapter Theorem | `inherit` | `approval_required` | `DOM001` |
+| `THM016` | 100% Coverage & Zero-Warning Quality Gate Theorem | `inherit` | `approval_required` | `DOM001` |
+| `THM017` | Canonical IR Deterministic Serialization Theorem | `inherit` | `approval_required` | `DOM001` |
+| `THM018` | Timestamp-Invariant Deterministic Snapshot Theorem | `inherit` | `approval_required` | `DOM001` |
+| `THM019` | Monotonic Revision History & Deterministic Rendering Theorem | `inherit` | `approval_required` | `DOM001` |
+| `THM020` | Static Inspect Lock Preservation & Separate Coverage Dimensions Theorem | `inherit` | `approval_required` | `DOM001` |
+| `THM021` | Persistent UI Preferences Snapshot Invariance Theorem | `inherit` | `approval_required` | `DOM001` |
+| `THM022` | Agent Suggestion Guaranteed Frontend Delivery Theorem | `inherit` | `approval_required` | `DOM001` |
+| `THM023` | Trunk-Branch-Leaf Dual Specification & Lean Grounding Theorem | `inherit` | `approval_required` | `DOM001` |
+| `THM024` | Task Prefix Disjoint From Test Prefix Theorem | `inherit` | `approval_required` | `DOM001` |
+| `THM025` | Workflow Tasks Listing Read-Only Theorem | `inherit` | `approval_required` | `DOM001` |
+| `THM026` | Transparent Code Exclusions & Protected .spec/ Boundary Theorem | `inherit` | `approval_required` | `DOM001` |
+| `THM027` | Standardized SDD Specification Schema Soundness Theorem | `inherit` | `approval_required` | `DOM001` |
+| `THM028` | Non-Destructive Single-Command Init and Agent Skill Conflict Safety Theorem | `inherit` | `approval_required` | `DOM001` |
+| `THM029` | Lean Theorem Validation and Governed Binding Removal Soundness Theorem | `inherit` | `approval_required` | `DOM001` |
+| `THM030` | Changed verification inputs invalidate a stable snapshot | `inherit` | `approval_required` | `DOM001` |
+| `THM031` | Missing, skipped or failed evidence prevents conformance | `inherit` | `approval_required` | `DOM001` |
+| `THM032` | Increasing file metrics preserves a refactoring requirement | `inherit` | `approval_required` | `DOM001` |
+| `THM033` | Only pending loads past the delay show a skeleton | `inherit` | `approval_required` | `DOM001` |
+| `THM034` | Requirement checkpoints preserve existing workflow gates | `inherit` | `approval_required` | `DOM001` |
+| `THM035` | Proposals require activation and ordinary gates | `inherit` | `approval_required` | `DOM001` |
+
+## Approval Requests History
+
+| ID | Category | Status | Title |
+|---|---|---|---|
+| `APR-024` | `agent_decision_request` | `pending` | [Suggestion/dx] Make static inspection resilient to Windows file contention |
+| `APR-023` | `agent_decision_request` | `approved` | [Suggestion/workflow] Separate proposed tasks from active work |
+| `APR-022` | `agent_decision_request` | `approved` | [Suggestion/ui] Keep dashboard connections responsive during slow overview reads |
+| `APR-021` | `agent_decision_request` | `approved` | [Suggestion/workflow] Capture requirement changes after the specification stage |
+| `APR-020` | `agent_decision_request` | `approved` | [Suggestion/testing] Track verification inputs separately from the semantic snapshot |
+| `APR-019` | `agent_decision_request` | `approved` | [Suggestion/testing] Require evidence for conformance results |
+| `APR-018` | `spec_modification` | `approved` | Batch update (22 specs): DEC001, DEC002, S029 |
+| `APR-017` | `agent_decision_request` | `approved` | [Suggestion/dx] Add --lean-theorem to spec formal create and add spec bindings remove |
+| `APR-016` | `formal_modification` | `approved` | Update theorem THM028: Non-Destructive Single-Command Init and Agent Skill Conflict Safety Theorem |
+| `APR-015` | `spec_modification` | `approved` | Batch update (21 specs): S001, S002, S003 |
+| `APR-014` | `agent_decision_request` | `approved` | [Suggestion/workflow] Add spec workflow tasks subcommand to list active and historical tasks |
+| `APR-013` | `agent_decision_request` | `approved` | [Suggestion/cli] Disambiguate workflow task ID prefix (TSK-) from test node ID prefix (T) |
+| `APR-012` | `spec_modification` | `approved` | Update spec S018: Repository Persistence, Deterministic Snapshots, and SQLite FTS5 Search Index |
+| `APR-011` | `spec_modification` | `approved` | Update contract S011: Karpathy LLM Wiki Hierarchical Documentation Architecture |
+| `APR-010` | `spec_modification` | `approved` | Update invariant S023: Hierarchical Trunk-Branch-Leaf Grounding for Specifications and Dual Lean 4 Artifacts |
+| `APR-009` | `spec_modification` | `approved` | Update contract S022: Agent Friction Notes and Frontend Improvement Notifications |
+| `APR-008` | `spec_modification` | `approved` | Update contract S014: Lean 4 Formalization Alignment and Separate Guarantee Matrix |
+| `APR-007` | `spec_modification` | `approved` | Update contract S004: Static Python AST Binding and Safe Source Preview |
+| `APR-006` | `spec_modification` | `approved` | Update invariant S003: Acyclic Specification Hierarchy and Conservative Policy Inheritance |
+| `APR-005` | `agent_decision_request` | `approved` | [Suggestion/docs] Surface LLM Wiki staleness indicator in spec status and spec audit |
+| `APR-004` | `agent_decision_request` | `approved` | [Suggestion/cli] Expose canonical enum values in spec schema --kind enums |
+| `APR-003` | `agent_decision_request` | `approved` | [Suggestion/dx] Add bulk binding helper (spec coverage --suggest / spec bind --from-file) |
+| `APR-002` | `agent_decision_request` | `approved` | [Suggestion/ui] Key dashboard asset cache by file mtime for live CSS/JS reload |
+| `APR-001` | `agent_decision_request` | `approved` | [Suggestion/cli] Add inline --patch JSON option to spec node update |

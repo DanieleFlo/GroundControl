@@ -1,0 +1,26 @@
+{
+  "created_at": "2026-12-14T16:07:54.046397Z",
+  "history": [],
+  "id": "THM001",
+  "kind": "theorem",
+  "payload": {
+    "assumptions": [
+      "Standard Lean 4 core axioms only (zero sorry, zero custom axioms)"
+    ],
+    "lean_theorem": "GroundControl.Storage.english_only_requires_all_surfaces",
+    "module": "GroundControl.Storage",
+    "path": "formal/GroundControl/Storage.lean",
+    "statement": "theorem english_only_requires_all_surfaces (s : RepoSurfaces) : s.isEnglishOnly = true <-> all 5 surfaces = .english"
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "groundcontrol.formal.s001",
+  "status": "active",
+  "title": "English-Only All-Surfaces Theorem",
+  "updated_at": "2026-12-14T16:07:54.046403Z"
+}

@@ -1,0 +1,18 @@
+{
+  "ast_hash": "0f569b1b810c7b6d0adccdb9436b1e40c7449b7a7f654553b5e3f1a2387b5e17",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B221",
+  "kind": "function",
+  "language": "python",
+  "line_end": 28,
+  "line_start": 15,
+  "path": "src/groundcontrol/cli/commands/skills.py",
+  "qualified_name": "groundcontrol.cli.commands.skills.skills_list",
+  "signature_hash": "be34bda6c6272728856eac84f34cdc208359f9501bde8ec2730b2b36ab1284d0",
+  "source_hash": "e06d1f36621daa32575b870a96601726b22d99939e8dbb7eb1940428b3123d4e",
+  "spec_id": "S028",
+  "status": "resolved",
+  "updated_at": "2026-12-15T12:21:51.000374Z"
+}

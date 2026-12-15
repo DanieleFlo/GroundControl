@@ -1,0 +1,163 @@
+{
+  "created_at": "2026-12-14T11:34:37.131088Z",
+  "history": [
+    {
+      "approval_id": "APR-015",
+      "note": "",
+      "payload": {
+        "intent": "Keep all domain logic in SRP services behind `GroundControlEngine` so CLI and NiceGUI remain thin presentation adapters.",
+        "invariants": [
+          "Zero direct `engine.repo.*` access from `cli/` or `dashboard/` (Law of Demeter).",
+          "Approval operations dispatch via registered executors and rejection handlers wired in `GroundControlEngine._wire_approval_handlers()`.",
+          "Resolving or marking stale an approval automatically marks its prior `approval_requested` notification as read."
+        ],
+        "module_map": {
+          "cli": "src/groundcontrol/cli/{app,runtime,output}.py and commands/{specs,workflow,approvals,wiki}.py — Typer JSON-first CLI.",
+          "dashboard": "src/groundcontrol/dashboard/{app,layout,state,styles,accessibility}.py, assets/{css,js,html}, components/diff_viewer.py, and 11 pages.",
+          "ir": "src/groundcontrol/ir/models.py — Pydantic v2 canonical models for specs, edges, bindings, approvals, workflows, runs, and config.",
+          "retrieval": "src/groundcontrol/retrieval/semantic.py — Google Gemini Embedding 2 (768d MRL + L2 norm) SQLite vector cache and RRF hybrid search.",
+          "services": "src/groundcontrol/services/{engine,specifications,instructions,approvals,binding,graph,workflows,compiler,renderer,wiki}.py — SRP domain services.",
+          "storage": "src/groundcontrol/storage/{canonical,index,repository}.py — Git-friendly JSON persistence, deterministic snapshots, and SQLite FTS5 index."
+        }
+      },
+      "policy": {
+        "mode": "mutable",
+        "reason": ""
+      },
+      "revision": 1,
+      "status": "active",
+      "timestamp": "2026-12-15T08:53:11.892023Z",
+      "title": "Service Layer Architecture, Encapsulation, and Zero-Leak Boundaries"
+    },
+    {
+      "approval_id": "APR-018",
+      "note": "",
+      "payload": {
+        "acceptance_criteria": [],
+        "assumptions": [
+          "`GroundControlEngine` is the single public facade shared by CLI and dashboard."
+        ],
+        "constraints": [],
+        "intent": "Enforce strict Service Layer encapsulation behind `GroundControlEngine` so CLI and NiceGUI remain thin presentation adapters obeying Single Responsibility and Law of Demeter.",
+        "invariants": [
+          "Zero direct `engine.repo.*` access from `cli/` or `dashboard/` (Law of Demeter).",
+          "Approval operations dispatch via registered executors and rejection handlers wired in `GroundControlEngine._wire_approval_handlers()`.",
+          "Resolving or marking stale an approval automatically marks its prior `approval_requested` notification as read."
+        ],
+        "module_map": {
+          "cli": "src/groundcontrol/cli/{app,runtime,output}.py and commands/{specs,workflow,approvals,wiki}.py — Typer JSON-first CLI.",
+          "dashboard": "src/groundcontrol/dashboard/{app,layout,state,styles,accessibility}.py, assets/{css,js,html}, components/diff_viewer.py, and 11 pages.",
+          "ir": "src/groundcontrol/ir/models.py — Pydantic v2 canonical models for specs, edges, bindings, approvals, workflows, runs, and config.",
+          "retrieval": "src/groundcontrol/retrieval/semantic.py — Google Gemini Embedding 2 (768d MRL + L2 norm) SQLite vector cache and RRF hybrid search.",
+          "services": "src/groundcontrol/services/{engine,specifications,instructions,approvals,binding,graph,workflows,compiler,renderer,wiki}.py — SRP domain services.",
+          "storage": "src/groundcontrol/storage/{canonical,index,repository}.py — Git-friendly JSON persistence, deterministic snapshots, and SQLite FTS5 index."
+        },
+        "notes": {},
+        "out_of_scope": [
+          "Exposing an external HTTP REST microservice layer."
+        ],
+        "requirements": [
+          {
+            "id": "REQ-01",
+            "pattern": "ubiquitous",
+            "statement": "All domain validation, policy resolution, approval dispatching, and state mutations MUST reside in the shared Python Service Layer under `src/groundcontrol/services/`."
+          },
+          {
+            "id": "REQ-02",
+            "pattern": "ubiquitous",
+            "statement": "Presentation adapters under `src/groundcontrol/cli/` and `src/groundcontrol/dashboard/` MUST NOT access `engine.repo.*` directly (Law of Demeter)."
+          },
+          {
+            "id": "REQ-03",
+            "pattern": "event_driven",
+            "statement": "When an approval request is resolved or marked stale, `ApprovalService` SHALL automatically mark its prior `approval_requested` notification as read."
+          }
+        ],
+        "scenarios": [
+          {
+            "and_also": [],
+            "given": "CLI and dashboard source modules are inspected",
+            "name": "Verify presentation adapters never touch storage internals",
+            "then": "Zero direct `engine.repo` references exist in `cli/` or `dashboard/`",
+            "when": "Static architectural boundary check runs"
+          }
+        ],
+        "spec_schema": "sdd-v1"
+      },
+      "policy": {
+        "mode": "mutable",
+        "reason": ""
+      },
+      "revision": 2,
+      "status": "active",
+      "timestamp": "2026-12-15T09:52:47.966019Z",
+      "title": "Service Layer Architecture, Encapsulation, and Zero-Leak Boundaries"
+    }
+  ],
+  "id": "S015",
+  "kind": "spec",
+  "payload": {
+    "acceptance_criteria": [],
+    "assumptions": [
+      "`GroundControlEngine` is the single public facade shared by CLI and dashboard."
+    ],
+    "constraints": [],
+    "intent": "Enforce strict Service Layer encapsulation behind `GroundControlEngine` so CLI and NiceGUI remain thin presentation adapters obeying Single Responsibility and Law of Demeter.",
+    "notes": {
+      "legacy_invariants": [
+        "Zero direct `engine.repo.*` access from `cli/` or `dashboard/` (Law of Demeter).",
+        "Approval operations dispatch via registered executors and rejection handlers wired in `GroundControlEngine._wire_approval_handlers()`.",
+        "Resolving or marking stale an approval automatically marks its prior `approval_requested` notification as read."
+      ],
+      "legacy_module_map": {
+        "cli": "src/groundcontrol/cli/{app,runtime,output}.py and commands/{specs,workflow,approvals,wiki}.py — Typer JSON-first CLI.",
+        "dashboard": "src/groundcontrol/dashboard/{app,layout,state,styles,accessibility}.py, assets/{css,js,html}, components/diff_viewer.py, and 11 pages.",
+        "ir": "src/groundcontrol/ir/models.py — Pydantic v2 canonical models for specs, edges, bindings, approvals, workflows, runs, and config.",
+        "retrieval": "src/groundcontrol/retrieval/semantic.py — Google Gemini Embedding 2 (768d MRL + L2 norm) SQLite vector cache and RRF hybrid search.",
+        "services": "src/groundcontrol/services/{engine,specifications,instructions,approvals,binding,graph,workflows,compiler,renderer,wiki}.py — SRP domain services.",
+        "storage": "src/groundcontrol/storage/{canonical,index,repository}.py — Git-friendly JSON persistence, deterministic snapshots, and SQLite FTS5 index."
+      }
+    },
+    "out_of_scope": [
+      "Exposing an external HTTP REST microservice layer."
+    ],
+    "requirements": [
+      {
+        "id": "REQ-01",
+        "pattern": "ubiquitous",
+        "statement": "All domain validation, policy resolution, approval dispatching, and state mutations MUST reside in the shared Python Service Layer under `src/groundcontrol/services/`."
+      },
+      {
+        "id": "REQ-02",
+        "pattern": "ubiquitous",
+        "statement": "Presentation adapters under `src/groundcontrol/cli/` and `src/groundcontrol/dashboard/` MUST NOT access `engine.repo.*` directly (Law of Demeter)."
+      },
+      {
+        "id": "REQ-03",
+        "pattern": "event_driven",
+        "statement": "When an approval request is resolved or marked stale, `ApprovalService` SHALL automatically mark its prior `approval_requested` notification as read."
+      }
+    ],
+    "scenarios": [
+      {
+        "and_also": [],
+        "given": "CLI and dashboard source modules are inspected",
+        "name": "Verify presentation adapters never touch storage internals",
+        "then": "Zero direct `engine.repo` references exist in `cli/` or `dashboard/`",
+        "when": "Static architectural boundary check runs"
+      }
+    ],
+    "spec_schema": "sdd-v1"
+  },
+  "policy": {
+    "mode": "mutable",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 3,
+  "schema_version": 1,
+  "scope": "groundcontrol.architecture",
+  "status": "active",
+  "title": "Service Layer Architecture, Encapsulation, and Zero-Leak Boundaries",
+  "updated_at": "2026-12-15T09:52:47.966030Z"
+}

@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-14T15:59:43.094319Z",
+  "id": "E065",
+  "origin": "declared",
+  "reason": "Requires Trunk-Branch-Leaf tree visualization, layered graph, and grounding indicators in the dashboard",
+  "revision": 1,
+  "source": "S023",
+  "target": "S007",
+  "type": "constrains"
+}

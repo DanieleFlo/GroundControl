@@ -1,0 +1,18 @@
+{
+  "ast_hash": "5fd58152f4382ab78e84abe69e7098bc1bd89eef997b5964ba6aab4cadf7fc5f",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B180",
+  "kind": "class",
+  "language": "python",
+  "line_end": 420,
+  "line_start": 56,
+  "path": "src/groundcontrol/storage/index.py",
+  "qualified_name": "groundcontrol.storage.index.SearchIndex",
+  "signature_hash": "3939cec4de20ab03c6652c8ceee4afbd76caa16ee2c616f952f5baa66930dca5",
+  "source_hash": "36dba5f80a3233b4223527d3c3e38e62985753b3c012896f813c4d08e6aeb906",
+  "spec_id": "S018",
+  "status": "resolved",
+  "updated_at": "2026-12-15T12:21:50.714178Z"
+}

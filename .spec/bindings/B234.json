@@ -1,0 +1,18 @@
+{
+  "ast_hash": "4bf1dc56cc5a48af5186655edfcb50242f618dcc1031258046d41ca40185c686",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B234",
+  "kind": "function",
+  "language": "python",
+  "line_end": 94,
+  "line_start": 76,
+  "path": "src/groundcontrol/dashboard/skeleton.py",
+  "qualified_name": "groundcontrol.dashboard.skeleton.render_skeleton",
+  "signature_hash": "8bd2636e24bf43e986409fb1724243752037a45bc0fa0999be9a195fe9658d44",
+  "source_hash": "e0eed954883ed200b306cd01062c8d4d4e868839adbf83034424696db0894636",
+  "spec_id": "S032",
+  "status": "resolved",
+  "updated_at": "2026-12-15T12:21:51.093188Z"
+}

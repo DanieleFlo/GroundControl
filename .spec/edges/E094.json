@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-14T16:07:54.309751Z",
+  "id": "E094",
+  "origin": "declared",
+  "reason": "Proven inside GroundControl.Graph",
+  "revision": 1,
+  "source": "THM004",
+  "target": "FM002",
+  "type": "depends_on"
+}

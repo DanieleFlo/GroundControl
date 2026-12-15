@@ -1,0 +1,19 @@
+{
+  "category": "workflow_rule",
+  "created_at": "2026-12-14T11:47:03.269309Z",
+  "id": "I014",
+  "instruction": "Before any `git commit` or `git push`, follow the `commit_and_push` workflow: run all unit, CLI, E2E UX/UI, and EU accessibility tests at 100% coverage (`-W error::ResourceWarning`), `ruff check .`, `spec coverage`, `spec audit`, `spec wiki lint`, and `spec run`; create atomic Conventional Commits free of secrets, and obtain explicit human approval before pushing to remote.",
+  "policy": "approval_required",
+  "priority": "required",
+  "reason": "Enforces pre-commit/pre-push verification gates and safe Git hygiene across all sessions.",
+  "revision": 1,
+  "scope": {},
+  "stages": [
+    "preflight",
+    "full_verification",
+    "stage_and_commit",
+    "push_approval"
+  ],
+  "status": "active",
+  "updated_at": "2026-12-14T11:47:03.269321Z"
+}

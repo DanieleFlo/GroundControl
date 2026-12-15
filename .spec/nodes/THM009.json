@@ -1,0 +1,26 @@
+{
+  "created_at": "2026-12-14T16:07:54.629546Z",
+  "history": [],
+  "id": "THM009",
+  "kind": "theorem",
+  "payload": {
+    "assumptions": [
+      "Standard Lean 4 core axioms only (zero sorry, zero custom axioms)"
+    ],
+    "lean_theorem": "GroundControl.RetrievalWiki.hybrid_search_falls_back_cleanly",
+    "module": "GroundControl.RetrievalWiki",
+    "path": "formal/GroundControl/RetrievalWiki.lean",
+    "statement": "theorem hybrid_search_falls_back_cleanly : rrfDenom strictly positive & monotonic /\\ hybrid without embeddings -> lexicalFallback"
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "groundcontrol.formal.s009",
+  "status": "active",
+  "title": "Hybrid RRF Monotonicity & Lexical Fallback Theorem",
+  "updated_at": "2026-12-14T16:07:54.629551Z"
+}

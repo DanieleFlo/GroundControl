@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-14T16:07:55.731034Z",
+  "id": "E145",
+  "origin": "declared",
+  "reason": "Proven inside GroundControl.Frontend",
+  "revision": 1,
+  "source": "THM021",
+  "target": "FM007",
+  "type": "depends_on"
+}

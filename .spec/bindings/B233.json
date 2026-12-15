@@ -1,0 +1,18 @@
+{
+  "ast_hash": "6efd5b895f7b0c78bd0c937f2a4c8b749ac415b8a81b924d4de81ea17600c26b",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B233",
+  "kind": "class",
+  "language": "python",
+  "line_end": 239,
+  "line_start": 12,
+  "path": "src/groundcontrol/services/formal_artifacts.py",
+  "qualified_name": "groundcontrol.services.formal_artifacts.FormalArtifactService",
+  "signature_hash": "c61895f31137ce2199c4f41ddfccdd58d18aeaf12e055515f23c596db54b35e3",
+  "source_hash": "90b09f5ae5e2f926c91293748a9a0ef611f76c5bfdc07997434d7c948f3cc335",
+  "spec_id": "S015",
+  "status": "resolved",
+  "updated_at": "2026-12-15T12:21:51.089086Z"
+}

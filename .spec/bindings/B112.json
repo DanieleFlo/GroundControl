@@ -1,0 +1,18 @@
+{
+  "ast_hash": "d911dfc58e5df7e83ef549d9bab573ee84320d0d77e426695f4d5013e59f7290",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B112",
+  "kind": "function",
+  "language": "python",
+  "line_end": 281,
+  "line_start": 11,
+  "path": "src/groundcontrol/dashboard/pages/workflows.py",
+  "qualified_name": "groundcontrol.dashboard.pages.workflows.register_workflows_pages",
+  "signature_hash": "dc5d9ee85a6772ccd582a03465e4ba0b8340014a253ce4038fe78f2e6f86ae16",
+  "source_hash": "0861b84f4c4c57eeda2c3e712460c8c0fe05cb568dd04374e63fd554a22e31a8",
+  "spec_id": "S013",
+  "status": "resolved",
+  "updated_at": "2026-12-15T12:21:50.178953Z"
+}

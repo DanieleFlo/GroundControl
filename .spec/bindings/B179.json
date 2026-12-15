@@ -1,0 +1,18 @@
+{
+  "ast_hash": "da4848742f2ed7eba89db23cdf0634ffc31bb9275e40398c1bd9f66abc5e1e3d",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B179",
+  "kind": "function",
+  "language": "python",
+  "line_end": 18,
+  "line_start": 15,
+  "path": "src/groundcontrol/storage/canonical.py",
+  "qualified_name": "groundcontrol.storage.canonical.semantic_hash",
+  "signature_hash": "be57a8be8d7fa68d0d8e5d7a1ebb85f944497171900d31a621bb5e1a14d5a109",
+  "source_hash": "6211f90fab2dd5ee0c6b227a69fdc96ba919298e0f9e2acd9f760653f105d54c",
+  "spec_id": "S017",
+  "status": "resolved",
+  "updated_at": "2026-12-15T12:21:50.703787Z"
+}

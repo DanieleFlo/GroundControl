@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-14T11:35:03.575389Z",
+  "id": "E043",
+  "origin": "declared",
+  "reason": "Dashboard delegates all domain operations to GroundControlEngine",
+  "revision": 1,
+  "source": "S015",
+  "target": "S007",
+  "type": "constrains"
+}

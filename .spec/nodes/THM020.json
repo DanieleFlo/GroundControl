@@ -1,0 +1,26 @@
+{
+  "created_at": "2026-12-14T16:07:55.571719Z",
+  "history": [],
+  "id": "THM020",
+  "kind": "theorem",
+  "payload": {
+    "assumptions": [
+      "Standard Lean 4 core axioms only (zero sorry, zero custom axioms)"
+    ],
+    "lean_theorem": "GroundControl.Cli.inspect_preserves_lock_and_separates_coverage",
+    "module": "GroundControl.Cli",
+    "path": "formal/GroundControl/Cli.lean",
+    "statement": "theorem inspect_preserves_lock_and_separates_coverage : spec inspect never mutates spec.lock and separates code vs formal coverage"
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "groundcontrol.formal.s020",
+  "status": "active",
+  "title": "Static Inspect Lock Preservation & Separate Coverage Dimensions Theorem",
+  "updated_at": "2026-12-14T16:07:55.571727Z"
+}

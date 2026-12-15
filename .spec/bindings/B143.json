@@ -1,0 +1,18 @@
+{
+  "ast_hash": "c5d1be17cc79f5a2db18b7a15c1965d2954a87ca2a5a06b1f3cd9a77ed02563d",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B143",
+  "kind": "class",
+  "language": "python",
+  "line_end": 277,
+  "line_start": 274,
+  "path": "src/groundcontrol/ir/models.py",
+  "qualified_name": "groundcontrol.ir.models.ApprovalDiff",
+  "signature_hash": "1cb742966e038f98ccf7ac9aa97ad3343a16a91631571e07517365af41f6d26c",
+  "source_hash": "7836c492654f0d5ae8e2670366ed31c65a38b57740693887db240fa6d07e5947",
+  "spec_id": "S017",
+  "status": "resolved",
+  "updated_at": "2026-12-15T12:21:50.380548Z"
+}

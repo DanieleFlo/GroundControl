@@ -1,0 +1,18 @@
+{
+  "created_at": "2026-12-14T10:40:20.907732Z",
+  "history": [],
+  "id": "DOM001",
+  "kind": "domain",
+  "payload": {},
+  "policy": {
+    "mode": "approval_required",
+    "reason": "Core invariants and verification guarantees"
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "groundcontrol.core",
+  "status": "active",
+  "title": "Core Knowledge & Verification Engine",
+  "updated_at": "2026-12-14T10:40:20.907739Z"
+}

@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-14T10:40:21.217308Z",
+  "id": "E016",
+  "origin": "declared",
+  "reason": "All CLI messages and outputs must be in English",
+  "revision": 1,
+  "source": "S001",
+  "target": "DOM004",
+  "type": "constrains"
+}

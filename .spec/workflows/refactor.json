@@ -1,0 +1,162 @@
+{
+  "description": "Baseline-verified refactoring workflow: lock in green baseline, add characterization tests, refactor incrementally for Clean Code/SRP/Law of Demeter, verify, and review.",
+  "id": "refactor",
+  "initial_stage": "guidance",
+  "policy": "mutable",
+  "revision": 1,
+  "stages": {
+    "baseline_green": {
+      "checks": [
+        "structure",
+        "bindings",
+        "application_tests"
+      ],
+      "context": [],
+      "expected_outputs": [
+        "baseline_run_id"
+      ],
+      "instructions": [
+        "Run `spec run` BEFORE modifying any code to establish a verified green baseline."
+      ],
+      "title": "Verify Green Baseline Before Editing",
+      "transitions": [
+        {
+          "gate": "verified",
+          "to": "characterization_tests",
+          "when": "current_run_passed"
+        }
+      ]
+    },
+    "cancelled": {
+      "checks": [],
+      "context": [],
+      "expected_outputs": [],
+      "instructions": [],
+      "title": "Cancelled",
+      "transitions": []
+    },
+    "characterization_tests": {
+      "checks": [],
+      "context": [],
+      "expected_outputs": [
+        "characterization_tests"
+      ],
+      "instructions": [
+        "Add any missing regression or characterization tests covering existing behavior before restructuring internals."
+      ],
+      "title": "Add Characterization & Boundary Tests",
+      "transitions": [
+        {
+          "gate": "expected",
+          "to": "refactoring",
+          "when": "agent_reported_done"
+        }
+      ]
+    },
+    "completed": {
+      "checks": [],
+      "context": [],
+      "expected_outputs": [],
+      "instructions": [],
+      "title": "Completed",
+      "transitions": []
+    },
+    "guidance": {
+      "checks": [],
+      "context": [],
+      "expected_outputs": [
+        "refactoring_plan",
+        "impact_report"
+      ],
+      "instructions": [
+        "Run `spec guide`, `spec coverage`, and `spec impact` on target specifications and modules.",
+        "Identify SRP violations, Law of Demeter leaks, duplication, or inconsistent behavior to improve without changing external contracts."
+      ],
+      "title": "Identify Smells & Impact Analysis",
+      "transitions": [
+        {
+          "gate": "expected",
+          "to": "baseline_green",
+          "when": "agent_reported_done"
+        }
+      ]
+    },
+    "refactoring": {
+      "checks": [],
+      "context": [],
+      "expected_outputs": [
+        "refactored_code",
+        "updated_bindings"
+      ],
+      "instructions": [
+        "Apply small, behavior-preserving refactorings (assign each method to its owning class, enforce public interfaces only, separate assets cleanly).",
+        "Update AST bindings (`spec bind`) whenever symbols are renamed or moved so Spec-to-Code coverage stays at 100%."
+      ],
+      "title": "Apply Incremental Refactoring",
+      "transitions": [
+        {
+          "gate": "expected",
+          "to": "verification",
+          "when": "agent_reported_done"
+        }
+      ]
+    },
+    "review": {
+      "checks": [],
+      "context": [],
+      "expected_outputs": [
+        "clean_code_audit"
+      ],
+      "instructions": [
+        "Re-read all code modified in this task as well as recent commits since the last review pass. Audit both the changed files and the broader repository for opportunities to improve clarity, readability, cohesion, and maintainability: (1) Clean Code & Uniformity: verify Clean Code principles (single responsibility, small focused functions, expressive naming, zero dead code, uniform behavior and error handling) and eliminate any illogical or inconsistent logic; (2) Responsibility & Encapsulation (SRP + Law of Demeter): ensure every method belongs to the class that owns that responsibility, and whenever a class collaborates with another, verify it uses only the collaborator's public interface without knowing or reaching into its internals; (3) Architectural Boundaries & Quality Gates: verify strict separation of concerns (service layer vs CLI/UI adapters, dedicated CSS/JS/HTML assets), 100% test statement coverage, 100% spec-to-code coverage, and zero warnings. If refactoring is performed, return to `implementation`, re-run both application tests and `spec run`, and confirm the final `spec run` passes on the current snapshot.",
+        "Recompile LLM Wiki (`spec wiki compile` & `spec wiki lint`) if module boundaries changed, and confirm final `spec run` passes."
+      ],
+      "title": "Clean Code & Encapsulation Review",
+      "transitions": [
+        {
+          "gate": "verified",
+          "to": "completed",
+          "when": "current_run_passed"
+        },
+        {
+          "gate": "advisory",
+          "to": "refactoring",
+          "when": "refactoring_required"
+        }
+      ]
+    },
+    "verification": {
+      "checks": [
+        "structure",
+        "bindings",
+        "lean_build",
+        "application_tests"
+      ],
+      "context": [],
+      "expected_outputs": [
+        "verified_spec_run"
+      ],
+      "instructions": [
+        "Run full tests (`pytest --cov=src/groundcontrol --cov-fail-under=100 -W error::ResourceWarning`), `ruff check .`, `spec coverage`, `spec audit`, and `spec run`."
+      ],
+      "title": "Full Regression & Spec Verification",
+      "transitions": [
+        {
+          "gate": "verified",
+          "to": "review",
+          "when": "current_run_passed"
+        },
+        {
+          "gate": "advisory",
+          "to": "refactoring",
+          "when": "check_failed"
+        }
+      ]
+    }
+  },
+  "terminal_stages": [
+    "completed",
+    "cancelled"
+  ],
+  "title": "Safe Behavior-Preserving Refactoring"
+}

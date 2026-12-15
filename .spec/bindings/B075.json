@@ -1,0 +1,18 @@
+{
+  "ast_hash": "9b90ab721fb413629a0aee1e4327998b6dae3de15c9076689540b29d6191017a",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B075",
+  "kind": "function",
+  "language": "python",
+  "line_end": 31,
+  "line_start": 12,
+  "path": "src/groundcontrol/cli/output.py",
+  "qualified_name": "groundcontrol.cli.output.make_envelope",
+  "signature_hash": "b41c7ba416562018bc10b8b2e3a3a1c67f23c9898f589c275df9d4ec8979b9c4",
+  "source_hash": "dabb453503fe06d4b8a75e7c9538e46d85b3323bdb4403b3faa0f0f6b63b136f",
+  "spec_id": "S008",
+  "status": "resolved",
+  "updated_at": "2026-12-15T12:21:49.934979Z"
+}

@@ -1,0 +1,18 @@
+{
+  "ast_hash": "9600bd7968655dbb94726316f2bbf1b29cccc3e1baca87b2d6253c6b429b1e4a",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B187",
+  "kind": "method",
+  "language": "python",
+  "line_end": 1682,
+  "line_start": 1678,
+  "path": "src/groundcontrol/services/engine.py",
+  "qualified_name": "groundcontrol.services.engine.GroundControlEngine.generate_docs",
+  "signature_hash": "8a9ccfa44e104753e0529052593441cb0808132d9bb4eb5fc3e103d4316d58fb",
+  "source_hash": "a8e5405a75ba64e1a08f9ed9656c8910131f5c31bba5a22bae599a303f474c99",
+  "spec_id": "S011",
+  "status": "resolved",
+  "updated_at": "2026-12-15T12:21:50.800968Z"
+}

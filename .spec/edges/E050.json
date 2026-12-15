@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-14T11:38:59.641174Z",
+  "id": "E050",
+  "origin": "declared",
+  "reason": "Canonical JSON models underpin Git-friendly storage",
+  "revision": 1,
+  "source": "DEC001",
+  "target": "S017",
+  "type": "applies_to"
+}

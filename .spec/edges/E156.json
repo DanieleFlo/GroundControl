@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-14T16:07:56.036279Z",
+  "id": "E156",
+  "origin": "declared",
+  "reason": "Differential conformance test for S005",
+  "revision": 1,
+  "source": "T001",
+  "target": "S005",
+  "type": "verifies"
+}

@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-14T11:35:03.539063Z",
+  "id": "E038",
+  "origin": "declared",
+  "reason": "Workflow human gates use the HITL approval notification pipeline",
+  "revision": 1,
+  "source": "S013",
+  "target": "S005",
+  "type": "depends_on"
+}

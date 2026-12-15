@@ -1,0 +1,26 @@
+{
+  "created_at": "2026-12-14T16:07:55.844175Z",
+  "history": [],
+  "id": "THM023",
+  "kind": "theorem",
+  "payload": {
+    "assumptions": [
+      "Standard Lean 4 core axioms only (zero sorry, zero custom axioms)"
+    ],
+    "lean_theorem": "GroundControl.Graph.trunk_branch_leaf_grounding_sound",
+    "module": "GroundControl.Graph",
+    "path": "formal/GroundControl/Graph.lean",
+    "statement": "theorem trunk_branch_leaf_grounding_sound : code-bound leaves ground branches upward and Lean usage chains ground foundational models"
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "groundcontrol.formal.s023",
+  "status": "active",
+  "title": "Trunk-Branch-Leaf Dual Specification & Lean Grounding Theorem",
+  "updated_at": "2026-12-14T16:07:55.844181Z"
+}

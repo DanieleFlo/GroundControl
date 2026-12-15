@@ -1,0 +1,18 @@
+{
+  "ast_hash": "81dfaa076905082773c769d60f512b55560ec00a28f053fdf9812d7dd3311443",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B155",
+  "kind": "class",
+  "language": "python",
+  "line_end": 31,
+  "line_start": 20,
+  "path": "src/groundcontrol/retrieval/semantic.py",
+  "qualified_name": "groundcontrol.retrieval.semantic.EmbeddingProvider",
+  "signature_hash": "a62f4d4a24f12d2a1f02c8346911e190949d0a3a302cfb996b7ad818da640c14",
+  "source_hash": "153b6b692e57f5d742709d564a2b6c94140b07c32fd38300441013d0e90f8bee",
+  "spec_id": "S009",
+  "status": "resolved",
+  "updated_at": "2026-12-15T12:21:50.451473Z"
+}

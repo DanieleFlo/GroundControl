@@ -1,0 +1,18 @@
+{
+  "ast_hash": "e06686f4facef9a2be30cce7f3d3c176b3c3a6ebc06202f7519d41a156f25875",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B133",
+  "kind": "class",
+  "language": "python",
+  "line_end": 187,
+  "line_start": 175,
+  "path": "src/groundcontrol/ir/models.py",
+  "qualified_name": "groundcontrol.ir.models.InstructionRecord",
+  "signature_hash": "f9a341f20f79a74a95eb77b732e6ce05b9725a7870a609cb8ed7c27093c4bd16",
+  "source_hash": "5ac27e822f6a7c857f7f81bf6d60af78e69c6d98e459e8a3beeca4856dfa82c6",
+  "spec_id": "S017",
+  "status": "resolved",
+  "updated_at": "2026-12-15T12:21:50.311200Z"
+}

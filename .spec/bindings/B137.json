@@ -1,0 +1,18 @@
+{
+  "ast_hash": "23c499c013dcd773a96aeb44d0088482ddcdadbb31e4c24b5af2188a5ad0c830",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B137",
+  "kind": "class",
+  "language": "python",
+  "line_end": 225,
+  "line_start": 216,
+  "path": "src/groundcontrol/ir/models.py",
+  "qualified_name": "groundcontrol.ir.models.TaskTransitionEvent",
+  "signature_hash": "2eff7edc98afa7f7df2ef631d0e849b2696399189d49548aee7ba5ef0472fec4",
+  "source_hash": "6762730c6a3e8c9c38c43fea5493e93d3d07108a0cc8d28bf84a6491560daa18",
+  "spec_id": "S017",
+  "status": "resolved",
+  "updated_at": "2026-12-15T12:21:50.337672Z"
+}

@@ -1,0 +1,18 @@
+{
+  "ast_hash": "0e7104d4b5e5923729fdfba042f8390138131736a6ca6739a557615d793bec6d",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B164",
+  "kind": "function",
+  "language": "python",
+  "line_end": 16,
+  "line_start": 15,
+  "path": "src/groundcontrol/services/binding.py",
+  "qualified_name": "groundcontrol.services.binding.sha256_text",
+  "signature_hash": "741f9e17a70bd8dbdc86e37490fd1cbc0d9bd1e992f20d1303d4f7620b617d9e",
+  "source_hash": "44d53e8b9f5add516ad5882da3a43b400bbcee53ada2b9f2840229c2360bd78e",
+  "spec_id": "S004",
+  "status": "resolved",
+  "updated_at": "2026-12-15T12:21:50.524275Z"
+}

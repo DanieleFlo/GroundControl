@@ -1,0 +1,190 @@
+{
+  "created_at": "2026-12-14T11:49:15.775883Z",
+  "history": [
+    {
+      "approval_id": "APR-015",
+      "note": "",
+      "payload": {
+        "intent": "Persist user-configured frontend settings (such as dark mode, diff viewer mode, search mode, graph depth, and report defaults) permanently across page navigations, closing/reopening pages, and dashboard restarts.",
+        "persisted_settings": [
+          "dark_mode (bool)",
+          "diff_mode (side_by_side | unified | raw)",
+          "diff_show_unchanged (bool)",
+          "search_mode (hybrid | semantic | lexical)",
+          "graph_depth (int 1..8)",
+          "report_view (str)",
+          "report_format (markdown | html | mermaid | dot)"
+        ],
+        "requirements": [
+          "Preferences MUST be stored atomically in local cache (`.spec/cache/ui_preferences.json`) so they survive browser close/reopen, route changes, and server restarts.",
+          "Changing UI viewing preferences MUST NOT alter the repository verification snapshot (`compute_snapshot()`) or invalidate `spec.lock`.",
+          "Theme preference (`dark_mode`) MUST be applied server-side on initial render (`ui.dark_mode(value=prefs.dark_mode)`) to prevent flash of wrong theme across pages.",
+          "Viewing preferences remain usable even when the dashboard runs with `--read-only`.",
+          "Corrupt or missing preference files MUST gracefully fall back to safe defaults without crashing the UI."
+        ]
+      },
+      "policy": {
+        "mode": "approval_required",
+        "reason": "Baseline UX contract for frontend state persistence"
+      },
+      "revision": 1,
+      "status": "active",
+      "timestamp": "2026-12-15T08:53:11.897944Z",
+      "title": "Persistent Frontend User Preferences Across Sessions"
+    },
+    {
+      "approval_id": "APR-018",
+      "note": "",
+      "payload": {
+        "acceptance_criteria": [],
+        "assumptions": [
+          "Preferences are local per-machine view settings excluded from Git."
+        ],
+        "constraints": [],
+        "errors": [
+          "Corrupt or missing `ui_preferences.json` gracefully falls back to safe defaults"
+        ],
+        "inputs": [
+          "Partial preference updates: dark_mode, diff_mode, diff_show_unchanged, search_mode, graph_depth, graph_layout, report_view, report_format"
+        ],
+        "intent": "Persist user-configured frontend viewing preferences (dark mode, diff viewer mode, search mode, graph layout/depth, report defaults) permanently across sessions without altering workspace snapshots.",
+        "notes": {},
+        "out_of_scope": [
+          "Syncing UI preferences across remote users."
+        ],
+        "outputs": [
+          "Persisted `UiPreferences` saved atomically to `.spec/cache/ui_preferences.json`"
+        ],
+        "persisted_settings": [
+          "dark_mode (bool)",
+          "diff_mode (side_by_side | unified | raw)",
+          "diff_show_unchanged (bool)",
+          "search_mode (hybrid | semantic | lexical)",
+          "graph_depth (int 1..8)",
+          "report_view (str)",
+          "report_format (markdown | html | mermaid | dot)"
+        ],
+        "postconditions": [
+          "Preferences survive browser close/reopen, route changes, and server restarts.",
+          "`compute_snapshot()` and `spec.lock` remain strictly invariant after any sequence of preference updates."
+        ],
+        "preconditions": [
+          "`.spec/cache/` is writable locally."
+        ],
+        "requirements": [
+          {
+            "id": "REQ-01",
+            "pattern": "ubiquitous",
+            "statement": "Frontend preferences MUST persist atomically in `.spec/cache/ui_preferences.json` and MUST NOT mutate the authoritative workspace snapshot."
+          },
+          {
+            "id": "REQ-02",
+            "pattern": "event_driven",
+            "statement": "When any dashboard page renders, `dark_mode` SHALL be applied server-side on initial render (`ui.dark_mode(value=prefs.dark_mode)`) to avoid theme flicker."
+          },
+          {
+            "id": "REQ-03",
+            "pattern": "state_driven",
+            "statement": "While the dashboard runs in `--read-only` mode, viewing preferences SHALL remain usable."
+          }
+        ],
+        "scenarios": [
+          {
+            "and_also": [],
+            "given": "Workspace snapshot is verified",
+            "name": "Toggle dark mode without invalidating snapshot",
+            "then": "Preferences persist across reload and `compute_snapshot()` returns the exact same digest",
+            "when": "User toggles dark mode and switches graph layout to `tree`"
+          }
+        ],
+        "spec_schema": "sdd-v1"
+      },
+      "policy": {
+        "mode": "approval_required",
+        "reason": "Baseline UX contract for frontend state persistence"
+      },
+      "revision": 2,
+      "status": "active",
+      "timestamp": "2026-12-15T09:52:47.969078Z",
+      "title": "Persistent Frontend User Preferences Across Sessions"
+    }
+  ],
+  "id": "S021",
+  "kind": "contract",
+  "payload": {
+    "acceptance_criteria": [],
+    "assumptions": [
+      "Preferences are local per-machine view settings excluded from Git."
+    ],
+    "constraints": [],
+    "errors": [
+      "Corrupt or missing `ui_preferences.json` gracefully falls back to safe defaults"
+    ],
+    "inputs": [
+      "Partial preference updates: dark_mode, diff_mode, diff_show_unchanged, search_mode, graph_depth, graph_layout, report_view, report_format"
+    ],
+    "intent": "Persist user-configured frontend viewing preferences (dark mode, diff viewer mode, search mode, graph layout/depth, report defaults) permanently across sessions without altering workspace snapshots.",
+    "notes": {
+      "legacy_persisted_settings": [
+        "dark_mode (bool)",
+        "diff_mode (side_by_side | unified | raw)",
+        "diff_show_unchanged (bool)",
+        "search_mode (hybrid | semantic | lexical)",
+        "graph_depth (int 1..8)",
+        "report_view (str)",
+        "report_format (markdown | html | mermaid | dot)"
+      ]
+    },
+    "out_of_scope": [
+      "Syncing UI preferences across remote users."
+    ],
+    "outputs": [
+      "Persisted `UiPreferences` saved atomically to `.spec/cache/ui_preferences.json`"
+    ],
+    "postconditions": [
+      "Preferences survive browser close/reopen, route changes, and server restarts.",
+      "`compute_snapshot()` and `spec.lock` remain strictly invariant after any sequence of preference updates."
+    ],
+    "preconditions": [
+      "`.spec/cache/` is writable locally."
+    ],
+    "requirements": [
+      {
+        "id": "REQ-01",
+        "pattern": "ubiquitous",
+        "statement": "Frontend preferences MUST persist atomically in `.spec/cache/ui_preferences.json` and MUST NOT mutate the authoritative workspace snapshot."
+      },
+      {
+        "id": "REQ-02",
+        "pattern": "event_driven",
+        "statement": "When any dashboard page renders, `dark_mode` SHALL be applied server-side on initial render (`ui.dark_mode(value=prefs.dark_mode)`) to avoid theme flicker."
+      },
+      {
+        "id": "REQ-03",
+        "pattern": "state_driven",
+        "statement": "While the dashboard runs in `--read-only` mode, viewing preferences SHALL remain usable."
+      }
+    ],
+    "scenarios": [
+      {
+        "and_also": [],
+        "given": "Workspace snapshot is verified",
+        "name": "Toggle dark mode without invalidating snapshot",
+        "then": "Preferences persist across reload and `compute_snapshot()` returns the exact same digest",
+        "when": "User toggles dark mode and switches graph layout to `tree`"
+      }
+    ],
+    "spec_schema": "sdd-v1"
+  },
+  "policy": {
+    "mode": "approval_required",
+    "reason": "Baseline UX contract for frontend state persistence"
+  },
+  "provenance": "agent",
+  "revision": 3,
+  "schema_version": 1,
+  "scope": "groundcontrol.dashboard.preferences",
+  "status": "active",
+  "title": "Persistent Frontend User Preferences Across Sessions",
+  "updated_at": "2026-12-15T09:52:47.969088Z"
+}

@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-14T11:52:40.749921Z",
+  "id": "E060",
+  "origin": "declared",
+  "reason": "Leverages generalized agent_decision_request approval category",
+  "revision": 1,
+  "source": "S022",
+  "target": "S006",
+  "type": "refines"
+}

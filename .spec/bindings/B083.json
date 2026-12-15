@@ -1,0 +1,18 @@
+{
+  "ast_hash": "869cd4bd4a0a30a41f4b572c00638435a9b8ed36634e43fa3857014a97d7edb2",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B083",
+  "kind": "class",
+  "language": "python",
+  "line_end": 77,
+  "line_start": 65,
+  "path": "src/groundcontrol/dashboard/accessibility.py",
+  "qualified_name": "groundcontrol.dashboard.accessibility.ContrastCheck",
+  "signature_hash": "15866c5b4e4cd7bc093ddaae806a6458e3039677032337cb359379bf3cbc18e7",
+  "source_hash": "f452b8191538ad7538c981ae303861f467cb815a86bee7c048f02b8422f220dd",
+  "spec_id": "S012",
+  "status": "resolved",
+  "updated_at": "2026-12-15T12:21:49.981367Z"
+}

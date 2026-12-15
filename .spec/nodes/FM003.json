@@ -1,0 +1,22 @@
+{
+  "created_at": "2026-12-14T16:07:53.708763Z",
+  "history": [],
+  "id": "FM003",
+  "kind": "formal_model",
+  "payload": {
+    "intent": "Formalizes unified verification pipeline guarantees, snapshot-stable lock updates, Lean gate enforcement, and 100% quality gates.",
+    "module": "GroundControl.Verification",
+    "path": "formal/GroundControl/Verification.lean"
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "groundcontrol.compiler",
+  "status": "active",
+  "title": "GroundControl.Verification Formal Model",
+  "updated_at": "2026-12-14T16:07:53.708769Z"
+}

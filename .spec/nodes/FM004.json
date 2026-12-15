@@ -1,0 +1,22 @@
+{
+  "created_at": "2026-12-14T16:07:53.762165Z",
+  "history": [],
+  "id": "FM004",
+  "kind": "formal_model",
+  "payload": {
+    "intent": "Formalizes English-only repository compliance, Service Layer encapsulation boundaries, canonical IR serialization, timestamp-invariant snapshots, and deterministic rendering.",
+    "module": "GroundControl.Storage",
+    "path": "formal/GroundControl/Storage.lean"
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "groundcontrol.storage",
+  "status": "active",
+  "title": "GroundControl.Storage Formal Model",
+  "updated_at": "2026-12-14T16:07:53.762172Z"
+}

@@ -1,0 +1,46 @@
+{
+  "created_at": "2026-12-15T11:41:18.836653Z",
+  "history": [],
+  "id": "S033",
+  "kind": "spec",
+  "payload": {
+    "acceptance_criteria": [],
+    "assumptions": [],
+    "constraints": [],
+    "intent": "Batch graph policy resolution and reuse per-request status and coverage. Move slow read-only work off the NiceGUI event loop, and verify delayed routes with a real browser heartbeat test.",
+    "notes": {
+      "category": "ui",
+      "problem": "On this repository overview takes several seconds. Adding two seconds to each status call during a read-only browser check triggered the reconnect banner. The normal route loaded successfully.",
+      "source_approval": "APR-022"
+    },
+    "out_of_scope": [],
+    "requirements": [
+      {
+        "id": "R01",
+        "pattern": "ubiquitous",
+        "statement": "The system SHALL batch graph policy resolution and reuse per-request status and coverage. Move slow read-only work off the NiceGUI event loop, and verify delayed routes with a real browser heartbeat test.."
+      }
+    ],
+    "scenarios": [
+      {
+        "and_also": [],
+        "given": "On this repository overview takes several seconds. Adding two seconds to each status call during a read-only browser check triggered the reconnect banner. The normal route loaded successfully.",
+        "name": "Approved proposal: Keep dashboard connections responsive during slow overview reads",
+        "then": "Batch graph policy resolution and reuse per-request status and coverage. Move slow read-only work off the NiceGUI event loop, and verify delayed routes with a real browser heartbeat test.",
+        "when": "the behavior described by 'Keep dashboard connections responsive during slow overview reads' is executed"
+      }
+    ],
+    "spec_schema": "sdd-v1"
+  },
+  "policy": {
+    "mode": "mutable",
+    "reason": ""
+  },
+  "provenance": "approval:APR-022",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "groundcontrol.ui",
+  "status": "active",
+  "title": "Keep dashboard connections responsive during slow overview reads",
+  "updated_at": "2026-12-15T11:41:18.836660Z"
+}

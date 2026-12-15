@@ -1,0 +1,20 @@
+{
+  "created_at": "2026-12-14T10:40:20.890761Z",
+  "history": [],
+  "id": "PRJ001",
+  "kind": "project",
+  "payload": {
+    "intent": "Persistent machine-first knowledge, verification, workflow, and HITL approval infrastructure."
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "groundcontrol",
+  "status": "active",
+  "title": "GroundControl",
+  "updated_at": "2026-12-14T10:40:20.890772Z"
+}

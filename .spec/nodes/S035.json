@@ -1,0 +1,46 @@
+{
+  "created_at": "2026-12-15T12:02:24.723754Z",
+  "history": [],
+  "id": "S035",
+  "kind": "spec",
+  "payload": {
+    "acceptance_criteria": [],
+    "assumptions": [],
+    "constraints": [],
+    "intent": "Add a proposed state and explicit activation in CLI and dashboard. Show proposals separately from active work, allow deferral of untouched tasks with history preserved and keep existing approval gates on activation.",
+    "notes": {
+      "category": "workflow",
+      "problem": "Tasks created for discussion appear as active in the dashboard and bootstrap even when implementation has not started. The three deferred proposals TSK-014 through TSK-016 illustrate the ambiguity.",
+      "source_approval": "APR-023"
+    },
+    "out_of_scope": [],
+    "requirements": [
+      {
+        "id": "R01",
+        "pattern": "ubiquitous",
+        "statement": "The system SHALL add a proposed state and explicit activation in CLI and dashboard. Show proposals separately from active work, allow deferral of untouched tasks with history preserved and keep existing approval gates on activation.."
+      }
+    ],
+    "scenarios": [
+      {
+        "and_also": [],
+        "given": "Tasks created for discussion appear as active in the dashboard and bootstrap even when implementation has not started. The three deferred proposals TSK-014 through TSK-016 illustrate the ambiguity.",
+        "name": "Approved proposal: Separate proposed tasks from active work",
+        "then": "Add a proposed state and explicit activation in CLI and dashboard. Show proposals separately from active work, allow deferral of untouched tasks with history preserved and keep existing approval gates on activation.",
+        "when": "the behavior described by 'Separate proposed tasks from active work' is executed"
+      }
+    ],
+    "spec_schema": "sdd-v1"
+  },
+  "policy": {
+    "mode": "mutable",
+    "reason": ""
+  },
+  "provenance": "approval:APR-023",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "groundcontrol.workflow",
+  "status": "active",
+  "title": "Separate proposed tasks from active work",
+  "updated_at": "2026-12-15T12:02:24.723780Z"
+}

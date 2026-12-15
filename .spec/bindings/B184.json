@@ -1,0 +1,18 @@
+{
+  "ast_hash": "ab76c0d6b3a34f58db945af3eec8c9cbf4f8e43858878120f65e36042c11c683",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B184",
+  "kind": "function",
+  "language": "python",
+  "line_end": 479,
+  "line_start": 455,
+  "path": "src/groundcontrol/cli/app.py",
+  "qualified_name": "groundcontrol.cli.app.suggest",
+  "signature_hash": "81032ffd3837178bf87a3f7176a87fe4e48e40f7718425c7448a39591d6ce0c4",
+  "source_hash": "d88e81da24b11aca19a63c7c65bc949d5a50d9ccbcce2091b66fcd378171c216",
+  "spec_id": "S022",
+  "status": "resolved",
+  "updated_at": "2026-12-15T12:21:50.760606Z"
+}

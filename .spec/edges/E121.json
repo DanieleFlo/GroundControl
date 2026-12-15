@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-14T16:07:55.024896Z",
+  "id": "E121",
+  "origin": "declared",
+  "reason": "Proven inside GroundControl.Governance",
+  "revision": 1,
+  "source": "THM013",
+  "target": "FM006",
+  "type": "depends_on"
+}
