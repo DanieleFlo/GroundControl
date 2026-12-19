@@ -23,7 +23,7 @@ This skill applies **only** to developing GroundControl's own NiceGUI frontend (
 
 ## 3. Bounded Viewport Layouts & Pagination (`S007`)
 
-Avoid unbounded infinite scrolling lists across all pages:
+Keep long lists inside bounded viewport containers. The Overview Workflow Tasks feed follows S007 REQ-26 and automatically appends batches of up to 45 records while retaining earlier records in the same scrollbar. It exposes a retry action only after a read failure. Use the existing pagination patterns for other long lists.
 - Use `.gc-master-pane`, `.gc-scroll-pane`, `.gc-scroll-pane-sm`, `.gc-lean-code`, and `.gc-pagination-bar`.
 - Reuse the shared `render_pagination_bar(...)` helper from `src/groundcontrol/dashboard/layout.py`.
 

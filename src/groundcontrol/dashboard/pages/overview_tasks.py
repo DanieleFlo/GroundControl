@@ -1,19 +1,20 @@
-"""Bounded, progressively loaded workflow task feed for the Overview."""
+"""Continuous workflow task history inside the Overview scroll viewport."""
 
 from nicegui import ui
 
-from groundcontrol.config.ui.preferences import TASK_BATCH_SIZE, TASK_WINDOW_SIZE
+from groundcontrol.config.ui.preferences import TASK_BATCH_SIZE
 from groundcontrol.dashboard.layout import preview_heading, workflow_state_badge
 from groundcontrol.dashboard.state import get_context
+from groundcontrol.ir.models import TaskRecord
 
 
 def render_task_feed(live) -> None:
     ctx = get_context()
-    offset = 0
-    items = []
+    items: list[TaskRecord] = []
     total = 0
     position = 0.0
-    retry_args = None
+    last_load_height = 0.0
+    retry_append: bool | None = None
 
     with ui.card().classes("gc-card p-4 w-full"):
         preview_heading("Workflow Tasks", "/workflows")
@@ -22,49 +23,17 @@ def render_task_feed(live) -> None:
             .classes("gc-task-feed w-full")
             .props('tabindex="0" aria-label="Workflow task history"') as pane
         ):
+            empty = ui.label("No workflow tasks yet.").classes("gc-muted text-sm py-4")
+            empty.set_visibility(False)
             rows = ui.column().classes("w-full gap-0")
         with ui.row().classes("w-full items-center justify-between"):
-            previous = ui.button("Previous tasks", on_click=lambda: load_previous()).props(
-                "flat no-caps dense"
-            )
-            count = ui.label("").classes("text-xs gc-muted")
-            more = ui.button("Load more", on_click=lambda: load_more()).props("flat no-caps dense")
+            count = ui.label("").classes("text-xs gc-muted").props('role="status"')
+            retry = ui.button("Retry", on_click=lambda: retry_read()).props("flat no-caps dense")
+            retry.set_visibility(False)
 
-    def fill(
-        *,
-        append: bool = False,
-        anchor: str | None = None,
-        limit: int = TASK_BATCH_SIZE,
-        requested_offset: int | None = None,
-    ) -> None:
-        nonlocal offset, items, total, retry_args
-        try:
-            result = ctx.engine().task_feed(
-                offset=offset if requested_offset is None else requested_offset,
-                limit=limit,
-                anchor=anchor,
-            )
-        except Exception:
-            retry_args = {
-                "append": append,
-                "anchor": anchor,
-                "limit": limit,
-                "requested_offset": requested_offset,
-            }
-            more.set_visibility(True)
-            more.set_text("Retry")
-            count.set_text("Could not load workflow tasks. Try again.")
-            return
-        retry_args = None
-        more.set_text("Load more")
-        offset = result["offset"]
-        total = result["total"]
-        items = result["items"]
-        rows.clear()
+    def render_rows(tasks: list[TaskRecord]) -> None:
         with rows:
-            if not items:
-                ui.label("No workflow tasks yet.").classes("gc-muted text-sm py-4")
-            for task in items:
+            for task in tasks:
                 with ui.row().classes(
                     "w-full items-center justify-between py-2 gc-row-divider gap-2"
                 ):
@@ -76,49 +45,63 @@ def render_task_feed(live) -> None:
                             f"Workflow: {task.workflow_id} · Stage: {task.stage} · Checkpoint #{task.checkpoint}"
                         ).classes("text-xs gc-muted")
                     workflow_state_badge(task.state)
-        previous.set_visibility(offset > 0)
-        more.set_visibility(offset + len(items) < total)
-        count.set_text(
-            f"{offset + 1 if items else 0}–{offset + len(items)} of {total} tasks"
-            + (" · End of list" if offset + len(items) >= total else "")
-        )
-        pane.scroll_to(pixels=position if append else 0)
 
-    def load_more() -> None:
-        nonlocal position
-        if retry_args:
-            fill(**retry_args)
-            return
-        if offset + len(items) >= total:
-            return
-        if len(items) >= TASK_WINDOW_SIZE:
-            position = 0
-            fill(requested_offset=offset + len(items))
-        else:
-            fill(
-                append=True,
-                anchor=items[0].id,
-                limit=min(TASK_WINDOW_SIZE, len(items) + TASK_BATCH_SIZE),
+    def fill(*, append: bool) -> None:
+        nonlocal items, total, retry_append
+        try:
+            result = ctx.engine().task_feed(
+                loaded_ids=[task.id for task in items], limit=TASK_BATCH_SIZE
             )
+        except Exception:
+            retry_append = append
+            retry.set_visibility(True)
+            count.set_text("Could not load workflow tasks. Try again.")
+            return
 
-    def load_previous() -> None:
-        nonlocal position
-        position = 0
-        fill(limit=TASK_WINDOW_SIZE, requested_offset=max(0, offset - TASK_WINDOW_SIZE))
+        retry_append = None
+        retry.set_visibility(False)
+        total = result["total"]
+        retained = result["retained"]
+        if not append and position == 0:
+            # At the top, show the current newest tasks without losing loaded history.
+            head = result["head"]
+            head_ids = {task.id for task in head}
+            retained = head + [task for task in retained if task.id not in head_ids]
+        if retained != items:
+            items = retained
+            rows.clear()
+            render_rows(items)
+            pane.scroll_to(pixels=position)
+        if append:
+            batch = result["items"]
+            items.extend(batch)
+            render_rows(batch)
+
+        empty.set_visibility(not items)
+        count.set_text(
+            f"{1 if items else 0}–{len(items)} of {total} tasks"
+            + (" · End of list" if len(items) >= total else "")
+        )
+
+    def retry_read() -> None:
+        if retry_append is not None:
+            fill(append=retry_append)
 
     def on_scroll(event) -> None:
-        nonlocal position
+        nonlocal position, last_load_height
         position = event.vertical_position
+        remaining = event.vertical_size - event.vertical_container_size - position
         if (
-            event.vertical_percentage >= 0.95
+            retry_append is None
+            and len(items) < total
             and event.vertical_size > event.vertical_container_size
+            and remaining <= event.vertical_container_size
+            and event.vertical_size != last_load_height
         ):
-            load_more()
-
-    def refresh() -> None:
-        anchor = items[0].id if items and (offset or position) else None
-        fill(append=True, anchor=anchor, limit=max(len(items), TASK_BATCH_SIZE))
+            # Ignore queued events from the previous DOM height after appending a batch.
+            last_load_height = event.vertical_size
+            fill(append=True)
 
     pane.on_scroll(on_scroll)
-    fill()
-    live.on_change(refresh)
+    fill(append=True)
+    live.on_change(lambda: fill(append=False))

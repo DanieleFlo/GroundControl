@@ -347,8 +347,11 @@ class GroundControlEngine:
     def list_tasks(self) -> list[TaskRecord]:
         return self.workflows.list_tasks()
 
-    def task_feed(self, *, offset: int = 0, limit: int = 15, anchor: str | None = None) -> dict:
-        return self.workflows.task_feed(offset=offset, limit=limit, anchor=anchor)
+    def task_feed(
+        self, *, offset: int = 0, limit: int = 15, anchor: str | None = None,
+        loaded_ids: list[str] | None = None,
+    ) -> dict:
+        return self.workflows.task_feed(offset=offset, limit=limit, anchor=anchor, loaded_ids=loaded_ids)
 
     def complexity_report(self) -> dict:
         return complexity_report(self.repo)

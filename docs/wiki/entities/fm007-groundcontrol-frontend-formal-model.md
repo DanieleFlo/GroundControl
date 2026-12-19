@@ -7,7 +7,7 @@ revision: 1
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 5e1269e7b7be
+snapshot: 2ced834c1458
 ---
 
 # FM007 — GroundControl.Frontend Formal Model
@@ -38,6 +38,7 @@ Formalizes NiceGUI read-only safety, Baseline CSS token compliance, EU EN 301 54
 - `parent_of` → [THM052 — Narrow viewport initially exposes an accessible menu](../concepts/thm052-narrow-viewport-initially-exposes-an-accessible-menu.md)
 - `parent_of` → [THM054 — Semantic workflow tones distinguish every task state](../concepts/thm054-semantic-workflow-tones-distinguish-every-task-state.md)
 - `parent_of` → [THM055 — Responsive drawer avoids asynchronous initial state request](../concepts/thm055-responsive-drawer-avoids-asynchronous-initial-state-request.md)
+- `parent_of` → [THM056 — Continuous workflow history retains the loaded prefix](../concepts/thm056-continuous-workflow-history-retains-the-loaded-prefix.md)
 
 ## Backlinks (Referenced By)
 
@@ -54,6 +55,7 @@ Formalizes NiceGUI read-only safety, Baseline CSS token compliance, EU EN 301 54
 - [THM052 — Narrow viewport initially exposes an accessible menu](../concepts/thm052-narrow-viewport-initially-exposes-an-accessible-menu.md) (`depends_on`)
 - [THM054 — Semantic workflow tones distinguish every task state](../concepts/thm054-semantic-workflow-tones-distinguish-every-task-state.md) (`depends_on`)
 - [THM055 — Responsive drawer avoids asynchronous initial state request](../concepts/thm055-responsive-drawer-avoids-asynchronous-initial-state-request.md) (`depends_on`)
+- [THM056 — Continuous workflow history retains the loaded prefix](../concepts/thm056-continuous-workflow-history-retains-the-loaded-prefix.md) (`depends_on`)
 
 ---
 Navigation: [Wiki Index](../../index.md) | [Project Overview](../overviews/project-overview.md)

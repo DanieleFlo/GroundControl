@@ -7,7 +7,7 @@ revision: 1
 status: active
 effective_policy: mutable
 policy_source: S042
-snapshot: 5e1269e7b7be
+snapshot: 2ced834c1458
 ---
 
 # S042 — Safe existing-repository adoption with configurable docs_dir, formal_dir, and AGENTS.md protection

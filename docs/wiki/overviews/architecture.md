@@ -1,7 +1,7 @@
 ---
 id: overview:architecture
 category: overviews
-snapshot: 5e1269e7b7be
+snapshot: 2ced834c1458
 summary: Domains, modules, components, and architectural decisions.
 ---
 
@@ -9,7 +9,7 @@ summary: Domains, modules, components, and architectural decisions.
 
 # GroundControl — Architecture Report
 
-> Generated deterministically from GroundControl IR | Snapshot: `5e1269e7b7be`
+> Generated deterministically from GroundControl IR | Snapshot: `2ced834c1458`
 
 
 ## Components & Decisions
@@ -162,6 +162,7 @@ flowchart TD
     THM053["THM053: Verification fallback avoids an unwritable cache"]
     THM054["THM054: Semantic workflow tones distinguish every task state"]
     THM055["THM055: Responsive drawer avoids asynchronous initial state request"]
+    THM056["THM056: Continuous workflow history retains the loaded prefix"]
     PRJ001 -->|"parent_of"| DOM001
     PRJ001 -->|"parent_of"| DOM002
     PRJ001 -->|"parent_of"| DOM003
@@ -449,4 +450,7 @@ flowchart TD
     FM007 -->|"parent_of"| THM055
     THM055 -->|"formalizes"| S052
     THM055 -->|"depends_on"| FM007
+    FM007 -->|"parent_of"| THM056
+    THM056 -->|"formalizes"| S007
+    THM056 -->|"depends_on"| FM007
 ```

@@ -3,18 +3,18 @@ id: S051
 kind: spec
 category: entities
 scope: groundcontrol.dashboard.consistency
-revision: 1
+revision: 2
 status: active
 effective_policy: mutable
 policy_source: S051
-snapshot: 5e1269e7b7be
+snapshot: 2ced834c1458
 ---
 
 # S051 — Consistent frontend interactions and visual semantics
 
 Make recurring dashboard interactions recognizable and predictable through shared accessible presentation conventions.
 
-- **Kind:** `spec` | **Status:** `active` | **Revision:** `1`
+- **Kind:** `spec` | **Status:** `active` | **Revision:** `2`
 - **Scope:** `groundcontrol.dashboard.consistency` | **Effective Policy:** `mutable` (from `S051`)
 
 ## Purpose
@@ -62,8 +62,8 @@ Equivalent loading, empty, retry and error feedback SHALL follow shared presenta
 
 #### Scenario: Responsive feedback
 - **GIVEN** a narrow viewport and a live task list
-- **WHEN** a user loads the next batch or encounters a temporary read failure
-- **THEN** the bounded list, accessible paging and feedback stay usable and preserve context
+- **WHEN** A user scrolls near the end of the task feed or encounters a temporary read failure
+- **THEN** The bounded scroll viewport retains the loaded history, automatically appends the next available 45 tasks, and provides accessible feedback and retry without routine manual paging
 
 ## Assumptions
 

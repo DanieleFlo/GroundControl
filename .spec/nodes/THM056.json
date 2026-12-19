@@ -1,0 +1,23 @@
+{
+  "created_at": "2026-12-19T11:45:54.542781Z",
+  "history": [],
+  "id": "THM056",
+  "kind": "theorem",
+  "payload": {
+    "lean_theorem": "GroundControl.Frontend.workflow_history_retains_prefix",
+    "module": "GroundControl.Frontend",
+    "path": "formal/GroundControl/Frontend.lean",
+    "statement": "Appending a batch of unseen workflow IDs preserves the entire loaded prefix and adds at most 45 records."
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "",
+  "status": "active",
+  "title": "Continuous workflow history retains the loaded prefix",
+  "updated_at": "2026-12-19T11:45:54.542788Z"
+}

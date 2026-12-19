@@ -6,13 +6,13 @@
   "id": "B287",
   "kind": "method",
   "language": "python",
-  "line_end": 1054,
-  "line_start": 910,
+  "line_end": 1067,
+  "line_start": 923,
   "path": "src/groundcontrol/services/workflows.py",
   "qualified_name": "groundcontrol.services.workflows.WorkflowService.transition",
   "signature_hash": "d790dba0534e82593e67e8c018f3affe897bc7bfe6f55c7163cfdb62fffef4aa",
   "source_hash": "bbdfe712e4ee204da4c3171eeccee3dd64d515266bf5142e9bc44351e0abdc8c",
   "spec_id": "S047",
   "status": "resolved",
-  "updated_at": "2026-12-19T10:34:47.449881Z"
+  "updated_at": "2026-12-19T11:52:39.087026Z"
 }

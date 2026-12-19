@@ -1,7 +1,7 @@
 ---
 id: overview:governance
 category: overviews
-snapshot: 5e1269e7b7be
+snapshot: 2ced834c1458
 summary: Protected specifications, inherited policies, and HITL approval history.
 ---
 
@@ -9,7 +9,7 @@ summary: Protected specifications, inherited policies, and HITL approval history
 
 # GroundControl — Governance Report
 
-> Generated deterministically from GroundControl IR | Snapshot: `5e1269e7b7be`
+> Generated deterministically from GroundControl IR | Snapshot: `2ced834c1458`
 
 
 ## Protected Entities
@@ -125,11 +125,15 @@ summary: Protected specifications, inherited policies, and HITL approval history
 | `THM053` | Verification fallback avoids an unwritable cache | `inherit` | `approval_required` | `DOM001` |
 | `THM054` | Semantic workflow tones distinguish every task state | `inherit` | `approval_required` | `DOM001` |
 | `THM055` | Responsive drawer avoids asynchronous initial state request | `inherit` | `approval_required` | `DOM001` |
+| `THM056` | Continuous workflow history retains the loaded prefix | `inherit` | `approval_required` | `DOM001` |
 
 ## Approval Requests History
 
 | ID | Category | Status | Title |
 |---|---|---|---|
+| `APR-045` | `spec_modification` | `approved` | Review requirement changes: spec S051: Consistent frontend interactions and visual semantics |
+| `APR-044` | `spec_modification` | `approved` | Review requirement changes: spec S007: Optional NiceGUI Frontend Dashboard |
+| `APR-043` | `workflow_human_gate` | `approved` | Workflow gate: TSK-046 (push_approval -> push) |
 | `APR-042` | `agent_decision_request` | `approved` | [Suggestion/dx] Avoid drawer JavaScript timeout during rapid route navigation |
 | `APR-041` | `agent_decision_request` | `rejected` | [Suggestion/dx] Keep approved but unimplemented suggestions out of active grounding gates |
 | `APR-040` | `spec_modification` | `approved` | Review requirement changes: spec S007: Optional NiceGUI Frontend Dashboard |

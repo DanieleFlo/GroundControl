@@ -457,3 +457,28 @@ def test_workflow_tones_match_injective_lean_model() -> None:
                 assert (actual[left] == actual[right]) == (left == right)
 
     asyncio.run(scenario())
+
+
+def test_workflow_history_batches_preserve_prefix(tmp_path: Path) -> None:
+    """THM056: each batch preserves the loaded prefix and adds at most 45 unseen IDs."""
+    from groundcontrol.ir.models import TaskRecord
+
+    engine = GroundControlEngine(tmp_path)
+    engine.init_project(project_name="Continuous history")
+    for i in range(137):
+        engine.repo.save_task(TaskRecord(id=f"TSK-{i:03}", goal=f"Task {i}",
+                                         workflow_id="feature", stage="guidance"))
+    loaded: list[str] = []
+    for expected_size in (45, 90, 135, 137, 137):
+        result = engine.task_feed(loaded_ids=loaded, limit=45)
+        assert [task.id for task in result["retained"]] == loaded
+        batch = [task.id for task in result["items"]]
+        assert len(batch) <= 45 and not set(loaded).intersection(batch)
+        previous = loaded.copy()
+        loaded.extend(batch)
+        assert loaded[:len(previous)] == previous
+        assert len(loaded) == expected_size == len(set(loaded))
+    assert loaded == [task.id for task in engine.task_feed(offset=0, limit=137)["items"]]
+    anchored = engine.task_feed(offset=0, limit=45, anchor=loaded[45])
+    assert anchored["offset"] == 45
+    assert [task.id for task in anchored["items"]] == loaded[45:90]

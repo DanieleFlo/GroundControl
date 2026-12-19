@@ -7,7 +7,7 @@ revision: 4
 status: active
 effective_policy: approval_required
 policy_source: DOM002
-snapshot: 5e1269e7b7be
+snapshot: 2ced834c1458
 ---
 
 # S022 — Agent Friction Notes and Frontend Improvement Notifications

@@ -7,7 +7,7 @@ revision: 3
 status: active
 effective_policy: approval_required
 policy_source: DOM002
-snapshot: 5e1269e7b7be
+snapshot: 2ced834c1458
 ---
 
 # S013 — Configurable Workflow State Machine with Non-Bypassable Human and Verified Gates

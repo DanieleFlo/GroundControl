@@ -698,3 +698,19 @@
 ## [2026-12-19] lint | Wiki lint PASSED
 - Pages checked: 134, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
 
+## [2026-12-19] compile | Compiled LLM Wiki for snapshot 2ced834c1458
+- Overviews: 7, Entities: 63, Concepts: 59, Comparisons: 3
+- Summaries preserved: 3, Pruned stale pages: 0
+- Generated AGENTS.md (11309 bytes)
+
+## [2026-12-19] lint | Wiki lint PASSED
+- Pages checked: 135, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-19] compile | Compiled LLM Wiki for snapshot 2ced834c1458
+- Overviews: 7, Entities: 63, Concepts: 59, Comparisons: 3
+- Summaries preserved: 3, Pruned stale pages: 0
+- Generated AGENTS.md (11309 bytes)
+
+## [2026-12-19] lint | Wiki lint PASSED
+- Pages checked: 135, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+

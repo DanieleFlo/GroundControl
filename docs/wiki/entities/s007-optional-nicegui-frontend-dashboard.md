@@ -3,18 +3,18 @@ id: S007
 kind: spec
 category: entities
 scope: groundcontrol.dashboard
-revision: 14
+revision: 15
 status: active
 effective_policy: mutable
 policy_source: S007
-snapshot: 5e1269e7b7be
+snapshot: 2ced834c1458
 ---
 
 # S007 — Optional NiceGUI Frontend Dashboard
 
 Provide a local-first NiceGUI human supervision dashboard with bounded navigation, compact Overview, Settings and Complexity explorers, live source inspection, exclusions management and non-destructive real-time live sync.
 
-- **Kind:** `spec` | **Status:** `active` | **Revision:** `14`
+- **Kind:** `spec` | **Status:** `active` | **Revision:** `15`
 - **Scope:** `groundcontrol.dashboard` | **Effective Policy:** `mutable` (from `S007`)
 
 ## Purpose
@@ -36,7 +36,7 @@ The dashboard SHALL be installable as optional extra `groundcontrol[ui]`, bind t
 
 ### Requirement: REQ-02 (`ubiquitous`)
 
-Every dashboard page MUST prevent unbounded infinite scrolling using bounded viewport containers paired with search, collapsible grouping, pagination, a single-workflow selector, or scroll-triggered batched loading with a finite rendered window and accessible manual paging.
+Dashboard pages MUST keep long lists inside bounded viewport containers using search, collapsible grouping, pagination, a single-workflow selector, or scroll-triggered batched loading. The Overview workflow task feed uses continuous scrolling through retained loaded batches as specified in REQ-26.
 
 ### Requirement: REQ-03 (`ubiquitous`)
 
@@ -88,7 +88,7 @@ Overview SHALL show six compact responsive KPI cards, including approvals and ma
 
 ### Requirement: REQ-26 (`event_driven`)
 
-WHEN viewing Overview, the full-width workflow task feed SHALL include all states and load stable ordered batches while preserving the visible task on live refresh. The Verification History panel SHALL show its chart above latest run diagnostics.
+WHEN viewing Overview, the full-width workflow task feed SHALL initially load up to 45 tasks of all states. When the user scrolls near the end, the feed SHALL automatically append up to 45 previously unseen tasks beneath the loaded records without removing earlier records, resetting the scroll position, or exposing manual Load more or Previous tasks buttons. The feed SHALL preserve the visible history on live refresh, avoid duplicates, expose accessible loading/end/error feedback and allow retry after a read failure. The Verification History panel SHALL show its chart above latest run diagnostics.
 
 ## Scenarios
 
@@ -143,9 +143,9 @@ WHEN viewing Overview, the full-width workflow task feed SHALL include all state
 - **THEN** The theme is persisted and the explorer displays exact scores and relative paths
 
 #### Scenario: Load workflow history
-- **GIVEN** More tasks than fit the first batch, including completed tasks
-- **WHEN** The user scrolls the Overview task pane or activates Load more
-- **THEN** The next bounded batch is loaded with no duplicate records and every task state is reachable
+- **GIVEN** A project has more than 90 tasks including completed tasks and the first 45 are loaded
+- **WHEN** The user scrolls near the bottom of the workflow task pane multiple times
+- **THEN** Each next batch of up to 45 is appended below the loaded records; earlier records remain reachable by scrolling up, every task appears at most once, and no paging buttons are needed
 
 ## Assumptions
 
@@ -174,6 +174,7 @@ WHEN viewing Overview, the full-width workflow task feed SHALL include all state
 - `B277` → `groundcontrol.dashboard.pages.overview_history.render_verification_history` in `src/groundcontrol/dashboard/pages/overview_history.py` (`resolved`)
 - `B278` → `groundcontrol.dashboard.pages.overview_tasks.render_task_feed` in `src/groundcontrol/dashboard/pages/overview_tasks.py` (`resolved`)
 - `B279` → `groundcontrol.services.complexity.complexity_report` in `src/groundcontrol/services/complexity.py` (`resolved`)
+- `B294` → `groundcontrol.services.workflows.WorkflowService._retained_task_page` in `src/groundcontrol/services/workflows.py` (`resolved`)
 
 ## Outgoing Relations
 
@@ -194,6 +195,7 @@ WHEN viewing Overview, the full-width workflow task feed SHALL include all state
 - [THM007 — Read-Only Dashboard Mutation Guard Theorem](../concepts/thm007-read-only-dashboard-mutation-guard-theorem.md) (`formalizes`)
 - [S026 — File, Symbol, and Inline Code Exclusion Rules & Dedicated Management Page](../entities/s026-file-symbol-and-inline-code-exclusion-rules-dedicated-management.md) (`depends_on`)
 - [THM033 — Only pending loads past the delay show a skeleton](../concepts/thm033-only-pending-loads-past-the-delay-show-a-skeleton.md) (`formalizes`)
+- [THM056 — Continuous workflow history retains the loaded prefix](../concepts/thm056-continuous-workflow-history-retains-the-loaded-prefix.md) (`formalizes`)
 
 ---
 Navigation: [Wiki Index](../../index.md) | [Project Overview](../overviews/project-overview.md)

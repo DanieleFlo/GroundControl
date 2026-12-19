@@ -1,6 +1,85 @@
 {
   "created_at": "2026-12-19T11:09:14.234454Z",
-  "history": [],
+  "history": [
+    {
+      "approval_id": "APR-045",
+      "note": "",
+      "payload": {
+        "acceptance_criteria": [],
+        "assumptions": [
+          "Equivalent preview links include Overview KPIs, workflow and verification panels, Exclusions coverage preview and Settings exclusions section; entity-specific references, global navigation, explicit commands and back links retain their contextual labels."
+        ],
+        "constraints": [],
+        "intent": "Make recurring dashboard interactions recognizable and predictable through shared accessible presentation conventions.",
+        "notes": {},
+        "out_of_scope": [],
+        "requirements": [
+          {
+            "id": "REQ-01",
+            "pattern": "ubiquitous",
+            "statement": "Equivalent recurring actions SHALL use shared controls, consistent English labels, icon meanings, placement, typography, spacing, hover, focus and disabled behavior across routes; contextual entity links and back actions SHALL remain recognizable."
+          },
+          {
+            "id": "REQ-02",
+            "pattern": "ubiquitous",
+            "statement": "Preview-to-full-page navigation SHALL use a single compact forward-arrow link aligned with its plain heading, opening the corresponding internal route in the current tab with a destination-specific accessible name, tooltip and keyboard focus."
+          },
+          {
+            "id": "REQ-03",
+            "pattern": "ubiquitous",
+            "statement": "Overview SHALL expose the same preview link on all six KPI cards, Workflow Tasks and Verification History; equivalent dashboard previews SHALL reuse the same control."
+          },
+          {
+            "id": "REQ-04",
+            "pattern": "ubiquitous",
+            "statement": "Workflow task states SHALL use the same semantic palette in Overview, Workflows and task detail: proposed teal, active blue, blocked on approval amber, completed green and cancelled gray, alongside readable state labels in both themes."
+          },
+          {
+            "id": "REQ-05",
+            "pattern": "ubiquitous",
+            "statement": "Shared styles SHALL follow S010 and S012, provide visible focus, adequate contrast and usable keyboard and touch targets, and adapt to the responsive shell under S049."
+          },
+          {
+            "id": "REQ-06",
+            "pattern": "ubiquitous",
+            "statement": "Equivalent loading, empty, retry and error feedback SHALL follow shared presentation conventions and remain understandable while live refresh preserves user context under S007."
+          }
+        ],
+        "scenarios": [
+          {
+            "and_also": [],
+            "given": "six Overview KPIs and summary panels",
+            "name": "Open a preview",
+            "then": "headings are plain and the same recognizable icon opens the correct page with a destination-specific accessible name",
+            "when": "a user looks at headings and activates a preview link using keyboard or touch"
+          },
+          {
+            "and_also": [],
+            "given": "five persisted workflow task states and either theme",
+            "name": "Recognize workflow state",
+            "then": "its color and visible label are consistent and distinguish it from the other states",
+            "when": "the same task appears in Overview and Workflows or task detail"
+          },
+          {
+            "and_also": [],
+            "given": "a narrow viewport and a live task list",
+            "name": "Responsive feedback",
+            "then": "the bounded list, accessible paging and feedback stay usable and preserve context",
+            "when": "a user loads the next batch or encounters a temporary read failure"
+          }
+        ],
+        "spec_schema": "sdd-v1"
+      },
+      "policy": {
+        "mode": "mutable",
+        "reason": ""
+      },
+      "revision": 1,
+      "status": "active",
+      "timestamp": "2026-12-19T11:45:06.797406Z",
+      "title": "Consistent frontend interactions and visual semantics"
+    }
+  ],
   "id": "S051",
   "kind": "spec",
   "payload": {
@@ -63,8 +142,8 @@
         "and_also": [],
         "given": "a narrow viewport and a live task list",
         "name": "Responsive feedback",
-        "then": "the bounded list, accessible paging and feedback stay usable and preserve context",
-        "when": "a user loads the next batch or encounters a temporary read failure"
+        "then": "The bounded scroll viewport retains the loaded history, automatically appends the next available 45 tasks, and provides accessible feedback and retry without routine manual paging",
+        "when": "A user scrolls near the end of the task feed or encounters a temporary read failure"
       }
     ],
     "spec_schema": "sdd-v1"
@@ -74,10 +153,10 @@
     "reason": ""
   },
   "provenance": "agent",
-  "revision": 1,
+  "revision": 2,
   "schema_version": 1,
   "scope": "groundcontrol.dashboard.consistency",
   "status": "active",
   "title": "Consistent frontend interactions and visual semantics",
-  "updated_at": "2026-12-19T11:09:14.234464Z"
+  "updated_at": "2026-12-19T11:45:06.797438Z"
 }

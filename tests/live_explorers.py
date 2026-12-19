@@ -128,34 +128,66 @@ def consistent_previews(page, base, project):
         page.goto(base + "/tasks/TSK-UI-064")
         expect(page.locator(".gc-workflow-state")).to_have_text("CANCELLED", timeout=30000)
 
-    page.goto(base + "/")
+
+def continuous_task_history(page, base, project):
+    engine = GroundControlEngine(project)
+    for i in range(137):
+        engine.repo.save_task(TaskRecord(id=f"TSK-SCROLL-{i:03}", goal=f"Scroll regression {i}",
+                                         workflow_id="feature", stage="guidance"))
+    engine.repo.rebuild_index()
+    expected_order = [task.id for task in engine.task_feed(offset=0, limit=1000)["items"]]
     feed = page.locator(".gc-task-feed")
     records = feed.locator('a[href^="/tasks/"]')
-    expect(records).to_have_count(15, timeout=30000)
-    expected_order = [task.id for task in engine.task_feed(offset=0, limit=1000)["items"]]
-    seen = []
-    while True:
-        current = records.evaluate_all("links => links.map(link => link.getAttribute('href').split('/').pop())")
-        assert len(current) <= 45
-        seen.extend(task for task in current if task not in seen)
-        if not page.get_by_role("button", name="Load more").is_visible():
-            break
-        feed.scroll_into_view_if_needed()
+    viewport = feed.locator(".q-scrollarea__container")
+
+    def loaded_ids():
+        return records.evaluate_all("links => links.map(link => link.getAttribute('href').split('/').pop())")
+
+    for width in (1560, 430):
+        page.set_viewport_size({"width": width, "height": 870})
+        page.goto(base + "/")
+        expect(records).to_have_count(45, timeout=30000)
+        expect(page.get_by_role("button", name="Load more")).to_have_count(0)
+        expect(page.get_by_role("button", name="Previous tasks")).to_have_count(0)
+
+        assert loaded_ids() == expected_order[:45]
+        for count in range(45, len(expected_order), 45):
+            feed.scroll_into_view_if_needed()
+            feed.hover()
+            page.mouse.wheel(0, 100000)
+            next_count = min(count + 45, len(expected_order))
+            expect(records).to_have_count(next_count, timeout=15000)
+            assert loaded_ids() == expected_order[:next_count]
+            assert viewport.evaluate("el => el.scrollTop") > 0, "Appending reset the scrollbar"
+
+        expect(page.get_by_text(re.compile("End of list"))).to_be_visible()
         feed.hover()
         page.mouse.wheel(0, 100000)
-        page.wait_for_function("""previous => {
-            const ids = [...document.querySelectorAll('.gc-task-feed a[href^="/tasks/"]')]
-                .map(el => el.getAttribute('href').split('/').pop());
-            return ids.length !== previous.length || ids[0] !== previous[0];
-        }""", arg=current)
-    assert seen == expected_order
-    expect(page.get_by_text(re.compile("End of list"))).to_be_visible()
-    anchor = records.first.get_attribute("href")
-    engine.repo.save_task(TaskRecord(id="TSK-UI-NEW", goal="New task during refresh", workflow_id="feature", stage="guidance"))
+        expect(records.last).to_be_in_viewport()
+        # Return through the entire loaded history, not just the previous batch.
+        page.mouse.wheel(0, -100000)
+        expect(records.first).to_be_in_viewport()
+        assert loaded_ids() == expected_order
+        assert viewport.evaluate("el => el.scrollTop") == 0
+        page.mouse.wheel(0, 100000)
+        expect(records.last).to_be_in_viewport()
+        assert loaded_ids() == expected_order
+
+    # A live insertion at the bottom must not clear, reorder, or jump the loaded history.
+    before = viewport.evaluate("el => el.scrollTop")
+    engine.repo.save_task(TaskRecord(id="TSK-SCROLL-NEW", goal="New task during refresh",
+                                     workflow_id="feature", stage="guidance"))
     expect(page.get_by_text(re.compile(rf"of {len(expected_order) + 1} tasks"))).to_be_visible(timeout=10000)
-    expect(records.first).to_have_attribute("href", anchor)
-    page.get_by_role("button", name="Previous tasks").click()
-    expect(records.first).not_to_have_attribute("href", anchor)
+    assert loaded_ids() == expected_order
+    assert viewport.evaluate("el => el.scrollTop") == before
+    feed.hover()
+    page.mouse.wheel(0, -100000)
+    expect(records.first).to_be_in_viewport()
+    page.mouse.wheel(0, 100000)
+    expect(records).to_have_count(len(expected_order) + 1)
+    assert loaded_ids() == expected_order + ["TSK-SCROLL-NEW"]
+    page.mouse.wheel(0, -100000)
+    expect(records.first).to_be_in_viewport()
 
 def hierarchy(page, base, project):
     start = time.monotonic()
@@ -298,7 +330,7 @@ def main():
             failures = []
             with sync_playwright() as pw:
                 browser = pw.chromium.launch(channel="chrome", headless=True)
-                for test in (fresh_mobile_navigation, graph, hierarchy, consistent_previews):
+                for test in (fresh_mobile_navigation, graph, hierarchy, consistent_previews, continuous_task_history):
                     page = browser.new_page(viewport={"width": 1560, "height": 970},
                                             has_touch=test is consistent_previews)
                     page.set_default_timeout(6000)

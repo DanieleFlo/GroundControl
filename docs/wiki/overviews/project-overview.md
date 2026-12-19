@@ -1,7 +1,7 @@
 ---
 id: overview:project-overview
 category: overviews
-snapshot: 5e1269e7b7be
+snapshot: 2ced834c1458
 summary: High-level project summary, metrics, and architecture diagram.
 ---
 
@@ -9,7 +9,7 @@ summary: High-level project summary, metrics, and architecture diagram.
 
 # GroundControl — Overview Report
 
-> Generated deterministically from GroundControl IR | Snapshot: `5e1269e7b7be`
+> Generated deterministically from GroundControl IR | Snapshot: `2ced834c1458`
 
 
 Machine-first infrastructure for AI-assisted software development with structured specs, Lean 4 formalization, continuous verification, HITL approvals, and NiceGUI dashboard.
@@ -18,12 +18,12 @@ Machine-first infrastructure for AI-assisted software development with structure
 
 | Dimension | Value |
 |---|---|
-| Specifications / Nodes | 124 |
-| Code Bindings | 291 |
+| Specifications / Nodes | 125 |
+| Code Bindings | 292 |
 | Instructions | 17 |
 | Pending Approvals | 0 |
-| Last Run | R066 (PASSED) |
-| Last Verified Run | R066 |
+| Last Run | R067 (PASSED) |
+| Last Verified Run | R067 |
 
 ## Architecture Diagram
 
@@ -153,6 +153,7 @@ flowchart TD
     THM053["THM053: Verification fallback avoids an unwritable cache"]
     THM054["THM054: Semantic workflow tones distinguish every task state"]
     THM055["THM055: Responsive drawer avoids asynchronous initial state request"]
+    THM056["THM056: Continuous workflow history retains the loaded prefix"]
     PRJ001 -->|"parent_of"| DOM001
     PRJ001 -->|"parent_of"| DOM002
     PRJ001 -->|"parent_of"| DOM003
@@ -440,4 +441,7 @@ flowchart TD
     FM007 -->|"parent_of"| THM055
     THM055 -->|"formalizes"| S052
     THM055 -->|"depends_on"| FM007
+    FM007 -->|"parent_of"| THM056
+    THM056 -->|"formalizes"| S007
+    THM056 -->|"depends_on"| FM007
 ```

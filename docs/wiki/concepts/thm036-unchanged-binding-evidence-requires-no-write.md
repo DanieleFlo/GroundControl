@@ -7,7 +7,7 @@ revision: 1
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 5e1269e7b7be
+snapshot: 2ced834c1458
 ---
 
 # THM036 — Unchanged binding evidence requires no write

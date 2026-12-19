@@ -689,12 +689,25 @@ class WorkflowService:
     def list_tasks(self) -> list[TaskRecord]:
         return self.repo.list_tasks()
 
-    def task_feed(self, *, offset: int, limit: int, anchor: str | None) -> dict:
+    def task_feed(
+        self, *, offset: int, limit: int, anchor: str | None, loaded_ids: list[str] | None = None
+    ) -> dict:
         tasks = sorted(self.list_tasks(), key=lambda task: (task.updated_at, task.id), reverse=True)
+        if loaded_ids is not None:
+            return self._retained_task_page(tasks, loaded_ids, limit)
         if anchor:
             offset = next((i for i, task in enumerate(tasks) if task.id == anchor), offset)
         offset = min(max(offset, 0), max(0, len(tasks) - 1))
         return {"items": tasks[offset:offset + limit], "offset": offset, "total": len(tasks)}
+
+    @staticmethod
+    def _retained_task_page(tasks: list[TaskRecord], loaded_ids: list[str], limit: int) -> dict:
+        """Return current copies of retained tasks and the next previously unseen records."""
+        by_id = {task.id: task for task in tasks}
+        retained = [by_id[task_id] for task_id in dict.fromkeys(loaded_ids) if task_id in by_id]
+        loaded = set(loaded_ids)
+        unseen = [task for task in tasks if task.id not in loaded]
+        return {"retained": retained, "items": unseen[:limit], "head": tasks[:limit], "total": len(tasks)}
 
     def get_task(self, task_id: str) -> TaskRecord | None:
         return self.repo.get_task(task_id)

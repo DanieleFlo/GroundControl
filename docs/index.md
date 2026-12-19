@@ -1,6 +1,6 @@
 # GroundControl — LLM Wiki Index
 
-> Content-oriented knowledge catalog compiled from GroundControl IR | Snapshot: `5e1269e7b7be`
+> Content-oriented knowledge catalog compiled from GroundControl IR | Snapshot: `2ced834c1458`
 > Start here when querying repository knowledge; raw immutable sources live in `raw/`, chronological history in [log.md](log.md).
 
 ## Overviews (7)
@@ -79,7 +79,7 @@
 - [S052 — Avoid drawer JavaScript timeout during rapid route navigation](wiki/entities/s052-avoid-drawer-javascript-timeout-during-rapid-route-navigation.md) — Reproduce with rapid desktop/mobile route changes and coordinate drawer initialization or cancellation with the connected-client lifecycle…
 - [T001 — Python-to-Lean 4 Differential Conformance Test Suite](wiki/entities/t001-python-to-lean-4-differential-conformance-test-suite.md) — Verify Python Service Layer behavior conforms to all kernel-checked Lean 4 models across policy inheritance, HITL gates, workflow…
 
-## Concepts (Invariants, Constraints, Theorems) (58)
+## Concepts (Invariants, Constraints, Theorems) (59)
 
 - [S001 — Strict English-Only Repository Language](wiki/concepts/s001-strict-english-only-repository-language.md) — Enforce strict English across every repository source file, CLI response, UI label, test, and specification.
 - [S003 — Acyclic Specification Hierarchy and Conservative Policy Inheritance](wiki/concepts/s003-acyclic-specification-hierarchy-and-conservative-policy-inherita.md) — Maintain a strictly acyclic `parent_of` hierarchy, enforce conservative policy inheritance, and guarantee Trunk-Branch-Leaf grounding…
@@ -139,6 +139,7 @@
 - [THM053 — Verification fallback avoids an unwritable cache](wiki/concepts/thm053-verification-fallback-avoids-an-unwritable-cache.md) — Verification fallback avoids an unwritable cache
 - [THM054 — Semantic workflow tones distinguish every task state](wiki/concepts/thm054-semantic-workflow-tones-distinguish-every-task-state.md) — Semantic workflow tones distinguish every task state
 - [THM055 — Responsive drawer avoids asynchronous initial state request](wiki/concepts/thm055-responsive-drawer-avoids-asynchronous-initial-state-request.md) — Responsive drawer avoids asynchronous initial state request
+- [THM056 — Continuous workflow history retains the loaded prefix](wiki/concepts/thm056-continuous-workflow-history-retains-the-loaded-prefix.md) — Continuous workflow history retains the loaded prefix
 
 ## Comparisons & Decisions (3)
 

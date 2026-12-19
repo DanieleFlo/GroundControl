@@ -131,8 +131,9 @@ def test_dashboard_settings_complexity_and_task_feed(tmp_path: Path) -> None:
             await user.should_see("Approvals & Notifications")
             await user.should_see("Verification History")
             await user.should_see("Task example 24")
-            user.find("Load more").click()
             await user.should_see("Task example 8")
+            await user.should_not_see("Load more")
+            await user.should_not_see("Previous tasks")
             await user.open("/settings")
             await user.should_see("Settings", retries=50)
             await user.should_see("English")
@@ -149,10 +150,10 @@ def test_dashboard_settings_complexity_and_task_feed(tmp_path: Path) -> None:
     assert engine.status()["current_snapshot"] == snapshot
 
 
-def test_task_feed_scroll_retry_and_bounded_window(tmp_path: Path, monkeypatch) -> None:
+def test_task_feed_continuous_scroll_retry_and_return_to_start(tmp_path: Path, monkeypatch) -> None:
     engine = GroundControlEngine(tmp_path)
     engine.init_project(project_name="Long workflow history", write_agents_md=False)
-    for i in range(65):
+    for i in range(137):
         engine.repo.save_task(
             TaskRecord(
                 id=f"TSK-{i:03}", goal=f"History {i}", workflow_id="feature", stage="guidance"
@@ -164,7 +165,7 @@ def test_task_feed_scroll_retry_and_bounded_window(tmp_path: Path, monkeypatch) 
     def flaky(self, **kwargs):
         nonlocal attempts
         attempts += 1
-        if attempts == 1:
+        if attempts in (1, 3):
             raise OSError("Temporary read error")
         return original(self, **kwargs)
 
@@ -177,49 +178,45 @@ def test_task_feed_scroll_retry_and_bounded_window(tmp_path: Path, monkeypatch) 
             await user.open("/")
             await user.should_see("Could not load workflow tasks. Try again.", retries=50)
             user.find("Retry").click()
-            await user.should_see("History 64")
-            assert (
-                len(
-                    [
-                        link
-                        for link in user.find(ui.link).elements
-                        if link.props.get("href", "").startswith("/tasks/")
-                    ]
-                )
-                == 15
-            )
-            event = {
-                "verticalPosition": 300,
-                "verticalPercentage": 1,
-                "verticalSize": 600,
-                "verticalContainerSize": 280,
-                "horizontalPosition": 0,
-                "horizontalPercentage": 0,
-                "horizontalSize": 600,
-                "horizontalContainerSize": 600,
-            }
-            user.find(ui.scroll_area).trigger("scroll", event)
-            await user.should_see("History 35")
-            user.find("Load more").click()
-            await user.should_see("History 20")
-            assert (
-                len(
-                    [
-                        link
-                        for link in user.find(ui.link).elements
-                        if link.props.get("href", "").startswith("/tasks/")
-                    ]
-                )
-                == 45
-            )
-            user.find("Load more").click()
-            await user.should_see("History 19")
-            await user.should_not_see("History 64")
-            user.find("Load more").click()
+            await user.should_see("History 136")
+
+            def loaded_ids():
+                return [link.props["href"].split("/")[-1]
+                        for link in sorted(user.find(ui.link).elements, key=lambda link: link.id)
+                        if link.props.get("href", "").startswith("/tasks/")]
+
+            def scroll(size, *, at_end=True):
+                user.find(ui.scroll_area).trigger("scroll", {
+                    "verticalPosition": size - 280 if at_end else 0,
+                    "verticalPercentage": 1 if at_end else 0,
+                    "verticalSize": size, "verticalContainerSize": 280,
+                    "horizontalPosition": 0, "horizontalPercentage": 0,
+                    "horizontalSize": 600, "horizontalContainerSize": 600,
+                })
+
+            expected = [f"TSK-{i:03}" for i in range(136, -1, -1)]
+            assert loaded_ids() == expected[:45]
+            await user.should_not_see("Load more")
+            await user.should_not_see("Previous tasks")
+            scroll(3000)
+            await user.should_see("Could not load workflow tasks. Try again.")
+            assert loaded_ids() == expected[:45]
+            user.find("Retry").click()
+            assert loaded_ids() == expected[:90]
+            scroll(3000)  # A queued scroll notification for the old height.
+            assert loaded_ids() == expected[:90]
+            scroll(6000)
+            assert loaded_ids() == expected[:135]
+            scroll(9000)
+            assert loaded_ids() == expected
+            await user.should_see("End of list")
+            scroll(9200)
+            scroll(9200, at_end=False)
+            assert loaded_ids() == expected
+            await user.should_see("History 136")
             await user.should_see("History 0")
-            user.find(ui.scroll_area).trigger("scroll", event)
-            user.find("Previous tasks").click()
-            await user.should_see("History 64")
+            await user.should_not_see("Load more")
+            await user.should_not_see("Previous tasks")
 
     asyncio.run(scenario())
 

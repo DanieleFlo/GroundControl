@@ -256,4 +256,17 @@ theorem responsive_drawer_without_state_request (width : Nat) :
     drawerInitiallyOpen responsiveDrawerInitialization width = initialDrawerOpen width := by
   simp [requestsDrawerState, drawerInitiallyOpen, responsiveDrawerInitialization]
 
+/-! ## Continuous Overview workflow history (`S007`) -/
+
+def appendWorkflowBatch (loaded available : List String) : List String :=
+  loaded ++ (available.filter fun task => !loaded.contains task).take 45
+
+/-- Each load retains the entire earlier history and adds at most 45 records. -/
+theorem workflow_history_retains_prefix (loaded available : List String) :
+    (appendWorkflowBatch loaded available).take loaded.length = loaded ∧
+    (appendWorkflowBatch loaded available).length ≤ loaded.length + 45 := by
+  constructor
+  · simp [appendWorkflowBatch]
+  · simp [appendWorkflowBatch, List.length_take, Nat.min_le_left]
+
 end GroundControl.Frontend
