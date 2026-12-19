@@ -156,10 +156,9 @@ def test_e2e_protected_spec_approval_revision_and_live_verification_journey(tmp_
 
             # Step 2: User checks Overview -> sees pending banner & STALE header badge
             await user.open("/")
-            await user.should_see("Active Workflow Tasks", retries=50)
+            await user.should_see("Workflow Tasks", retries=50)
             await user.should_see("1 approval request(s) awaiting your decision")
-            badges = [getattr(b, "text", "") for b in user.find(ui.badge).elements]
-            assert any("(STALE)" in b for b in badges)
+            await user.should_see("(STALE)")
 
             # Step 3: User inspects proposal in /approvals/{apr1}, switches diff modes, and requests changes
             await user.open(f"/approvals/{apr1}")
@@ -257,18 +256,16 @@ def test_e2e_protected_spec_approval_revision_and_live_verification_journey(tmp_
 
             # Step 6: Run `spec run` via CLI and verify live header badge updates STALE -> VERIFIED
             await user.open("/")
-            await user.should_see("Active Workflow Tasks", retries=50)
-            badges_before = [getattr(b, "text", "") for b in user.find(ui.badge).elements]
-            assert any("(STALE)" in b for b in badges_before)
+            await user.should_see("Workflow Tasks", retries=50)
+            await user.should_see("(STALE)")
 
             run_res = _cli_json(tmp_path, "run")
             assert run_res["ok"] is True
             assert run_res["lock_updated"] is True
 
             _trigger_live_pollers(user)
-            badges_after = [getattr(b, "text", "") for b in user.find(ui.badge).elements]
-            assert any("(VERIFIED)" in b for b in badges_after)
-            assert any(f"Last run: {run_res['id']} PASS" in b for b in badges_after)
+            await user.should_see("(VERIFIED)", retries=50)
+            await user.should_see(f"Run {run_res['id']}")
 
     asyncio.run(scenario())
 
@@ -536,22 +533,16 @@ def test_e2e_wiki_link_rewriting_search_graph_specs_xss_and_readonly(tmp_path: P
             await user.open("/lean/MISSING")
             await user.should_see("Formal artifact 'MISSING' not found.")
 
-            # 5. Header quick search URL-encodes special characters like `C++ & auth` (BUG #1)
-            await user.open("/")
-            await user.should_see("Active Workflow Tasks", retries=50)
-            with user.client:
-                quick_search = next(
-                    inp for inp in user.find(ui.input).elements if "Quick search" in (inp.props.get("placeholder") or "")
-                )
-                quick_search.value = "C++ & auth"
-            user.find(ui.input).trigger("keydown.enter")
+            # 5. The unified search route accepts encoded query parameters after header simplification.
+            await user.open("/search?q=C%2B%2B%20%26%20auth")
             await user.should_see("Unified Search & Documentation RAG", retries=50)
             assert any(field.value == "C++ & auth" for field in user.find(ui.input).elements)
 
             # 6. --read-only mode disables `Mark all read` and notifies warning if invoked (BUG #2)
             configure_context(tmp_path, read_only=True)
-            await user.open("/")
-            await user.should_see("Active Workflow Tasks", retries=50)
+            await user.open("/approvals")
+            with user.client:
+                next(t for t in user.find(ui.toggle).elements if "notifications" in t.options).set_value("notifications")
             mark_btn = next(
                 b for b in user.find(ui.button).elements if getattr(b, "text", None) == "Mark all read"
             )
@@ -579,21 +570,14 @@ def test_e2e_persistent_frontend_preferences_across_sessions(tmp_path: Path) -> 
             dash_app.register_all_pages(force=True)
 
             await user.open("/")
-            await user.should_see("Active Workflow Tasks", retries=50)
+            await user.should_see("Workflow Tasks", retries=50)
             dm = next(iter(user.find(ui.dark_mode).elements))
             assert dm.value is False
 
-            # Click theme toggle button (dark_mode icon)
+            await user.open("/settings")
             with user.client:
-                theme_btn = next(
-                    b for b in user.find(ui.button).elements if b.props.get("icon") == "dark_mode"
-                )
-                for listener in list(theme_btn._event_listeners.values()):
-                    ng_events.handle_event(
-                        listener.handler,
-                        ng_events.GenericEventArguments(sender=theme_btn, client=user.client, args={}),
-                    )
-            assert dm.value is True
+                next(s for s in user.find(ui.switch).elements if s.text == "Dark theme").set_value(True)
+            assert next(iter(user.find(ui.dark_mode).elements)).value is True
 
             # Persist diff viewer preferences
             await user.open(f"/approvals/{apr_id}")
@@ -665,16 +649,10 @@ def test_e2e_persistent_frontend_preferences_across_sessions(tmp_path: Path) -> 
             assert view_sel.value == "governance"
             assert fmt_sel.value == "mermaid"
 
-            # Toggle back to light mode even in --read-only mode -> persists cleanly
+            # Local viewing preferences remain usable in read-only mode.
+            await user.open("/settings")
             with user.client:
-                theme_btn = next(
-                    b for b in user.find(ui.button).elements if b.props.get("icon") == "light_mode"
-                )
-                for listener in list(theme_btn._event_listeners.values()):
-                    ng_events.handle_event(
-                        listener.handler,
-                        ng_events.GenericEventArguments(sender=theme_btn, client=user.client, args={}),
-                    )
+                next(s for s in user.find(ui.switch).elements if s.text == "Dark theme").set_value(False)
             assert eng.get_ui_preferences().dark_mode is False
 
     asyncio.run(session_two())

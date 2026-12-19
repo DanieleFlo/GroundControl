@@ -1,0 +1,23 @@
+{
+  "created_at": "2026-12-17T09:38:47.277115Z",
+  "history": [],
+  "id": "THM047",
+  "kind": "theorem",
+  "payload": {
+    "lean_theorem": "GroundControl.Frontend.marquee_direction_invariant",
+    "module": "GroundControl.Frontend",
+    "path": "formal/GroundControl/Frontend.lean",
+    "statement": "Swapping drag endpoints preserves containment of a layer on both axes in integer image coordinates."
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "",
+  "status": "active",
+  "title": "Marquee selection is independent of drag direction",
+  "updated_at": "2026-12-17T09:38:47.277123Z"
+}

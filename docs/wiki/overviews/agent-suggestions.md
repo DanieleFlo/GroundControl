@@ -1,7 +1,7 @@
 ---
 id: overview:agent-suggestions
 category: overviews
-snapshot: 2c32f2508d12
+snapshot: 5e1269e7b7be
 summary: Firsthand AI-agent friction notes and improvement proposals.
 ---
 
@@ -9,12 +9,66 @@ summary: Firsthand AI-agent friction notes and improvement proposals.
 
 # GroundControl — Agent Suggestions Report
 
-> Generated deterministically from GroundControl IR | Snapshot: `2c32f2508d12`
+> Generated deterministically from GroundControl IR | Snapshot: `5e1269e7b7be`
 
 
 Firsthand AI-agent DX friction notes and improvement proposals compiled from `.spec/`.
 
-## Actionable Proposals in `/approvals` (18)
+## Actionable Proposals in `/approvals` (27)
+
+### APR-042 — [Suggestion/dx] Avoid drawer JavaScript timeout during rapid route navigation (`approved`)
+
+- **Observed Friction:** The live explorer browser suite passed all scenarios, but NiceGUI occasionally logged a one-second drawer state JavaScript timeout while navigating between routes.
+- **Proposal:** Reproduce with rapid desktop/mobile route changes and coordinate drawer initialization or cancellation with the connected-client lifecycle, keeping the accessible mobile menu behavior.
+- **Resolution:** `approved` (implement) — No note
+
+### APR-041 — [Suggestion/dx] Keep approved but unimplemented suggestions out of active grounding gates (`rejected`)
+
+- **Observed Friction:** Approving APR-034 through APR-039 created S045-S050 as active specifications before implementation. This causes E502 and blocks unrelated verified tasks such as TSK-039 even when all candidate code bindings resolve.
+- **Proposal:** Publish approved unimplemented suggestions as draft or proposed work with traceable workflow tasks, and promote the specifications to active when their code and formal grounding are ready. Keep active specifications subject to the existing full grounding gate.
+- **Resolution:** `rejected` (-) — Rejected by user.
+
+### APR-039 — [Suggestion/dx] Make CLI JSON reliably UTF-8 on Windows (`approved`)
+
+- **Observed Friction:** On Windows, redirected spec wiki read S007 and S021 failed with UnicodeEncodeError in cli/output.py because cp1252 cannot encode arrows. Todo evidence also displayed corrupt accented characters.
+- **Proposal:** Configure a UTF-8 JSON output boundary, preserve valid non-ASCII text in redirected output, and test Windows non-UTF-8 console or pipe encodings. Document a local virtual-environment invocation and encoding workaround for startup.
+- **Resolution:** `approved` (implement) — No note
+
+### APR-038 — [Suggestion/dx] Make transient wiki compilation failures easier to diagnose (`approved`)
+
+- **Observed Friction:** An initial wiki compile failed with 115 stale pages after a specification edit. Repeating the same command succeeded without changes.
+- **Proposal:** Keep a concise failure record with the snapshot, failed phase and cause so a successful retry does not obscure intermittent failures.
+- **Resolution:** `approved` (implement) — No note
+
+### APR-037 — [Suggestion/dx] Support red-phase checks for frontend-only edits (`approved`)
+
+- **Observed Friction:** The static checker binds Python symbols but cannot detect missing browser gestures implemented entirely in JavaScript and CSS.
+- **Proposal:** Let feature tasks record a failing browser scenario as compile-red evidence for frontend-only changes.
+- **Resolution:** `approved` (implement) — No note
+
+### APR-036 — [Suggestion/dx] Use named fields for shared dashboard navigation (`approved`)
+
+- **Observed Friction:** Adding the responsive drawer to the navigation tuple broke the error renderer which unpacked three positions.
+- **Proposal:** Use a named shell structure for both successful and failed route loads, covered by the existing failure-path tests.
+- **Resolution:** `approved` (implement) — No note
+
+### APR-035 — [Suggestion/dx] Keep mobile content accessible when opening the dashboard (`approved`)
+
+- **Observed Friction:** At 390px a reload opens the global navigation drawer on top of Todo controls, preventing direct editing.
+- **Proposal:** Start the drawer collapsed on narrow screens with a labeled menu toggle. Exercise fresh loads in browser tests.
+- **Resolution:** `approved` (implement) — No note
+
+### APR-034 — [Suggestion/dx] Document a Windows fallback for verification without uv cache writes (`approved`)
+
+- **Observed Friction:** uv run --no-sync failed on the sandbox interpreter cache with Access denied despite a working project virtual environment.
+- **Proposal:** Document running the project .venv executables directly or setting a writable UV_CACHE_DIR in the verification skill.
+- **Resolution:** `approved` (implement) — No note
+
+### APR-033 — [Suggestion/dx] Show a focused Todo summary for annotated images (`rejected`)
+
+- **Observed Friction:** TD-0001 expands thousands of pen coordinates and edit events in todo show, obscuring the ordered captions.
+- **Proposal:** Add a compact flag that preserves media paths, captions and pins while omitting stroke samples and event history.
+- **Resolution:** `rejected` (-) — Rejected by user.
 
 ### APR-029 — [Suggestion/dx] Keep the last complete wiki when page generation is interrupted (`approved`)
 

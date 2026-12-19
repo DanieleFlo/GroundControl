@@ -6,13 +6,13 @@
   "id": "B135",
   "kind": "class",
   "language": "python",
-  "line_end": 202,
-  "line_start": 196,
+  "line_end": 206,
+  "line_start": 200,
   "path": "src/groundcontrol/ir/models.py",
   "qualified_name": "groundcontrol.ir.models.WorkflowStage",
   "signature_hash": "4ce991ae2ec6fb7ca6ba05f814bb85db9e65acf448567b05b118e5b191cf5696",
   "source_hash": "d9e7170abe24fe30ca746398028a3d8d99dd1acb55acdc6cca845b667d879731",
   "spec_id": "S017",
   "status": "resolved",
-  "updated_at": "2026-12-15T12:21:50.326188Z"
+  "updated_at": "2026-12-17T18:40:04.601773Z"
 }

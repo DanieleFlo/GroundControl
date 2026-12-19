@@ -22,16 +22,25 @@
     }).observe(document.documentElement, {childList: true, subtree: true});
   }
 
+  if (location.hash === "#search" && location.pathname === "/search") {
+    const observer = new MutationObserver(() => {
+      const input = document.querySelector(".gc-search-input input");
+      if (input) { input.focus(); observer.disconnect(); }
+    });
+    observer.observe(document.documentElement, {childList: true, subtree: true});
+  }
   document.addEventListener("keydown", function (event) {
     const isSearchCombo = (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k";
     if (!isSearchCombo) {
       return;
     }
-    const input = document.querySelector(".gc-quick-search input");
+    event.preventDefault();
+    const input = document.querySelector(".gc-search-input input");
     if (input) {
-      event.preventDefault();
       input.focus();
       input.select();
+    } else {
+      location.assign("/search#search");
     }
   });
 })();

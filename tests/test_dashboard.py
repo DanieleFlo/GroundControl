@@ -259,7 +259,9 @@ def test_skeletons_match_route_before_handshake(tmp_path: Path) -> None:
             configure_context(tmp_path, read_only=True)
             dash_app.register_all_pages(force=True)
             layouts = {
-                "/": ["gc-kpi-grid", "gc-diff-grid", "gc-placeholder-activity"],
+                "/": ["gc-overview-kpis", "gc-placeholder-tasks", "gc-placeholder-chart", "gc-placeholder-activity"],
+                "/settings": ["gc-fields-form", "gc-placeholder-records"],
+                "/complexity": ["gc-placeholder-records"],
                 "/approvals/A1": ["gc-master-pane", "gc-placeholder-approval", "gc-diff-grid"],
                 "/specs": ["gc-fields-filters", "gc-master-pane", "gc-placeholder-specification"],
                 "/bindings/B1": ["gc-kpi-grid", "w-96", "gc-placeholder-binding"],
@@ -289,6 +291,8 @@ def test_skeletons_match_route_before_handshake(tmp_path: Path) -> None:
                 assert positions == sorted(positions), path
                 if "gc-kpi-grid" in regions:
                     assert classes.count("gc-placeholder-kpis") == 4
+                if path == "/":
+                    assert classes.count("gc-placeholder-overview-kpis") == 6
                 if path == "/tasks/T1":
                     assert "gc-fields-form" not in classes
                 client.delete()
@@ -323,7 +327,7 @@ def test_dashboard_empty_project_and_read_only_pages(tmp_path: Path) -> None:
             ):
                 await user.open(route)
                 if route == "/":
-                    await user.should_see("Active Workflow Tasks", retries=50)
+                    await user.should_see("Workflow Tasks", retries=50)
 
             # Empty notifications tab on /approvals
             await user.open("/approvals")
@@ -345,7 +349,7 @@ def test_dashboard_rich_interactions_all_pages(tmp_path: Path, monkeypatch: pyte
 
             # 1. Overview (with pending banner, failing & passing runs, tasks, diagnostics)
             await user.open("/")
-            await user.should_see("Active Workflow Tasks", retries=50)
+            await user.should_see("Workflow Tasks", retries=50)
             await user.should_see("Project Overview")
             await user.should_see("awaiting your decision")
 
@@ -358,26 +362,13 @@ def test_dashboard_rich_interactions_all_pages(tmp_path: Path, monkeypatch: pyte
                 # Trigger second poll with unchanged token (early return branch)
                 for el in list(user.find(ui.timer).elements):
                     el.callback()
-            user.find("Mark all read").click()
-            for btn in list(user.find(ui.button).elements):
-                if btn.props.get("icon") in ("notifications", "close"):
-                    user.find(ui.button).elements = {btn}
-            # Trigger notification & close buttons via NiceGUI event handler cleanly
             from nicegui import events as ng_events
 
+            await user.open("/approvals")
             with user.client:
-                for btn in list(user.find(ui.button).elements):
-                    if btn.props.get("icon") in ("notifications", "close"):
-                        for listener in btn._event_listeners.values():
-                            ng_events.handle_event(
-                                listener.handler,
-                                ng_events.GenericEventArguments(sender=btn, client=user.client, args={}),
-                            )
-            # Quick search enter handler
-            for inp in list(user.find(ui.input).elements):
-                if "Quick search" in str(inp.props.get("placeholder", "")):
-                    inp.value = "Auth"
-            user.find(ui.input).trigger("keydown.enter")
+                tabs = next(t for t in user.find(ui.toggle).elements if "notifications" in t.options)
+                tabs.set_value("notifications")
+            user.find("Mark all read").click()
 
             def click_button(label: str) -> None:
                 with user.client:
@@ -606,7 +597,7 @@ def test_dashboard_rich_interactions_all_pages(tmp_path: Path, monkeypatch: pyte
             # Re-save R999 as newest run so Overview & Header render the clean PASS + 0 diagnostics state
             eng.repo.save_run(clean_pass)
             await user.open("/")
-            await user.should_see("Active Workflow Tasks", retries=50)
+            await user.should_see("Workflow Tasks", retries=50)
             await user.should_see("completed with 0 diagnostics")
 
             # 10. Unified Search & RAG + Rebuild RAG Index (fallback warning AND mocked semantic success)

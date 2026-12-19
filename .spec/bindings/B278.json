@@ -1,0 +1,18 @@
+{
+  "ast_hash": "f0db2327f33902cbada0a4b7414478b5f8ac4eaf34358ad79c30cfafe933c47d",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B278",
+  "kind": "function",
+  "language": "python",
+  "line_end": 124,
+  "line_start": 10,
+  "path": "src/groundcontrol/dashboard/pages/overview_tasks.py",
+  "qualified_name": "groundcontrol.dashboard.pages.overview_tasks.render_task_feed",
+  "signature_hash": "8d679daccc0e69a1307db2d12528ae4a345e1ebce73957fbd5276881d3d6edee",
+  "source_hash": "4d226fc301b334719abcf8766de8885f31af39565c39d57cb8cdc108155fab0f",
+  "spec_id": "S007",
+  "status": "resolved",
+  "updated_at": "2026-12-19T11:17:37.769969Z"
+}

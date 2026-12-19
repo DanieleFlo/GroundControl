@@ -215,4 +215,18 @@ theorem proposal_requires_activation_and_gate (p a g : Bool) :
     canAdvanceTask p a g = true ↔ (p = true → a = true) ∧ g = true := by
   cases p <;> cases a <;> cases g <;> decide
 
+
+/-! ## Browser red evidence (`S047`) -/
+
+def validBrowserRed (feature compileRed targetTestAuthoring frontendOnly nonempty : Bool)
+    (exitCode : Int) : Bool :=
+  feature && compileRed && targetTestAuthoring && frontendOnly && nonempty && (exitCode != 0)
+
+theorem browser_red_evidence_requires_failed_frontend_scenario
+    (feature compileRed targetTestAuthoring frontendOnly nonempty : Bool) (exitCode : Int) :
+    validBrowserRed feature compileRed targetTestAuthoring frontendOnly nonempty exitCode = true ↔
+    feature = true ∧ compileRed = true ∧ targetTestAuthoring = true ∧ frontendOnly = true ∧
+      nonempty = true ∧ exitCode ≠ 0 := by
+  simp [validBrowserRed, Bool.and_eq_true, and_assoc]
+
 end GroundControl.Governance

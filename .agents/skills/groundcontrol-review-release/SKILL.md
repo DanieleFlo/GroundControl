@@ -30,6 +30,7 @@ uv run --no-sync spec run
 **Windows / PowerShell notes:**
 - Prepend `$env:PATH = "$env:USERPROFILE\.elan\bin;$env:PATH";` so `lake` is found during `spec run`.
 - Use `uv run --no-sync` (not bare `uv run`) if the dashboard server may be running, and use `;` instead of `&&` in PowerShell 5.1.
+- If uv cache writes fail on Windows, set `UV_CACHE_DIR` to a writable directory or use the existing virtual environment directly. Prepend `$PWD\.venv\Scripts` to PATH for subprocesses, then run `.\.venv\Scripts\ruff.exe check .`, `.\.venv\Scripts\pytest.exe --cov=src/groundcontrol --cov-fail-under=100 -W error::ResourceWarning`, and `.\.venv\Scripts\spec.exe` for every required specification and wiki command.
 
 ## 2. Mandatory `I013` Code Review Checklist
 

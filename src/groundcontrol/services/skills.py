@@ -16,6 +16,7 @@ BUNDLED_SKILL_NAMES: tuple[str, ...] = (
     "groundcontrol-coverage-exclusions",
     "groundcontrol-llm-wiki",
     "groundcontrol-review-release",
+    "groundcontrol-todos",
 )
 
 

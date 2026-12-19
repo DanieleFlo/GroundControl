@@ -37,5 +37,11 @@ def emit_json(payload: dict[str, Any], *, pretty: bool = False) -> None:
         rendered = json.dumps(payload, indent=2, ensure_ascii=False)
     else:
         rendered = json.dumps(payload, separators=(",", ":"), ensure_ascii=False)
-    sys.stdout.write(rendered + "\n")
-    sys.stdout.flush()
+    line = rendered + "\n"
+    stream = sys.stdout
+    binary = getattr(stream, "buffer", None)
+    if binary is None:
+        stream.write(line)
+    else:
+        binary.write(line.encode("utf-8"))
+    stream.flush()

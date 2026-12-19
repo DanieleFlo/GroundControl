@@ -1,0 +1,18 @@
+{
+  "ast_hash": "3e7b113f3dea477ce439626f87618e0d6d148af104e2f6ad3a5206565343ceb6",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B268",
+  "kind": "function",
+  "language": "python",
+  "line_end": 48,
+  "line_start": 44,
+  "path": "src/groundcontrol/services/todo_media.py",
+  "qualified_name": "groundcontrol.services.todo_media.resolve_asset",
+  "signature_hash": "4ac3ed140ebaf1b291a86e8c59ebf7c9679de8eaceb8c04658f8b4f12bdfd819",
+  "source_hash": "2b8a620a4767dbb26603c537979ec9791f57aa5f5869ad4817f2c14c1aad42fc",
+  "spec_id": "S044",
+  "status": "resolved",
+  "updated_at": "2026-12-16T10:22:29.141167Z"
+}

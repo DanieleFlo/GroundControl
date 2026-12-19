@@ -1,0 +1,23 @@
+{
+  "created_at": "2026-12-19T11:21:03.689275Z",
+  "history": [],
+  "id": "THM055",
+  "kind": "theorem",
+  "payload": {
+    "lean_theorem": "GroundControl.Frontend.responsive_drawer_without_state_request",
+    "module": "GroundControl.Frontend",
+    "path": "formal/GroundControl/Frontend.lean",
+    "statement": "An explicit closed model with responsive browser opening requests no initial server-side drawer state and preserves the viewport-dependent initial opening rule."
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "",
+  "status": "active",
+  "title": "Responsive drawer avoids asynchronous initial state request",
+  "updated_at": "2026-12-19T11:21:03.689285Z"
+}

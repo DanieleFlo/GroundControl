@@ -7,7 +7,7 @@ revision: 1
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 2c32f2508d12
+snapshot: 5e1269e7b7be
 ---
 
 # FM008 — GroundControl.Cli Formal Model
@@ -30,6 +30,8 @@ Formalizes machine-first JSON CLI envelope invariants, read-only static inspecti
 - `parent_of` → [THM025 — Workflow Tasks Listing Read-Only Theorem](../concepts/thm025-workflow-tasks-listing-read-only-theorem.md)
 - `parent_of` → [THM028 — Non-Destructive Single-Command Init and Agent Skill Conflict Safety Theorem](../concepts/thm028-non-destructive-single-command-init-and-agent-skill-conflict-saf.md)
 - `parent_of` → [THM029 — Lean Theorem Validation and Governed Binding Removal Soundness Theorem](../concepts/thm029-lean-theorem-validation-and-governed-binding-removal-soundness-t.md)
+- `parent_of` → [THM048 — UTF-8 JSON wire round trip](../concepts/thm048-utf-8-json-wire-round-trip.md)
+- `parent_of` → [THM053 — Verification fallback avoids an unwritable cache](../concepts/thm053-verification-fallback-avoids-an-unwritable-cache.md)
 
 ## Backlinks (Referenced By)
 
@@ -39,6 +41,8 @@ Formalizes machine-first JSON CLI envelope invariants, read-only static inspecti
 - [THM025 — Workflow Tasks Listing Read-Only Theorem](../concepts/thm025-workflow-tasks-listing-read-only-theorem.md) (`depends_on`)
 - [THM028 — Non-Destructive Single-Command Init and Agent Skill Conflict Safety Theorem](../concepts/thm028-non-destructive-single-command-init-and-agent-skill-conflict-saf.md) (`depends_on`)
 - [THM029 — Lean Theorem Validation and Governed Binding Removal Soundness Theorem](../concepts/thm029-lean-theorem-validation-and-governed-binding-removal-soundness-t.md) (`depends_on`)
+- [THM048 — UTF-8 JSON wire round trip](../concepts/thm048-utf-8-json-wire-round-trip.md) (`depends_on`)
+- [THM053 — Verification fallback avoids an unwritable cache](../concepts/thm053-verification-fallback-avoids-an-unwritable-cache.md) (`depends_on`)
 
 ---
 Navigation: [Wiki Index](../../index.md) | [Project Overview](../overviews/project-overview.md)

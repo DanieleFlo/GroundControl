@@ -1,7 +1,7 @@
 ---
 id: overview:governance
 category: overviews
-snapshot: 2c32f2508d12
+snapshot: 5e1269e7b7be
 summary: Protected specifications, inherited policies, and HITL approval history.
 ---
 
@@ -9,7 +9,7 @@ summary: Protected specifications, inherited policies, and HITL approval history
 
 # GroundControl — Governance Report
 
-> Generated deterministically from GroundControl IR | Snapshot: `2c32f2508d12`
+> Generated deterministically from GroundControl IR | Snapshot: `5e1269e7b7be`
 
 
 ## Protected Entities
@@ -63,6 +63,13 @@ summary: Protected specifications, inherited policies, and HITL approval history
 | `S040` | Keep the last complete wiki when page generation is interrupted | `mutable` | `approval_required` | `DOM001` |
 | `S041` | Robust pytest command detection for JUnit conformance evidence | `mutable` | `approval_required` | `DOM001` |
 | `S043` | Multi-language symbol binding registry supporting C, C++, CUDA, and Metal sources | `mutable` | `approval_required` | `DOM001` |
+| `S045` | Make CLI JSON reliably UTF-8 on Windows | `mutable` | `approval_required` | `DOM001` |
+| `S046` | Make transient wiki compilation failures easier to diagnose | `mutable` | `approval_required` | `DOM001` |
+| `S047` | Support red-phase checks for frontend-only edits | `mutable` | `approval_required` | `DOM001` |
+| `S048` | Use named fields for shared dashboard navigation | `mutable` | `approval_required` | `DOM001` |
+| `S049` | Keep mobile content accessible when opening the dashboard | `mutable` | `approval_required` | `DOM001` |
+| `S050` | Document a Windows fallback for verification without uv cache writes | `mutable` | `approval_required` | `DOM001` |
+| `S052` | Avoid drawer JavaScript timeout during rapid route navigation | `mutable` | `approval_required` | `DOM001` |
 | `THM001` | English-Only All-Surfaces Theorem | `inherit` | `approval_required` | `DOM001` |
 | `THM002` | Unified Verification Always-Run Tests & Snapshot Stability Theorem | `inherit` | `approval_required` | `DOM001` |
 | `THM003` | Conservative Policy Inheritance & Acyclic Hierarchy Theorem | `inherit` | `approval_required` | `DOM001` |
@@ -106,11 +113,35 @@ summary: Protected specifications, inherited policies, and HITL approval history
 | `THM041` | Pytest command detection and non-duplicating JUnit attachment soundness | `inherit` | `approval_required` | `DOM001` |
 | `THM042` | Protected AGENTS.md preservation under manage_agents_md | `inherit` | `approval_required` | `DOM001` |
 | `THM043` | Multi-language binding lock invalidation and opt-in coverage soundness | `inherit` | `approval_required` | `DOM001` |
+| `THM044` | Only planned and completed Todos have a published plan | `inherit` | `approval_required` | `DOM001` |
+| `THM045` | Deletion preserves stale and completed Todos | `inherit` | `approval_required` | `DOM001` |
+| `THM046` | Agent evidence is independent of stroke samples | `inherit` | `approval_required` | `DOM001` |
+| `THM047` | Marquee selection is independent of drag direction | `inherit` | `approval_required` | `DOM001` |
+| `THM048` | UTF-8 JSON wire round trip | `inherit` | `approval_required` | `DOM001` |
+| `THM049` | Successful wiki retry preserves failure evidence | `inherit` | `approval_required` | `DOM001` |
+| `THM050` | Browser red evidence requires a failed frontend scenario | `inherit` | `approval_required` | `DOM001` |
+| `THM051` | Named route shell survives both load outcomes | `inherit` | `approval_required` | `DOM001` |
+| `THM052` | Narrow viewport initially exposes an accessible menu | `inherit` | `approval_required` | `DOM001` |
+| `THM053` | Verification fallback avoids an unwritable cache | `inherit` | `approval_required` | `DOM001` |
+| `THM054` | Semantic workflow tones distinguish every task state | `inherit` | `approval_required` | `DOM001` |
+| `THM055` | Responsive drawer avoids asynchronous initial state request | `inherit` | `approval_required` | `DOM001` |
 
 ## Approval Requests History
 
 | ID | Category | Status | Title |
 |---|---|---|---|
+| `APR-042` | `agent_decision_request` | `approved` | [Suggestion/dx] Avoid drawer JavaScript timeout during rapid route navigation |
+| `APR-041` | `agent_decision_request` | `rejected` | [Suggestion/dx] Keep approved but unimplemented suggestions out of active grounding gates |
+| `APR-040` | `spec_modification` | `approved` | Review requirement changes: spec S007: Optional NiceGUI Frontend Dashboard |
+| `APR-039` | `agent_decision_request` | `approved` | [Suggestion/dx] Make CLI JSON reliably UTF-8 on Windows |
+| `APR-038` | `agent_decision_request` | `approved` | [Suggestion/dx] Make transient wiki compilation failures easier to diagnose |
+| `APR-037` | `agent_decision_request` | `approved` | [Suggestion/dx] Support red-phase checks for frontend-only edits |
+| `APR-036` | `agent_decision_request` | `approved` | [Suggestion/dx] Use named fields for shared dashboard navigation |
+| `APR-035` | `agent_decision_request` | `approved` | [Suggestion/dx] Keep mobile content accessible when opening the dashboard |
+| `APR-034` | `agent_decision_request` | `approved` | [Suggestion/dx] Document a Windows fallback for verification without uv cache writes |
+| `APR-033` | `agent_decision_request` | `rejected` | [Suggestion/dx] Show a focused Todo summary for annotated images |
+| `APR-032` | `spec_modification` | `approved` | Review requirement changes: contract S028: Single-Command Non-Destructive Project Init, Bundled Agent Skills, and AGENTS.md Skill Discovery |
+| `APR-031` | `workflow_human_gate` | `approved` | Workflow gate: TSK-031 (push_approval -> push) |
 | `APR-030` | `workflow_human_gate` | `approved` | Workflow gate: TSK-029 (push_approval -> push) |
 | `APR-029` | `agent_decision_request` | `approved` | [Suggestion/dx] Keep the last complete wiki when page generation is interrupted |
 | `APR-028` | `agent_decision_request` | `approved` | [Suggestion/dx] Exercise real graph canvas dimensions in browser tests |

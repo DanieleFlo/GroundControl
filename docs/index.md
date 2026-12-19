@@ -1,6 +1,6 @@
 # GroundControl — LLM Wiki Index
 
-> Content-oriented knowledge catalog compiled from GroundControl IR | Snapshot: `2c32f2508d12`
+> Content-oriented knowledge catalog compiled from GroundControl IR | Snapshot: `5e1269e7b7be`
 > Start here when querying repository knowledge; raw immutable sources live in `raw/`, chronological history in [log.md](log.md).
 
 ## Overviews (7)
@@ -13,7 +13,7 @@
 - [GroundControl — Verification Report](wiki/overviews/verification.md) — Latest verification run checks, diagnostics, and test results.
 - [GroundControl — Workflows Report](wiki/overviews/workflows.md) — Configurable agent workflows, state transitions, and approval gates.
 
-## Entities (Domains, Specs, Contracts, Models) (54)
+## Entities (Domains, Specs, Contracts, Models) (63)
 
 - [DOM001 — Core Knowledge & Verification Engine](wiki/entities/dom001-core-knowledge-verification-engine.md) — Core Knowledge & Verification Engine
 - [DOM002 — Governance & Human-in-the-Loop Approvals](wiki/entities/dom002-governance-human-in-the-loop-approvals.md) — Governance & Human-in-the-Loop Approvals
@@ -32,7 +32,7 @@
 - [S004 — Static Python AST Binding and Safe Source Preview](wiki/entities/s004-static-python-ast-binding-and-safe-source-preview.md) — Bind leaf specifications statically to Python symbols via AST parsing without importing project code, providing root-bounded source…
 - [S005 — Frontend Notification and Before/After Diff Approval Gate](wiki/entities/s005-frontend-notification-and-before-after-diff-approval-gate.md) — Gate modifications to protected (`approval_required` / `immutable`) specifications through frontend notifications with deterministic…
 - [S006 — Generalized Multi-Category Human-in-the-Loop Approvals](wiki/entities/s006-generalized-multi-category-human-in-the-loop-approvals.md) — Reuse a single unified HITL notification, diff, and freshness approval pipeline across all operational governance categories.
-- [S007 — Optional NiceGUI Frontend Dashboard](wiki/entities/s007-optional-nicegui-frontend-dashboard.md) — Provide a local-first NiceGUI human supervision dashboard backed exclusively by the Python Service Layer, with bounded anti-infinite-scroll…
+- [S007 — Optional NiceGUI Frontend Dashboard](wiki/entities/s007-optional-nicegui-frontend-dashboard.md) — Provide a local-first NiceGUI human supervision dashboard with bounded navigation, compact Overview, Settings and Complexity explorers…
 - [S008 — Machine-First Typer CLI](wiki/entities/s008-machine-first-typer-cli.md) — Expose a deterministic, machine-first Typer CLI emitting structured JSON envelopes with grounded authoring ergonomics, semantic exit codes…
 - [S009 — Documentation RAG and Hybrid Search via Google Gemini Embedding 2](wiki/entities/s009-documentation-rag-and-hybrid-search-via-google-gemini-embedding-.md) — Provide hybrid lexical (SQLite FTS5) and semantic RAG search over specifications and Markdown documentation using Google Gemini Embedding 2…
 - [S010 — Modern Baseline CSS Design System for Frontend](wiki/entities/s010-modern-baseline-css-design-system-for-frontend.md) — Apply Google Modern Web Guidance Baseline CSS architecture across the NiceGUI dashboard using cascade layers, OKLCH semantic tokens…
@@ -68,9 +68,18 @@
 - [S041 — Robust pytest command detection for JUnit conformance evidence](wiki/entities/s041-robust-pytest-command-detection-for-junit-conformance-evidence.md) — Recognize pytest invocations across direct, path-qualified, module, and wrapper commands so spec run always generates JUnit XML conformance…
 - [S042 — Safe existing-repository adoption with configurable docs_dir, formal_dir, and AGENTS.md protection](wiki/entities/s042-safe-existing-repository-adoption-with-configurable-docs-dir-for.md) — Allow existing repositories to initialize GroundControl into custom docs and formal directories while preserving manually managed AGENTS.md…
 - [S043 — Multi-language symbol binding registry supporting C, C++, CUDA, and Metal sources](wiki/entities/s043-multi-language-symbol-binding-registry-supporting-c-c-cuda-and-m.md) — Resolve, fingerprint, preview, and ground leaf specifications against non-Python C/C++/CUDA/Metal symbols via an extensible per-extension…
+- [S044 — Multimedia Todos, plan publication and agent retrieval](wiki/entities/s044-multimedia-todos-plan-publication-and-agent-retrieval.md) — Turn ordered frontend observations into versioned plans and traceable completed work without advancing workflow gates.
+- [S045 — Make CLI JSON reliably UTF-8 on Windows](wiki/entities/s045-make-cli-json-reliably-utf-8-on-windows.md) — Configure a UTF-8 JSON output boundary, preserve valid non-ASCII text in redirected output, and test Windows non-UTF-8 console or pipe…
+- [S046 — Make transient wiki compilation failures easier to diagnose](wiki/entities/s046-make-transient-wiki-compilation-failures-easier-to-diagnose.md) — Keep a concise failure record with the snapshot, failed phase and cause so a successful retry does not obscure intermittent failures.
+- [S047 — Support red-phase checks for frontend-only edits](wiki/entities/s047-support-red-phase-checks-for-frontend-only-edits.md) — Let feature tasks record a failing browser scenario as compile-red evidence for frontend-only changes.
+- [S048 — Use named fields for shared dashboard navigation](wiki/entities/s048-use-named-fields-for-shared-dashboard-navigation.md) — Use a named shell structure for both successful and failed route loads, covered by the existing failure-path tests.
+- [S049 — Keep mobile content accessible when opening the dashboard](wiki/entities/s049-keep-mobile-content-accessible-when-opening-the-dashboard.md) — Start the drawer collapsed on narrow screens with a labeled menu toggle. Exercise fresh loads in browser tests.
+- [S050 — Document a Windows fallback for verification without uv cache writes](wiki/entities/s050-document-a-windows-fallback-for-verification-without-uv-cache-wr.md) — Document running the project .venv executables directly or setting a writable UV_CACHE_DIR in the verification skill.
+- [S051 — Consistent frontend interactions and visual semantics](wiki/entities/s051-consistent-frontend-interactions-and-visual-semantics.md) — Make recurring dashboard interactions recognizable and predictable through shared accessible presentation conventions.
+- [S052 — Avoid drawer JavaScript timeout during rapid route navigation](wiki/entities/s052-avoid-drawer-javascript-timeout-during-rapid-route-navigation.md) — Reproduce with rapid desktop/mobile route changes and coordinate drawer initialization or cancellation with the connected-client lifecycle…
 - [T001 — Python-to-Lean 4 Differential Conformance Test Suite](wiki/entities/t001-python-to-lean-4-differential-conformance-test-suite.md) — Verify Python Service Layer behavior conforms to all kernel-checked Lean 4 models across policy inheritance, HITL gates, workflow…
 
-## Concepts (Invariants, Constraints, Theorems) (46)
+## Concepts (Invariants, Constraints, Theorems) (58)
 
 - [S001 — Strict English-Only Repository Language](wiki/concepts/s001-strict-english-only-repository-language.md) — Enforce strict English across every repository source file, CLI response, UI label, test, and specification.
 - [S003 — Acyclic Specification Hierarchy and Conservative Policy Inheritance](wiki/concepts/s003-acyclic-specification-hierarchy-and-conservative-policy-inherita.md) — Maintain a strictly acyclic `parent_of` hierarchy, enforce conservative policy inheritance, and guarantee Trunk-Branch-Leaf grounding…
@@ -118,6 +127,18 @@
 - [THM041 — Pytest command detection and non-duplicating JUnit attachment soundness](wiki/concepts/thm041-pytest-command-detection-and-non-duplicating-junit-attachment-so.md) — Pytest command detection and non-duplicating JUnit attachment soundness
 - [THM042 — Protected AGENTS.md preservation under manage_agents_md](wiki/concepts/thm042-protected-agents-md-preservation-under-manage-agents-md.md) — Protected AGENTS.md preservation under manage_agents_md
 - [THM043 — Multi-language binding lock invalidation and opt-in coverage soundness](wiki/concepts/thm043-multi-language-binding-lock-invalidation-and-opt-in-coverage-sou.md) — Multi-language binding lock invalidation and opt-in coverage soundness
+- [THM044 — Only planned and completed Todos have a published plan](wiki/concepts/thm044-only-planned-and-completed-todos-have-a-published-plan.md) — Only planned and completed Todos have a published plan
+- [THM045 — Deletion preserves stale and completed Todos](wiki/concepts/thm045-deletion-preserves-stale-and-completed-todos.md) — Deletion preserves stale and completed Todos
+- [THM046 — Agent evidence is independent of stroke samples](wiki/concepts/thm046-agent-evidence-is-independent-of-stroke-samples.md) — Agent evidence is independent of stroke samples
+- [THM047 — Marquee selection is independent of drag direction](wiki/concepts/thm047-marquee-selection-is-independent-of-drag-direction.md) — Marquee selection is independent of drag direction
+- [THM048 — UTF-8 JSON wire round trip](wiki/concepts/thm048-utf-8-json-wire-round-trip.md) — UTF-8 JSON wire round trip
+- [THM049 — Successful wiki retry preserves failure evidence](wiki/concepts/thm049-successful-wiki-retry-preserves-failure-evidence.md) — Successful wiki retry preserves failure evidence
+- [THM050 — Browser red evidence requires a failed frontend scenario](wiki/concepts/thm050-browser-red-evidence-requires-a-failed-frontend-scenario.md) — Browser red evidence requires a failed frontend scenario
+- [THM051 — Named route shell survives both load outcomes](wiki/concepts/thm051-named-route-shell-survives-both-load-outcomes.md) — Named route shell survives both load outcomes
+- [THM052 — Narrow viewport initially exposes an accessible menu](wiki/concepts/thm052-narrow-viewport-initially-exposes-an-accessible-menu.md) — Narrow viewport initially exposes an accessible menu
+- [THM053 — Verification fallback avoids an unwritable cache](wiki/concepts/thm053-verification-fallback-avoids-an-unwritable-cache.md) — Verification fallback avoids an unwritable cache
+- [THM054 — Semantic workflow tones distinguish every task state](wiki/concepts/thm054-semantic-workflow-tones-distinguish-every-task-state.md) — Semantic workflow tones distinguish every task state
+- [THM055 — Responsive drawer avoids asynchronous initial state request](wiki/concepts/thm055-responsive-drawer-avoids-asynchronous-initial-state-request.md) — Responsive drawer avoids asynchronous initial state request
 
 ## Comparisons & Decisions (3)
 

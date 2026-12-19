@@ -6,13 +6,13 @@
   "id": "B065",
   "kind": "function",
   "language": "python",
-  "line_end": 63,
-  "line_start": 49,
+  "line_end": 65,
+  "line_start": 51,
   "path": "src/groundcontrol/cli/commands/workflow.py",
   "qualified_name": "groundcontrol.cli.commands.workflow.instructions_query",
   "signature_hash": "dcea40d72c1549ab84cac0d6e345338f0bff2fb9442e08672892ad75a2cea64c",
   "source_hash": "733a53ad247dd328ae89d39de3342bc00b50110fdf75aa60ad7e62e950ab2d47",
   "spec_id": "S013",
   "status": "resolved",
-  "updated_at": "2026-12-15T12:21:49.870540Z"
+  "updated_at": "2026-12-19T10:23:35.177465Z"
 }

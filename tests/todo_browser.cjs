@@ -1,0 +1,887 @@
+// Run via tests/live_todos.py against its disposable project.
+const { chromium } = require("playwright");
+const assert = require("node:assert/strict");
+
+async function uploadImage(page, width, height, name) {
+  const png = await page.evaluate(
+    ([width, height]) => {
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const g = canvas.getContext("2d");
+      g.fillRect(0, 0, width, height);
+      g.strokeStyle = "#1177cc";
+      g.lineWidth = 12;
+      g.strokeRect(0, 0, width, height);
+      return canvas.toDataURL().split(",")[1];
+    },
+    [width, height],
+  );
+  await page.locator("input[type=file]").setInputFiles({
+    name,
+    mimeType: "image/png",
+    buffer: Buffer.from(png, "base64"),
+  });
+}
+
+async function editorLayout(page, click) {
+  const initialViewport = page.viewportSize();
+  const dialog = page.getByRole("dialog", { name: "Annotate screenshot" });
+  const stage = dialog.locator(".td-stage");
+  const canvas = dialog.getByLabel("Image canvas");
+  const zoom = dialog.getByLabel("Zoom", { exact: true });
+
+  async function checkFit(w, h) {
+    const bounds = await dialog.evaluate((el) => {
+      const { x, y, right, bottom } = el.getBoundingClientRect();
+      return [x, y, visualViewport.width - right, visualViewport.height - bottom];
+    });
+    assert(Math.max(...bounds) - Math.min(...bounds) < 3, `Unequal dialog insets: ${bounds}`);
+    const area = await stage.evaluate((el) => {
+      const css = getComputedStyle(el);
+      return {
+        width: el.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight),
+        height: el.clientHeight - parseFloat(css.paddingTop) - parseFloat(css.paddingBottom),
+        panel: css.backgroundColor,
+      };
+    });
+    const fitted = await canvas.boundingBox();
+    assert.equal(area.panel, "rgba(0, 0, 0, 0)");
+    const scale = Math.min(area.width / w, area.height / h);
+    assert(Math.abs(fitted.height - h * scale) < 2 && Math.abs(fitted.width - w * scale) < 2);
+    for (const edge of ["left", "right", "top", "bottom"]) {
+      const handle = dialog.getByLabel("Resize " + edge);
+      const rect = await handle.boundingBox();
+      const visible = await stage.boundingBox();
+      assert(rect.x >= visible.x && rect.y >= visible.y);
+      assert(
+        rect.x + rect.width <= visible.x + visible.width &&
+          rect.y + rect.height <= visible.y + visible.height,
+      );
+    }
+    return fitted;
+  }
+
+  for (const [w, h] of [
+    [640, 640],
+    [480, 720],
+  ]) {
+    await uploadImage(page, w, h, "workspace.png");
+    const evidence = page.locator(".td article").filter({ has: page.locator("img") });
+    await evidence.getByRole("button", { name: "Annotate" }).click();
+    const fitted = await checkFit(w, h);
+    assert(fitted.height > initialViewport.height * 0.6);
+    await zoom.press("End");
+    const zoomed = await canvas.boundingBox();
+    assert(zoomed.height > fitted.height * 2.8);
+    await stage.evaluate((el) => el.scrollTo(el.scrollWidth, el.scrollHeight));
+    assert(await stage.evaluate((el) => el.scrollTop > 0));
+    await dialog.getByLabel("Fit image").click();
+    await checkFit(w, h);
+    if (w !== h) {
+      for (const viewport of [
+        { width: 390, height: 820 },
+        { width: 740, height: 420 },
+      ]) {
+        await page.setViewportSize(viewport);
+        await checkFit(w, h);
+        await dialog.getByRole("button", { name: "Save image" }).click({ trial: true });
+      }
+      await page.setViewportSize(initialViewport);
+    }
+    await click("Cancel");
+    await evidence.getByRole("button", { name: "Remove", exact: true }).click();
+    await click("Confirm removal");
+    await evidence.waitFor({ state: "detached" });
+  }
+}
+
+async function editor(page, click) {
+  const canvas = page.getByLabel("Image canvas");
+  const pixel = (x, y) =>
+    canvas.evaluate(
+      (c, [x, y]) => Array.from(c.getContext("2d").getImageData(x, y, 1, 1).data),
+      [x, y],
+    );
+  const drag = async (x, y, dx, dy) => {
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + dx, y + dy, { steps: 6 });
+    await page.mouse.up();
+  };
+  await click("Annotate");
+  await canvas.waitFor();
+
+  const draw = async (tool, y) => {
+    await click(tool);
+    const b = await canvas.boundingBox();
+    await drag(b.x + b.width * 0.2, b.y + b.height * y, b.width * 0.4, 0);
+  };
+  const original = await pixel(320, 180);
+  await draw("Pen", 0.5);
+  assert.notDeepEqual(await pixel(320, 180), original);
+  await click("Eraser");
+  const ring = page.locator(".td-eraser");
+  for (const width of [4, 8, 16, 64, 32]) {
+    if (width === 64) await page.getByLabel("Zoom", { exact: true }).press("ArrowLeft");
+    await page.getByLabel("Eraser size").selectOption(String(width));
+    const b = await canvas.boundingBox();
+    const x = b.x + b.width / 2,
+      y = b.y + b.height / 2;
+    await page.mouse.move(x, y);
+    const cursor = await ring.boundingBox({ timeout: 2000 });
+    assert(Math.abs(cursor.width - (width * b.width) / 640) < 1);
+    assert(Math.abs(cursor.height - cursor.width) < 1);
+    assert(
+      Math.abs(cursor.x + cursor.width / 2 - x) < 1 &&
+        Math.abs(cursor.y + cursor.height / 2 - y) < 1,
+    );
+    assert.notDeepEqual(await pixel(320, 180), original);
+    await page.mouse.move(b.x - 6, b.y - 6);
+    assert(!(await ring.isVisible()));
+  }
+  await click("Fit image");
+  await draw("Eraser", 0.5);
+  assert.deepEqual(await pixel(320, 180), original);
+  await click("Undo");
+  assert.notDeepEqual(await pixel(320, 180), original);
+  await click("Redo");
+  assert.deepEqual(await pixel(320, 180), original);
+  const point = async (x, y) => {
+    const b = await canvas.boundingBox();
+    return [b.x + x * b.width, b.y + y * b.height];
+  };
+  const dragOnImage = async (x, y, dx, dy) => {
+    const [u, v] = await point(x, y);
+    const b = await canvas.boundingBox();
+    await drag(u, v, dx * b.width, dy * b.height);
+  };
+  const size = () => canvas.evaluate((c) => [c.width, c.height]);
+  const handle = async (edge, distance) => {
+    const el = page.getByLabel("Resize " + edge);
+    await el.scrollIntoViewIfNeeded();
+    const b = await el.boundingBox();
+    const horizontal = ["left", "right"].includes(edge);
+    const sign = ["left", "top"].includes(edge) ? -1 : 1;
+    await drag(
+      b.x + b.width / 2,
+      b.y + b.height / 2,
+      horizontal ? sign * distance : 0,
+      horizontal ? 0 : sign * distance,
+    );
+  };
+  assert.equal(await page.getByRole("button", { name: "Crop", exact: true }).count(), 0);
+  for (const tool of ["Arrow", "Box", "Highlight"]) {
+    await click(tool);
+    const before = await canvas.evaluate((c) => c.toDataURL());
+    await dragOnImage(0.1, 0.1, 0.4, 0.4);
+    const drawn = await canvas.evaluate((c) => c.toDataURL());
+    assert.notEqual(drawn, before);
+    await click("Move layer");
+    const y = tool === "Box" ? 0.1 : 0.25;
+    await dragOnImage(0.25, y, 0.15, 0.15);
+    assert.notEqual(await canvas.evaluate((c) => c.toDataURL()), drawn);
+    await click("Undo");
+    assert.equal(await canvas.evaluate((c) => c.toDataURL()), drawn);
+    await click("Undo");
+    assert.equal(await canvas.evaluate((c) => c.toDataURL()), before);
+  }
+  await click("Box");
+  await dragOnImage(0.12, 0.12, 0.15, 0.14);
+  await dragOnImage(0.42, 0.12, 0.15, 0.14);
+  await click("Move layer");
+  const boxes = page.locator(".td-selection");
+  const bounds = () => boxes.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().x));
+  const marquee = page.locator(".td-marquee");
+  const startSelection = async (reverse = false) => {
+    const a = await point(0.05, 0.04),
+      b = await point(0.7, 0.36);
+    await page.mouse.move(...(reverse ? b : a));
+    await page.mouse.down();
+    await page.mouse.move(...(reverse ? a : b), { steps: 5 });
+    const rect = await marquee.boundingBox({ timeout: 2000 });
+    assert(Math.abs(rect.width - (b[0] - a[0])) < 2 && Math.abs(rect.height - (b[1] - a[1])) < 2);
+    assert.equal(await boxes.count(), 0);
+  };
+  const initial = await canvas.evaluate((c) => c.toDataURL());
+  await dragOnImage(0.05, 0.04, 0.45, 0.32);
+  const previous = await bounds();
+  assert.equal(previous.length, 1, "Partially enclosed boxes must be excluded");
+  await startSelection();
+  await page.keyboard.press("Escape");
+  await page.mouse.up();
+  assert(!(await marquee.isVisible()));
+  assert.deepEqual(await bounds(), previous);
+  await startSelection();
+  await page.mouse.up();
+  assert(!(await marquee.isVisible()));
+  const both = await bounds();
+  assert.equal(both.length, 2);
+  assert.equal(await canvas.evaluate((c) => c.toDataURL()), initial);
+  await dragOnImage(0.16, 0.12, 0.08, 0.04);
+  const moved = await bounds();
+  assert.equal(moved.length, 2);
+  assert(moved.every((x, i) => x > both[i] + 10));
+  await click("Undo");
+  assert.equal(await canvas.evaluate((c) => c.toDataURL()), initial);
+  await startSelection(true);
+  await page.mouse.up();
+  assert.deepEqual(await bounds(), both);
+  await page.keyboard.press("ArrowRight");
+  assert((await bounds()).every((x, i) => x > both[i]));
+  await page.keyboard.press("Delete");
+  assert.equal(await boxes.count(), 0);
+  const layerCount = () => page.getByLabel("Layer selection").locator("option").count();
+  assert.equal(await layerCount(), 3);
+  await click("Undo");
+  assert.equal(await layerCount(), 5);
+  await click("Redo");
+  assert.equal(await layerCount(), 3);
+  await click("Text");
+  await page.mouse.click(...(await point(0.14, 0.16)));
+  const input = page.getByLabel("Annotation text");
+  assert.equal(await input.evaluate((el) => getComputedStyle(el).borderStyle), "dashed");
+  assert(await input.evaluate((el) => document.activeElement === el));
+  await page.keyboard.type("Visible text");
+  assert.equal(await input.inputValue(), "Visible text");
+  await page.getByLabel("Font size").fill("24");
+  await page.getByLabel("Font family").selectOption("serif");
+  for (const name of ["Bold", "Italic", "Underline"]) await click(name);
+  await click("Apply text");
+  const red = (x, y, w, h) =>
+    canvas.evaluate(
+      (c, r) =>
+        c
+          .getContext("2d")
+          .getImageData(...r)
+          .data.some((v, i) => i % 4 === 0 && v > 150),
+      [x, y, w, h],
+    );
+  assert(await red(85, 55, 145, 35));
+  await click("Move layer");
+  await dragOnImage(0.18, 0.2, 0.25, 0.25);
+  assert(!(await red(85, 55, 145, 35)));
+  assert(await red(240, 145, 160, 40));
+  await page.mouse.dblclick(...(await point(0.43, 0.45)));
+  assert.equal(await input.inputValue(), "Visible text");
+  const selectedText = () =>
+    input.evaluate(
+      (el) => document.activeElement === el && el.value.slice(el.selectionStart, el.selectionEnd),
+    );
+  assert.equal(await selectedText(), "Visible text");
+  await page.keyboard.type("After moving");
+  assert.equal(await input.inputValue(), "After moving");
+  await input.press("Control+Enter");
+  await click("Pin");
+  await page.getByLabel("Pin caption").fill("Check this");
+  await page.mouse.click(...(await point(0.7, 0.4)));
+  await click("Move layer");
+  await dragOnImage(0.7, 0.4, 0.1, 0.1);
+  await click("Undo");
+  await click("Redo");
+  await click("Box");
+  await dragOnImage(0.07, 0.6, 0.22, 0.2);
+  await click("Move layer");
+  await dragOnImage(0.07, 0.68, 0.12, -0.05);
+  await click("Move right");
+  await click("Delete layer");
+  await click("Undo");
+  await page.getByLabel("Background color").fill("#33cc66");
+  for (const [edge, axis] of [
+    ["left", 0],
+    ["top", 1],
+    ["right", 0],
+    ["bottom", 1],
+  ]) {
+    const original = await size();
+    await handle(edge, -30);
+    assert((await size())[axis] < original[axis]);
+    const preview = page.locator(".td-crop-preview");
+    const outer = await preview.boundingBox(),
+      inner = await canvas.boundingBox();
+    const margin = {
+      left: inner.x - outer.x,
+      top: inner.y - outer.y,
+      right: outer.x + outer.width - inner.x - inner.width,
+      bottom: outer.y + outer.height - inner.y - inner.height,
+    };
+    assert(margin[edge] > 20);
+    const opacity = await preview.evaluate((c) => Number(getComputedStyle(c).opacity));
+    assert(opacity > 0 && opacity < 1);
+    assert.deepEqual(
+      await preview.evaluate((c, edge) => {
+        const x = edge === "right" ? 639 : edge === "left" ? 0 : 320,
+          y = edge === "bottom" ? 359 : edge === "top" ? 0 : 180;
+        return [
+          ...c.getContext("2d").getImageData(x, y, 1, 1).data,
+          c.getContext("2d").getImageData(320, 180, 1, 1).data[3],
+        ];
+      }, edge),
+      [17, 119, 204, 255, 0],
+    );
+    await click("Undo");
+    assert.deepEqual(await size(), original);
+    await handle(edge, 14);
+    assert((await size())[axis] > original[axis]);
+  }
+  assert.deepEqual(await pixel(0, 0), [51, 204, 102, 255]);
+  await handle("right", -100);
+  await handle("bottom", -78);
+  const extended = await size();
+  assert(extended[0] < 640 && extended[1] < 360);
+  await click("Hand");
+  await dragOnImage(0.5, 0.4, -0.08, -0.09);
+  assert.deepEqual(await size(), extended);
+  assert.deepEqual(await pixel(0, 0), original);
+  await click("Undo");
+  assert.deepEqual(await pixel(0, 0), [51, 204, 102, 255]);
+  await click("Redo");
+  const expectedPixels = await canvas.evaluate((c) => c.toDataURL());
+  await click("Save image");
+  await page.getByText("1 · Check this").waitFor();
+  await click("Save now");
+  await page.getByText("All changes saved", { exact: true }).waitFor();
+  const view = JSON.parse(
+    require("node:child_process").execFileSync(
+      process.argv[3],
+      [
+        "-c",
+        "from groundcontrol.cli.app import app; app()",
+        "--project",
+        process.argv[4],
+        "todo",
+        "show",
+        "TD-0001",
+      ],
+      { encoding: "utf8" },
+    ),
+  ).data;
+  const evidence = view.blocks.find((b) => b.path);
+  assert.deepEqual(evidence.pins, [{ number: 1, text: "Check this" }]);
+  assert(!/"(points|annotations|source|activity|uploads)":/.test(JSON.stringify(view)));
+  assert(
+    (await page.locator("article img").getAttribute("src")).endsWith(
+      evidence.path.split("/").pop(),
+    ),
+  );
+  await page.reload();
+  const img = page.locator(".td article img");
+  await img.waitFor();
+  const actualPixels = await img.evaluate(async (el) => {
+    await el.decode();
+    const c = document.createElement("canvas");
+    c.width = el.naturalWidth;
+    c.height = el.naturalHeight;
+    c.getContext("2d").drawImage(el, 0, 0);
+    return c.toDataURL();
+  });
+  assert(
+    actualPixels === expectedPixels,
+    "Saved evidence must exactly match the canvas without selection handles",
+  );
+  assert.deepEqual(
+    await img.evaluate(async (el) => {
+      await el.decode();
+      return [el.naturalWidth, el.naturalHeight];
+    }),
+    extended,
+  );
+  await click("Annotate");
+  await canvas.waitFor();
+  assert.deepEqual(await size(), extended);
+  assert.deepEqual(await pixel(0, 0), original);
+  assert(await page.locator(".td-crop-preview").isVisible());
+  await click("Move layer");
+  await page.getByLabel("Layer selection").selectOption({ label: "Text · After moving" });
+  await click("Edit text");
+  assert.equal(await input.inputValue(), "After moving");
+  assert.equal(await page.getByLabel("Font size").inputValue(), "24");
+  assert.equal(await selectedText(), "After moving");
+  await page.keyboard.type("Cancelled");
+  await input.press("Escape");
+  await click("Hand");
+  await click("Reset frame");
+  assert.deepEqual(await size(), [640, 360]);
+  assert(!(await page.locator(".td-crop-preview").isVisible()));
+  assert(await red(245, 145, 140, 38));
+  await page.getByLabel("Frame edge").selectOption("top");
+  await click("Shrink edge");
+  assert.deepEqual(await size(), [640, 350]);
+  await click("Expand edge");
+  assert.deepEqual(await size(), [640, 360]);
+  await page.getByLabel("Zoom", { exact: true }).press("ArrowRight");
+  assert.equal(await page.getByLabel("Zoom", { exact: true }).inputValue(), "125");
+  await click("Fit image");
+  await page.getByLabel("Resize left").press("Space");
+  assert.deepEqual(await size(), [630, 360]);
+  await page.getByLabel("Resize left").press("Enter");
+  assert.deepEqual(await size(), [640, 360]);
+  await click("Pen");
+  await page.getByLabel("Stroke width").selectOption("8");
+  await page.getByLabel("Ink", { exact: true }).fill("#2266cc");
+  await dragOnImage(0.1, 0.85, 0.25, 0);
+  assert.deepEqual(await pixel(125, 306), [34, 102, 204, 255]);
+  await click("Move layer");
+  await dragOnImage(0.2, 0.85, 0, -0.1);
+  assert.deepEqual(await pixel(125, 306), original);
+  await canvas.press("Control+z");
+  assert.deepEqual(await pixel(125, 306), [34, 102, 204, 255]);
+  await canvas.press("Control+Shift+z");
+  assert.deepEqual(await pixel(125, 306), original);
+  await click("Cancel");
+}
+
+async function mobileEditor(page, click) {
+  await click("Annotate");
+  const dialog = page.locator(".td-editor");
+  const canvas = dialog.getByLabel("Image canvas");
+  await canvas.waitFor();
+  await click("Text");
+  await canvas.click({ position: { x: 50, y: 42 } });
+  const input = page.getByLabel("Annotation text");
+  assert(await input.evaluate((el) => document.activeElement === el));
+  await input.fill("First line\nSecond line");
+  assert(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth + 1));
+  await click("Discard text");
+  await input.waitFor({ state: "hidden" });
+  await canvas.click({ position: { x: 53, y: 40 } });
+  await input.fill("Mobile label");
+  await click("Apply text");
+  await click("Move layer");
+  await click("Move left");
+  await dialog.getByRole("button", { name: "Move up", exact: true }).click();
+  await click("Save image");
+  await dialog.waitFor({ state: "hidden" });
+  await page.reload();
+  await page.getByText("Note · Mobile label", { exact: true }).waitFor();
+  await click("Toggle navigation");
+  await page.waitForFunction(
+    () => document.querySelector(".gc-sidebar").getBoundingClientRect().right > 200,
+  );
+  await page.mouse.click(365, 420);
+  await page.waitForFunction(
+    () => document.querySelector(".gc-sidebar").getBoundingClientRect().right <= 1,
+  );
+  await click("Annotate");
+  await click("Move layer");
+  await page.getByLabel("Layer selection").selectOption({ label: "Text · Mobile label" });
+  await click("Delete layer");
+  await click("Save image");
+  await dialog.waitFor({ state: "hidden" });
+  assert.equal(await page.getByText("Note · Mobile label", { exact: true }).count(), 0);
+}
+
+async function failedSave(page, click) {
+  const note = page.getByPlaceholder("Write a note…");
+  await page.route("**/gc-todo", (route) => {
+    if (route.request().postDataJSON().action === "edit")
+      return route.fulfill({ status: 422, json: { detail: "Simulated write failure" } });
+    return route.continue();
+  });
+  await note.fill("Retry this note");
+  await click("Save now");
+  await page.getByText("Simulated write failure").waitFor();
+  assert.equal(await page.getByText("All changes saved").count(), 0);
+  await page.unroute("**/gc-todo");
+  await click("Save now");
+  await page.getByText("All changes saved", { exact: true }).waitFor();
+  await page.reload();
+  assert.equal(await note.inputValue(), "Retry this note");
+}
+
+async function share(page, click) {
+  await page.evaluate(() => {
+    navigator.mediaDevices.getDisplayMedia = async () => {
+      const c = document.createElement("canvas");
+      c.width = 420;
+      c.height = 240;
+      const stream = c.captureStream(10);
+      window.track = stream.getVideoTracks()[0];
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "white";
+      requestAnimationFrame(() => ctx.fillRect(0, 0, 420, 240));
+      return stream;
+    };
+  });
+  await click("Share tab");
+  await page.waitForFunction(() => document.querySelector(".td video").videoWidth === 420);
+  await click("Expand preview");
+  await page.locator(".td-sharing:modal").waitFor();
+  await click("Restore preview");
+  assert.equal(await page.locator(".td-sharing:modal").count(), 0);
+  await click("Capture frame");
+  await click("Cancel");
+  await click("Redact frame");
+  await click("Redact");
+  const b = await page.getByLabel("Image canvas").boundingBox();
+  await page.mouse.move(b.x + b.width * 0.2, b.y + b.height * 0.2);
+  await page.mouse.down();
+  await page.mouse.move(b.x + b.width * 0.8, b.y + b.height * 0.8);
+  await page.mouse.up();
+  await click("Save image");
+  await page.waitForFunction(() => document.querySelectorAll(".td article img").length === 3);
+  const redacted = await page
+    .locator(".td article img")
+    .last()
+    .evaluate(async (el) => {
+      await el.decode();
+      const c = document.createElement("canvas");
+      c.width = 420;
+      c.height = 240;
+      const ctx = c.getContext("2d");
+      ctx.drawImage(el, 0, 0);
+      return [ctx.getImageData(4, 4, 1, 1).data[0], ctx.getImageData(210, 120, 1, 1).data[0]];
+    });
+  assert.deepEqual(redacted, [255, 0]);
+  await click("Stop sharing");
+  assert.equal(await page.evaluate(() => window.track.readyState), "ended");
+}
+
+async function importedNotes(page, click) {
+  for (const event of ["paste", "drop"]) {
+    await page.locator("main.td").evaluate((root, event) => {
+      const transfer = new DataTransfer();
+      transfer.items.add(new File([event + " note"], "note.txt", { type: "text/plain" }));
+      root.dispatchEvent(
+        event === "paste"
+          ? new ClipboardEvent(event, { clipboardData: transfer })
+          : new DragEvent(event, { dataTransfer: transfer }),
+      );
+    }, event);
+  }
+  const notes = page.getByLabel("Text note", { exact: true });
+  assert.equal(await notes.last().inputValue(), "drop note");
+  await page.getByRole("button", { name: "Move up", exact: true }).last().click();
+  await click("Save now");
+  await page.getByText("All changes saved", { exact: true }).waitFor();
+  await page.reload();
+  assert.equal(await notes.nth(1).inputValue(), "drop note");
+  assert.equal(await notes.last().inputValue(), "paste note");
+  for (let i = 0; i < 2; i++) {
+    await page.getByRole("button", { name: "Remove", exact: true }).last().click();
+    await click("Confirm removal");
+  }
+  assert.equal(await notes.count(), 1);
+}
+
+async function resizeNote(page, click) {
+  await click("Save now");
+  await page.getByText("All changes saved", { exact: true }).waitFor();
+  const stamp = page.locator(".td-revision time");
+  const saved = await stamp.getAttribute("datetime");
+  const notes = page.getByLabel("Text note", { exact: true });
+  const first = notes.first();
+  const toggle = page.getByRole("button", { name: "Expand text note" }).first();
+  await toggle.waitFor({ timeout: 2000 });
+  const original = await first.boundingBox();
+  const arrow = await toggle.boundingBox();
+  assert(arrow.y >= original.y + original.height - 1);
+  assert(Math.abs(arrow.x + arrow.width / 2 - original.x - original.width / 2) < 1);
+  await first.focus();
+  await first.evaluate((el) => el.setSelectionRange(5, 9));
+  await toggle.click();
+  const collapse = page.getByRole("button", { name: "Collapse text note" });
+  assert.equal(await collapse.getAttribute("aria-expanded"), "true");
+  assert.equal(await collapse.getAttribute("aria-controls"), await first.getAttribute("id"));
+  assert.equal((await first.boundingBox()).height, 4 * original.height);
+  assert.equal((await notes.last().boundingBox()).height, original.height);
+  assert.deepEqual(
+    await first.evaluate((el) => [
+      document.activeElement === el,
+      el.selectionStart,
+      el.selectionEnd,
+    ]),
+    [true, 5, 9],
+  );
+  await collapse.press("Enter");
+  assert.equal((await first.boundingBox()).height, original.height);
+  assert.equal(await first.inputValue(), "Move Save above the keyboard.");
+  assert.equal(await toggle.getAttribute("aria-expanded"), "false");
+  assert.equal(await stamp.getAttribute("datetime"), saved);
+  assert.equal(await page.getByText("All changes saved", { exact: true }).count(), 1);
+  await toggle.press("Space");
+  await first.fill("Write in the larger area.\n".repeat(12));
+  await click("Save now");
+  await page.getByText("All changes saved", { exact: true }).waitFor();
+  assert.equal((await first.boundingBox()).height, 4 * original.height);
+  await collapse.click();
+  assert.equal((await first.boundingBox()).height, original.height);
+  assert.equal(await first.inputValue(), "Write in the larger area.\n".repeat(12));
+}
+
+async function checkActionOrder(page) {
+  const buttons = page.locator(".td-actions button");
+  assert.deepEqual(
+    await buttons.evaluateAll((els) =>
+      els.map((el) => el.getAttribute("aria-label") || el.innerText),
+    ),
+    ["Save now", "Copy task", "Delete Todo"],
+  );
+  const [save, copy, remove] = await buttons.evaluateAll((els) =>
+    els.map((el) => el.getBoundingClientRect()),
+  );
+  assert(save.right <= copy.left && copy.right <= remove.left);
+  assert(Math.abs(save.top - copy.top) < 2 && Math.abs(copy.top - remove.top) < 2);
+}
+
+async function detailHeader(page, click) {
+  const header = page.locator(".td-heading");
+  const back = header.getByRole("button", { name: "Back to Todos" });
+  await back.waitFor();
+  await checkActionOrder(page);
+  assert.equal(await header.getByText("New", { exact: true }).count(), 0);
+  const stamp = header.locator("time");
+  const checkDate = async () =>
+    stamp.evaluate((el) => {
+      const d = new Date(el.dateTime);
+      if (
+        el.textContent !== d.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })
+      )
+        throw Error("The header must show the saved local date and time");
+      return el.dateTime;
+    });
+  const first = await checkDate();
+  const status = header.locator(".td-revision");
+  const previous = await status.innerText();
+  // Isolate clipboard writes from the system clipboard.
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        writeText: async (text) => {
+          window.copied = text;
+        },
+      },
+    });
+  });
+  await click("Copy task");
+  await header.getByText("Copied", { exact: true }).waitFor();
+  assert.equal(await page.evaluate(() => window.copied), "TD-0001 — Save button overlaps keyboard");
+  assert.equal(await status.innerText(), previous);
+  await click("Edit title");
+  const title = page.getByLabel("Title", { exact: true });
+  await title.fill("Keyboard layout");
+  await click("Copy task");
+  assert.equal(await page.evaluate(() => window.copied), "TD-0001 — Keyboard layout");
+  const height = (await header.boundingBox()).height;
+  await click("Save now");
+  await page.getByText("All changes saved", { exact: true }).waitFor();
+  assert.match(await status.innerText(), /All changes saved.*Rev 2/);
+  assert.equal((await header.boundingBox()).height, height);
+  assert.notEqual(await checkDate(), first);
+  await click("Copy task");
+  assert.equal(await page.evaluate(() => window.copied), "TD-0001 — Keyboard layout");
+  await page.evaluate(() => {
+    navigator.clipboard.writeText = async () => {
+      throw new Error("Permission denied");
+    };
+  });
+  await click("Copy task");
+  const fallback = page.getByLabel("Task reference", { exact: true });
+  assert.equal(await fallback.inputValue(), "TD-0001 — Keyboard layout");
+  assert(
+    await fallback.evaluate(
+      (el) =>
+        document.activeElement === el && el.selectionEnd - el.selectionStart === el.value.length,
+    ),
+  );
+  await fallback.press("Escape");
+  await fallback.waitFor({ state: "hidden" });
+}
+
+async function smoke() {
+  const url = new URL(process.argv[2]);
+  assert.equal(url.hostname, "127.0.0.1");
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_BIN || undefined });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1370, height: 910 } });
+    const errors = [];
+    page.on("pageerror", (e) => {
+      console.error(e.message);
+      errors.push(e.message);
+    });
+    page.setDefaultTimeout(7000);
+    await page.goto(url.origin + "/todos");
+    const button = (name) => page.getByRole("button", { name, exact: true }).first();
+    const click = (name) => button(name).click();
+    const search = page.getByLabel("Search Todos");
+    await search.waitFor();
+    assert((await page.locator(".gc-sidebar").boundingBox()).x >= 0);
+    assert.equal(await button("Reset search").count(), 0);
+    await search.fill("missing");
+    await click("Clear search");
+    assert.equal(await search.inputValue(), "");
+    await page.getByLabel("Filter by state").selectOption("planned");
+    await page.getByLabel("Search mode").selectOption("lexical");
+    await search.fill("missing");
+    await click("Search");
+    await page.getByText("No matches", { exact: true }).waitFor();
+    await click("Clear search");
+    await click("Reset search");
+    await button("Reset search").waitFor({ state: "hidden" });
+    assert.equal(await page.getByLabel("Filter by state").inputValue(), "");
+    assert.equal(await page.getByLabel("Search mode").inputValue(), "hybrid");
+    const top = async (loc) => Math.round((await loc.boundingBox()).y);
+    assert(Math.abs((await top(search)) - (await top(button("Search")))) < 5);
+    await click("＋ New Todo");
+    await page.getByPlaceholder("What needs to change?").fill("Save button overlaps keyboard");
+    await click("Create Todo");
+    await detailHeader(page, click);
+    const tools = page.locator(".td-add");
+    const toolbar = await tools.boundingBox();
+    const tabs = await page.locator(".td-tabs").boundingBox();
+    assert(toolbar.y >= tabs.y + tabs.height);
+    assert(Math.abs(toolbar.x + toolbar.width / 2 - tabs.x - tabs.width / 2) < 3);
+    await click("Add text");
+    await click("Remove");
+    assert.equal(await page.locator(".td article").count(), 0);
+    await click("Add text");
+    await page.getByPlaceholder("Write a note…").fill("Move Save above the keyboard.");
+    await click("Duplicate");
+    await resizeNote(page, click);
+    await click("Remove");
+    await click("Cancel");
+    assert.equal(await page.locator(".td article").count(), 2);
+    await click("Remove");
+    await click("Confirm removal");
+    assert.equal(await page.locator(".td article").count(), 1);
+    assert.equal(await button("Undo removal").count(), 0);
+    await click("Save now");
+    await page.getByText("All changes saved", { exact: true }).waitFor();
+    await failedSave(page, click);
+    await importedNotes(page, click);
+    await editorLayout(page, click);
+    await uploadImage(page, 640, 360, "before.png");
+    await page.getByLabel("Image description").fill("Before keyboard opens");
+    await page.getByRole("button", { name: "Remove", exact: true }).last().click();
+    await click("Cancel");
+    assert.equal(
+      await page
+        .locator(".td article")
+        .filter({ has: page.locator("img") })
+        .getByRole("button", { name: "Expand text note" })
+        .count(),
+      0,
+    );
+    await editor(page, click);
+    assert.equal(await page.getByLabel("Image description").inputValue(), "Before keyboard opens");
+    await page.getByRole("heading", { name: "Keyboard layout" }).waitFor();
+    await page.getByRole("button", { name: "Move up" }).last().click();
+    await click("Plan");
+    for (const label of [
+      "Problem",
+      "Expected outcome",
+      "Steps",
+      "Acceptance criteria",
+      "Verification",
+    ]) {
+      await click(label);
+      await page.getByLabel(label, { exact: true }).fill(label + " for keyboard");
+    }
+    await click("Evidence");
+    await page.getByLabel("Add evidence").selectOption({ index: 1 });
+    await click("Save draft");
+    await page.getByText("Plan · Draft", { exact: true }).waitFor();
+    await page.reload();
+    await click("Plan");
+    assert.equal(
+      await page.getByLabel("Problem", { exact: true }).inputValue(),
+      "Problem for keyboard",
+    );
+    await click("Publish plan");
+    await click("Mark completed");
+    await button("Reopen").waitFor();
+    assert(await button("Copy task").isVisible());
+    assert.equal(await button("Edit title").count(), 0);
+    assert.equal(await button("Delete Todo").count(), 0);
+    await click("Notes");
+    for (const name of ["Remove", "Add text", "Import media", "Share tab", "Save now", "Annotate"])
+      assert.equal(await button(name).count(), 0);
+    await click("Reopen");
+    await button("Mark completed").waitFor();
+    await page.reload();
+    await click("Plan");
+    await page.getByText("Plan · v1", { exact: true }).waitFor();
+    assert.equal(
+      await page.getByLabel("Problem", { exact: true }).inputValue(),
+      "Problem for keyboard",
+    );
+    await click("Evidence");
+    await page.getByRole("link", { name: /File 1/ }).waitFor();
+    await click("Linked work");
+    const picker = page.getByLabel("Find task or specification");
+    await picker.fill("unmatched-name");
+    await page.getByText("No matching tasks or specifications.").waitFor();
+    for (const [term, id] of [
+      ["keyboard", "S001"],
+      ["footer", "TSK-001"],
+    ]) {
+      await picker.fill(term);
+      await page.locator(".td-options button").filter({ hasText: id }).click();
+      await page.getByRole("link", { name: id, exact: true }).waitFor();
+    }
+    await page.reload();
+    await click("Linked work");
+    for (const id of ["TSK-001", "S001"])
+      await page.getByRole("link", { name: id, exact: true }).waitFor();
+    await click("Unlink");
+    await page.getByRole("link", { name: "TSK-001", exact: true }).waitFor({ state: "hidden" });
+    await picker.fill("TSK-001");
+    await page.locator(".td-options button").filter({ hasText: "TSK-001" }).click();
+    await page.getByRole("link", { name: "TSK-001", exact: true }).waitFor();
+    await click("Notes");
+    await click("Remove");
+    await page.getByText("The plan will keep its reference to the file.").waitFor();
+    await click("Cancel");
+    await click("Activity");
+    await page.getByRole("heading", { name: "Activity" }).waitFor();
+    await click("Notes");
+    await page.locator("button").filter({ hasText: "dark_mode" }).first().click();
+    await page.locator("body.body--dark").waitFor();
+    await share(page, click);
+    await page.setViewportSize({ width: 390, height: 820 });
+    await page.waitForFunction(
+      () => document.querySelector(".gc-sidebar").getBoundingClientRect().right <= 1,
+    );
+    await page.waitForFunction(
+      () =>
+        document.documentElement.scrollWidth <= 390 &&
+        document.querySelector(".td-heading").clientWidth >= 300,
+    );
+    await checkActionOrder(page);
+    await page.setViewportSize({ width: 320, height: 820 });
+    await checkActionOrder(page);
+    await page.setViewportSize({ width: 390, height: 820 });
+    const mobileNote = page.getByLabel("Text note", { exact: true }).first();
+    const normal = (await mobileNote.boundingBox()).height;
+    await click("Expand text note");
+    assert.equal((await mobileNote.boundingBox()).height, 4 * normal);
+    await click("Collapse text note");
+    assert.equal((await mobileNote.boundingBox()).height, normal);
+    await mobileEditor(page, click);
+    await click("Edit title");
+    const rename = page.getByLabel("Title", { exact: true });
+    await rename.fill("Keyboard layout " + "x".repeat(90));
+    await rename.press("Enter");
+    await page.waitForFunction(() => document.documentElement.scrollWidth <= 390);
+    assert(await button("Copy task").isVisible());
+    await click("Back to Todos");
+    await search.fill("Retry this note");
+    await search.press("Enter");
+    await page.locator(".td-item").filter({ hasText: "Retry this note" }).click();
+    await page.getByPlaceholder("Write a note…").waitFor();
+    assert((await page.locator(".td-heading h1").innerText()).endsWith("x".repeat(90)));
+    await click("Delete Todo");
+    await click("Cancel");
+    await click("Delete Todo");
+    await click("Confirm deletion");
+    await page.getByText("No Todos yet").waitFor();
+    assert.deepEqual(errors, []);
+    console.log("Todo browser test passed", page.url());
+  } finally {
+    await browser.close();
+  }
+}
+smoke().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});

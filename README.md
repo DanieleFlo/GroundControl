@@ -62,7 +62,7 @@ uv run spec workflow next --task T001 --to specification
   - **Spec → Code Grounding:** Every active specification reaches code-bound leaf specs (`E502`).
   - **Lean 4 → Spec Dual Tree:** Every active formal model/theorem either formalizes a grounded spec or is used by a grounded Lean artifact (`E503`).
 - **Unified Verification Pipeline (`spec run`):** Always executes application tests alongside IR structure checks, AST binding resolution, Lean 4 `lake build` + `sorry` scan, and differential Python ↔ Lean conformance checks before sealing `.spec/spec.lock`.
-- **Optional Local NiceGUI Dashboard (`spec dashboard`):** 11 supervision pages (Overview, Approvals & Notifications, Specifications Tree, Knowledge Graph with Force/Hierarchical Tree layouts & Node Knowledge Inspector, Lean & Formal Explorer, Code Bindings, Workflows & Tasks, Instructions, Verification Runs, Unified Search, Docs & Reports), EN 301 549 / WCAG 2.1 AA contrast in Light and Dark themes, and persistent user preferences.
+- **Optional Local NiceGUI Dashboard (`spec dashboard`):** 13 supervision pages (Overview, Approvals & Notifications, Specifications Tree, Knowledge Graph with Force/Hierarchical Tree layouts & Node Knowledge Inspector, Lean & Formal Explorer, Code Bindings, Workflows & Tasks, [Multimedia Todos](docs/usage.md#multimedia-todos), Instructions, Exclusions, Verification Runs, Unified Search, Docs & Reports), EN 301 549 / WCAG 2.1 AA contrast in Light and Dark themes, and persistent user preferences.
 - **Stateful Best-Practice Workflows:** Built-in `feature`, `bugfix`, `commit_and_push`, `refactor`, `hotfix`, `release`, and `security_audit` workflows with non-bypassable verified and human approval gates.
 
 ---

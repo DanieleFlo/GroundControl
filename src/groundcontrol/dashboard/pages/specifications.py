@@ -242,6 +242,8 @@ def _render_spec_detail(
                                     f"SDD Issues ({len(schema_info['issues'])})"
                                 ).classes("text-[10px] font-mono gc-badge-warning")
                     ui.label(node["title"]).classes("text-xl font-bold gc-heading")
+                    for todo_id in get_context().engine().todos.backlinks(node["id"]):
+                        ui.link(todo_id, f"/todos/{todo_id}")
                     ui.label(
                         f"Scope: {node['scope'] or '-'} • Revision {node['revision']} • "
                         f"Policy declared: {pol['declared']} (source: {pol['source']})"

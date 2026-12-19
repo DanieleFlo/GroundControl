@@ -6,13 +6,13 @@
   "id": "B073",
   "kind": "function",
   "language": "python",
-  "line_end": 252,
-  "line_start": 242,
+  "line_end": 261,
+  "line_start": 251,
   "path": "src/groundcontrol/cli/commands/workflow.py",
   "qualified_name": "groundcontrol.cli.commands.workflow.workflow_cancel",
   "signature_hash": "38513681f6d9ff474a3416dfe9893424f3a9e33539d30fa0c25a8923b370a3ef",
   "source_hash": "29b66b133c04b1cd1728f291264f94a72457005d8410e83da791d164186aab12",
   "spec_id": "S013",
   "status": "resolved",
-  "updated_at": "2026-12-15T12:21:49.924860Z"
+  "updated_at": "2026-12-19T10:34:46.492520Z"
 }

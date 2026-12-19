@@ -1,0 +1,23 @@
+{
+  "created_at": "2026-12-19T10:19:39.707048Z",
+  "history": [],
+  "id": "THM050",
+  "kind": "theorem",
+  "payload": {
+    "lean_theorem": "GroundControl.Governance.browser_red_evidence_requires_failed_frontend_scenario",
+    "module": "GroundControl.Governance",
+    "path": "formal/GroundControl/Governance.lean",
+    "statement": "Browser red evidence requires a failed frontend scenario"
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "",
+  "status": "active",
+  "title": "Browser red evidence requires a failed frontend scenario",
+  "updated_at": "2026-12-19T10:19:39.707061Z"
+}

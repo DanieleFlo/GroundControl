@@ -463,3 +463,238 @@
 ## [2026-12-15] lint | Wiki lint PASSED
 - Pages checked: 113, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
 
+## [2026-12-16] lint | Wiki lint PASSED
+- Pages checked: 113, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-16] compile | Compiled LLM Wiki for snapshot afe769bc666e
+- Overviews: 7, Entities: 55, Concepts: 47, Comparisons: 3
+- Summaries preserved: 3, Pruned stale pages: 0
+- Generated AGENTS.md (11309 bytes)
+
+## [2026-12-16] lint | Wiki lint PASSED
+- Pages checked: 115, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-16] compile | Compiled LLM Wiki for snapshot afe769bc666e
+- Overviews: 7, Entities: 55, Concepts: 47, Comparisons: 3
+- Summaries preserved: 3, Pruned stale pages: 0
+- Generated AGENTS.md (11309 bytes)
+
+## [2026-12-16] lint | Wiki lint PASSED
+- Pages checked: 115, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-16] suggest | [dx] Show a focused Todo summary for annotated images
+- Problem: TD-0001 expands thousands of pen coordinates and edit events in todo show, obscuring the ordered captions.
+- Proposal: Add a compact flag that preserves media paths, captions and pins while omitting stroke samples and event history.
+- Delivery: pending_approval (APR-033)
+
+## [2026-12-16] compile | Compiled LLM Wiki for snapshot b0aaeef22f8e
+- Overviews: 7, Entities: 55, Concepts: 48, Comparisons: 3
+- Summaries preserved: 3, Pruned stale pages: 0
+- Generated AGENTS.md (11309 bytes)
+
+## [2026-12-16] lint | Wiki lint PASSED
+- Pages checked: 116, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-16] suggest | [dx] Document a Windows fallback for verification without uv cache writes
+- Problem: uv run --no-sync failed on the sandbox interpreter cache with Access denied despite a working project virtual environment.
+- Proposal: Document running the project .venv executables directly or setting a writable UV_CACHE_DIR in the verification skill.
+- Delivery: pending_approval (APR-034)
+
+## [2026-12-16] lint | Wiki lint PASSED
+- Pages checked: 116, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-17] suggest | [dx] Keep mobile content accessible when opening the dashboard
+- Problem: At 390px a reload opens the global navigation drawer on top of Todo controls, preventing direct editing.
+- Proposal: Start the drawer collapsed on narrow screens with a labeled menu toggle. Exercise fresh loads in browser tests.
+- Delivery: pending_approval (APR-035)
+
+## [2026-12-17] compile | Compiled LLM Wiki for snapshot 1785dc989bfe
+- Overviews: 7, Entities: 55, Concepts: 49, Comparisons: 3
+- Summaries preserved: 3, Pruned stale pages: 0
+- Generated AGENTS.md (11309 bytes)
+
+## [2026-12-17] lint | Wiki lint PASSED
+- Pages checked: 117, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-17] suggest | [dx] Use named fields for shared dashboard navigation
+- Problem: Adding the responsive drawer to the navigation tuple broke the error renderer which unpacked three positions.
+- Proposal: Use a named shell structure for both successful and failed route loads, covered by the existing failure-path tests.
+- Delivery: pending_approval (APR-036)
+
+## [2026-12-17] compile | Compiled LLM Wiki for snapshot ffbe35f28850
+- Overviews: 7, Entities: 55, Concepts: 49, Comparisons: 3
+- Summaries preserved: 3, Pruned stale pages: 0
+- Generated AGENTS.md (11309 bytes)
+
+## [2026-12-17] lint | Wiki lint PASSED
+- Pages checked: 117, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-17] lint | Wiki lint PASSED
+- Pages checked: 117, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-17] suggest | [dx] Support red-phase checks for frontend-only edits
+- Problem: The static checker binds Python symbols but cannot detect missing browser gestures implemented entirely in JavaScript and CSS.
+- Proposal: Let feature tasks record a failing browser scenario as compile-red evidence for frontend-only changes.
+- Delivery: pending_approval (APR-037)
+
+## [2026-12-17] compile | Compiled LLM Wiki for snapshot cac80190f419
+- Overviews: 7, Entities: 55, Concepts: 50, Comparisons: 3
+- Summaries preserved: 3, Pruned stale pages: 0
+- Generated AGENTS.md (11309 bytes)
+
+## [2026-12-17] lint | Wiki lint PASSED
+- Pages checked: 118, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-17] lint | Wiki lint PASSED
+- Pages checked: 118, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-17] compile | Compiled LLM Wiki for snapshot 1fd970442163
+- Overviews: 7, Entities: 55, Concepts: 50, Comparisons: 3
+- Summaries preserved: 3, Pruned stale pages: 0
+- Generated AGENTS.md (11309 bytes)
+
+## [2026-12-17] lint | Wiki lint PASSED
+- Pages checked: 118, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-17] lint | Wiki lint PASSED
+- Pages checked: 118, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-17] compile | Compiled LLM Wiki for snapshot 1fd970442163
+- Overviews: 7, Entities: 55, Concepts: 50, Comparisons: 3
+- Summaries preserved: 3, Pruned stale pages: 0
+- Generated AGENTS.md (11309 bytes)
+
+## [2026-12-17] lint | Wiki lint PASSED
+- Pages checked: 118, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-17] lint | Wiki lint PASSED
+- Pages checked: 118, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-17] lint | Wiki lint FOUND 115 ISSUE(S)
+- Pages checked: 118, Broken links: 0, Stale: 115, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-17] lint | Wiki lint FOUND 115 ISSUE(S)
+- Pages checked: 118, Broken links: 0, Stale: 115, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-17] compile | Compiled LLM Wiki for snapshot 830e6084a785
+- Overviews: 7, Entities: 55, Concepts: 50, Comparisons: 3
+- Summaries preserved: 3, Pruned stale pages: 0
+- Generated AGENTS.md (11309 bytes)
+
+## [2026-12-17] lint | Wiki lint PASSED
+- Pages checked: 118, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-17] suggest | [dx] Make transient wiki compilation failures easier to diagnose
+- Problem: An initial wiki compile failed with 115 stale pages after a specification edit. Repeating the same command succeeded without changes.
+- Proposal: Keep a concise failure record with the snapshot, failed phase and cause so a successful retry does not obscure intermittent failures.
+- Delivery: pending_approval (APR-038)
+
+## [2026-12-17] lint | Wiki lint PASSED
+- Pages checked: 118, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-17] compile | Compiled LLM Wiki for snapshot ff3a22419cc3
+- Overviews: 7, Entities: 55, Concepts: 50, Comparisons: 3
+- Summaries preserved: 3, Pruned stale pages: 0
+- Generated AGENTS.md (11309 bytes)
+
+## [2026-12-17] lint | Wiki lint PASSED
+- Pages checked: 118, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-17] lint | Wiki lint PASSED
+- Pages checked: 118, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-17] suggest | [dx] Make CLI JSON reliably UTF-8 on Windows
+- Problem: On Windows, redirected spec wiki read S007 and S021 failed with UnicodeEncodeError in cli/output.py because cp1252 cannot encode arrows. Todo evidence also displayed corrupt accented characters.
+- Proposal: Configure a UTF-8 JSON output boundary, preserve valid non-ASCII text in redirected output, and test Windows non-UTF-8 console or pipe encodings. Document a local virtual-environment invocation and encoding workaround for startup.
+- Delivery: pending_approval (APR-039)
+
+## [2026-12-17] suggest | [dx] Keep approved but unimplemented suggestions out of active grounding gates
+- Problem: Approving APR-034 through APR-039 created S045-S050 as active specifications before implementation. This causes E502 and blocks unrelated verified tasks such as TSK-039 even when all candidate code bindings resolve.
+- Proposal: Publish approved unimplemented suggestions as draft or proposed work with traceable workflow tasks, and promote the specifications to active when their code and formal grounding are ready. Keep active specifications subject to the existing full grounding gate.
+- Delivery: pending_approval (APR-041)
+
+## [2026-12-17] compile | Compiled LLM Wiki for snapshot 14f98187ef32
+- Overviews: 7, Entities: 61, Concepts: 50, Comparisons: 3
+- Summaries preserved: 3, Pruned stale pages: 0
+- Generated AGENTS.md (11309 bytes)
+
+## [2026-12-17] lint | Wiki lint PASSED
+- Pages checked: 124, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-19] compile | Compiled LLM Wiki for snapshot fb19f5cba1d5
+- Overviews: 7, Entities: 61, Concepts: 56, Comparisons: 3
+- Summaries preserved: 3, Pruned stale pages: 0
+- Generated AGENTS.md (11309 bytes)
+
+## [2026-12-19] lint | Wiki lint PASSED
+- Pages checked: 130, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-19] compile | Compiled LLM Wiki for snapshot fb19f5cba1d5
+- Overviews: 7, Entities: 61, Concepts: 56, Comparisons: 3
+- Summaries preserved: 3, Pruned stale pages: 0
+- Generated AGENTS.md (11309 bytes)
+
+## [2026-12-19] lint | Wiki lint PASSED
+- Pages checked: 130, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-19] compile | Compiled LLM Wiki for snapshot 2a5a0504705e
+- Overviews: 7, Entities: 61, Concepts: 56, Comparisons: 3
+- Summaries preserved: 3, Pruned stale pages: 0
+- Generated AGENTS.md (11309 bytes)
+
+## [2026-12-19] lint | Wiki lint PASSED
+- Pages checked: 130, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-19] compile | Compiled LLM Wiki for snapshot 2a5a0504705e
+- Overviews: 7, Entities: 61, Concepts: 56, Comparisons: 3
+- Summaries preserved: 3, Pruned stale pages: 0
+- Generated AGENTS.md (11309 bytes)
+
+## [2026-12-19] lint | Wiki lint PASSED
+- Pages checked: 130, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-19] compile | Compiled LLM Wiki for snapshot c914e33768b2
+- Overviews: 7, Entities: 62, Concepts: 57, Comparisons: 3
+- Summaries preserved: 3, Pruned stale pages: 0
+- Generated AGENTS.md (11309 bytes)
+
+## [2026-12-19] lint | Wiki lint PASSED
+- Pages checked: 132, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-19] suggest | [dx] Avoid drawer JavaScript timeout during rapid route navigation
+- Problem: The live explorer browser suite passed all scenarios, but NiceGUI occasionally logged a one-second drawer state JavaScript timeout while navigating between routes.
+- Proposal: Reproduce with rapid desktop/mobile route changes and coordinate drawer initialization or cancellation with the connected-client lifecycle, keeping the accessible mobile menu behavior.
+- Delivery: pending_approval (APR-042)
+
+## [2026-12-19] compile | Compiled LLM Wiki for snapshot 5e1269e7b7be
+- Overviews: 7, Entities: 63, Concepts: 58, Comparisons: 3
+- Summaries preserved: 3, Pruned stale pages: 0
+- Generated AGENTS.md (11309 bytes)
+
+## [2026-12-19] lint | Wiki lint PASSED
+- Pages checked: 134, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-19] compile | Compiled LLM Wiki for snapshot 5e1269e7b7be
+- Overviews: 7, Entities: 63, Concepts: 58, Comparisons: 3
+- Summaries preserved: 3, Pruned stale pages: 0
+- Generated AGENTS.md (11309 bytes)
+
+## [2026-12-19] lint | Wiki lint PASSED
+- Pages checked: 134, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-19] compile | Compiled LLM Wiki for snapshot 5e1269e7b7be
+- Overviews: 7, Entities: 63, Concepts: 58, Comparisons: 3
+- Summaries preserved: 3, Pruned stale pages: 0
+- Generated AGENTS.md (11309 bytes)
+
+## [2026-12-19] lint | Wiki lint PASSED
+- Pages checked: 134, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-19] compile | Compiled LLM Wiki for snapshot 5e1269e7b7be
+- Overviews: 7, Entities: 63, Concepts: 58, Comparisons: 3
+- Summaries preserved: 3, Pruned stale pages: 0
+- Generated AGENTS.md (11309 bytes)
+
+## [2026-12-19] lint | Wiki lint PASSED
+- Pages checked: 134, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+

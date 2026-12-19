@@ -1,0 +1,18 @@
+{
+  "ast_hash": "fa8e72ddfd21260e687b76b85a122bb77f23c7a5f2edc0402281f5b61bfa992b",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B293",
+  "kind": "function",
+  "language": "python",
+  "line_end": 34,
+  "line_start": 31,
+  "path": "src/groundcontrol/dashboard/layout.py",
+  "qualified_name": "groundcontrol.dashboard.layout._responsive_drawer",
+  "signature_hash": "27ea579b854db3ad6ca2bc7f2d963213f8ae0cf6e7509c5ccf4075f1913f4dcd",
+  "source_hash": "d2d7b9ff2ae393fb0467a829a4f65025a08a96e81156dade7f2439d9e240697d",
+  "spec_id": "S052",
+  "status": "resolved",
+  "updated_at": "2026-12-19T11:21:52.053687Z"
+}

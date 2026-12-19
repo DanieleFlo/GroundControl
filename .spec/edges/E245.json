@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-16T10:24:09.518084Z",
+  "id": "E245",
+  "origin": "declared",
+  "reason": "Capture and plan multimedia feedback in the Todos workspace.",
+  "revision": 1,
+  "source": "DOM003",
+  "target": "S044",
+  "type": "parent_of"
+}

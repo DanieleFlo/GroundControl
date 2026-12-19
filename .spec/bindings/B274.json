@@ -1,0 +1,18 @@
+{
+  "ast_hash": "27ac0136e246be1550709807b222dd1142ffca861a40a04ec7cc0578c9e605a2",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B274",
+  "kind": "method",
+  "language": "python",
+  "line_end": 123,
+  "line_start": 104,
+  "path": "src/groundcontrol/services/todos.py",
+  "qualified_name": "TodoService.agent_view",
+  "signature_hash": "fbfcca76364355b8763272bb0f9871a8e6a89b598a49f65e1d1f1f3129823c4c",
+  "source_hash": "d194d70f78fd15b425d762b9ab45c6a0fc239dc21b189926c7665a55f30abf39",
+  "spec_id": "S044",
+  "status": "resolved",
+  "updated_at": "2026-12-17T09:18:45.667825Z"
+}

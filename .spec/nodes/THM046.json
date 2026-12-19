@@ -1,0 +1,23 @@
+{
+  "created_at": "2026-12-17T09:13:02.766111Z",
+  "history": [],
+  "id": "THM046",
+  "kind": "theorem",
+  "payload": {
+    "lean_theorem": "GroundControl.Todos.evidence_independent_of_strokes",
+    "module": "GroundControl.Todos",
+    "path": "formal/GroundControl/Todos.lean",
+    "statement": "Changing only editor strokes preserves the ordered sequence of rendered evidence paths, captions and pins."
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "",
+  "status": "active",
+  "title": "Agent evidence is independent of stroke samples",
+  "updated_at": "2026-12-17T09:13:02.766120Z"
+}

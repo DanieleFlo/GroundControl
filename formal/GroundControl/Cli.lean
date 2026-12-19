@@ -317,4 +317,24 @@ theorem formal_create_and_binding_remove_policy_soundness
   · simp [validateLeanTheoremDecl]
   · cases pol <;> simp [evaluateBindingRemove]
 
+
+/-! ## Windows output and verification fallback (`S045`, `S050`) -/
+
+theorem utf8_json_wire_roundtrip (rendered : String) :
+    String.fromUTF8? rendered.toUTF8 = some rendered := by
+  cases rendered with
+  | ofByteArray bytes valid => simp [String.fromUTF8?, String.toUTF8, valid]
+
+inductive VerificationRoute where
+  | uv | venv
+  deriving DecidableEq, Repr
+
+def verificationRoute (cacheWritable venvAvailable : Bool) : Option VerificationRoute :=
+  if cacheWritable then some .uv else if venvAvailable then some .venv else none
+
+theorem verification_fallback_avoids_unwritable_cache (venvAvailable : Bool) :
+    verificationRoute false venvAvailable ≠ some .uv ∧
+    (verificationRoute false venvAvailable = some .venv ↔ venvAvailable = true) := by
+  cases venvAvailable <;> simp [verificationRoute]
+
 end GroundControl.Cli

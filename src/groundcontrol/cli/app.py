@@ -18,6 +18,7 @@ from groundcontrol.cli.commands.specs import (
     node_app,
     node_update,
 )
+from groundcontrol.cli.commands.todo import todo_app
 from groundcontrol.cli.commands.wiki import wiki_app
 from groundcontrol.cli.commands.workflow import instructions_app, workflow_app
 from groundcontrol.cli.runtime import (
@@ -47,6 +48,7 @@ app.add_typer(index_app, name="index")
 app.add_typer(wiki_app, name="wiki")
 app.add_typer(ignore_app, name="ignore")
 app.add_typer(skills_app, name="skills")
+app.add_typer(todo_app, name="todo")
 
 __all__ = ["app", "main", "node_update"]
 
@@ -210,7 +212,7 @@ def schema(
     kind: str = typer.Option(
         "sdd",
         "--kind",
-        help="Schema target: sdd|spec|contract|invariant|constraint|requirement|decision|node|approval|config|enums|commands.",
+        help="Schema target: sdd|spec|contract|invariant|constraint|requirement|decision|node|approval|config|todo|todo-plan|enums|commands.",
     ),
 ) -> None:
     """Return JSON schema, canonical enum values, or machine-readable CLI command catalog."""
@@ -221,6 +223,14 @@ def schema(
             subcmds = getattr(cmd_obj, "commands", None)
             if isinstance(subcmds, dict):
                 for sub_name, sub_obj in sorted(subcmds.items()):
+                    for verb, nested in sorted(getattr(sub_obj, "commands", {}).items()):
+                        catalog.append(
+                            {
+                                "command": f"spec {cmd_name} {sub_name} {verb}",
+                                "help": (nested.help or "").strip(),
+                                "options": [p.opts for p in nested.params if getattr(p, "opts", None)],
+                            }
+                        )
                     catalog.append(
                         {
                             "command": f"spec {cmd_name} {sub_name}",

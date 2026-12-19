@@ -1,0 +1,23 @@
+{
+  "created_at": "2026-12-19T10:19:42.177761Z",
+  "history": [],
+  "id": "THM053",
+  "kind": "theorem",
+  "payload": {
+    "lean_theorem": "GroundControl.Cli.verification_fallback_avoids_unwritable_cache",
+    "module": "GroundControl.Cli",
+    "path": "formal/GroundControl/Cli.lean",
+    "statement": "Verification fallback avoids an unwritable cache"
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "",
+  "status": "active",
+  "title": "Verification fallback avoids an unwritable cache",
+  "updated_at": "2026-12-19T10:19:42.177772Z"
+}

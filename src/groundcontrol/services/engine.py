@@ -48,10 +48,12 @@ from groundcontrol.ir.spec_schema import (
     get_spec_schema_info,
     validate_node_payload,
 )
+from groundcontrol.ir.todos import TodoPlan, TodoRecord
 from groundcontrol.retrieval.semantic import EmbeddingProvider, RAGService
 from groundcontrol.services.approvals import ApprovalService
 from groundcontrol.services.binding import BindingService
 from groundcontrol.services.compiler import SpecCompiler
+from groundcontrol.services.complexity import complexity_report
 from groundcontrol.services.exclusions import ExclusionService, parse_inline_directives
 from groundcontrol.services.formal_artifacts import FormalArtifactService
 from groundcontrol.services.graph import GraphService
@@ -64,6 +66,7 @@ from groundcontrol.services.skills import (
     make_conflict_warning,
 )
 from groundcontrol.services.specifications import SpecificationService
+from groundcontrol.services.todos import TodoService
 from groundcontrol.services.wiki import WikiService
 from groundcontrol.services.workflows import WorkflowService, default_workflows
 from groundcontrol.storage.repository import SpecRepository
@@ -123,6 +126,7 @@ class GroundControlEngine:
         self.renderer = RenderingService(self.repo, self.graph, self.workflows, skills=self.skills)
         self.wiki = WikiService(self.repo, self.graph, self.renderer)
         self.rag = RAGService(self.repo, provider=embedding_provider)
+        self.todos = TodoService(self.repo, self.rag)
         self._wire_approval_handlers()
 
     def _wire_approval_handlers(self) -> None:
@@ -342,6 +346,12 @@ class GroundControlEngine:
 
     def list_tasks(self) -> list[TaskRecord]:
         return self.workflows.list_tasks()
+
+    def task_feed(self, *, offset: int = 0, limit: int = 15, anchor: str | None = None) -> dict:
+        return self.workflows.task_feed(offset=offset, limit=limit, anchor=anchor)
+
+    def complexity_report(self) -> dict:
+        return complexity_report(self.repo)
 
     def get_task(self, task_id: str) -> TaskRecord | None:
         return self.workflows.get_task(task_id)
@@ -1682,6 +1692,8 @@ class GroundControlEngine:
                 },
             }
         models: dict[str, type[Any]] = {
+            "todo": TodoRecord,
+            "todo-plan": TodoPlan,
             "node": SpecNode,
             "approval": ApprovalRequest,
             "config": ProjectConfig,

@@ -1,7 +1,7 @@
 ---
 id: overview:architecture
 category: overviews
-snapshot: 2c32f2508d12
+snapshot: 5e1269e7b7be
 summary: Domains, modules, components, and architectural decisions.
 ---
 
@@ -9,7 +9,7 @@ summary: Domains, modules, components, and architectural decisions.
 
 # GroundControl — Architecture Report
 
-> Generated deterministically from GroundControl IR | Snapshot: `2c32f2508d12`
+> Generated deterministically from GroundControl IR | Snapshot: `5e1269e7b7be`
 
 
 ## Components & Decisions
@@ -97,6 +97,15 @@ flowchart TD
     S041["S041: Robust pytest command detection for JUnit conformance evidence"]
     S042["S042: Safe existing-repository adoption with configurable docs_dir, formal_dir, and AGENTS.md protection"]
     S043["S043: Multi-language symbol binding registry supporting C, C++, CUDA, and Metal sources"]
+    S044["S044: Multimedia Todos, plan publication and agent retrieval"]
+    S045["S045: Make CLI JSON reliably UTF-8 on Windows"]
+    S046["S046: Make transient wiki compilation failures easier to diagnose"]
+    S047["S047: Support red-phase checks for frontend-only edits"]
+    S048["S048: Use named fields for shared dashboard navigation"]
+    S049["S049: Keep mobile content accessible when opening the dashboard"]
+    S050["S050: Document a Windows fallback for verification without uv cache writes"]
+    S051["S051: Consistent frontend interactions and visual semantics"]
+    S052["S052: Avoid drawer JavaScript timeout during rapid route navigation"]
     T001["T001: Python-to-Lean 4 Differential Conformance Test Suite"]
     THM001["THM001: English-Only All-Surfaces Theorem"]
     THM002["THM002: Unified Verification Always-Run Tests & Snapshot Stability Theorem"]
@@ -141,6 +150,18 @@ flowchart TD
     THM041["THM041: Pytest command detection and non-duplicating JUnit attachment soundness"]
     THM042["THM042: Protected AGENTS.md preservation under manage_agents_md"]
     THM043["THM043: Multi-language binding lock invalidation and opt-in coverage soundness"]
+    THM044["THM044: Only planned and completed Todos have a published plan"]
+    THM045["THM045: Deletion preserves stale and completed Todos"]
+    THM046["THM046: Agent evidence is independent of stroke samples"]
+    THM047["THM047: Marquee selection is independent of drag direction"]
+    THM048["THM048: UTF-8 JSON wire round trip"]
+    THM049["THM049: Successful wiki retry preserves failure evidence"]
+    THM050["THM050: Browser red evidence requires a failed frontend scenario"]
+    THM051["THM051: Named route shell survives both load outcomes"]
+    THM052["THM052: Narrow viewport initially exposes an accessible menu"]
+    THM053["THM053: Verification fallback avoids an unwritable cache"]
+    THM054["THM054: Semantic workflow tones distinguish every task state"]
+    THM055["THM055: Responsive drawer avoids asynchronous initial state request"]
     PRJ001 -->|"parent_of"| DOM001
     PRJ001 -->|"parent_of"| DOM002
     PRJ001 -->|"parent_of"| DOM003
@@ -382,4 +403,50 @@ flowchart TD
     THM042 -->|"formalizes"| S042
     FM002 -->|"parent_of"| THM043
     THM043 -->|"formalizes"| S043
+    FM006 -->|"parent_of"| THM044
+    THM044 -->|"formalizes"| S044
+    THM044 -->|"depends_on"| FM006
+    DOM003 -->|"parent_of"| S044
+    FM007 -->|"parent_of"| THM045
+    THM045 -->|"formalizes"| S044
+    THM045 -->|"depends_on"| FM007
+    FM007 -->|"parent_of"| THM046
+    THM046 -->|"formalizes"| S044
+    THM046 -->|"depends_on"| FM007
+    FM007 -->|"parent_of"| THM047
+    THM047 -->|"formalizes"| S044
+    THM047 -->|"depends_on"| FM007
+    DOM001 -->|"parent_of"| S045
+    DOM001 -->|"parent_of"| S046
+    DOM001 -->|"parent_of"| S047
+    DOM001 -->|"parent_of"| S048
+    DOM001 -->|"parent_of"| S049
+    DOM001 -->|"parent_of"| S050
+    FM008 -->|"parent_of"| THM048
+    THM048 -->|"formalizes"| S045
+    THM048 -->|"depends_on"| FM008
+    FM005 -->|"parent_of"| THM049
+    THM049 -->|"formalizes"| S046
+    THM049 -->|"depends_on"| FM005
+    FM006 -->|"parent_of"| THM050
+    THM050 -->|"formalizes"| S047
+    THM050 -->|"depends_on"| FM006
+    FM007 -->|"parent_of"| THM051
+    THM051 -->|"formalizes"| S048
+    THM051 -->|"depends_on"| FM007
+    FM007 -->|"parent_of"| THM052
+    THM052 -->|"formalizes"| S049
+    THM052 -->|"depends_on"| FM007
+    FM008 -->|"parent_of"| THM053
+    THM053 -->|"formalizes"| S050
+    THM053 -->|"depends_on"| FM008
+    S007 -->|"parent_of"| S051
+    S051 -->|"refines"| S010
+    FM007 -->|"parent_of"| THM054
+    THM054 -->|"formalizes"| S051
+    THM054 -->|"depends_on"| FM007
+    DOM001 -->|"parent_of"| S052
+    FM007 -->|"parent_of"| THM055
+    THM055 -->|"formalizes"| S052
+    THM055 -->|"depends_on"| FM007
 ```

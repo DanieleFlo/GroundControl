@@ -1,0 +1,23 @@
+{
+  "created_at": "2026-12-19T11:09:36.375644Z",
+  "history": [],
+  "id": "THM054",
+  "kind": "theorem",
+  "payload": {
+    "lean_theorem": "GroundControl.Frontend.workflow_tone_distinguishes_states",
+    "module": "GroundControl.Frontend",
+    "path": "formal/GroundControl/Frontend.lean",
+    "statement": "Two workflow states have equal semantic presentation tones exactly when they are the same state."
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "",
+  "status": "active",
+  "title": "Semantic workflow tones distinguish every task state",
+  "updated_at": "2026-12-19T11:09:36.375653Z"
+}

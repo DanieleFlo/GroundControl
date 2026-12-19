@@ -1,0 +1,18 @@
+{
+  "ast_hash": "3de1631810b6bef695569ab9ddecc33fc4938f0368b9d74ca79da0feae51238c",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B269",
+  "kind": "function",
+  "language": "python",
+  "line_end": 70,
+  "line_start": 51,
+  "path": "src/groundcontrol/services/todo_media.py",
+  "qualified_name": "groundcontrol.services.todo_media.store_upload",
+  "signature_hash": "6a6f634ca9a2f5afd18492cd9f8ab27ebf23d0bb84ad067edb5cf18cf19d0c8b",
+  "source_hash": "8a4c4864fe577b1cde62bb5a3443f1ae24322428c68ff594ca7bc24c42f52146",
+  "spec_id": "S044",
+  "status": "resolved",
+  "updated_at": "2026-12-16T10:22:29.699259Z"
+}

@@ -6,13 +6,13 @@
   "id": "B125",
   "kind": "class",
   "language": "python",
-  "line_end": 93,
-  "line_start": 87,
+  "line_end": 97,
+  "line_start": 91,
   "path": "src/groundcontrol/ir/models.py",
   "qualified_name": "groundcontrol.ir.models.ApprovalCategory",
   "signature_hash": "6f0b6f81c594633967a42026d04d18b233fcdb8739804dc32ef45b28aa253969",
   "source_hash": "00a482298083df2cd73726f97ab8e608186ed4c8121c395fede261152de2fba5",
   "spec_id": "S017",
   "status": "resolved",
-  "updated_at": "2026-12-15T12:21:50.257795Z"
+  "updated_at": "2026-12-17T18:40:04.541670Z"
 }

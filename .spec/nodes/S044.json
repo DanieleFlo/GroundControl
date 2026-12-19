@@ -1,0 +1,821 @@
+{
+  "created_at": "2026-12-16T10:11:47.195849Z",
+  "history": [
+    {
+      "approval_id": null,
+      "note": "Cover TD-0001 dashboard controls, deletion and image editing while retaining all existing requirements.",
+      "payload": {
+        "acceptance_criteria": [],
+        "assumptions": [],
+        "constraints": [],
+        "intent": "Turn ordered frontend observations into versioned plans and traceable completed work without advancing workflow gates.",
+        "notes": {},
+        "out_of_scope": [],
+        "requirements": [
+          {
+            "id": "R01",
+            "pattern": "ubiquitous",
+            "statement": "Each Todo MUST have a unique ID, nonblank title, ordered text and media blocks and a revision. Planned and completed records MUST have a published plan covering problem, outcome, steps, acceptance and verification."
+          },
+          {
+            "id": "R02",
+            "pattern": "event_driven",
+            "statement": "WHEN the user captures a page, the dashboard SHALL support annotation and automatic attachment, reordering and review from compact state lists."
+          },
+          {
+            "id": "R03",
+            "pattern": "ubiquitous",
+            "statement": "The CLI and dashboard SHALL share validated transitions, optional task and spec links, plan-only retrieval with managed paths, and state-filtered hybrid search with lexical fallback and an agent skill."
+          },
+          {
+            "id": "R04",
+            "pattern": "unwanted",
+            "statement": "IF a caller submits a stale revision or invalid link the service MUST reject the entire edit."
+          }
+        ],
+        "scenarios": [
+          {
+            "and_also": [],
+            "given": "a new Todo",
+            "name": "Publish",
+            "then": "the Todo becomes planned and the agent can read just the plan",
+            "when": "a valid plan is published"
+          },
+          {
+            "and_also": [],
+            "given": "a completed Todo",
+            "name": "Reopen",
+            "then": "the published plan is retained and linked workflows stay unchanged",
+            "when": "the user reopens it"
+          }
+        ],
+        "spec_schema": "sdd-v1"
+      },
+      "policy": {
+        "mode": "mutable",
+        "reason": ""
+      },
+      "revision": 1,
+      "status": "active",
+      "timestamp": "2026-12-16T14:03:35.004881Z",
+      "title": "Multimedia Todos, plan publication and agent retrieval"
+    },
+    {
+      "approval_id": null,
+      "note": "TD-0005 requires reversible image editing, note safeguards and default compact agent evidence per APR-033.",
+      "payload": {
+        "acceptance_criteria": [],
+        "assumptions": [],
+        "constraints": [],
+        "intent": "Turn ordered frontend observations into versioned plans and traceable completed work without advancing workflow gates.",
+        "notes": {},
+        "out_of_scope": [],
+        "requirements": [
+          {
+            "id": "R01",
+            "pattern": "ubiquitous",
+            "statement": "Each Todo MUST have a unique ID, nonblank title, ordered text and media blocks and a revision. Planned and completed records MUST have a published plan covering problem, outcome, steps, acceptance and verification."
+          },
+          {
+            "id": "R02",
+            "pattern": "event_driven",
+            "statement": "WHEN the user captures a page, the dashboard SHALL support annotation and automatic attachment, reordering and review from compact state lists."
+          },
+          {
+            "id": "R03",
+            "pattern": "ubiquitous",
+            "statement": "The CLI and dashboard SHALL share validated transitions, optional task and spec links, plan-only retrieval with managed paths, and state-filtered hybrid search with lexical fallback and an agent skill."
+          },
+          {
+            "id": "R04",
+            "pattern": "unwanted",
+            "statement": "IF a caller submits a stale revision or invalid link the service MUST reject the entire edit."
+          },
+          {
+            "id": "R05",
+            "pattern": "event_driven",
+            "statement": "WHEN a user searches Todos, the dashboard SHALL separate clearing the query from resetting submitted filters and provide full-width notes, plan sections and linked work with selectable task and spec suggestions."
+          },
+          {
+            "id": "R06",
+            "pattern": "event_driven",
+            "statement": "WHEN deletion is confirmed for an editable Todo at its current revision, the service MUST remove it from lookup, search and backlinks without reusing the ID or changing linked work."
+          },
+          {
+            "id": "R07",
+            "pattern": "event_driven",
+            "statement": "WHEN annotating a captured or imported image, users SHALL be able to place text, erase pen marks at different sizes and extend any edge with a chosen background while preserving edits on reopen."
+          }
+        ],
+        "scenarios": [
+          {
+            "and_also": [],
+            "given": "a new Todo",
+            "name": "Publish",
+            "then": "the Todo becomes planned and the agent can read just the plan",
+            "when": "a valid plan is published"
+          },
+          {
+            "and_also": [],
+            "given": "a completed Todo",
+            "name": "Reopen",
+            "then": "the published plan is retained and linked workflows stay unchanged",
+            "when": "the user reopens it"
+          },
+          {
+            "and_also": [],
+            "given": "an editable Todo",
+            "name": "Cancel deletion",
+            "then": "the Todo remains available with the same revision",
+            "when": "the user cancels the delete dialog"
+          }
+        ],
+        "spec_schema": "sdd-v1"
+      },
+      "policy": {
+        "mode": "mutable",
+        "reason": ""
+      },
+      "revision": 2,
+      "status": "active",
+      "timestamp": "2026-12-17T09:12:49.527379Z",
+      "title": "Multimedia Todos, plan publication and agent retrieval"
+    },
+    {
+      "approval_id": null,
+      "note": "Define non-exported editing feedback and group selection.",
+      "payload": {
+        "acceptance_criteria": [],
+        "assumptions": [],
+        "constraints": [],
+        "intent": "Turn ordered frontend observations into versioned plans and traceable completed work without advancing workflow gates.",
+        "notes": {},
+        "out_of_scope": [],
+        "requirements": [
+          {
+            "id": "R01",
+            "pattern": "ubiquitous",
+            "statement": "Each Todo MUST have a unique ID, nonblank title, ordered text and media blocks and a revision. Planned and completed records MUST have a published plan covering problem, outcome, steps, acceptance and verification."
+          },
+          {
+            "id": "R02",
+            "pattern": "event_driven",
+            "statement": "WHEN the user captures a page, the dashboard SHALL support annotation and automatic attachment, reordering and review from compact state lists."
+          },
+          {
+            "id": "R03",
+            "pattern": "ubiquitous",
+            "statement": "The CLI and dashboard SHALL share validated transitions, optional task and spec links, plan-only retrieval with managed paths, and state-filtered hybrid search with lexical fallback and an agent skill."
+          },
+          {
+            "id": "R04",
+            "pattern": "unwanted",
+            "statement": "IF a caller submits a stale revision or invalid link the service MUST reject the entire edit."
+          },
+          {
+            "id": "R05",
+            "pattern": "event_driven",
+            "statement": "WHEN a user searches Todos, the dashboard SHALL separate clearing the query from resetting submitted filters and provide full-width notes, plan sections and linked work with selectable task and spec suggestions."
+          },
+          {
+            "id": "R06",
+            "pattern": "event_driven",
+            "statement": "WHEN deletion is confirmed for an editable Todo at its current revision, the service MUST remove it from lookup, search and backlinks without reusing the ID or changing linked work."
+          },
+          {
+            "id": "R07",
+            "pattern": "event_driven",
+            "statement": "WHEN annotating a captured or imported image, users SHALL be able to place text, erase pen marks at different sizes and extend any edge with a chosen background while preserving edits on reopen."
+          },
+          {
+            "id": "R08",
+            "pattern": "event_driven",
+            "statement": "WHEN agents read or mutate a Todo, the CLI MUST return compact evidence by default with rendered media paths, ordered captions and numbered pins, omitting coordinates, layer data, upload logs and event history."
+          },
+          {
+            "id": "R09",
+            "pattern": "event_driven",
+            "statement": "WHEN editing notes, the dashboard SHALL center creation actions below navigation, confirm removal of nonempty blocks and announce successful manual saves."
+          },
+          {
+            "id": "R10",
+            "pattern": "event_driven",
+            "statement": "WHEN annotating images, users SHALL be able to crop or extend any edge reversibly, pan the image, move independent layers and edit formatted text on the canvas. Saving MUST preserve editable layers and export a flattened image."
+          }
+        ],
+        "scenarios": [
+          {
+            "and_also": [],
+            "given": "a new Todo",
+            "name": "Publish",
+            "then": "the Todo becomes planned and the agent can read just the plan",
+            "when": "a valid plan is published"
+          },
+          {
+            "and_also": [],
+            "given": "a completed Todo",
+            "name": "Reopen",
+            "then": "the published plan is retained and linked workflows stay unchanged",
+            "when": "the user reopens it"
+          },
+          {
+            "and_also": [],
+            "given": "an editable Todo",
+            "name": "Cancel deletion",
+            "then": "the Todo remains available with the same revision",
+            "when": "the user cancels the delete dialog"
+          },
+          {
+            "and_also": [],
+            "given": "a saved cropped screenshot with a text layer",
+            "name": "Edit after cropping",
+            "then": "the hidden pixels are available and the text remains movable",
+            "when": "the editor reopens and the user expands a cropped edge"
+          }
+        ],
+        "spec_schema": "sdd-v1"
+      },
+      "policy": {
+        "mode": "mutable",
+        "reason": ""
+      },
+      "revision": 3,
+      "status": "active",
+      "timestamp": "2026-12-17T09:38:22.990694Z",
+      "title": "Multimedia Todos, plan publication and agent retrieval"
+    },
+    {
+      "approval_id": null,
+      "note": "Prioritize Todo identity and provide accessible navigation, reference copying and save metadata.",
+      "payload": {
+        "acceptance_criteria": [],
+        "assumptions": [],
+        "constraints": [],
+        "intent": "Turn ordered frontend observations into versioned plans and traceable completed work without advancing workflow gates.",
+        "notes": {},
+        "out_of_scope": [],
+        "requirements": [
+          {
+            "id": "R01",
+            "pattern": "ubiquitous",
+            "statement": "Each Todo MUST have a unique ID, nonblank title, ordered text and media blocks and a revision. Planned and completed records MUST have a published plan covering problem, outcome, steps, acceptance and verification."
+          },
+          {
+            "id": "R02",
+            "pattern": "event_driven",
+            "statement": "WHEN the user captures a page, the dashboard SHALL support annotation and automatic attachment, reordering and review from compact state lists."
+          },
+          {
+            "id": "R03",
+            "pattern": "ubiquitous",
+            "statement": "The CLI and dashboard SHALL share validated transitions, optional task and spec links, plan-only retrieval with managed paths, and state-filtered hybrid search with lexical fallback and an agent skill."
+          },
+          {
+            "id": "R04",
+            "pattern": "unwanted",
+            "statement": "IF a caller submits a stale revision or invalid link the service MUST reject the entire edit."
+          },
+          {
+            "id": "R05",
+            "pattern": "event_driven",
+            "statement": "WHEN a user searches Todos, the dashboard SHALL separate clearing the query from resetting submitted filters and provide full-width notes, plan sections and linked work with selectable task and spec suggestions."
+          },
+          {
+            "id": "R06",
+            "pattern": "event_driven",
+            "statement": "WHEN deletion is confirmed for an editable Todo at its current revision, the service MUST remove it from lookup, search and backlinks without reusing the ID or changing linked work."
+          },
+          {
+            "id": "R07",
+            "pattern": "event_driven",
+            "statement": "WHEN annotating a captured or imported image, users SHALL be able to place text, erase pen marks at different sizes and extend any edge with a chosen background while preserving edits on reopen."
+          },
+          {
+            "id": "R08",
+            "pattern": "event_driven",
+            "statement": "WHEN agents read or mutate a Todo, the CLI MUST return compact evidence by default with rendered media paths, ordered captions and numbered pins, omitting coordinates, layer data, upload logs and event history."
+          },
+          {
+            "id": "R09",
+            "pattern": "event_driven",
+            "statement": "WHEN editing notes, the dashboard SHALL center creation actions below navigation, confirm removal of nonempty blocks and announce successful manual saves."
+          },
+          {
+            "id": "R10",
+            "pattern": "event_driven",
+            "statement": "WHEN annotating images, users SHALL be able to crop or extend any edge reversibly, pan the image, move independent layers and edit formatted text on the canvas. Saving MUST preserve editable layers and export a flattened image."
+          },
+          {
+            "id": "R11",
+            "pattern": "event_driven",
+            "statement": "WHEN annotating a screenshot, the editor SHALL show dimmed image content outside the frame and a size-accurate eraser cursor without exporting these aids, and SHALL focus new text and select existing text on edit."
+          },
+          {
+            "id": "R12",
+            "pattern": "event_driven",
+            "statement": "WHEN dragging from empty space in Move layer mode, the editor SHALL preview a rectangle in any direction and select enclosed layers on release for joint movement and deletion with undo."
+          }
+        ],
+        "scenarios": [
+          {
+            "and_also": [],
+            "given": "a new Todo",
+            "name": "Publish",
+            "then": "the Todo becomes planned and the agent can read just the plan",
+            "when": "a valid plan is published"
+          },
+          {
+            "and_also": [],
+            "given": "a completed Todo",
+            "name": "Reopen",
+            "then": "the published plan is retained and linked workflows stay unchanged",
+            "when": "the user reopens it"
+          },
+          {
+            "and_also": [],
+            "given": "an editable Todo",
+            "name": "Cancel deletion",
+            "then": "the Todo remains available with the same revision",
+            "when": "the user cancels the delete dialog"
+          },
+          {
+            "and_also": [],
+            "given": "a saved cropped screenshot with a text layer",
+            "name": "Edit after cropping",
+            "then": "the hidden pixels are available and the text remains movable",
+            "when": "the editor reopens and the user expands a cropped edge"
+          },
+          {
+            "and_also": [
+              "The exported image contains neither the rectangle nor the cropped margins."
+            ],
+            "given": "Two boxes inside a cropped screenshot",
+            "name": "Select a group without drawing on the image",
+            "then": "Both boxes move together and undo restores their positions",
+            "when": "The user drags a rectangle around both and releases, then moves the selection"
+          }
+        ],
+        "spec_schema": "sdd-v1"
+      },
+      "policy": {
+        "mode": "mutable",
+        "reason": ""
+      },
+      "revision": 4,
+      "status": "active",
+      "timestamp": "2026-12-17T10:03:06.158939Z",
+      "title": "Multimedia Todos, plan publication and agent retrieval"
+    },
+    {
+      "approval_id": null,
+      "note": "Let readers expand individual writing fields without modifying evidence.",
+      "payload": {
+        "acceptance_criteria": [],
+        "assumptions": [],
+        "constraints": [],
+        "intent": "Turn ordered frontend observations into versioned plans and traceable completed work without advancing workflow gates.",
+        "notes": {},
+        "out_of_scope": [],
+        "requirements": [
+          {
+            "id": "R01",
+            "pattern": "ubiquitous",
+            "statement": "Each Todo MUST have a unique ID, nonblank title, ordered text and media blocks and a revision. Planned and completed records MUST have a published plan covering problem, outcome, steps, acceptance and verification."
+          },
+          {
+            "id": "R02",
+            "pattern": "event_driven",
+            "statement": "WHEN the user captures a page, the dashboard SHALL support annotation and automatic attachment, reordering and review from compact state lists."
+          },
+          {
+            "id": "R03",
+            "pattern": "ubiquitous",
+            "statement": "The CLI and dashboard SHALL share validated transitions, optional task and spec links, plan-only retrieval with managed paths, and state-filtered hybrid search with lexical fallback and an agent skill."
+          },
+          {
+            "id": "R04",
+            "pattern": "unwanted",
+            "statement": "IF a caller submits a stale revision or invalid link the service MUST reject the entire edit."
+          },
+          {
+            "id": "R05",
+            "pattern": "event_driven",
+            "statement": "WHEN a user searches Todos, the dashboard SHALL separate clearing the query from resetting submitted filters and provide full-width notes, plan sections and linked work with selectable task and spec suggestions."
+          },
+          {
+            "id": "R06",
+            "pattern": "event_driven",
+            "statement": "WHEN deletion is confirmed for an editable Todo at its current revision, the service MUST remove it from lookup, search and backlinks without reusing the ID or changing linked work."
+          },
+          {
+            "id": "R07",
+            "pattern": "event_driven",
+            "statement": "WHEN annotating a captured or imported image, users SHALL be able to place text, erase pen marks at different sizes and extend any edge with a chosen background while preserving edits on reopen."
+          },
+          {
+            "id": "R08",
+            "pattern": "event_driven",
+            "statement": "WHEN agents read or mutate a Todo, the CLI MUST return compact evidence by default with rendered media paths, ordered captions and numbered pins, omitting coordinates, layer data, upload logs and event history."
+          },
+          {
+            "id": "R09",
+            "pattern": "event_driven",
+            "statement": "WHEN editing notes, the dashboard SHALL center creation actions below navigation, confirm removal of nonempty blocks and announce successful manual saves."
+          },
+          {
+            "id": "R10",
+            "pattern": "event_driven",
+            "statement": "WHEN annotating images, users SHALL be able to crop or extend any edge reversibly, pan the image, move independent layers and edit formatted text on the canvas. Saving MUST preserve editable layers and export a flattened image."
+          },
+          {
+            "id": "R11",
+            "pattern": "event_driven",
+            "statement": "WHEN annotating a screenshot, the editor SHALL show dimmed image content outside the frame and a size-accurate eraser cursor without exporting these aids, and SHALL focus new text and select existing text on edit."
+          },
+          {
+            "id": "R12",
+            "pattern": "event_driven",
+            "statement": "WHEN dragging from empty space in Move layer mode, the editor SHALL preview a rectangle in any direction and select enclosed layers on release for joint movement and deletion with undo."
+          },
+          {
+            "id": "R13",
+            "pattern": "event_driven",
+            "statement": "WHEN viewing a Todo, the dashboard SHALL emphasize its title, offer explicit back navigation and copying of the ID and title, omit the New badge, and show the revision with the local date and time of the last persisted change."
+          }
+        ],
+        "scenarios": [
+          {
+            "and_also": [],
+            "given": "a new Todo",
+            "name": "Publish",
+            "then": "the Todo becomes planned and the agent can read just the plan",
+            "when": "a valid plan is published"
+          },
+          {
+            "and_also": [],
+            "given": "a completed Todo",
+            "name": "Reopen",
+            "then": "the published plan is retained and linked workflows stay unchanged",
+            "when": "the user reopens it"
+          },
+          {
+            "and_also": [],
+            "given": "an editable Todo",
+            "name": "Cancel deletion",
+            "then": "the Todo remains available with the same revision",
+            "when": "the user cancels the delete dialog"
+          },
+          {
+            "and_also": [],
+            "given": "a saved cropped screenshot with a text layer",
+            "name": "Edit after cropping",
+            "then": "the hidden pixels are available and the text remains movable",
+            "when": "the editor reopens and the user expands a cropped edge"
+          },
+          {
+            "and_also": [
+              "The exported image contains neither the rectangle nor the cropped margins."
+            ],
+            "given": "Two boxes inside a cropped screenshot",
+            "name": "Select a group without drawing on the image",
+            "then": "Both boxes move together and undo restores their positions",
+            "when": "The user drags a rectangle around both and releases, then moves the selection"
+          },
+          {
+            "and_also": [
+              "If clipboard access fails, the same reference is available for manual copying."
+            ],
+            "given": "A Todo with a saved title",
+            "name": "Reference a Todo in chat",
+            "then": "The clipboard contains the Todo ID and title and the revision stays unchanged",
+            "when": "The reader copies the reference"
+          }
+        ],
+        "spec_schema": "sdd-v1"
+      },
+      "policy": {
+        "mode": "mutable",
+        "reason": ""
+      },
+      "revision": 5,
+      "status": "active",
+      "timestamp": "2026-12-17T10:22:07.092850Z",
+      "title": "Multimedia Todos, plan publication and agent retrieval"
+    },
+    {
+      "approval_id": null,
+      "note": "Match editor margins and size the display against the available workspace.",
+      "payload": {
+        "acceptance_criteria": [],
+        "assumptions": [],
+        "constraints": [],
+        "intent": "Turn ordered frontend observations into versioned plans and traceable completed work without advancing workflow gates.",
+        "notes": {},
+        "out_of_scope": [],
+        "requirements": [
+          {
+            "id": "R01",
+            "pattern": "ubiquitous",
+            "statement": "Each Todo MUST have a unique ID, nonblank title, ordered text and media blocks and a revision. Planned and completed records MUST have a published plan covering problem, outcome, steps, acceptance and verification."
+          },
+          {
+            "id": "R02",
+            "pattern": "event_driven",
+            "statement": "WHEN the user captures a page, the dashboard SHALL support annotation and automatic attachment, reordering and review from compact state lists."
+          },
+          {
+            "id": "R03",
+            "pattern": "ubiquitous",
+            "statement": "The CLI and dashboard SHALL share validated transitions, optional task and spec links, plan-only retrieval with managed paths, and state-filtered hybrid search with lexical fallback and an agent skill."
+          },
+          {
+            "id": "R04",
+            "pattern": "unwanted",
+            "statement": "IF a caller submits a stale revision or invalid link the service MUST reject the entire edit."
+          },
+          {
+            "id": "R05",
+            "pattern": "event_driven",
+            "statement": "WHEN a user searches Todos, the dashboard SHALL separate clearing the query from resetting submitted filters and provide full-width notes, plan sections and linked work with selectable task and spec suggestions."
+          },
+          {
+            "id": "R06",
+            "pattern": "event_driven",
+            "statement": "WHEN deletion is confirmed for an editable Todo at its current revision, the service MUST remove it from lookup, search and backlinks without reusing the ID or changing linked work."
+          },
+          {
+            "id": "R07",
+            "pattern": "event_driven",
+            "statement": "WHEN annotating a captured or imported image, users SHALL be able to place text, erase pen marks at different sizes and extend any edge with a chosen background while preserving edits on reopen."
+          },
+          {
+            "id": "R08",
+            "pattern": "event_driven",
+            "statement": "WHEN agents read or mutate a Todo, the CLI MUST return compact evidence by default with rendered media paths, ordered captions and numbered pins, omitting coordinates, layer data, upload logs and event history."
+          },
+          {
+            "id": "R09",
+            "pattern": "event_driven",
+            "statement": "WHEN editing notes, the dashboard SHALL center creation actions below navigation, confirm removal of nonempty blocks and announce successful manual saves."
+          },
+          {
+            "id": "R10",
+            "pattern": "event_driven",
+            "statement": "WHEN annotating images, users SHALL be able to crop or extend any edge reversibly, pan the image, move independent layers and edit formatted text on the canvas. Saving MUST preserve editable layers and export a flattened image."
+          },
+          {
+            "id": "R11",
+            "pattern": "event_driven",
+            "statement": "WHEN annotating a screenshot, the editor SHALL show dimmed image content outside the frame and a size-accurate eraser cursor without exporting these aids, and SHALL focus new text and select existing text on edit."
+          },
+          {
+            "id": "R12",
+            "pattern": "event_driven",
+            "statement": "WHEN dragging from empty space in Move layer mode, the editor SHALL preview a rectangle in any direction and select enclosed layers on release for joint movement and deletion with undo."
+          },
+          {
+            "id": "R13",
+            "pattern": "event_driven",
+            "statement": "WHEN viewing a Todo, the dashboard SHALL emphasize its title, offer explicit back navigation and copying of the ID and title, omit the New badge, and show the revision with the local date and time of the last persisted change."
+          },
+          {
+            "id": "R14",
+            "pattern": "event_driven",
+            "statement": "WHEN a reader toggles the centered chevron below a text-only note, only that field SHALL switch between its original height and four times that height without changing content or revision."
+          }
+        ],
+        "scenarios": [
+          {
+            "and_also": [],
+            "given": "a new Todo",
+            "name": "Publish",
+            "then": "the Todo becomes planned and the agent can read just the plan",
+            "when": "a valid plan is published"
+          },
+          {
+            "and_also": [],
+            "given": "a completed Todo",
+            "name": "Reopen",
+            "then": "the published plan is retained and linked workflows stay unchanged",
+            "when": "the user reopens it"
+          },
+          {
+            "and_also": [],
+            "given": "an editable Todo",
+            "name": "Cancel deletion",
+            "then": "the Todo remains available with the same revision",
+            "when": "the user cancels the delete dialog"
+          },
+          {
+            "and_also": [],
+            "given": "a saved cropped screenshot with a text layer",
+            "name": "Edit after cropping",
+            "then": "the hidden pixels are available and the text remains movable",
+            "when": "the editor reopens and the user expands a cropped edge"
+          },
+          {
+            "and_also": [
+              "The exported image contains neither the rectangle nor the cropped margins."
+            ],
+            "given": "Two boxes inside a cropped screenshot",
+            "name": "Select a group without drawing on the image",
+            "then": "Both boxes move together and undo restores their positions",
+            "when": "The user drags a rectangle around both and releases, then moves the selection"
+          },
+          {
+            "and_also": [
+              "If clipboard access fails, the same reference is available for manual copying."
+            ],
+            "given": "A Todo with a saved title",
+            "name": "Reference a Todo in chat",
+            "then": "The clipboard contains the Todo ID and title and the revision stays unchanged",
+            "when": "The reader copies the reference"
+          },
+          {
+            "and_also": [
+              "Media captions and the other note keep their original height."
+            ],
+            "given": "Two text notes and an image",
+            "name": "Expand a text note for writing",
+            "then": "The arrow reverses, the original height returns and the selection is preserved",
+            "when": "The user expands one note and collapses it again"
+          }
+        ],
+        "spec_schema": "sdd-v1"
+      },
+      "policy": {
+        "mode": "mutable",
+        "reason": ""
+      },
+      "revision": 6,
+      "status": "active",
+      "timestamp": "2026-12-17T17:28:40.419649Z",
+      "title": "Multimedia Todos, plan publication and agent retrieval"
+    }
+  ],
+  "id": "S044",
+  "kind": "spec",
+  "payload": {
+    "acceptance_criteria": [],
+    "assumptions": [],
+    "constraints": [],
+    "intent": "Turn ordered frontend observations into versioned plans and traceable completed work without advancing workflow gates.",
+    "notes": {},
+    "out_of_scope": [],
+    "requirements": [
+      {
+        "id": "R01",
+        "pattern": "ubiquitous",
+        "statement": "Each Todo MUST have a unique ID, nonblank title, ordered text and media blocks and a revision. Planned and completed records MUST have a published plan covering problem, outcome, steps, acceptance and verification."
+      },
+      {
+        "id": "R02",
+        "pattern": "event_driven",
+        "statement": "WHEN the user captures a page, the dashboard SHALL support annotation and automatic attachment, reordering and review from compact state lists."
+      },
+      {
+        "id": "R03",
+        "pattern": "ubiquitous",
+        "statement": "The CLI and dashboard SHALL share validated transitions, optional task and spec links, plan-only retrieval with managed paths, and state-filtered hybrid search with lexical fallback and an agent skill."
+      },
+      {
+        "id": "R04",
+        "pattern": "unwanted",
+        "statement": "IF a caller submits a stale revision or invalid link the service MUST reject the entire edit."
+      },
+      {
+        "id": "R05",
+        "pattern": "event_driven",
+        "statement": "WHEN a user searches Todos, the dashboard SHALL separate clearing the query from resetting submitted filters and provide full-width notes, plan sections and linked work with selectable task and spec suggestions."
+      },
+      {
+        "id": "R06",
+        "pattern": "event_driven",
+        "statement": "WHEN deletion is confirmed for an editable Todo at its current revision, the service MUST remove it from lookup, search and backlinks without reusing the ID or changing linked work."
+      },
+      {
+        "id": "R07",
+        "pattern": "event_driven",
+        "statement": "WHEN annotating a captured or imported image, users SHALL be able to place text, erase pen marks at different sizes and extend any edge with a chosen background while preserving edits on reopen."
+      },
+      {
+        "id": "R08",
+        "pattern": "event_driven",
+        "statement": "WHEN agents read or mutate a Todo, the CLI MUST return compact evidence by default with rendered media paths, ordered captions and numbered pins, omitting coordinates, layer data, upload logs and event history."
+      },
+      {
+        "id": "R09",
+        "pattern": "event_driven",
+        "statement": "WHEN editing notes, the dashboard SHALL center creation actions below navigation, confirm removal of nonempty blocks and announce successful manual saves."
+      },
+      {
+        "id": "R10",
+        "pattern": "event_driven",
+        "statement": "WHEN annotating images, users SHALL be able to crop or extend any edge reversibly, pan the image, move independent layers and edit formatted text on the canvas. Saving MUST preserve editable layers and export a flattened image."
+      },
+      {
+        "id": "R11",
+        "pattern": "event_driven",
+        "statement": "WHEN annotating a screenshot, the editor SHALL show dimmed image content outside the frame and a size-accurate eraser cursor without exporting these aids, and SHALL focus new text and select existing text on edit."
+      },
+      {
+        "id": "R12",
+        "pattern": "event_driven",
+        "statement": "WHEN dragging from empty space in Move layer mode, the editor SHALL preview a rectangle in any direction and select enclosed layers on release for joint movement and deletion with undo."
+      },
+      {
+        "id": "R13",
+        "pattern": "event_driven",
+        "statement": "WHEN viewing a Todo, the dashboard SHALL emphasize its title, offer explicit back navigation and copying of the ID and title, omit the New badge, and show the revision with the local date and time of the last persisted change."
+      },
+      {
+        "id": "R14",
+        "pattern": "event_driven",
+        "statement": "WHEN a reader toggles the centered chevron below a text-only note, only that field SHALL switch between its original height and four times that height without changing content or revision."
+      },
+      {
+        "id": "R15",
+        "pattern": "event_driven",
+        "statement": "WHEN the screenshot editor opens, it SHALL use equal viewport insets on all sides and fit the workspace into the space available below the controls. The workspace SHALL have no separate panel surface and SHALL scroll when zoomed beyond the visible area."
+      }
+    ],
+    "scenarios": [
+      {
+        "and_also": [],
+        "given": "a new Todo",
+        "name": "Publish",
+        "then": "the Todo becomes planned and the agent can read just the plan",
+        "when": "a valid plan is published"
+      },
+      {
+        "and_also": [],
+        "given": "a completed Todo",
+        "name": "Reopen",
+        "then": "the published plan is retained and linked workflows stay unchanged",
+        "when": "the user reopens it"
+      },
+      {
+        "and_also": [],
+        "given": "an editable Todo",
+        "name": "Cancel deletion",
+        "then": "the Todo remains available with the same revision",
+        "when": "the user cancels the delete dialog"
+      },
+      {
+        "and_also": [],
+        "given": "a saved cropped screenshot with a text layer",
+        "name": "Edit after cropping",
+        "then": "the hidden pixels are available and the text remains movable",
+        "when": "the editor reopens and the user expands a cropped edge"
+      },
+      {
+        "and_also": [
+          "The exported image contains neither the rectangle nor the cropped margins."
+        ],
+        "given": "Two boxes inside a cropped screenshot",
+        "name": "Select a group without drawing on the image",
+        "then": "Both boxes move together and undo restores their positions",
+        "when": "The user drags a rectangle around both and releases, then moves the selection"
+      },
+      {
+        "and_also": [
+          "If clipboard access fails, the same reference is available for manual copying."
+        ],
+        "given": "A Todo with a saved title",
+        "name": "Reference a Todo in chat",
+        "then": "The clipboard contains the Todo ID and title and the revision stays unchanged",
+        "when": "The reader copies the reference"
+      },
+      {
+        "and_also": [
+          "Media captions and the other note keep their original height."
+        ],
+        "given": "Two text notes and an image",
+        "name": "Expand a text note for writing",
+        "then": "The arrow reverses, the original height returns and the selection is preserved",
+        "when": "The user expands one note and collapses it again"
+      },
+      {
+        "and_also": [
+          "Crop handles remain reachable at fit size and the canvas can scroll when zoomed."
+        ],
+        "given": "A square screenshot in the editor",
+        "name": "Use the available screenshot editing space",
+        "then": "The whole image fits the available workspace at its original aspect ratio",
+        "when": "The user fits the image and changes the viewport size"
+      }
+    ],
+    "spec_schema": "sdd-v1"
+  },
+  "policy": {
+    "mode": "mutable",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 7,
+  "schema_version": 1,
+  "scope": "groundcontrol.todos",
+  "status": "active",
+  "title": "Multimedia Todos, plan publication and agent retrieval",
+  "updated_at": "2026-12-17T17:28:40.419682Z"
+}

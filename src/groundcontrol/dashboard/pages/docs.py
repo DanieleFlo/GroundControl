@@ -4,21 +4,9 @@ from __future__ import annotations
 
 from nicegui import ui
 
+from groundcontrol.config.locales.preferences import REPORT_FORMATS, REPORT_VIEWS
 from groundcontrol.dashboard.layout import app_shell, loading_page, status_badge
 from groundcontrol.dashboard.state import get_context
-
-REPORT_VIEWS: dict[str, str] = {
-    "overview": "Project Overview",
-    "specifications": "Specifications Hierarchy",
-    "architecture": "Architecture & Decisions",
-    "traceability": "Traceability Matrix",
-    "governance": "Governance & Approvals",
-    "verification": "Verification Report",
-    "workflows": "Workflow Documentation",
-    "formal": "Formal Lean Report",
-    "agent_suggestions": "Agent DX Notes & Suggestions",
-    "agents": "Agent Protocol (AGENTS.md)",
-}
 
 WIKI_GROUP_LABELS: dict[str, str] = {
     "navigation": "Navigation (Index & Log)",
@@ -144,12 +132,7 @@ def register_docs_page() -> None:
                                 REPORT_VIEWS, value=init_view, label="Report View"
                             ).props("dense outlined").classes("w-56 text-xs")
                             fmt_sel = ui.select(
-                                {
-                                    "markdown": "Markdown",
-                                    "html": "Safe HTML",
-                                    "mermaid": "Mermaid Graph",
-                                    "dot": "Graphviz DOT",
-                                },
+                                REPORT_FORMATS,
                                 value=prefs.report_format,
                                 label="Format",
                             ).props("dense outlined").classes("w-44 text-xs")

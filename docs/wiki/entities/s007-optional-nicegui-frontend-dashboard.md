@@ -3,23 +3,23 @@ id: S007
 kind: spec
 category: entities
 scope: groundcontrol.dashboard
-revision: 13
+revision: 14
 status: active
 effective_policy: mutable
 policy_source: S007
-snapshot: 2c32f2508d12
+snapshot: 5e1269e7b7be
 ---
 
 # S007 — Optional NiceGUI Frontend Dashboard
 
-Provide a local-first NiceGUI human supervision dashboard backed exclusively by the Python Service Layer, with bounded anti-infinite-scroll navigation, live Lean 4 source inspection, dedicated exclusions management, and non-destructive real-time live sync across all 13 routes.
+Provide a local-first NiceGUI human supervision dashboard with bounded navigation, compact Overview, Settings and Complexity explorers, live source inspection, exclusions management and non-destructive real-time live sync.
 
-- **Kind:** `spec` | **Status:** `active` | **Revision:** `13`
+- **Kind:** `spec` | **Status:** `active` | **Revision:** `14`
 - **Scope:** `groundcontrol.dashboard` | **Effective Policy:** `mutable` (from `S007`)
 
 ## Purpose
 
-Provide a local-first NiceGUI human supervision dashboard backed exclusively by the Python Service Layer, with bounded anti-infinite-scroll navigation, live Lean 4 source inspection, dedicated exclusions management, and non-destructive real-time live sync across all 13 routes.
+Provide a local-first NiceGUI human supervision dashboard with bounded navigation, compact Overview, Settings and Complexity explorers, live source inspection, exclusions management and non-destructive real-time live sync.
 
 
 ## Constraints
@@ -36,7 +36,7 @@ The dashboard SHALL be installable as optional extra `groundcontrol[ui]`, bind t
 
 ### Requirement: REQ-02 (`ubiquitous`)
 
-Every dashboard page MUST prevent unbounded infinite scrolling by using bounded viewport containers (`.gc-master-pane`, `.gc-scroll-pane`) paired with search/filtering, collapsible grouping, pagination (`render_pagination_bar`), or a single-workflow blueprint selector.
+Every dashboard page MUST prevent unbounded infinite scrolling using bounded viewport containers paired with search, collapsible grouping, pagination, a single-workflow selector, or scroll-triggered batched loading with a finite rendered window and accessible manual paging.
 
 ### Requirement: REQ-03 (`ubiquitous`)
 
@@ -48,7 +48,7 @@ Exclusions & Ignores (`/exclusions`) SHALL provide 4 live KPIs, an Add Rule form
 
 ### Requirement: REQ-05 (`event_driven`)
 
-When `.spec/`, `formal/**/*.lean`, `docs/**/*.md`, search indexes, or required Python files change on disk, all 13 dashboard routes SHALL update live without manual browser reloads while preserving active form inputs, search filters, pagination pages, selections, and in-progress approval notes.
+When `.spec/`, `formal/**/*.lean`, `docs/**/*.md`, search indexes, or required Python files change on disk, all dashboard routes SHALL update live without manual browser reloads while preserving active form inputs, search filters, pagination pages, selections, and in-progress approval notes.
 
 ### Requirement: REQ-06 (`ubiquitous`)
 
@@ -77,6 +77,18 @@ WHEN a user follows graph connections, the explorer SHALL retain the visited rou
 ### Requirement: REQ-23 (`ubiquitous`)
 
 The map panel SHALL group Back, Full graph and Reset view in the upper right inside its border, above the path and canvas, including on narrow screens.
+
+### Requirement: REQ-24 (`ubiquitous`)
+
+The shared header SHALL show the brand and navigation controls, with Settings containing the persisted theme and viewing preferences, and centralized English language resources and configuration defaults organized by responsibility. Search and notifications SHALL remain accessible.
+
+### Requirement: REQ-25 (`ubiquitous`)
+
+Overview SHALL show six compact responsive KPI cards, including approvals and maximum measured file complexity with the configured threshold. The Complexity explorer SHALL display project-relative source paths as an expandable tree with exact verification scores, unavailable reasons and copy-path controls.
+
+### Requirement: REQ-26 (`event_driven`)
+
+WHEN viewing Overview, the full-width workflow task feed SHALL include all states and load stable ordered batches while preserving the visible task on live refresh. The Verification History panel SHALL show its chart above latest run diagnostics.
 
 ## Scenarios
 
@@ -125,6 +137,16 @@ The map panel SHALL group Back, Full graph and Reset view in the upper right ins
 - **WHEN** The user explores nodes
 - **THEN** The panel retains a right-aligned navigation toolbar above the path and graph.
 
+#### Scenario: Browse settings and complexity
+- **GIVEN** A project with configured preferences and measured sources
+- **WHEN** The user opens Settings and Complexity
+- **THEN** The theme is persisted and the explorer displays exact scores and relative paths
+
+#### Scenario: Load workflow history
+- **GIVEN** More tasks than fit the first batch, including completed tasks
+- **WHEN** The user scrolls the Overview task pane or activates Load more
+- **THEN** The next bounded batch is loaded with no duplicate records and every task state is reachable
+
 ## Assumptions
 
 - Dashboard operates locally against the workspace `.spec/` directory.
@@ -147,10 +169,16 @@ The map panel SHALL group Back, Full graph and Reset view in the upper right ins
 - `B115` → `groundcontrol.dashboard.state.get_context` in `src/groundcontrol/dashboard/state.py` (`resolved`)
 - `B195` → `groundcontrol.dashboard.layout.render_pagination_bar` in `src/groundcontrol/dashboard/layout.py` (`resolved`)
 - `B229` → `groundcontrol.dashboard.layout.loading_page` in `src/groundcontrol/dashboard/layout.py` (`resolved`)
+- `B275` → `groundcontrol.dashboard.pages.settings.register_settings_page` in `src/groundcontrol/dashboard/pages/settings.py` (`resolved`)
+- `B276` → `groundcontrol.dashboard.pages.complexity.register_complexity_page` in `src/groundcontrol/dashboard/pages/complexity.py` (`resolved`)
+- `B277` → `groundcontrol.dashboard.pages.overview_history.render_verification_history` in `src/groundcontrol/dashboard/pages/overview_history.py` (`resolved`)
+- `B278` → `groundcontrol.dashboard.pages.overview_tasks.render_task_feed` in `src/groundcontrol/dashboard/pages/overview_tasks.py` (`resolved`)
+- `B279` → `groundcontrol.services.complexity.complexity_report` in `src/groundcontrol/services/complexity.py` (`resolved`)
 
 ## Outgoing Relations
 
 - `parent_of` → [S032 — Route-specific dashboard loading skeletons](../entities/s032-route-specific-dashboard-loading-skeletons.md)
+- `parent_of` → [S051 — Consistent frontend interactions and visual semantics](../entities/s051-consistent-frontend-interactions-and-visual-semantics.md)
 
 ## Backlinks (Referenced By)
 

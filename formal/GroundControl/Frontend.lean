@@ -178,4 +178,82 @@ theorem graph_path_and_viewport (visited : List String) (next : String)
     (visited ++ [next]).take visited.length = visited /\ min requested available <= available := by
   exact And.intro (by simp) (Nat.min_le_right _ _)
 
+/-- Containment along one axis of the selection rectangle, in image coordinates. -/
+def enclosed (a b start finish : Int) : Prop :=
+  min a b ≤ start ∧ finish ≤ max a b
+
+/-- THM047 (S044): reversing the drag selects the same bounds on both axes. -/
+theorem marquee_direction_invariant (x y u v left top right bottom : Int) :
+    (enclosed x u left right ∧ enclosed y v top bottom) ↔
+    (enclosed u x left right ∧ enclosed v y top bottom) := by
+  simp only [enclosed, Int.min_comm x u, Int.min_comm y v, Int.max_comm x u, Int.max_comm y v]
+
+
+/-! ## Named route shell and mobile navigation (`S048`, `S049`) -/
+
+structure NavigationShell where
+  header : Nat
+  approvalBadge : Option Nat
+  drawer : Nat
+  syncText : String
+  deriving DecidableEq, Repr
+
+def settleNavigation (shell : NavigationShell) (loaded : Bool) : NavigationShell :=
+  { shell with syncText := if loaded then "Sync: Live" else "Load failed" }
+
+theorem named_navigation_shell_preserved (shell : NavigationShell) (loaded : Bool) :
+    (settleNavigation shell loaded).header = shell.header ∧
+    (settleNavigation shell loaded).approvalBadge = shell.approvalBadge ∧
+    (settleNavigation shell loaded).drawer = shell.drawer := by
+  simp [settleNavigation]
+
+def initialDrawerOpen (width : Nat) : Bool := decide (1024 ≤ width)
+def menuVisible (width : Nat) : Bool := decide (width ≤ 1024)
+
+theorem narrow_viewport_navigation_accessible (width : Nat) (narrow : width < 1024) :
+    initialDrawerOpen width = false ∧ menuVisible width = true := by
+  simp [initialDrawerOpen, menuVisible, Nat.not_le.mpr narrow, Nat.le_of_lt narrow]
+
+/-! ## Consistent workflow presentation (`S051`) -/
+
+inductive PresentedWorkflowState where
+  | proposed | active | blockedOnApproval | completed | cancelled
+  deriving DecidableEq, Repr
+
+inductive WorkflowTone where
+  | teal | blue | amber | green | gray
+  deriving DecidableEq, Repr
+
+def workflowTone : PresentedWorkflowState → WorkflowTone
+  | .proposed => .teal
+  | .active => .blue
+  | .blockedOnApproval => .amber
+  | .completed => .green
+  | .cancelled => .gray
+
+/-- Distinct workflow states cannot be assigned the same semantic color. -/
+theorem workflow_tone_distinguishes_states (a b : PresentedWorkflowState) :
+    workflowTone a = workflowTone b ↔ a = b := by
+  cases a <;> cases b <;> decide
+
+/-! ## Client-owned responsive drawer initialization (`S052`) -/
+
+structure DrawerInitialization where
+  modelValue : Option Bool
+  showIfAbove : Bool
+
+def responsiveDrawerInitialization : DrawerInitialization := ⟨some false, true⟩
+
+def requestsDrawerState (init : DrawerInitialization) : Bool := init.modelValue.isNone
+
+def drawerInitiallyOpen (init : DrawerInitialization) (width : Nat) : Bool :=
+  init.modelValue.getD false || (init.showIfAbove && initialDrawerOpen width)
+
+/-- The default is explicit, so no request to a possibly disconnected client is needed.
+    The browser still opens the drawer at the responsive breakpoint. -/
+theorem responsive_drawer_without_state_request (width : Nat) :
+    requestsDrawerState responsiveDrawerInitialization = false ∧
+    drawerInitiallyOpen responsiveDrawerInitialization width = initialDrawerOpen width := by
+  simp [requestsDrawerState, drawerInitiallyOpen, responsiveDrawerInitialization]
+
 end GroundControl.Frontend

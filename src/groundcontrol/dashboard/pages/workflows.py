@@ -4,7 +4,12 @@ from __future__ import annotations
 
 from nicegui import ui
 
-from groundcontrol.dashboard.layout import app_shell, loading_page, status_badge
+from groundcontrol.dashboard.layout import (
+    app_shell,
+    loading_page,
+    status_badge,
+    workflow_state_badge,
+)
 from groundcontrol.dashboard.state import get_context
 
 
@@ -103,7 +108,7 @@ def register_workflows_pages() -> None:
                                                 f"Workflow: {t.workflow_id} (rev {t.workflow_revision}) • "
                                                 f"Stage: {t.stage} • Checkpoint #{t.checkpoint}"
                                             ).classes("text-xs gc-muted font-mono")
-                                        status_badge(t.state)
+                                        workflow_state_badge(t.state)
                                         if not ctx.read_only:
                                             if t.state == "proposed":
                                                 ui.button("Activate task", on_click=lambda tid=t.id: schedule(tid, False)).props("flat dense no-caps")
@@ -208,8 +213,10 @@ def register_workflows_pages() -> None:
                         with ui.column().classes("gap-1"):
                             with ui.row().classes("items-center gap-2"):
                                 ui.badge(task.id, color="indigo").classes("font-mono text-xs")
-                                status_badge(task.state)
+                                workflow_state_badge(task.state)
                             ui.label(task.goal).classes("text-2xl font-bold gc-heading")
+                            for todo_id in eng.todos.backlinks(task.id):
+                                ui.link(todo_id, f"/todos/{todo_id}")
                             ui.label(
                                 f"Workflow: {task.workflow_id} (rev {task.workflow_revision}) • "
                                 f"Current stage: {task.stage} • Checkpoint #{task.checkpoint} • "
@@ -269,6 +276,11 @@ def register_workflows_pages() -> None:
                                             )
                                             if ev.reason:
                                                 ui.label(ev.reason).classes("text-xs gc-muted")
+                                            if ev.browser_red_evidence:
+                                                browser_red = ev.browser_red_evidence
+                                                ui.label(f"Browser red: {browser_red.scenario} (exit {browser_red.exit_code})").classes("text-xs gc-text-danger")
+                                                ui.label(browser_red.command).classes("text-xs gc-muted font-mono break-all")
+                                                ui.label(browser_red.failure).classes("text-xs gc-muted break-all")
                                         with ui.row().classes("items-center gap-2"):
                                             ui.badge(ev.gate_type.upper(), color="indigo").props(
                                                 "outline"

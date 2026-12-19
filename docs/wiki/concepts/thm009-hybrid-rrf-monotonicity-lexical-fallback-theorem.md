@@ -7,7 +7,7 @@ revision: 1
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 2c32f2508d12
+snapshot: 5e1269e7b7be
 ---
 
 # THM009 — Hybrid RRF Monotonicity & Lexical Fallback Theorem

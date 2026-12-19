@@ -123,11 +123,8 @@ def test_overview_heartbeat_and_failed_read(tmp_path, monkeypatch):
             try:
                 await user.should_see("Loading page")
                 elements = list(client.elements.values())
-                banner = next(e for e in elements if "gc-placeholder-pending" in e.classes)
-                assert len(list(banner)) == 2
-                assert elements.index(banner) < next(
-                    i for i, e in enumerate(elements) if "gc-kpi-grid" in e.classes
-                )
+                assert sum("gc-placeholder-overview-kpis" in e.classes for e in elements) == 6
+                assert any("gc-overview-kpis" in e.classes for e in elements)
                 response = await asyncio.wait_for(user.http_client.get("/workflows"), 2)
                 assert response.status_code == 200 and not release.is_set()
             finally:

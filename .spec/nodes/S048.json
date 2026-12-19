@@ -1,0 +1,46 @@
+{
+  "created_at": "2026-12-17T18:32:32.327545Z",
+  "history": [],
+  "id": "S048",
+  "kind": "spec",
+  "payload": {
+    "acceptance_criteria": [],
+    "assumptions": [],
+    "constraints": [],
+    "intent": "Use a named shell structure for both successful and failed route loads, covered by the existing failure-path tests.",
+    "notes": {
+      "category": "dx",
+      "problem": "Adding the responsive drawer to the navigation tuple broke the error renderer which unpacked three positions.",
+      "source_approval": "APR-036"
+    },
+    "out_of_scope": [],
+    "requirements": [
+      {
+        "id": "R01",
+        "pattern": "ubiquitous",
+        "statement": "The system SHALL use a named shell structure for both successful and failed route loads, covered by the existing failure-path tests.."
+      }
+    ],
+    "scenarios": [
+      {
+        "and_also": [],
+        "given": "Adding the responsive drawer to the navigation tuple broke the error renderer which unpacked three positions.",
+        "name": "Approved proposal: Use named fields for shared dashboard navigation",
+        "then": "Use a named shell structure for both successful and failed route loads, covered by the existing failure-path tests.",
+        "when": "the behavior described by 'Use named fields for shared dashboard navigation' is executed"
+      }
+    ],
+    "spec_schema": "sdd-v1"
+  },
+  "policy": {
+    "mode": "mutable",
+    "reason": ""
+  },
+  "provenance": "approval:APR-036",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "groundcontrol.dx",
+  "status": "active",
+  "title": "Use named fields for shared dashboard navigation",
+  "updated_at": "2026-12-17T18:32:32.327552Z"
+}

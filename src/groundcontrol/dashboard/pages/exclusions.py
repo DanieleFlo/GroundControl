@@ -9,6 +9,7 @@ from nicegui import ui
 from groundcontrol.dashboard.layout import (
     app_shell,
     loading_page,
+    preview_heading,
     render_pagination_bar,
     status_badge,
 )
@@ -58,10 +59,7 @@ def register_exclusions_page() -> None:
                     ui.label(
                         "Manage ignored files, Python symbols, line regions, and inline `# groundcontrol: ignore` directives."
                     ).classes("text-xs gc-muted")
-                ui.link("View Code Bindings & Coverage ->", "/bindings").classes(
-                    "text-xs font-semibold gc-link"
-                )
-
+            preview_heading("Coverage overview", "/bindings", destination="Code Bindings & Coverage")
             kpi_box = ui.element("div").classes("gc-kpi-grid")
 
             # Add Exclusion Rule Form

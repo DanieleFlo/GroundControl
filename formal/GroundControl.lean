@@ -4,6 +4,7 @@ import GroundControl.Verification
 import GroundControl.Storage
 import GroundControl.RetrievalWiki
 import GroundControl.Governance
+import GroundControl.Todos
 import GroundControl.Frontend
 import GroundControl.Cli
 

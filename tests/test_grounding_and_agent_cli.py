@@ -412,7 +412,7 @@ def test_dashboard_asset_mtime_live_reload_and_tree_ui(tmp_path: Path) -> None:
 
             # 1. Overview `/` shows Ungrounded Alert Banner + Spec Tree Grounding KPI
             await user.open("/")
-            await user.should_see("Active Workflow Tasks", retries=50)
+            await user.should_see("Workflow Tasks", retries=50)
             await user.should_see("Ungrounded Knowledge Tree Nodes Detected (E502 / E503)")
             await user.should_see("Spec Tree Grounding")
 

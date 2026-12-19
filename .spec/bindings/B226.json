@@ -6,13 +6,13 @@
   "id": "B226",
   "kind": "function",
   "language": "python",
-  "line_end": 73,
-  "line_start": 55,
+  "line_end": 74,
+  "line_start": 56,
   "path": "src/groundcontrol/services/skills.py",
   "qualified_name": "groundcontrol.services.skills.parse_skill_frontmatter",
   "signature_hash": "6c84ab9f6f118aa41563c62673444cd7d99cb1f09f58893e71552d2e8d9b71f1",
   "source_hash": "9ae5a3e377e39908adf84ba6b954e7f010e62bf14952c4a8be89a1d7cd9aae60",
   "spec_id": "S028",
   "status": "resolved",
-  "updated_at": "2026-12-15T12:21:51.035402Z"
+  "updated_at": "2026-12-16T10:22:33.621454Z"
 }

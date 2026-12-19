@@ -4,7 +4,7 @@ from nicegui import ui
 
 # Route key, heading and ordered content regions. Detail routes share their parent layout.
 _LAYOUTS = {
-    "/": ("Project Overview", "kpis pair activity"),
+    "/": ("Project Overview", "overview-kpis tasks chart activity"),
     "/approvals": ("Approvals & Notifications", "approval"),
     "/specs": ("Specifications Explorer", "filters specification"),
     "/graph": ("Knowledge Graph Explorer", "filters graph"),
@@ -12,10 +12,13 @@ _LAYOUTS = {
     "/bindings": ("Code Bindings & Coverage", "kpis filters binding"),
     "/workflows": ("Workflows & Tasks", "form tasks diagram"),
     "/tasks": ("", "diagram activity activity"),
+    "/todos": ("Todos", "filters tasks"),
     "/instructions": ("Instructions & Governance", "tabs filters records"),
     "/exclusions": ("Exclusions & Ignore Rules", "kpis rule tabs records"),
     "/verification": ("Verification & Runs", "chart run"),
     "/search": ("Unified Search & Documentation RAG", "search"),
+    "/settings": ("Settings", "form records"),
+    "/complexity": ("Code Complexity", "records"),
     "/docs": ("LLM Wiki & Documentation", "tabs document"),
 }
 
@@ -32,11 +35,11 @@ def _card(kind: str, rows: int = 3) -> None:
 
 
 def _region(kind: str) -> None:
-    if kind in {"kpis", "pair"}:
-        grid = "gc-kpi-grid" if kind == "kpis" else "gc-diff-grid"
+    if kind in {"kpis", "pair", "overview-kpis"}:
+        grid = {"kpis": "gc-kpi-grid", "overview-kpis": "gc-overview-kpis", "pair": "gc-diff-grid"}[kind]
         with ui.element("div").classes(grid):
-            for _ in range(4 if kind == "kpis" else 2):
-                _card(kind, 2 if kind == "kpis" else 6)
+            for _ in range(6 if kind == "overview-kpis" else 4 if kind == "kpis" else 2):
+                _card(kind, 2 if kind != "pair" else 6)
     elif kind in {"filters", "tabs", "search", "form", "rule"}:
         with ui.element("div").classes(f"gc-loading-fields gc-fields-{kind}"):
             for _ in range({"tabs": 3, "rule": 6, "form": 3}.get(kind, 4)):
@@ -73,7 +76,7 @@ def _region(kind: str) -> None:
         _card(kind, 5)
 
 
-def render_skeleton(path: str, *, pending: int = 0) -> ui.element:
+def render_skeleton(path: str) -> ui.element:
     """Render a delayed, non-interactive preview within the actual header and navigation."""
     title, regions = _LAYOUTS.get(path, ("", "activity"))
     with ui.column().classes("gc-shell-main gap-4 gc-loading").props('aria-busy="true"') as shell:
@@ -87,8 +90,6 @@ def render_skeleton(path: str, *, pending: int = 0) -> ui.element:
                 _bar("gc-loading-subtitle")
             if path != "/workflows":
                 _bar("gc-loading-actions")
-        if pending:
-            _card("pending", min(pending, 3))
         for region in regions.split():
             _region(region)
     return shell

@@ -7,7 +7,7 @@ revision: 1
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 2c32f2508d12
+snapshot: 5e1269e7b7be
 ---
 
 # DOM001 — Core Knowledge & Verification Engine
@@ -56,6 +56,13 @@ Core Knowledge & Verification Engine
 - `parent_of` → [S040 — Keep the last complete wiki when page generation is interrupted](../entities/s040-keep-the-last-complete-wiki-when-page-generation-is-interrupted.md)
 - `parent_of` → [S041 — Robust pytest command detection for JUnit conformance evidence](../entities/s041-robust-pytest-command-detection-for-junit-conformance-evidence.md)
 - `parent_of` → [S043 — Multi-language symbol binding registry supporting C, C++, CUDA, and Metal sources](../entities/s043-multi-language-symbol-binding-registry-supporting-c-c-cuda-and-m.md)
+- `parent_of` → [S045 — Make CLI JSON reliably UTF-8 on Windows](../entities/s045-make-cli-json-reliably-utf-8-on-windows.md)
+- `parent_of` → [S046 — Make transient wiki compilation failures easier to diagnose](../entities/s046-make-transient-wiki-compilation-failures-easier-to-diagnose.md)
+- `parent_of` → [S047 — Support red-phase checks for frontend-only edits](../entities/s047-support-red-phase-checks-for-frontend-only-edits.md)
+- `parent_of` → [S048 — Use named fields for shared dashboard navigation](../entities/s048-use-named-fields-for-shared-dashboard-navigation.md)
+- `parent_of` → [S049 — Keep mobile content accessible when opening the dashboard](../entities/s049-keep-mobile-content-accessible-when-opening-the-dashboard.md)
+- `parent_of` → [S050 — Document a Windows fallback for verification without uv cache writes](../entities/s050-document-a-windows-fallback-for-verification-without-uv-cache-wr.md)
+- `parent_of` → [S052 — Avoid drawer JavaScript timeout during rapid route navigation](../entities/s052-avoid-drawer-javascript-timeout-during-rapid-route-navigation.md)
 
 ## Backlinks (Referenced By)
 

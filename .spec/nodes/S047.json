@@ -1,0 +1,46 @@
+{
+  "created_at": "2026-12-17T18:32:09.693255Z",
+  "history": [],
+  "id": "S047",
+  "kind": "spec",
+  "payload": {
+    "acceptance_criteria": [],
+    "assumptions": [],
+    "constraints": [],
+    "intent": "Let feature tasks record a failing browser scenario as compile-red evidence for frontend-only changes.",
+    "notes": {
+      "category": "dx",
+      "problem": "The static checker binds Python symbols but cannot detect missing browser gestures implemented entirely in JavaScript and CSS.",
+      "source_approval": "APR-037"
+    },
+    "out_of_scope": [],
+    "requirements": [
+      {
+        "id": "R01",
+        "pattern": "ubiquitous",
+        "statement": "The system SHALL let feature tasks record a failing browser scenario as compile-red evidence for frontend-only changes.."
+      }
+    ],
+    "scenarios": [
+      {
+        "and_also": [],
+        "given": "The static checker binds Python symbols but cannot detect missing browser gestures implemented entirely in JavaScript and CSS.",
+        "name": "Approved proposal: Support red-phase checks for frontend-only edits",
+        "then": "Let feature tasks record a failing browser scenario as compile-red evidence for frontend-only changes.",
+        "when": "the behavior described by 'Support red-phase checks for frontend-only edits' is executed"
+      }
+    ],
+    "spec_schema": "sdd-v1"
+  },
+  "policy": {
+    "mode": "mutable",
+    "reason": ""
+  },
+  "provenance": "approval:APR-037",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "groundcontrol.dx",
+  "status": "active",
+  "title": "Support red-phase checks for frontend-only edits",
+  "updated_at": "2026-12-17T18:32:09.693262Z"
+}

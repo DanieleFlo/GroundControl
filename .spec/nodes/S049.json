@@ -1,0 +1,46 @@
+{
+  "created_at": "2026-12-17T18:32:57.189923Z",
+  "history": [],
+  "id": "S049",
+  "kind": "spec",
+  "payload": {
+    "acceptance_criteria": [],
+    "assumptions": [],
+    "constraints": [],
+    "intent": "Start the drawer collapsed on narrow screens with a labeled menu toggle. Exercise fresh loads in browser tests.",
+    "notes": {
+      "category": "dx",
+      "problem": "At 390px a reload opens the global navigation drawer on top of Todo controls, preventing direct editing.",
+      "source_approval": "APR-035"
+    },
+    "out_of_scope": [],
+    "requirements": [
+      {
+        "id": "R01",
+        "pattern": "ubiquitous",
+        "statement": "The system SHALL start the drawer collapsed on narrow screens with a labeled menu toggle. Exercise fresh loads in browser tests.."
+      }
+    ],
+    "scenarios": [
+      {
+        "and_also": [],
+        "given": "At 390px a reload opens the global navigation drawer on top of Todo controls, preventing direct editing.",
+        "name": "Approved proposal: Keep mobile content accessible when opening the dashboard",
+        "then": "Start the drawer collapsed on narrow screens with a labeled menu toggle. Exercise fresh loads in browser tests.",
+        "when": "the behavior described by 'Keep mobile content accessible when opening the dashboard' is executed"
+      }
+    ],
+    "spec_schema": "sdd-v1"
+  },
+  "policy": {
+    "mode": "mutable",
+    "reason": ""
+  },
+  "provenance": "approval:APR-035",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "groundcontrol.dx",
+  "status": "active",
+  "title": "Keep mobile content accessible when opening the dashboard",
+  "updated_at": "2026-12-17T18:32:57.189929Z"
+}

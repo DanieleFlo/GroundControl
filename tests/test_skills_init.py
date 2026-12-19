@@ -39,7 +39,7 @@ def test_pyproject_exposes_groundcontrol_and_spec_entrypoints() -> None:
 def test_bundled_skills_catalog_and_frontmatter() -> None:
     skills = SkillService.list_bundled_skills()
     names = [s["name"] for s in skills]
-    assert len(names) == 7
+    assert len(names) == 8
     assert set(names) == set(BUNDLED_SKILL_NAMES)
     assert "groundcontrol-dashboard-ui" not in names
     for skill in skills:
@@ -52,7 +52,7 @@ def test_bundled_skills_catalog_and_frontmatter() -> None:
         assert meta["managed_by"] == "groundcontrol"
 
 
-def test_repo_has_local_dashboard_ui_skill_plus_seven_core_skills() -> None:
+def test_repo_has_local_dashboard_ui_skill_plus_eight_core_skills() -> None:
     repo_root = Path(__file__).resolve().parents[1]
     service = SkillService(repo_root)
     installed = service.discover_installed_skills(target=SkillTarget.agents)
@@ -78,7 +78,7 @@ def test_fresh_single_command_init_bootstraps_everything_without_warnings(tmp_pa
     assert data["agents_md_created"] is True
     assert data["agents_md_action"] == "created"
     assert data["skills_target"] == "agents"
-    assert len(data["skills_created"]) == 7
+    assert len(data["skills_created"]) == 8
     assert data["skills_replaced"] == []
     assert data["skills_skipped"] == []
 
@@ -102,8 +102,8 @@ def test_fresh_single_command_init_bootstraps_everything_without_warnings(tmp_pa
     # Bootstrap exposes discovered skills summary
     b_code, b_payload = _cli_json(tmp_path, ["bootstrap"])
     assert b_code == 0
-    assert b_payload["data"]["skills"]["installed_count"] == 7
-    assert b_payload["data"]["skills"]["bundled_count"] == 7
+    assert b_payload["data"]["skills"]["installed_count"] == 8
+    assert b_payload["data"]["skills"]["bundled_count"] == 8
 
 
 def test_non_destructive_init_warns_per_existing_file_with_actionable_commands(
@@ -143,8 +143,8 @@ def test_non_destructive_init_warns_per_existing_file_with_actionable_commands(
     assert existing_skill_path.read_text(encoding="utf-8") == custom_override
     assert user_skill_path.read_text(encoding="utf-8") == user_skill_content
 
-    # Missing 6 bundled skills WERE created
-    assert len(data["skills_created"]) == 6
+    # Missing 7 bundled skills WERE created
+    assert len(data["skills_created"]) == 7
     assert data["agents_md_created"] is False
     assert data["agents_md_action"] == "warned_existing"
     assert data["has_warnings"] is True
@@ -276,27 +276,27 @@ def test_skills_target_claude_and_all_and_custom_skill_protection(tmp_path: Path
         w["path"] == ".agents/skills/groundcontrol-architecture/SKILL.md"
         for w in data["warnings"]
     )
-    # All 7 skills materialized under .claude/skills/ as well
+    # All 8 skills materialized under .claude/skills/ as well
     for skill_name in BUNDLED_SKILL_NAMES:
         assert (tmp_path / ".claude" / "skills" / skill_name / "SKILL.md").exists()
 
     # CLI `spec skills list` and `spec skills sync`
     l_code, l_payload = _cli_json(tmp_path, ["skills", "list", "--target", "all"])
     assert l_code == 0
-    assert len(l_payload["data"]["bundled"]) == 7
-    assert len(l_payload["data"]["installed"]) == 14
+    assert len(l_payload["data"]["bundled"]) == 8
+    assert len(l_payload["data"]["installed"]) == 16
 
     s_code, s_payload = _cli_json(tmp_path, ["skills", "sync", "--target", "claude"])
     assert s_code == 0
     assert s_payload["data"]["has_warnings"] is True
-    assert len(s_payload["data"]["warnings"]) == 7
+    assert len(s_payload["data"]["warnings"]) == 8
 
     sf_code, sf_payload = _cli_json(
         tmp_path, ["skills", "sync", "--target", "claude", "--force"]
     )
     assert sf_code == 0
     assert sf_payload["data"]["has_warnings"] is False
-    assert len(sf_payload["data"]["replaced"]) == 7
+    assert len(sf_payload["data"]["replaced"]) == 8
 
 
 def test_init_no_skills_and_no_docs_and_invalid_modes(tmp_path: Path) -> None:
@@ -327,7 +327,7 @@ def test_thm028_conformance_non_destructive_conflict_safety(tmp_path: Path) -> N
     service = SkillService(tmp_path)
     # Missing files are created cleanly with zero warnings across all modes
     res_fresh = service.sync_skills(target=SkillTarget.agents, conflict_mode=ConflictMode.warn)
-    assert len(res_fresh["created"]) == 7
+    assert len(res_fresh["created"]) == 8
     assert res_fresh["warnings"] == []
 
     # Under warn mode, every pre-existing file is preserved byte-for-byte with a remediation warning
@@ -337,14 +337,14 @@ def test_thm028_conformance_non_destructive_conflict_safety(tmp_path: Path) -> N
 
     res_warn = service.sync_skills(target=SkillTarget.agents, conflict_mode=ConflictMode.warn)
     assert target_file.read_text(encoding="utf-8") == sentinel
-    assert len(res_warn["warnings"]) == 7
+    assert len(res_warn["warnings"]) == 8
     assert all(len(w["suggested_commands"]) >= 1 for w in res_warn["warnings"])
 
     # Under skip mode, pre-existing files are preserved silently with zero warnings
     res_skip = service.sync_skills(target=SkillTarget.agents, conflict_mode=ConflictMode.skip)
     assert target_file.read_text(encoding="utf-8") == sentinel
     assert res_skip["warnings"] == []
-    assert len(res_skip["skipped"]) == 7
+    assert len(res_skip["skipped"]) == 8
 
     # Invalid mode raises ValueError
     with pytest.raises(ValueError, match="Unsupported"):
@@ -437,7 +437,7 @@ def test_consumer_init_keeps_maintainer_policy_local(tmp_path: Path) -> None:
     engine.init_project(project_name="Shop")
     guidance = [tmp_path / "AGENTS.md", *tmp_path.glob(".agents/skills/*/SKILL.md"),
                 *tmp_path.glob(".spec/workflows/*.json")]
-    assert len(guidance) == 15
+    assert len(guidance) == 16
     for path in guidance:
         text = path.read_text(encoding="utf8")
         for marker in ("src/groundcontrol", "engine.repo.", "I013", "I014",

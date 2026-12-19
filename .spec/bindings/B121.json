@@ -6,13 +6,13 @@
   "id": "B121",
   "kind": "class",
   "language": "python",
-  "line_end": 60,
-  "line_start": 49,
+  "line_end": 64,
+  "line_start": 53,
   "path": "src/groundcontrol/ir/models.py",
   "qualified_name": "groundcontrol.ir.models.EdgeType",
   "signature_hash": "e0b9c603a3deab4060cdca9f7b2fa829c7283a6bbb0fa5ec376fcab336714f56",
   "source_hash": "96fc4c35b002cc538f3b342a37ce04c8d82e0e205857da47d69035365b62052f",
   "spec_id": "S017",
   "status": "resolved",
-  "updated_at": "2026-12-15T12:21:50.233106Z"
+  "updated_at": "2026-12-17T18:40:04.519724Z"
 }

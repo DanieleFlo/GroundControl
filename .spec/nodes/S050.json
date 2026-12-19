@@ -1,0 +1,46 @@
+{
+  "created_at": "2026-12-17T18:33:21.283259Z",
+  "history": [],
+  "id": "S050",
+  "kind": "spec",
+  "payload": {
+    "acceptance_criteria": [],
+    "assumptions": [],
+    "constraints": [],
+    "intent": "Document running the project .venv executables directly or setting a writable UV_CACHE_DIR in the verification skill.",
+    "notes": {
+      "category": "dx",
+      "problem": "uv run --no-sync failed on the sandbox interpreter cache with Access denied despite a working project virtual environment.",
+      "source_approval": "APR-034"
+    },
+    "out_of_scope": [],
+    "requirements": [
+      {
+        "id": "R01",
+        "pattern": "ubiquitous",
+        "statement": "The system SHALL document running the project .venv executables directly or setting a writable UV_CACHE_DIR in the verification skill.."
+      }
+    ],
+    "scenarios": [
+      {
+        "and_also": [],
+        "given": "uv run --no-sync failed on the sandbox interpreter cache with Access denied despite a working project virtual environment.",
+        "name": "Approved proposal: Document a Windows fallback for verification without uv cache writes",
+        "then": "Document running the project .venv executables directly or setting a writable UV_CACHE_DIR in the verification skill.",
+        "when": "the behavior described by 'Document a Windows fallback for verification without uv cache writes' is executed"
+      }
+    ],
+    "spec_schema": "sdd-v1"
+  },
+  "policy": {
+    "mode": "mutable",
+    "reason": ""
+  },
+  "provenance": "approval:APR-034",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "groundcontrol.dx",
+  "status": "active",
+  "title": "Document a Windows fallback for verification without uv cache writes",
+  "updated_at": "2026-12-17T18:33:21.283267Z"
+}

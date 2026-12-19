@@ -1,0 +1,23 @@
+{
+  "created_at": "2026-12-16T14:03:57.425754Z",
+  "history": [],
+  "id": "THM045",
+  "kind": "theorem",
+  "payload": {
+    "lean_theorem": "GroundControl.Todos.deletion_guard",
+    "module": "GroundControl.Todos",
+    "path": "formal/GroundControl/Todos.lean",
+    "statement": "Only a matching revision of a new or planned Todo can be deleted. A rejected request leaves its state intact."
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "",
+  "status": "active",
+  "title": "Deletion preserves stale and completed Todos",
+  "updated_at": "2026-12-16T14:03:57.425765Z"
+}

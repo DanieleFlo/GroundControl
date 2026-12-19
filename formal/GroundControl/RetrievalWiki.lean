@@ -170,4 +170,25 @@ theorem protected_agents_md_preserved (manageAgentsMd : Bool) :
     effectiveWriteAgentsMd true none = true := by
   simp [effectiveWriteAgentsMd]
 
+
+/-! ## Persistent compile failure evidence (`S046`) -/
+
+structure WikiCompileFailure where
+  snapshot : String
+  phase : String
+  cause : String
+  deriving DecidableEq, Repr
+
+def recordCompileAttempt (history : List WikiCompileFailure)
+    (failure : Option WikiCompileFailure) : List WikiCompileFailure :=
+  match failure with
+  | none => history
+  | some entry => history ++ [entry]
+
+theorem successful_retry_preserves_compile_failure
+    (history : List WikiCompileFailure) (entry : WikiCompileFailure) :
+    recordCompileAttempt (recordCompileAttempt history (some entry)) none = history ++ [entry] ∧
+    entry ∈ recordCompileAttempt (recordCompileAttempt history (some entry)) none := by
+  simp [recordCompileAttempt]
+
 end GroundControl.RetrievalWiki

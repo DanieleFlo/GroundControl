@@ -1,0 +1,18 @@
+{
+  "ast_hash": "3c03163d568c768d0db3694f0e6361ff2b9075151ceb999b138ec947522c3159",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B279",
+  "kind": "function",
+  "language": "python",
+  "line_end": 125,
+  "line_start": 84,
+  "path": "src/groundcontrol/services/complexity.py",
+  "qualified_name": "groundcontrol.services.complexity.complexity_report",
+  "signature_hash": "eaa34d64883c561efb1d6095cfd65dddf740279fdafc667bf86e88ea110bbb18",
+  "source_hash": "aad69d2c697b5e9938760511d3b3a6a1bbca0645ffb3827fe4812308051a98ea",
+  "spec_id": "S007",
+  "status": "resolved",
+  "updated_at": "2026-12-17T18:47:19.464365Z"
+}

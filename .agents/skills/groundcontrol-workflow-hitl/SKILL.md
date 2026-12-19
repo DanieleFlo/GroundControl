@@ -28,7 +28,7 @@ spec workflow next --task TSK-001 --to specification
 
 `guidance` -> `specification` -> `formalization` -> `spec_compile_red` -> `test_authoring` -> `test_run_red` -> `implementation` -> `verification` -> `code_review` -> `completed`
 
-- Always confirm `spec inspect` fails at `spec_compile_red` before writing implementation code.
+- Run `spec inspect` at `spec_compile_red` and confirm the expected missing-code failure. For frontend-only changes, record an actual failed browser scenario with `spec workflow next --task TSK-001 --to test_authoring --browser-red-evidence browser-red.json`. The JSON report must contain `frontend_only: true`, nonempty `scenario`, `command`, `failure` strings and a nonzero integer `exit_code`.
 - Always confirm new tests fail at `test_run_red` before implementing production logic.
 - Always run a full `code_review` pass (`I013`) before marking a task completed.
 

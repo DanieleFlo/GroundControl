@@ -1,18 +1,18 @@
 {
-  "ast_hash": "23c499c013dcd773a96aeb44d0088482ddcdadbb31e4c24b5af2188a5ad0c830",
+  "ast_hash": "d866fcde359b00a63c139f5eb510a7ca2279408174d29a47c288c1d73f8f66dd",
   "candidates": [],
   "coverage": "direct",
   "dependency_mode": "conservative",
   "id": "B137",
   "kind": "class",
   "language": "python",
-  "line_end": 225,
-  "line_start": 216,
+  "line_end": 241,
+  "line_start": 231,
   "path": "src/groundcontrol/ir/models.py",
   "qualified_name": "groundcontrol.ir.models.TaskTransitionEvent",
   "signature_hash": "2eff7edc98afa7f7df2ef631d0e849b2696399189d49548aee7ba5ef0472fec4",
-  "source_hash": "6762730c6a3e8c9c38c43fea5493e93d3d07108a0cc8d28bf84a6491560daa18",
+  "source_hash": "d9f3fc22a96251402e3186d2e276677e19dea8211a57ebe515af1a6038da043f",
   "spec_id": "S017",
   "status": "resolved",
-  "updated_at": "2026-12-15T12:21:50.337672Z"
+  "updated_at": "2026-12-19T10:23:35.579414Z"
 }

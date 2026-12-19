@@ -12,9 +12,150 @@ from urllib.request import urlopen
 
 from playwright.sync_api import expect, sync_playwright
 
+from groundcontrol.ir.models import TaskRecord
+from groundcontrol.services.engine import GroundControlEngine
+
 ROOT = Path(__file__).resolve().parents[1]
 PYTHON = ROOT / (".venv/Scripts/python.exe" if sys.platform == "win32" else ".venv/bin/python")
 
+
+
+def fresh_mobile_navigation(page, base, project):
+    page.set_viewport_size({"width": 430, "height": 870})
+    page.goto(base + "/")
+    menu = page.get_by_role("button", name="Toggle navigation")
+    expect(menu).to_be_visible(timeout=30000)
+    expect(page.get_by_text("Workflow Tasks", exact=True)).to_be_visible(timeout=30000)
+    sidebar = page.locator(".gc-sidebar")
+    expect(sidebar).not_to_be_in_viewport()
+    menu.click()
+    expect(sidebar).to_be_in_viewport()
+    sidebar.get_by_text("Settings", exact=True).click()
+    expect(page.get_by_text("Appearance & language")).to_be_visible()
+    expect(page.get_by_text("Language: English")).to_be_visible()
+    expect(sidebar).not_to_be_in_viewport()
+    page.set_viewport_size({"width": 1560, "height": 970})
+    page.goto(base + "/")
+    kpis = page.locator(".gc-overview-kpis > .gc-overview-kpi")
+    expect(kpis).to_have_count(6, timeout=30000)
+    expect(page.locator(".gc-sidebar")).to_be_in_viewport()
+    complexity_nav = page.locator('.gc-sidebar a[href="/complexity"]')
+    icon = complexity_nav.locator(".q-icon")
+    expect(icon).to_have_text("assessment")
+    assert icon.evaluate("el => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect().width <= el.getBoundingClientRect().width + 1; }")
+    boxes = kpis.evaluate_all("elements => elements.map(el => el.getBoundingClientRect().top)")
+    assert max(boxes) - min(boxes) < 2
+    kpis.get_by_role("link", name="Open Code Complexity").click()
+    expect(page.get_by_text(re.compile(r"Threshold:"))).to_be_visible()
+
+    # Leave each route immediately after its initial shell attaches, including
+    # a mobile route while the preceding page is still loading its report.
+    for width in (430, 1560, 430, 1560):
+        page.set_viewport_size({"width": width, "height": 870})
+        page.goto(base + "/", wait_until="domcontentloaded")
+        page.goto(base + "/settings", wait_until="domcontentloaded")
+        expect(page.get_by_text("Appearance & language")).to_be_visible(timeout=30000)
+        if width == 430:
+            expect(page.locator(".gc-sidebar")).not_to_be_in_viewport()
+            page.get_by_role("button", name="Toggle navigation").click()
+            expect(page.locator(".gc-sidebar")).to_be_in_viewport()
+        else:
+            expect(page.locator(".gc-sidebar")).to_be_in_viewport()
+
+
+def consistent_previews(page, base, project):
+    engine = GroundControlEngine(project)
+    states = {
+        "proposed": "mutable", "active": "info", "blocked_on_approval": "warning",
+        "completed": "positive", "cancelled": "neutral",
+    }
+    for i in range(65):
+        engine.repo.save_task(TaskRecord(id=f"TSK-UI-{i:03}", goal=f"Browser history {i}",
+                                         workflow_id="feature", stage="guidance",
+                                         state=list(states)[i % len(states)]))
+    engine.repo.rebuild_index()
+    headings = {
+        "Spec Tree Grounding": "/specs", "Code Bindings": "/bindings", "Lean & Formal": "/lean",
+        "Application Tests": "/verification", "Approvals & Notifications": "/approvals",
+        "Code Complexity": "/complexity", "Workflow Tasks": "/workflows", "Verification History": "/verification",
+    }
+
+    def assert_badges(container):
+        colors = []
+        for state, tone in states.items():
+            badge = container.locator(f".gc-workflow-state.gc-badge-{tone}").first
+            expect(badge).to_have_text(state.upper().replace("_", " "))
+            rendered = badge.evaluate("""(el, tone) => {
+                const style = getComputedStyle(el);
+                const expected = document.createElement('span');
+                expected.style.backgroundColor = `var(--gc-badge-${tone}-bg)`;
+                expected.style.color = `var(--gc-badge-${tone}-fg)`;
+                el.append(expected);
+                const token = getComputedStyle(expected);
+                const result = [style.backgroundColor, style.color, token.backgroundColor, token.color];
+                expected.remove();
+                return result;
+            }""", tone)
+            assert rendered[:2] == rendered[2:], (state, rendered)
+            colors.append(rendered[0])
+        assert len(set(colors)) == len(states)
+
+    for dark in (False, True):
+        engine.update_ui_preferences(dark_mode=dark)
+        page.set_viewport_size({"width": 430 if dark else 1560, "height": 870 if dark else 970})
+        page.goto(base + "/")
+        expect(page.locator(".gc-preview-link")).to_have_count(8, timeout=30000)
+        for title, route in headings.items():
+            link = page.get_by_role("link", name=f"Open {title}", exact=True)
+            expect(link).to_have_attribute("href", route)
+            expect(link.locator(".q-icon")).to_have_text("arrow_forward")
+            assert link.evaluate("el => el.getBoundingClientRect().width") >= 32
+            heading = link.locator("..")
+            expect(heading.locator(".gc-preview-title")).to_have_text(title)
+            expect(heading.locator(".gc-preview-title")).not_to_have_attribute("href", re.compile(".*"))
+        assert_badges(page.locator(".gc-task-feed"))
+        first = page.get_by_role("link", name="Open Spec Tree Grounding", exact=True)
+        first.focus()
+        page.keyboard.press("Tab")
+        page.keyboard.press("Shift+Tab")
+        assert first.evaluate("el => el.matches(':focus-visible') && getComputedStyle(el).outlineWidth !== '0px'")
+        if dark:
+            page.get_by_role("link", name="Open Code Complexity", exact=True).tap()
+            expect(page).to_have_url(base + "/complexity")
+        page.goto(base + "/workflows")
+        expect(page.locator(".gc-workflow-state").first).to_be_visible(timeout=30000)
+        assert_badges(page)
+        page.goto(base + "/tasks/TSK-UI-064")
+        expect(page.locator(".gc-workflow-state")).to_have_text("CANCELLED", timeout=30000)
+
+    page.goto(base + "/")
+    feed = page.locator(".gc-task-feed")
+    records = feed.locator('a[href^="/tasks/"]')
+    expect(records).to_have_count(15, timeout=30000)
+    expected_order = [task.id for task in engine.task_feed(offset=0, limit=1000)["items"]]
+    seen = []
+    while True:
+        current = records.evaluate_all("links => links.map(link => link.getAttribute('href').split('/').pop())")
+        assert len(current) <= 45
+        seen.extend(task for task in current if task not in seen)
+        if not page.get_by_role("button", name="Load more").is_visible():
+            break
+        feed.scroll_into_view_if_needed()
+        feed.hover()
+        page.mouse.wheel(0, 100000)
+        page.wait_for_function("""previous => {
+            const ids = [...document.querySelectorAll('.gc-task-feed a[href^="/tasks/"]')]
+                .map(el => el.getAttribute('href').split('/').pop());
+            return ids.length !== previous.length || ids[0] !== previous[0];
+        }""", arg=current)
+    assert seen == expected_order
+    expect(page.get_by_text(re.compile("End of list"))).to_be_visible()
+    anchor = records.first.get_attribute("href")
+    engine.repo.save_task(TaskRecord(id="TSK-UI-NEW", goal="New task during refresh", workflow_id="feature", stage="guidance"))
+    expect(page.get_by_text(re.compile(rf"of {len(expected_order) + 1} tasks"))).to_be_visible(timeout=10000)
+    expect(records.first).to_have_attribute("href", anchor)
+    page.get_by_role("button", name="Previous tasks").click()
+    expect(records.first).not_to_have_attribute("href", anchor)
 
 def hierarchy(page, base, project):
     start = time.monotonic()
@@ -157,8 +298,9 @@ def main():
             failures = []
             with sync_playwright() as pw:
                 browser = pw.chromium.launch(channel="chrome", headless=True)
-                for test in (graph, hierarchy):
-                    page = browser.new_page(viewport={"width": 1560, "height": 970})
+                for test in (fresh_mobile_navigation, graph, hierarchy, consistent_previews):
+                    page = browser.new_page(viewport={"width": 1560, "height": 970},
+                                            has_touch=test is consistent_previews)
                     page.set_default_timeout(6000)
                     try:
                         test(page, base, project)

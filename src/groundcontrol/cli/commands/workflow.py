@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import typer
 
-from groundcontrol.cli.runtime import emit_ok, fail_command, get_runtime
+from groundcontrol.cli.runtime import emit_ok, fail_command, get_runtime, read_json_input
 from groundcontrol.ir.models import InstructionPriority, PolicyMode
 
 instructions_app = typer.Typer(help="Manage and query persistent agent instructions.")
@@ -172,18 +174,25 @@ def workflow_next(
     to: str | None = typer.Option(None, "--to", help="Target stage ID."),
     outcome: str = typer.Option("done", "--outcome", help="Stage outcome."),
     reason: str = typer.Option("", "--reason", help="Transition rationale."),
+    browser_red_evidence: Path | None = typer.Option(None, "--browser-red-evidence", help="JSON report of a failing frontend-only browser scenario."),
     human_gate: bool = typer.Option(
         False, "--human-gate", help="Require explicit human approval in the frontend."
     ),
 ) -> None:
     """Transition a task to the next stage."""
     try:
+        evidence = None
+        if browser_red_evidence is not None:
+            evidence = read_json_input(browser_red_evidence)
+            if not isinstance(evidence, dict):
+                raise ValueError("Browser red evidence must be a JSON object.")
         result = get_runtime(ctx).engine().workflows.transition(
             task_id,
             to_stage=to,
             outcome=outcome,
             reason=reason,
             require_human_gate=human_gate,
+            browser_red_evidence=evidence,
         )
     except ValueError as exc:
         fail_command(ctx, "workflow.next", str(exc), code=1)

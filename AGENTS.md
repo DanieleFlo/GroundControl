@@ -1,6 +1,6 @@
 # GroundControl — Repository Agent Protocol
 
-> Generated deterministically from GroundControl IR (Snapshot: `2c32f2508d12`). Regenerate via the Frontend (`Docs & Reports -> Generate Docs & AGENTS.md`) or `spec wiki compile`.
+> Generated deterministically from GroundControl IR (Snapshot: `5e1269e7b7be`). Regenerate via the Frontend (`Docs & Reports -> Generate Docs & AGENTS.md`) or `spec wiki compile`.
 
 Machine-first infrastructure for AI-assisted software development with structured specs, Lean 4 formalization, continuous verification, HITL approvals, and NiceGUI dashboard.
 
@@ -34,6 +34,7 @@ Specialized GroundControl skills live under `.agents/skills/` (and optionally `.
 | `groundcontrol-llm-wiki` | `.agents/skills/groundcontrol-llm-wiki/SKILL.md` | Working with GroundControl's Karpathy 3-Layer LLM Wiki (`docs/raw/`, `docs/wiki/`, `docs/index.md`, `docs/log.md`), token-efficient progressive retrieval (`spec wiki query`, `spec wiki read`), deterministic compilation (`spec wiki compile`), and health linting (`spec wiki lint`). Activate before reading large docs or after modifying specs/code. |
 | `groundcontrol-review-release` | `.agents/skills/groundcontrol-review-release/SKILL.md` | Executing the mandatory `I013` Clean Code & Law of Demeter review pass, full verification gate (`pytest` at 100% coverage with `-W error::ResourceWarning`, `ruff check .`, `spec run`, `spec wiki compile`, `spec wiki lint`), and `commit_and_push` (`I014`). Activate before completing any workflow task or committing/pushing changes. |
 | `groundcontrol-sdd-specs` | `.agents/skills/groundcontrol-sdd-specs/SKILL.md` | Authoring and updating standardized SDD v1 specifications (OpenSpec + EARS + RFC 2119 + Given/When/Then + Design-by-Contract) and enforcing Trunk-Branch-Leaf grounding (`S023`). Activate when creating or modifying spec, contract, invariant, constraint, requirement, or decision nodes. |
+| `groundcontrol-todos` | `.agents/skills/groundcontrol-todos/SKILL.md` | Triage multimedia Todos, inspect ordered evidence, draft or revise structured plans and link verified work. Use for Todo IDs (TD-...), screenshot-based feedback, state-filtered search and completion. |
 | `groundcontrol-workflow-hitl` | `.agents/skills/groundcontrol-workflow-hitl/SKILL.md` | Mandatory task-first workflow execution (`spec workflow start\|current\|next\|tasks`), stage gates, HITL approval handling (exit code 3), and reporting agent DX friction via `spec suggest`. Activate before any non-trivial change or when encountering protected specs. |
 
 ## Mandatory Repository Instructions

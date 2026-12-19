@@ -3,18 +3,18 @@ id: S028
 kind: contract
 category: entities
 scope: groundcontrol.skills
-revision: 4
+revision: 5
 status: active
 effective_policy: mutable
 policy_source: S028
-snapshot: 2c32f2508d12
+snapshot: 5e1269e7b7be
 ---
 
 # S028 — Single-Command Non-Destructive Project Init, Bundled Agent Skills, and AGENTS.md Skill Discovery
 
 Bootstrap a complete GroundControl workspace in one command (groundcontrol init / spec init) with .spec/ storage, base LLM Wiki docs, bundled core agent skills (.agents/skills/ and optional .claude/skills/), AGENTS.md skill index, and strict non-destructive per-file conflict warnings with actionable remediation commands.
 
-- **Kind:** `contract` | **Status:** `active` | **Revision:** `4`
+- **Kind:** `contract` | **Status:** `active` | **Revision:** `5`
 - **Scope:** `groundcontrol.skills` | **Effective Policy:** `mutable` (from `S028`)
 
 ## Purpose
@@ -73,7 +73,7 @@ WHEN initializing a consumer project, GroundControl SHALL install usage guidance
 #### Scenario: Fresh project single-command init
 - **GIVEN** an empty project directory without .spec/, docs/, .agents/skills/, or AGENTS.md
 - **WHEN** groundcontrol init is executed with default options
-- **THEN** .spec/config.json, default workflows, base docs/ wiki files, all 7 bundled core skills under .agents/skills/, and AGENTS.md listing every skill path are created with zero warnings
+- **THEN** .spec/config.json, default workflows, base docs/ wiki files, all bundled core skills including groundcontrol-todos under .agents/skills/, and AGENTS.md listing every skill path are created with zero warnings
 
 #### Scenario: Pre-existing AGENTS.md and skill files protected
 - **GIVEN** a project directory that already contains AGENTS.md and one or more skill files

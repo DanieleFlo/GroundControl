@@ -2,8 +2,10 @@
 
 import ast
 from collections import defaultdict
+from pathlib import PurePosixPath
 
 from groundcontrol.ir.models import Diagnostic
+from groundcontrol.services.symbol_resolvers import C_FAMILY_EXTENSIONS
 from groundcontrol.storage.repository import SpecRepository
 
 _DECISIONS = (
@@ -77,3 +79,47 @@ def measure_files(repo: SpecRepository) -> tuple[list[dict], list[Diagnostic]]:
                 )
             )
     return sorted(rows, key=lambda row: -row["score"]), errors
+
+
+def complexity_report(repo: SpecRepository) -> dict:
+    """Present the verification metric and unmeasurable source paths without changing the gate."""
+    rows, errors = measure_files(repo)
+    config = repo.load_config()
+    exceeded = {d.location for d in errors if d.code == "E504"}
+    files = {
+        row["path"]: {**row, "status": "exceeded" if row["path"] in exceeded else "within limit"}
+        for row in rows
+    }
+    for diagnostic in errors:
+        if diagnostic.code == "E505":
+            files[diagnostic.location] = {
+                "path": diagnostic.location,
+                "score": None,
+                "status": diagnostic.message,
+            }
+    source_paths = {binding.path for binding in repo.list_bindings()}
+    for name in config.required_coverage_paths:
+        root = repo.resolve_project_path(name)
+        if root and root.exists():
+            paths = [root] if root.is_file() else root.rglob("*")
+            source_paths.update(
+                repo.relative_posix(path)
+                for path in paths
+                if path.is_file() and path.suffix.lower() in C_FAMILY_EXTENSIONS
+            )
+    for path in source_paths:
+        if PurePosixPath(path).suffix.lower() in C_FAMILY_EXTENSIONS:
+            files.setdefault(
+                path,
+                {
+                    "path": path,
+                    "score": None,
+                    "status": "Complexity measurement is available for Python only",
+                },
+            )
+    return {
+        "limit": config.complexity_limit,
+        "maximum": max((row["score"] for row in rows), default=None),
+        "exceeded": len(exceeded),
+        "files": [files[path] for path in sorted(files)],
+    }

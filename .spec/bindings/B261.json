@@ -1,0 +1,18 @@
+{
+  "ast_hash": "1b764f1a7f21fdce2e4137534e31fe577b5fffa1a38a0d4e9f2fd4dc90027d48",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B261",
+  "kind": "function",
+  "language": "python",
+  "line_end": 132,
+  "line_start": 118,
+  "path": "src/groundcontrol/cli/commands/todo.py",
+  "qualified_name": "groundcontrol.cli.commands.todo.transition",
+  "signature_hash": "a62a5845453d7b164c5f3e799c091babf315e548c49e22ff98a39ffe25d05fba",
+  "source_hash": "2e9511f1b0d2ee56ba59ed097f0ea8fe8018c275a049d1694cb6bf9116ef6c50",
+  "spec_id": "S044",
+  "status": "resolved",
+  "updated_at": "2026-12-17T09:21:17.101608Z"
+}

@@ -1,0 +1,18 @@
+{
+  "ast_hash": "0853151b054f1658d01d630d0354be875074ff285d03aff4d1251671ffc7ebe6",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B277",
+  "kind": "function",
+  "language": "python",
+  "line_end": 57,
+  "line_start": 8,
+  "path": "src/groundcontrol/dashboard/pages/overview_history.py",
+  "qualified_name": "groundcontrol.dashboard.pages.overview_history.render_verification_history",
+  "signature_hash": "e7271b0a897b877399b298f3164f8fc5f0c8b2926a0635666e89b48c25b4d282",
+  "source_hash": "8e2c102abbd9c1f861c41c75c7c35e11a4e5aa3db375fc9553dad19f597f6d31",
+  "spec_id": "S007",
+  "status": "resolved",
+  "updated_at": "2026-12-19T11:17:37.765155Z"
+}

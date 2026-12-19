@@ -6,13 +6,13 @@
   "id": "B018",
   "kind": "function",
   "language": "python",
-  "line_end": 169,
-  "line_start": 167,
+  "line_end": 171,
+  "line_start": 169,
   "path": "src/groundcontrol/cli/app.py",
   "qualified_name": "groundcontrol.cli.app.guide",
   "signature_hash": "591a75af29c9577f2f3b6b162d6619d0f0203e09463911e606f8f6e8af8679d0",
   "source_hash": "1e8ee42ed5b2a82a7327d29de5cac5144273387be71b944bbdd7f665f345f3d0",
   "spec_id": "S008",
   "status": "resolved",
-  "updated_at": "2026-12-15T17:12:37.531268Z"
+  "updated_at": "2026-12-16T10:22:32.644133Z"
 }

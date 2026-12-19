@@ -483,18 +483,35 @@ class WikiService:
                 raise OSError(f"Cannot publish wiki page {target.name}: {exc}") from exc
         return sum(source is None for source in updates.values())
 
+    def record_compile_failure(self, snapshot: str, phase: str, cause: Exception) -> None:
+        """Append failure evidence independently of subsequent compile attempts."""
+        details = [f"Phase: {phase}", f"Cause: {type(cause).__name__}: {' '.join(str(cause).splitlines())}"]
+        try:
+            self.append_log("compile_failed", f"Failed LLM Wiki compile for snapshot {snapshot}", details)
+        except OSError as log_error:
+            cause.add_note(f"Could not record wiki compile failure: {log_error}")
+
     def compile_wiki(
         self, *, log_event: bool = True, include_agents_md: bool = True
     ) -> dict[str, Any]:
         """Compile all IR nodes, synthesized views, `docs/index.md`, and optionally root `AGENTS.md`."""
-        self.ensure_structure()
         snap = self.repo.compute_snapshot()
-        with tempfile.TemporaryDirectory(dir=self.docs_root(), prefix=".wiki-") as directory:
-            stage = Path(directory)
-            expected = self._stage_pages(stage, snap)
-            idx_info = self.rebuild_index_md(_stage=stage)
-            agents_info = self.compile_agents_md(_stage=stage) if include_agents_md else None
-            pruned = self._publish_pages(stage, expected, include_agents_md)
+        phase = "prepare"
+        try:
+            self.ensure_structure()
+            with tempfile.TemporaryDirectory(dir=self.docs_root(), prefix=".wiki-") as directory:
+                stage = Path(directory)
+                phase = "stage_pages"
+                expected = self._stage_pages(stage, snap)
+                phase = "index"
+                idx_info = self.rebuild_index_md(_stage=stage)
+                phase = "agents"
+                agents_info = self.compile_agents_md(_stage=stage) if include_agents_md else None
+                phase = "publish"
+                pruned = self._publish_pages(stage, expected, include_agents_md)
+        except Exception as exc:
+            self.record_compile_failure(snap, phase, exc)
+            raise
         if log_event:
             details = [
                 f"Overviews: {idx_info['counts']['overviews']}, Entities: {idx_info['counts']['entities']}, "

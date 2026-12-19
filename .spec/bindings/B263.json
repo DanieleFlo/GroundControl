@@ -1,0 +1,18 @@
+{
+  "ast_hash": "94091e1256dd630a84aef758012e2eafa51114a89b2e5b1a2b25e0c5020775e1",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B263",
+  "kind": "class",
+  "language": "python",
+  "line_end": 21,
+  "line_start": 16,
+  "path": "src/groundcontrol/ir/todos.py",
+  "qualified_name": "groundcontrol.ir.todos.Evidence",
+  "signature_hash": "329cbdfe8e9dca8a01b6f5011d9d3eaecad661adf2fb147d84e9bfee4e5425e4",
+  "source_hash": "513d4a6a023367e245a4725b48a584b9cd86daec64666567b604ac9e69b24ebf",
+  "spec_id": "S044",
+  "status": "resolved",
+  "updated_at": "2026-12-16T10:22:26.018836Z"
+}

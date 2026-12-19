@@ -1,0 +1,23 @@
+{
+  "created_at": "2026-12-19T10:19:38.036627Z",
+  "history": [],
+  "id": "THM048",
+  "kind": "theorem",
+  "payload": {
+    "lean_theorem": "GroundControl.Cli.utf8_json_wire_roundtrip",
+    "module": "GroundControl.Cli",
+    "path": "formal/GroundControl/Cli.lean",
+    "statement": "UTF-8 JSON wire round trip"
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "",
+  "status": "active",
+  "title": "UTF-8 JSON wire round trip",
+  "updated_at": "2026-12-19T10:19:38.036636Z"
+}

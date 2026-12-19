@@ -1,0 +1,18 @@
+{
+  "ast_hash": "fcae747f55337228fa66538c8d29eef87009a76747749c90f404b525d68ca0c7",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B262",
+  "kind": "function",
+  "language": "python",
+  "line_end": 110,
+  "line_start": 97,
+  "path": "src/groundcontrol/dashboard/pages/todos.py",
+  "qualified_name": "groundcontrol.dashboard.pages.todos.register_todo_pages",
+  "signature_hash": "857fb7d702689afcfa7a14ac4bc66a2d4bf5e74d9a204f45c48d250630500869",
+  "source_hash": "a923e7ba06a7e6b3d6a31a2a5acfee49e139c8725147bddf575e7f97c456bc83",
+  "spec_id": "S044",
+  "status": "resolved",
+  "updated_at": "2026-12-17T09:21:17.106362Z"
+}

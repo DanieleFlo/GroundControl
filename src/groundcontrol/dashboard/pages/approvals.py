@@ -267,6 +267,16 @@ def _approvals_view(selected_id: str | None = None) -> None:
             list_container.clear()
             with list_container:
                 if state["tab"] == "notifications":
+                    def mark_all() -> None:
+                        if ctx.read_only:
+                            ui.notify("Disabled in --read-only mode.", type="warning")
+                            return
+                        ctx.engine().approvals.mark_all_notifications_read()
+                        refresh_all()
+
+                    mark_button = ui.button("Mark all read", on_click=mark_all).props("flat no-caps dense")
+                    if ctx.read_only:
+                        mark_button.disable()
                     notifs = eng.approvals.list_notifications()
                     if not notifs:
                         ui.label("No notifications recorded.").classes("text-xs gc-muted italic p-3")
@@ -285,6 +295,10 @@ def _approvals_view(selected_id: str | None = None) -> None:
                                     ui.label(n.title).classes("text-xs font-bold gc-heading")
                                     ui.badge(n.severity.upper(), color="indigo").classes("text-[9px]")
                                 ui.label(n.message).classes("text-xs gc-muted mt-1")
+                                if not n.read:
+                                    ui.label("New").classes("text-xs gc-text-primary")
+                                if n.run_id:
+                                    ui.link(f"View run {n.run_id}", f"/runs/{n.run_id}").classes("gc-link text-xs")
                                 if n.approval_id:
                                     ui.link(f"Open {n.approval_id} ->", f"/approvals/{n.approval_id}").classes(
                                         "text-xs gc-link font-semibold mt-1"

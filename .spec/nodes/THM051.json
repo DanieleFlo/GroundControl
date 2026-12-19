@@ -1,0 +1,23 @@
+{
+  "created_at": "2026-12-19T10:19:40.570513Z",
+  "history": [],
+  "id": "THM051",
+  "kind": "theorem",
+  "payload": {
+    "lean_theorem": "GroundControl.Frontend.named_navigation_shell_preserved",
+    "module": "GroundControl.Frontend",
+    "path": "formal/GroundControl/Frontend.lean",
+    "statement": "Named route shell survives both load outcomes"
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "",
+  "status": "active",
+  "title": "Named route shell survives both load outcomes",
+  "updated_at": "2026-12-19T10:19:40.570521Z"
+}

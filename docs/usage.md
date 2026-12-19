@@ -28,6 +28,11 @@ spec bootstrap
 spec dashboard
 ```
 
+On Windows, if `spec` is not on PATH and the project has a virtual environment,
+use `.\.venv\Scripts\spec.exe bootstrap`. CLI JSON is encoded as UTF-8. For
+legacy shell and Python consumers, set `$env:PYTHONIOENCODING = 'utf-8'` and
+`[Console]::OutputEncoding = [System.Text.Encoding]::UTF8` before reading the output.
+
 The dashboard runs locally. Use a second terminal for CLI commands.
 Initialization creates project configuration and workflows in `.spec/`, a wiki in
 `docs/`, reusable skills in `.agents/skills/` and an agent guide in `AGENTS.md`.
@@ -100,3 +105,51 @@ Changing or removing an active requirement, scenario or constraint through
 an update or a batch requires a rationale and a human decision, even on a
 mutable specification. Check the JSON status for `pending_approval` before
 assuming that any changes have been applied.
+
+## Multimedia Todos
+
+Open **Todos** at `/todos` in the local dashboard. Create a title, then add notes, paste an image or drop multiple files. Use the drag handle or arrow buttons to reorder blocks. Uploads are limited to 256 MiB per media file. Browser playback depends on the codec. The editor saves changes after a short pause. Check the saved indicator before closing the page.
+
+Use **Open page** to navigate to a running frontend. Return to the Todo, select **Share tab**, choose that frontend in the browser picker and use **Capture frame**. By default the original is attached immediately. **Save image** stores the marked rendition and editable shapes. For private material, enable **Redact before uploading** before capturing. In that mode only the final flattened image is uploaded. Cancel discards the private frame. Stop sharing when finished. Localhost or a secure browser context is required for sharing. Pasting and importing work without screen sharing.
+
+To launch a trusted local server from **Open page**, the dashboard operator can define `GROUNDCONTROL_PREVIEWS` as a JSON object in the environment before starting the dashboard. For example, with a static demo in a project subdirectory named `demo`, use the following PowerShell commands.
+
+```powershell
+$env:GROUNDCONTROL_PREVIEWS='{"Demo":{"cwd":"demo","argv":["python","-m","http.server","8310","--bind","127.0.0.1"],"url":"http://127.0.0.1:8310/"}}'
+spec dashboard
+```
+
+Only configure trusted project directories and programs. Use a foreground server, a loopback HTTP URL with an explicit port and no secrets in arguments. Start reuses a listening port. Stop targets only a process the dashboard started. Keep the dashboard on loopback.
+
+### From notes to completed work
+
+```bash
+spec todo create --title "Mobile save button"
+spec todo list --state new
+spec todo show TD-0001
+spec schema --kind todo-plan
+spec todo plan publish TD-0001 --file plan.json --if-revision 1 --dry-run
+spec todo plan publish TD-0001 --file plan.json --if-revision 1
+spec todo plan show TD-0001
+spec todo search "keyboard" --state planned --mode hybrid
+spec todo complete TD-0001 --if-revision 2
+spec todo reopen TD-0001 --if-revision 3
+```
+
+Use the actual ID and most recent revision from the CLI. A conflict requires rereading and merging local changes. Use `spec todo plan save` for a partial draft. Publishing requires nonblank problem and outcome text plus nonempty lists of steps, acceptance criteria and verification checks. For example, save this as `plan.json`.
+
+```json
+{
+  "problem": "The keyboard hides Save.",
+  "outcome": "Save stays reachable.",
+  "steps": ["Adjust the mobile footer."],
+  "acceptance": ["Save is visible when the final field has focus."],
+  "verification": ["Submit the form at 390 px width."]
+}
+```
+
+Use **Cite in plan** or include an optional `evidence` array with objects containing a managed `path`, optional `caption`, `step`, `pin` and `seconds`. `spec todo attach TD-0001 --file photo.png --if-revision 1` copies a media file and returns its relative path. `spec todo edit` accepts a JSON object containing a title, the full ordered blocks array or both. Preserve block IDs. `spec todo plan withdraw` archives the publication and returns a planned item to new. Link work with repeatable `--task` and `--spec` flags at completion or via `spec todo link` and `spec todo unlink`. Links never advance task gates.
+
+Records and media live in the local, ignored `.spec/todos/` directory. Back up the entire directory while idle. No Todo content is included in the compiled wiki or verification snapshot. Search uses SQLite FTS5 locally. To allow transmission of eligible Todo text and queries to the configured embedding provider, explicitly set `GROUNDCONTROL_TODO_EMBEDDINGS=1` in the calling environment and configure the RAG extra. No binary media is embedded. Without opt-in or an available provider, the result reports lexical fallback. Use the Todos scope of Unified Search or repeat `--state` on the CLI to narrow retrieval.
+
+For a browser smoke test, initialize an empty disposable project, run its local dashboard and use `node tests/todo_browser.cjs http://127.0.0.1:8080` with Playwright available. Set `CHROME_BIN` to use an installed Chrome. The test creates a Todo and uses a synthetic capture stream.

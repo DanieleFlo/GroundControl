@@ -1,0 +1,18 @@
+{
+  "ast_hash": "37de2ea22931c571c7ed271cccaadfed9dfa86a55ecd41393f6c2746fe78f3b8",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B290",
+  "kind": "function",
+  "language": "python",
+  "line_end": 75,
+  "line_start": 37,
+  "path": "src/groundcontrol/dashboard/layout.py",
+  "qualified_name": "groundcontrol.dashboard.layout._loading_navigation",
+  "signature_hash": "0493beb352e58eaaa68ed7c3ffc7a3337b332e5290e35db8edf7171670fbb3fb",
+  "source_hash": "d29e3409d35509410319afbd5ba708e68092580be4a9df4422b449a43e0e82b2",
+  "spec_id": "S049",
+  "status": "resolved",
+  "updated_at": "2026-12-19T11:24:20.975430Z"
+}

@@ -216,3 +216,244 @@ def test_conformance_hitl_gates_workflow_bindings_and_ui_prefs_match_lean(tmp_pa
     assert validate_node_payload(NodeKind.spec, {"intent": "WIP"}, status=NodeStatus.draft)["intent"] == "WIP"
     with pytest.raises(ValueError, match="E101 INVALID_SCHEMA"):
         validate_node_payload(NodeKind.spec, {"intent": "Incomplete active"}, status=NodeStatus.active)
+
+
+def test_dx_utf8_json_wire_roundtrip(monkeypatch) -> None:
+    import io
+    import json
+    import sys
+
+    from groundcontrol.cli.output import emit_json
+
+    payload = {"text": "Cafe\u0301 \u2192 \U0001f600"}
+    for pretty in (False, True):
+        binary = io.BytesIO()
+        with io.TextIOWrapper(binary, encoding="cp1252") as stream:
+            with monkeypatch.context() as patch:
+                patch.setattr(sys, "stdout", stream)
+                emit_json(payload, pretty=pretty)
+            assert json.loads(binary.getvalue().decode("utf-8")) == payload
+            assert payload["text"].encode("utf-8") in binary.getvalue()
+    text = io.StringIO()
+    with monkeypatch.context() as patch:
+        patch.setattr(sys, "stdout", text)
+        emit_json(payload)
+    assert json.loads(text.getvalue()) == payload
+
+
+def test_dx_wiki_retry_preserves_compile_failure(tmp_path, monkeypatch) -> None:
+    engine = GroundControlEngine(tmp_path)
+    engine.init_project(project_name="Wiki failure evidence")
+    snapshot = engine.repo.compute_snapshot()
+    for method, phase in (
+        ("_stage_pages", "stage_pages"),
+        ("rebuild_index_md", "index"),
+        ("compile_agents_md", "agents"),
+        ("_publish_pages", "publish"),
+    ):
+
+        def fail(*args, **kwargs):
+            raise OSError("Transient file lock")
+
+        with monkeypatch.context() as patch:
+            patch.setattr(engine.wiki, method, fail)
+            with pytest.raises(OSError, match="Transient file lock"):
+                engine.wiki.compile_wiki()
+        engine.wiki.compile_wiki()
+        evidence = [
+            entry for entry in engine.wiki.read_log() if entry["action"] == "compile_failed"
+        ]
+        assert snapshot in evidence[0]["title"]
+        assert f"Phase: {phase}" in evidence[0]["details"]
+        assert "Cause: OSError: Transient file lock" in evidence[0]["details"]
+    assert len(evidence) == 4
+    with monkeypatch.context() as patch:
+        patch.setattr(engine.wiki, "_stage_pages", fail)
+        patch.setattr(engine.wiki, "append_log", fail)
+        with pytest.raises(OSError, match="Transient file lock") as error:
+            engine.wiki.compile_wiki()
+        assert any("Could not record" in note for note in error.value.__notes__)
+
+
+def test_dx_browser_red_evidence_is_validated_and_persisted(tmp_path) -> None:
+    import json
+
+    from typer.testing import CliRunner
+
+    from groundcontrol.cli.app import app
+
+    engine = GroundControlEngine(tmp_path)
+    engine.init_project(project_name="Browser workflow")
+    workflow = engine.workflows
+    legacy_definition = workflow.get_workflow("feature")
+    legacy_stage = legacy_definition.stages["spec_compile_red"]
+    legacy_stage.instructions = [item for item in legacy_stage.instructions if "browser-red-evidence" not in item]
+    workflow.save_workflow(legacy_definition)
+    record = workflow.start_task("feature", "Change dashboard CSS")
+    evidence = {
+        "frontend_only": True,
+        "scenario": "Mobile menu",
+        "command": "browser test",
+        "exit_code": 1,
+        "failure": "Menu is covered",
+    }
+    report = tmp_path / "browser-red.json"
+    report.write_text(json.dumps(evidence), encoding="utf-8")
+    runner = CliRunner()
+    args = [
+        "-p",
+        str(tmp_path),
+        "workflow",
+        "next",
+        "--task",
+        record.id,
+        "--browser-red-evidence",
+        str(report),
+    ]
+    assert runner.invoke(app, args).exit_code != 0
+    for stage in ("specification", "formalization", "spec_compile_red"):
+        workflow.transition(record.id, to_stage=stage)
+    assert any(
+        "browser-red-evidence" in instruction
+        for instruction in workflow.get_current(record.id)["instructions"]
+    )
+    for invalid in (
+        {**evidence, "exit_code": 0},
+        {**evidence, "frontend_only": False},
+        {**evidence, "failure": "  "},
+    ):
+        report.write_text(json.dumps(invalid), encoding="utf-8")
+        assert runner.invoke(app, args).exit_code != 0
+        assert workflow.get_task(record.id).stage == "spec_compile_red"
+    report.write_text("null", encoding="utf-8")
+    assert runner.invoke(app, args).exit_code != 0
+    report.write_text(json.dumps(evidence), encoding="utf-8")
+    result = runner.invoke(app, args)
+    assert result.exit_code == 0, result.output
+    task = engine.get_task(record.id)
+    assert task.stage == "test_authoring"
+    assert task.history[-1].browser_red_evidence.model_dump() == evidence
+    assert workflow.get_current(record.id)["stage"] == "test_authoring"
+
+    import asyncio
+
+    from nicegui.testing import user_simulation
+
+    from groundcontrol.dashboard.app import register_all_pages
+    from groundcontrol.dashboard.state import configure_context
+
+    async def scenario() -> None:
+        async with user_simulation() as user:
+            configure_context(tmp_path, read_only=True)
+            register_all_pages(force=True)
+            await user.open(f"/tasks/{task.id}")
+            await user.should_see("Browser red: Mobile menu (exit 1)", retries=50)
+            await user.should_see("Menu is covered")
+    asyncio.run(scenario())
+
+
+def test_dx_named_navigation_and_mobile_first_shell(tmp_path) -> None:
+    import asyncio
+    import re
+
+    from nicegui import Client, ui
+    from nicegui.testing import user_simulation
+
+    from groundcontrol.dashboard.app import register_all_pages
+    from groundcontrol.dashboard.layout import loading_page
+    from groundcontrol.dashboard.state import configure_context
+
+    engine = GroundControlEngine(tmp_path)
+    engine.init_project(project_name="Mobile UI")
+
+    async def scenario() -> None:
+        async with user_simulation() as user:
+            configure_context(tmp_path, read_only=True)
+            register_all_pages(force=True)
+
+            @ui.page("/shell-failure-dx")
+            @loading_page
+            def fail():
+                raise OSError("Load failed")
+
+            response = await user.http_client.get("/")
+            failed = await user.http_client.get("/shell-failure-dx")
+            for page in (response, failed):
+                client = Client.instances[re.search(r"'client_id': '([^']+)'", page.text)[1]]
+                shell = client.storage["gc_navigation"]
+                assert shell.header in client.elements.values()
+                assert shell.drawer.props["show-if-above"] is True
+                # THM055: responsive opening belongs to the browser. The explicit
+                # initial model avoids NiceGUI's connect-time JavaScript state query.
+                assert shell.drawer.value is False
+                assert len(client.connect_handlers) == 1
+                assert any(
+                    e.props.get("aria-label") == "Toggle navigation"
+                    for e in client.elements.values()
+                )
+                client.delete()
+            client = await user.open("/")
+            await user.should_see("Workflow Tasks", retries=50)
+            shell = client.storage["gc_navigation"]
+            assert shell.header in client.elements.values()
+            assert shell.drawer in client.elements.values()
+            assert shell.sync_label.text == "Sync: Live"
+            client = await user.open("/shell-failure-dx")
+            await user.should_see("Could not load this page.")
+            shell = client.storage["gc_navigation"]
+            assert shell.header in client.elements.values()
+            assert shell.drawer in client.elements.values()
+            assert shell.sync_label.text == "Load failed"
+
+    asyncio.run(scenario())
+
+
+def test_dx_verification_skill_includes_windows_fallback() -> None:
+    from groundcontrol.services.skills import SkillService
+
+    skills = SkillService.list_bundled_skills()
+    content = next(
+        item["content"] for item in skills if item["name"] == "groundcontrol-review-release"
+    )
+    assert "UV_CACHE_DIR" in content
+    assert ".venv\\Scripts\\spec.exe" in content
+    assert ".venv\\Scripts\\pytest.exe" in content
+    assert ".venv\\Scripts\\ruff.exe" in content
+
+
+def test_workflow_tones_match_injective_lean_model() -> None:
+    import asyncio
+
+    from nicegui import ui
+    from nicegui.testing import user_simulation
+
+    from groundcontrol.dashboard.layout import workflow_state_badge
+
+    expected = {
+        "proposed": "mutable",
+        "active": "info",
+        "blocked_on_approval": "warning",
+        "completed": "positive",
+        "cancelled": "neutral",
+    }
+
+    async def scenario() -> None:
+        async with user_simulation() as user:
+            @ui.page("/workflow-tone-conformance")
+            def page() -> None:
+                for state in expected:
+                    workflow_state_badge(state)
+
+            await user.open("/workflow-tone-conformance")
+            actual = {
+                badge.text.lower().replace(" ", "_"): next(
+                    name.removeprefix("gc-badge-") for name in badge.classes
+                    if name.startswith("gc-badge-")
+                )
+                for badge in user.find(ui.badge).elements
+            }
+            assert actual == expected
+            for left, right in itertools.product(expected, repeat=2):
+                assert (actual[left] == actual[right]) == (left == right)
+
+    asyncio.run(scenario())

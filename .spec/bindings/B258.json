@@ -1,0 +1,18 @@
+{
+  "ast_hash": "e4f82bafcca37d79782a29cca4a71983f919d6e3a79a10f6d81851c2d7665ad9",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B258",
+  "kind": "function",
+  "language": "python",
+  "line_end": 59,
+  "line_start": 57,
+  "path": "src/groundcontrol/cli/commands/todo.py",
+  "qualified_name": "groundcontrol.cli.commands.todo.show",
+  "signature_hash": "90fef23f5c57cb5526acbb8c8ccbc11b975b35efcf4da0581cc7643fac45031a",
+  "source_hash": "e04d41d192c422542abbd79b79d330bb42177e3b3759b9c5f41711cfac218c45",
+  "spec_id": "S044",
+  "status": "resolved",
+  "updated_at": "2026-12-17T09:21:17.086421Z"
+}

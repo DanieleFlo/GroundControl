@@ -1,0 +1,18 @@
+{
+  "ast_hash": "0d21054cc9fb8e84ace8e52def57a8b5ff9834fd718639cd37099dcc16c2c6a6",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B282",
+  "kind": "class",
+  "language": "python",
+  "line_end": 228,
+  "line_start": 220,
+  "path": "src/groundcontrol/ir/models.py",
+  "qualified_name": "groundcontrol.ir.models.BrowserRedEvidence",
+  "signature_hash": "0254f61c0feaec163110c6f2b500e42747f021a84e934d4f0d76a78a1c9abbe0",
+  "source_hash": "f9776928ae389e9bea1f156319cd1465d59bb9b761d4d445db4dc21992ef4781",
+  "spec_id": "S047",
+  "status": "resolved",
+  "updated_at": "2026-12-19T10:34:47.398870Z"
+}

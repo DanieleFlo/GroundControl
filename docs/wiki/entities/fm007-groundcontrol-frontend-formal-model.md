@@ -7,7 +7,7 @@ revision: 1
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 2c32f2508d12
+snapshot: 5e1269e7b7be
 ---
 
 # FM007 — GroundControl.Frontend Formal Model
@@ -31,6 +31,13 @@ Formalizes NiceGUI read-only safety, Baseline CSS token compliance, EU EN 301 54
 - `parent_of` → [THM021 — Persistent UI Preferences Snapshot Invariance Theorem](../concepts/thm021-persistent-ui-preferences-snapshot-invariance-theorem.md)
 - `parent_of` → [THM033 — Only pending loads past the delay show a skeleton](../concepts/thm033-only-pending-loads-past-the-delay-show-a-skeleton.md)
 - `parent_of` → [THM039 — Graph path and viewport bounds](../concepts/thm039-graph-path-and-viewport-bounds.md)
+- `parent_of` → [THM045 — Deletion preserves stale and completed Todos](../concepts/thm045-deletion-preserves-stale-and-completed-todos.md)
+- `parent_of` → [THM046 — Agent evidence is independent of stroke samples](../concepts/thm046-agent-evidence-is-independent-of-stroke-samples.md)
+- `parent_of` → [THM047 — Marquee selection is independent of drag direction](../concepts/thm047-marquee-selection-is-independent-of-drag-direction.md)
+- `parent_of` → [THM051 — Named route shell survives both load outcomes](../concepts/thm051-named-route-shell-survives-both-load-outcomes.md)
+- `parent_of` → [THM052 — Narrow viewport initially exposes an accessible menu](../concepts/thm052-narrow-viewport-initially-exposes-an-accessible-menu.md)
+- `parent_of` → [THM054 — Semantic workflow tones distinguish every task state](../concepts/thm054-semantic-workflow-tones-distinguish-every-task-state.md)
+- `parent_of` → [THM055 — Responsive drawer avoids asynchronous initial state request](../concepts/thm055-responsive-drawer-avoids-asynchronous-initial-state-request.md)
 
 ## Backlinks (Referenced By)
 
@@ -40,6 +47,13 @@ Formalizes NiceGUI read-only safety, Baseline CSS token compliance, EU EN 301 54
 - [THM012 — EU EN 301 549 / WCAG 2.1 AA Dual-Theme Contrast Theorem](../concepts/thm012-eu-en-301-549-wcag-2-1-aa-dual-theme-contrast-theorem.md) (`depends_on`)
 - [THM021 — Persistent UI Preferences Snapshot Invariance Theorem](../concepts/thm021-persistent-ui-preferences-snapshot-invariance-theorem.md) (`depends_on`)
 - [THM033 — Only pending loads past the delay show a skeleton](../concepts/thm033-only-pending-loads-past-the-delay-show-a-skeleton.md) (`depends_on`)
+- [THM045 — Deletion preserves stale and completed Todos](../concepts/thm045-deletion-preserves-stale-and-completed-todos.md) (`depends_on`)
+- [THM046 — Agent evidence is independent of stroke samples](../concepts/thm046-agent-evidence-is-independent-of-stroke-samples.md) (`depends_on`)
+- [THM047 — Marquee selection is independent of drag direction](../concepts/thm047-marquee-selection-is-independent-of-drag-direction.md) (`depends_on`)
+- [THM051 — Named route shell survives both load outcomes](../concepts/thm051-named-route-shell-survives-both-load-outcomes.md) (`depends_on`)
+- [THM052 — Narrow viewport initially exposes an accessible menu](../concepts/thm052-narrow-viewport-initially-exposes-an-accessible-menu.md) (`depends_on`)
+- [THM054 — Semantic workflow tones distinguish every task state](../concepts/thm054-semantic-workflow-tones-distinguish-every-task-state.md) (`depends_on`)
+- [THM055 — Responsive drawer avoids asynchronous initial state request](../concepts/thm055-responsive-drawer-avoids-asynchronous-initial-state-request.md) (`depends_on`)
 
 ---
 Navigation: [Wiki Index](../../index.md) | [Project Overview](../overviews/project-overview.md)

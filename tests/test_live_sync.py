@@ -111,8 +111,8 @@ def test_realtime_live_sync_updates_all_pages_non_destructively(tmp_path: Path) 
 
             # 1. Overview `/` updates live when a new workflow task arrives
             await user.open("/")
-            await user.should_see("Active Workflow Tasks", retries=50)
-            await user.should_see("No active tasks")
+            await user.should_see("Workflow Tasks", retries=50)
+            await user.should_see("No workflow tasks yet.")
             task = eng.workflows.start_task("feature", "Live Overview Task")
             _trigger_live_poll(user)
             await user.should_see("Live Overview Task")

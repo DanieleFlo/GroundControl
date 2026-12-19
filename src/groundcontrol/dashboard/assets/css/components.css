@@ -1,4 +1,24 @@
 @layer components {
+  .gc-preview-heading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.25rem;
+    inline-size: 100%;
+  }
+  .gc-preview-title { min-inline-size: 0; overflow-wrap: anywhere; }
+  .gc-preview-link {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 2rem;
+    block-size: 2rem;
+    border-radius: var(--gc-radius-sm);
+    text-decoration: none;
+    transition: background-color var(--gc-transition);
+  }
+  @media (pointer: coarse) {
+    .gc-preview-link { inline-size: 2.5rem; block-size: 2.5rem; }
+  }
   .gc-loading {
     color: var(--gc-fg);
     visibility: hidden;
@@ -267,6 +287,17 @@ body.body--dark {
 
 .gc-link:hover {
   text-decoration: underline;
+}
+
+.gc-preview-link {
+  color: var(--gc-link) !important;
+}
+.gc-preview-link:hover {
+  background-color: var(--gc-surface-subtle);
+}
+.gc-preview-link:focus-visible {
+  outline: 2px solid var(--gc-focus-ring);
+  outline-offset: 2px;
 }
 
 .gc-text-primary {

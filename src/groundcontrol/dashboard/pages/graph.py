@@ -10,6 +10,7 @@ from typing import Any
 from nicegui import ui
 from nicegui.events import EChartPointClickEventArguments
 
+from groundcontrol.config.locales.preferences import GRAPH_LAYOUTS
 from groundcontrol.dashboard.layout import app_shell, loading_page, status_badge
 from groundcontrol.dashboard.state import get_context
 from groundcontrol.ir.models import EdgeType, NodeKind, PolicyMode
@@ -238,7 +239,7 @@ def register_graph_page() -> None:
                 )
                 layout_sel = (
                     ui.select(
-                        {"force": "Force Network", "tree": "Group by role"},
+                        GRAPH_LAYOUTS,
                         value=prefs.graph_layout,
                     )
                     .props("dense outlined")

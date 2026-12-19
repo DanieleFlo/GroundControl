@@ -25,6 +25,11 @@ Always begin with a single bootstrap call before editing files:
 spec bootstrap
 ```
 
+On PowerShell, if `spec` is not on PATH and the local environment already exists,
+run `.\.venv\Scripts\spec.exe bootstrap`. CLI JSON is UTF-8; set
+`$env:PYTHONIOENCODING = 'utf-8'` and `[Console]::OutputEncoding = [System.Text.Encoding]::UTF8`
+when a legacy Python process or PowerShell consumer needs explicit UTF-8.
+
 This returns active rules, current snapshot hash, pending human approvals, active workflow tasks, 3-dimension coverage (`code_pct`, `spec_grounding_pct`, `formal_coverage_pct`), wiki staleness, installed skills, and `next_actions`.
 
 Follow up as needed with:

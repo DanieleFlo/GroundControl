@@ -6,7 +6,11 @@ from datetime import UTC, datetime
 from enum import StrEnum
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
+
+from groundcontrol.config.project import defaults as project_defaults
+from groundcontrol.config.project import embedding as embedding_defaults
+from groundcontrol.config.ui import preferences as ui_defaults
 
 
 def utc_now() -> str:
@@ -213,7 +217,19 @@ class WorkflowDefinition(BaseModel):
     policy: PolicyMode = PolicyMode.mutable
 
 
+class BrowserRedEvidence(BaseModel):
+    """A failed browser scenario submitted for a frontend-only compile-red phase."""
+
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True, strict=True)
+    frontend_only: Literal[True]
+    scenario: str = Field(min_length=1)
+    command: str = Field(min_length=1)
+    exit_code: int
+    failure: str = Field(min_length=1)
+
+
 class TaskTransitionEvent(BaseModel):
+    browser_red_evidence: BrowserRedEvidence | None = None
     requirement_change: dict[str, Any] | None = None
     timestamp: str = Field(default_factory=utc_now)
     from_stage: str
@@ -377,21 +393,21 @@ class Lockfile(BaseModel):
 
 
 class TestingConfig(BaseModel):
-    command: list[str] = Field(default_factory=lambda: ["pytest"])
+    command: list[str] = Field(default_factory=lambda: list(project_defaults.TEST_COMMAND))
     cwd: str = "."
-    timeout_seconds: int = 300
-    runner: str = "pytest"
+    timeout_seconds: int = project_defaults.TEST_TIMEOUT
+    runner: str = project_defaults.TEST_RUNNER
     require_nonempty_suite: bool = False
 
 
 class EmbeddingConfig(BaseModel):
-    provider: str = "google-genai"
-    model: str = "gemini-embedding-2-preview"
-    output_dimensionality: int = 768
+    provider: str = embedding_defaults.PROVIDER
+    model: str = embedding_defaults.MODEL
+    output_dimensionality: int = embedding_defaults.DIMENSIONS
     enabled: bool = True
     index_markdown_docs: bool = True
-    chunk_size: int = 1200
-    chunk_overlap: int = 200
+    chunk_size: int = embedding_defaults.CHUNK_SIZE
+    chunk_overlap: int = embedding_defaults.CHUNK_OVERLAP
 
 
 class ExclusionKind(StrEnum):
@@ -420,29 +436,20 @@ class ExclusionRule(BaseModel):
 
 
 class ProjectConfig(BaseModel):
-    complexity_limit: int = Field(default=85, ge=1)
+    complexity_limit: int = Field(default=project_defaults.COMPLEXITY_LIMIT, ge=1)
     schema_version: int = 1
-    project_name: str = "groundcontrol-project"
+    project_name: str = project_defaults.PROJECT_NAME
     description: str = ""
     default_policy: PolicyMode = PolicyMode.mutable
-    docs_dir: str = "docs"
-    formal_dir: str = "formal"
+    docs_dir: str = project_defaults.DOCS_DIR
+    formal_dir: str = project_defaults.FORMAL_DIR
     manage_agents_md: bool = True
     require_lean: bool = False
     require_sdd_schema: bool = False
     required_coverage_paths: list[str] = Field(default_factory=list)
-    required_coverage_extensions: list[str] = Field(default_factory=lambda: [".py"])
+    required_coverage_extensions: list[str] = Field(default_factory=lambda: [project_defaults.COVERAGE_EXTENSION])
     exclusions: list[ExclusionRule] = Field(default_factory=list)
-    approval_modes: dict[str, str] = Field(
-        default_factory=lambda: {
-            "spec_modification": "approval_gated",
-            "formal_modification": "approval_gated",
-            "process_modification": "approval_gated",
-            "workflow_human_gate": "approval_gated",
-            "high_impact_action": "approval_gated",
-            "agent_decision_request": "approval_gated",
-        }
-    )
+    approval_modes: dict[str, str] = Field(default_factory=lambda: dict(project_defaults.APPROVAL_MODES))
     testing: TestingConfig = Field(default_factory=TestingConfig)
     embedding: EmbeddingConfig = Field(default_factory=EmbeddingConfig)
 
@@ -451,11 +458,11 @@ class UiPreferences(BaseModel):
     """Persistent local dashboard viewing preferences stored outside repository snapshots."""
 
     schema_version: int = 1
-    dark_mode: bool = False
-    diff_mode: Literal["side_by_side", "unified", "raw"] = "side_by_side"
-    diff_show_unchanged: bool = False
-    search_mode: Literal["hybrid", "semantic", "lexical"] = "hybrid"
-    graph_depth: int = Field(default=3, ge=1, le=8)
-    graph_layout: Literal["force", "tree"] = "force"
-    report_view: str = "overview"
-    report_format: Literal["markdown", "html", "mermaid", "dot"] = "markdown"
+    dark_mode: bool = ui_defaults.DARK_MODE
+    diff_mode: Literal["side_by_side", "unified", "raw"] = ui_defaults.DIFF_MODE
+    diff_show_unchanged: bool = ui_defaults.DIFF_SHOW_UNCHANGED
+    search_mode: Literal["hybrid", "semantic", "lexical"] = ui_defaults.SEARCH_MODE
+    graph_depth: int = Field(default=ui_defaults.GRAPH_DEPTH, ge=ui_defaults.GRAPH_MIN_DEPTH, le=ui_defaults.GRAPH_MAX_DEPTH)
+    graph_layout: Literal["force", "tree"] = ui_defaults.GRAPH_LAYOUT
+    report_view: str = ui_defaults.REPORT_VIEW
+    report_format: Literal["markdown", "html", "mermaid", "dot"] = ui_defaults.REPORT_FORMAT

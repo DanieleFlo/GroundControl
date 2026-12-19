@@ -1,0 +1,18 @@
+{
+  "ast_hash": "072957b422617a40b458954d52c077e234a2af93c5a2fbbb859b2361c1d031a3",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B264",
+  "kind": "class",
+  "language": "python",
+  "line_end": 31,
+  "line_start": 24,
+  "path": "src/groundcontrol/ir/todos.py",
+  "qualified_name": "groundcontrol.ir.todos.TodoPlan",
+  "signature_hash": "56c350f36972db91b09c2dd7442eed63fac1a49b9fe4aae693f4f7a939297702",
+  "source_hash": "07e5f9e2a8b385d178a6b28a96f69d45558d37cc4939bda224d20f586fe2a844",
+  "spec_id": "S044",
+  "status": "resolved",
+  "updated_at": "2026-12-16T10:22:26.633644Z"
+}

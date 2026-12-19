@@ -1,0 +1,23 @@
+{
+  "created_at": "2026-12-19T10:19:41.442301Z",
+  "history": [],
+  "id": "THM052",
+  "kind": "theorem",
+  "payload": {
+    "lean_theorem": "GroundControl.Frontend.narrow_viewport_navigation_accessible",
+    "module": "GroundControl.Frontend",
+    "path": "formal/GroundControl/Frontend.lean",
+    "statement": "Narrow viewport initially exposes an accessible menu"
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "",
+  "status": "active",
+  "title": "Narrow viewport initially exposes an accessible menu",
+  "updated_at": "2026-12-19T10:19:41.442309Z"
+}

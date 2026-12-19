@@ -6,13 +6,13 @@
   "id": "B119",
   "kind": "class",
   "language": "python",
-  "line_end": 39,
-  "line_start": 34,
+  "line_end": 43,
+  "line_start": 38,
   "path": "src/groundcontrol/ir/models.py",
   "qualified_name": "groundcontrol.ir.models.NodeStatus",
   "signature_hash": "7298ca79697e53d7d5ef0828a0ee86277ee9cb92a01d609212e305b8cbf70b9b",
   "source_hash": "d347b67f472b36869c06ae09fb1f10184c586b1344428c47f621a2dcd8c5d8e2",
   "spec_id": "S017",
   "status": "resolved",
-  "updated_at": "2026-12-15T12:21:50.215760Z"
+  "updated_at": "2026-12-17T18:40:04.508836Z"
 }

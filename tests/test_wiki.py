@@ -253,7 +253,9 @@ def test_interrupted_publication_preserves_previous_wiki(tmp_path, monkeypatch):
     eng = GroundControlEngine(tmp_path)
     eng.init_project(project_name="Preserved")
     eng.wiki.compile_wiki()
-    prior = {p: p.read_bytes() for p in tmp_path.rglob("*.md")}
+    log = eng.wiki.log_path()
+    prior_log = log.read_bytes()
+    prior = {p: p.read_bytes() for p in tmp_path.rglob("*.md") if p != log}
     eng.create_node(node_id="S901", kind=NodeKind.spec, title="New page")
     original = Path.write_text
 
@@ -267,7 +269,12 @@ def test_interrupted_publication_preserves_previous_wiki(tmp_path, monkeypatch):
         result = runner.invoke(app, ["-p", str(tmp_path), "wiki", "compile"])
         assert result.exit_code == 1
         assert "s901-new-page.md" in result.stdout
-        assert {p: p.read_bytes() for p in tmp_path.rglob("*.md")} == prior
+        assert {p: p.read_bytes() for p in tmp_path.rglob("*.md") if p != log} == prior
+
+    first_failure_log = log.read_bytes()
+    assert first_failure_log.startswith(prior_log)
+    assert eng.wiki.read_log()[0]["action"] == "compile_failed"
+    assert "Phase: stage_pages" in eng.wiki.read_log()[0]["details"]
 
     replace = Path.replace
 
@@ -279,4 +286,6 @@ def test_interrupted_publication_preserves_previous_wiki(tmp_path, monkeypatch):
     monkeypatch.setattr(Path, "replace", fail_index)
     with pytest.raises(OSError, match="index.md"):
         eng.wiki.compile_wiki()
-    assert {p: p.read_bytes() for p in tmp_path.rglob("*.md")} == prior
+    assert {p: p.read_bytes() for p in tmp_path.rglob("*.md") if p != log} == prior
+    assert log.read_bytes().startswith(first_failure_log)
+    assert "Phase: publish" in eng.wiki.read_log()[0]["details"]

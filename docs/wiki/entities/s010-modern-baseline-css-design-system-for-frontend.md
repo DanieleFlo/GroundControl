@@ -7,7 +7,7 @@ revision: 2
 status: active
 effective_policy: mutable
 policy_source: S010
-snapshot: 2c32f2508d12
+snapshot: 5e1269e7b7be
 ---
 
 # S010 — Modern Baseline CSS Design System for Frontend
@@ -70,6 +70,7 @@ Dashboard Python files MUST NOT contain hardcoded non-adaptive Tailwind color cl
 - [DOM003 — Frontend Dashboard (NiceGUI)](../entities/dom003-frontend-dashboard-nicegui.md) (`parent_of`)
 - [S012 — EU Accessibility Compliance (EN 301 549 / WCAG 2.1 AA) and Automated Contrast Auditing](../entities/s012-eu-accessibility-compliance-en-301-549-wcag-2-1-aa-and-automated.md) (`depends_on`)
 - [THM010 — Baseline CSS Cascade Layers & Dark Token Redeclaration Theorem](../concepts/thm010-baseline-css-cascade-layers-dark-token-redeclaration-theorem.md) (`formalizes`)
+- [S051 — Consistent frontend interactions and visual semantics](../entities/s051-consistent-frontend-interactions-and-visual-semantics.md) (`refines`)
 
 ---
 Navigation: [Wiki Index](../../index.md) | [Project Overview](../overviews/project-overview.md)

@@ -7,7 +7,7 @@ revision: 1
 status: active
 effective_policy: mutable
 policy_source: DOM003
-snapshot: 2c32f2508d12
+snapshot: 5e1269e7b7be
 ---
 
 # DOM003 — Frontend Dashboard (NiceGUI)
@@ -24,6 +24,7 @@ Frontend Dashboard (NiceGUI)
 - `parent_of` → [S012 — EU Accessibility Compliance (EN 301 549 / WCAG 2.1 AA) and Automated Contrast Auditing](../entities/s012-eu-accessibility-compliance-en-301-549-wcag-2-1-aa-and-automated.md)
 - `parent_of` → [DEC003 — Dedicated Frontend Asset Separation and Unlayered Accessibility Overrides](../comparisons/dec003-dedicated-frontend-asset-separation-and-unlayered-accessibility-.md)
 - `parent_of` → [S021 — Persistent Frontend User Preferences Across Sessions](../entities/s021-persistent-frontend-user-preferences-across-sessions.md)
+- `parent_of` → [S044 — Multimedia Todos, plan publication and agent retrieval](../entities/s044-multimedia-todos-plan-publication-and-agent-retrieval.md) (Capture and plan multimedia feedback in the Todos workspace.)
 
 ## Backlinks (Referenced By)
 

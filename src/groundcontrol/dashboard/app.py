@@ -11,6 +11,7 @@ from nicegui import ui
 
 from groundcontrol.dashboard.pages.approvals import register_approvals_pages
 from groundcontrol.dashboard.pages.bindings import register_bindings_pages
+from groundcontrol.dashboard.pages.complexity import register_complexity_page
 from groundcontrol.dashboard.pages.docs import register_docs_page
 from groundcontrol.dashboard.pages.exclusions import register_exclusions_page
 from groundcontrol.dashboard.pages.graph import register_graph_page
@@ -18,7 +19,9 @@ from groundcontrol.dashboard.pages.instructions import register_instructions_pag
 from groundcontrol.dashboard.pages.lean import register_lean_pages
 from groundcontrol.dashboard.pages.overview import register_overview_page
 from groundcontrol.dashboard.pages.search import register_search_page
+from groundcontrol.dashboard.pages.settings import register_settings_page
 from groundcontrol.dashboard.pages.specifications import register_specifications_pages
+from groundcontrol.dashboard.pages.todos import register_todo_pages
 from groundcontrol.dashboard.pages.verification import register_verification_pages
 from groundcontrol.dashboard.pages.workflows import register_workflows_pages
 from groundcontrol.dashboard.state import configure_context
@@ -38,11 +41,14 @@ def register_all_pages(*, force: bool = False) -> None:
     register_lean_pages()
     register_bindings_pages()
     register_workflows_pages()
+    register_todo_pages()
     register_instructions_page()
     register_exclusions_page()
     register_verification_pages()
     register_search_page()
     register_docs_page()
+    register_complexity_page()
+    register_settings_page()
     _REGISTERED = True
 
 

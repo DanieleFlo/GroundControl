@@ -6,13 +6,13 @@
   "id": "B225",
   "kind": "function",
   "language": "python",
-  "line_end": 52,
-  "line_start": 39,
+  "line_end": 53,
+  "line_start": 40,
   "path": "src/groundcontrol/services/skills.py",
   "qualified_name": "groundcontrol.services.skills.make_conflict_warning",
   "signature_hash": "7f688c9af1c6fb5738308c29f32beeab4b98969b51ad96638df725ffe47e854a",
   "source_hash": "102ba9c8955e9e951df41f16e11a72b7e04554afefd5708ab46ed2ee056884c7",
   "spec_id": "S028",
   "status": "resolved",
-  "updated_at": "2026-12-15T12:21:51.030243Z"
+  "updated_at": "2026-12-16T10:22:33.616319Z"
 }
