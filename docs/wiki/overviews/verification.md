@@ -1,7 +1,7 @@
 ---
 id: overview:verification
 category: overviews
-snapshot: 16c4736785b7
+snapshot: 3db7ac0ccd86
 summary: Latest verification run checks, diagnostics, and test results.
 ---
 
@@ -9,14 +9,14 @@ summary: Latest verification run checks, diagnostics, and test results.
 
 # GroundControl — Verification Report
 
-> Generated deterministically from GroundControl IR | Snapshot: `16c4736785b7`
+> Generated deterministically from GroundControl IR | Snapshot: `3db7ac0ccd86`
 
 
-- **Run ID:** `R091`
-- **Result:** `FAILED`
-- **Snapshot:** `0bf40edf8772`
-- **Duration:** `91.301s`
-- **Lock Updated:** `False`
+- **Run ID:** `R096`
+- **Result:** `PASSED`
+- **Snapshot:** `4b0a921d41e3`
+- **Duration:** `95.581s`
+- **Lock Updated:** `True`
 
 ## Checks
 
@@ -29,13 +29,42 @@ summary: Latest verification run checks, diagnostics, and test results.
 | `conformance` | `passed` |
 | `lean_build` | `passed` |
 | `required_proofs` | `passed` |
-| `structure` | `failed` |
-| `todo_traceability` | `failed` |
+| `structure` | `passed` |
+| `todo_traceability` | `passed` |
 
 ## Diagnostics
 
-- **[E502] (error)** UNGROUNDED_SPECIFICATION: Active specification 'S058' is ungrounded: no resolved code bindings and no downward path to a code-bound leaf.
-- **[E502] (error)** UNGROUNDED_SPECIFICATION: Active specification 'S059' is ungrounded: no resolved code bindings and no downward path to a code-bound leaf.
-- **[E504] (error)** UNTRACKED_CODE_OR_SPEC_CHANGE: Impacted specification 'S058' (specification added or modified since verified run) is not tracked by an in_progress or done PlanTask in an open Todo.
-- **[E504] (error)** UNTRACKED_CODE_OR_SPEC_CHANGE: Impacted specification 'S059' (specification added or modified since verified run) is not tracked by an in_progress or done PlanTask in an open Todo.
-- **[E702] (error)** SNAPSHOT_CHANGED_DURING_RUN: Snapshot or test inputs changed during verification (0bf40edf8772 -> 426e757bfa0a). Lockfile will not be updated.
+- **[W201] (warning)** SPEC_CHANGED_SINCE_VERIFIED_RUN: Specification S054 changed since last verified run.
+- **[W201] (warning)** SPEC_CHANGED_SINCE_VERIFIED_RUN: Specification S054 changed since last verified run.
+- **[W201] (warning)** SPEC_CHANGED_SINCE_VERIFIED_RUN: Specification S054 changed since last verified run.
+- **[W201] (warning)** SPEC_CHANGED_SINCE_VERIFIED_RUN: Specification S054 changed since last verified run.
+- **[W201] (warning)** SPEC_CHANGED_SINCE_VERIFIED_RUN: Specification S054 changed since last verified run.
+- **[W201] (warning)** SPEC_CHANGED_SINCE_VERIFIED_RUN: Specification S054 changed since last verified run.
+- **[W201] (warning)** SPEC_CHANGED_SINCE_VERIFIED_RUN: Specification S054 changed since last verified run.
+- **[W201] (warning)** SPEC_CHANGED_SINCE_VERIFIED_RUN: Specification S054 changed since last verified run.
+- **[W201] (warning)** SPEC_CHANGED_SINCE_VERIFIED_RUN: Specification S054 changed since last verified run.
+- **[W201] (warning)** SPEC_CHANGED_SINCE_VERIFIED_RUN: Specification S054 changed since last verified run.
+- **[W201] (warning)** SPEC_CHANGED_SINCE_VERIFIED_RUN: Specification S054 changed since last verified run.
+- **[W201] (warning)** SPEC_CHANGED_SINCE_VERIFIED_RUN: Specification S054 changed since last verified run.
+- **[W201] (warning)** SPEC_CHANGED_SINCE_VERIFIED_RUN: Specification S054 changed since last verified run.
+- **[W201] (warning)** SPEC_CHANGED_SINCE_VERIFIED_RUN: Specification S054 changed since last verified run.
+- **[W201] (warning)** SPEC_CHANGED_SINCE_VERIFIED_RUN: Specification S054 changed since last verified run.
+- **[W201] (warning)** SPEC_CHANGED_SINCE_VERIFIED_RUN: Specification S054 changed since last verified run.
+- **[W201] (warning)** SPEC_CHANGED_SINCE_VERIFIED_RUN: Specification S054 changed since last verified run.
+- **[W201] (warning)** SPEC_CHANGED_SINCE_VERIFIED_RUN: Specification S054 changed since last verified run.
+- **[W201] (warning)** SPEC_CHANGED_SINCE_VERIFIED_RUN: Specification S054 changed since last verified run.
+- **[W201] (warning)** SPEC_CHANGED_SINCE_VERIFIED_RUN: Specification S054 changed since last verified run.
+- **[W201] (warning)** SPEC_CHANGED_SINCE_VERIFIED_RUN: Specification S054 changed since last verified run.
+- **[W201] (warning)** SPEC_CHANGED_SINCE_VERIFIED_RUN: Specification S054 changed since last verified run.
+- **[W201] (warning)** SPEC_CHANGED_SINCE_VERIFIED_RUN: Specification S054 changed since last verified run.
+- **[W201] (warning)** SPEC_CHANGED_SINCE_VERIFIED_RUN: Specification S054 changed since last verified run.
+- **[W201] (warning)** SPEC_CHANGED_SINCE_VERIFIED_RUN: Specification S054 changed since last verified run.
+- **[W201] (warning)** SPEC_CHANGED_SINCE_VERIFIED_RUN: Specification S054 changed since last verified run.
+- **[W201] (warning)** SPEC_CHANGED_SINCE_VERIFIED_RUN: Specification S054 changed since last verified run.
+- **[W201] (warning)** SPEC_CHANGED_SINCE_VERIFIED_RUN: Specification S054 changed since last verified run.
+- **[W201] (warning)** SPEC_CHANGED_SINCE_VERIFIED_RUN: Specification S054 changed since last verified run.
+- **[W201] (warning)** SPEC_CHANGED_SINCE_VERIFIED_RUN: Specification S054 changed since last verified run.
+- **[W202] (warning)** SYMBOL_CHANGED_SINCE_VERIFIED_RUN: Bound symbol 'src/groundcontrol/dashboard/assets/js/flows.js' changed since last verified run.
+- **[W201] (warning)** SPEC_CHANGED_SINCE_VERIFIED_RUN: Specification S054 changed since last verified run.
+- **[W201] (warning)** SPEC_CHANGED_SINCE_VERIFIED_RUN: Specification S054 changed since last verified run.
+- **[W201] (warning)** SPEC_CHANGED_SINCE_VERIFIED_RUN: Specification S054 changed since last verified run.

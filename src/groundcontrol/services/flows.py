@@ -662,26 +662,32 @@ class ProjectFlowService:
         favorite_ids: list[str] | tuple[str, ...] = (),
         *,
         sort_mode: str = "overview",
+        preview_ids: set[str] | None = None,
     ) -> list[dict[str, Any]]:
-        """List lightweight flow summaries sorted for Overview (`out_of_sync -> favorites -> others`) or strip (`favorites` left)."""
+        """List lightweight flow summaries sorted for Overview (`out_of_sync -> favorites -> others`) or strip (`favorites` left).
+
+        `preview_ids` limits the costly preview rendering to those flows; None renders them all.
+        """
         fav_set = set(favorite_ids)
         spec_map, spec_edges, _, _ = self._current_graph_state()
         items: list[dict[str, Any]] = []
         for flow in self.repo.list_flows():
             ver = self._get_version(flow, flow.current_version)
             sync = self.compute_sync_report(flow, ver)
-            hierarchy = build_cluster_hierarchy(
-                ver.nodes,
-                ver.edges,
-                spec_map,
-                spec_edges,
-                node_sync=sync["node_sync"],
-                node_specs_view=sync["node_specs_view"],
-            )
-            macro = hierarchy["levels"][0] if hierarchy["levels"] else {"nodes": [], "edges": []}
-            preview = render_flow_preview_svg(
-                flow.title, macro, is_out_of_sync=sync["is_out_of_sync"]
-            )
+            preview = ""
+            if preview_ids is None or flow.id in preview_ids:
+                hierarchy = build_cluster_hierarchy(
+                    ver.nodes,
+                    ver.edges,
+                    spec_map,
+                    spec_edges,
+                    node_sync=sync["node_sync"],
+                    node_specs_view=sync["node_specs_view"],
+                )
+                macro = hierarchy["levels"][0] if hierarchy["levels"] else {"nodes": [], "edges": []}
+                preview = render_flow_preview_svg(
+                    flow.title, macro, is_out_of_sync=sync["is_out_of_sync"]
+                )
             items.append(
                 {
                     "id": flow.id,
@@ -706,6 +712,36 @@ class ProjectFlowService:
         else:
             items.sort(key=lambda r: (not r["is_out_of_sync"], not r["is_favorite"], r["id"]))
         return items
+
+    def flow_feed(
+        self,
+        favorite_ids: list[str] | tuple[str, ...] = (),
+        *,
+        sort_mode: str = "overview",
+        loaded_ids: list[str] | tuple[str, ...] = (),
+        append: bool = False,
+        limit: int = 45,
+    ) -> dict[str, Any]:
+        """Return table rows in priority order for a batch-loaded table.
+
+        Rows hold the first batch and every loaded flow, plus the next batch when `append` is set.
+        The `strip` mode returns all favorites separately, the only entries with a preview.
+        """
+        split = sort_mode == "strip"
+        flows = self.list_flow_summaries(
+            favorite_ids, sort_mode=sort_mode, preview_ids=set(favorite_ids) if split else set()
+        )
+        favorites = [f for f in flows if f["is_favorite"]] if split else []
+        table = [f for f in flows if not f["is_favorite"]] if split else flows
+        shown = {f["id"] for f in table[:limit]} | set(loaded_ids)
+        if append:
+            unseen = [f["id"] for f in table if f["id"] not in shown]
+            shown.update(unseen[:limit])
+        return {
+            "favorites": favorites,
+            "rows": [f for f in table if f["id"] in shown],
+            "total": len(table),
+        }
 
     def get_flow_detail(
         self,

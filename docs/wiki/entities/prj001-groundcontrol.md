@@ -7,7 +7,7 @@ revision: 1
 status: active
 effective_policy: mutable
 policy_source: project.default
-snapshot: 16c4736785b7
+snapshot: 3db7ac0ccd86
 ---
 
 # PRJ001 — GroundControl

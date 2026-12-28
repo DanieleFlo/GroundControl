@@ -3,18 +3,18 @@ id: S054
 kind: contract
 category: entities
 scope: groundcontrol.flows
-revision: 2
+revision: 5
 status: active
 effective_policy: mutable
 policy_source: DOM003
-snapshot: 16c4736785b7
+snapshot: 3db7ac0ccd86
 ---
 
 # S054 — Project Flows: Multi-Scale Diagrams, Live Sync Drift, Versioning, and HITL Governance
 
 Provide versioned Project Flow diagrams stored canonically under .spec/flows/ with deterministic hierarchy-guided Leiden clustering, vendored elkjs compound layout and semantic zoom, zero-overhead live sync drift detection with git-style diffs, asymmetric human/agent deletion and proposal governance, dedicated /flows page, Overview priority table above Todos, and snapshot-invariant favorites and prompt preferences.
 
-- **Kind:** `contract` | **Status:** `active` | **Revision:** `2`
+- **Kind:** `contract` | **Status:** `active` | **Revision:** `5`
 - **Scope:** `groundcontrol.flows` | **Effective Policy:** `mutable` (from `DOM003`)
 
 ## Purpose
@@ -76,11 +76,11 @@ WHEN an agent proposes a Project Flow (`spec flow propose`) or requests deletion
 
 ### Requirement: REQ-06 (`ubiquitous`)
 
-The `/flows` page SHALL render a vertically scrollable bounded table of non-favorite flows (title, status, creation date, last modified date, and favorite toggle, without previews) above a horizontal preview card strip containing only favorites with clickable star toggles, both above a full-width vendored `elkjs` compound canvas featuring semantic zoom, top-right overlay (version selector, selector of any other version to compare with, sync badge, dates, Copy Sync Prompt button, Delete action), and bottom-right floating specification popover linking to `/specs/{id}`.
+The `/flows` page SHALL render a vertically scrollable bounded table of non-favorite flows (title, status, creation date, last modified date, and favorite toggle, without previews) loaded in batches while scrolling, above a horizontal preview card strip containing every favorite with clickable star toggles, both above a full-width vendored `elkjs` compound canvas featuring semantic zoom, a toolbar whose level and Fit controls combine an icon with a label, a color legend inside the canvas, a top-right overlay (version selector, selector of any other version to compare with, sync badge, dates, and, in the top-right corner of the overlay, icon-only Copy Modify Prompt and Delete actions with accessible names, plus Copy Sync Prompt only WHILE the shown flow is out of sync), and a bottom-right floating specification popover linking to `/specs/{id}`.
 
 ### Requirement: REQ-07 (`ubiquitous`)
 
-The Overview page (`/`) SHALL display a compact Project Flows table directly above the Todos section ordered by priority (Out of Sync first, then Favorites, then Others) showing title, creation date, and last modified date.
+The Overview page (`/`) SHALL display a compact, bounded Project Flows table directly above the Todos section, loaded in batches while scrolling and ordered by priority (Out of Sync first, then Favorites, then Others), showing title, sync status, creation date, and last modified date; flow table rows SHALL identify drift through the status badge and SHALL NOT use a danger background.
 
 ### Requirement: REQ-08 (`ubiquitous`)
 
@@ -89,6 +89,22 @@ Frontend preferences in `.spec/cache/ui_preferences.json` SHALL persist `favorit
 ### Requirement: REQ-09 (`state_driven`)
 
 WHILE a version comparison is active, the `/flows` page SHALL offer Before, Both, and Now views that share one node layout, and SHALL list every change with its untruncated before and now content.
+
+### Requirement: REQ-10 (`state_driven`)
+
+WHILE the canvas camera is at the fit position, the Fit control SHALL be presented and exposed as disabled without losing keyboard focus, and WHEN the user zooms or pans away from it, the control SHALL become enabled with a transition that respects reduced motion.
+
+### Requirement: REQ-11 (`state_driven`)
+
+WHILE a version comparison is active, the overlay SHALL offer a clear button that ends the comparison and returns focus to the comparison selector, and the button SHALL be absent when no comparison is active.
+
+### Requirement: REQ-12 (`state_driven`)
+
+WHILE flows or a diagram are loading, the `/flows` page SHALL show a skeleton that matches the table, favorites strip, and canvas, SHALL show empty-state messages only after the list has loaded, and SHALL keep live refreshes free of skeletons.
+
+### Requirement: REQ-13 (`event_driven`)
+
+WHEN the user zooms in with the wheel or the zoom buttons, the canvas SHALL move to a more detailed level only after the box titles of the current level have reached a readable on-screen size of at least 12 px, whatever the fit zoom of the diagram, SHALL open the new level at a readable size around the boxes being zoomed into, and SHALL let zooming out reach every coarser level; diagrams whose titles are already readable at the fit position SHALL switch relative to the fit zoom.
 
 ## Scenarios
 
@@ -121,6 +137,34 @@ WHILE a version comparison is active, the `/flows` page SHALL offer Before, Both
 - **GIVEN** A non-favorite Project Flow listed in the scrollable table
 - **WHEN** The user activates its star button
 - **THEN** The flow leaves the table and appears in the favorites strip while the open diagram stays unchanged
+
+#### Scenario: Scroll through many flows
+- **GIVEN** A project with 120 non-favorite Project Flows
+- **WHEN** The user scrolls the table to its end
+- **THEN** Every flow appears exactly once in priority order while the table keeps its height
+- **AND** A flow outside the first batch still opens from its own URL
+
+#### Scenario: Fit reflects the camera
+- **GIVEN** A diagram that has just been fitted
+- **WHEN** The user zooms or pans
+- **THEN** The disabled Fit control becomes enabled, and activating it disables it again
+
+#### Scenario: Clear a comparison
+- **GIVEN** Version 4 compared with version 1
+- **WHEN** The user activates the clear button
+- **THEN** Version 4 is shown alone, the button disappears, and the comparison selector receives focus
+
+#### Scenario: Confirm deletion in context
+- **GIVEN** A selected Project Flow in a writable dashboard
+- **WHEN** The user activates Delete
+- **THEN** A centered dialog asks for confirmation while the dimmed page stays visible
+- **AND** Cancelling keeps the flow
+
+#### Scenario: Zoom into a very wide diagram
+- **GIVEN** A diagram so wide that its titles are unreadable at the fit position
+- **WHEN** The user keeps zooming in on one box
+- **THEN** The titles become readable before the level changes, and the more detailed level opens on the same steps with readable titles
+- **AND** Zooming out returns to the coarsest level
 
 ## Assumptions
 
@@ -177,6 +221,7 @@ WHILE a version comparison is active, the `/flows` page SHALL offer Before, Both
 - [THM062 — Project Flows, favorites, and flow prompts leave computeSnapshot invariant](../concepts/thm062-project-flows-favorites-and-flow-prompts-leave-computesnapshot-i.md) (`formalizes`)
 - [THM065 — Before and Now views recover exactly the two compared flow versions](../concepts/thm065-before-and-now-views-recover-exactly-the-two-compared-flow-versi.md) (`formalizes`)
 - [THM066 — Every flow is listed in exactly one of the favorites strip and the flow table](../concepts/thm066-every-flow-is-listed-in-exactly-one-of-the-favorites-strip-and-t.md) (`formalizes`)
+- [THM070 — Growing the flow table keeps order and loaded flows without duplicates](../concepts/thm070-growing-the-flow-table-keeps-order-and-loaded-flows-without-dupl.md) (`formalizes`)
 
 ---
 Navigation: [Wiki Index](../../index.md) | [Project Overview](../overviews/project-overview.md)

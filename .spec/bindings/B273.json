@@ -6,13 +6,13 @@
   "id": "B273",
   "kind": "method",
   "language": "python",
-  "line_end": 747,
-  "line_start": 739,
+  "line_end": 754,
+  "line_start": 746,
   "path": "src/groundcontrol/services/todos.py",
   "qualified_name": "TodoService.link_options",
   "signature_hash": "0300c0c27406f05fbb4351751f2527abda2ec83cd70819dec27d210aa50ef509",
   "source_hash": "7fdbf2ef827301053d1f077bae6c69522ec3960112a224987f7925eba16ffa37",
   "spec_id": "S044",
   "status": "resolved",
-  "updated_at": "2026-12-28T17:59:28.749051Z"
+  "updated_at": "2026-12-28T20:44:47.528341Z"
 }

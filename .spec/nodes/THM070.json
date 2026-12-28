@@ -1,0 +1,23 @@
+{
+  "created_at": "2026-12-28T20:41:33.139039Z",
+  "history": [],
+  "id": "THM070",
+  "kind": "theorem",
+  "payload": {
+    "lean_theorem": "GroundControl.Flows.flow_table_growth_sound",
+    "module": "GroundControl.Flows",
+    "path": "formal/GroundControl/Flows.lean",
+    "statement": "Growing the table by one batch keeps priority order, never duplicates a flow, keeps every loaded flow that still exists, and adds at most one batch of new flows."
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "",
+  "status": "active",
+  "title": "Growing the flow table keeps order and loaded flows without duplicates",
+  "updated_at": "2026-12-28T20:41:33.139049Z"
+}

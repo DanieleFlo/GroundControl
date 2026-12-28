@@ -7,7 +7,7 @@ _LAYOUTS = {
     "/": ("Project Overview", "overview-kpis tasks chart activity"),
     "/approvals": ("Approvals & Notifications", "approval"),
     "/specs": ("Specifications Explorer", "filters specification"),
-    "/flows": ("Project Flows", "filters diagram"),
+    "/flows": ("Project Flows", "flow-table flow-strip diagram"),
     "/lean": ("Lean & Formal Explorer", "kpis filters source"),
     "/bindings": ("Code Bindings & Coverage", "kpis filters binding"),
     "/workflows": ("Agent Workflows", "diagram"),
@@ -64,6 +64,10 @@ def _region(kind: str) -> None:
                     _bar()
                     _bar()
                     _bar()
+    elif kind == "flow-strip":
+        with ui.element("div").classes("gc-loading-strip"):
+            for _ in range(3):
+                _card(kind, 1)
     elif kind in {"chart", "diagram"}:
         _card(kind, 1)
     else:
@@ -81,8 +85,9 @@ def render_skeleton(path: str) -> ui.element:
                     ui.label(title).classes("text-2xl font-bold gc-heading")
                 else:
                     _bar("gc-loading-title")
-                _bar("gc-loading-subtitle")
-            if path != "/workflows":
+                if path != "/flows":
+                    _bar("gc-loading-subtitle")
+            if path not in {"/workflows", "/flows"}:
                 _bar("gc-loading-actions")
         for region in regions.split():
             _region(region)

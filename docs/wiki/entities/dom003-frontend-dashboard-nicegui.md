@@ -7,7 +7,7 @@ revision: 1
 status: active
 effective_policy: mutable
 policy_source: DOM003
-snapshot: 16c4736785b7
+snapshot: 3db7ac0ccd86
 ---
 
 # DOM003 — Frontend Dashboard (NiceGUI)

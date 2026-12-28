@@ -1,6 +1,6 @@
 # GroundControl — LLM Wiki Index
 
-> Content-oriented knowledge catalog compiled from GroundControl IR | Snapshot: `16c4736785b7`
+> Content-oriented knowledge catalog compiled from GroundControl IR | Snapshot: `3db7ac0ccd86`
 > Start here when querying repository knowledge; raw immutable sources live in `raw/`, chronological history in [log.md](log.md).
 
 ## Overviews (7)
@@ -86,7 +86,7 @@
 - [S059 — Return exit code 3 from spec node update when approval is pending](wiki/entities/s059-return-exit-code-3-from-spec-node-update-when-approval-is-pendin.md) — Exit with code 3 from node update whenever the change is queued for approval, and cover it with a CLI test.
 - [T001 — Python-to-Lean 4 Differential Conformance Test Suite](wiki/entities/t001-python-to-lean-4-differential-conformance-test-suite.md) — Verify Python Service Layer behavior conforms to all kernel-checked Lean 4 models across policy inheritance, HITL gates, workflow…
 
-## Concepts (Invariants, Constraints, Theorems) (70)
+## Concepts (Invariants, Constraints, Theorems) (72)
 
 - [S001 — Strict English-Only Repository Language](wiki/concepts/s001-strict-english-only-repository-language.md) — Enforce strict English across every repository source file, CLI response, UI label, test, and specification.
 - [S003 — Acyclic Specification Hierarchy and Conservative Policy Inheritance](wiki/concepts/s003-acyclic-specification-hierarchy-and-conservative-policy-inherita.md) — Maintain a strictly acyclic `parent_of` hierarchy, enforce conservative policy inheritance, and guarantee Trunk-Branch-Leaf grounding…
@@ -158,6 +158,8 @@
 - [THM066 — Every flow is listed in exactly one of the favorites strip and the flow table](wiki/concepts/thm066-every-flow-is-listed-in-exactly-one-of-the-favorites-strip-and-t.md) — Every flow is listed in exactly one of the favorites strip and the flow table
 - [THM067 — Mixing a color with a gray in OKLab keeps its hue](wiki/concepts/thm067-mixing-a-color-with-a-gray-in-oklab-keeps-its-hue.md) — Mixing a color with a gray in OKLab keeps its hue
 - [THM068 — Node update exits with code 3 exactly while its approval is pending](wiki/concepts/thm068-node-update-exits-with-code-3-exactly-while-its-approval-is-pend.md) — Node update exits with code 3 exactly while its approval is pending
+- [THM069 — Blocked tasks resume whatever the order of block and approval](wiki/concepts/thm069-blocked-tasks-resume-whatever-the-order-of-block-and-approval.md) — Blocked tasks resume whatever the order of block and approval
+- [THM070 — Growing the flow table keeps order and loaded flows without duplicates](wiki/concepts/thm070-growing-the-flow-table-keeps-order-and-loaded-flows-without-dupl.md) — Growing the flow table keeps order and loaded flows without duplicates
 
 ## Comparisons & Decisions (3)
 

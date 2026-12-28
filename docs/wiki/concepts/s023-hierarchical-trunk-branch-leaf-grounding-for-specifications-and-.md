@@ -7,7 +7,7 @@ revision: 4
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 16c4736785b7
+snapshot: 3db7ac0ccd86
 ---
 
 # S023 — Hierarchical Trunk-Branch-Leaf Grounding for Specifications and Dual Lean 4 Artifacts

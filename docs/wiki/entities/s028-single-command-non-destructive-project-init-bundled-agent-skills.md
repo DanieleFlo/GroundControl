@@ -7,7 +7,7 @@ revision: 5
 status: active
 effective_policy: mutable
 policy_source: S028
-snapshot: 16c4736785b7
+snapshot: 3db7ac0ccd86
 ---
 
 # S028 — Single-Command Non-Destructive Project Init, Bundled Agent Skills, and AGENTS.md Skill Discovery

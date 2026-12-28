@@ -7,7 +7,7 @@ revision: 2
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 16c4736785b7
+snapshot: 3db7ac0ccd86
 ---
 
 # THM028 — Non-Destructive Single-Command Init and Agent Skill Conflict Safety Theorem

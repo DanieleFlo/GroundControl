@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from groundcontrol.config.ui.preferences import TASK_BATCH_SIZE
 from groundcontrol.ir.flows import FlowEdge, FlowNode, ProjectFlowRecord, get_flow_schema_info
 from groundcontrol.ir.models import (
     ApprovalAction,
@@ -357,6 +358,23 @@ class GroundControlEngine:
         """List Project Flow summaries sorted for Overview or horizontal preview strip."""
         prefs = self.repo.load_ui_preferences()
         return self.flows.list_flow_summaries(prefs.favorite_flow_ids, sort_mode=sort_mode)
+
+    def flow_feed(
+        self,
+        *,
+        sort_mode: str = "overview",
+        loaded_ids: list[str] | tuple[str, ...] = (),
+        append: bool = False,
+    ) -> dict[str, Any]:
+        """Return the batch-loaded Project Flows table and, in strip mode, all favorites."""
+        prefs = self.repo.load_ui_preferences()
+        return self.flows.flow_feed(
+            prefs.favorite_flow_ids,
+            sort_mode=sort_mode,
+            loaded_ids=loaded_ids,
+            append=append,
+            limit=TASK_BATCH_SIZE,
+        )
 
     def get_flow(
         self,

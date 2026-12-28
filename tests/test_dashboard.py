@@ -268,6 +268,7 @@ def test_skeletons_match_route_before_handshake(tmp_path: Path) -> None:
                 "/lean": ["gc-kpi-grid", "gc-fields-filters", "gc-placeholder-source"],
                 "/verification": ["gc-placeholder-chart", "gc-master-pane", "gc-placeholder-run"],
                 "/workflows": ["gc-placeholder-diagram"],
+                "/flows": ["gc-placeholder-flow-table", "gc-loading-strip", "gc-placeholder-diagram"],
                 "/tasks/T1": ["gc-placeholder-diagram", "gc-placeholder-activity"],
                 "/docs": ["gc-fields-tabs", "gc-master-pane", "gc-placeholder-document"],
                 "/search": ["gc-fields-search"],
@@ -277,7 +278,7 @@ def test_skeletons_match_route_before_handshake(tmp_path: Path) -> None:
             for detail, parent in {
                 "/approvals": "/approvals/A1", "/specs/S1": "/specs",
                 "/bindings": "/bindings/B1", "/lean/FM1": "/lean",
-                "/runs/R1": "/verification",
+                "/runs/R1": "/verification", "/flows/FLW-0001": "/flows",
             }.items():
                 layouts[detail] = layouts[parent]
             for path, regions in layouts.items():

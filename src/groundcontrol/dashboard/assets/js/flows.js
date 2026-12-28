@@ -1,3 +1,5 @@
+import { IconButton } from "icon_button";
+
 let elkLoadPromise = null;
 
 function loadElkScript() {
@@ -90,9 +92,21 @@ const CHANGE_LABELS = { added: "New", modified: "Changed", removed: "Removed" };
 const CHIP_PREFIX = { added: "+ ", modified: "~ ", removed: "- " };
 const MIN_ZOOM = 0.1;
 const MAX_ZOOM = 2.6;
+// Box titles are at least 10.8 units high, so they measure 12 px on screen at this zoom.
+const READABLE_ZOOM = 12 / 10.8;
+// Room to read a level before the next one opens: two steps of the zoom buttons.
+const READING_ROOM = 1.6;
+const DEEPEN_RATIO = 1.42;
+const COARSEN_RATIO = 0.7;
 const MIN_VISIBLE_PX = 60;
 const PAIR_PADDING = 12;
 const PAIR_TAG_GAP = 34;
+const ROW_BATCH = 45;
+const COPIED_MS = 1800;
+
+function nearEnd(element) {
+  return element.scrollHeight - element.scrollTop - element.clientHeight <= element.clientHeight;
+}
 
 function chipTone(status, comparing) {
   if (status === "added") return "added";
@@ -214,7 +228,7 @@ const FlowBox = {
 };
 
 export default {
-  components: { FlowBox },
+  components: { FlowBox, IconButton },
   props: {
     token: { type: String, required: true },
     flowid: { type: String, default: "" },
@@ -223,7 +237,12 @@ export default {
   },
   data() {
     return {
-      flows: [],
+      rows: [],
+      favorites: [],
+      totalRows: 0,
+      rowsLoading: false,
+      rowsFailed: false,
+      loaded: false,
       selectedId: "",
       detail: null,
       selectedVersion: null,
@@ -231,16 +250,20 @@ export default {
       viewMode: "both",
       viewModes: VIEW_MODES,
       focusedNodeIds: [],
-      loading: false,
+      loading: true,
+      stageLoading: false,
       error: "",
       toast: "",
+      copiedPrompt: "",
+      changeLimit: ROW_BATCH,
       overlayCollapsed: false,
       layoutNodes: [],
       layoutEdges: [],
       contentW: 900,
       contentH: 520,
       zoom: 1,
-      baseFitZoom: 1,
+      fitTarget: null,
+      dockedPx: 0,
       panX: 32,
       panY: 88,
       dragging: false,
@@ -255,6 +278,7 @@ export default {
       _rafId: null,
       _layoutSeq: 0,
       _detailSeq: 0,
+      _feedSeq: 0,
     };
   },
   computed: {
@@ -265,11 +289,20 @@ export default {
         return {};
       }
     },
-    favoriteFlows() {
-      return this.flows.filter((flow) => flow.is_favorite);
+    rowSummary() {
+      return `${this.rows.length ? 1 : 0}–${this.rows.length} of ${this.totalRows} flows`;
     },
-    otherFlows() {
-      return this.flows.filter((flow) => !flow.is_favorite);
+    visibleChanges() {
+      return this.comparison.changes.slice(0, this.changeLimit);
+    },
+    isFitted() {
+      const target = this.fitTarget;
+      return Boolean(
+        target &&
+          Math.abs(this.zoom - target.zoom) < 0.001 &&
+          Math.abs(this.panX - target.panX) < 0.5 &&
+          Math.abs(this.panY - target.panY) < 0.5
+      );
     },
     comparison() {
       return (this.detail && this.detail.comparison) || null;
@@ -374,11 +407,13 @@ export default {
   async mounted() {
     window.addEventListener("gc-flows-refresh", this.handleExternalRefresh);
     window.addEventListener("resize", this.handleResize);
-    await this.ensureElk();
+    this.ensureElk();
     await this.loadList(this.flowid || "");
   },
   beforeUnmount() {
     this.cancelAnimation();
+    clearTimeout(this._toastTimer);
+    clearTimeout(this._copiedTimer);
     window.removeEventListener("gc-flows-refresh", this.handleExternalRefresh);
     window.removeEventListener("resize", this.handleResize);
   },
@@ -457,7 +492,7 @@ export default {
       });
       if (!resp.ok) {
         const text = await resp.text();
-        throw new Error(text || `HTTP ${resp.status}`);
+        throw Object.assign(new Error(text || `HTTP ${resp.status}`), { status: resp.status });
       }
       return await resp.json();
     },
@@ -468,31 +503,73 @@ export default {
         if (this.toast === msg) this.toast = "";
       }, 2800);
     },
-    async loadList(preferredId = "", silent = false) {
+    async fetchRows({ append = false, alsoLoad = [] } = {}) {
+      const seq = ++this._feedSeq;
+      const loadedIds = [...this.rows.map((flow) => flow.id), ...alsoLoad];
+      const feed = await this.rpc({ action: "feed", loaded_ids: loadedIds, append });
+      if (seq !== this._feedSeq) return;
+      this.rows = feed.rows;
+      this.favorites = feed.favorites;
+      this.totalRows = feed.total;
+      this.rowsFailed = false;
+      this.loaded = true;
+    },
+    async loadMoreRows() {
+      if (this.rowsLoading || this.rows.length >= this.totalRows) return;
+      this.rowsLoading = true;
+      try {
+        await this.fetchRows({ append: true });
+      } catch {
+        this.rowsFailed = true;
+      } finally {
+        this.rowsLoading = false;
+      }
+    },
+    onRowsScroll(event) {
+      if (!this.rowsFailed && nearEnd(event.target)) this.loadMoreRows();
+    },
+    onChangesScroll(event) {
+      if (nearEnd(event.target) && this.changeLimit < this.comparison.changes.length) this.changeLimit += ROW_BATCH;
+    },
+    firstFlowId() {
+      const first = this.favorites[0] || this.rows[0];
+      return first ? first.id : "";
+    },
+    clearSelection() {
+      this.selectedId = "";
+      this.selectedVersion = null;
+      this.resetComparison();
+      this.activeSpec = null;
+      this.currentLevelIdx = 0;
+    },
+    async loadList(preferredId = "", silent = false, alsoLoad = []) {
       if (!silent) this.loading = true;
       this.error = "";
       try {
-        const res = await this.rpc({ action: "list", sort_mode: "strip" });
-        this.flows = res.items || [];
-        let target = preferredId || this.selectedId;
-        if (target && !this.flows.some((f) => f.id === target)) {
-          target = "";
-        }
-        if (!target && this.flows.length) {
-          target = this.flows[0].id;
-        }
-        this.selectedId = target;
-        if (target) {
-          await this.loadDetail(target, this.selectedVersion, this.compareTo, silent);
-        } else {
-          this.detail = null;
-          this.layoutNodes = [];
-          this.layoutEdges = [];
-        }
+        await this.fetchRows({ alsoLoad });
+        await this.openFlow(preferredId || this.selectedId || this.firstFlowId(), silent);
       } catch (err) {
         this.error = String(err.message || err);
       } finally {
         if (!silent) this.loading = false;
+      }
+    },
+    async openFlow(id, silent) {
+      this.selectedId = id;
+      if (!id) {
+        this.detail = null;
+        this.layoutNodes = [];
+        this.layoutEdges = [];
+        return;
+      }
+      try {
+        await this.loadDetail(id, this.selectedVersion, this.compareTo, silent);
+      } catch (err) {
+        // A flow that is unknown or was deleted elsewhere gives way to the first available one.
+        const fallback = this.firstFlowId();
+        if (err.status !== 422 || fallback === id) throw err;
+        this.clearSelection();
+        await this.openFlow(fallback, silent);
       }
     },
     async selectFlow(id) {
@@ -506,42 +583,43 @@ export default {
       if (typeof window !== "undefined" && window.history && window.history.replaceState) {
         window.history.replaceState(null, "", `/flows/${id}`);
       }
-      await this.loadDetail(id, null, null, false);
+      await this.reportErrors(() => this.loadDetail(id));
       this.$nextTick(() => this.fitView(true));
     },
     async loadDetail(id, version = null, compareTo = null, silent = false) {
       const seq = ++this._detailSeq;
+      this.stageLoading = !silent;
       try {
-        const preservedLevel = this.currentLevelIdx;
-        const data = await this.rpc({
-          action: "show",
-          id,
-          version,
-          compare_to: compareTo,
-        });
+        const data = await this.rpc({ action: "show", id, version, compare_to: compareTo });
         if (seq !== this._detailSeq) return;
+        const isFirst = !this.detail;
         this.detail = data;
         this.selectedVersion = data.selected_version;
         const maxIdx = Math.max(0, ((data.hierarchy && data.hierarchy.levels) || []).length - 1);
-        this.currentLevelIdx = Math.min(preservedLevel, maxIdx);
+        this.currentLevelIdx = Math.min(this.currentLevelIdx, maxIdx);
         await this.computeLayout();
-        if (!silent && !this._initialFitDone) {
-          this._initialFitDone = true;
-          this.$nextTick(() => this.fitView(false));
+        if (isFirst) {
+          await this.$nextTick();
+          this.fitView(false);
         }
+      } finally {
+        if (seq === this._detailSeq) this.stageLoading = false;
+      }
+    },
+    async reportErrors(task) {
+      try {
+        await task();
       } catch (err) {
         this.error = String(err.message || err);
       }
     },
     async toggleFavorite(id) {
-      try {
+      await this.reportErrors(async () => {
         const { favorite_flow_ids: favorites } = await this.rpc({ action: "toggle_favorite", id });
-        await this.loadList(this.selectedId, true);
+        await this.loadList(this.selectedId, true, [id]);
         await this.$nextTick();
         this.focusStar(id, favorites.includes(id));
-      } catch (err) {
-        this.error = String(err.message || err);
-      }
+      });
     },
     focusStar(id, isFavorite) {
       // Keyboard focus follows the flow between the table and the favorites strip.
@@ -553,6 +631,7 @@ export default {
       this.compareTo = null;
       this.viewMode = "both";
       this.focusedNodeIds = [];
+      this.changeLimit = ROW_BATCH;
     },
     async onVersionChange(event) {
       const version = Number(event.target.value);
@@ -563,13 +642,19 @@ export default {
       await this.applyComparison(compareTo);
     },
     async onCompareChange(event) {
-      await this.applyComparison(event.target.value ? Number(event.target.value) : null);
+      await this.applyComparison(Number(event.target.value));
+    },
+    async clearComparison() {
+      await this.applyComparison(null);
+      this.$refs.compareSelect.focus();
     },
     async applyComparison(compareTo) {
       this.resetComparison();
       this.compareTo = compareTo;
       this.activeSpec = null;
-      await this.loadDetail(this.selectedId, this.selectedVersion, compareTo, true);
+      await this.reportErrors(() =>
+        this.loadDetail(this.selectedId, this.selectedVersion, compareTo, true)
+      );
       if (this.comparison) {
         // Before and now boxes are side by side only at full detail.
         this.currentLevelIdx = this.levels.length - 1;
@@ -684,6 +769,9 @@ export default {
       const text = this.formatPrompt(templateKey);
       try {
         await navigator.clipboard.writeText(text);
+        this.copiedPrompt = templateKey;
+        clearTimeout(this._copiedTimer);
+        this._copiedTimer = setTimeout(() => (this.copiedPrompt = ""), COPIED_MS);
         this.showToast(`${label} copied to clipboard`);
       } catch {
         this.showToast(`Prompt ready: ${text}`);
@@ -698,18 +786,24 @@ export default {
     async confirmDelete() {
       const id = this.selectedId;
       this.closeDeleteDialog();
-      try {
+      await this.reportErrors(async () => {
         await this.rpc({ action: "delete", id });
-        this.selectedId = "";
-        this.selectedVersion = null;
-        this.resetComparison();
-        this.activeSpec = null;
-        this.currentLevelIdx = 0;
+        this.clearSelection();
         this.showToast(`Deleted ${id}`);
-        await this.loadList("", false);
-      } catch (err) {
-        this.error = String(err.message || err);
-      }
+        await this.loadList();
+        this.$nextTick(() => this.fitView(false));
+      });
+    },
+    levelIcon(index) {
+      if (index === this.levels.length - 1) return "apps";
+      return index ? "grid_view" : "crop_square";
+    },
+    dockedHeight(stageHeight) {
+      // Controls docked at the bottom: always the legend, and the toolbar on narrow screens.
+      const { chrome, legend, toolbar } = this.$refs;
+      if (!chrome) return 0;
+      const tops = [legend, toolbar].map((el) => el.offsetTop).filter((top) => top > stageHeight / 2);
+      return tops.length ? stageHeight - chrome.offsetTop - Math.min(...tops) : 0;
     },
     computeFitTarget() {
       const stage = this.$refs.stage;
@@ -719,9 +813,10 @@ export default {
       const overlay = this.$refs.overlay;
       const safeTop = Math.min(h * 0.42, Math.max(64, overlay ? overlay.offsetHeight + 24 : 172));
       const safeRight = 24;
-      const safeBottom = 46;
+      this.dockedPx = this.dockedHeight(h);
+      const safeBottom = this.dockedPx + 16;
       const availW = Math.max(240, w - safeLeft - safeRight);
-      const availH = Math.max(200, h - safeTop - safeBottom);
+      const availH = Math.max(120, h - safeTop - safeBottom);
       const scaleX = availW / Math.max(220, this.contentW);
       const scaleY = availH / Math.max(160, this.contentH);
       const nextZoom = Math.max(MIN_ZOOM, Math.min(1.18, scaleX, scaleY));
@@ -731,7 +826,7 @@ export default {
     },
     fitView(animate = true) {
       const target = this.computeFitTarget();
-      this.baseFitZoom = target.zoom;
+      this.fitTarget = target;
       return this.animateCamera(target.zoom, target.panX, target.panY, animate ? 320 : 0);
     },
     keepGraphInView() {
@@ -750,14 +845,57 @@ export default {
       this.panX += closest.x;
       this.panY += closest.y;
     },
-    async changeLevel(idx) {
+    titledBoxes() {
+      // A cluster that draws its steps counts as those steps.
+      return this.visibleNodes.flatMap((node) => {
+        const children = (node.laidChildren || []).filter(this.isVisible);
+        return children.length
+          ? children.map((child) => ({ ...child, member_ids: [child.id] }))
+          : [{ ...node, member_ids: node.member_ids || [node.id] }];
+      });
+    },
+    nearestBox(boxes, x, y) {
+      const distance = (box) =>
+        Math.hypot(
+          Math.max(box.x - x, 0, x - box.x - box.width),
+          Math.max(box.y - y, 0, y - box.y - box.height)
+        );
+      return boxes.reduce((best, box) => (distance(box) < distance(best) ? box : best));
+    },
+    stepsAt(anchorX, anchorY) {
+      const boxes = this.titledBoxes();
+      if (!boxes.length) return [];
+      return this.nearestBox(boxes, (anchorX - this.panX) / this.zoom, (anchorY - this.panY) / this.zoom).member_ids;
+    },
+    async frameSteps(stepIds, anchorX, anchorY) {
+      // Show the middle one of the given steps at a readable size, near the point being zoomed into.
+      const boxes = this.titledBoxes().filter((box) => box.member_ids.some((id) => stepIds.includes(id)));
+      this.fitTarget = this.computeFitTarget();
+      if (!boxes.length || this.fitTarget.zoom >= READABLE_ZOOM) return this.fitView(true);
+      const mean = (center) => boxes.reduce((sum, box) => sum + center(box), 0) / boxes.length;
+      const box = this.nearestBox(
+        boxes,
+        mean((b) => b.x + b.width / 2),
+        mean((b) => b.y + b.height / 2)
+      );
+      const { clientWidth, clientHeight } = this.$refs.stage;
+      const x = Math.max(clientWidth * 0.25, Math.min(clientWidth * 0.75, anchorX));
+      const y = Math.max(clientHeight * 0.4, Math.min(clientHeight * 0.65, anchorY));
+      return this.animateCamera(
+        READABLE_ZOOM,
+        x - (box.x + box.width / 2) * READABLE_ZOOM,
+        y - (box.y + box.height / 2) * READABLE_ZOOM,
+        320
+      );
+    },
+    async changeLevel(idx, frame = () => this.fitView(true)) {
       // Zoom input is ignored until the new level is laid out and framed.
       this._levelChanging = true;
       try {
         this.currentLevelIdx = idx;
         await this.computeLayout();
         await this.$nextTick();
-        await this.fitView(true);
+        await frame();
       } finally {
         this._levelChanging = false;
       }
@@ -769,7 +907,11 @@ export default {
     async applyZoom(nextZoom, anchorX, anchorY) {
       if (this._levelChanging) return;
       this.cancelAnimation();
-      const clamped = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, nextZoom));
+      const fitZoom = this.fitTarget ? this.fitTarget.zoom : 1;
+      const coarsenZoom = fitZoom * COARSEN_RATIO;
+      // A diagram that fits only at the minimum zoom can still zoom out to the coarser level.
+      const minZoom = Math.min(MIN_ZOOM, coarsenZoom * 0.9);
+      const clamped = Math.max(minZoom, Math.min(MAX_ZOOM, nextZoom));
       const zoomingIn = clamped > this.zoom;
       const ratio = clamped / this.zoom;
       this.panX = anchorX - (anchorX - this.panX) * ratio;
@@ -777,11 +919,13 @@ export default {
       this.zoom = clamped;
       this.keepGraphInView();
 
-      const rel = this.zoom / this.baseFitZoom;
-      // Monotonic relative hysteresis: zooming in only advances deeper; zooming out only steps coarser
-      if (zoomingIn && rel > 1.42 && this.currentLevelIdx < this.levels.length - 1) {
-        await this.changeLevel(this.currentLevelIdx + 1);
-      } else if (!zoomingIn && rel < 0.7 && this.currentLevelIdx > 0) {
+      // Monotonic hysteresis: zooming in only advances deeper, and only after the titles were readable;
+      // zooming out only steps coarser.
+      const deepenZoom = fitZoom >= READABLE_ZOOM ? fitZoom * DEEPEN_RATIO : READABLE_ZOOM * READING_ROOM;
+      if (zoomingIn && this.zoom > deepenZoom && this.currentLevelIdx < this.levels.length - 1) {
+        const steps = this.stepsAt(anchorX, anchorY);
+        await this.changeLevel(this.currentLevelIdx + 1, () => this.frameSteps(steps, anchorX, anchorY));
+      } else if (!zoomingIn && this.zoom < coarsenZoom && this.currentLevelIdx > 0) {
         await this.changeLevel(this.currentLevelIdx - 1);
       }
     },
@@ -1004,11 +1148,8 @@ export default {
       }
       const elk = await this.ensureElk();
       if (seq !== this._layoutSeq) return;
-      if (!elk) {
-        this.fallbackLayout(level);
-        return;
-      }
       try {
+        if (!elk) throw new Error("The layout engine is unavailable");
         const mainProj = await this.layoutSingleLevel(elk, level);
         if (seq !== this._layoutSeq) return;
         this.layoutNodes = mainProj.nodes;
@@ -1018,6 +1159,7 @@ export default {
       } catch {
         this.fallbackLayout(level);
       }
+      this.fitTarget = this.computeFitTarget();
     },
   },
   template: `
@@ -1031,7 +1173,16 @@ export default {
       <div v-if="toast" role="status" class="gc-flow-toast">✓ {{ toast }}</div>
     </Transition>
 
-    <div v-if="!flows.length && !loading" class="gc-flow-empty">
+    <div v-if="loading && !loaded" class="gc-loading gc-flow-loading" aria-busy="true">
+      <span class="sr-only" role="status">Loading flows</span>
+      <div class="gc-card gc-placeholder gc-placeholder-flow-table"><div v-for="n in 5" :key="n" class="gc-loading-bar"></div></div>
+      <div class="gc-loading-strip">
+        <div v-for="n in 3" :key="n" class="gc-card gc-placeholder gc-placeholder-flow-strip"><div class="gc-loading-bar"></div><div class="gc-loading-bar"></div></div>
+      </div>
+      <div class="gc-card gc-placeholder gc-placeholder-diagram"><div class="gc-loading-bar gc-loading-caption"></div><div class="gc-loading-bar"></div></div>
+    </div>
+
+    <div v-if="loaded && !totalRows && !favorites.length" class="gc-flow-empty">
       <h2 class="gc-heading" style="margin:0 0 0.35rem;font-size:1.1rem;font-weight:700">No Project Flows Yet</h2>
       <p class="gc-muted" style="margin:0 0 0.75rem;font-size:0.875rem">
         Ask your agent to author a Project Flow using <code>spec flow create</code> or copy the template prompt below.
@@ -1041,11 +1192,11 @@ export default {
       </button>
     </div>
 
-    <template v-else>
+    <template v-else-if="loaded">
       <section class="gc-flow-list" aria-labelledby="gc-flow-others-title">
         <h2 id="gc-flow-others-title" class="gc-flow-section-title">Other Flows</h2>
-        <p v-if="!otherFlows.length" class="gc-flow-meta">All flows are in your favorites.</p>
-        <div v-else ref="table" class="gc-flow-table-scroll">
+        <p v-if="!totalRows" class="gc-flow-meta">All flows are in your favorites.</p>
+        <div v-else ref="table" class="gc-flow-table-scroll" tabindex="0" role="region" aria-label="Other flows" @scroll.passive="onRowsScroll">
           <table class="gc-overview-flows-table">
             <thead>
               <tr>
@@ -1058,10 +1209,10 @@ export default {
             </thead>
             <tbody>
               <tr
-                v-for="item in otherFlows"
+                v-for="item in rows"
                 :key="item.id"
                 class="gc-overview-flows-row"
-                :class="{ 'gc-overview-flows-row-stale': item.is_out_of_sync, 'gc-flow-row-active': item.id === selectedId }"
+                :class="{ 'gc-flow-row-active': item.id === selectedId }"
                 @click="selectFlow(item.id)"
               >
                 <td>
@@ -1091,13 +1242,17 @@ export default {
             </tbody>
           </table>
         </div>
+        <div v-if="totalRows" class="gc-flow-meta gc-flow-row-count">
+          <span role="status">{{ rowsFailed ? 'Could not load more flows.' : rowSummary }}</span>
+          <button v-if="rowsFailed" class="gc-flow-btn" @click="loadMoreRows">Retry</button>
+        </div>
       </section>
 
       <h2 class="gc-flow-section-title">Favorites</h2>
-      <p v-if="!favoriteFlows.length" class="gc-flow-meta">No favorites yet. Use the star in the table to pin a flow here.</p>
+      <p v-if="!favorites.length" class="gc-flow-meta">No favorites yet. Use the star in the table to pin a flow here.</p>
       <div ref="favorites">
       <TransitionGroup name="gc-flow-strip-move" tag="div" class="gc-flow-strip" role="list" aria-label="Favorite flow previews">
-        <div v-for="item in favoriteFlows" :key="item.id" role="listitem" class="gc-flow-card-wrap">
+        <div v-for="item in favorites" :key="item.id" role="listitem" class="gc-flow-card-wrap">
           <button
             class="gc-flow-card"
             :class="{
@@ -1131,23 +1286,35 @@ export default {
       </div>
 
       <div
-        v-if="detail"
+        v-if="detail || stageLoading"
         ref="stage"
         class="gc-flow-stage"
         :class="{ 'gc-flow-stage-stale': isStale }"
+        :aria-busy="stageLoading ? 'true' : 'false'"
       >
-        <div class="gc-flow-toolbar" role="toolbar" aria-label="Diagram zoom controls">
+        <div v-if="stageLoading" class="gc-loading gc-flow-stage-loading">
+          <span class="sr-only" role="status">Loading diagram</span>
+          <div class="gc-loading-bar gc-loading-caption"></div>
+          <div class="gc-flow-stage-loading-boxes"><div v-for="n in 3" :key="n" class="gc-loading-bar"></div></div>
+        </div>
+        <template v-if="detail">
+        <div ref="chrome" class="gc-flow-chrome">
+        <div ref="toolbar" class="gc-flow-toolbar" role="toolbar" aria-label="Diagram zoom controls">
           <button class="gc-flow-btn" @click="zoomBy(1 / 1.2)" aria-label="Zoom out">−</button>
           <span class="gc-flow-meta" style="min-width:40px;text-align:center">{{ zoomPct }}%</span>
           <button class="gc-flow-btn" @click="zoomBy(1.2)" aria-label="Zoom in">+</button>
-          <button class="gc-flow-btn" @click="fitView(true)">Fit</button>
           <button
-            v-for="lvl in levels"
+            class="gc-flow-btn gc-flow-btn-icon gc-flow-btn-fit"
+            :aria-disabled="isFitted ? 'true' : 'false'"
+            @click="isFitted || fitView(true)"
+          ><span class="material-icons" aria-hidden="true">fit_screen</span>Fit</button>
+          <button
+            v-for="(lvl, index) in levels"
             :key="lvl.level"
-            class="gc-flow-btn"
+            class="gc-flow-btn gc-flow-btn-icon"
             :class="{ 'gc-flow-btn-primary': lvl.level === currentLevel.level }"
             @click="stepLevel(lvl.level)"
-          >{{ lvl.name }}</button>
+          ><span class="material-icons" aria-hidden="true">{{ levelIcon(index) }}</span>{{ lvl.name }}</button>
           <div v-if="comparison" class="gc-flow-view-modes" role="group" aria-label="Comparison view">
             <button
               v-for="mode in viewModes"
@@ -1159,19 +1326,44 @@ export default {
             >{{ mode.label }}</button>
           </div>
         </div>
+        <div ref="legend" class="gc-flow-legend" role="note" aria-label="Diagram color legend">
+          <span><strong>Level:</strong> {{ currentLevel.name }}</span>
+          <span v-for="item in legendItems" :key="item.tone" :data-legend="item.tone">
+            <i class="gc-flow-swatch" :class="'gc-flow-swatch-' + item.tone"></i>{{ item.label }}
+          </span>
+          <span>Hover node to trace links</span>
+        </div>
+        </div>
 
         <div ref="overlay" class="gc-flow-overlay" :class="{ 'gc-flow-overlay-stale': isStale, 'gc-flow-overlay-collapsed': overlayCollapsed }">
           <div class="gc-flow-overlay-row">
             <span class="gc-flow-badge" :class="isStale ? 'gc-flow-badge-stale' : 'gc-flow-badge-ok'">
               {{ isStale ? 'Out of Sync (' + detail.sync.drift_count + ')' : 'In Sync' }}
             </span>
-            <button
-              class="gc-flow-btn"
-              style="padding:0.16rem 0.45rem"
-              @click="toggleOverlay"
-              :aria-label="overlayCollapsed ? 'Expand flow metadata panel' : 'Collapse flow metadata panel'"
-              :title="overlayCollapsed ? 'Expand panel' : 'Collapse panel'"
-            >{{ overlayCollapsed ? '▾' : '▴' }}</button>
+            <div class="gc-flow-actions">
+              <template v-if="!overlayCollapsed">
+              <icon-button
+                v-if="isStale" class="gc-flow-btn gc-flow-action" label="Copy sync prompt"
+                :icon="copiedPrompt === 'sync' ? 'check' : 'play_arrow'"
+                @click="copyPrompt('sync', 'Sync prompt')"
+              />
+              <icon-button
+                class="gc-flow-btn gc-flow-action" label="Copy modify prompt"
+                :icon="copiedPrompt === 'modify' ? 'check' : 'edit_note'"
+                @click="copyPrompt('modify', 'Modify prompt')"
+              />
+              <icon-button
+                v-if="!readonly" class="gc-flow-btn gc-flow-btn-danger"
+                label="Delete flow" icon="delete_outline" @click="openDeleteDialog"
+              />
+              </template>
+              <button
+                class="gc-flow-btn"
+                @click="toggleOverlay"
+                :aria-label="overlayCollapsed ? 'Expand flow metadata panel' : 'Collapse flow metadata panel'"
+                :title="overlayCollapsed ? 'Expand panel' : 'Collapse panel'"
+              >{{ overlayCollapsed ? '▾' : '▴' }}</button>
+            </div>
           </div>
           <template v-if="!overlayCollapsed">
             <select
@@ -1187,31 +1379,27 @@ export default {
             <div class="gc-flow-meta">
               Created {{ formatDate(detail.created_at) }} · Updated {{ formatDate(detail.updated_at) }}
             </div>
-            <div class="gc-flow-overlay-row">
-              <button class="gc-flow-btn gc-flow-btn-primary" @click="copyPrompt('sync', 'Sync prompt')">
-                Copy Sync Prompt
-              </button>
-              <button class="gc-flow-btn" @click="copyPrompt('modify', 'Modify prompt')">
-                Modify
-              </button>
-              <button v-if="!readonly" class="gc-flow-btn gc-flow-btn-danger" @click="openDeleteDialog">
-                Delete
-              </button>
-            </div>
             <div class="gc-flow-compare">
               <label class="gc-flow-meta" for="gc-flow-compare-select">Compare with</label>
+              <div class="gc-flow-compare-row">
               <select
                 id="gc-flow-compare-select"
+                ref="compareSelect"
                 class="gc-flow-select"
                 :value="compareTo ?? ''"
                 :disabled="!comparableVersions.length"
                 @change="onCompareChange"
               >
-                <option value="">{{ comparableVersions.length ? 'No comparison' : 'Only one version available' }}</option>
+                <option value="" disabled hidden>{{ comparableVersions.length ? 'Choose a version' : 'Only one version available' }}</option>
                 <option v-for="v in comparableVersions" :key="v.version" :value="v.version">
                   v{{ v.version }} · {{ formatDate(v.created_at) }} · {{ v.summary }}
                 </option>
               </select>
+              <icon-button
+                v-if="compareTo !== null" class="gc-flow-btn gc-flow-clear"
+                label="Clear comparison" icon="close" @click="clearComparison"
+              />
+              </div>
             </div>
             <div v-if="comparison" class="gc-flow-diff-note" role="status">
               <strong>Before: v{{ comparison.before_version }} → Now: v{{ comparison.now_version }}</strong><br />
@@ -1379,7 +1567,7 @@ export default {
         </svg>
 
         <Transition name="gc-popover-slide">
-          <div v-if="activeSpec" class="gc-flow-spec-popover" role="dialog" aria-label="Specification quick info">
+          <div v-if="activeSpec" class="gc-flow-spec-popover" :style="{ '--gc-flow-docked': dockedPx + 'px' }" role="dialog" aria-label="Specification quick info">
             <div class="gc-flow-overlay-row">
               <strong class="gc-heading" style="font-size:0.88rem">{{ activeSpec.id }} · {{ activeSpec.kind }}</strong>
               <button class="gc-flow-btn" @click="activeSpec = null" aria-label="Close specification popover">✕</button>
@@ -1398,8 +1586,8 @@ export default {
           </div>
         </Transition>
 
-        <dialog ref="deleteDialog" class="gc-flow-dialog">
-          <h3 style="margin:0 0 0.5rem;font-size:1rem;font-weight:700">Delete Project Flow?</h3>
+        <dialog ref="deleteDialog" class="gc-flow-dialog" aria-labelledby="gc-flow-delete-title">
+          <h3 id="gc-flow-delete-title" style="margin:0 0 0.5rem;font-size:1rem;font-weight:700">Delete Project Flow?</h3>
           <p class="gc-muted" style="margin:0 0 1rem;font-size:0.85rem">
             This will permanently delete <strong>{{ detail.id }} ({{ detail.title }})</strong> and its version history.
           </p>
@@ -1408,21 +1596,14 @@ export default {
             <button class="gc-flow-btn gc-flow-btn-danger" @click="confirmDelete">Delete Flow</button>
           </div>
         </dialog>
-      </div>
-
-      <div v-if="detail" class="gc-flow-legend" role="note" aria-label="Diagram color legend">
-        <span><strong>Level:</strong> {{ currentLevel.name }}</span>
-        <span v-for="item in legendItems" :key="item.tone" :data-legend="item.tone">
-          <i class="gc-flow-swatch" :class="'gc-flow-swatch-' + item.tone"></i>{{ item.label }}
-        </span>
-        <span>Hover node to trace links</span>
+        </template>
       </div>
 
       <section v-if="comparison && comparison.changes.length" class="gc-flow-changes" aria-labelledby="gc-flow-changes-title">
         <h2 id="gc-flow-changes-title" class="gc-flow-section-title">
           What changed from v{{ comparison.before_version }} to v{{ comparison.now_version }}
         </h2>
-        <div class="gc-flow-changes-scroll">
+        <div class="gc-flow-changes-scroll" tabindex="0" role="region" aria-labelledby="gc-flow-changes-title" @scroll.passive="onChangesScroll">
           <table class="gc-overview-flows-table">
             <thead>
               <tr>
@@ -1432,7 +1613,7 @@ export default {
               </tr>
             </thead>
             <tbody>
-              <tr v-for="change in comparison.changes" :key="change.kind + change.id">
+              <tr v-for="change in visibleChanges" :key="change.kind + change.id">
                 <td>
                   <button class="gc-flow-row-open" @click="focusChange(change)">{{ change.title }}</button>
                   <span class="gc-flow-meta">{{ changeLabel(change.status) }} {{ change.kind === 'node' ? 'box' : 'link' }}</span>

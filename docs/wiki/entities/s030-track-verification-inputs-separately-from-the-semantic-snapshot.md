@@ -7,7 +7,7 @@ revision: 1
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 16c4736785b7
+snapshot: 3db7ac0ccd86
 ---
 
 # S030 — Track verification inputs separately from the semantic snapshot

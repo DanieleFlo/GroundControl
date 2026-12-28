@@ -57,6 +57,9 @@
   .gc-placeholder-item .gc-loading-bar { height: .7rem; }
   .gc-placeholder-chart > :last-child { width: 100%; height: 11rem; }
   .gc-placeholder-diagram > :last-child { width: 100%; height: 14rem; }
+  .gc-loading-strip { display: flex; gap: .75rem; overflow: hidden; }
+  .gc-placeholder-flow-strip { flex: 0 0 228px; width: 228px; height: 162px; }
+  .gc-placeholder-flow-strip > :first-child { width: 100%; height: 6rem; }
   .gc-placeholder-source > .gc-loading-bar:nth-child(even) { width: 52%; margin-inline-start: 1rem; }
   .gc-loading-fields {
     display: flex;

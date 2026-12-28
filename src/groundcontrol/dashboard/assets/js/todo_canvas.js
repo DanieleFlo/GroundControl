@@ -33,6 +33,18 @@ export function readScene(image, annotations) {
   return { frame, layers };
 }
 
+/* Position of a pin as fractions of the exported image, or null when it lies outside the frame. */
+export function pinPosition(annotations, number, exported) {
+  const pin = annotations.find((a) => a.tool === "Pin" && a.number === number);
+  if (!pin) return null;
+  const extend = annotations.findLast((a) => a.tool === "Extend" && a.points.length === 2);
+  const [[l, t], [r, b]] = extend ? extend.points : [[0, 0], [0, 0]];
+  const [px, py] = pin.points[0];
+  const x = (px * (exported.width - l - r) + l) / exported.width;
+  const y = (py * (exported.height - t - b) + t) / exported.height;
+  return x >= 0 && x <= 1 && y >= 0 && y <= 1 ? { x, y } : null;
+}
+
 export function serialized(image, { frame, layers }) {
   const { x, y, w, h, ink } = frame;
   return [

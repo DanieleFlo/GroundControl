@@ -272,4 +272,29 @@ theorem favorites_split_disjoint_complete (isFavorite : Nat → Bool) (flows : L
   simp only [favoriteStrip, flowTable, List.mem_filter]
   cases h : isFavorite f <;> simp
 
+/-- Flows kept by any load: the first batch and everything already loaded. -/
+def keptFlow (batch : Nat) (loaded ordered : List Nat) (f : Nat) : Bool :=
+  decide (f ∈ ordered.take batch) || decide (f ∈ loaded)
+
+/-- The next batch of flows that are not shown yet, in priority order. -/
+def nextFlows (batch : Nat) (loaded ordered : List Nat) : List Nat :=
+  (ordered.filter (fun f => !keptFlow batch loaded ordered f)).take batch
+
+/-- Rows returned when the table grows by one batch. -/
+def growFlowTable (batch : Nat) (loaded ordered : List Nat) : List Nat :=
+  ordered.filter (fun f =>
+    keptFlow batch loaded ordered f || decide (f ∈ nextFlows batch loaded ordered))
+
+/-- THM070: Growing the table keeps the priority order, never duplicates a flow, keeps every
+loaded flow that still exists, and adds at most one batch of new flows. -/
+theorem flow_table_growth_sound (batch : Nat) (loaded ordered : List Nat) :
+    (growFlowTable batch loaded ordered).Sublist ordered ∧
+    (ordered.Nodup → (growFlowTable batch loaded ordered).Nodup) ∧
+    (∀ f, f ∈ loaded → f ∈ ordered → f ∈ growFlowTable batch loaded ordered) ∧
+    (nextFlows batch loaded ordered).length ≤ batch := by
+  refine ⟨List.filter_sublist, fun h => h.sublist List.filter_sublist, ?_, ?_⟩
+  · intro f hl ho
+    simp [growFlowTable, keptFlow, hl, ho]
+  · simp [nextFlows, List.length_take, Nat.min_le_left]
+
 end GroundControl.Flows

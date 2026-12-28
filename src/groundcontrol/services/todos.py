@@ -416,7 +416,11 @@ class TodoService:
         for block in data["blocks"]:
             item = {k: block[k] for k in ("id", "path", "text", "alt", "seconds")}
             item["pins"] = [
-                {"number": a["number"], "text": a["text"]}
+                {
+                    "number": a["number"],
+                    "text": a["text"],
+                    "ref": f"[Pin {a['number']}](#pin-{block['id']}-{a['number']})",
+                }
                 for a in block["annotations"]
                 if a["tool"] == "Pin"
             ]

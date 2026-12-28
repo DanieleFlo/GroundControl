@@ -7,7 +7,7 @@ revision: 1
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 16c4736785b7
+snapshot: 3db7ac0ccd86
 ---
 
 # FM006 — GroundControl.Governance Formal Model
@@ -35,6 +35,7 @@ Formalizes HITL approval gates, multi-category revision freshness, non-bypassabl
 - `parent_of` → [THM050 — Browser red evidence requires a failed frontend scenario](../concepts/thm050-browser-red-evidence-requires-a-failed-frontend-scenario.md)
 - `parent_of` → [THM058 — Todo completion requires verified spec run, excludes cancelled tasks, and tracks failure](../concepts/thm058-todo-completion-requires-verified-spec-run-excludes-cancelled-ta.md)
 - `parent_of` → [THM064 — Auto-unblock Todo plan tasks on HITL approval](../concepts/thm064-auto-unblock-todo-plan-tasks-on-hitl-approval.md)
+- `parent_of` → [THM069 — Blocked tasks resume whatever the order of block and approval](../concepts/thm069-blocked-tasks-resume-whatever-the-order-of-block-and-approval.md)
 
 ## Backlinks (Referenced By)
 
@@ -48,6 +49,7 @@ Formalizes HITL approval gates, multi-category revision freshness, non-bypassabl
 - [THM050 — Browser red evidence requires a failed frontend scenario](../concepts/thm050-browser-red-evidence-requires-a-failed-frontend-scenario.md) (`depends_on`)
 - [THM058 — Todo completion requires verified spec run, excludes cancelled tasks, and tracks failure](../concepts/thm058-todo-completion-requires-verified-spec-run-excludes-cancelled-ta.md) (`depends_on`)
 - [THM064 — Auto-unblock Todo plan tasks on HITL approval](../concepts/thm064-auto-unblock-todo-plan-tasks-on-hitl-approval.md) (`depends_on`)
+- [THM069 — Blocked tasks resume whatever the order of block and approval](../concepts/thm069-blocked-tasks-resume-whatever-the-order-of-block-and-approval.md) (`depends_on`)
 
 ---
 Navigation: [Wiki Index](../../index.md) | [Project Overview](../overviews/project-overview.md)

@@ -1,7 +1,7 @@
 ---
 id: overview:architecture
 category: overviews
-snapshot: 16c4736785b7
+snapshot: 3db7ac0ccd86
 summary: Domains, modules, components, and architectural decisions.
 ---
 
@@ -9,7 +9,7 @@ summary: Domains, modules, components, and architectural decisions.
 
 # GroundControl — Architecture Report
 
-> Generated deterministically from GroundControl IR | Snapshot: `16c4736785b7`
+> Generated deterministically from GroundControl IR | Snapshot: `3db7ac0ccd86`
 
 
 ## Components & Decisions
@@ -181,6 +181,8 @@ flowchart TD
     THM066["THM066: Every flow is listed in exactly one of the favorites strip and the flow table"]
     THM067["THM067: Mixing a color with a gray in OKLab keeps its hue"]
     THM068["THM068: Node update exits with code 3 exactly while its approval is pending"]
+    THM069["THM069: Blocked tasks resume whatever the order of block and approval"]
+    THM070["THM070: Growing the flow table keeps order and loaded flows without duplicates"]
     PRJ001 -->|"parent_of"| DOM001
     PRJ001 -->|"parent_of"| DOM002
     PRJ001 -->|"parent_of"| DOM003
@@ -515,4 +517,10 @@ flowchart TD
     THM068 -->|"formalizes"| S059
     S010 -->|"parent_of"| S058
     S008 -->|"parent_of"| S059
+    FM006 -->|"parent_of"| THM069
+    THM069 -->|"formalizes"| S044
+    THM069 -->|"depends_on"| FM006
+    FM009 -->|"parent_of"| THM070
+    THM070 -->|"formalizes"| S054
+    THM070 -->|"depends_on"| FM009
 ```

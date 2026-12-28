@@ -24,6 +24,57 @@ async function uploadImage(page, width, height, name) {
   });
 }
 
+/* Pin buttons insert at the caret, references work in the rendered text, and copies point to the copy. */
+async function pinReferences(page) {
+  const article = page.locator(".td article").filter({ has: page.locator("img") });
+  const show = page.getByRole("button", { name: "Show rendered description" });
+  const edit = page.getByRole("button", { name: "Edit raw description" });
+  const field = page.getByLabel("Image description");
+  const id = (await article.getAttribute("id")).slice(3);
+  const ref = `[Pin 1](#pin-${id}-1)`;
+  const insert = page.getByRole("button", { name: "Insert reference to pin 1" });
+
+  await insert.click();
+  assert.equal(await field.inputValue(), "Before keyboard opens " + ref);
+  await field.evaluate((el) => el.setSelectionRange(0, 0));
+  await insert.click();
+  assert.equal(await field.inputValue(), ref + " Before keyboard opens " + ref);
+  await field.fill("1) First\n2) **Bold** <img src=x onerror=window.hacked=1> gone [Pin 9](#pin-" + id + "-9)");
+  await field.evaluate((el) => el.setSelectionRange(8, 8));
+  await insert.click();
+  assert((await field.inputValue()).startsWith("1) First " + ref + "\n2)"));
+  await show.click();
+
+  const rendered = article.locator(".td-note-rendered");
+  assert.equal(await rendered.locator("ol li").count(), 2);
+  assert.equal(await rendered.locator("strong").innerText(), "Bold");
+  assert.equal(await rendered.locator("img").count(), 0);
+  assert.equal(await page.evaluate(() => window.hacked), undefined);
+  assert.match(await rendered.locator(".is-missing").innerText(), /Pin 9 \(missing\)/);
+  assert(!(await article.locator("img").getAttribute("alt")).includes("#pin-"));
+  await rendered.locator("a.td-pin-ref").focus();
+  await page.keyboard.press("Enter");
+  const focus = article.locator(".td-pin-focus");
+  await focus.waitFor();
+  const [mark, image] = [await focus.boundingBox(), await article.locator("img").boundingBox()];
+  const center = [mark.x + mark.width / 2, mark.y + mark.height / 2];
+  assert(center[0] > image.x && center[0] < image.x + image.width);
+  assert(center[1] > image.y && center[1] < image.y + image.height);
+
+  await page.getByRole("button", { name: "Duplicate" }).last().click();
+  const copy = article.last();
+  const copyId = (await copy.getAttribute("id")).slice(3);
+  assert.notEqual(copyId, id);
+  assert.equal(await copy.locator("a.td-pin-ref").getAttribute("data-pin-block"), copyId);
+  await copy.getByRole("button", { name: "Remove", exact: true }).click();
+  await page.getByRole("button", { name: "Confirm removal" }).click();
+
+  await edit.click();
+  await field.fill("Before keyboard opens");
+  await show.click();
+  await page.getByText("All changes saved", { exact: true }).waitFor();
+}
+
 async function editorLayout(page, click) {
   const initialViewport = page.viewportSize();
   const dialog = page.getByRole("dialog", { name: "Annotate screenshot" });
@@ -356,7 +407,8 @@ async function editor(page, click) {
     ),
   ).data;
   const evidence = view.blocks.find((b) => b.path);
-  assert.deepEqual(evidence.pins, [{ number: 1, text: "Check this" }]);
+  const pinRef = `[Pin 1](#pin-${evidence.id}-1)`;
+  assert.deepEqual(evidence.pins, [{ number: 1, text: "Check this", ref: pinRef }]);
   assert(!/"(points|annotations|source|activity|uploads)":/.test(JSON.stringify(view)));
   assert(
     (await page.locator("article img").getAttribute("src")).endsWith(
@@ -761,10 +813,11 @@ async function smoke() {
       0,
     );
     await editor(page, click);
+    await pinReferences(page);
     await click("Annotate");
-    assert.equal(await page.getByRole("button", { name: "Highlight" }).locator("svg").count(), 1);
+    await page.getByRole("button", { name: "Highlight" }).locator("svg").waitFor();
     await click("Cancel");
-    assert.equal(await page.getByLabel("Image description").inputValue(), "Before keyboard opens");
+    assert.match(await page.locator(".td-description").innerText(), /Before keyboard opens/);
     await page.getByRole("heading", { name: "Keyboard layout" }).waitFor();
     await page.getByRole("button", { name: "Move up" }).last().click();
     await click("Agent Plan");

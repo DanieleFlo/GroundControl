@@ -1,7 +1,7 @@
 ---
 id: overview:project-overview
 category: overviews
-snapshot: 16c4736785b7
+snapshot: 3db7ac0ccd86
 summary: High-level project summary, metrics, and architecture diagram.
 ---
 
@@ -9,7 +9,7 @@ summary: High-level project summary, metrics, and architecture diagram.
 
 # GroundControl — Overview Report
 
-> Generated deterministically from GroundControl IR | Snapshot: `16c4736785b7`
+> Generated deterministically from GroundControl IR | Snapshot: `3db7ac0ccd86`
 
 
 Machine-first infrastructure for AI-assisted software development with structured specs, Lean 4 formalization, continuous verification, HITL approvals, and NiceGUI dashboard.
@@ -18,12 +18,12 @@ Machine-first infrastructure for AI-assisted software development with structure
 
 | Dimension | Value |
 |---|---|
-| Specifications / Nodes | 143 |
-| Code Bindings | 346 |
+| Specifications / Nodes | 145 |
+| Code Bindings | 347 |
 | Instructions | 17 |
 | Pending Approvals | 0 |
-| Last Run | R091 (FAILED) |
-| Last Verified Run | R090 |
+| Last Run | R096 (PASSED) |
+| Last Verified Run | R096 |
 
 ## Architecture Diagram
 
@@ -172,6 +172,8 @@ flowchart TD
     THM066["THM066: Every flow is listed in exactly one of the favorites strip and the flow table"]
     THM067["THM067: Mixing a color with a gray in OKLab keeps its hue"]
     THM068["THM068: Node update exits with code 3 exactly while its approval is pending"]
+    THM069["THM069: Blocked tasks resume whatever the order of block and approval"]
+    THM070["THM070: Growing the flow table keeps order and loaded flows without duplicates"]
     PRJ001 -->|"parent_of"| DOM001
     PRJ001 -->|"parent_of"| DOM002
     PRJ001 -->|"parent_of"| DOM003
@@ -506,4 +508,10 @@ flowchart TD
     THM068 -->|"formalizes"| S059
     S010 -->|"parent_of"| S058
     S008 -->|"parent_of"| S059
+    FM006 -->|"parent_of"| THM069
+    THM069 -->|"formalizes"| S044
+    THM069 -->|"depends_on"| FM006
+    FM009 -->|"parent_of"| THM070
+    THM070 -->|"formalizes"| S054
+    THM070 -->|"depends_on"| FM009
 ```

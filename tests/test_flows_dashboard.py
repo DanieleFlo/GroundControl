@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 from fastapi import HTTPException
 from nicegui import ui
+from nicegui.testing.user_interaction import UserInteraction
 from nicegui.testing.user_simulation import user_simulation
 
 from groundcontrol.dashboard import app as dash_app
@@ -60,13 +61,14 @@ def test_flow_rpc_transport_and_readonly_guard(tmp_path: Path) -> None:
 
     # Bad token rejected
     with pytest.raises(HTTPException) as exc:
-        flows_page._request({"action": "list"}, token="invalid")
+        flows_page._request({"action": "feed"}, token="invalid")
     assert exc.value.status_code == 403
 
     # Happy path CRUD via RPC
-    lst = flows_page._request({"action": "list", "sort_mode": "strip"}, token=flows_page._TOKEN)
-    assert lst["count"] == 2
-    assert lst["items"][0]["id"] == "FLW-0002"
+    feed = flows_page._request({"action": "feed"}, token=flows_page._TOKEN)
+    assert [f["id"] for f in feed["favorites"]] == ["FLW-0002"]
+    assert [f["id"] for f in feed["rows"]] == ["FLW-0001"]
+    assert feed["total"] == 1
 
     detail = flows_page._request({"action": "show", "id": "FLW-0001"}, token=flows_page._TOKEN)
     assert detail["id"] == "FLW-0001"
@@ -104,6 +106,44 @@ def test_flow_rpc_transport_and_readonly_guard(tmp_path: Path) -> None:
     configure_context(tmp_path, read_only=False)
     deleted = flows_page._request({"action": "delete", "id": "FLW-0002"}, token=flows_page._TOKEN)
     assert deleted["deleted"] is True
+
+
+def test_overview_flow_table_loads_batches_without_red_rows(tmp_path: Path, monkeypatch) -> None:
+    eng = _setup_dashboard_project(tmp_path)
+    monkeypatch.setitem(GroundControlEngine.flow_feed.__globals__, "TASK_BATCH_SIZE", 1)
+    eng.create_flow("Gamma Flow", [{"id": "c", "label": "Entry", "spec_ids": ["S1"]}], [])
+
+    async def scenario() -> None:
+        async with user_simulation() as user:
+            configure_context(tmp_path, read_only=False)
+            dash_app.register_all_pages(force=True)
+            await user.open("/")
+            await user.should_see("1–1 of 3 flows")
+            await user.should_see("OUT OF SYNC")
+            elements = list(user.client.elements.values())
+            assert not any("gc-overview-flows-row-stale" in e.classes for e in elements)
+            pane = next(e for e in elements if "gc-overview-flows-scroll" in e.classes)
+
+            def scroll() -> None:
+                UserInteraction(user, {pane}, None).trigger("scroll")
+
+            scroll()
+            await user.should_see("1–2 of 3 flows")
+            with monkeypatch.context() as broken:
+                broken.setattr(GroundControlEngine, "flow_feed", lambda *_, **__: 1 / 0)
+                scroll()
+                await user.should_see("Could not load Project Flows. Try again.")
+                scroll()
+            retry = next(
+                e for e in user.client.elements.values()
+                if isinstance(e, ui.button) and e.text == "Retry" and e.visible
+            )
+            UserInteraction(user, {retry}, None).click()
+            await user.should_see("1–3 of 3 flows")
+            scroll()
+            await user.should_see("1–3 of 3 flows")
+
+    asyncio.run(scenario())
 
 
 def test_flows_overview_and_settings_pages(tmp_path: Path) -> None:
@@ -146,6 +186,26 @@ def test_flows_overview_and_settings_pages(tmp_path: Path) -> None:
             assert eng.get_ui_preferences().flow_prompt_sync.startswith("Synchronize Project Flow")
 
     asyncio.run(scenario())
+
+
+def test_flows_page_refreshes_when_the_project_changes(tmp_path: Path, monkeypatch) -> None:
+    eng = _setup_dashboard_project(tmp_path)
+    scripts: list[str] = []
+
+    async def scenario() -> None:
+        async with user_simulation() as user:
+            configure_context(tmp_path, read_only=False)
+            dash_app.register_all_pages(force=True)
+            await user.open("/flows")
+            monkeypatch.setattr(flows_page.ui, "run_javascript", scripts.append)
+            eng.create_flow("Gamma Flow", [{"id": "c", "label": "Entry", "spec_ids": ["S1"]}], [])
+            with user.client:
+                for timer in list(user.find(ui.timer).elements):
+                    timer.callback()
+            await asyncio.sleep(0.1)
+
+    asyncio.run(scenario())
+    assert any("gc-flows-refresh" in script for script in scripts)
 
 
 def test_overview_flows_empty_state(tmp_path: Path) -> None:

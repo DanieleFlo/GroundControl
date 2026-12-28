@@ -586,3 +586,34 @@ def test_comparison_views_and_favorite_split_match_lean_model(tmp_path: Path) ->
     flows = eng.list_flows(sort_mode="strip")
     assert [f["id"] for f in flows if f["is_favorite"]] == ["FLW-0002"]
     assert [f["id"] for f in flows if not f["is_favorite"]] == ["FLW-0001"]
+
+
+def test_flow_feed_grows_in_batches_and_matches_lean_model(tmp_path: Path) -> None:
+    """THM070: growth keeps priority order and loaded flows, adds one batch, and never duplicates."""
+    eng = _seed_project(tmp_path)
+    assert eng.flow_feed() == {"favorites": [], "rows": [], "total": 0}
+    nodes, edges = _sample_graph()
+    for index in range(1, 8):
+        eng.create_flow(f"Flow {index}", nodes, edges)
+    favorites = ["FLW-0002"]
+    ordered = [f"FLW-000{n}" for n in (1, 3, 4, 5, 6, 7)]
+
+    def feed(loaded=(), **options):
+        return eng.flows.flow_feed(favorites, sort_mode="strip", loaded_ids=loaded, limit=2, **options)
+
+    first = feed()
+    assert [f["id"] for f in first["rows"]] == ordered[:2]
+    assert first["total"] == 6
+    assert [f["id"] for f in first["favorites"]] == favorites
+    assert first["favorites"][0]["preview_svg"] and not first["rows"][0]["preview_svg"]
+
+    shown = [f["id"] for f in first["rows"]]
+    for expected in (4, 6, 6):
+        shown = [f["id"] for f in feed(shown, append=True)["rows"]]
+        assert shown == ordered[:expected]
+    # A refresh keeps loaded flows, drops unknown ones and always shows the first batch.
+    assert [f["id"] for f in feed(["FLW-0006", "FLW-0099"])["rows"]] == [*ordered[:2], "FLW-0006"]
+    # Overview mode keeps favorites inside the same table.
+    overview = eng.flows.flow_feed(favorites, limit=2)
+    assert [f["id"] for f in overview["rows"]] == ["FLW-0002", "FLW-0001"]
+    assert overview["favorites"] == [] and overview["total"] == 7

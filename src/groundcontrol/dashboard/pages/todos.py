@@ -20,6 +20,7 @@ class _Todos(
     ui.element,
     component="../assets/js/todos.js",
     dependencies=[
+        "../assets/js/icon_button.js",
         "../assets/js/todo_canvas.js",
         "../assets/js/todo_editor.js",
         "../assets/js/todo_markdown.js",

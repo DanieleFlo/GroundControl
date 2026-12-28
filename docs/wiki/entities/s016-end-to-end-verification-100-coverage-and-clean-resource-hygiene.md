@@ -7,7 +7,7 @@ revision: 2
 status: active
 effective_policy: mutable
 policy_source: S016
-snapshot: 16c4736785b7
+snapshot: 3db7ac0ccd86
 ---
 
 # S016 — End-to-End Verification, 100% Coverage, and Clean Resource Hygiene

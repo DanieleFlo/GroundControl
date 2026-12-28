@@ -1,5 +1,7 @@
-import { IconButton, TodoEditor } from "todo_editor";
-import { renderMarkdown } from "todo_markdown";
+import { IconButton } from "icon_button";
+import { TodoEditor } from "todo_editor";
+import { pinPosition } from "todo_canvas";
+import { pinReference, plainText, renderMarkdown, retargetPins } from "todo_markdown";
 
 const TASK_STATUSES = [
   ["pending", "Pending"],
@@ -61,7 +63,7 @@ const NoteSize = {
 export default {
   components: { IconButton, TodoEditor, NoteSize },
   template: `<main class="td" :class="{'td-dragging': dragging && canDrop}"
-    @paste="paste" @dragenter="dragEnter" @dragover="dragOver" @dragleave="dragLeave" @drop.prevent="dropFiles">
+    @click="followPin" @paste="paste" @dragenter="dragEnter" @dragover="dragOver" @dragleave="dragLeave" @drop.prevent="dropFiles">
   <div v-if="dragging && canDrop" class="td-drop-overlay" role="status" aria-live="polite">
     <div class="td-drop-overlay-inner">
       <span class="material-icons" aria-hidden="true">cloud_upload</span>
@@ -255,13 +257,29 @@ export default {
             </div>
             <template v-if="b.path">
               <div v-if="kind(b)=='image'" class="td-image">
-                <img :src="media(b.path)" :alt="b.alt||b.text">
+                <img :src="media(b.path)" :alt="altText(b)">
+                <span v-if="activePin && activePin.block===b.id" class="td-pin-focus" :style="activePin.style" aria-hidden="true"></span>
                 <icon-button v-if="!locked" label="Annotate" icon="edit" @click="annotate(b)"/>
               </div>
               <audio v-else-if="kind(b)=='audio'" controls preload="metadata" :src="media(b.path)"></audio>
               <video v-else controls preload="metadata" :src="media(b.path)"></video>
-              <textarea v-if="kind(b)=='image'" rows="6" :readonly="locked" v-model="b.alt" @input="dirty('edit')"
-                placeholder="Image description" aria-label="Image description"></textarea>
+              <div v-if="kind(b)=='image'" class="td-note td-description">
+                <icon-button v-if="!locked || b.alt.trim()" class="td-note-toggle"
+                  :aria-pressed="isRaw(b)"
+                  :label="isRaw(b) ? 'Show rendered description' : (locked ? 'View raw description' : 'Edit raw description')"
+                  :icon="isRaw(b) ? 'visibility' : (locked ? 'code' : 'edit')"
+                  @mousedown.prevent @click="toggleMarkdown(b)"/>
+                <div v-if="!isRaw(b)" class="td-note-rendered" v-html="markdown(b.alt)"></div>
+                <textarea v-else :id="'note-field-'+b.id" rows="6" :readonly="locked" v-model="b.alt"
+                  @focus="keepRaw(b)" @blur="rememberCaret(b, $event)" @input="dirty('edit')"
+                  placeholder="Image description" aria-label="Image description"></textarea>
+                <div v-if="!locked && pins(b).length" class="td-row td-pin-actions" role="group" aria-label="Insert pin reference">
+                  <small>Insert pin</small>
+                  <button v-for="pin in pins(b)" :key="pin.number" type="button" class="td-pin-insert"
+                    :aria-label="'Insert reference to pin ' + pin.number" :title="pin.text || ('Pin ' + pin.number)"
+                    @mousedown.prevent @click="insertPin(b, pin.number)">{{pin.number}}</button>
+                </div>
+              </div>
               <textarea v-else v-model="b.text" rows="2" :readonly="locked" @input="dirty('edit')"
                 aria-label="Caption" placeholder="Add a caption"></textarea>
               <small v-if="kind(b)=='image' && b.text && !isFilename(b)">{{b.text}}</small>
@@ -469,7 +487,7 @@ export default {
                 <h3 class="td-fill">Evidence</h3>
                 <select v-if="!locked" aria-label="Add evidence" @change="cite($event.target.value);$event.target.value=''">
                   <option value="">Add evidence from notes…</option>
-                  <option v-for="b in availableEvidence" :value="b.id">{{b.alt||b.text||b.path}}</option>
+                  <option v-for="b in availableEvidence" :value="b.id">{{altText(b)||b.path}}</option>
                 </select>
               </div>
               <p v-if="!form.evidence.length">No evidence selected.</p>
@@ -562,6 +580,8 @@ export default {
       expanded: false,
       rawNotes: {},
       compactNotes: {},
+      carets: {},
+      activePin: null,
       dragging: false,
       dragDepth: 0,
     };
@@ -685,6 +705,7 @@ export default {
     clearTimeout(this.copyTimer);
     clearTimeout(this.promptCopyTimer);
     clearTimeout(this.timer);
+    clearTimeout(this.pinTimer);
     this.stop();
     window.removeEventListener("beforeunload", this.leave);
     window.removeEventListener("pagehide", this.stop);
@@ -697,11 +718,70 @@ export default {
       return STATUS_LABELS[s] || this.label(s);
     },
     markdown(text) {
-      return renderMarkdown(text);
+      return renderMarkdown(text, this.hasPin);
+    },
+    altText(block) {
+      return plainText(block.alt) || block.text;
+    },
+    noteText(block) {
+      return block.path ? block.alt : block.text;
+    },
+    pins(block) {
+      return block.annotations.filter((a) => a.tool === "Pin").sort((a, b) => a.number - b.number);
+    },
+    hasPin(blockId, number) {
+      const block = this.todo.blocks.find((b) => b.id === blockId);
+      return !!block && this.pins(block).some((pin) => pin.number === number);
+    },
+    keepRaw(block) {
+      this.rawNotes = { ...this.rawNotes, [block.id]: true };
+    },
+    rememberCaret(block, event) {
+      this.carets[block.id] = [event.target.selectionStart, event.target.selectionEnd];
+    },
+    async insertPin(block, number) {
+      this.keepRaw(block);
+      await this.$nextTick();
+      const field = document.getElementById("note-field-" + block.id);
+      const focused = document.activeElement === field;
+      const caret = focused ? [field.selectionStart, field.selectionEnd] : this.carets[block.id];
+      const [start, end] = caret || [block.alt.length, block.alt.length];
+      const before = block.alt.slice(0, start);
+      const after = block.alt.slice(end);
+      const lead = before && !/\s$/.test(before) ? " " : "";
+      const trail = after && !/^[\s.,;:!?)]/.test(after) ? " " : "";
+      const inserted = before + lead + pinReference(block.id, number) + trail;
+      block.alt = inserted + after;
+      this.dirty("edit");
+      await this.$nextTick();
+      field.focus();
+      field.setSelectionRange(inserted.length, inserted.length);
+    },
+    async followPin(event) {
+      const link = event.target.closest("a[data-pin-block]");
+      if (!link) return;
+      event.preventDefault();
+      const { pinBlock, pinNumber } = link.dataset;
+      const block = this.todo.blocks.find((b) => b.id === pinBlock);
+      if (!block) return;
+      await this.selectTab("Notes");
+      await this.$nextTick();
+      const image = document.getElementById("td-" + pinBlock).querySelector("img");
+      const at = pinPosition(block.annotations, Number(pinNumber), {
+        width: image.naturalWidth,
+        height: image.naturalHeight,
+      });
+      image.scrollIntoView({ block: "center" });
+      this.activePin = {
+        block: pinBlock,
+        style: at ? { left: at.x * 100 + "%", top: at.y * 100 + "%" } : { display: "none" },
+      };
+      clearTimeout(this.pinTimer);
+      this.pinTimer = setTimeout(() => (this.activePin = null), 2600);
     },
     isRaw(block) {
       if (this.rawNotes[block.id] !== undefined) return this.rawNotes[block.id];
-      return !block.text?.trim() && !this.locked;
+      return !this.noteText(block)?.trim() && !this.locked;
     },
     toggleMarkdown(block) {
       const nextRaw = !this.isRaw(block);
@@ -1124,7 +1204,7 @@ export default {
     cite(id) {
       const b = this.availableEvidence.find((b) => b.id === id);
       if (!b) return;
-      this.form.evidence.push({ path: b.path, caption: b.alt || b.text, task_id: null });
+      this.form.evidence.push({ path: b.path, caption: this.altText(b), task_id: null });
       this.dirty("draft");
     },
     note() {
@@ -1145,7 +1225,10 @@ export default {
       this.dirty("edit");
     },
     duplicate(i) {
-      this.todo.blocks.splice(i + 1, 0, { ...clone(this.todo.blocks[i]), id: uid() });
+      const source = this.todo.blocks[i];
+      const id = uid();
+      const alt = retargetPins(source.alt, source.id, id);
+      this.todo.blocks.splice(i + 1, 0, { ...clone(source), id, alt });
       this.dirty("edit");
     },
     remove(i) {
@@ -1153,7 +1236,7 @@ export default {
       if (
         this.removal.path ||
         this.removal.text.trim() ||
-        this.removal.alt?.trim() ||
+        plainText(this.removal.alt) ||
         this.removal.annotations.length
       ) {
         this.$refs.removeBlock.showModal();

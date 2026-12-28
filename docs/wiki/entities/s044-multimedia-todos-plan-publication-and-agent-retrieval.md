@@ -3,18 +3,18 @@ id: S044
 kind: spec
 category: entities
 scope: groundcontrol.todos
-revision: 17
+revision: 19
 status: active
 effective_policy: mutable
 policy_source: S044
-snapshot: 16c4736785b7
+snapshot: 3db7ac0ccd86
 ---
 
 # S044 — Multimedia Todos, plan publication and agent retrieval
 
 Turn ordered frontend observations into versioned plans and traceable completed work without advancing workflow gates.
 
-- **Kind:** `spec` | **Status:** `active` | **Revision:** `17`
+- **Kind:** `spec` | **Status:** `active` | **Revision:** `19`
 - **Scope:** `groundcontrol.todos` | **Effective Policy:** `mutable` (from `S044`)
 
 ## Purpose
@@ -123,6 +123,18 @@ Every v2 Todo PlanTask SHALL support an optional list of referenced specificatio
 ### Requirement: R25 (`event_driven`)
 
 WHEN a HITL approval request (APR-###) is approved via ApprovalService, TodoService SHALL automatically unblock every blocked PlanTask across open (planned or failed) Todos whose approval_id matches APR-### by transitioning task status to in_progress, clearing approval_id, and recording an activity entry without mutating the semantic workspace snapshot, while leaving rejected/changes-requested tickets and unrelated approval_ids untouched.
+
+### Requirement: R26 (`event_driven`)
+
+WHEN viewing an image block, the dashboard SHALL render its description as safe sanitized Markdown with the same raw and rendered switch as text notes, and SHALL use a plain-text form of the description as the image alternative text.
+
+### Requirement: R27 (`event_driven`)
+
+WHEN an editable image has numbered pins, the dashboard SHALL offer one button per pin that inserts a Markdown reference unique to that image and pin at the cursor, or at the end of the description when no cursor was placed; activating a rendered reference SHALL reveal the image and highlight the pin, a reference to an absent pin SHALL be shown as missing, and the CLI SHALL return the same reference with each pin.
+
+### Requirement: R28 (`event_driven`)
+
+WHEN a Todo is saved while a blocked PlanTask references an approval request that is already approved, the service SHALL store that task as in_progress with approval_id cleared in the same revision and record an auto_unblock activity entry, so that the result does not depend on whether the task was blocked before or after the approval; a task whose request is unknown, pending, stale, rejected, or changes-requested SHALL stay blocked.
 
 ## Scenarios
 
@@ -254,6 +266,18 @@ WHEN a HITL approval request (APR-###) is approved via ApprovalService, TodoServ
 - **THEN** The task referencing APR-075 automatically transitions to in_progress with approval_id cleared and an activity entry recorded, the task referencing APR-076 stays blocked, and compute_snapshot() remains unchanged
 - **AND** Rejecting or requesting changes on APR-076 leaves its linked task blocked.
 
+#### Scenario: Reference a pin from an image description
+- **GIVEN** Two images that both contain pin 1
+- **WHEN** The user inserts pin 1 in the description of the second image and activates the rendered reference
+- **THEN** The second image is revealed with its pin highlighted
+- **AND** The CLI returns the inserted reference with that pin only
+- **AND** Duplicating the image makes the copied reference point to the copy
+
+#### Scenario: Task blocked after its approval was given
+- **GIVEN** APR-001 is already approved
+- **WHEN** an agent marks a plan task blocked with approval APR-001
+- **THEN** the task is stored as in_progress without an approval ID and the activity log contains auto_unblock
+
 ## Code Bindings
 
 - `B255` → `groundcontrol.cli.commands.todo.create` in `src/groundcontrol/cli/commands/todo.py` (`resolved`)
@@ -294,6 +318,7 @@ WHEN a HITL approval request (APR-###) is approved via ApprovalService, TodoServ
 - `B351` → `src/groundcontrol/dashboard/assets/js/todo_canvas.js` in `src/groundcontrol/dashboard/assets/js/todo_canvas.js` (`resolved`)
 - `B352` → `src/groundcontrol/dashboard/assets/js/todo_editor.js` in `src/groundcontrol/dashboard/assets/js/todo_editor.js` (`resolved`)
 - `B353` → `src/groundcontrol/dashboard/assets/js/todo_markdown.js` in `src/groundcontrol/dashboard/assets/js/todo_markdown.js` (`resolved`)
+- `B364` → `src/groundcontrol/dashboard/assets/js/icon_button.js` in `src/groundcontrol/dashboard/assets/js/icon_button.js` (`resolved`)
 
 ## Backlinks (Referenced By)
 
@@ -306,6 +331,7 @@ WHEN a HITL approval request (APR-###) is approved via ApprovalService, TodoServ
 - [THM058 — Todo completion requires verified spec run, excludes cancelled tasks, and tracks failure](../concepts/thm058-todo-completion-requires-verified-spec-run-excludes-cancelled-ta.md) (`formalizes`)
 - [THM063 — Backward-chaining traceability gate soundness (E504)](../concepts/thm063-backward-chaining-traceability-gate-soundness-e504.md) (`formalizes`)
 - [THM064 — Auto-unblock Todo plan tasks on HITL approval](../concepts/thm064-auto-unblock-todo-plan-tasks-on-hitl-approval.md) (`formalizes`)
+- [THM069 — Blocked tasks resume whatever the order of block and approval](../concepts/thm069-blocked-tasks-resume-whatever-the-order-of-block-and-approval.md) (`formalizes`)
 
 ---
 Navigation: [Wiki Index](../../index.md) | [Project Overview](../overviews/project-overview.md)

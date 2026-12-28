@@ -22,13 +22,14 @@ _ELK_PATH = Path(__file__).resolve().parent.parent / "assets" / "js" / "vendor" 
 class _Flows(
     ui.element,
     component="../assets/js/flows.js",
+    dependencies=["../assets/js/icon_button.js"],
 ):
     """Mounted interactive Project Flows component using vendored ELK compound layout."""
 
 
 def _authorize(token: str, action: str):
     ctx = get_context()
-    if token != _TOKEN or (ctx.read_only and action not in ("list", "show", "toggle_favorite")):
+    if token != _TOKEN or (ctx.read_only and action not in ("feed", "show", "toggle_favorite")):
         raise HTTPException(403, "Dashboard is read-only or expired")
     return ctx.engine()
 
@@ -37,9 +38,12 @@ def _request(payload: dict, token: _Token):
     action = str(payload.get("action", ""))
     eng = _authorize(token, action)
     try:
-        if action == "list":
-            items = eng.list_flows(sort_mode=str(payload.get("sort_mode", "strip")))
-            return {"count": len(items), "items": items}
+        if action == "feed":
+            return eng.flow_feed(
+                sort_mode="strip",
+                loaded_ids=[str(key) for key in payload.get("loaded_ids", [])],
+                append=bool(payload.get("append")),
+            )
         if action == "show":
             ver = payload.get("version")
             other = payload.get("compare_to")
@@ -96,4 +100,9 @@ def register_flows_pages() -> None:
                     "prompts": prompts,
                 }
             )
-            live.on_change(lambda: ui.run_javascript("window.dispatchEvent(new Event('gc-flows-refresh'))"))
+
+            def refresh() -> None:
+                # Returning the response would make NiceGUI await it too late and log an error.
+                ui.run_javascript("window.dispatchEvent(new Event('gc-flows-refresh'))")
+
+            live.on_change(refresh)

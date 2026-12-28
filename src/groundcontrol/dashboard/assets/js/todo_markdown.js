@@ -14,14 +14,43 @@ const safeUrl = (raw) => {
   return "";
 };
 
-const renderInline = (raw) => {
+const PIN_LINK = /^#pin-([\w-]+)-(\d+)$/;
+
+/* The reference is unique in a Todo because block IDs are. The CLI returns the same text with each pin. */
+export const pinReference = (blockId, number) => `[Pin ${number}](#pin-${blockId}-${number})`;
+
+/* A duplicated image keeps its description, so its references must follow the copy. */
+export const retargetPins = (source, fromId, toId) =>
+  String(source || "").replaceAll(`](#pin-${fromId}-`, `](#pin-${toId}-`);
+
+/* Readable text for places that cannot show markup, such as an image alternative text. */
+export const plainText = (source) =>
+  String(source || "")
+    .replace(/\[([^\]]+)\]\([^)\s]+\)/g, "$1")
+    .replace(/^\s*(?:#{1,6}|>|[-*+])\s+/gm, "")
+    .replace(/\*\*|__|~~|`/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+
+const renderPin = (label, blockId, number, pinExists) => {
+  const dot = `<span class="td-pin-dot" aria-hidden="true">${number}</span>`;
+  if (!pinExists(blockId, Number(number)))
+    return `<span class="td-pin-ref is-missing" title="This pin is no longer on the image">${dot}${label} (missing)</span>`;
+  return `<a class="td-pin-ref" href="#pin-${blockId}-${number}" data-pin-block="${blockId}" data-pin-number="${number}">${dot}${label}</a>`;
+};
+
+const renderInline = (raw, pinExists) => {
   const codes = [];
-  let text = escapeHtml(raw).replace(/`([^`\n]+)`/g, (_, code) => {
-    const token = `\u0000CODE${codes.length}\u0000`;
-    codes.push(`<code>${code}</code>`);
-    return token;
-  });
+  const protect = (html) => {
+    codes.push(html);
+    return `\u0000CODE${codes.length - 1}\u0000`;
+  };
+  let text = escapeHtml(raw).replace(/`([^`\n]+)`/g, (_, code) =>
+    protect(`<code>${code}</code>`),
+  );
   text = text.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (match, label, url) => {
+    const pin = url.match(PIN_LINK);
+    if (pin) return protect(renderPin(label, pin[1], pin[2], pinExists));
     const href = safeUrl(url);
     if (!href) return label;
     const external = /^https?:/i.test(href) ? ' target="_blank" rel="noopener noreferrer"' : "";
@@ -46,7 +75,8 @@ const splitRow = (line) =>
 const isTableSeparator = (line) =>
   /^\s*\|?(?:\s*:?-{3,}:?\s*\|)+\s*:?-{3,}:?\s*\|?\s*$/.test(line);
 
-export function renderMarkdown(source) {
+export function renderMarkdown(source, pinExists = () => true) {
+  const inline = (raw) => renderInline(raw, pinExists);
   const lines = String(source || "")
     .replace(/\r\n?/g, "\n")
     .split("\n");
@@ -88,7 +118,7 @@ export function renderMarkdown(source) {
     const heading = line.match(/^(#{1,6})\s+(.+)$/);
     if (heading) {
       const level = heading[1].length;
-      out.push(`<h${level}>${renderInline(heading[2])}</h${level}>`);
+      out.push(`<h${level}>${inline(heading[2])}</h${level}>`);
       i++;
       continue;
     }
@@ -102,11 +132,11 @@ export function renderMarkdown(source) {
         bodyRows.push(splitRow(lines[i]));
         i++;
       }
-      const thead = `<thead><tr>${headers.map((h) => `<th>${renderInline(h)}</th>`).join("")}</tr></thead>`;
+      const thead = `<thead><tr>${headers.map((h) => `<th>${inline(h)}</th>`).join("")}</tr></thead>`;
       const tbody = bodyRows
         .map(
           (row) =>
-            `<tr>${headers.map((_, idx) => `<td>${renderInline(row[idx] || "")}</td>`).join("")}</tr>`,
+            `<tr>${headers.map((_, idx) => `<td>${inline(row[idx] || "")}</td>`).join("")}</tr>`,
         )
         .join("");
       out.push(`<table>${thead}<tbody>${tbody}</tbody></table>`);
@@ -120,7 +150,7 @@ export function renderMarkdown(source) {
         quoteLines.push(lines[i].replace(/^\s*>\s?/, ""));
         i++;
       }
-      out.push(`<blockquote>${renderMarkdown(quoteLines.join("\n"))}</blockquote>`);
+      out.push(`<blockquote>${renderMarkdown(quoteLines.join("\n"), pinExists)}</blockquote>`);
       continue;
     }
 
@@ -133,10 +163,10 @@ export function renderMarkdown(source) {
         if (check) {
           const checked = check[1].toLowerCase() === "x" ? " checked" : "";
           items.push(
-            `<li class="td-md-check"><input type="checkbox" disabled${checked}> <span>${renderInline(check[2])}</span></li>`,
+            `<li class="td-md-check"><input type="checkbox" disabled${checked}> <span>${inline(check[2])}</span></li>`,
           );
         } else {
-          items.push(`<li>${renderInline(content)}</li>`);
+          items.push(`<li>${inline(content)}</li>`);
         }
         i++;
       }
@@ -144,14 +174,16 @@ export function renderMarkdown(source) {
       continue;
     }
 
-    // Ordered lists
-    if (/^\s*\d+\.\s+/.test(line)) {
+    // Ordered lists, written as "1." or "1)"
+    const ordered = line.match(/^\s*(\d+)[.)]\s+/);
+    if (ordered) {
       const items = [];
-      while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
-        items.push(`<li>${renderInline(lines[i].replace(/^\s*\d+\.\s+/, ""))}</li>`);
+      while (i < lines.length && /^\s*\d+[.)]\s+/.test(lines[i])) {
+        items.push(`<li>${inline(lines[i].replace(/^\s*\d+[.)]\s+/, ""))}</li>`);
         i++;
       }
-      out.push(`<ol>${items.join("")}</ol>`);
+      const start = Number(ordered[1]) === 1 ? "" : ` start="${Number(ordered[1])}"`;
+      out.push(`<ol${start}>${items.join("")}</ol>`);
       continue;
     }
 
@@ -161,7 +193,7 @@ export function renderMarkdown(source) {
     while (
       i < lines.length &&
       lines[i].trim() &&
-      !/^(?:```|#{1,6}\s|\s*>\s?|\s*[-*+]\s+|\s*\d+\.\s+|\s*([-*_])(?:\s*\1){2,}\s*$)/.test(
+      !/^(?:```|#{1,6}\s|\s*>\s?|\s*[-*+]\s+|\s*\d+[.)]\s+|\s*([-*_])(?:\s*\1){2,}\s*$)/.test(
         lines[i],
       ) &&
       !(lines[i].includes("|") && i + 1 < lines.length && isTableSeparator(lines[i + 1]))
@@ -169,7 +201,7 @@ export function renderMarkdown(source) {
       para.push(lines[i]);
       i++;
     }
-    out.push(`<p>${para.map(renderInline).join("<br>")}</p>`);
+    out.push(`<p>${para.map(inline).join("<br>")}</p>`);
   }
 
   return out.join("\n");

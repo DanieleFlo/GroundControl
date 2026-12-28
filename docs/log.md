@@ -905,3 +905,38 @@
 ## [2026-12-28] lint | Wiki lint PASSED
 - Pages checked: 154, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
 
+## [2026-12-28] lint | Wiki lint FOUND 150 ISSUE(S)
+- Pages checked: 154, Broken links: 0, Stale: 150, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-28] compile | Compiled LLM Wiki for snapshot 69942c189d42
+- Overviews: 7, Entities: 70, Concepts: 72, Comparisons: 3
+- Summaries preserved: 4, Pruned stale pages: 0
+- Generated AGENTS.md (11639 bytes)
+
+## [2026-12-28] lint | Wiki lint PASSED
+- Pages checked: 156, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-28] compile | Compiled LLM Wiki for snapshot 69942c189d42
+- Overviews: 7, Entities: 70, Concepts: 72, Comparisons: 3
+- Summaries preserved: 4, Pruned stale pages: 0
+- Generated AGENTS.md (11639 bytes)
+
+## [2026-12-28] lint | Wiki lint PASSED
+- Pages checked: 156, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-28] compile | Compiled LLM Wiki for snapshot 4b0a921d41e3
+- Overviews: 7, Entities: 70, Concepts: 72, Comparisons: 3
+- Summaries preserved: 4, Pruned stale pages: 0
+- Generated AGENTS.md (11639 bytes)
+
+## [2026-12-28] lint | Wiki lint PASSED
+- Pages checked: 156, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-28] compile | Compiled LLM Wiki for snapshot 3db7ac0ccd86
+- Overviews: 7, Entities: 70, Concepts: 72, Comparisons: 3
+- Summaries preserved: 4, Pruned stale pages: 0
+- Generated AGENTS.md (11639 bytes)
+
+## [2026-12-28] lint | Wiki lint PASSED
+- Pages checked: 156, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+

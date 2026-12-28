@@ -172,7 +172,10 @@ def test_cli_rendered_evidence(engine):
     assert view == todos.agent_view(before)
     assert view["assets"] == {block["path"]: "image/jpeg"}
     assert view["blocks"][0]["alt"] == "Screen caption"
-    assert view["blocks"][0]["pins"] == [{"number": 3, "text": "Here"}, {"number": 4, "text": ""}]
+    assert view["blocks"][0]["pins"] == [
+        {"number": 3, "text": "Here", "ref": f"[Pin 3](#pin-{block['id']}-3)"},
+        {"number": 4, "text": "", "ref": f"[Pin 4](#pin-{block['id']}-4)"},
+    ]
     assert view["blocks"][1]["text"] == "Second"
     assert source not in json.dumps(view)
     before["blocks"][0]["annotations"][2]["points"] *= 1000

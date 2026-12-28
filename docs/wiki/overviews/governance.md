@@ -1,7 +1,7 @@
 ---
 id: overview:governance
 category: overviews
-snapshot: 16c4736785b7
+snapshot: 3db7ac0ccd86
 summary: Protected specifications, inherited policies, and HITL approval history.
 ---
 
@@ -9,7 +9,7 @@ summary: Protected specifications, inherited policies, and HITL approval history
 
 # GroundControl — Governance Report
 
-> Generated deterministically from GroundControl IR | Snapshot: `16c4736785b7`
+> Generated deterministically from GroundControl IR | Snapshot: `3db7ac0ccd86`
 
 
 ## Protected Entities
@@ -142,11 +142,16 @@ summary: Protected specifications, inherited policies, and HITL approval history
 | `THM066` | Every flow is listed in exactly one of the favorites strip and the flow table | `inherit` | `approval_required` | `DOM001` |
 | `THM067` | Mixing a color with a gray in OKLab keeps its hue | `inherit` | `approval_required` | `DOM001` |
 | `THM068` | Node update exits with code 3 exactly while its approval is pending | `inherit` | `approval_required` | `DOM001` |
+| `THM069` | Blocked tasks resume whatever the order of block and approval | `inherit` | `approval_required` | `DOM001` |
+| `THM070` | Growing the flow table keeps order and loaded flows without duplicates | `inherit` | `approval_required` | `DOM001` |
 
 ## Approval Requests History
 
 | ID | Category | Status | Title |
 |---|---|---|---|
+| `APR-091` | `spec_modification` | `approved` | Review requirement changes: contract S054: Project Flows: Multi-Scale Diagrams, Live Sync Drift, Versioning, and HITL Governance |
+| `APR-090` | `spec_modification` | `approved` | Delete theorem P001: Growing the flow table keeps order and loaded flows without duplicates |
+| `APR-089` | `spec_modification` | `approved` | Review requirement changes: contract S054: Project Flows: Multi-Scale Diagrams, Live Sync Drift, Versioning, and HITL Governance |
 | `APR-088` | `agent_decision_request` | `approved` | [Suggestion/dx] Mix soft color tokens in a hue-safe color space |
 | `APR-087` | `agent_decision_request` | `approved` | [Suggestion/dx] Return exit code 3 from spec node update when approval is pending |
 | `APR-086` | `spec_modification` | `approved` | Review requirement changes: spec S007: Optional NiceGUI Frontend Dashboard |

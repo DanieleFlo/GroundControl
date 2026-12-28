@@ -7,65 +7,90 @@ from nicegui import ui
 from groundcontrol.dashboard.layout import preview_heading
 from groundcontrol.dashboard.state import get_context
 
+# Only a scroll position within one viewport of the end reaches the server.
+_EMIT_NEAR_END = """(event) => {
+  const el = event.target;
+  if (el.scrollHeight - el.scrollTop - el.clientHeight <= el.clientHeight) emit();
+}"""
+
 
 def _short_date(iso_ts: str | None) -> str:
     return iso_ts[:10] if iso_ts else ""
 
 
+def _render_row(item: dict) -> None:
+    stale = item["is_out_of_sync"]
+    with (
+        ui.element("tr")
+        .classes("gc-overview-flows-row")
+        .on("click", lambda: ui.navigate.to(f"/flows/{item['id']}"))
+    ):
+        with ui.element("td"), ui.row().classes("items-center gap-2 no-wrap"):
+            if item["is_favorite"]:
+                ui.label("★").classes("gc-overview-flows-star").props('aria-label="Favorite"')
+            ui.label(item["id"]).classes("text-xs font-mono gc-muted")
+            ui.label(item["title"]).classes("font-medium gc-heading")
+        with ui.element("td"):
+            ui.label("OUT OF SYNC" if stale else "IN SYNC").classes(
+                "gc-flow-badge " + ("gc-flow-badge-stale" if stale else "gc-flow-badge-ok")
+            )
+        for timestamp in (item["created_at"], item["updated_at"]):
+            with ui.element("td"):
+                ui.label(_short_date(timestamp)).classes("gc-muted gc-tabular")
+
+
 def render_flows_overview(live) -> None:
-    """Render Overview Project Flows table ordered Out of Sync -> Favorites -> Others."""
+    """Render the batch-loaded Overview table ordered Out of Sync -> Favorites -> Others."""
     ctx = get_context()
+    rows: list[dict] = []
+    total = 0
+    failed_append: bool | None = None
+
     with ui.card().classes("gc-card p-4 w-full"):
         preview_heading("Project Flows", "/flows")
-        container = ui.column().classes("w-full gap-0")
+        empty = ui.label("No Project Flows yet.").classes("gc-muted text-sm py-2")
+        with (
+            ui.element("div")
+            .classes("gc-overview-flows-scroll")
+            .props('tabindex="0" role="region" aria-label="Project Flows"') as pane,
+            ui.element("table").classes("gc-overview-flows-table"),
+        ):
+            with ui.element("thead"), ui.element("tr"):
+                for heading in ("Title", "Status", "Created", "Last Modified"):
+                    with ui.element("th"):
+                        ui.label(heading)
+            body = ui.element("tbody")
+        with ui.row().classes("w-full items-center justify-between"):
+            count = ui.label("").classes("text-xs gc-muted").props('role="status"')
+            retry = ui.button("Retry", on_click=lambda: fill(append=bool(failed_append)))
+            retry.props("flat no-caps dense")
 
-        def refresh() -> None:
-            items = ctx.engine().list_flows(sort_mode="overview")
-            container.clear()
-            with container:
-                if not items:
-                    ui.label("No Project Flows yet.").classes("gc-muted text-sm py-2")
-                    return
-                with ui.element("table").classes("gc-overview-flows-table"):
-                    with ui.element("thead"), ui.element("tr"):
-                        for heading in ("Title", "Status", "Created", "Last Modified"):
-                            with ui.element("th"):
-                                ui.label(heading)
-                    with ui.element("tbody"):
-                        for item in items:
-                            row_cls = "gc-overview-flows-row"
-                            if item["is_out_of_sync"]:
-                                row_cls += " gc-overview-flows-row-stale"
-                            fid = item["id"]
-                            with (
-                                ui.element("tr")
-                                .classes(row_cls)
-                                .on("click", lambda _, target=fid: ui.navigate.to(f"/flows/{target}"))
-                            ):
-                                with ui.element("td"), ui.row().classes("items-center gap-2 no-wrap"):
-                                    if item["is_favorite"]:
-                                        ui.label("★").classes("gc-overview-flows-star").props(
-                                            'aria-label="Favorite"'
-                                        )
-                                    ui.label(fid).classes("text-xs font-mono gc-muted")
-                                    ui.label(item["title"]).classes("font-medium gc-heading")
-                                with ui.element("td"):
-                                    badge_cls = (
-                                        "gc-flow-badge gc-flow-badge-stale"
-                                        if item["is_out_of_sync"]
-                                        else "gc-flow-badge gc-flow-badge-ok"
-                                    )
-                                    ui.label(
-                                        "OUT OF SYNC" if item["is_out_of_sync"] else "IN SYNC"
-                                    ).classes(badge_cls)
-                                with ui.element("td"):
-                                    ui.label(_short_date(item["created_at"])).classes(
-                                        "gc-muted gc-tabular"
-                                    )
-                                with ui.element("td"):
-                                    ui.label(_short_date(item["updated_at"])).classes(
-                                        "gc-muted gc-tabular"
-                                    )
+    def fill(*, append: bool) -> None:
+        nonlocal rows, total, failed_append
+        try:
+            feed = ctx.engine().flow_feed(loaded_ids=[row["id"] for row in rows], append=append)
+        except Exception:
+            failed_append = append
+            retry.set_visibility(True)
+            count.set_text("Could not load Project Flows. Try again.")
+            return
+        failed_append = None
+        retry.set_visibility(False)
+        total = feed["total"]
+        if feed["rows"] != rows:
+            rows = feed["rows"]
+            body.clear()
+            with body:
+                for item in rows:
+                    _render_row(item)
+        empty.set_visibility(not rows)
+        pane.set_visibility(bool(rows))
+        count.set_text(f"1–{len(rows)} of {total} flows" if rows else "")
 
-        refresh()
-        live.on_change(refresh)
+    def on_near_end() -> None:
+        if failed_append is None and len(rows) < total:
+            fill(append=True)
+
+    pane.on("scroll", on_near_end, throttle=0.2, js_handler=_EMIT_NEAR_END)
+    fill(append=False)
+    live.on_change(lambda: fill(append=False))
