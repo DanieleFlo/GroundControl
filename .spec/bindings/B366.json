@@ -1,0 +1,18 @@
+{
+  "ast_hash": "0653392ad65e99f3d51887445b23b2ecdf720d9ed52b45706bdd1930e4cf732d",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B366",
+  "kind": "method",
+  "language": "python",
+  "line_end": 449,
+  "line_start": 441,
+  "path": "src/groundcontrol/services/todos.py",
+  "qualified_name": "TodoService.set_priority",
+  "signature_hash": "c7bc38407f87e2a3d21d34486ca702f3c1790caa9a57818e0ff447b10847cb04",
+  "source_hash": "272d145a855d5d89c6d974523b561cc6e3c143c2e2554e197489db63300d7545",
+  "spec_id": "S044",
+  "status": "resolved",
+  "updated_at": "2026-12-28T21:22:20.309375Z"
+}

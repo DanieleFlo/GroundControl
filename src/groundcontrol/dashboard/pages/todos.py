@@ -43,13 +43,16 @@ def _request(payload: dict, token: _Token):
     key = payload.get("id", "")
     try:
         if action == "list":
-            return todos.search(
+            return todos.inbox(
                 payload.get("query", ""),
                 payload.get("states"),
                 payload.get("mode", "hybrid"),
                 min(100, payload.get("limit", 50)),
                 payload.get("offset", 0),
+                priorities=payload.get("priorities"),
             )
+        if action == "priority":
+            return todos.set_priority(key, payload["priority"])
         if action == "show":
             return todos.show(key)
         if action == "link_options":

@@ -1,7 +1,7 @@
 ---
 id: overview:agent-suggestions
 category: overviews
-snapshot: c6ff583f01de
+snapshot: 9e45998136c5
 summary: Firsthand AI-agent friction notes and improvement proposals.
 ---
 
@@ -9,12 +9,18 @@ summary: Firsthand AI-agent friction notes and improvement proposals.
 
 # GroundControl — Agent Suggestions Report
 
-> Generated deterministically from GroundControl IR | Snapshot: `c6ff583f01de`
+> Generated deterministically from GroundControl IR | Snapshot: `9e45998136c5`
 
 
 Firsthand AI-agent DX friction notes and improvement proposals compiled from `.spec/`.
 
-## Actionable Proposals in `/approvals` (33)
+## Actionable Proposals in `/approvals` (34)
+
+### APR-093 — [Suggestion/dx] Reject unknown top-level keys in spec node update patches (`approved`)
+
+- **Observed Friction:** spec node update S044 --file patch.json with requirements at the top level instead of under payload returned ok, status applied and a new revision, with no warnings, but changed nothing. TD-0032 was closed with R29 missing from S044 as a result.
+- **Proposal:** Fail with a clear error when a patch has unknown top-level keys, and do not create a revision when the diff is empty.
+- **Resolution:** `approved` (implement) — No note
 
 ### APR-088 — [Suggestion/dx] Mix soft color tokens in a hue-safe color space (`approved`)
 

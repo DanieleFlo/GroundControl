@@ -725,6 +725,193 @@ async function detailHeader(page, click) {
   await fallback.waitFor({ state: "hidden" });
 }
 
+/* Priorities of new Todos: grouping, saving, failure, focus, filter and narrow screens. */
+async function priorities(page) {
+  const origin = new URL(page.url()).origin;
+  const listed = page.waitForRequest((r) => r.url() === origin + "/gc-todo");
+  await page.goto(origin + "/todos");
+  const token = (await listed).headers()["x-gc-todo"];
+  const rpc = async (action, params) => {
+    const response = await page.request.post(origin + "/gc-todo", {
+      headers: { "X-GC-Todo": token },
+      data: { action, ...params },
+    });
+    assert(response.ok(), await response.text());
+    return response.json();
+  };
+  const ids = [];
+  for (const title of ["Alpha idea", "Beta idea", "Gamma idea", "Planned idea"])
+    ids.push((await rpc("create", { title })).id);
+  const [alpha, beta, gamma, plan] = ids;
+  await rpc("publish", {
+    id: plan,
+    revision: 1,
+    plan: {
+      problem: "P",
+      outcome: "O",
+      tasks: [
+        { id: "T1", title: "T", workflow_id: "feature", acceptance: ["A"], verification: ["V"] },
+      ],
+    },
+  });
+  await page.goto(origin + "/todos");
+  const select = (id) => page.getByLabel("Priority of " + id, { exact: true });
+  const filter = page.getByLabel("Filter new Todos by priority");
+  const heading = page.locator(".td-low-heading");
+  const order = (...expected) =>
+    page.waitForFunction(
+      (want) =>
+        [...document.querySelectorAll(".td-item code")].map((e) => e.innerText).join() === want,
+      expected.join(),
+    );
+  const focused = (locator) => locator.evaluate((el) => el === document.activeElement);
+  const saved = (text) => page.getByRole("status").filter({ hasText: text }).waitFor({ state: "attached" });
+
+  await order(gamma, beta, alpha, plan);
+  assert.equal(await page.locator(".td-priority").count(), 3);
+  assert.equal(await select(gamma).inputValue(), "normal");
+  assert.equal(await heading.count(), 0);
+  assert.equal(await page.locator("a select").count(), 0);
+
+  // The select fades in on the hovered or keyboard-focused row, and stays visible without hover.
+  const opacity = (id, value) =>
+    page.waitForFunction(
+      ([key, want]) =>
+        getComputedStyle(document.getElementById("td-priority-" + key)).opacity === want,
+      [id, value],
+    );
+  const row = (id) => page.locator(".td-item").filter({ has: select(id) });
+  await page.mouse.move(0, 0);
+  for (const id of [alpha, beta, gamma]) await opacity(id, "0");
+  const before = await row(beta).boundingBox();
+  await row(beta).hover();
+  await opacity(beta, "1");
+  await opacity(alpha, "0");
+  assert.deepEqual(await row(beta).boundingBox(), before);
+  assert.equal(await select(beta).evaluate((el) => getComputedStyle(el).transitionDuration), "0.2s");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  assert(
+    (await select(beta).evaluate((el) => parseFloat(getComputedStyle(el).transitionDuration))) < 0.001,
+  );
+  await page.emulateMedia({ reducedMotion: null });
+  // A change made with the mouse leaves nothing visible once the pointer moves away.
+  const box = await select(beta).boundingBox();
+  await page.mouse.click(box.x + 10, box.y + box.height / 2);
+  await page.keyboard.press("Escape");
+  await select(beta).evaluate((el) => {
+    el.value = "low";
+    el.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+  await saved(beta + " priority set to Low");
+  await page.mouse.move(0, 0);
+  await opacity(beta, "0");
+  await rpc("priority", { id: beta, priority: "normal" });
+  await page.reload();
+  await order(gamma, beta, alpha, plan);
+  await row(alpha).locator("a").focus();
+  await page.keyboard.press("Tab");
+  assert(await focused(select(alpha)));
+  await opacity(alpha, "1");
+  const touch = await page.context().browser().newContext({ hasTouch: true, isMobile: true });
+  const phone = await touch.newPage();
+  await phone.goto(origin + "/todos");
+  const phoneSelect = phone.getByLabel("Priority of " + alpha, { exact: true });
+  await phoneSelect.waitFor();
+  assert.equal(await phoneSelect.evaluate((el) => getComputedStyle(el).opacity), "1");
+  await touch.close();
+
+  const url = page.url();
+  await select(gamma).focus();
+  await select(gamma).selectOption("low");
+  await order(beta, alpha, gamma, plan);
+  await saved(gamma + " priority set to Low");
+  assert(await focused(select(gamma)));
+  assert.equal(page.url(), url);
+  assert.match(await heading.innerText(), /Low priority\s*1/);
+  await select(alpha).focus();
+  await page.keyboard.press("l");
+  await saved(alpha + " priority set to Low");
+  await order(beta, gamma, alpha, plan);
+  assert(await focused(select(alpha)));
+  await select(alpha).selectOption("normal");
+  await saved(alpha + " priority set to Normal");
+  await order(beta, alpha, gamma, plan);
+  await page.reload();
+  await order(beta, alpha, gamma, plan);
+  assert.equal(await select(alpha).inputValue(), "normal");
+  assert.deepEqual(await select(alpha).locator("option").allInnerTexts(), ["Normal", "Low"]);
+
+  // A failed save restores the level, and the message survives the next refresh.
+  const failing = (route) =>
+    route.request().postDataJSON().action === "priority"
+      ? route.fulfill({ status: 422, json: { detail: "Priority not saved" } })
+      : route.continue();
+  await page.route("**/gc-todo", failing);
+  await select(beta).selectOption("low");
+  const alert = page.getByRole("alert").filter({ hasText: "Priority not saved" });
+  await alert.waitFor();
+  assert.equal(await select(beta).inputValue(), "normal");
+  await order(beta, alpha, gamma, plan);
+  await page.waitForResponse((r) => r.request().postDataJSON()?.action === "list");
+  assert(await alert.isVisible());
+  await page.unroute("**/gc-todo", failing);
+  await page.getByRole("button", { name: "Dismiss" }).click();
+  await alert.waitFor({ state: "hidden" });
+
+  await filter.selectOption("normal");
+  await order(beta, alpha, plan);
+  await page.reload();
+  await order(beta, alpha, plan);
+  await select(beta).focus();
+  await select(beta).selectOption("low");
+  await order(alpha, plan);
+  await saved(beta + " priority set to Low, hidden by the filter");
+  assert(await focused(filter));
+  await filter.selectOption("low");
+  await order(gamma, beta, plan);
+  await page.locator(".td-item-link").first().click();
+  await page.getByRole("button", { name: "Back to Todos" }).click();
+  await order(gamma, beta, plan);
+  assert.equal(await filter.inputValue(), "low");
+  await page.getByLabel("Search Todos").fill("Alpha");
+  await page.getByLabel("Search mode").selectOption("lexical");
+  await page.getByText("No matches", { exact: true }).waitFor();
+  await page.getByRole("button", { name: "Reset search" }).click();
+  await order(alpha, gamma, beta, plan);
+  assert.equal(await filter.inputValue(), "");
+  await page.getByLabel("Filter by state").selectOption("planned");
+  await order(plan);
+  assert.equal(await filter.count(), 0);
+  await page.goto(origin + "/todos?priority=urgent");
+  await order(alpha, gamma, beta, plan);
+  assert.equal(await filter.inputValue(), "");
+  // A page left empty falls back to the previous one.
+  await page.goto(origin + "/todos?offset=50");
+  await order(alpha, gamma, beta, plan);
+  assert.match(page.url(), /offset=0$/);
+
+  for (const [name, width] of [["wide", 1440], ["narrow", 390]]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.waitForFunction(() => document.documentElement.scrollWidth <= innerWidth);
+    // One reading for both: the sidebar may still be sliding.
+    const [box, link] = await row(alpha).evaluate((el) =>
+      ["select", "a"].map((tag) => el.querySelector(tag).getBoundingClientRect().toJSON()),
+    );
+    await row(alpha).hover();
+    await opacity(alpha, "1");
+    assert(box.height >= (name === "narrow" ? 44 : 24) && box.height < 50);
+    assert(box.x >= link.x + link.width && box.x + box.width <= width);
+    const dates = page.locator(".td-item-dates").first();
+    assert(await dates.evaluate((el) => el.scrollWidth <= el.clientWidth), "Dates are cut");
+    if (process.env.SHOTS)
+      for (const theme of ["dark", "light"]) {
+        await page.evaluate((dark) => document.body.classList.toggle("body--dark", dark), theme === "dark");
+        await page.screenshot({ path: `${process.env.SHOTS}/${name}-${theme}.png` });
+      }
+  }
+  for (const id of ids) await rpc("delete", { id, revision: id === plan ? 2 : 1 });
+}
+
 async function smoke() {
   const url = new URL(process.argv[2]);
   assert.equal(url.hostname, "127.0.0.1");
@@ -974,6 +1161,7 @@ async function smoke() {
     await click("Delete Todo");
     await click("Confirm deletion");
     await page.getByText("No Todos yet").waitFor();
+    await priorities(page);
     assert.deepEqual(errors, []);
     console.log("Todo browser test passed", page.url());
   } finally {

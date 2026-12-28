@@ -7,7 +7,7 @@ revision: 1
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: c6ff583f01de
+snapshot: 9e45998136c5
 ---
 
 # DOM001 — Core Knowledge & Verification Engine
@@ -67,6 +67,7 @@ Core Knowledge & Verification Engine
 - `parent_of` → [S055 — Disable Click windows_expand_args in spec CLI entrypoint](../entities/s055-disable-click-windows-expand-args-in-spec-cli-entrypoint.md)
 - `parent_of` → [S058 — Mix soft color tokens in a hue-safe color space](../entities/s058-mix-soft-color-tokens-in-a-hue-safe-color-space.md)
 - `parent_of` → [S059 — Return exit code 3 from spec node update when approval is pending](../entities/s059-return-exit-code-3-from-spec-node-update-when-approval-is-pendin.md)
+- `parent_of` → [S060 — Reject unknown top-level keys in spec node update patches](../entities/s060-reject-unknown-top-level-keys-in-spec-node-update-patches.md)
 
 ## Backlinks (Referenced By)
 

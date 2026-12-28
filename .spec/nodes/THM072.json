@@ -1,0 +1,23 @@
+{
+  "created_at": "2026-12-28T21:20:46.080136Z",
+  "history": [],
+  "id": "THM072",
+  "kind": "theorem",
+  "payload": {
+    "lean_theorem": "GroundControl.Todos.inbox_order_and_filter_sound",
+    "module": "GroundControl.Todos",
+    "path": "formal/GroundControl/Todos.lean",
+    "statement": "The page is a permutation of the shown Todos ordered as new, new with low priority, planned, failed, completed; the priority filter keeps every Todo that is not new and only the selected levels among new ones."
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "",
+  "status": "active",
+  "title": "Todo page order and priority filter",
+  "updated_at": "2026-12-28T21:20:46.080146Z"
+}

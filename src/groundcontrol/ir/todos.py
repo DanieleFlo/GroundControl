@@ -8,6 +8,7 @@ Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 Key = Annotated[str, StringConstraints(pattern=r"^[a-zA-Z0-9_-]{1,80}$")]
 ApprovalKey = Annotated[str, StringConstraints(pattern=r"^APR-\d+$")]
 States = ("new", "planned", "failed", "completed")
+Priorities = ("normal", "low")
 TaskStatus = Literal["pending", "in_progress", "blocked", "done", "failed", "cancelled"]
 TaskStatuses = ("pending", "in_progress", "blocked", "done", "failed", "cancelled")
 

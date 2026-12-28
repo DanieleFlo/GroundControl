@@ -7,7 +7,7 @@ revision: 5
 status: active
 effective_policy: mutable
 policy_source: S051
-snapshot: c6ff583f01de
+snapshot: 9e45998136c5
 ---
 
 # S051 — Consistent frontend interactions and visual semantics

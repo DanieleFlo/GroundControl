@@ -7,7 +7,7 @@ revision: 1
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: c6ff583f01de
+snapshot: 9e45998136c5
 ---
 
 # FM006 — GroundControl.Governance Formal Model
@@ -36,6 +36,8 @@ Formalizes HITL approval gates, multi-category revision freshness, non-bypassabl
 - `parent_of` → [THM058 — Todo completion requires verified spec run, excludes cancelled tasks, and tracks failure](../concepts/thm058-todo-completion-requires-verified-spec-run-excludes-cancelled-ta.md)
 - `parent_of` → [THM064 — Auto-unblock Todo plan tasks on HITL approval](../concepts/thm064-auto-unblock-todo-plan-tasks-on-hitl-approval.md)
 - `parent_of` → [THM069 — Blocked tasks resume whatever the order of block and approval](../concepts/thm069-blocked-tasks-resume-whatever-the-order-of-block-and-approval.md)
+- `parent_of` → [THM071 — Todo priority is absent from the agent view](../concepts/thm071-todo-priority-is-absent-from-the-agent-view.md)
+- `parent_of` → [THM072 — Todo page order and priority filter](../concepts/thm072-todo-page-order-and-priority-filter.md)
 
 ## Backlinks (Referenced By)
 
@@ -50,6 +52,8 @@ Formalizes HITL approval gates, multi-category revision freshness, non-bypassabl
 - [THM058 — Todo completion requires verified spec run, excludes cancelled tasks, and tracks failure](../concepts/thm058-todo-completion-requires-verified-spec-run-excludes-cancelled-ta.md) (`depends_on`)
 - [THM064 — Auto-unblock Todo plan tasks on HITL approval](../concepts/thm064-auto-unblock-todo-plan-tasks-on-hitl-approval.md) (`depends_on`)
 - [THM069 — Blocked tasks resume whatever the order of block and approval](../concepts/thm069-blocked-tasks-resume-whatever-the-order-of-block-and-approval.md) (`depends_on`)
+- [THM071 — Todo priority is absent from the agent view](../concepts/thm071-todo-priority-is-absent-from-the-agent-view.md) (`depends_on`)
+- [THM072 — Todo page order and priority filter](../concepts/thm072-todo-page-order-and-priority-filter.md) (`depends_on`)
 
 ---
 Navigation: [Wiki Index](../../index.md) | [Project Overview](../overviews/project-overview.md)

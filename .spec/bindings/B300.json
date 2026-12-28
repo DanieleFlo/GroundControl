@@ -6,13 +6,13 @@
   "id": "B300",
   "kind": "class",
   "language": "python",
-  "line_end": 60,
-  "line_start": 34,
+  "line_end": 61,
+  "line_start": 35,
   "path": "src/groundcontrol/ir/todos.py",
   "qualified_name": "groundcontrol.ir.todos.PlanTask",
   "signature_hash": "40a3683b5d9182283a4a5b6643ad2c7ba5e61385efbc2be4658be2e8695e6344",
   "source_hash": "b85d617683f8e90255f0a3df97ea0cd07fdf1d0b56d53b1475e7abb4011f6159",
   "spec_id": "S044",
   "status": "resolved",
-  "updated_at": "2026-12-28T17:36:21.846671Z"
+  "updated_at": "2026-12-28T21:28:33.218806Z"
 }

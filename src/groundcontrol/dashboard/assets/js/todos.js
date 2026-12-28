@@ -50,6 +50,12 @@ const parseIds = (value) => [
   ),
 ];
 
+const PRIORITIES = [
+  { value: "normal", label: "Normal" },
+  { value: "low", label: "Low" },
+];
+const PRIORITY_FILTERS = [{ value: "", label: "All priorities" }, ...PRIORITIES];
+
 const NoteSize = {
   components: { IconButton },
   props: { fieldId: String, compact: Boolean },
@@ -72,7 +78,7 @@ export default {
   </div>
   <div v-if="error" role="alert" class="td-alert">{{error}}
     <button v-if="failed" @click="retry">Retry upload</button>
-    <button @click="error=''">Dismiss</button>
+    <button @click="error=priorityError=''">Dismiss</button>
   </div>
   <template v-if="!todoid">
     <div class="td-row">
@@ -93,33 +99,47 @@ export default {
       <select aria-label="Filter by state" v-model="filter" @change="load(0,true)">
         <option value="">All states</option><option v-for="s in states" :value="s">{{label(s)}}</option>
       </select>
+      <select v-if="priorityApplies" ref="priorityFilter" aria-label="Filter new Todos by priority" v-model="priority" @change="load(0,true)">
+        <option v-for="p in priorityFilters" :key="p.value" :value="p.value">{{p.label}}</option>
+      </select>
       <select aria-label="Search mode" v-model="mode" @change="load(0,true)"><option value="hybrid">Hybrid</option><option value="lexical">Keywords</option><option value="semantic">Semantic</option></select>
       <button class="primary">Search</button>
       <icon-button v-if="searched" icon="cleaning_services" label="Reset search" @click="resetSearch"/>
     </form>
     <small v-if="result.fallback_reason">Keyword search · {{result.fallback_reason}}</small>
-    <div class="td-card" v-if="!result.count && !busy"><h2>{{lastQuery||filter?'No matches':'No Todos yet'}}</h2>
-      <p>{{lastQuery||filter?'Try a different search or state.':'Start with a title. Add notes or capture a page when ready.'}}</p>
+    <p role="status" class="td-visually-hidden">{{notice}}</p>
+    <div class="td-card" v-if="!result.count && !busy"><h2>{{filtered?'No matches':'No Todos yet'}}</h2>
+      <p>{{filtered?'Try a different search, state or priority.':'Start with a title. Add notes or capture a page when ready.'}}</p>
     </div>
     <template v-for="group in groups" :key="group.state">
       <details class="td-card td-group" v-if="group.items.length" :open="group.state!='completed'||!!filter||!!lastQuery">
         <summary><span :class="['td-dot',group.state]"></span>{{label(group.state)}} <small>{{group.items.length}}</small></summary>
-        <a v-for="row in group.items" :key="row.id" :href="'/todos/'+row.id+(row.anchor?'#'+row.anchor:'')" class="td-item">
-          <code>{{row.id}}</code>
-          <div class="td-item-main">
-            <div class="td-item-headline">
-              <strong>{{row.title}}</strong>
-              <span v-if="row.has_plan" class="td-item-progress">{{row.done_tasks}}/{{row.total_tasks}} tasks · {{row.progress_pct}}%</span>
-              <span v-else class="td-item-progress is-empty">Unplanned</span>
-            </div>
-            <small v-if="row.snippet">{{row.snippet}}</small>
+        <template v-for="(row, index) in group.items" :key="row.id">
+          <h3 v-if="group.lowCount && index===group.items.length-group.lowCount" class="td-low-heading">Low priority <small>{{group.lowCount}}</small></h3>
+          <div class="td-item" :class="{'is-pointer': pointerPriority===row.id}">
+            <a class="td-item-link" :href="'/todos/'+row.id+(row.anchor?'#'+row.anchor:'')">
+              <code>{{row.id}}</code>
+              <div class="td-item-main">
+                <div class="td-item-headline">
+                  <strong>{{row.title}}</strong>
+                  <span v-if="row.has_plan" class="td-item-progress">{{row.done_tasks}}/{{row.total_tasks}} tasks · {{row.progress_pct}}%</span>
+                  <span v-else class="td-item-progress is-empty">Unplanned</span>
+                </div>
+                <small v-if="row.snippet">{{row.snippet}}</small>
+              </div>
+              <div class="td-item-meta td-end">
+                <small v-if="row.files">{{row.files}} file{{row.files===1?'':'s'}}</small>
+                <small class="td-item-dates">Created {{date(row.created_at)}} · Updated {{date(row.updated_at)}}</small>
+              </div>
+              <span aria-hidden="true">›</span>
+            </a>
+            <select v-if="row.priority" :id="'td-priority-'+row.id" class="td-priority" :aria-label="'Priority of '+row.id"
+              :value="row.priority" :disabled="readonly" @change="setPriority(row, $event.target)"
+              @pointerdown="pointerPriority=row.id" @keydown="$event.key!=='Escape'&&(pointerPriority='')" @blur="pointerPriority=''">
+              <option v-for="p in priorities" :key="p.value" :value="p.value">{{p.label}}</option>
+            </select>
           </div>
-          <div class="td-item-meta td-end">
-            <small v-if="row.files">{{row.files}} file{{row.files===1?'':'s'}}</small>
-            <small class="td-item-dates">Created {{date(row.created_at)}} · Updated {{date(row.updated_at)}}</small>
-          </div>
-          <span aria-hidden="true">›</span>
-        </a>
+        </template>
       </details>
     </template>
     <div class="td-row" v-if="result.count>50">
@@ -554,6 +574,12 @@ export default {
       query: "",
       mode: "hybrid",
       filter: "",
+      priorities: PRIORITIES,
+      priorityFilters: PRIORITY_FILTERS,
+      priority: "",
+      priorityError: "",
+      pointerPriority: "", // Row whose select is used by mouse: browsers report its focus as visible.
+      notice: "",
       title: "",
       tab: "Notes",
       form: { problem: "", outcome: "", notes: "", tasks: [], evidence: [] },
@@ -619,10 +645,18 @@ export default {
         .replaceAll("{title}", this.todo?.title || "");
     },
     groups() {
-      return this.states.map((state) => ({
-        state,
-        items: this.result.items.filter((i) => i.state === state),
-      }));
+      return this.states.map((state) => {
+        const rows = this.result.items.filter((i) => i.state === state);
+        const low = rows.filter((i) => i.priority === "low");
+        const others = rows.filter((i) => i.priority !== "low");
+        return { state, items: [...others, ...low], lowCount: low.length };
+      });
+    },
+    priorityApplies() {
+      return !this.filter || this.filter === "new";
+    },
+    filtered() {
+      return !!(this.lastQuery || this.filter || this.priority);
     },
     locked() {
       return this.readonly || this.todo?.state === "completed";
@@ -676,9 +710,11 @@ export default {
         this.query = params.get("q") || "";
         this.filter = params.get("state") || "";
         this.mode = params.get("mode") || "hybrid";
+        const priority = params.get("priority");
+        if (PRIORITY_FILTERS.some((p) => p.value === priority)) this.priority = priority;
         await this.load(
           Number(params.get("offset")) || 0,
-          !!(this.query || this.filter || this.mode !== "hybrid"),
+          !!(this.query || this.filter || this.priority || this.mode !== "hybrid"),
         );
       } else {
         await this.reload();
@@ -837,7 +873,7 @@ export default {
       return data;
     },
     resetSearch() {
-      this.query = this.filter = "";
+      this.query = this.filter = this.priority = "";
       this.mode = "hybrid";
       return this.load(0, false);
     },
@@ -848,26 +884,66 @@ export default {
         const args = {
           query: this.query,
           states: this.filter ? [this.filter] : [],
+          priorities: this.priorityApplies && this.priority ? [this.priority] : [],
           mode: this.mode,
           offset,
         };
         const result = await this.api("list", args);
         if (seq !== this.sequence) return;
+        if (!result.items.length && offset) return await this.load(Math.max(0, offset - 50), submitted);
         this.result = result;
         this.offset = offset;
-        this.error = "";
+        this.error = this.priorityError;
         this.lastQuery = args.query;
         this.searched = submitted;
         history.replaceState(
           null,
           "",
-          "?" + new URLSearchParams({ q: args.query, state: this.filter, mode: this.mode, offset }),
+          "?" +
+            new URLSearchParams({
+              q: args.query,
+              state: this.filter,
+              priority: this.priority,
+              mode: this.mode,
+              offset,
+            }),
         );
       } catch (e) {
         if (seq === this.sequence) this.error = e.message;
       } finally {
         if (seq === this.sequence) this.busy = false;
       }
+    },
+    /* Move the row at once, then save. A failed save restores the stored level. */
+    async setPriority(row, select) {
+      const level = select.value;
+      const previous = row.priority;
+      // After a mouse choice focus is not restored, so the select fades out with the row.
+      const keepFocus = this.pointerPriority !== row.id;
+      row.priority = level;
+      this.priorityError = this.notice = "";
+      this.sequence = (this.sequence || 0) + 1; // Ignore lists requested before this change.
+      if (keepFocus) this.$nextTick(() => this.keepPriorityFocus(row.id));
+      const saved = await this.enqueue(() =>
+        this.api("priority", { id: row.id, priority: level }),
+      );
+      if (saved) {
+        await this.load(this.offset);
+      } else {
+        row.priority = previous;
+        this.priorityError = this.error;
+      }
+      await this.$nextTick();
+      if (keepFocus) this.keepPriorityFocus(row.id);
+      if (!saved) return;
+      const shown = this.result.items.some((item) => item.id === row.id);
+      const name = PRIORITIES.find((p) => p.value === level).label;
+      this.notice = `${row.id} priority set to ${name}` + (shown ? "" : ", hidden by the filter");
+    },
+    /* Moving or removing a row drops focus: return it to the select, or to the filter. */
+    keepPriorityFocus(id) {
+      const select = document.getElementById("td-priority-" + id);
+      if (document.activeElement === document.body) (select || this.$refs.priorityFilter)?.focus();
     },
     async create() {
       this.busy = true;

@@ -7,7 +7,7 @@ revision: 4
 status: active
 effective_policy: approval_required
 policy_source: DOM002
-snapshot: c6ff583f01de
+snapshot: 9e45998136c5
 ---
 
 # S025 — Add spec workflow tasks subcommand to list active and historical tasks

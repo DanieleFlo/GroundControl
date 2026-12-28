@@ -855,3 +855,59 @@ def test_thm064_auto_unblock_on_approval_conformance(tmp_path: Path):
     assert by_id[f"{tid}-T3"]["status"] == "blocked"
     assert by_id[f"{tid}-T3"]["approval_id"] == apr3
 
+
+def test_todo_inbox_conformance_matches_lean(tmp_path: Path) -> None:
+    """THM071/THM072: page order and filter match the model; the agent view ignores priorities."""
+    eng = GroundControlEngine(tmp_path)
+    eng.init_project(project_name="Inbox", write_docs=False, write_skills=False)
+    levels = ("normal", "low")
+    expected_level: dict[str, str | None] = {}
+    for index in range(6):
+        key = eng.todos.create(f"New {index}")["id"]
+        expected_level[key] = levels[index % 2]
+    for status in ("pending", "failed"):
+        key = eng.todos.create(status)["id"]
+        expected_level[key] = None
+        plan = {
+            "problem": "P",
+            "outcome": "O",
+            "tasks": [
+                {
+                    "id": "T1",
+                    "title": "Task",
+                    "workflow_id": "feature",
+                    "status": status,
+                    "acceptance": ["A"],
+                    "verification": ["V"],
+                }
+            ],
+        }
+        eng.todos.change(key, "publish", 1, plan=plan)
+
+    agent_view = eng.todos.search()
+    for key, level in expected_level.items():
+        if level:
+            eng.todos.set_priority(key, level)
+    assert eng.todos.search() == agent_view
+
+    def rank(row: dict) -> int:
+        if row["state"] == "new":
+            return int(row["priority"] == "low")
+        return {"planned": 2, "failed": 3, "completed": 4}[row["state"]]
+
+    for size in range(len(levels) + 1):
+        for chosen in itertools.combinations(levels, size):
+            rows = eng.todos.inbox(priorities=list(chosen))["items"]
+            shown = [
+                r["id"]
+                for r in agent_view["items"]
+                if r["state"] != "new" or not chosen or expected_level[r["id"]] in chosen
+            ]
+            assert sorted(r["id"] for r in rows) == sorted(shown)
+            assert [rank(r) for r in rows] == sorted(rank(r) for r in rows)
+            for block in range(5):
+                ids = [r["id"] for r in rows if rank(r) == block]
+                assert ids == [key for key in shown if key in ids]
+            assert {r["id"]: r.get("priority") for r in rows} == {
+                key: expected_level[key] for key in shown
+            }

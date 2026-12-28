@@ -7,7 +7,7 @@ revision: 7
 status: active
 effective_policy: approval_required
 policy_source: S021
-snapshot: c6ff583f01de
+snapshot: 9e45998136c5
 ---
 
 # S021 — Persistent Frontend User Preferences Across Sessions

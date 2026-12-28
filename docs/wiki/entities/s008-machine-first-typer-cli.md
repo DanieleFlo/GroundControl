@@ -7,7 +7,7 @@ revision: 4
 status: active
 effective_policy: mutable
 policy_source: S008
-snapshot: c6ff583f01de
+snapshot: 9e45998136c5
 ---
 
 # S008 — Machine-First Typer CLI

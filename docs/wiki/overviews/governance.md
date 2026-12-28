@@ -1,7 +1,7 @@
 ---
 id: overview:governance
 category: overviews
-snapshot: c6ff583f01de
+snapshot: 9e45998136c5
 summary: Protected specifications, inherited policies, and HITL approval history.
 ---
 
@@ -9,7 +9,7 @@ summary: Protected specifications, inherited policies, and HITL approval history
 
 # GroundControl — Governance Report
 
-> Generated deterministically from GroundControl IR | Snapshot: `c6ff583f01de`
+> Generated deterministically from GroundControl IR | Snapshot: `9e45998136c5`
 
 
 ## Protected Entities
@@ -75,6 +75,7 @@ summary: Protected specifications, inherited policies, and HITL approval history
 | `S057` | Route console scripts through main() so S055 takes effect | `mutable` | `approval_required` | `DOM001` |
 | `S058` | Mix soft color tokens in a hue-safe color space | `mutable` | `approval_required` | `DOM001` |
 | `S059` | Return exit code 3 from spec node update when approval is pending | `mutable` | `approval_required` | `DOM001` |
+| `S060` | Reject unknown top-level keys in spec node update patches | `mutable` | `approval_required` | `DOM001` |
 | `THM001` | English-Only All-Surfaces Theorem | `inherit` | `approval_required` | `DOM001` |
 | `THM002` | Unified Verification Always-Run Tests & Snapshot Stability Theorem | `inherit` | `approval_required` | `DOM001` |
 | `THM003` | Conservative Policy Inheritance & Acyclic Hierarchy Theorem | `inherit` | `approval_required` | `DOM001` |
@@ -144,11 +145,16 @@ summary: Protected specifications, inherited policies, and HITL approval history
 | `THM068` | Node update exits with code 3 exactly while its approval is pending | `inherit` | `approval_required` | `DOM001` |
 | `THM069` | Blocked tasks resume whatever the order of block and approval | `inherit` | `approval_required` | `DOM001` |
 | `THM070` | Growing the flow table keeps order and loaded flows without duplicates | `inherit` | `approval_required` | `DOM001` |
+| `THM071` | Todo priority is absent from the agent view | `inherit` | `approval_required` | `DOM001` |
+| `THM072` | Todo page order and priority filter | `inherit` | `approval_required` | `DOM001` |
+| `THM073` | Node updates reject unknown keys and skip empty changes | `inherit` | `approval_required` | `DOM001` |
 
 ## Approval Requests History
 
 | ID | Category | Status | Title |
 |---|---|---|---|
+| `APR-094` | `spec_modification` | `approved` | Review requirement changes: spec S044: Multimedia Todos, plan publication and agent retrieval |
+| `APR-093` | `agent_decision_request` | `approved` | [Suggestion/dx] Reject unknown top-level keys in spec node update patches |
 | `APR-092` | `spec_modification` | `approved` | Review requirement changes: contract S054: Project Flows: Multi-Scale Diagrams, Live Sync Drift, Versioning, and HITL Governance |
 | `APR-091` | `spec_modification` | `approved` | Review requirement changes: contract S054: Project Flows: Multi-Scale Diagrams, Live Sync Drift, Versioning, and HITL Governance |
 | `APR-090` | `spec_modification` | `approved` | Delete theorem P001: Growing the flow table keeps order and loaded flows without duplicates |

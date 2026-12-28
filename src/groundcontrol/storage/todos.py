@@ -45,6 +45,10 @@ class TodoStore:
             db.execute(
                 "CREATE VIRTUAL TABLE IF NOT EXISTS chunks USING fts5(id UNINDEXED,anchor UNINDEXED,content)"
             )
+            # User-only levels stay out of the record, which agents can read.
+            db.execute(
+                "CREATE TABLE IF NOT EXISTS priorities(id TEXT PRIMARY KEY, level TEXT NOT NULL)"
+            )
             if write:
                 db.execute("BEGIN IMMEDIATE")
                 db.execute("CREATE TABLE IF NOT EXISTS deleted(id TEXT PRIMARY KEY, body TEXT)")
@@ -63,7 +67,17 @@ class TodoStore:
     def archive(db, key):
         db.execute("INSERT INTO deleted SELECT id, body FROM records WHERE id=?", (key,))
         db.execute("DELETE FROM chunks WHERE id=?", (key,))
+        db.execute("DELETE FROM priorities WHERE id=?", (key,))
         db.execute("DELETE FROM records WHERE id=?", (key,))
+
+    @staticmethod
+    def priorities(db):
+        """Return the levels chosen by the user, by Todo ID."""
+        return {row["id"]: row["level"] for row in db.execute("SELECT id, level FROM priorities")}
+
+    @staticmethod
+    def save_priority(db, key, level):
+        db.execute("INSERT OR REPLACE INTO priorities VALUES (?,?)", (key, level))
 
     @staticmethod
     def read(db, key):

@@ -2,11 +2,12 @@
 
 import json
 import re
+import sys
 from datetime import UTC, datetime
 
 from groundcontrol.ir.models import ApprovalStatus, NodeKind
 from groundcontrol.ir.spec_schema import SPEC_STRICT_KINDS
-from groundcontrol.ir.todos import TaskStatuses, TodoBlock, TodoPlan, TodoRecord
+from groundcontrol.ir.todos import Priorities, TaskStatuses, TodoBlock, TodoPlan, TodoRecord
 from groundcontrol.retrieval.todos import find_todos
 from groundcontrol.services.todo_media import resolve_asset, store_upload
 from groundcontrol.storage.todos import TodoStore
@@ -384,6 +385,14 @@ def _overview_sort_entries(entries: list[dict]) -> list[dict]:
     return ordered
 
 
+_INBOX_STATE_RANK = {"new": 0, "planned": 2, "failed": 3, "completed": 4}
+
+
+def _inbox_rank(row: dict) -> int:
+    """Order page blocks: new, new with low priority, planned, failed, completed."""
+    return _INBOX_STATE_RANK[row["state"]] + (row.get("priority") == "low")
+
+
 class TodoService:
     def __init__(self, repo, rag):
         self.repo = repo
@@ -405,6 +414,39 @@ class TodoService:
 
     def search(self, *args, **kwargs):
         return find_todos(self.store, self.rag, *args, **kwargs)
+
+    def inbox(
+        self, query="", states=None, mode="hybrid", limit=50, offset=0, *, priorities=None
+    ) -> dict:
+        """Search for the Todo page: new Todos carry the user's priority and can be filtered by it.
+
+        Agents use `search`, which never returns priorities.
+        """
+        wanted = set(priorities or Priorities)
+        if wanted - set(Priorities) or limit < 1 or offset < 0:
+            raise ValueError("Invalid priority or pagination")
+        found = self.search(query, states, mode, limit=sys.maxsize)
+        with self.store.session() as db:
+            levels = self.store.priorities(db)
+        rows = []
+        for row in found["items"]:
+            if row["state"] == "new":
+                row["priority"] = "low" if levels.get(row["id"]) == "low" else "normal"
+                if row["priority"] not in wanted:
+                    continue
+            rows.append(row)
+        rows.sort(key=_inbox_rank)
+        return {**found, "count": len(rows), "items": rows[offset : offset + limit]}
+
+    def set_priority(self, key: str, level: str) -> dict:
+        """Store the user's priority for a new Todo without creating a revision."""
+        if level not in Priorities:
+            raise ValueError(f"Invalid priority: {level}")
+        with self.store.session(write=True) as db:
+            if self.store.read(db, key).state != "new":
+                raise ValueError("Priority can be set only while a Todo is new")
+            self.store.save_priority(db, key, level)
+        return {"id": key, "priority": level}
 
     @staticmethod
     def agent_view(data):

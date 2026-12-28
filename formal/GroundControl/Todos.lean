@@ -198,4 +198,65 @@ theorem approval_release_order_independent
   · intro status
     rfl
 
+/-! ## User-only priority of new Todos -/
+
+inductive Priority where | normal | low
+  deriving DecidableEq
+
+/-- One row of the Todo page. The priority has meaning only while `state` is `fresh`. -/
+structure InboxItem where
+  key : Nat
+  state : State
+  priority : Priority
+  deriving DecidableEq
+
+/-- What the CLI returns for a Todo: the priority is not part of it. -/
+def agentItem (item : InboxItem) : Nat × State := (item.key, item.state)
+
+/-- `THM071` (`S044`): choosing any priorities leaves the agent view unchanged. -/
+theorem agent_view_independent_of_priority (items : List InboxItem)
+    (choose : InboxItem → Priority) :
+    (items.map fun item => { item with priority := choose item }).map agentItem =
+      items.map agentItem := by
+  simp [agentItem, List.map_map, Function.comp_def]
+
+/-- Position of a block on the page: new, new with low priority, planned, failed, completed. -/
+def inboxRank (item : InboxItem) : Nat :=
+  match item.state with
+  | .fresh => if item.priority = .low then 1 else 0
+  | .planned => 2
+  | .failed => 3
+  | .completed => 4
+
+/-- An empty selection shows every level. Todos in other states ignore the selection. -/
+def inboxShows (levels : List Priority) (item : InboxItem) : Bool :=
+  item.state != .fresh || levels.isEmpty || levels.contains item.priority
+
+/-- Stable ordering by block, applied to the filtered Todos before the page is cut. -/
+def inbox (levels : List Priority) (items : List InboxItem) : List InboxItem :=
+  (items.filter (inboxShows levels)).mergeSort fun a b => decide (inboxRank a ≤ inboxRank b)
+
+/-- `THM072` (`S044`): the page loses and duplicates no shown Todo, keeps the blocks in order (so
+low priority follows the other new Todos), and never filters out a Todo that is not new. -/
+theorem inbox_order_and_filter_sound (levels : List Priority) (items : List InboxItem) :
+    (inbox levels items).Perm (items.filter (inboxShows levels)) ∧
+    (inbox levels items).Pairwise (fun a b => inboxRank a ≤ inboxRank b) ∧
+    (∀ item ∈ items, item.state ≠ .fresh → item ∈ inbox levels items) ∧
+    (∀ item ∈ inbox levels items, item.state = .fresh → levels ≠ [] →
+      item.priority ∈ levels) := by
+  have perm : (inbox levels items).Perm (items.filter (inboxShows levels)) :=
+    List.mergeSort_perm _ _
+  refine ⟨perm, ?_, ?_, ?_⟩
+  · have sorted := List.pairwise_mergeSort
+      (le := fun a b : InboxItem => decide (inboxRank a ≤ inboxRank b))
+      (by intro a b c; simp only [decide_eq_true_eq]; exact Nat.le_trans)
+      (by intro a b; simp only [Bool.or_eq_true, decide_eq_true_eq]; exact Nat.le_total _ _)
+      (items.filter (inboxShows levels))
+    exact sorted.imp (by intro a b h; simpa using h)
+  · intro item member state
+    exact perm.mem_iff.mpr (List.mem_filter.mpr ⟨member, by simp [inboxShows, state]⟩)
+  · intro item member state chosen
+    have shown := (List.mem_filter.mp (perm.mem_iff.mp member)).2
+    simpa [inboxShows, state, chosen] using shown
+
 end GroundControl.Todos

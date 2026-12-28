@@ -1,0 +1,23 @@
+{
+  "created_at": "2026-12-28T21:20:45.348567Z",
+  "history": [],
+  "id": "THM071",
+  "kind": "theorem",
+  "payload": {
+    "lean_theorem": "GroundControl.Todos.agent_view_independent_of_priority",
+    "module": "GroundControl.Todos",
+    "path": "formal/GroundControl/Todos.lean",
+    "statement": "Assigning any priorities to Todos leaves the projection returned to agents unchanged."
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "",
+  "status": "active",
+  "title": "Todo priority is absent from the agent view",
+  "updated_at": "2026-12-28T21:20:45.348575Z"
+}

@@ -948,3 +948,49 @@
 ## [2026-12-28] lint | Wiki lint PASSED
 - Pages checked: 156, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
 
+## [2026-12-28] compile | Compiled LLM Wiki for snapshot 49c1c44f546d
+- Overviews: 7, Entities: 70, Concepts: 74, Comparisons: 3
+- Summaries preserved: 4, Pruned stale pages: 0
+- Generated AGENTS.md (11639 bytes)
+
+## [2026-12-28] lint | Wiki lint PASSED
+- Pages checked: 158, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-28] lint | Wiki lint PASSED
+- Pages checked: 158, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-28] suggest | [dx] Reject unknown top-level keys in spec node update patches
+- Problem: spec node update S044 --file patch.json with requirements at the top level instead of under payload returned ok, status applied and a new revision, with no warnings, but changed nothing. TD-0032 was closed with R29 missing from S044 as a result.
+- Proposal: Fail with a clear error when a patch has unknown top-level keys, and do not create a revision when the diff is empty.
+- Delivery: pending_approval (APR-093)
+
+## [2026-12-28] compile | Compiled LLM Wiki for snapshot b5c752494788
+- Overviews: 7, Entities: 70, Concepts: 74, Comparisons: 3
+- Summaries preserved: 4, Pruned stale pages: 0
+- Generated AGENTS.md (11639 bytes)
+
+## [2026-12-28] lint | Wiki lint PASSED
+- Pages checked: 158, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-28] compile | Compiled LLM Wiki for snapshot a4dbb5a33236
+- Overviews: 7, Entities: 71, Concepts: 74, Comparisons: 3
+- Summaries preserved: 4, Pruned stale pages: 0
+- Generated AGENTS.md (11639 bytes)
+
+## [2026-12-28] lint | Wiki lint PASSED
+- Pages checked: 159, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-28] compile | Compiled LLM Wiki for snapshot 9e45998136c5
+- Overviews: 7, Entities: 71, Concepts: 75, Comparisons: 3
+- Summaries preserved: 4, Pruned stale pages: 0
+- Generated AGENTS.md (11639 bytes)
+
+## [2026-12-28] lint | Wiki lint PASSED
+- Pages checked: 160, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-28] lint | Wiki lint PASSED
+- Pages checked: 160, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-28] lint | Wiki lint PASSED
+- Pages checked: 160, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+

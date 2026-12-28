@@ -1,6 +1,6 @@
 # GroundControl — LLM Wiki Index
 
-> Content-oriented knowledge catalog compiled from GroundControl IR | Snapshot: `c6ff583f01de`
+> Content-oriented knowledge catalog compiled from GroundControl IR | Snapshot: `9e45998136c5`
 > Start here when querying repository knowledge; raw immutable sources live in `raw/`, chronological history in [log.md](log.md).
 
 ## Overviews (7)
@@ -13,7 +13,7 @@
 - [GroundControl — Verification Report](wiki/overviews/verification.md) — Latest verification run checks, diagnostics, and test results.
 - [GroundControl — Workflows Report](wiki/overviews/workflows.md) — Configurable agent workflows, state transitions, and approval gates.
 
-## Entities (Domains, Specs, Contracts, Models) (70)
+## Entities (Domains, Specs, Contracts, Models) (71)
 
 - [DOM001 — Core Knowledge & Verification Engine](wiki/entities/dom001-core-knowledge-verification-engine.md) — Core Knowledge & Verification Engine
 - [DOM002 — Governance & Human-in-the-Loop Approvals](wiki/entities/dom002-governance-human-in-the-loop-approvals.md) — Governance & Human-in-the-Loop Approvals
@@ -84,9 +84,10 @@
 - [S057 — Route console scripts through main() so S055 takes effect](wiki/entities/s057-route-console-scripts-through-main-so-s055-takes-effect.md) — The spec and groundcontrol console scripts SHALL target groundcontrol.cli.app:main so literal glob patterns reach commands unchanged.
 - [S058 — Mix soft color tokens in a hue-safe color space](wiki/entities/s058-mix-soft-color-tokens-in-a-hue-safe-color-space.md) — Use color-mix(in oklab) or (in srgb) for the soft and border tokens, and make the audit interpolate in the declared color space.
 - [S059 — Return exit code 3 from spec node update when approval is pending](wiki/entities/s059-return-exit-code-3-from-spec-node-update-when-approval-is-pendin.md) — Exit with code 3 from node update whenever the change is queued for approval, and cover it with a CLI test.
+- [S060 — Reject unknown top-level keys in spec node update patches](wiki/entities/s060-reject-unknown-top-level-keys-in-spec-node-update-patches.md) — Fail with a clear error when a patch has unknown top-level keys, and do not create a revision when the diff is empty.
 - [T001 — Python-to-Lean 4 Differential Conformance Test Suite](wiki/entities/t001-python-to-lean-4-differential-conformance-test-suite.md) — Verify Python Service Layer behavior conforms to all kernel-checked Lean 4 models across policy inheritance, HITL gates, workflow…
 
-## Concepts (Invariants, Constraints, Theorems) (72)
+## Concepts (Invariants, Constraints, Theorems) (75)
 
 - [S001 — Strict English-Only Repository Language](wiki/concepts/s001-strict-english-only-repository-language.md) — Enforce strict English across every repository source file, CLI response, UI label, test, and specification.
 - [S003 — Acyclic Specification Hierarchy and Conservative Policy Inheritance](wiki/concepts/s003-acyclic-specification-hierarchy-and-conservative-policy-inherita.md) — Maintain a strictly acyclic `parent_of` hierarchy, enforce conservative policy inheritance, and guarantee Trunk-Branch-Leaf grounding…
@@ -160,6 +161,9 @@
 - [THM068 — Node update exits with code 3 exactly while its approval is pending](wiki/concepts/thm068-node-update-exits-with-code-3-exactly-while-its-approval-is-pend.md) — Node update exits with code 3 exactly while its approval is pending
 - [THM069 — Blocked tasks resume whatever the order of block and approval](wiki/concepts/thm069-blocked-tasks-resume-whatever-the-order-of-block-and-approval.md) — Blocked tasks resume whatever the order of block and approval
 - [THM070 — Growing the flow table keeps order and loaded flows without duplicates](wiki/concepts/thm070-growing-the-flow-table-keeps-order-and-loaded-flows-without-dupl.md) — Growing the flow table keeps order and loaded flows without duplicates
+- [THM071 — Todo priority is absent from the agent view](wiki/concepts/thm071-todo-priority-is-absent-from-the-agent-view.md) — Todo priority is absent from the agent view
+- [THM072 — Todo page order and priority filter](wiki/concepts/thm072-todo-page-order-and-priority-filter.md) — Todo page order and priority filter
+- [THM073 — Node updates reject unknown keys and skip empty changes](wiki/concepts/thm073-node-updates-reject-unknown-keys-and-skip-empty-changes.md) — Node updates reject unknown keys and skip empty changes
 
 ## Comparisons & Decisions (3)
 

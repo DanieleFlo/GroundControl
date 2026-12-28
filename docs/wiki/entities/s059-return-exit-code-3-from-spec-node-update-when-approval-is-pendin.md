@@ -7,7 +7,7 @@ revision: 1
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: c6ff583f01de
+snapshot: 9e45998136c5
 ---
 
 # S059 — Return exit code 3 from spec node update when approval is pending

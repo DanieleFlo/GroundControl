@@ -1056,3 +1056,139 @@ def test_plan_task_spec_ids_validation_and_tracking(engine):
     assert upd["updated_tasks"][0]["spec_ids"] == ["S001"]
     assert engine.todos.tracked_spec_ids() == {"S001"}
 
+
+def _stored_body(engine, key):
+    with engine.todos.store.session() as db:
+        return db.execute("SELECT body FROM records WHERE id=?", (key,)).fetchone()[0]
+
+
+def _inbox_levels(engine, **kwargs):
+    return [(r["id"], r.get("priority")) for r in engine.todos.inbox(**kwargs)["items"]]
+
+
+def test_priority_is_stored_apart_from_the_record(engine):
+    """TD-0032: a level applies to new Todos only and leaves the record untouched."""
+    todos = engine.todos
+    key = todos.create("Idea")["id"]
+    before = _stored_body(engine, key)
+    assert _inbox_levels(engine) == [(key, "normal")]
+    for level in ("low", "normal", "low"):
+        assert todos.set_priority(key, level) == {"id": key, "priority": level}
+        assert _inbox_levels(engine) == [(key, level)]
+    assert _stored_body(engine, key) == before
+
+    for bad_key, level, message in (
+        (key, "high", "Invalid priority"),
+        (key, None, "Invalid priority"),
+        ("TD-9999", "low", "Unknown Todo"),
+    ):
+        with pytest.raises(ValueError, match=message):
+            todos.set_priority(bad_key, level)
+    assert _inbox_levels(engine) == [(key, "low")]
+
+    # Publishing suspends the level; withdrawing the plan applies it again.
+    todos.change(key, "publish", 1, plan=PLAN)
+    assert _inbox_levels(engine) == [(key, None)]
+    with pytest.raises(ValueError, match="only while a Todo is new"):
+        todos.set_priority(key, "normal")
+    todos.change(key, "withdraw", 2)
+    assert _inbox_levels(engine) == [(key, "low")]
+
+    todos.change(key, "delete", 3)
+    with todos.store.session() as db:
+        assert todos.store.priorities(db) == {}
+
+
+def test_priority_in_existing_database(engine):
+    """TD-0032: databases created before priorities keep working."""
+    key = engine.todos.create("Old")["id"]
+    with engine.todos.store.session(write=True) as db:
+        db.execute("DROP TABLE priorities")
+    assert _inbox_levels(engine) == [(key, "normal")]
+    engine.todos.set_priority(key, "low")
+    assert _inbox_levels(engine) == [(key, "low")]
+    # A level that is no longer offered counts as Normal.
+    with engine.todos.store.session(write=True) as db:
+        engine.todos.store.save_priority(db, key, "high")
+    assert _inbox_levels(engine, priorities=["normal"]) == [(key, "normal")]
+
+
+def test_inbox_order_filter_and_paging(engine):
+    """TD-0032: Low closes the new group; filter and order apply before the page is cut."""
+    todos = engine.todos
+    assert todos.inbox()["count"] == 0
+    keys = [todos.create(f"Note {i}")["id"] for i in range(51)]
+    planned = todos.create("Note planned")["id"]
+    todos.change(planned, "publish", 1, plan=PLAN)
+    recent = keys[50]
+    todos.set_priority(recent, "low")
+
+    first, second = todos.inbox(), todos.inbox(offset=50)
+    assert first["count"] == second["count"] == 52
+    assert [r["id"] for r in first["items"]] == keys[49::-1]
+    assert [r["id"] for r in second["items"]] == [recent, planned]
+
+    assert _inbox_levels(engine, priorities=["low"], states=["new"]) == [(recent, "low")]
+    assert todos.inbox(priorities=["normal"])["count"] == 51
+    found = todos.inbox("Note 50", mode="lexical", priorities=["low"], states=["new"])
+    assert [r["id"] for r in found["items"]] == [recent]
+    for invalid in ({"priorities": ["urgent"]}, {"limit": 0}, {"offset": -1}, {"states": ["x"]}):
+        with pytest.raises(ValueError, match="Invalid"):
+            todos.inbox(**invalid)
+
+
+def test_priority_is_hidden_from_agents(engine, monkeypatch):
+    """TD-0032: every agent-facing output is identical whatever the user chooses."""
+    monkeypatch.chdir(engine.project_root)
+    first = engine.todos.create("First idea")["id"]
+    engine.todos.create("Second idea")
+    planned = engine.todos.create("Planned idea")["id"]
+    engine.todos.change(planned, "publish", 1, plan=PLAN)
+    commands = (
+        ["todo", "list"],
+        ["todo", "list", "--state", "new"],
+        ["todo", "search", "idea"],
+        ["todo", "show", first],
+        ["todo", "plan", "show", planned],
+        ["schema", "--kind", "todo"],
+        ["bootstrap"],
+    )
+
+    def outputs():
+        results = [CliRunner().invoke(app, command) for command in commands]
+        assert all(r.exit_code == 0 for r in results)
+        return [r.output for r in results]
+
+    before = outputs()
+    assert "priorit" not in "".join(before[:-1]).lower()
+    for level in ("low", "normal"):
+        engine.todos.set_priority(first, level)
+        assert outputs() == before
+
+
+def test_priority_dashboard_transport(engine):
+    """TD-0032: the page reads and writes levels; read-only and stale pages cannot write."""
+    from groundcontrol.dashboard.state import configure_context
+
+    configure_context(engine.project_root)
+    key = engine.todos.create("Idea")["id"]
+
+    def run(action, token=api._TOKEN, **data):
+        return api._request(dict(action=action, **data), token)
+
+    assert run("priority", id=key, priority="low") == {"id": key, "priority": "low"}
+    assert run("list")["items"][0]["priority"] == "low"
+    assert run("list", priorities=["normal"])["count"] == 0
+    for payload, status in (
+        ({"id": key, "priority": "urgent"}, 422),
+        ({"id": key}, 422),
+        ({"id": key, "priority": "normal", "token": "stale"}, 403),
+    ):
+        with pytest.raises(api.HTTPException) as exc:
+            run("priority", **payload)
+        assert exc.value.status_code == status
+    configure_context(engine.project_root, read_only=True)
+    with pytest.raises(api.HTTPException) as exc:
+        run("priority", id=key, priority="normal")
+    assert exc.value.status_code == 403
+    assert run("list")["items"][0]["priority"] == "low"

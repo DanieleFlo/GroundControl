@@ -6,13 +6,13 @@
   "id": "B263",
   "kind": "class",
   "language": "python",
-  "line_end": 25,
-  "line_start": 19,
+  "line_end": 26,
+  "line_start": 20,
   "path": "src/groundcontrol/ir/todos.py",
   "qualified_name": "groundcontrol.ir.todos.Evidence",
   "signature_hash": "329cbdfe8e9dca8a01b6f5011d9d3eaecad661adf2fb147d84e9bfee4e5425e4",
   "source_hash": "7e78bc08233369b0305d8923db99c6e288838ed60f671d526dd2161b5697e49c",
   "spec_id": "S044",
   "status": "resolved",
-  "updated_at": "2026-12-28T14:46:23.286978Z"
+  "updated_at": "2026-12-28T21:28:33.077896Z"
 }

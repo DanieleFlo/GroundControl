@@ -3,18 +3,18 @@ id: S044
 kind: spec
 category: entities
 scope: groundcontrol.todos
-revision: 19
+revision: 22
 status: active
 effective_policy: mutable
 policy_source: S044
-snapshot: c6ff583f01de
+snapshot: 9e45998136c5
 ---
 
 # S044 — Multimedia Todos, plan publication and agent retrieval
 
 Turn ordered frontend observations into versioned plans and traceable completed work without advancing workflow gates.
 
-- **Kind:** `spec` | **Status:** `active` | **Revision:** `19`
+- **Kind:** `spec` | **Status:** `active` | **Revision:** `22`
 - **Scope:** `groundcontrol.todos` | **Effective Policy:** `mutable` (from `S044`)
 
 ## Purpose
@@ -135,6 +135,10 @@ WHEN an editable image has numbered pins, the dashboard SHALL offer one button p
 ### Requirement: R28 (`event_driven`)
 
 WHEN a Todo is saved while a blocked PlanTask references an approval request that is already approved, the service SHALL store that task as in_progress with approval_id cleared in the same revision and record an auto_unblock activity entry, so that the result does not depend on whether the task was blocked before or after the approval; a task whose request is unknown, pending, stale, rejected, or changes-requested SHALL stay blocked.
+
+### Requirement: R29 (`ubiquitous`)
+
+The `/todos` list SHALL let the user give each `new` Todo a personal priority (Normal or Low; Normal when none was chosen) with a select at the right of its row that fades in while the row is hovered or has keyboard focus and is always visible on devices without hover, SHALL group Low Todos after the other `new` Todos without any setting, and SHALL offer a page-level filter by priority that is kept in the URL. The priority SHALL apply only while a Todo is `new`: Todos in other states MUST show no priority control and MUST NOT be reordered among themselves or hidden by the priority filter, and setting a priority on them MUST be rejected. The priority is private to the user: it MUST NOT appear in CLI output, JSON schemas, or unified search, and setting it MUST NOT change the Todo revision, timestamps, activity, or the order of Todos returned to agents.
 
 ## Scenarios
 
@@ -278,6 +282,30 @@ WHEN a Todo is saved while a blocked PlanTask references an approval request tha
 - **WHEN** an agent marks a plan task blocked with approval APR-001
 - **THEN** the task is stored as in_progress without an approval ID and the activity log contains auto_unblock
 
+#### Scenario: Lower the priority of a new Todo
+- **GIVEN** two new Todos on /todos
+- **WHEN** the user selects Low on the more recent one
+- **THEN** it moves below the other one under a Low priority heading and its revision and dates stay unchanged
+- **AND** The next `spec todo list` and `spec todo show` return the same output as before.
+
+#### Scenario: Hide low priority Todos
+- **GIVEN** Normal and Low new Todos and a planned Todo
+- **WHEN** the user selects Normal in the priority filter
+- **THEN** only Normal new Todos are listed and the planned Todo stays visible
+- **AND** Reloading the page keeps the filter and Reset search clears it.
+
+#### Scenario: Plan a Todo that has a priority
+- **GIVEN** a new Todo with Low priority
+- **WHEN** a plan is published for it
+- **THEN** the Todo appears among the planned ones without a priority control
+- **AND** Withdrawing the plan applies the previous priority again.
+
+#### Scenario: Reveal the priority select
+- **GIVEN** a list of new Todos and a mouse
+- **WHEN** the pointer enters a row
+- **THEN** only the select of that row fades in and the row does not move
+- **AND** Leaving the row fades it out; with reduced motion the change is immediate.
+
 ## Code Bindings
 
 - `B255` → `groundcontrol.cli.commands.todo.create` in `src/groundcontrol/cli/commands/todo.py` (`resolved`)
@@ -319,6 +347,8 @@ WHEN a Todo is saved while a blocked PlanTask references an approval request tha
 - `B352` → `src/groundcontrol/dashboard/assets/js/todo_editor.js` in `src/groundcontrol/dashboard/assets/js/todo_editor.js` (`resolved`)
 - `B353` → `src/groundcontrol/dashboard/assets/js/todo_markdown.js` in `src/groundcontrol/dashboard/assets/js/todo_markdown.js` (`resolved`)
 - `B364` → `src/groundcontrol/dashboard/assets/js/icon_button.js` in `src/groundcontrol/dashboard/assets/js/icon_button.js` (`resolved`)
+- `B365` → `TodoService.inbox` in `src/groundcontrol/services/todos.py` (`resolved`)
+- `B366` → `TodoService.set_priority` in `src/groundcontrol/services/todos.py` (`resolved`)
 
 ## Backlinks (Referenced By)
 
@@ -332,6 +362,8 @@ WHEN a Todo is saved while a blocked PlanTask references an approval request tha
 - [THM063 — Backward-chaining traceability gate soundness (E504)](../concepts/thm063-backward-chaining-traceability-gate-soundness-e504.md) (`formalizes`)
 - [THM064 — Auto-unblock Todo plan tasks on HITL approval](../concepts/thm064-auto-unblock-todo-plan-tasks-on-hitl-approval.md) (`formalizes`)
 - [THM069 — Blocked tasks resume whatever the order of block and approval](../concepts/thm069-blocked-tasks-resume-whatever-the-order-of-block-and-approval.md) (`formalizes`)
+- [THM071 — Todo priority is absent from the agent view](../concepts/thm071-todo-priority-is-absent-from-the-agent-view.md) (`formalizes`)
+- [THM072 — Todo page order and priority filter](../concepts/thm072-todo-page-order-and-priority-filter.md) (`formalizes`)
 
 ---
 Navigation: [Wiki Index](../../index.md) | [Project Overview](../overviews/project-overview.md)

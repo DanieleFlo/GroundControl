@@ -1,7 +1,7 @@
 ---
 id: overview:project-overview
 category: overviews
-snapshot: c6ff583f01de
+snapshot: 9e45998136c5
 summary: High-level project summary, metrics, and architecture diagram.
 ---
 
@@ -9,7 +9,7 @@ summary: High-level project summary, metrics, and architecture diagram.
 
 # GroundControl — Overview Report
 
-> Generated deterministically from GroundControl IR | Snapshot: `c6ff583f01de`
+> Generated deterministically from GroundControl IR | Snapshot: `9e45998136c5`
 
 
 Machine-first infrastructure for AI-assisted software development with structured specs, Lean 4 formalization, continuous verification, HITL approvals, and NiceGUI dashboard.
@@ -18,12 +18,12 @@ Machine-first infrastructure for AI-assisted software development with structure
 
 | Dimension | Value |
 |---|---|
-| Specifications / Nodes | 145 |
-| Code Bindings | 347 |
+| Specifications / Nodes | 149 |
+| Code Bindings | 350 |
 | Instructions | 17 |
 | Pending Approvals | 0 |
-| Last Run | R097 (PASSED) |
-| Last Verified Run | R097 |
+| Last Run | R101 (FAILED) |
+| Last Verified Run | R100 |
 
 ## Architecture Diagram
 
@@ -104,6 +104,7 @@ flowchart TD
     S057["S057: Route console scripts through main() so S055 takes effect"]
     S058["S058: Mix soft color tokens in a hue-safe color space"]
     S059["S059: Return exit code 3 from spec node update when approval is pending"]
+    S060["S060: Reject unknown top-level keys in spec node update patches"]
     T001["T001: Python-to-Lean 4 Differential Conformance Test Suite"]
     THM001["THM001: English-Only All-Surfaces Theorem"]
     THM002["THM002: Unified Verification Always-Run Tests & Snapshot Stability Theorem"]
@@ -174,6 +175,9 @@ flowchart TD
     THM068["THM068: Node update exits with code 3 exactly while its approval is pending"]
     THM069["THM069: Blocked tasks resume whatever the order of block and approval"]
     THM070["THM070: Growing the flow table keeps order and loaded flows without duplicates"]
+    THM071["THM071: Todo priority is absent from the agent view"]
+    THM072["THM072: Todo page order and priority filter"]
+    THM073["THM073: Node updates reject unknown keys and skip empty changes"]
     PRJ001 -->|"parent_of"| DOM001
     PRJ001 -->|"parent_of"| DOM002
     PRJ001 -->|"parent_of"| DOM003
@@ -514,4 +518,14 @@ flowchart TD
     FM009 -->|"parent_of"| THM070
     THM070 -->|"formalizes"| S054
     THM070 -->|"depends_on"| FM009
+    FM006 -->|"parent_of"| THM071
+    THM071 -->|"formalizes"| S044
+    THM071 -->|"depends_on"| FM006
+    FM006 -->|"parent_of"| THM072
+    THM072 -->|"formalizes"| S044
+    THM072 -->|"depends_on"| FM006
+    DOM001 -->|"parent_of"| S060
+    FM008 -->|"parent_of"| THM073
+    THM073 -->|"formalizes"| S060
+    THM073 -->|"depends_on"| FM008
 ```

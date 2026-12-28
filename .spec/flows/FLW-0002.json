@@ -1,12 +1,12 @@
 {
   "created_at": "2026-12-28T16:55:42.961297Z",
-  "current_version": 5,
+  "current_version": 6,
   "description": "Protected specification, process, exclusion, and agent decision requests routed through human-in-the-loop review in /approvals.",
   "id": "FLW-0002",
-  "revision": 5,
+  "revision": 6,
   "schema_version": 1,
   "title": "HITL Approval Gate Lifecycle",
-  "updated_at": "2026-12-28T20:45:36.596422Z",
+  "updated_at": "2026-12-28T21:47:32.074532Z",
   "versions": [
     {
       "actor": "agent",
@@ -1978,6 +1978,437 @@
         "DOM002"
       ],
       "version": 5
+    },
+    {
+      "actor": "agent",
+      "baseline": {
+        "known_scope_spec_ids": [
+          "DEC001",
+          "DOM003",
+          "FM002",
+          "FM004",
+          "FM007",
+          "S003",
+          "S005",
+          "S006",
+          "S007",
+          "S013",
+          "S015",
+          "S018",
+          "S019",
+          "S022",
+          "S025",
+          "S029",
+          "S036",
+          "S037",
+          "S038",
+          "S040",
+          "S044",
+          "S045",
+          "S046",
+          "S047",
+          "S048",
+          "S049",
+          "S050",
+          "S051",
+          "S052",
+          "S053",
+          "S055",
+          "S058",
+          "S059",
+          "S060"
+        ],
+        "snapshot": "9e45998136c5",
+        "spec_fingerprints": {
+          "S003": {
+            "bindings_hash": "c884db41eeecf2ed",
+            "content_hash": "7d7d274236a21fa6",
+            "edge_hash": "dd481c25989d458d",
+            "revision": 4,
+            "spec_id": "S003",
+            "status": "active"
+          },
+          "S005": {
+            "bindings_hash": "bdca858ec39f94b4",
+            "content_hash": "4258e6128fa26f97",
+            "edge_hash": "e2fb6f8c7114cd74",
+            "revision": 4,
+            "spec_id": "S005",
+            "status": "active"
+          },
+          "S006": {
+            "bindings_hash": "baedd397d006f50a",
+            "content_hash": "0d522dc0665d0588",
+            "edge_hash": "2bce9885b03b1519",
+            "revision": 3,
+            "spec_id": "S006",
+            "status": "active"
+          },
+          "S007": {
+            "bindings_hash": "d9c0a605bfbf93b4",
+            "content_hash": "1574d81f05541c56",
+            "edge_hash": "19c03050b75ef1dc",
+            "revision": 20,
+            "spec_id": "S007",
+            "status": "active"
+          },
+          "S013": {
+            "bindings_hash": "aa924e39074ad533",
+            "content_hash": "710104e7770dca16",
+            "edge_hash": "5dc95d9ee62c8c37",
+            "revision": 4,
+            "spec_id": "S013",
+            "status": "active"
+          },
+          "S015": {
+            "bindings_hash": "00fee06afd3f283a",
+            "content_hash": "5cde87253beaf3e7",
+            "edge_hash": "075bc9c9bbe4839f",
+            "revision": 3,
+            "spec_id": "S015",
+            "status": "active"
+          },
+          "S018": {
+            "bindings_hash": "33646b57532f99cf",
+            "content_hash": "75294d3c80205f83",
+            "edge_hash": "cdaaa095c88fc37b",
+            "revision": 4,
+            "spec_id": "S018",
+            "status": "active"
+          },
+          "S019": {
+            "bindings_hash": "9e65558bca2d2520",
+            "content_hash": "25a54c843dc8a6ab",
+            "edge_hash": "b3d3cb25374182ce",
+            "revision": 2,
+            "spec_id": "S019",
+            "status": "active"
+          },
+          "S022": {
+            "bindings_hash": "dfa07b29b36bb789",
+            "content_hash": "feb266c479d46883",
+            "edge_hash": "ae78be0b19a5a03e",
+            "revision": 4,
+            "spec_id": "S022",
+            "status": "active"
+          },
+          "S044": {
+            "bindings_hash": "5a757608c7df68e6",
+            "content_hash": "129e5e7ca1483e96",
+            "edge_hash": "d101d26bcc53fd96",
+            "revision": 22,
+            "spec_id": "S044",
+            "status": "active"
+          },
+          "S051": {
+            "bindings_hash": "5ca1048eaa43e3fc",
+            "content_hash": "f48180ebef2c344d",
+            "edge_hash": "6b99750e0c6dd28b",
+            "revision": 5,
+            "spec_id": "S051",
+            "status": "active"
+          },
+          "S053": {
+            "bindings_hash": "026b9c278d6eb43c",
+            "content_hash": "8fe724eebbbcb1c4",
+            "edge_hash": "bcfbf10554e102c2",
+            "revision": 2,
+            "spec_id": "S053",
+            "status": "active"
+          },
+          "S059": {
+            "bindings_hash": "ce27b6033cf6adc2",
+            "content_hash": "52460e1582f45aad",
+            "edge_hash": "5a604202447f0bc6",
+            "revision": 1,
+            "spec_id": "S059",
+            "status": "active"
+          },
+          "S060": {
+            "bindings_hash": "8adc77198f89cb7b",
+            "content_hash": "c87e75875d125934",
+            "edge_hash": "ed5003f354dad22a",
+            "revision": 1,
+            "spec_id": "S060",
+            "status": "active"
+          }
+        },
+        "tracked_roots": [
+          "DOM002"
+        ],
+        "tracked_scopes": [
+          "groundcontrol.approvals",
+          "groundcontrol.architecture",
+          "groundcontrol.dashboard",
+          "groundcontrol.dashboard.consistency",
+          "groundcontrol.dx",
+          "groundcontrol.governance.feedback",
+          "groundcontrol.graph",
+          "groundcontrol.services",
+          "groundcontrol.storage",
+          "groundcontrol.todos",
+          "groundcontrol.workflows"
+        ]
+      },
+      "created_at": "2026-12-28T21:47:32.074532Z",
+      "edges": [
+        {
+          "id": "e1",
+          "kind": "flow",
+          "label": "",
+          "source": "req",
+          "target": "policy"
+        },
+        {
+          "id": "e2",
+          "kind": "flow",
+          "label": "",
+          "source": "policy",
+          "target": "gated"
+        },
+        {
+          "id": "e3",
+          "kind": "flow",
+          "label": "no",
+          "source": "gated",
+          "target": "direct"
+        },
+        {
+          "id": "e4",
+          "kind": "flow",
+          "label": "yes",
+          "source": "gated",
+          "target": "diff"
+        },
+        {
+          "id": "e5",
+          "kind": "data",
+          "label": "",
+          "source": "diff",
+          "target": "store"
+        },
+        {
+          "id": "e6",
+          "kind": "data",
+          "label": "",
+          "source": "store",
+          "target": "ui"
+        },
+        {
+          "id": "e7",
+          "kind": "flow",
+          "label": "approve",
+          "source": "ui",
+          "target": "fresh"
+        },
+        {
+          "id": "e8",
+          "kind": "error",
+          "label": "reject or request changes",
+          "source": "ui",
+          "target": "reject"
+        },
+        {
+          "id": "e9",
+          "kind": "flow",
+          "label": "fresh",
+          "source": "fresh",
+          "target": "exec"
+        },
+        {
+          "id": "e10",
+          "kind": "error",
+          "label": "stale",
+          "source": "fresh",
+          "target": "stale"
+        },
+        {
+          "id": "e11",
+          "kind": "flow",
+          "label": "",
+          "source": "direct",
+          "target": "end"
+        },
+        {
+          "id": "e12",
+          "kind": "flow",
+          "label": "",
+          "source": "exec",
+          "target": "listen"
+        },
+        {
+          "id": "e13",
+          "kind": "error",
+          "label": "",
+          "source": "reject",
+          "target": "end"
+        },
+        {
+          "id": "e14",
+          "kind": "flow",
+          "label": "",
+          "source": "listen",
+          "target": "end"
+        },
+        {
+          "id": "e15",
+          "kind": "error",
+          "label": "",
+          "source": "stale",
+          "target": "end"
+        }
+      ],
+      "nodes": [
+        {
+          "description": "CLI or service submits a protected change or suggestion; node patches with unknown keys are rejected.",
+          "id": "req",
+          "kind": "start",
+          "label": "Agent Mutation Request",
+          "spec_ids": [
+            "S005",
+            "S022",
+            "S060"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Apply conservative policy inheritance along parent_of.",
+          "id": "policy",
+          "kind": "process",
+          "label": "Resolve Effective Policy",
+          "spec_ids": [
+            "S003",
+            "S006"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Check effective policy and category approval mode.",
+          "id": "gated",
+          "kind": "decision",
+          "label": "Approval Required?",
+          "spec_ids": [
+            "S006",
+            "S013"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Execute mutable operation immediately; a node update without differences adds no revision.",
+          "id": "direct",
+          "kind": "process",
+          "label": "Apply Directly",
+          "spec_ids": [
+            "S019",
+            "S060"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Compute structured field diff and impact analysis.",
+          "id": "diff",
+          "kind": "process",
+          "label": "Build Before/After Diff",
+          "spec_ids": [
+            "S005",
+            "S053"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Write a pending ApprovalRequest and an unread NotificationEvent.",
+          "id": "store",
+          "kind": "store",
+          "label": "Persist Approval & Alert",
+          "spec_ids": [
+            "S005",
+            "S018",
+            "S059"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "User inspects the diff and chooses Approve, Reject, or Request Changes.",
+          "id": "ui",
+          "kind": "io",
+          "label": "Human Review (/approvals)",
+          "spec_ids": [
+            "S007",
+            "S051"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Anti-stale check comparing expected_revisions.",
+          "id": "fresh",
+          "kind": "decision",
+          "label": "Revision Still Fresh?",
+          "spec_ids": [
+            "S006"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Set stale status, clear its alert, and refuse execution with REVISION_CONFLICT.",
+          "id": "stale",
+          "kind": "process",
+          "label": "Mark Proposal Stale",
+          "spec_ids": [
+            "S005",
+            "S006"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Run the registered domain callback for the approved operation, then save the approved resolution.",
+          "id": "exec",
+          "kind": "process",
+          "label": "Delegate Domain Executor",
+          "spec_ids": [
+            "S015",
+            "S019"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Auto-unblock Todo plan tasks waiting on this APR ID; never runs on reject or request changes.",
+          "id": "listen",
+          "kind": "process",
+          "label": "Notify Approval Listeners",
+          "spec_ids": [
+            "S005",
+            "S044"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Save the decision and feedback, then invoke the operation rejection handler if registered.",
+          "id": "reject",
+          "kind": "process",
+          "label": "Record Rejection or Changes",
+          "spec_ids": [
+            "S005",
+            "S006",
+            "S013"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Direct change applied, or approval request settled as approved, rejected, changes requested, or stale.",
+          "id": "end",
+          "kind": "end",
+          "label": "Lifecycle Resolved",
+          "spec_ids": [
+            "S005"
+          ],
+          "symbol_refs": []
+        }
+      ],
+      "summary": "Node patches with unknown keys are rejected and empty updates add no revision (S060)",
+      "tracked_roots": [
+        "DOM002"
+      ],
+      "version": 6
     }
   ]
 }
