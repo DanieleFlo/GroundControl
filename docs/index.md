@@ -1,6 +1,6 @@
 # GroundControl — LLM Wiki Index
 
-> Content-oriented knowledge catalog compiled from GroundControl IR | Snapshot: `3db7ac0ccd86`
+> Content-oriented knowledge catalog compiled from GroundControl IR | Snapshot: `c6ff583f01de`
 > Start here when querying repository knowledge; raw immutable sources live in `raw/`, chronological history in [log.md](log.md).
 
 ## Overviews (7)

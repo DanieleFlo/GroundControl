@@ -1,7 +1,7 @@
 ---
 id: overview:verification
 category: overviews
-snapshot: 3db7ac0ccd86
+snapshot: c6ff583f01de
 summary: Latest verification run checks, diagnostics, and test results.
 ---
 
@@ -9,13 +9,13 @@ summary: Latest verification run checks, diagnostics, and test results.
 
 # GroundControl — Verification Report
 
-> Generated deterministically from GroundControl IR | Snapshot: `3db7ac0ccd86`
+> Generated deterministically from GroundControl IR | Snapshot: `c6ff583f01de`
 
 
-- **Run ID:** `R096`
+- **Run ID:** `R097`
 - **Result:** `PASSED`
-- **Snapshot:** `4b0a921d41e3`
-- **Duration:** `95.581s`
+- **Snapshot:** `3db7ac0ccd86`
+- **Duration:** `129.514s`
 - **Lock Updated:** `True`
 
 ## Checks
@@ -42,6 +42,7 @@ summary: Latest verification run checks, diagnostics, and test results.
 - **[W201] (warning)** SPEC_CHANGED_SINCE_VERIFIED_RUN: Specification S054 changed since last verified run.
 - **[W201] (warning)** SPEC_CHANGED_SINCE_VERIFIED_RUN: Specification S054 changed since last verified run.
 - **[W201] (warning)** SPEC_CHANGED_SINCE_VERIFIED_RUN: Specification S054 changed since last verified run.
+- **[W202] (warning)** SYMBOL_CHANGED_SINCE_VERIFIED_RUN: Bound symbol 'groundcontrol.dashboard.pages.flows.register_flows_pages' changed since last verified run.
 - **[W201] (warning)** SPEC_CHANGED_SINCE_VERIFIED_RUN: Specification S054 changed since last verified run.
 - **[W201] (warning)** SPEC_CHANGED_SINCE_VERIFIED_RUN: Specification S054 changed since last verified run.
 - **[W201] (warning)** SPEC_CHANGED_SINCE_VERIFIED_RUN: Specification S054 changed since last verified run.
@@ -63,6 +64,7 @@ summary: Latest verification run checks, diagnostics, and test results.
 - **[W201] (warning)** SPEC_CHANGED_SINCE_VERIFIED_RUN: Specification S054 changed since last verified run.
 - **[W201] (warning)** SPEC_CHANGED_SINCE_VERIFIED_RUN: Specification S054 changed since last verified run.
 - **[W201] (warning)** SPEC_CHANGED_SINCE_VERIFIED_RUN: Specification S054 changed since last verified run.
+- **[W202] (warning)** SYMBOL_CHANGED_SINCE_VERIFIED_RUN: Bound symbol 'src/groundcontrol/dashboard/assets/css/flows.css' changed since last verified run.
 - **[W201] (warning)** SPEC_CHANGED_SINCE_VERIFIED_RUN: Specification S054 changed since last verified run.
 - **[W202] (warning)** SYMBOL_CHANGED_SINCE_VERIFIED_RUN: Bound symbol 'src/groundcontrol/dashboard/assets/js/flows.js' changed since last verified run.
 - **[W201] (warning)** SPEC_CHANGED_SINCE_VERIFIED_RUN: Specification S054 changed since last verified run.

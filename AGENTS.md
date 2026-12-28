@@ -1,6 +1,6 @@
 # GroundControl — Repository Agent Protocol
 
-> Generated deterministically from GroundControl IR (Snapshot: `3db7ac0ccd86`). Regenerate via the Frontend (`Docs & Reports -> Generate Docs & AGENTS.md`) or `spec wiki compile`.
+> Generated deterministically from GroundControl IR (Snapshot: `c6ff583f01de`). Regenerate via the Frontend (`Docs & Reports -> Generate Docs & AGENTS.md`) or `spec wiki compile`.
 
 Machine-first infrastructure for AI-assisted software development with structured specs, Lean 4 formalization, continuous verification, HITL approvals, and NiceGUI dashboard.
 

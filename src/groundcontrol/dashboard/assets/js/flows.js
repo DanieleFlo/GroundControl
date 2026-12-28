@@ -845,57 +845,14 @@ export default {
       this.panX += closest.x;
       this.panY += closest.y;
     },
-    titledBoxes() {
-      // A cluster that draws its steps counts as those steps.
-      return this.visibleNodes.flatMap((node) => {
-        const children = (node.laidChildren || []).filter(this.isVisible);
-        return children.length
-          ? children.map((child) => ({ ...child, member_ids: [child.id] }))
-          : [{ ...node, member_ids: node.member_ids || [node.id] }];
-      });
-    },
-    nearestBox(boxes, x, y) {
-      const distance = (box) =>
-        Math.hypot(
-          Math.max(box.x - x, 0, x - box.x - box.width),
-          Math.max(box.y - y, 0, y - box.y - box.height)
-        );
-      return boxes.reduce((best, box) => (distance(box) < distance(best) ? box : best));
-    },
-    stepsAt(anchorX, anchorY) {
-      const boxes = this.titledBoxes();
-      if (!boxes.length) return [];
-      return this.nearestBox(boxes, (anchorX - this.panX) / this.zoom, (anchorY - this.panY) / this.zoom).member_ids;
-    },
-    async frameSteps(stepIds, anchorX, anchorY) {
-      // Show the middle one of the given steps at a readable size, near the point being zoomed into.
-      const boxes = this.titledBoxes().filter((box) => box.member_ids.some((id) => stepIds.includes(id)));
-      this.fitTarget = this.computeFitTarget();
-      if (!boxes.length || this.fitTarget.zoom >= READABLE_ZOOM) return this.fitView(true);
-      const mean = (center) => boxes.reduce((sum, box) => sum + center(box), 0) / boxes.length;
-      const box = this.nearestBox(
-        boxes,
-        mean((b) => b.x + b.width / 2),
-        mean((b) => b.y + b.height / 2)
-      );
-      const { clientWidth, clientHeight } = this.$refs.stage;
-      const x = Math.max(clientWidth * 0.25, Math.min(clientWidth * 0.75, anchorX));
-      const y = Math.max(clientHeight * 0.4, Math.min(clientHeight * 0.65, anchorY));
-      return this.animateCamera(
-        READABLE_ZOOM,
-        x - (box.x + box.width / 2) * READABLE_ZOOM,
-        y - (box.y + box.height / 2) * READABLE_ZOOM,
-        320
-      );
-    },
-    async changeLevel(idx, frame = () => this.fitView(true)) {
+    async changeLevel(idx) {
       // Zoom input is ignored until the new level is laid out and framed.
       this._levelChanging = true;
       try {
         this.currentLevelIdx = idx;
         await this.computeLayout();
         await this.$nextTick();
-        await frame();
+        await this.fitView(true);
       } finally {
         this._levelChanging = false;
       }
@@ -923,8 +880,7 @@ export default {
       // zooming out only steps coarser.
       const deepenZoom = fitZoom >= READABLE_ZOOM ? fitZoom * DEEPEN_RATIO : READABLE_ZOOM * READING_ROOM;
       if (zoomingIn && this.zoom > deepenZoom && this.currentLevelIdx < this.levels.length - 1) {
-        const steps = this.stepsAt(anchorX, anchorY);
-        await this.changeLevel(this.currentLevelIdx + 1, () => this.frameSteps(steps, anchorX, anchorY));
+        await this.changeLevel(this.currentLevelIdx + 1);
       } else if (!zoomingIn && this.zoom < coarsenZoom && this.currentLevelIdx > 0) {
         await this.changeLevel(this.currentLevelIdx - 1);
       }

@@ -7,7 +7,7 @@ revision: 1
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 3db7ac0ccd86
+snapshot: c6ff583f01de
 ---
 
 # S048 — Use named fields for shared dashboard navigation

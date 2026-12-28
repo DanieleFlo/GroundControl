@@ -7,7 +7,7 @@ revision: 1
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 3db7ac0ccd86
+snapshot: c6ff583f01de
 ---
 
 # THM066 — Every flow is listed in exactly one of the favorites strip and the flow table

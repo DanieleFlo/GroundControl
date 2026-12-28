@@ -455,7 +455,7 @@ def zoom_keeps_the_graph_visible(page, base, engine):
         page.mouse.up()
     results["drag"] = visible_share(page)
     print("visible share", results)
-    assert results["level button"] == 1
+    assert results["buttons"] == results["level button"] == 1
     assert min(results.values()) > 0, results
 
 
@@ -471,22 +471,16 @@ def wide_graph(steps=36):
 
 
 def camera(page):
-    """Active level, zoom, on-screen size of the smallest title, and the steps near the stage center."""
+    """Active level, zoom, and on-screen size of the smallest title."""
     return page.evaluate(
         """() => {
           const texts = [...document.querySelectorAll('[data-node] text')]
             .filter(t => ['600', '700'].includes(t.getAttribute('font-weight')) && +t.getAttribute('font-size') > 10);
           const zoom = texts[0].getScreenCTM().a;
           const active = document.querySelector('.gc-flow-btn-icon.gc-flow-btn-primary');
-          const s = document.querySelector('.gc-flow-stage').getBoundingClientRect();
-          const steps = texts.filter(t => /Step/.test(t.textContent)).map(t => {
-            const b = t.getBoundingClientRect();
-            return [Math.hypot(b.x + b.width / 2 - s.x - s.width / 2, b.y + b.height / 2 - s.y - s.height / 2), t.textContent.trim()];
-          }).sort((a, b) => a[0] - b[0]);
           return {
             level: active.lastChild.textContent.trim(), zoom,
             title: Math.min(...texts.map(t => +t.getAttribute('font-size'))) * zoom,
-            near: steps.slice(0, 3).map(s => +s[1].match(/\\d+$/)[0]),
           };
         }"""
     )
@@ -523,8 +517,7 @@ def zoom_waits_for_readable_text(page, base, engine):
                 now = camera(page)
                 switches.append((before, now))
                 assert before["title"] >= 12 and readable >= 2, (width, step, before, readable)
-                assert now["title"] >= 11.9, (width, step, now)
-                assert abs(before["near"][0] - now["near"][0]) <= 3, (before, now)
+                expect(fit_button(page)).to_have_attribute("aria-disabled", "true")
                 readable = 0
             readable += now["title"] >= 11.9
             before = now

@@ -1,7 +1,7 @@
 ---
 id: overview:traceability
 category: overviews
-snapshot: 3db7ac0ccd86
+snapshot: c6ff583f01de
 summary: End-to-end links from specifications to code bindings and formal artifacts.
 ---
 
@@ -9,7 +9,7 @@ summary: End-to-end links from specifications to code bindings and formal artifa
 
 # GroundControl — Traceability Report
 
-> Generated deterministically from GroundControl IR | Snapshot: `3db7ac0ccd86`
+> Generated deterministically from GroundControl IR | Snapshot: `c6ff583f01de`
 
 
 | Spec | Kind | Policy | Code Bindings | Formal Refs |

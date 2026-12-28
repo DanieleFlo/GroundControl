@@ -3,18 +3,18 @@ id: S054
 kind: contract
 category: entities
 scope: groundcontrol.flows
-revision: 5
+revision: 6
 status: active
 effective_policy: mutable
 policy_source: DOM003
-snapshot: 3db7ac0ccd86
+snapshot: c6ff583f01de
 ---
 
 # S054 — Project Flows: Multi-Scale Diagrams, Live Sync Drift, Versioning, and HITL Governance
 
 Provide versioned Project Flow diagrams stored canonically under .spec/flows/ with deterministic hierarchy-guided Leiden clustering, vendored elkjs compound layout and semantic zoom, zero-overhead live sync drift detection with git-style diffs, asymmetric human/agent deletion and proposal governance, dedicated /flows page, Overview priority table above Todos, and snapshot-invariant favorites and prompt preferences.
 
-- **Kind:** `contract` | **Status:** `active` | **Revision:** `5`
+- **Kind:** `contract` | **Status:** `active` | **Revision:** `6`
 - **Scope:** `groundcontrol.flows` | **Effective Policy:** `mutable` (from `DOM003`)
 
 ## Purpose
@@ -104,7 +104,7 @@ WHILE flows or a diagram are loading, the `/flows` page SHALL show a skeleton th
 
 ### Requirement: REQ-13 (`event_driven`)
 
-WHEN the user zooms in with the wheel or the zoom buttons, the canvas SHALL move to a more detailed level only after the box titles of the current level have reached a readable on-screen size of at least 12 px, whatever the fit zoom of the diagram, SHALL open the new level at a readable size around the boxes being zoomed into, and SHALL let zooming out reach every coarser level; diagrams whose titles are already readable at the fit position SHALL switch relative to the fit zoom.
+WHEN the user zooms in with the wheel or the zoom buttons, the canvas SHALL move to a more detailed level only after the box titles of the current level have reached a readable on-screen size of at least 12 px, whatever the fit zoom of the diagram, SHALL then show the whole new level at its fit position, and SHALL let zooming out reach every coarser level; diagrams whose titles are already readable at the fit position SHALL switch relative to the fit zoom.
 
 ## Scenarios
 
@@ -163,7 +163,7 @@ WHEN the user zooms in with the wheel or the zoom buttons, the canvas SHALL move
 #### Scenario: Zoom into a very wide diagram
 - **GIVEN** A diagram so wide that its titles are unreadable at the fit position
 - **WHEN** The user keeps zooming in on one box
-- **THEN** The titles become readable before the level changes, and the more detailed level opens on the same steps with readable titles
+- **THEN** The titles become readable before the level changes, and the whole more detailed level is then shown at its fit position
 - **AND** Zooming out returns to the coarsest level
 
 ## Assumptions

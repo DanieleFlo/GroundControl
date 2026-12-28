@@ -7,7 +7,7 @@ revision: 2
 status: active
 effective_policy: mutable
 policy_source: T001
-snapshot: 3db7ac0ccd86
+snapshot: c6ff583f01de
 ---
 
 # T001 — Python-to-Lean 4 Differential Conformance Test Suite

@@ -1,7 +1,7 @@
 ---
 id: overview:governance
 category: overviews
-snapshot: 3db7ac0ccd86
+snapshot: c6ff583f01de
 summary: Protected specifications, inherited policies, and HITL approval history.
 ---
 
@@ -9,7 +9,7 @@ summary: Protected specifications, inherited policies, and HITL approval history
 
 # GroundControl — Governance Report
 
-> Generated deterministically from GroundControl IR | Snapshot: `3db7ac0ccd86`
+> Generated deterministically from GroundControl IR | Snapshot: `c6ff583f01de`
 
 
 ## Protected Entities
@@ -149,6 +149,7 @@ summary: Protected specifications, inherited policies, and HITL approval history
 
 | ID | Category | Status | Title |
 |---|---|---|---|
+| `APR-092` | `spec_modification` | `approved` | Review requirement changes: contract S054: Project Flows: Multi-Scale Diagrams, Live Sync Drift, Versioning, and HITL Governance |
 | `APR-091` | `spec_modification` | `approved` | Review requirement changes: contract S054: Project Flows: Multi-Scale Diagrams, Live Sync Drift, Versioning, and HITL Governance |
 | `APR-090` | `spec_modification` | `approved` | Delete theorem P001: Growing the flow table keeps order and loaded flows without duplicates |
 | `APR-089` | `spec_modification` | `approved` | Review requirement changes: contract S054: Project Flows: Multi-Scale Diagrams, Live Sync Drift, Versioning, and HITL Governance |

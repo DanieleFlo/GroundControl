@@ -7,7 +7,7 @@ revision: 3
 status: active
 effective_policy: approval_required
 policy_source: DOM002
-snapshot: 3db7ac0ccd86
+snapshot: c6ff583f01de
 ---
 
 # S006 — Generalized Multi-Category Human-in-the-Loop Approvals

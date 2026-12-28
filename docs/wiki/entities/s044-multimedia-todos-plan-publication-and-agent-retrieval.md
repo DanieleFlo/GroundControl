@@ -7,7 +7,7 @@ revision: 19
 status: active
 effective_policy: mutable
 policy_source: S044
-snapshot: 3db7ac0ccd86
+snapshot: c6ff583f01de
 ---
 
 # S044 — Multimedia Todos, plan publication and agent retrieval
