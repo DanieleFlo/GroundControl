@@ -1,0 +1,46 @@
+{
+  "created_at": "2026-12-28T18:17:36.692976Z",
+  "history": [],
+  "id": "S057",
+  "kind": "spec",
+  "payload": {
+    "acceptance_criteria": [],
+    "assumptions": [],
+    "constraints": [],
+    "intent": "The spec and groundcontrol console scripts SHALL target groundcontrol.cli.app:main so literal glob patterns reach commands unchanged.",
+    "notes": {
+      "category": "cli",
+      "problem": "pyproject.toml maps the spec and groundcontrol console scripts to groundcontrol.cli.app:app, which bypasses main() and its windows_expand_args=False. On Windows, spec wiki query \"pyproj*\" still receives pyproject.toml instead of the literal pattern.",
+      "source_approval": "APR-081"
+    },
+    "out_of_scope": [],
+    "requirements": [
+      {
+        "id": "R01",
+        "pattern": "ubiquitous",
+        "statement": "The spec and groundcontrol console scripts SHALL target groundcontrol.cli.app:main so literal glob patterns reach commands unchanged."
+      }
+    ],
+    "scenarios": [
+      {
+        "and_also": [],
+        "given": "pyproject.toml maps the spec and groundcontrol console scripts to groundcontrol.cli.app:app, which bypasses main() and its windows_expand_args=False. On Windows, spec wiki query \"pyproj*\" still receives pyproject.toml instead of the literal pattern.",
+        "name": "Approved proposal: Route console scripts through main() so S055 takes effect",
+        "then": "The spec and groundcontrol console scripts SHALL target groundcontrol.cli.app:main so literal glob patterns reach commands unchanged.",
+        "when": "the behavior described by 'Route console scripts through main() so S055 takes effect' is executed"
+      }
+    ],
+    "spec_schema": "sdd-v1"
+  },
+  "policy": {
+    "mode": "mutable",
+    "reason": ""
+  },
+  "provenance": "approval:APR-081",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "groundcontrol.cli",
+  "status": "active",
+  "title": "Route console scripts through main() so S055 takes effect",
+  "updated_at": "2026-12-28T18:17:36.692982Z"
+}

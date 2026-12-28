@@ -82,7 +82,7 @@ def test_cli_init_create_search_and_approval_flow(tmp_path: Path) -> None:
             "Clarify contract title",
         ],
     )
-    assert res_upd.exit_code == 0
+    assert res_upd.exit_code == 3
     upd_data = json.loads(res_upd.stdout)["data"]
     assert upd_data["status"] == "pending_approval"
     apr_id = upd_data["approval_id"]
@@ -95,3 +95,12 @@ def test_cli_init_create_search_and_approval_flow(tmp_path: Path) -> None:
     res_get = runner.invoke(app, ["-p", p, "get", "S001"])
     assert res_get.exit_code == 0
     assert json.loads(res_get.stdout)["data"]["node"]["title"] == "Transfer Funds v2"
+
+
+def test_main_disables_click_windows_expand_args(monkeypatch) -> None:
+    from groundcontrol.cli import app as cli_app_mod
+
+    captured: dict[str, object] = {}
+    monkeypatch.setattr(cli_app_mod, "app", lambda **kwargs: captured.update(kwargs))
+    cli_app_mod.main()
+    assert captured == {"windows_expand_args": False}

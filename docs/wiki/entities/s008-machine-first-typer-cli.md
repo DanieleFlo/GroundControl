@@ -7,7 +7,7 @@ revision: 4
 status: active
 effective_policy: mutable
 policy_source: S008
-snapshot: 2ced834c1458
+snapshot: 16c4736785b7
 ---
 
 # S008 — Machine-First Typer CLI
@@ -126,6 +126,8 @@ The CLI MUST support `--dry-run`, `--wait`, `--fields` projection, `spec wiki re
 ## Outgoing Relations
 
 - `depends_on` → [S005 — Frontend Notification and Before/After Diff Approval Gate](../entities/s005-frontend-notification-and-before-after-diff-approval-gate.md) (CLI queues gated updates into ApprovalService)
+- `parent_of` → [S056 — Return exit code 4 from failed spec run](../entities/s056-return-exit-code-4-from-failed-spec-run.md)
+- `parent_of` → [S059 — Return exit code 3 from spec node update when approval is pending](../entities/s059-return-exit-code-3-from-spec-node-update-when-approval-is-pendin.md)
 
 ## Backlinks (Referenced By)
 

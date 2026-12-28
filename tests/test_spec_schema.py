@@ -352,12 +352,40 @@ def test_cli_enforces_sdd_schema_on_create_update_and_exposes_spec_schema(tmp_pa
             "Normalize payload",
         ],
     )
-    assert good_upd.exit_code == 0
+    assert good_upd.exit_code == 3
     proposal = json.loads(good_upd.stdout)["data"]
     assert proposal["status"] == "pending_approval"
     assert eng.get_node("S010").payload["inputs"] == ["amount: int"]
     changes = proposal["diff"]["entries"][0]["after"]["requirement_review"]
     assert any("REQ-01" in change["destination_ids"] for change in changes)
+
+    # S053: raw payload object without top-level `payload` key is wrapped automatically
+    raw_upd = runner.invoke(
+        cli_app,
+        [
+            "--project",
+            str(tmp_path),
+            "node",
+            "update",
+            "S010",
+            "--replace-payload",
+            "--title",
+            "Transfer Funds Wrapped",
+            "--scope",
+            "billing.wrapped",
+            "--patch",
+            json.dumps({**_valid_spec_payload(), "inputs": ["wrapped: int"]}),
+            "--rationale",
+            "Wrap raw payload",
+        ],
+    )
+    assert raw_upd.exit_code == 3
+    raw_data = json.loads(raw_upd.stdout)["data"]
+    assert raw_data["status"] == "pending_approval"
+    raw_after = raw_data["diff"]["entries"][0]["after"]
+    assert raw_after["title"] == "Transfer Funds Wrapped"
+    assert raw_after["scope"] == "billing.wrapped"
+    assert raw_after["payload"]["inputs"] == ["wrapped: int"]
     configure_context(tmp_path, read_only=True)
 
     async def review_migration():

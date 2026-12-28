@@ -7,7 +7,7 @@ revision: 1
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 2ced834c1458
+snapshot: 16c4736785b7
 ---
 
 # S034 — Capture requirement changes after the specification stage
@@ -38,7 +38,6 @@ The system SHALL support a requirement-change checkpoint from implementation and
 ## Code Bindings
 
 - `B238` → `groundcontrol.services.workflows.WorkflowService.requirement_change` in `src/groundcontrol/services/workflows.py` (`resolved`)
-- `B239` → `groundcontrol.cli.commands.workflow.workflow_change` in `src/groundcontrol/cli/commands/workflow.py` (`resolved`)
 
 ## Backlinks (Referenced By)
 

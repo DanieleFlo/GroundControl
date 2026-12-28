@@ -6,13 +6,13 @@
   "id": "B248",
   "kind": "function",
   "language": "python",
-  "line_end": 62,
-  "line_start": 48,
+  "line_end": 65,
+  "line_start": 51,
   "path": "src/groundcontrol/services/compiler.py",
   "qualified_name": "groundcontrol.services.compiler.is_pytest_command",
   "signature_hash": "8218f97d3afe0d6e20dcc704df2aca97fbdaf7315c115231f5211bce81b52e57",
   "source_hash": "664f88f8b0f14927c470b65d9cfe36f3972bd55ee683555fe6f1f11193c04e33",
   "spec_id": "S041",
   "status": "resolved",
-  "updated_at": "2026-12-15T17:22:16.130273Z"
+  "updated_at": "2026-12-28T17:36:21.640247Z"
 }

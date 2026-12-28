@@ -63,9 +63,6 @@ def _render_formal_detail(detail: dict[str, Any], *, on_select: Any) -> None:
                     ui.label(f"File: {file_path} • Module: {mod_name}{line_label}").classes(
                         "text-xs font-mono gc-muted"
                     )
-                ui.link("Impact Graph ->", f"/graph?impact={node['id']}").classes(
-                    "text-xs font-semibold gc-link"
-                )
 
         # 2. Plain-English Explanation ("What This Proves")
         with ui.card().classes("gc-card p-4 w-full"):

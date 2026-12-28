@@ -12,7 +12,7 @@ NAV_GROUPS: list[tuple[str, list[tuple[str, str, str]]]] = [
         "Knowledge",
         [
             ("Specifications", "/specs", "description"),
-            ("Knowledge Graph", "/graph", "hub"),
+            ("Project Flows", "/flows", "schema"),
             ("Lean & Formal", "/lean", "functions"),
             ("Code Bindings", "/bindings", "code"),
             ("Code Complexity", "/complexity", "assessment"),
@@ -21,7 +21,7 @@ NAV_GROUPS: list[tuple[str, list[tuple[str, str, str]]]] = [
     (
         "Process",
         [
-            ("Workflows & Tasks", "/workflows", "account_tree"),
+            ("Agent Workflows", "/workflows", "account_tree"),
             ("Todos", "/todos", "checklist"),
             ("Instructions & Governance", "/instructions", "gavel"),
             ("Exclusions & Ignores", "/exclusions", "visibility_off"),

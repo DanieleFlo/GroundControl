@@ -1,0 +1,23 @@
+{
+  "created_at": "2026-12-28T16:52:30.092952Z",
+  "history": [],
+  "id": "THM061",
+  "kind": "theorem",
+  "payload": {
+    "lean_theorem": "GroundControl.Flows.flow_governance_asymmetric_delete",
+    "module": "GroundControl.Flows",
+    "path": "formal/GroundControl/Flows.lean",
+    "statement": "Proves agent deletes and proposals require approval, human deletes succeed directly when writable, and read-only mode blocks mutations."
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "groundcontrol.formal.s054",
+  "status": "active",
+  "title": "Agent flow delete and propose require HITL approval while human delete executes directly",
+  "updated_at": "2026-12-28T16:52:30.092961Z"
+}

@@ -5,6 +5,7 @@ import GroundControl.Storage
 import GroundControl.RetrievalWiki
 import GroundControl.Governance
 import GroundControl.Todos
+import GroundControl.Flows
 import GroundControl.Frontend
 import GroundControl.Cli
 

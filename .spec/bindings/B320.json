@@ -1,0 +1,18 @@
+{
+  "ast_hash": "8f4d4dac49a7c4834844020e43315103fd492e6641ac0d698212bc9ef4d44ea7",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B320",
+  "kind": "function",
+  "language": "python",
+  "line_end": 99,
+  "line_start": 69,
+  "path": "src/groundcontrol/dashboard/pages/flows.py",
+  "qualified_name": "groundcontrol.dashboard.pages.flows.register_flows_pages",
+  "signature_hash": "9bb0dfe4647fdcf298d3b0b63b794e2832c5c621f48ce7b40d0bce76cc203dd0",
+  "source_hash": "311fe19472f9dac14d06a7dc528ede74c79ddaddca44d0ac01e325d52bb0d62d",
+  "spec_id": "S054",
+  "status": "resolved",
+  "updated_at": "2026-12-28T18:47:38.666259Z"
+}

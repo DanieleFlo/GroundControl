@@ -1,6 +1,6 @@
 # GroundControl — LLM Wiki Index
 
-> Content-oriented knowledge catalog compiled from GroundControl IR | Snapshot: `2ced834c1458`
+> Content-oriented knowledge catalog compiled from GroundControl IR | Snapshot: `16c4736785b7`
 > Start here when querying repository knowledge; raw immutable sources live in `raw/`, chronological history in [log.md](log.md).
 
 ## Overviews (7)
@@ -13,7 +13,7 @@
 - [GroundControl — Verification Report](wiki/overviews/verification.md) — Latest verification run checks, diagnostics, and test results.
 - [GroundControl — Workflows Report](wiki/overviews/workflows.md) — Configurable agent workflows, state transitions, and approval gates.
 
-## Entities (Domains, Specs, Contracts, Models) (63)
+## Entities (Domains, Specs, Contracts, Models) (70)
 
 - [DOM001 — Core Knowledge & Verification Engine](wiki/entities/dom001-core-knowledge-verification-engine.md) — Core Knowledge & Verification Engine
 - [DOM002 — Governance & Human-in-the-Loop Approvals](wiki/entities/dom002-governance-human-in-the-loop-approvals.md) — Governance & Human-in-the-Loop Approvals
@@ -27,6 +27,7 @@
 - [FM006 — GroundControl.Governance Formal Model](wiki/entities/fm006-groundcontrol-governance-formal-model.md) — Formalizes HITL approval gates, multi-category revision freshness, non-bypassable workflow state machine transitions, and agent DX…
 - [FM007 — GroundControl.Frontend Formal Model](wiki/entities/fm007-groundcontrol-frontend-formal-model.md) — Formalizes NiceGUI read-only safety, Baseline CSS token compliance, EU EN 301 549 / WCAG 2.1 AA contrast thresholds, and snapshot-invariant…
 - [FM008 — GroundControl.Cli Formal Model](wiki/entities/fm008-groundcontrol-cli-formal-model.md) — Formalizes machine-first JSON CLI envelope invariants, read-only static inspection, and separate Code/Formal coverage dimensions.
+- [FM009 — GroundControl.Flows Formal Model](wiki/entities/fm009-groundcontrol-flows-formal-model.md) — Formalizes S054 Project Flow cluster tree determinism, bottom-up sync drift propagation, asymmetric human/agent delete and proposal…
 - [PRJ001 — GroundControl](wiki/entities/prj001-groundcontrol.md) — Persistent machine-first knowledge, verification, workflow, and HITL approval infrastructure.
 - [S002 — Unified Verification Pipeline Always Runs Application Tests](wiki/entities/s002-unified-verification-pipeline-always-runs-application-tests.md) — Execute the full unified verification pipeline (`spec run`) without silently skipping application tests and update `spec.lock` atomically…
 - [S004 — Static Python AST Binding and Safe Source Preview](wiki/entities/s004-static-python-ast-binding-and-safe-source-preview.md) — Bind leaf specifications statically to Python symbols via AST parsing without importing project code, providing root-bounded source…
@@ -38,7 +39,7 @@
 - [S010 — Modern Baseline CSS Design System for Frontend](wiki/entities/s010-modern-baseline-css-design-system-for-frontend.md) — Apply Google Modern Web Guidance Baseline CSS architecture across the NiceGUI dashboard using cascade layers, OKLCH semantic tokens…
 - [S011 — Karpathy LLM Wiki Hierarchical Documentation Architecture](wiki/entities/s011-karpathy-llm-wiki-hierarchical-documentation-architecture.md) — Organize repository documentation as a three-layer compounding Karpathy LLM Wiki (`docs/raw/`, `docs/wiki/`, `docs/index.md`…
 - [S012 — EU Accessibility Compliance (EN 301 549 / WCAG 2.1 AA) and Automated Contrast Auditing](wiki/entities/s012-eu-accessibility-compliance-en-301-549-wcag-2-1-aa-and-automated.md) — Guarantee both Light and Dark dashboard themes satisfy EU Accessibility Act / EN 301 549 / WCAG 2.1 Level AA color contrast and enforce it…
-- [S013 — Configurable Workflow State Machine with Non-Bypassable Human and Verified Gates](wiki/entities/s013-configurable-workflow-state-machine-with-non-bypassable-human-an.md) — Orchestrate stateful multi-stage agent tasks via a configurable workflow state machine with checkpoints, verified `spec run` gates, and…
+- [S013 — Configurable Workflow State Machine with Non-Bypassable Human and Verified Gates](wiki/entities/s013-configurable-workflow-state-machine-with-non-bypassable-human-an.md) — Expose reusable Agent Workflow blueprints via CLI (`spec workflow list`, `spec workflow show`) while preserving `WorkflowService`…
 - [S014 — Lean 4 Formalization Alignment and Separate Guarantee Matrix](wiki/entities/s014-lean-4-formalization-alignment-and-separate-guarantee-matrix.md) — Track Lean 4 formal models and theorems as a Dual Formalization Tree grounded in specifications via `formalizes` and Lean dependency chains…
 - [S015 — Service Layer Architecture, Encapsulation, and Zero-Leak Boundaries](wiki/entities/s015-service-layer-architecture-encapsulation-and-zero-leak-boundarie.md) — Enforce strict Service Layer encapsulation behind `GroundControlEngine` so CLI and NiceGUI remain thin presentation adapters obeying Single…
 - [S016 — End-to-End Verification, 100% Coverage, and Clean Resource Hygiene](wiki/entities/s016-end-to-end-verification-100-coverage-and-clean-resource-hygiene.md) — Enforce automated 100.00% statement coverage, zero warnings, zero lint errors, E2E multi-step workflows, and EU accessibility quality gates…
@@ -46,10 +47,10 @@
 - [S018 — Repository Persistence, Deterministic Snapshots, and SQLite FTS5 Search Index](wiki/entities/s018-repository-persistence-deterministic-snapshots-and-sqlite-fts5-s.md) — Persist Git-friendly atomic JSON files under `.spec/`, compute deterministic workspace snapshots and lightweight stat-only live-sync…
 - [S019 — Deterministic Documentation Renderer, Specification CRUD, and Instruction Engine](wiki/entities/s019-deterministic-documentation-renderer-specification-crud-and-inst.md) — Provide specification CRUD with immutable revision history, queryable persistent agent instructions, and deterministic…
 - [S020 — Coverage Reporting, Fast Static Inspection, and Lean Formal Artifact CLI](wiki/entities/s020-coverage-reporting-fast-static-inspection-and-lean-formal-artifa.md) — Expose dedicated CLI commands for 3-dimension coverage, hierarchical tree inspection, fast static diagnostics (`spec inspect`), and Lean 4…
-- [S021 — Persistent Frontend User Preferences Across Sessions](wiki/entities/s021-persistent-frontend-user-preferences-across-sessions.md) — Persist user-configured frontend viewing preferences (dark mode, diff viewer mode, search mode, graph layout/depth, report defaults)…
+- [S021 — Persistent Frontend User Preferences Across Sessions](wiki/entities/s021-persistent-frontend-user-preferences-across-sessions.md) — Persist user-configured frontend viewing preferences (dark mode, diff viewer mode, search mode, report defaults, and editable Todo Agent…
 - [S022 — Agent Friction Notes and Frontend Improvement Notifications](wiki/entities/s022-agent-friction-notes-and-frontend-improvement-notifications.md) — Enable AI agents to submit real DX friction notes and improvement proposals to the frontend Notification Center and HITL Approvals queue…
 - [S024 — Disambiguate workflow task ID prefix (TSK-) from test node ID prefix (T)](wiki/entities/s024-disambiguate-workflow-task-id-prefix-tsk-from-test-node-id-prefi.md) — Use strictly disjoint `TSK-` prefixes for workflow task IDs alongside the composite `(entity_type, id)` primary key so workflow tasks never…
-- [S025 — Add spec workflow tasks subcommand to list active and historical tasks](wiki/entities/s025-add-spec-workflow-tasks-subcommand-to-list-active-and-historical.md) — Provide a dedicated read-only `spec workflow tasks` CLI subcommand to list and filter active, blocked, completed, and cancelled workflow…
+- [S025 — Add spec workflow tasks subcommand to list active and historical tasks](wiki/entities/s025-add-spec-workflow-tasks-subcommand-to-list-active-and-historical.md) — Preserve read-only listing of historical workflow tasks in `WorkflowService.list_tasks` while agents inspect active execution tasks via…
 - [S026 — File, Symbol, and Inline Code Exclusion Rules & Dedicated Management Page](wiki/entities/s026-file-symbol-and-inline-code-exclusion-rules-dedicated-management.md) — Allow projects to explicitly exclude files, directories, Python symbols, line regions, and inline-annotated code blocks from coverage and…
 - [S027 — Standardized SDD Specification Schema & CLI Enforcement](wiki/entities/s027-standardized-sdd-specification-schema-cli-enforcement.md) — Enforce a single machine-validated Spec-Driven Development (SDD) payload schema combining OpenSpec, EARS + RFC 2119 normative requirements…
 - [S028 — Single-Command Non-Destructive Project Init, Bundled Agent Skills, and AGENTS.md Skill Discovery](wiki/entities/s028-single-command-non-destructive-project-init-bundled-agent-skills.md) — Bootstrap a complete GroundControl workspace in one command (groundcontrol init / spec init) with .spec/ storage, base LLM Wiki docs…
@@ -63,11 +64,10 @@
 - [S036 — Make static inspection resilient to Windows file contention](wiki/entities/s036-make-static-inspection-resilient-to-windows-file-contention.md) — Avoid unchanged binding writes in inspect and retry transient sharing errors with a bounded delay. Add a Windows regression test and…
 - [S037 — Make snapshot verification portable across Git line endings](wiki/entities/s037-make-snapshot-verification-portable-across-git-line-endings.md) — Normalize line endings for bound text and Lean files when hashing and add cross-platform snapshot regression tests.
 - [S038 — Detect lost requirements during specification migrations](wiki/entities/s038-detect-lost-requirements-during-specification-migrations.md) — For schema migrations show removed clauses alongside their destination requirement IDs. Require an explicit rationale for unmatched clauses…
-- [S039 — Exercise real graph canvas dimensions in browser tests](wiki/entities/s039-exercise-real-graph-canvas-dimensions-in-browser-tests.md) — Add a resize assertion for the canvas and test navigable path persistence over multiple edges.
 - [S040 — Keep the last complete wiki when page generation is interrupted](wiki/entities/s040-keep-the-last-complete-wiki-when-page-generation-is-interrupted.md) — Stage generated pages before publishing, report the failed page clearly and preserve previously valid documents on write failures.
 - [S041 — Robust pytest command detection for JUnit conformance evidence](wiki/entities/s041-robust-pytest-command-detection-for-junit-conformance-evidence.md) — Recognize pytest invocations across direct, path-qualified, module, and wrapper commands so spec run always generates JUnit XML conformance…
 - [S042 — Safe existing-repository adoption with configurable docs_dir, formal_dir, and AGENTS.md protection](wiki/entities/s042-safe-existing-repository-adoption-with-configurable-docs-dir-for.md) — Allow existing repositories to initialize GroundControl into custom docs and formal directories while preserving manually managed AGENTS.md…
-- [S043 — Multi-language symbol binding registry supporting C, C++, CUDA, and Metal sources](wiki/entities/s043-multi-language-symbol-binding-registry-supporting-c-c-cuda-and-m.md) — Resolve, fingerprint, preview, and ground leaf specifications against non-Python C/C++/CUDA/Metal symbols via an extensible per-extension…
+- [S043 — Multi-language symbol binding registry supporting C, C++, CUDA, and Metal sources](wiki/entities/s043-multi-language-symbol-binding-registry-supporting-c-c-cuda-and-m.md) — Resolve, fingerprint, preview, and ground leaf specifications against non-Python C/C++/CUDA/Metal symbols and file-level web frontend…
 - [S044 — Multimedia Todos, plan publication and agent retrieval](wiki/entities/s044-multimedia-todos-plan-publication-and-agent-retrieval.md) — Turn ordered frontend observations into versioned plans and traceable completed work without advancing workflow gates.
 - [S045 — Make CLI JSON reliably UTF-8 on Windows](wiki/entities/s045-make-cli-json-reliably-utf-8-on-windows.md) — Configure a UTF-8 JSON output boundary, preserve valid non-ASCII text in redirected output, and test Windows non-UTF-8 console or pipe…
 - [S046 — Make transient wiki compilation failures easier to diagnose](wiki/entities/s046-make-transient-wiki-compilation-failures-easier-to-diagnose.md) — Keep a concise failure record with the snapshot, failed phase and cause so a successful retry does not obscure intermittent failures.
@@ -77,9 +77,16 @@
 - [S050 — Document a Windows fallback for verification without uv cache writes](wiki/entities/s050-document-a-windows-fallback-for-verification-without-uv-cache-wr.md) — Document running the project .venv executables directly or setting a writable UV_CACHE_DIR in the verification skill.
 - [S051 — Consistent frontend interactions and visual semantics](wiki/entities/s051-consistent-frontend-interactions-and-visual-semantics.md) — Make recurring dashboard interactions recognizable and predictable through shared accessible presentation conventions.
 - [S052 — Avoid drawer JavaScript timeout during rapid route navigation](wiki/entities/s052-avoid-drawer-javascript-timeout-during-rapid-route-navigation.md) — Reproduce with rapid desktop/mobile route changes and coordinate drawer initialization or cancellation with the connected-client lifecycle…
+- [S053 — Fix empty approval diff when using spec node update --replace-payload](wiki/entities/s053-fix-empty-approval-diff-when-using-spec-node-update-replace-payl.md) — When spec node update --replace-payload receives a raw payload object without a top-level payload key, wrap it under payload before…
+- [S054 — Project Flows: Multi-Scale Diagrams, Live Sync Drift, Versioning, and HITL Governance](wiki/entities/s054-project-flows-multi-scale-diagrams-live-sync-drift-versioning-an.md) — Provide versioned Project Flow diagrams stored canonically under .spec/flows/ with deterministic hierarchy-guided Leiden clustering…
+- [S055 — Disable Click windows_expand_args in spec CLI entrypoint](wiki/entities/s055-disable-click-windows-expand-args-in-spec-cli-entrypoint.md) — Invoke Typer/Click with windows_expand_args=False in groundcontrol.cli.app.main() so literal glob patterns pass through unchanged to spec…
+- [S056 — Return exit code 4 from failed spec run](wiki/entities/s056-return-exit-code-4-from-failed-spec-run.md) — The spec run command SHALL exit with code 4 when RunRecord.ok is false.
+- [S057 — Route console scripts through main() so S055 takes effect](wiki/entities/s057-route-console-scripts-through-main-so-s055-takes-effect.md) — The spec and groundcontrol console scripts SHALL target groundcontrol.cli.app:main so literal glob patterns reach commands unchanged.
+- [S058 — Mix soft color tokens in a hue-safe color space](wiki/entities/s058-mix-soft-color-tokens-in-a-hue-safe-color-space.md) — Use color-mix(in oklab) or (in srgb) for the soft and border tokens, and make the audit interpolate in the declared color space.
+- [S059 — Return exit code 3 from spec node update when approval is pending](wiki/entities/s059-return-exit-code-3-from-spec-node-update-when-approval-is-pendin.md) — Exit with code 3 from node update whenever the change is queued for approval, and cover it with a CLI test.
 - [T001 — Python-to-Lean 4 Differential Conformance Test Suite](wiki/entities/t001-python-to-lean-4-differential-conformance-test-suite.md) — Verify Python Service Layer behavior conforms to all kernel-checked Lean 4 models across policy inheritance, HITL gates, workflow…
 
-## Concepts (Invariants, Constraints, Theorems) (59)
+## Concepts (Invariants, Constraints, Theorems) (70)
 
 - [S001 — Strict English-Only Repository Language](wiki/concepts/s001-strict-english-only-repository-language.md) — Enforce strict English across every repository source file, CLI response, UI label, test, and specification.
 - [S003 — Acyclic Specification Hierarchy and Conservative Policy Inheritance](wiki/concepts/s003-acyclic-specification-hierarchy-and-conservative-policy-inherita.md) — Maintain a strictly acyclic `parent_of` hierarchy, enforce conservative policy inheritance, and guarantee Trunk-Branch-Leaf grounding…
@@ -122,12 +129,11 @@
 - [THM036 — Unchanged binding evidence requires no write](wiki/concepts/thm036-unchanged-binding-evidence-requires-no-write.md) — Unchanged binding evidence requires no write
 - [THM037 — CRLF and LF produce identical normalized input at each line break](wiki/concepts/thm037-crlf-and-lf-produce-identical-normalized-input-at-each-line-brea.md) — CRLF and LF produce identical normalized input at each line break
 - [THM038 — Changed requirements require a rationale and human approval](wiki/concepts/thm038-changed-requirements-require-a-rationale-and-human-approval.md) — Changed requirements require a rationale and human approval
-- [THM039 — Graph path and viewport bounds](wiki/concepts/thm039-graph-path-and-viewport-bounds.md) — Graph path and viewport bounds
 - [THM040 — Failed publication retains the previous wiki](wiki/concepts/thm040-failed-publication-retains-the-previous-wiki.md) — Failed publication retains the previous wiki
 - [THM041 — Pytest command detection and non-duplicating JUnit attachment soundness](wiki/concepts/thm041-pytest-command-detection-and-non-duplicating-junit-attachment-so.md) — Pytest command detection and non-duplicating JUnit attachment soundness
 - [THM042 — Protected AGENTS.md preservation under manage_agents_md](wiki/concepts/thm042-protected-agents-md-preservation-under-manage-agents-md.md) — Protected AGENTS.md preservation under manage_agents_md
 - [THM043 — Multi-language binding lock invalidation and opt-in coverage soundness](wiki/concepts/thm043-multi-language-binding-lock-invalidation-and-opt-in-coverage-sou.md) — Multi-language binding lock invalidation and opt-in coverage soundness
-- [THM044 — Only planned and completed Todos have a published plan](wiki/concepts/thm044-only-planned-and-completed-todos-have-a-published-plan.md) — Only planned and completed Todos have a published plan
+- [THM044 — Only planned, failed, and completed Todos have a published plan](wiki/concepts/thm044-only-planned-failed-and-completed-todos-have-a-published-plan.md) — Only planned, failed, and completed Todos have a published plan
 - [THM045 — Deletion preserves stale and completed Todos](wiki/concepts/thm045-deletion-preserves-stale-and-completed-todos.md) — Deletion preserves stale and completed Todos
 - [THM046 — Agent evidence is independent of stroke samples](wiki/concepts/thm046-agent-evidence-is-independent-of-stroke-samples.md) — Agent evidence is independent of stroke samples
 - [THM047 — Marquee selection is independent of drag direction](wiki/concepts/thm047-marquee-selection-is-independent-of-drag-direction.md) — Marquee selection is independent of drag direction
@@ -140,6 +146,18 @@
 - [THM054 — Semantic workflow tones distinguish every task state](wiki/concepts/thm054-semantic-workflow-tones-distinguish-every-task-state.md) — Semantic workflow tones distinguish every task state
 - [THM055 — Responsive drawer avoids asynchronous initial state request](wiki/concepts/thm055-responsive-drawer-avoids-asynchronous-initial-state-request.md) — Responsive drawer avoids asynchronous initial state request
 - [THM056 — Continuous workflow history retains the loaded prefix](wiki/concepts/thm056-continuous-workflow-history-retains-the-loaded-prefix.md) — Continuous workflow history retains the loaded prefix
+- [THM057 — Overview Todo feed grouping, Show New filter, and 45-item prefix retention](wiki/concepts/thm057-overview-todo-feed-grouping-show-new-filter-and-45-item-prefix-r.md) — Overview Todo feed grouping, Show New filter, and 45-item prefix retention
+- [THM058 — Todo completion requires verified spec run, excludes cancelled tasks, and tracks failure](wiki/concepts/thm058-todo-completion-requires-verified-spec-run-excludes-cancelled-ta.md) — Todo completion requires verified spec run, excludes cancelled tasks, and tracks failure
+- [THM059 — Cluster tree extraction is deterministic and preserves well-formedness](wiki/concepts/thm059-cluster-tree-extraction-is-deterministic-and-preserves-well-form.md) — Cluster tree extraction is deterministic and preserves well-formedness
+- [THM060 — Out-of-sync state holds iff a descendant carries drift](wiki/concepts/thm060-out-of-sync-state-holds-iff-a-descendant-carries-drift.md) — Out-of-sync state holds iff a descendant carries drift
+- [THM061 — Agent flow delete and propose require HITL approval while human delete executes directly](wiki/concepts/thm061-agent-flow-delete-and-propose-require-hitl-approval-while-human-.md) — Agent flow delete and propose require HITL approval while human delete executes directly
+- [THM062 — Project Flows, favorites, and flow prompts leave computeSnapshot invariant](wiki/concepts/thm062-project-flows-favorites-and-flow-prompts-leave-computesnapshot-i.md) — Project Flows, favorites, and flow prompts leave computeSnapshot invariant
+- [THM063 — Backward-chaining traceability gate soundness (E504)](wiki/concepts/thm063-backward-chaining-traceability-gate-soundness-e504.md) — Backward-chaining traceability gate soundness (E504)
+- [THM064 — Auto-unblock Todo plan tasks on HITL approval](wiki/concepts/thm064-auto-unblock-todo-plan-tasks-on-hitl-approval.md) — Auto-unblock Todo plan tasks on HITL approval
+- [THM065 — Before and Now views recover exactly the two compared flow versions](wiki/concepts/thm065-before-and-now-views-recover-exactly-the-two-compared-flow-versi.md) — Before and Now views recover exactly the two compared flow versions
+- [THM066 — Every flow is listed in exactly one of the favorites strip and the flow table](wiki/concepts/thm066-every-flow-is-listed-in-exactly-one-of-the-favorites-strip-and-t.md) — Every flow is listed in exactly one of the favorites strip and the flow table
+- [THM067 — Mixing a color with a gray in OKLab keeps its hue](wiki/concepts/thm067-mixing-a-color-with-a-gray-in-oklab-keeps-its-hue.md) — Mixing a color with a gray in OKLab keeps its hue
+- [THM068 — Node update exits with code 3 exactly while its approval is pending](wiki/concepts/thm068-node-update-exits-with-code-3-exactly-while-its-approval-is-pend.md) — Node update exits with code 3 exactly while its approval is pending
 
 ## Comparisons & Decisions (3)
 
@@ -147,14 +165,16 @@
 - [DEC002 — No Automatic Python-to-Lean Transpiler](wiki/comparisons/dec002-no-automatic-python-to-lean-transpiler.md) — Co-design concrete Lean 4 formal models alongside specifications without attempting automatic Python-to-Lean transpilation.
 - [DEC003 — Dedicated Frontend Asset Separation and Unlayered Accessibility Overrides](wiki/comparisons/dec003-dedicated-frontend-asset-separation-and-unlayered-accessibility-.md) — Keep CSS, JS, and HTML templates in dedicated asset files and apply unlayered CSS Cascade Level 5 accessibility overrides.
 
-## Raw Source Summaries (3)
+## Raw Source Summaries (4)
 
 - [Summary — Frontend Specification](wiki/summaries/2026-12-14-frontend-specification.md) — NiceGUI 11-page dashboard specification and generalized HITL approval notification workflow.
 - [Summary — GroundControl Technical Specification](wiki/summaries/2026-12-14-groundcontrol-technical-specification.md) — Original consolidated technical and functional blueprint of GroundControl.
 - [Summary — Implementation Tasks](wiki/summaries/2026-12-14-implementation-tasks.md) — Historical implementation task checklist for GroundControl core and NiceGUI frontend.
+- [Project Flows: Literature Survey & Clustering Benchmark Summary](wiki/summaries/project-flows-clustering-research.md) — Summarizes the research foundations and empirical benchmarks behind GroundControl Project Flows (`S054`…
 
-## Raw Sources — Immutable (3)
+## Raw Sources — Immutable (4)
 
 - [2026-12-14-frontend-specification.md](raw/2026-12-14-frontend-specification.md) _(immutable raw source)_
 - [2026-12-14-groundcontrol-technical-specification.md](raw/2026-12-14-groundcontrol-technical-specification.md) _(immutable raw source)_
 - [2026-12-14-implementation-tasks.md](raw/2026-12-14-implementation-tasks.md) _(immutable raw source)_
+- [project-flows-clustering-research.md](raw/project-flows-clustering-research.md) _(immutable raw source)_

@@ -1,5 +1,6 @@
 """Todo dashboard pages and same-origin local editor transport."""
 
+import json
 import secrets
 from typing import Annotated
 
@@ -18,14 +19,18 @@ _Token = Annotated[str, Header(alias="X-GC-Todo")]
 class _Todos(
     ui.element,
     component="../assets/js/todos.js",
-    dependencies=["../assets/js/todo_canvas.js", "../assets/js/todo_editor.js"],
+    dependencies=[
+        "../assets/js/todo_canvas.js",
+        "../assets/js/todo_editor.js",
+        "../assets/js/todo_markdown.js",
+    ],
 ):
     """Keep live editing and screen sharing local to one mounted component."""
 
 
 def _authorize(token, action):
     ctx = get_context()
-    if token != _TOKEN or (ctx.read_only and action not in ("list", "show")):
+    if token != _TOKEN or (ctx.read_only and action not in ("list", "show", "workflows")):
         raise HTTPException(403, "Dashboard is read-only or expired")
     return ctx.engine()
 
@@ -48,12 +53,28 @@ def _request(payload: dict, token: _Token):
             return todos.show(key)
         if action == "link_options":
             return todos.link_options()
+        if action == "workflows":
+            return [w.id for w in eng.list_workflows()]
         if action == "create":
             return todos.create(payload["title"], actor="dashboard")
         if action in ("profiles", "start", "stop"):
             return previews(eng.project_root, action, payload.get("name", ""))
         data = {
-            k: payload[k] for k in ("blocks", "title", "tasks", "specs", "plan") if k in payload
+            k: payload[k]
+            for k in (
+                "blocks",
+                "title",
+                "tasks",
+                "specs",
+                "plan",
+                "task_id",
+                "status",
+                "notes",
+                "approval_id",
+                "subtask_id",
+                "done",
+            )
+            if k in payload
         }
         return todos.change(key, action, payload["revision"], actor="dashboard", **data)
     except (ValueError, TypeError, KeyError, OSError) as exc:
@@ -103,8 +124,22 @@ def register_todo_pages():
     @ui.page("/todos/{todo_id}")
     @loading_page
     def workspace(todo_id: str = ""):
+        ctx = get_context()
+        prefs = ctx.engine().get_ui_preferences()
+        prompts = json.dumps(
+            {
+                "create": prefs.todo_prompt_create,
+                "modify": prefs.todo_prompt_modify,
+                "implement": prefs.todo_prompt_implement,
+            }
+        )
         with app_shell("/todos", "Todos"):
             element = _Todos().classes("w-full")
             element.props.update(
-                {"token": _TOKEN, "todoid": todo_id, "readonly": get_context().read_only}
+                {
+                    "token": _TOKEN,
+                    "todoid": todo_id,
+                    "readonly": ctx.read_only,
+                    "prompts": prompts,
+                }
             )

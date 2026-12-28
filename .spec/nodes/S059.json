@@ -1,0 +1,46 @@
+{
+  "created_at": "2026-12-28T18:51:30.601622Z",
+  "history": [],
+  "id": "S059",
+  "kind": "spec",
+  "payload": {
+    "acceptance_criteria": [],
+    "assumptions": [],
+    "constraints": [],
+    "intent": "Exit with code 3 from node update whenever the change is queued for approval, and cover it with a CLI test.",
+    "notes": {
+      "category": "dx",
+      "problem": "spec node update S054 queued APR-083 with status pending_approval but exited 0, while the groundcontrol-workflow-hitl skill tells agents to detect gated changes through exit code 3.",
+      "source_approval": "APR-087"
+    },
+    "out_of_scope": [],
+    "requirements": [
+      {
+        "id": "R01",
+        "pattern": "ubiquitous",
+        "statement": "The system SHALL exit with code 3 from node update whenever the change is queued for approval, and cover it with a CLI test.."
+      }
+    ],
+    "scenarios": [
+      {
+        "and_also": [],
+        "given": "spec node update S054 queued APR-083 with status pending_approval but exited 0, while the groundcontrol-workflow-hitl skill tells agents to detect gated changes through exit code 3.",
+        "name": "Approved proposal: Return exit code 3 from spec node update when approval is pending",
+        "then": "Exit with code 3 from node update whenever the change is queued for approval, and cover it with a CLI test.",
+        "when": "the behavior described by 'Return exit code 3 from spec node update when approval is pending' is executed"
+      }
+    ],
+    "spec_schema": "sdd-v1"
+  },
+  "policy": {
+    "mode": "mutable",
+    "reason": ""
+  },
+  "provenance": "approval:APR-087",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "groundcontrol.dx",
+  "status": "active",
+  "title": "Return exit code 3 from spec node update when approval is pending",
+  "updated_at": "2026-12-28T18:51:30.601629Z"
+}

@@ -1,0 +1,23 @@
+{
+  "created_at": "2026-12-28T17:35:02.488847Z",
+  "history": [],
+  "id": "THM063",
+  "kind": "theorem",
+  "payload": {
+    "lean_theorem": "GroundControl.Verification.backward_chaining_traceability_sound",
+    "module": "GroundControl.Verification",
+    "path": "formal/GroundControl/Verification.lean",
+    "statement": "When require_todo_traceability is enabled with a verified spec.lock baseline, E504 clears iff every impacted spec is declared in spec_ids of an in_progress or done PlanTask within an open (planned/failed) Todo."
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "",
+  "status": "active",
+  "title": "Backward-chaining traceability gate soundness (E504)",
+  "updated_at": "2026-12-28T17:35:02.488858Z"
+}

@@ -12,6 +12,7 @@ from typing import TypeVar
 
 from pydantic import BaseModel
 
+from groundcontrol.ir.flows import ProjectFlowRecord
 from groundcontrol.ir.models import (
     ApprovalRequest,
     BindingRecord,
@@ -314,7 +315,7 @@ class SpecRepository:
         self.ensure_dirs()
         self._save_model(self.spec_dir / "instructions" / f"{inst.id}.json", inst)
 
-    # --- Workflows & Tasks ---
+    # --- Agent Workflows & Legacy Tasks ---
 
     def list_workflows(self) -> list[WorkflowDefinition]:
         return self._list_collection("workflows", WorkflowDefinition)
@@ -390,6 +391,52 @@ class SpecRepository:
     def save_run(self, run: RunRecord) -> None:
         self.ensure_dirs()
         self._save_model(self.spec_dir / "runs" / f"{run.id}.json", run)
+
+    # --- Project Flows (excluded from compute_snapshot, tracked in compute_state_token) ---
+
+    def _flows_dir(self) -> Path:
+        return self.spec_dir / "flows"
+
+    def next_flow_id(self) -> str:
+        """Return the next zero-padded `FLW-####` identifier."""
+        folder = self._flows_dir()
+        max_num = 0
+        if folder.is_dir():
+            for path in folder.glob("FLW-*.json"):
+                suffix = path.stem.split("-", 1)[-1]
+                if suffix.isdigit():
+                    max_num = max(max_num, int(suffix))
+        return f"FLW-{max_num + 1:04d}"
+
+    def list_flows(self) -> list[ProjectFlowRecord]:
+        """List all canonical Project Flow records sorted by ID."""
+        folder = self._flows_dir()
+        if not folder.is_dir():
+            return []
+        items: list[ProjectFlowRecord] = []
+        for path in sorted(folder.glob("*.json")):
+            loaded = self._load_model(path, ProjectFlowRecord)
+            if loaded is not None:
+                items.append(loaded)
+        return items
+
+    def get_flow(self, flow_id: str) -> ProjectFlowRecord | None:
+        """Load one Project Flow record by ID if present."""
+        return self._load_model(self._flows_dir() / f"{flow_id}.json", ProjectFlowRecord)
+
+    def save_flow(self, flow: ProjectFlowRecord) -> None:
+        """Persist a Project Flow record atomically under `.spec/flows/`."""
+        folder = self._flows_dir()
+        folder.mkdir(parents=True, exist_ok=True)
+        self._save_model(folder / f"{flow.id}.json", flow)
+
+    def delete_flow(self, flow_id: str) -> bool:
+        """Delete a Project Flow JSON file if it exists."""
+        path = self._flows_dir() / f"{flow_id}.json"
+        if not path.is_file():
+            return False
+        path.unlink()
+        return True
 
     # --- Index & Snapshot ---
 
@@ -545,6 +592,16 @@ class SpecRepository:
                 hasher.update(
                     f"py:{self.relative_posix(py_file)}:{st.st_mtime_ns}:{st.st_size};".encode()
                 )
+        for todo_db in ("todos.sqlite3", "todos.sqlite3-wal"):
+            tdf = self.spec_dir / "todos" / todo_db
+            if tdf.is_file():
+                st = tdf.stat()
+                hasher.update(f"todos/{todo_db}:{st.st_mtime_ns}:{st.st_size};".encode())
+        flows_dir = self._flows_dir()
+        if flows_dir.is_dir():
+            for flow_file in sorted(flows_dir.glob("*.json")):
+                st = flow_file.stat()
+                hasher.update(f"flows/{flow_file.name}:{st.st_mtime_ns}:{st.st_size};".encode())
         for path in self._verification_files(declared=False):
             st = path.stat()
             hasher.update(f"test:{self.relative_posix(path)}:{st.st_mtime_ns}:{st.st_size};".encode())

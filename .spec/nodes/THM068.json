@@ -1,0 +1,23 @@
+{
+  "created_at": "2026-12-28T18:58:29.140625Z",
+  "history": [],
+  "id": "THM068",
+  "kind": "theorem",
+  "payload": {
+    "lean_theorem": "GroundControl.Cli.node_update_exit_code_reports_pending",
+    "module": "GroundControl.Cli",
+    "path": "formal/GroundControl/Cli.lean",
+    "statement": "Proves spec node update exits with code 3 iff the change is pending approval and with code 0 iff it is applied."
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "",
+  "status": "active",
+  "title": "Node update exits with code 3 exactly while its approval is pending",
+  "updated_at": "2026-12-28T18:58:29.140632Z"
+}

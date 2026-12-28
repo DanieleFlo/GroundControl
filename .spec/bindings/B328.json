@@ -1,0 +1,18 @@
+{
+  "ast_hash": "3b9b5207d96e0b807d53c7beed205e135163d62a5c7cbcb12ce42f481cfbe462",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B328",
+  "kind": "class",
+  "language": "python",
+  "line_end": 86,
+  "line_start": 78,
+  "path": "src/groundcontrol/ir/flows.py",
+  "qualified_name": "groundcontrol.ir.flows.FlowSpecFingerprint",
+  "signature_hash": "58b85f66d8f29006bd354b3ebe242ec35de8a500773e146d84803e7cb0687fbc",
+  "source_hash": "a9a45317b80195f8fac617fb119c11875f3f3c20a791f1cd1a9c1403175e2965",
+  "spec_id": "S054",
+  "status": "resolved",
+  "updated_at": "2026-12-28T18:47:38.682088Z"
+}

@@ -1,0 +1,23 @@
+{
+  "created_at": "2026-12-28T17:56:46.956347Z",
+  "history": [],
+  "id": "THM064",
+  "kind": "theorem",
+  "payload": {
+    "lean_theorem": "GroundControl.Todos.auto_unblock_on_approval_sound",
+    "module": "GroundControl.Todos",
+    "path": "formal/GroundControl/Todos.lean",
+    "statement": "Approving APR-### transitions matching blocked PlanTasks to in_progress with approval_id cleared, is idempotent, and leaves rejected, changes-requested, non-blocked, and unrelated tasks untouched."
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "",
+  "status": "active",
+  "title": "Auto-unblock Todo plan tasks on HITL approval",
+  "updated_at": "2026-12-28T17:56:46.956356Z"
+}

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import re
 from pathlib import Path
 
 import pytest
@@ -21,6 +22,7 @@ from groundcontrol.dashboard.accessibility import (
     parse_css_theme_tokens,
     relative_luminance,
 )
+from groundcontrol.dashboard.assets.loader import load_stylesheet
 from groundcontrol.dashboard.state import configure_context
 from groundcontrol.ir.models import NodeKind, PolicyConfig, PolicyMode
 from groundcontrol.services.engine import GroundControlEngine
@@ -67,6 +69,16 @@ def test_wcag21_color_math_and_css_parser_edge_cases() -> None:
     assert relative_luminance(mix_oklch_both) > relative_luminance(mix_oklch_default)
     assert mix_srgb.to_hex() == "#808080"
     assert mix_zero_alpha.a == 0.0
+
+    # A tint of white keeps its hue in oklab, while oklch drifts toward hue 0 (green turns pinkish)
+    green = "oklch(45% 0.13 150) 10%, oklch(100% 0 0)"
+    tint, drifted = (parse_css_color(f"color-mix(in {space}, {green})") for space in ("oklab", "oklch"))
+    assert tint.g > tint.r
+    assert drifted.r > drifted.g
+    for faded in ("transparent, oklch(45% 0.13 150)", "oklch(45% 0.13 150), transparent"):
+        half = parse_css_color(f"color-mix(in oklch, {faded})")
+        assert half.a == pytest.approx(0.5)
+        assert half.g > half.r
 
     # Invalid CSS expressions & malformed color-mix
     with pytest.raises(ValueError, match="Unsupported CSS color"):
@@ -130,8 +142,34 @@ def test_dashboard_tokens_comply_with_eu_en_301_549_wcag_21_aa() -> None:
         for f in report["failures"]
     )
     assert report["ok"] is True, f"EN 301 549 / WCAG 2.1 AA contrast failures:\n{failures_summary}"
-    assert report["total_checks"] == 70
+    assert report["total_checks"] == 78
     assert report["failed_count"] == 0
+
+
+def test_flow_comparison_colors_meet_contrast_in_both_themes() -> None:
+    """Before, now and added boxes keep text at 4.5:1 and outlines at 3:1 (S054)."""
+    page_rule = re.search(r"\.gc-flow-page \{([^}]*)\}", load_stylesheet("flows.css"))
+    fills = "".join(re.findall(r"--gc-flow-[\w-]+-fill:[^;]+;", page_rule.group(1)))
+    themes = parse_css_theme_tokens(
+        f"{load_stylesheet('tokens.css')}\n:root {{{fills}}}\nbody.body--dark {{{fills}}}"
+    )
+    for theme, tokens in themes.items():
+        for tone, base in (("added", "success"), ("now", "primary"), ("before", "warning")):
+            fill, outline = tokens[f"--gc-flow-{tone}-fill"], tokens[f"--gc-{base}"]
+            for text in ("--gc-fg", "--gc-fg-muted", f"--gc-{base}-text"):
+                assert contrast_ratio(tokens[text], fill) >= 4.5, (theme, tone, text)
+            assert contrast_ratio(tokens["--gc-on-primary"], outline) >= 4.5, (theme, tone)
+            for backdrop in (fill, tokens["--gc-surface"]):
+                assert contrast_ratio(outline, backdrop) >= 3.0, (theme, tone)
+
+
+def test_derived_tokens_are_mixed_in_a_hue_safe_space() -> None:
+    """Soft and border tokens keep the hue of their base color (S058)."""
+    css = load_stylesheet("tokens.css")
+    assert "color-mix(in oklch" not in css
+    light = parse_css_theme_tokens(css)["light"]
+    for token in ("--gc-success-soft", "--gc-success-border"):
+        assert light[token].g > light[token].r, token
 
 
 def test_dashboard_source_has_zero_unsafe_non_adaptive_tailwind_classes(tmp_path: Path) -> None:
@@ -176,15 +214,40 @@ def test_e2e_rendered_pages_dark_mode_dom_accessibility_audit(tmp_path: Path) ->
     eng.bindings.register_binding("S001", "app_mod.py", "app_mod.check")
     apr_id = eng.update_node("S001", {"title": "Updated Protected Contract"}, rationale="Check dark diff")["approval_id"]
     task = eng.workflows.start_task("feature", "Verify dark contrast")
+    todo = eng.todos.create("Active dark plan")
+    todo_pub = eng.todos.change(
+        todo["id"],
+        "publish",
+        1,
+        plan={
+            "problem": "Audit dark mode",
+            "outcome": "Pass AA contrast",
+            "tasks": [
+                {
+                    "id": f"{todo['id']}-T1",
+                    "title": "Check active plan box",
+                    "description": "",
+                    "workflow_id": "feature",
+                    "status": "in_progress",
+                    "acceptance": ["Readable"],
+                    "verification": ["Run audit"],
+                    "notes": "",
+                    "subtasks": [{"id": f"{todo['id']}-T1-S1", "title": "Dark", "done": True}],
+                }
+            ],
+        },
+    )
+    assert todo_pub["state"] == "planned"
     run_rec = eng.compiler.run()
     eng.wiki.compile_wiki()
     eng.rebuild_indexes(semantic=False)
 
     routes = (
         "/",
+        "/workflows",
         f"/approvals/{apr_id}",
         "/specs/S001",
-        "/graph?impact=S001",
+        "/flows",
         "/lean/L001",
         "/bindings",
         f"/tasks/{task.id}",

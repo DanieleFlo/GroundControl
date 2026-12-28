@@ -1,0 +1,23 @@
+{
+  "created_at": "2026-12-28T16:52:29.644882Z",
+  "history": [],
+  "id": "THM060",
+  "kind": "theorem",
+  "payload": {
+    "lean_theorem": "GroundControl.Flows.out_of_sync_iff_descendant_drift",
+    "module": "GroundControl.Flows",
+    "path": "formal/GroundControl/Flows.lean",
+    "statement": "Proves bottom-up sync propagation marks a cluster outOfSync iff some leaf carries a non-unchanged spec diff, and a clean baseline is always inSync."
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "groundcontrol.formal.s054",
+  "status": "active",
+  "title": "Out-of-sync state holds iff a descendant carries drift",
+  "updated_at": "2026-12-28T16:52:29.644890Z"
+}

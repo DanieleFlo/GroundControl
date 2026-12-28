@@ -101,11 +101,6 @@ def _render_approval_detail(
         with ui.card().classes("gc-card p-4 w-full"):
             with ui.row().classes("items-center justify-between w-full mb-2"):
                 ui.label("Impact Analysis").classes("text-sm font-bold gc-heading")
-                if req.action.target_ids:
-                    ui.link(
-                        "Inspect in Knowledge Graph ->",
-                        f"/graph?impact={req.action.target_ids[0]}",
-                    ).classes("text-xs font-semibold gc-link")
             with ui.grid(columns=3).classes("w-full gap-3"):
                 with ui.column().classes("gap-1"):
                     ui.label("Direct Impact").classes("text-[11px] font-bold uppercase gc-muted")

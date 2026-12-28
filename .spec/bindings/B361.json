@@ -1,0 +1,18 @@
+{
+  "ast_hash": "9b7533e44fd899b162d17f2227621960a3649b7745d72d19f49b5db0cc7fbedf",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B361",
+  "kind": "class",
+  "language": "python",
+  "line_end": 47,
+  "line_start": 42,
+  "path": "src/groundcontrol/ir/flows.py",
+  "qualified_name": "groundcontrol.ir.flows.FlowPresence",
+  "signature_hash": "709af8653f6519008dddd1da4aa92a4b962a9034ddc91afe518332085e0af7f4",
+  "source_hash": "edeb9533c7aa77a1faf1ea966f21328be14c8148d86d2b06b9d1e96f7bdb7099",
+  "spec_id": "S054",
+  "status": "resolved",
+  "updated_at": "2026-12-28T18:47:50.888086Z"
+}

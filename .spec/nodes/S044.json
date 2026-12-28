@@ -651,6 +651,2578 @@
       "status": "active",
       "timestamp": "2026-12-17T17:28:40.419649Z",
       "title": "Multimedia Todos, plan publication and agent retrieval"
+    },
+    {
+      "approval_id": null,
+      "note": "Extend S044 for TD-0011: auto-save without Save now, drag-and-drop cues, default-large Markdown text notes, Macro-Task/Task/Subtask plan model and fast CLI, redesigned Plan UI, and live active plan boxes on Overview and Workflows.",
+      "payload": {
+        "acceptance_criteria": [],
+        "assumptions": [],
+        "constraints": [],
+        "intent": "Turn ordered frontend observations into versioned plans and traceable completed work without advancing workflow gates.",
+        "notes": {},
+        "out_of_scope": [],
+        "requirements": [
+          {
+            "id": "R01",
+            "pattern": "ubiquitous",
+            "statement": "Each Todo MUST have a unique ID, nonblank title, ordered text and media blocks and a revision. Planned and completed records MUST have a published plan covering problem, outcome, steps, acceptance and verification."
+          },
+          {
+            "id": "R02",
+            "pattern": "event_driven",
+            "statement": "WHEN the user captures a page, the dashboard SHALL support annotation and automatic attachment, reordering and review from compact state lists."
+          },
+          {
+            "id": "R03",
+            "pattern": "ubiquitous",
+            "statement": "The CLI and dashboard SHALL share validated transitions, optional task and spec links, plan-only retrieval with managed paths, and state-filtered hybrid search with lexical fallback and an agent skill."
+          },
+          {
+            "id": "R04",
+            "pattern": "unwanted",
+            "statement": "IF a caller submits a stale revision or invalid link the service MUST reject the entire edit."
+          },
+          {
+            "id": "R05",
+            "pattern": "event_driven",
+            "statement": "WHEN a user searches Todos, the dashboard SHALL separate clearing the query from resetting submitted filters and provide full-width notes, plan sections and linked work with selectable task and spec suggestions."
+          },
+          {
+            "id": "R06",
+            "pattern": "event_driven",
+            "statement": "WHEN deletion is confirmed for an editable Todo at its current revision, the service MUST remove it from lookup, search and backlinks without reusing the ID or changing linked work."
+          },
+          {
+            "id": "R07",
+            "pattern": "event_driven",
+            "statement": "WHEN annotating a captured or imported image, users SHALL be able to place text, erase pen marks at different sizes and extend any edge with a chosen background while preserving edits on reopen."
+          },
+          {
+            "id": "R08",
+            "pattern": "event_driven",
+            "statement": "WHEN agents read or mutate a Todo, the CLI MUST return compact evidence by default with rendered media paths, ordered captions and numbered pins, omitting coordinates, layer data, upload logs and event history."
+          },
+          {
+            "id": "R09",
+            "pattern": "event_driven",
+            "statement": "WHEN editing notes, the dashboard SHALL center creation actions below navigation, confirm removal of nonempty blocks and announce successful manual saves."
+          },
+          {
+            "id": "R10",
+            "pattern": "event_driven",
+            "statement": "WHEN annotating images, users SHALL be able to crop or extend any edge reversibly, pan the image, move independent layers and edit formatted text on the canvas. Saving MUST preserve editable layers and export a flattened image."
+          },
+          {
+            "id": "R11",
+            "pattern": "event_driven",
+            "statement": "WHEN annotating a screenshot, the editor SHALL show dimmed image content outside the frame and a size-accurate eraser cursor without exporting these aids, and SHALL focus new text and select existing text on edit."
+          },
+          {
+            "id": "R12",
+            "pattern": "event_driven",
+            "statement": "WHEN dragging from empty space in Move layer mode, the editor SHALL preview a rectangle in any direction and select enclosed layers on release for joint movement and deletion with undo."
+          },
+          {
+            "id": "R13",
+            "pattern": "event_driven",
+            "statement": "WHEN viewing a Todo, the dashboard SHALL emphasize its title, offer explicit back navigation and copying of the ID and title, omit the New badge, and show the revision with the local date and time of the last persisted change."
+          },
+          {
+            "id": "R14",
+            "pattern": "event_driven",
+            "statement": "WHEN a reader toggles the centered chevron below a text-only note, only that field SHALL switch between its original height and four times that height without changing content or revision."
+          },
+          {
+            "id": "R15",
+            "pattern": "event_driven",
+            "statement": "WHEN the screenshot editor opens, it SHALL use equal viewport insets on all sides and fit the workspace into the space available below the controls. The workspace SHALL have no separate panel surface and SHALL scroll when zoomed beyond the visible area."
+          }
+        ],
+        "scenarios": [
+          {
+            "and_also": [],
+            "given": "a new Todo",
+            "name": "Publish",
+            "then": "the Todo becomes planned and the agent can read just the plan",
+            "when": "a valid plan is published"
+          },
+          {
+            "and_also": [],
+            "given": "a completed Todo",
+            "name": "Reopen",
+            "then": "the published plan is retained and linked workflows stay unchanged",
+            "when": "the user reopens it"
+          },
+          {
+            "and_also": [],
+            "given": "an editable Todo",
+            "name": "Cancel deletion",
+            "then": "the Todo remains available with the same revision",
+            "when": "the user cancels the delete dialog"
+          },
+          {
+            "and_also": [],
+            "given": "a saved cropped screenshot with a text layer",
+            "name": "Edit after cropping",
+            "then": "the hidden pixels are available and the text remains movable",
+            "when": "the editor reopens and the user expands a cropped edge"
+          },
+          {
+            "and_also": [
+              "The exported image contains neither the rectangle nor the cropped margins."
+            ],
+            "given": "Two boxes inside a cropped screenshot",
+            "name": "Select a group without drawing on the image",
+            "then": "Both boxes move together and undo restores their positions",
+            "when": "The user drags a rectangle around both and releases, then moves the selection"
+          },
+          {
+            "and_also": [
+              "If clipboard access fails, the same reference is available for manual copying."
+            ],
+            "given": "A Todo with a saved title",
+            "name": "Reference a Todo in chat",
+            "then": "The clipboard contains the Todo ID and title and the revision stays unchanged",
+            "when": "The reader copies the reference"
+          },
+          {
+            "and_also": [
+              "Media captions and the other note keep their original height."
+            ],
+            "given": "Two text notes and an image",
+            "name": "Expand a text note for writing",
+            "then": "The arrow reverses, the original height returns and the selection is preserved",
+            "when": "The user expands one note and collapses it again"
+          },
+          {
+            "and_also": [
+              "Crop handles remain reachable at fit size and the canvas can scroll when zoomed."
+            ],
+            "given": "A square screenshot in the editor",
+            "name": "Use the available screenshot editing space",
+            "then": "The whole image fits the available workspace at its original aspect ratio",
+            "when": "The user fits the image and changes the viewport size"
+          }
+        ],
+        "spec_schema": "sdd-v1"
+      },
+      "policy": {
+        "mode": "mutable",
+        "reason": ""
+      },
+      "revision": 7,
+      "status": "active",
+      "timestamp": "2026-12-27T17:55:29.626951Z",
+      "title": "Multimedia Todos, plan publication and agent retrieval"
+    },
+    {
+      "approval_id": "APR-050",
+      "note": "",
+      "payload": {
+        "acceptance_criteria": [],
+        "assumptions": [],
+        "constraints": [],
+        "intent": "Turn ordered frontend observations into versioned plans and traceable completed work without advancing workflow gates.",
+        "notes": {},
+        "out_of_scope": [],
+        "requirements": [
+          {
+            "id": "R01",
+            "pattern": "ubiquitous",
+            "statement": "Each Todo MUST have a unique ID, nonblank title, ordered text and media blocks and a revision. Planned and completed records MUST have a published plan covering problem, outcome, steps, acceptance and verification."
+          },
+          {
+            "id": "R02",
+            "pattern": "event_driven",
+            "statement": "WHEN the user captures a page, the dashboard SHALL support annotation and automatic attachment, reordering and review from compact state lists."
+          },
+          {
+            "id": "R03",
+            "pattern": "ubiquitous",
+            "statement": "The CLI and dashboard SHALL share validated transitions, optional task and spec links, plan-only retrieval with managed paths, and state-filtered hybrid search with lexical fallback and an agent skill."
+          },
+          {
+            "id": "R04",
+            "pattern": "unwanted",
+            "statement": "IF a caller submits a stale revision or invalid link the service MUST reject the entire edit."
+          },
+          {
+            "id": "R05",
+            "pattern": "event_driven",
+            "statement": "WHEN a user searches Todos, the dashboard SHALL separate clearing the query from resetting submitted filters and provide full-width notes, plan sections and linked work with selectable task and spec suggestions."
+          },
+          {
+            "id": "R06",
+            "pattern": "event_driven",
+            "statement": "WHEN deletion is confirmed for an editable Todo at its current revision, the service MUST remove it from lookup, search and backlinks without reusing the ID or changing linked work."
+          },
+          {
+            "id": "R07",
+            "pattern": "event_driven",
+            "statement": "WHEN annotating a captured or imported image, users SHALL be able to place text, erase pen marks at different sizes and extend any edge with a chosen background while preserving edits on reopen."
+          },
+          {
+            "id": "R08",
+            "pattern": "event_driven",
+            "statement": "WHEN agents read or mutate a Todo, the CLI MUST return compact evidence by default with rendered media paths, ordered captions and numbered pins, omitting coordinates, layer data, upload logs and event history."
+          },
+          {
+            "id": "R09",
+            "pattern": "event_driven",
+            "statement": "WHEN editing notes, the dashboard SHALL center creation actions below navigation, confirm removal of nonempty blocks and announce successful manual saves."
+          },
+          {
+            "id": "R10",
+            "pattern": "event_driven",
+            "statement": "WHEN annotating images, users SHALL be able to crop or extend any edge reversibly, pan the image, move independent layers and edit formatted text on the canvas. Saving MUST preserve editable layers and export a flattened image."
+          },
+          {
+            "id": "R11",
+            "pattern": "event_driven",
+            "statement": "WHEN annotating a screenshot, the editor SHALL show dimmed image content outside the frame and a size-accurate eraser cursor without exporting these aids, and SHALL focus new text and select existing text on edit."
+          },
+          {
+            "id": "R12",
+            "pattern": "event_driven",
+            "statement": "WHEN dragging from empty space in Move layer mode, the editor SHALL preview a rectangle in any direction and select enclosed layers on release for joint movement and deletion with undo."
+          },
+          {
+            "id": "R13",
+            "pattern": "event_driven",
+            "statement": "WHEN viewing a Todo, the dashboard SHALL emphasize its title, offer explicit back navigation and copying of the ID and title, omit the New badge, and show the revision with the local date and time of the last persisted change."
+          },
+          {
+            "id": "R14",
+            "pattern": "event_driven",
+            "statement": "WHEN a reader toggles the centered chevron below a text-only note, only that field SHALL switch between its original height and four times that height without changing content or revision."
+          },
+          {
+            "id": "R15",
+            "pattern": "event_driven",
+            "statement": "WHEN the screenshot editor opens, it SHALL use equal viewport insets on all sides and fit the workspace into the space available below the controls. The workspace SHALL have no separate panel surface and SHALL scroll when zoomed beyond the visible area."
+          }
+        ],
+        "scenarios": [
+          {
+            "and_also": [],
+            "given": "a new Todo",
+            "name": "Publish",
+            "then": "the Todo becomes planned and the agent can read just the plan",
+            "when": "a valid plan is published"
+          },
+          {
+            "and_also": [],
+            "given": "a completed Todo",
+            "name": "Reopen",
+            "then": "the published plan is retained and linked workflows stay unchanged",
+            "when": "the user reopens it"
+          },
+          {
+            "and_also": [],
+            "given": "an editable Todo",
+            "name": "Cancel deletion",
+            "then": "the Todo remains available with the same revision",
+            "when": "the user cancels the delete dialog"
+          },
+          {
+            "and_also": [],
+            "given": "a saved cropped screenshot with a text layer",
+            "name": "Edit after cropping",
+            "then": "the hidden pixels are available and the text remains movable",
+            "when": "the editor reopens and the user expands a cropped edge"
+          },
+          {
+            "and_also": [
+              "The exported image contains neither the rectangle nor the cropped margins."
+            ],
+            "given": "Two boxes inside a cropped screenshot",
+            "name": "Select a group without drawing on the image",
+            "then": "Both boxes move together and undo restores their positions",
+            "when": "The user drags a rectangle around both and releases, then moves the selection"
+          },
+          {
+            "and_also": [
+              "If clipboard access fails, the same reference is available for manual copying."
+            ],
+            "given": "A Todo with a saved title",
+            "name": "Reference a Todo in chat",
+            "then": "The clipboard contains the Todo ID and title and the revision stays unchanged",
+            "when": "The reader copies the reference"
+          },
+          {
+            "and_also": [
+              "Media captions and the other note keep their original height."
+            ],
+            "given": "Two text notes and an image",
+            "name": "Expand a text note for writing",
+            "then": "The arrow reverses, the original height returns and the selection is preserved",
+            "when": "The user expands one note and collapses it again"
+          },
+          {
+            "and_also": [
+              "Crop handles remain reachable at fit size and the canvas can scroll when zoomed."
+            ],
+            "given": "A square screenshot in the editor",
+            "name": "Use the available screenshot editing space",
+            "then": "The whole image fits the available workspace at its original aspect ratio",
+            "when": "The user fits the image and changes the viewport size"
+          }
+        ],
+        "spec_schema": "sdd-v1"
+      },
+      "policy": {
+        "mode": "mutable",
+        "reason": ""
+      },
+      "revision": 8,
+      "status": "active",
+      "timestamp": "2026-12-28T10:30:26.867899Z",
+      "title": "Multimedia Todos, plan publication and agent retrieval"
+    },
+    {
+      "approval_id": "APR-051",
+      "note": "",
+      "payload": {
+        "acceptance_criteria": [],
+        "assumptions": [],
+        "constraints": [],
+        "intent": "Turn ordered frontend observations into versioned plans and traceable completed work without advancing workflow gates.",
+        "notes": {},
+        "out_of_scope": [],
+        "requirements": [
+          {
+            "id": "R01",
+            "pattern": "ubiquitous",
+            "statement": "Each Todo MUST have a unique ID, nonblank title, ordered text and media blocks and a revision. Planned and completed records MUST have a published plan (macro-task) covering problem, outcome, and ordered tasks with unique IDs, statuses (pending, in_progress, done, failed), unique per-task acceptance criteria, verification checks, and notes, and binary check/uncheck subtasks with composite <task-id>-<subtask-id> IDs; legacy v1 steps-based plans MUST remain readable."
+          },
+          {
+            "id": "R02",
+            "pattern": "event_driven",
+            "statement": "WHEN the user captures a page, the dashboard SHALL support annotation and automatic attachment, reordering and review from compact state lists."
+          },
+          {
+            "id": "R03",
+            "pattern": "ubiquitous",
+            "statement": "The CLI and dashboard SHALL share validated transitions, optional task and spec links, plan-only retrieval with managed paths, and state-filtered hybrid search with lexical fallback and an agent skill."
+          },
+          {
+            "id": "R04",
+            "pattern": "unwanted",
+            "statement": "IF a caller submits a stale revision or invalid link the service MUST reject the entire edit."
+          },
+          {
+            "id": "R05",
+            "pattern": "event_driven",
+            "statement": "WHEN a user searches Todos, the dashboard SHALL separate clearing the query from resetting submitted filters and provide full-width notes, plan sections and linked work with selectable task and spec suggestions."
+          },
+          {
+            "id": "R06",
+            "pattern": "event_driven",
+            "statement": "WHEN deletion is confirmed for an editable Todo at its current revision, the service MUST remove it from lookup, search and backlinks without reusing the ID or changing linked work."
+          },
+          {
+            "id": "R07",
+            "pattern": "event_driven",
+            "statement": "WHEN annotating a captured or imported image, users SHALL be able to place text, erase pen marks at different sizes and extend any edge with a chosen background while preserving edits on reopen."
+          },
+          {
+            "id": "R08",
+            "pattern": "event_driven",
+            "statement": "WHEN agents read or mutate a Todo, the CLI MUST return compact evidence by default with rendered media paths, ordered captions and numbered pins, omitting coordinates, layer data, upload logs and event history."
+          },
+          {
+            "id": "R09",
+            "pattern": "event_driven",
+            "statement": "WHEN editing notes, the dashboard SHALL center creation actions below navigation, confirm removal of nonempty blocks, auto-save edits without a manual Save now button, and announce persistence status, revision, and local timestamp."
+          },
+          {
+            "id": "R10",
+            "pattern": "event_driven",
+            "statement": "WHEN annotating images, users SHALL be able to crop or extend any edge reversibly, pan the image, move independent layers and edit formatted text on the canvas. Saving MUST preserve editable layers and export a flattened image."
+          },
+          {
+            "id": "R11",
+            "pattern": "event_driven",
+            "statement": "WHEN annotating a screenshot, the editor SHALL show dimmed image content outside the frame and a size-accurate eraser cursor without exporting these aids, and SHALL focus new text and select existing text on edit."
+          },
+          {
+            "id": "R12",
+            "pattern": "event_driven",
+            "statement": "WHEN dragging from empty space in Move layer mode, the editor SHALL preview a rectangle in any direction and select enclosed layers on release for joint movement and deletion with undo."
+          },
+          {
+            "id": "R13",
+            "pattern": "event_driven",
+            "statement": "WHEN viewing a Todo, the dashboard SHALL emphasize its title, offer explicit back navigation and copying of the ID and title, omit the New badge, and show the revision with the local date and time of the last persisted change."
+          },
+          {
+            "id": "R14",
+            "pattern": "event_driven",
+            "statement": "WHEN viewing a text-only note, the dashboard SHALL open it at a normally large default height with safe sanitized Markdown rendered by default (opening newly created empty notes in raw edit mode), provide a top-right icon-only button whose icon and accessible label switch by mode between raw Markdown editing and parsed rendering, and retain the centered bottom chevron toggle to shrink to compact height and restore large height independently without changing content or revision."
+          },
+          {
+            "id": "R15",
+            "pattern": "event_driven",
+            "statement": "WHEN the screenshot editor opens, it SHALL use equal viewport insets on all sides and fit the workspace into the space available below the controls. The workspace SHALL have no separate panel surface and SHALL scroll when zoomed beyond the visible area."
+          },
+          {
+            "id": "R16",
+            "pattern": "event_driven",
+            "statement": "WHEN viewing editable Todo notes, the dashboard SHALL display a persistent graphical hint that images and files can be dragged onto the page and show a distinct drag-over highlight while files are dragged over the page, suppressing drop cues when read-only, completed, or when the image editor is open."
+          },
+          {
+            "id": "R17",
+            "pattern": "event_driven",
+            "statement": "WHEN inspecting or updating published Todo plans, the Service Layer and CLI SHALL compute deterministic per-task completion percentages from subtasks and global plan completion percentages, and SHALL expose revision-checked fast CLI commands (spec todo plan tasks with optional --status and --task filters and deduplicated progress summary, spec todo plan next, batch spec todo plan task-status with --check-subtasks and --append-note, and batch spec todo plan subtask returning compact mutation payloads) plus updated schema and synced agent skill documentation."
+          },
+          {
+            "id": "R18",
+            "pattern": "event_driven",
+            "statement": "WHEN viewing a Todo plan or active execution views, the dashboard SHALL render color-coded task cards (pending, in_progress, done, failed) with per-task subtasks, acceptance, verification, notes, and live circular progress rings displaying centered completion percentages for global plan progress and per-task progress on /todos/{id}, and SHALL display currently active in-progress Plan macro-tasks in highlighted work-in-progress boxes with right-aligned circular progress rings and centered percentages at the top of the task lists on / (compact) and /workflows (expanded with task/subtask breakdown and compact per-task rings), updating in real time without altering the semantic snapshot."
+          }
+        ],
+        "scenarios": [
+          {
+            "and_also": [],
+            "given": "a new Todo",
+            "name": "Publish",
+            "then": "the Todo becomes planned and the agent can read just the plan",
+            "when": "a valid plan is published"
+          },
+          {
+            "and_also": [],
+            "given": "a completed Todo",
+            "name": "Reopen",
+            "then": "the published plan is retained and linked workflows stay unchanged",
+            "when": "the user reopens it"
+          },
+          {
+            "and_also": [],
+            "given": "an editable Todo",
+            "name": "Cancel deletion",
+            "then": "the Todo remains available with the same revision",
+            "when": "the user cancels the delete dialog"
+          },
+          {
+            "and_also": [],
+            "given": "a saved cropped screenshot with a text layer",
+            "name": "Edit after cropping",
+            "then": "the hidden pixels are available and the text remains movable",
+            "when": "the editor reopens and the user expands a cropped edge"
+          },
+          {
+            "and_also": [
+              "The exported image contains neither the rectangle nor the cropped margins."
+            ],
+            "given": "Two boxes inside a cropped screenshot",
+            "name": "Select a group without drawing on the image",
+            "then": "Both boxes move together and undo restores their positions",
+            "when": "The user drags a rectangle around both and releases, then moves the selection"
+          },
+          {
+            "and_also": [
+              "If clipboard access fails, the same reference is available for manual copying."
+            ],
+            "given": "A Todo with a saved title",
+            "name": "Reference a Todo in chat",
+            "then": "The clipboard contains the Todo ID and title and the revision stays unchanged",
+            "when": "The reader copies the reference"
+          },
+          {
+            "and_also": [
+              "Media captions and the other note keep their original height."
+            ],
+            "given": "Two text notes and an image",
+            "name": "Expand a text note for writing",
+            "then": "The arrow reverses, the original height returns and the selection is preserved",
+            "when": "The user expands one note and collapses it again"
+          },
+          {
+            "and_also": [
+              "Crop handles remain reachable at fit size and the canvas can scroll when zoomed."
+            ],
+            "given": "A square screenshot in the editor",
+            "name": "Use the available screenshot editing space",
+            "then": "The whole image fits the available workspace at its original aspect ratio",
+            "when": "The user fits the image and changes the viewport size"
+          },
+          {
+            "and_also": [],
+            "given": "a new Todo",
+            "name": "Plan tasks and subtasks",
+            "then": "the plan stores isolated per-task metadata, rejects invalid composite subtask IDs, and migrates legacy v1 steps plans losslessly",
+            "when": "a v2 plan with tasks, per-task acceptance/verification/notes, and composite-ID subtasks is published"
+          },
+          {
+            "and_also": [],
+            "given": "a planned Todo with tasks and subtasks",
+            "name": "Fast CLI status updates",
+            "then": "statuses and subtask checkmarks update atomically with recalculated per-task and global progress percentages while stale revisions are rejected",
+            "when": "an agent runs spec todo plan tasks, task-status, and subtask with the current revision"
+          },
+          {
+            "and_also": [],
+            "given": "a Todo with a nonempty Markdown text note",
+            "name": "Markdown toggle and default large note",
+            "then": "parsed sanitized Markdown renders by default at a large height, the icon toggles between raw Markdown and parsed rendering, and the chevron shrinks and restores height without altering content or revision",
+            "when": "the user opens the note and clicks the top-right icon-only toggle or the bottom chevron"
+          },
+          {
+            "and_also": [],
+            "given": "an editable Todo notes page",
+            "name": "Drag and drop cue",
+            "then": "a persistent hint and active drag-over highlight guide the drop and the image is appended without showing cues in read-only, completed, or editor-open states",
+            "when": "a user drags an image file over the page and drops it"
+          },
+          {
+            "and_also": [],
+            "given": "a planned Todo with an in_progress task and checked subtasks",
+            "name": "Active plan box on Overview and Workflows",
+            "then": "/ shows a compact work-in-progress box with right-aligned progress percentage at the top of Workflow Tasks, /workflows shows an expanded breakdown, and both refresh live without changing the semantic snapshot",
+            "when": "the user views / and /workflows or updates a subtask via CLI"
+          },
+          {
+            "and_also": [],
+            "given": "a planned Todo with multiple tasks and subtasks",
+            "name": "Circular progress rings and batch CLI updates",
+            "then": "compact deduplicated JSON responses return updated progress atomically, and /todos/{id}#plan, /, and /workflows render accessible circular progress rings with centered completion percentages",
+            "when": "an agent inspects spec todo plan next and runs batch task-status (--check-subtasks, --append-note) or batch subtask updates"
+          }
+        ],
+        "spec_schema": "sdd-v1"
+      },
+      "policy": {
+        "mode": "mutable",
+        "reason": ""
+      },
+      "revision": 9,
+      "status": "active",
+      "timestamp": "2026-12-28T11:18:46.156625Z",
+      "title": "Multimedia Todos, plan publication and agent retrieval"
+    },
+    {
+      "approval_id": "APR-054",
+      "note": "",
+      "payload": {
+        "acceptance_criteria": [],
+        "assumptions": [],
+        "constraints": [],
+        "intent": "Turn ordered frontend observations into versioned plans and traceable completed work without advancing workflow gates.",
+        "notes": {},
+        "out_of_scope": [],
+        "requirements": [
+          {
+            "id": "R01",
+            "pattern": "ubiquitous",
+            "statement": "Each Todo MUST have a unique ID, nonblank title, ordered text and media blocks, a revision, and a state in (new, planned, failed, completed). Planned, failed, and completed records MUST have a published plan (macro-task) covering problem, outcome, and ordered tasks with unique IDs, statuses (pending, in_progress, done, failed), unique per-task acceptance criteria, verification checks, and notes, and binary check/uncheck subtasks with composite <task-id>-<subtask-id> IDs. A PlanTask MUST NOT be done while any of its subtasks is unchecked; a completed Todo MUST have all plan tasks done; a Todo with any failed task MUST be in state failed. Legacy v1 steps-based plans MUST remain readable."
+          },
+          {
+            "id": "R02",
+            "pattern": "event_driven",
+            "statement": "WHEN the user captures a page, the dashboard SHALL support annotation and automatic attachment, reordering and review from compact state lists."
+          },
+          {
+            "id": "R03",
+            "pattern": "ubiquitous",
+            "statement": "The CLI and dashboard SHALL share validated transitions, optional task and spec links, plan-only retrieval with managed paths, and state-filtered hybrid search with lexical fallback and an agent skill."
+          },
+          {
+            "id": "R04",
+            "pattern": "unwanted",
+            "statement": "IF a caller submits a stale revision or invalid link the service MUST reject the entire edit."
+          },
+          {
+            "id": "R05",
+            "pattern": "event_driven",
+            "statement": "WHEN a user searches Todos, the dashboard SHALL separate clearing the query from resetting submitted filters and provide full-width notes, plan sections and linked work with selectable task and spec suggestions."
+          },
+          {
+            "id": "R06",
+            "pattern": "event_driven",
+            "statement": "WHEN deletion is confirmed for an editable Todo at its current revision, the service MUST remove it from lookup, search and backlinks without reusing the ID or changing linked work."
+          },
+          {
+            "id": "R07",
+            "pattern": "event_driven",
+            "statement": "WHEN annotating a captured or imported image, users SHALL be able to place text, erase pen marks at different sizes and extend any edge with a chosen background while preserving edits on reopen."
+          },
+          {
+            "id": "R08",
+            "pattern": "event_driven",
+            "statement": "WHEN agents read or mutate a Todo, the CLI MUST return compact evidence by default with rendered media paths, ordered captions and numbered pins, omitting coordinates, layer data, upload logs and event history."
+          },
+          {
+            "id": "R09",
+            "pattern": "event_driven",
+            "statement": "WHEN editing notes, the dashboard SHALL center creation actions below navigation, confirm removal of nonempty blocks, auto-save edits without a manual Save now button, and announce persistence status, revision, and local timestamp."
+          },
+          {
+            "id": "R10",
+            "pattern": "event_driven",
+            "statement": "WHEN annotating images, users SHALL be able to crop or extend any edge reversibly, pan the image, move independent layers and edit formatted text on the canvas. Saving MUST preserve editable layers and export a flattened image."
+          },
+          {
+            "id": "R11",
+            "pattern": "event_driven",
+            "statement": "WHEN annotating a screenshot, the editor SHALL show dimmed image content outside the frame and a size-accurate eraser cursor without exporting these aids, and SHALL focus new text and select existing text on edit."
+          },
+          {
+            "id": "R12",
+            "pattern": "event_driven",
+            "statement": "WHEN dragging from empty space in Move layer mode, the editor SHALL preview a rectangle in any direction and select enclosed layers on release for joint movement and deletion with undo."
+          },
+          {
+            "id": "R13",
+            "pattern": "event_driven",
+            "statement": "WHEN viewing a Todo, the dashboard SHALL emphasize its title, offer explicit back navigation and copying of the ID and title, omit the New badge, and show the revision with the local date and time of the last persisted change."
+          },
+          {
+            "id": "R14",
+            "pattern": "event_driven",
+            "statement": "WHEN viewing a text-only note, the dashboard SHALL open it at a normally large default height with safe sanitized Markdown rendered by default (opening newly created empty notes in raw edit mode), provide a top-right icon-only button whose icon and accessible label switch by mode between raw Markdown editing and parsed rendering, and retain the centered bottom chevron toggle to shrink to compact height and restore large height independently without changing content or revision."
+          },
+          {
+            "id": "R15",
+            "pattern": "event_driven",
+            "statement": "WHEN the screenshot editor opens, it SHALL use equal viewport insets on all sides and fit the workspace into the space available below the controls. The workspace SHALL have no separate panel surface and SHALL scroll when zoomed beyond the visible area."
+          },
+          {
+            "id": "R16",
+            "pattern": "event_driven",
+            "statement": "WHEN viewing editable Todo notes, the dashboard SHALL display a persistent graphical hint that images and files can be dragged onto the page and show a distinct drag-over highlight while files are dragged over the page, suppressing drop cues when read-only, completed, or when the image editor is open."
+          },
+          {
+            "id": "R17",
+            "pattern": "event_driven",
+            "statement": "WHEN inspecting or updating published Todo plans, the Service Layer and CLI SHALL compute deterministic per-task completion percentages from subtasks and global plan completion percentages, and SHALL expose revision-checked fast CLI commands (spec todo plan tasks with optional --status and --task filters and deduplicated progress summary, spec todo plan next, batch spec todo plan task-status with --check-subtasks and --append-note, and batch spec todo plan subtask returning compact mutation payloads) plus updated schema and synced agent skill documentation."
+          },
+          {
+            "id": "R18",
+            "pattern": "event_driven",
+            "statement": "WHEN viewing a Todo plan or active execution views, the dashboard SHALL render color-coded task cards (pending, in_progress, done, failed) with per-task subtasks, acceptance, verification, notes, and live circular progress rings displaying centered completion percentages for global plan progress and per-task progress on /todos/{id}, and SHALL display currently active in-progress Plan macro-tasks in highlighted work-in-progress boxes with right-aligned circular progress rings and centered percentages at the top of the task lists on / (compact) and /workflows (expanded with task/subtask breakdown and compact per-task rings), updating in real time without altering the semantic snapshot."
+          },
+          {
+            "id": "R19",
+            "pattern": "event_driven",
+            "statement": "WHEN all subtasks of a non-failed task are checked, the service SHALL automatically mark the task done (and reverting a subtask to unchecked SHALL move a done task back to in_progress); WHEN any task is failed, the Todo SHALL automatically transition to failed (remaining editable and deletable); WHEN all plan tasks become done with no failed tasks, the Todo SHALL automatically transition to completed with completed_at set, while manual complete MUST be rejected if any task is not done."
+          }
+        ],
+        "scenarios": [
+          {
+            "and_also": [],
+            "given": "a new Todo",
+            "name": "Publish",
+            "then": "the Todo becomes planned and the agent can read just the plan",
+            "when": "a valid plan is published"
+          },
+          {
+            "and_also": [],
+            "given": "a completed Todo",
+            "name": "Reopen",
+            "then": "the published plan is retained and linked workflows stay unchanged",
+            "when": "the user reopens it"
+          },
+          {
+            "and_also": [],
+            "given": "an editable Todo",
+            "name": "Cancel deletion",
+            "then": "the Todo remains available with the same revision",
+            "when": "the user cancels the delete dialog"
+          },
+          {
+            "and_also": [],
+            "given": "a saved cropped screenshot with a text layer",
+            "name": "Edit after cropping",
+            "then": "the hidden pixels are available and the text remains movable",
+            "when": "the editor reopens and the user expands a cropped edge"
+          },
+          {
+            "and_also": [
+              "The exported image contains neither the rectangle nor the cropped margins."
+            ],
+            "given": "Two boxes inside a cropped screenshot",
+            "name": "Select a group without drawing on the image",
+            "then": "Both boxes move together and undo restores their positions",
+            "when": "The user drags a rectangle around both and releases, then moves the selection"
+          },
+          {
+            "and_also": [
+              "If clipboard access fails, the same reference is available for manual copying."
+            ],
+            "given": "A Todo with a saved title",
+            "name": "Reference a Todo in chat",
+            "then": "The clipboard contains the Todo ID and title and the revision stays unchanged",
+            "when": "The reader copies the reference"
+          },
+          {
+            "and_also": [
+              "Media captions and the other note keep their original height."
+            ],
+            "given": "Two text notes and an image",
+            "name": "Expand a text note for writing",
+            "then": "The arrow reverses, the original height returns and the selection is preserved",
+            "when": "The user expands one note and collapses it again"
+          },
+          {
+            "and_also": [
+              "Crop handles remain reachable at fit size and the canvas can scroll when zoomed."
+            ],
+            "given": "A square screenshot in the editor",
+            "name": "Use the available screenshot editing space",
+            "then": "The whole image fits the available workspace at its original aspect ratio",
+            "when": "The user fits the image and changes the viewport size"
+          },
+          {
+            "and_also": [],
+            "given": "a new Todo",
+            "name": "Plan tasks and subtasks",
+            "then": "the plan stores isolated per-task metadata, rejects invalid composite subtask IDs, and migrates legacy v1 steps plans losslessly",
+            "when": "a v2 plan with tasks, per-task acceptance/verification/notes, and composite-ID subtasks is published"
+          },
+          {
+            "and_also": [],
+            "given": "a planned Todo with tasks and subtasks",
+            "name": "Fast CLI status updates",
+            "then": "statuses and subtask checkmarks update atomically with recalculated per-task and global progress percentages while stale revisions are rejected",
+            "when": "an agent runs spec todo plan tasks, task-status, and subtask with the current revision"
+          },
+          {
+            "and_also": [],
+            "given": "a Todo with a nonempty Markdown text note",
+            "name": "Markdown toggle and default large note",
+            "then": "parsed sanitized Markdown renders by default at a large height, the icon toggles between raw Markdown and parsed rendering, and the chevron shrinks and restores height without altering content or revision",
+            "when": "the user opens the note and clicks the top-right icon-only toggle or the bottom chevron"
+          },
+          {
+            "and_also": [],
+            "given": "an editable Todo notes page",
+            "name": "Drag and drop cue",
+            "then": "a persistent hint and active drag-over highlight guide the drop and the image is appended without showing cues in read-only, completed, or editor-open states",
+            "when": "a user drags an image file over the page and drops it"
+          },
+          {
+            "and_also": [],
+            "given": "a planned Todo with an in_progress task and checked subtasks",
+            "name": "Active plan box on Overview and Workflows",
+            "then": "/ shows a compact work-in-progress box with right-aligned progress percentage at the top of Workflow Tasks, /workflows shows an expanded breakdown, and both refresh live without changing the semantic snapshot",
+            "when": "the user views / and /workflows or updates a subtask via CLI"
+          },
+          {
+            "and_also": [],
+            "given": "a planned Todo with multiple tasks and subtasks",
+            "name": "Circular progress rings and batch CLI updates",
+            "then": "compact deduplicated JSON responses return updated progress atomically, and /todos/{id}#plan, /, and /workflows render accessible circular progress rings with centered completion percentages",
+            "when": "an agent inspects spec todo plan next and runs batch task-status (--check-subtasks, --append-note) or batch subtask updates"
+          },
+          {
+            "and_also": [
+              "Unchecking a subtask reverts a done task back to in_progress and moves a completed Todo out of completed when reopened."
+            ],
+            "given": "a planned Todo whose last remaining task has unchecked subtasks",
+            "name": "Automatic task and Todo completion",
+            "then": "the task automatically becomes done and the Todo automatically transitions to completed with completed_at set",
+            "when": "the last unchecked subtask is checked"
+          },
+          {
+            "and_also": [
+              "Clearing the failure automatically transitions the Todo back to planned or completed if all tasks are done."
+            ],
+            "given": "a planned Todo with active or pending tasks",
+            "name": "Automatic failed state and recovery",
+            "then": "the Todo automatically transitions to failed while remaining editable and deletable",
+            "when": "a task is marked failed"
+          }
+        ],
+        "spec_schema": "sdd-v1"
+      },
+      "policy": {
+        "mode": "mutable",
+        "reason": ""
+      },
+      "revision": 10,
+      "status": "active",
+      "timestamp": "2026-12-28T12:17:38.144082Z",
+      "title": "Multimedia Todos, plan publication and agent retrieval"
+    },
+    {
+      "approval_id": "APR-059",
+      "note": "",
+      "payload": {
+        "acceptance_criteria": [],
+        "assumptions": [],
+        "constraints": [],
+        "intent": "Turn ordered frontend observations into versioned plans and traceable completed work without advancing workflow gates.",
+        "notes": {},
+        "out_of_scope": [],
+        "requirements": [
+          {
+            "id": "R01",
+            "pattern": "ubiquitous",
+            "statement": "Each Todo MUST have a unique ID, nonblank title, ordered text and media blocks, a revision, and a state in (new, planned, failed, completed). Planned, failed, and completed records MUST have a published plan (macro-task) covering problem, outcome, and ordered tasks with unique IDs, statuses (pending, in_progress, done, failed), unique per-task acceptance criteria, verification checks, and notes, and binary check/uncheck subtasks with composite <task-id>-<subtask-id> IDs. A PlanTask MUST NOT be done while any of its subtasks is unchecked; a completed Todo MUST have all plan tasks done; a Todo with any failed task MUST be in state failed. Legacy v1 steps-based plans MUST remain readable."
+          },
+          {
+            "id": "R02",
+            "pattern": "event_driven",
+            "statement": "WHEN the user captures a page, the dashboard SHALL support annotation and automatic attachment, reordering and review from compact state lists."
+          },
+          {
+            "id": "R03",
+            "pattern": "ubiquitous",
+            "statement": "The CLI and dashboard SHALL share validated transitions, optional task and spec links, plan-only retrieval with managed paths, and state-filtered hybrid search with lexical fallback and an agent skill."
+          },
+          {
+            "id": "R04",
+            "pattern": "unwanted",
+            "statement": "IF a caller submits a stale revision or invalid link the service MUST reject the entire edit."
+          },
+          {
+            "id": "R05",
+            "pattern": "event_driven",
+            "statement": "WHEN a user searches Todos, the dashboard SHALL separate clearing the query from resetting submitted filters and provide full-width notes, plan sections and linked work with selectable task and spec suggestions."
+          },
+          {
+            "id": "R06",
+            "pattern": "event_driven",
+            "statement": "WHEN deletion is confirmed for an editable Todo at its current revision, the service MUST remove it from lookup, search and backlinks without reusing the ID or changing linked work."
+          },
+          {
+            "id": "R07",
+            "pattern": "event_driven",
+            "statement": "WHEN annotating a captured or imported image, users SHALL be able to place text, erase pen marks at different sizes and extend any edge with a chosen background while preserving edits on reopen."
+          },
+          {
+            "id": "R08",
+            "pattern": "event_driven",
+            "statement": "WHEN agents read or mutate a Todo, the CLI MUST return compact evidence by default with rendered media paths, ordered captions and numbered pins, omitting coordinates, layer data, upload logs and event history."
+          },
+          {
+            "id": "R09",
+            "pattern": "event_driven",
+            "statement": "WHEN editing notes, the dashboard SHALL center creation actions below navigation, confirm removal of nonempty blocks, auto-save edits without a manual Save now button, and announce persistence status, revision, and local timestamp."
+          },
+          {
+            "id": "R10",
+            "pattern": "event_driven",
+            "statement": "WHEN annotating images, users SHALL be able to crop or extend any edge reversibly, pan the image, move independent layers and edit formatted text on the canvas. Saving MUST preserve editable layers and export a flattened image."
+          },
+          {
+            "id": "R11",
+            "pattern": "event_driven",
+            "statement": "WHEN annotating a screenshot, the editor SHALL show dimmed image content outside the frame and a size-accurate eraser cursor without exporting these aids, and SHALL focus new text and select existing text on edit."
+          },
+          {
+            "id": "R12",
+            "pattern": "event_driven",
+            "statement": "WHEN dragging from empty space in Move layer mode, the editor SHALL preview a rectangle in any direction and select enclosed layers on release for joint movement and deletion with undo."
+          },
+          {
+            "id": "R13",
+            "pattern": "event_driven",
+            "statement": "WHEN viewing a Todo, the dashboard SHALL emphasize its title, offer explicit back navigation and copying of the ID and title, omit the New badge, and show the revision with the local date and time of the last persisted change."
+          },
+          {
+            "id": "R14",
+            "pattern": "event_driven",
+            "statement": "WHEN viewing a text-only note, the dashboard SHALL open it at a normally large default height with safe sanitized Markdown rendered by default (opening newly created empty notes in raw edit mode), provide a top-right icon-only button whose icon and accessible label switch by mode between raw Markdown editing and parsed rendering, and retain the centered bottom chevron toggle to shrink to compact height and restore large height independently without changing content or revision."
+          },
+          {
+            "id": "R15",
+            "pattern": "event_driven",
+            "statement": "WHEN the screenshot editor opens, it SHALL use equal viewport insets on all sides and fit the workspace into the space available below the controls. The workspace SHALL have no separate panel surface and SHALL scroll when zoomed beyond the visible area."
+          },
+          {
+            "id": "R16",
+            "pattern": "event_driven",
+            "statement": "WHEN viewing editable Todo notes, the dashboard SHALL display a persistent graphical hint that images and files can be dragged onto the page and show a distinct drag-over highlight while files are dragged over the page, suppressing drop cues when read-only, completed, or when the image editor is open."
+          },
+          {
+            "id": "R17",
+            "pattern": "event_driven",
+            "statement": "WHEN inspecting or updating published Todo plans, the Service Layer and CLI SHALL compute deterministic per-task completion percentages from subtasks and global plan completion percentages, and SHALL expose revision-checked fast CLI commands (spec todo plan tasks with optional --status and --task filters and deduplicated progress summary, spec todo plan next, batch spec todo plan task-status with --check-subtasks and --append-note, and batch spec todo plan subtask returning compact mutation payloads) plus updated schema and synced agent skill documentation."
+          },
+          {
+            "id": "R18",
+            "pattern": "event_driven",
+            "statement": "WHEN viewing a Todo plan or Overview `/`, the dashboard SHALL render color-coded task cards (pending, in_progress, done, failed) with per-task subtasks, acceptance, verification, notes, and live circular progress rings displaying centered completion percentages on /todos/{id}, and SHALL display the grouped `Todos` infinite-scroll feed on Overview `/` with active (planned/failed) Todos above a horizontal divider, completed Todos below, an unchecked-by-default `Show New` checkbox at top-right that prepends `new` Todos above a top horizontal divider, concise essential rows with circular progress rings, and live refresh without altering the semantic snapshot."
+          },
+          {
+            "id": "R19",
+            "pattern": "event_driven",
+            "statement": "WHEN all subtasks of a non-failed task are checked, the service SHALL automatically mark the task done (and reverting a subtask to unchecked SHALL move a done task back to in_progress); WHEN any task is failed, the Todo SHALL automatically transition to failed (remaining editable and deletable); WHEN all plan tasks become done with no failed tasks, the Todo SHALL automatically transition to completed with completed_at set, while manual complete MUST be rejected if any task is not done."
+          },
+          {
+            "id": "R20",
+            "pattern": "ubiquitous",
+            "statement": "Agents SHALL track non-trivial execution requests in Todos (Macro-Task -> Plan Tasks -> Subtasks) using the Todo CLI and Service Layer (`overview_feed`, `todo_feed`) while Agent Workflows serve as reusable process blueprints and stage gates; historical `TSK-###` workflow tasks, routes, and backlinks SHALL remain readable."
+          }
+        ],
+        "scenarios": [
+          {
+            "and_also": [],
+            "given": "a new Todo",
+            "name": "Publish",
+            "then": "the Todo becomes planned and the agent can read just the plan",
+            "when": "a valid plan is published"
+          },
+          {
+            "and_also": [],
+            "given": "a completed Todo",
+            "name": "Reopen",
+            "then": "the published plan is retained and linked workflows stay unchanged",
+            "when": "the user reopens it"
+          },
+          {
+            "and_also": [],
+            "given": "an editable Todo",
+            "name": "Cancel deletion",
+            "then": "the Todo remains available with the same revision",
+            "when": "the user cancels the delete dialog"
+          },
+          {
+            "and_also": [],
+            "given": "a saved cropped screenshot with a text layer",
+            "name": "Edit after cropping",
+            "then": "the hidden pixels are available and the text remains movable",
+            "when": "the editor reopens and the user expands a cropped edge"
+          },
+          {
+            "and_also": [
+              "The exported image contains neither the rectangle nor the cropped margins."
+            ],
+            "given": "Two boxes inside a cropped screenshot",
+            "name": "Select a group without drawing on the image",
+            "then": "Both boxes move together and undo restores their positions",
+            "when": "The user drags a rectangle around both and releases, then moves the selection"
+          },
+          {
+            "and_also": [
+              "If clipboard access fails, the same reference is available for manual copying."
+            ],
+            "given": "A Todo with a saved title",
+            "name": "Reference a Todo in chat",
+            "then": "The clipboard contains the Todo ID and title and the revision stays unchanged",
+            "when": "The reader copies the reference"
+          },
+          {
+            "and_also": [
+              "Media captions and the other note keep their original height."
+            ],
+            "given": "Two text notes and an image",
+            "name": "Expand a text note for writing",
+            "then": "The arrow reverses, the original height returns and the selection is preserved",
+            "when": "The user expands one note and collapses it again"
+          },
+          {
+            "and_also": [
+              "Crop handles remain reachable at fit size and the canvas can scroll when zoomed."
+            ],
+            "given": "A square screenshot in the editor",
+            "name": "Use the available screenshot editing space",
+            "then": "The whole image fits the available workspace at its original aspect ratio",
+            "when": "The user fits the image and changes the viewport size"
+          },
+          {
+            "and_also": [],
+            "given": "a new Todo",
+            "name": "Plan tasks and subtasks",
+            "then": "the plan stores isolated per-task metadata, rejects invalid composite subtask IDs, and migrates legacy v1 steps plans losslessly",
+            "when": "a v2 plan with tasks, per-task acceptance/verification/notes, and composite-ID subtasks is published"
+          },
+          {
+            "and_also": [],
+            "given": "a planned Todo with tasks and subtasks",
+            "name": "Fast CLI status updates",
+            "then": "statuses and subtask checkmarks update atomically with recalculated per-task and global progress percentages while stale revisions are rejected",
+            "when": "an agent runs spec todo plan tasks, task-status, and subtask with the current revision"
+          },
+          {
+            "and_also": [],
+            "given": "a Todo with a nonempty Markdown text note",
+            "name": "Markdown toggle and default large note",
+            "then": "parsed sanitized Markdown renders by default at a large height, the icon toggles between raw Markdown and parsed rendering, and the chevron shrinks and restores height without altering content or revision",
+            "when": "the user opens the note and clicks the top-right icon-only toggle or the bottom chevron"
+          },
+          {
+            "and_also": [],
+            "given": "an editable Todo notes page",
+            "name": "Drag and drop cue",
+            "then": "a persistent hint and active drag-over highlight guide the drop and the image is appended without showing cues in read-only, completed, or editor-open states",
+            "when": "a user drags an image file over the page and drops it"
+          },
+          {
+            "and_also": [],
+            "given": "a planned Todo with an in_progress task and checked subtasks",
+            "name": "Active plan box on Overview and Workflows",
+            "then": "Overview `/` displays active Todos with circular progress rings above completed Todos, updates live without changing the semantic snapshot, and keeps `/workflows` focused on Agent Workflow blueprints",
+            "when": "the user views / and /workflows or updates a subtask via CLI"
+          },
+          {
+            "and_also": [],
+            "given": "a planned Todo with multiple tasks and subtasks",
+            "name": "Circular progress rings and batch CLI updates",
+            "then": "compact deduplicated JSON responses return updated progress atomically, and /todos/{id}#plan and / render accessible circular progress rings with centered completion percentages",
+            "when": "an agent inspects spec todo plan next and runs batch task-status (--check-subtasks, --append-note) or batch subtask updates"
+          },
+          {
+            "and_also": [
+              "Unchecking a subtask reverts a done task back to in_progress and moves a completed Todo out of completed when reopened."
+            ],
+            "given": "a planned Todo whose last remaining task has unchecked subtasks",
+            "name": "Automatic task and Todo completion",
+            "then": "the task automatically becomes done and the Todo automatically transitions to completed with completed_at set",
+            "when": "the last unchecked subtask is checked"
+          },
+          {
+            "and_also": [
+              "Clearing the failure automatically transitions the Todo back to planned or completed if all tasks are done."
+            ],
+            "given": "a planned Todo with active or pending tasks",
+            "name": "Automatic failed state and recovery",
+            "then": "the Todo automatically transitions to failed while remaining editable and deletable",
+            "when": "a task is marked failed"
+          },
+          {
+            "and_also": [
+              "Unchecking Show New removes the New section and divider immediately while preserving scroll batching."
+            ],
+            "given": "new, planned, failed, and completed Todos",
+            "name": "Overview grouped Todos feed and Show New toggle",
+            "then": "Show New starts unchecked hiding new Todos, active planned/failed Todos appear above a horizontal divider and completed below, and checking Show New prepends new Todos above a top horizontal divider",
+            "when": "the user views Overview `/` and toggles the Show New checkbox"
+          }
+        ],
+        "spec_schema": "sdd-v1"
+      },
+      "policy": {
+        "mode": "mutable",
+        "reason": ""
+      },
+      "revision": 11,
+      "status": "active",
+      "timestamp": "2026-12-28T14:38:50.057885Z",
+      "title": "Multimedia Todos, plan publication and agent retrieval"
+    },
+    {
+      "approval_id": null,
+      "note": "TD-0021: Align S044 with redesigned Todos UI, configurable Agent Prompt templates, LIVE frame, Highlight icon, and Todo list/Overview dates",
+      "payload": {
+        "acceptance_criteria": [],
+        "assumptions": [],
+        "constraints": [],
+        "intent": "Turn ordered frontend observations into versioned plans and traceable completed work without advancing workflow gates.",
+        "notes": {},
+        "out_of_scope": [],
+        "requirements": [
+          {
+            "id": "R01",
+            "pattern": "ubiquitous",
+            "statement": "Each Todo MUST have a unique ID, nonblank title, ordered text and media blocks, a revision, and a state in (new, planned, failed, completed). Planned, failed, and completed records MUST have a published plan (macro-task) covering problem, outcome, and ordered tasks with unique IDs, a planning-time `workflow_id` (validated against configured Agent Workflows on new publications, backwards-compatible on persisted plans), statuses (pending, in_progress, blocked, done, failed, cancelled), optional `approval_id` (`APR-###`) on blocked tasks, unique per-task acceptance criteria, verification checks, and notes, and binary check/uncheck subtasks with composite <task-id>-<subtask-id> IDs. A PlanTask MUST NOT be done while any of its subtasks is unchecked; a completed Todo MUST have at least one non-cancelled task and all non-cancelled tasks done; a Todo with any failed task MUST be in state failed. Legacy v1 steps-based plans MUST remain readable."
+          },
+          {
+            "id": "R02",
+            "pattern": "event_driven",
+            "statement": "WHEN the user captures a page, the dashboard SHALL support annotation and automatic attachment, reordering and review from compact state lists."
+          },
+          {
+            "id": "R03",
+            "pattern": "ubiquitous",
+            "statement": "The CLI and dashboard SHALL share validated transitions, optional task and spec links, plan-only retrieval with managed paths, and state-filtered hybrid search with lexical fallback and an agent skill."
+          },
+          {
+            "id": "R04",
+            "pattern": "unwanted",
+            "statement": "IF a caller submits a stale revision or invalid link the service MUST reject the entire edit."
+          },
+          {
+            "id": "R05",
+            "pattern": "event_driven",
+            "statement": "WHEN a user searches Todos, the dashboard SHALL separate clearing the query from resetting submitted filters and provide full-width notes, plan sections and linked work with selectable task and spec suggestions."
+          },
+          {
+            "id": "R06",
+            "pattern": "event_driven",
+            "statement": "WHEN deletion is confirmed for an editable Todo at its current revision, the service MUST remove it from lookup, search and backlinks without reusing the ID or changing linked work."
+          },
+          {
+            "id": "R07",
+            "pattern": "event_driven",
+            "statement": "WHEN annotating a captured or imported image, users SHALL be able to place text, erase pen marks at different sizes and extend any edge with a chosen background while preserving edits on reopen."
+          },
+          {
+            "id": "R08",
+            "pattern": "event_driven",
+            "statement": "WHEN agents read or mutate a Todo, the CLI MUST return compact evidence by default with rendered media paths, ordered captions and numbered pins, omitting coordinates, layer data, upload logs and event history."
+          },
+          {
+            "id": "R09",
+            "pattern": "event_driven",
+            "statement": "WHEN editing notes, the dashboard SHALL center creation actions below navigation, confirm removal of nonempty blocks, auto-save edits without a manual Save now button, and announce persistence status, revision, and local timestamp."
+          },
+          {
+            "id": "R10",
+            "pattern": "event_driven",
+            "statement": "WHEN annotating images, users SHALL be able to crop or extend any edge reversibly, pan the image, move independent layers and edit formatted text on the canvas. Saving MUST preserve editable layers and export a flattened image."
+          },
+          {
+            "id": "R11",
+            "pattern": "event_driven",
+            "statement": "WHEN annotating a screenshot, the editor SHALL show dimmed image content outside the frame and a size-accurate eraser cursor without exporting these aids, and SHALL focus new text and select existing text on edit."
+          },
+          {
+            "id": "R12",
+            "pattern": "event_driven",
+            "statement": "WHEN dragging from empty space in Move layer mode, the editor SHALL preview a rectangle in any direction and select enclosed layers on release for joint movement and deletion with undo."
+          },
+          {
+            "id": "R13",
+            "pattern": "event_driven",
+            "statement": "WHEN viewing a Todo, the dashboard SHALL emphasize its title, offer explicit back navigation and copying of the ID and title, omit the New badge, and show the revision with the local date and time of the last persisted change."
+          },
+          {
+            "id": "R14",
+            "pattern": "event_driven",
+            "statement": "WHEN viewing a text-only note, the dashboard SHALL open it at a normally large default height with safe sanitized Markdown rendered by default (opening newly created empty notes in raw edit mode), provide a top-right icon-only button whose icon and accessible label switch by mode between raw Markdown editing and parsed rendering, and retain the centered bottom chevron toggle to shrink to compact height and restore large height independently without changing content or revision."
+          },
+          {
+            "id": "R15",
+            "pattern": "event_driven",
+            "statement": "WHEN the screenshot editor opens, it SHALL use equal viewport insets on all sides and fit the workspace into the space available below the controls. The workspace SHALL have no separate panel surface and SHALL scroll when zoomed beyond the visible area."
+          },
+          {
+            "id": "R16",
+            "pattern": "event_driven",
+            "statement": "WHEN viewing editable Todo notes, the dashboard SHALL display a persistent graphical hint that images and files can be dragged onto the page and show a distinct drag-over highlight while files are dragged over the page, suppressing drop cues when read-only, completed, or when the image editor is open."
+          },
+          {
+            "id": "R17",
+            "pattern": "event_driven",
+            "statement": "WHEN inspecting or updating published Todo plans, the Service Layer and CLI SHALL compute deterministic per-task completion percentages from subtasks and global plan completion percentages (excluding `cancelled` tasks from active denominators), and SHALL expose revision-checked fast CLI commands (spec todo plan tasks with optional --status and --task filters and deduplicated progress summary, spec todo plan next, batch spec todo plan task-status with --check-subtasks, --append-note, and --approval APR-###, and batch spec todo plan subtask returning compact mutation payloads) plus updated schema and synced agent skill documentation."
+          },
+          {
+            "id": "R18",
+            "pattern": "event_driven",
+            "statement": "WHEN viewing a Todo plan or Overview `/`, the dashboard SHALL render color-coded task cards (pending, in_progress, blocked with clickable `/approvals/APR-###` link, done, failed, cancelled) with `workflow_id` chips, per-task subtasks, acceptance, verification, notes, `completion_blocked` banners, and live circular progress rings on /todos/{id}, and SHALL display the grouped `Todos` infinite-scroll feed on Overview `/` with active (planned/failed/blocked) Todos above a horizontal divider, completed Todos below (showing only the `COMPLETED` badge without a circular progress ring), an unchecked-by-default `Show New` checkbox at top-right that prepends `new` Todos above a top horizontal divider, concise essential rows with circular progress rings for non-completed planned/failed Todos, and live refresh without altering the semantic snapshot."
+          },
+          {
+            "id": "R19",
+            "pattern": "event_driven",
+            "statement": "WHEN all subtasks of a non-failed, non-cancelled task are checked, the service SHALL automatically mark the task done and clear any `approval_id` (and reverting a subtask to unchecked SHALL move a done task back to in_progress); WHEN any task is failed, the Todo SHALL automatically transition to failed (remaining editable and deletable); WHEN all non-cancelled plan tasks become done (at least one) with no failed tasks, the Todo SHALL automatically transition to completed with completed_at set IF AND ONLY IF the current workspace snapshot is verified by `spec run` (`is_verified == true`), otherwise remaining `planned` with explicit `completion_blocked` feedback while manual complete MUST be rejected."
+          },
+          {
+            "id": "R20",
+            "pattern": "ubiquitous",
+            "statement": "Agents SHALL track non-trivial execution requests in Todos (Macro-Task -> Plan Tasks -> Subtasks) using the Todo CLI and Service Layer (`overview_feed`, `todo_feed`) while Agent Workflows serve as reusable process blueprints and stage gates (`spec workflow list`, `spec workflow show`); historical `TSK-###` workflow tasks, routes, and backlinks SHALL remain readable."
+          }
+        ],
+        "scenarios": [
+          {
+            "and_also": [],
+            "given": "a new Todo",
+            "name": "Publish",
+            "then": "the Todo becomes planned and the agent can read just the plan",
+            "when": "a valid plan is published"
+          },
+          {
+            "and_also": [],
+            "given": "a completed Todo",
+            "name": "Reopen",
+            "then": "the published plan is retained and linked workflows stay unchanged",
+            "when": "the user reopens it"
+          },
+          {
+            "and_also": [],
+            "given": "an editable Todo",
+            "name": "Cancel deletion",
+            "then": "the Todo remains available with the same revision",
+            "when": "the user cancels the delete dialog"
+          },
+          {
+            "and_also": [],
+            "given": "a saved cropped screenshot with a text layer",
+            "name": "Edit after cropping",
+            "then": "the hidden pixels are available and the text remains movable",
+            "when": "the editor reopens and the user expands a cropped edge"
+          },
+          {
+            "and_also": [
+              "The exported image contains neither the rectangle nor the cropped margins."
+            ],
+            "given": "Two boxes inside a cropped screenshot",
+            "name": "Select a group without drawing on the image",
+            "then": "Both boxes move together and undo restores their positions",
+            "when": "The user drags a rectangle around both and releases, then moves the selection"
+          },
+          {
+            "and_also": [
+              "If clipboard access fails, the same reference is available for manual copying."
+            ],
+            "given": "A Todo with a saved title",
+            "name": "Reference a Todo in chat",
+            "then": "The clipboard contains the Todo ID and title and the revision stays unchanged",
+            "when": "The reader copies the reference"
+          },
+          {
+            "and_also": [
+              "Media captions and the other note keep their original height."
+            ],
+            "given": "Two text notes and an image",
+            "name": "Expand a text note for writing",
+            "then": "The arrow reverses, the original height returns and the selection is preserved",
+            "when": "The user expands one note and collapses it again"
+          },
+          {
+            "and_also": [
+              "Crop handles remain reachable at fit size and the canvas can scroll when zoomed."
+            ],
+            "given": "A square screenshot in the editor",
+            "name": "Use the available screenshot editing space",
+            "then": "The whole image fits the available workspace at its original aspect ratio",
+            "when": "The user fits the image and changes the viewport size"
+          },
+          {
+            "and_also": [],
+            "given": "a new Todo",
+            "name": "Plan tasks and subtasks",
+            "then": "the plan stores isolated per-task metadata, rejects invalid composite subtask IDs, and migrates legacy v1 steps plans losslessly",
+            "when": "a v2 plan with tasks, per-task acceptance/verification/notes, and composite-ID subtasks is published"
+          },
+          {
+            "and_also": [],
+            "given": "a planned Todo with tasks and subtasks",
+            "name": "Fast CLI status updates",
+            "then": "statuses and subtask checkmarks update atomically with recalculated per-task and global progress percentages while stale revisions are rejected",
+            "when": "an agent runs spec todo plan tasks, task-status, and subtask with the current revision"
+          },
+          {
+            "and_also": [],
+            "given": "a Todo with a nonempty Markdown text note",
+            "name": "Markdown toggle and default large note",
+            "then": "parsed sanitized Markdown renders by default at a large height, the icon toggles between raw Markdown and parsed rendering, and the chevron shrinks and restores height without altering content or revision",
+            "when": "the user opens the note and clicks the top-right icon-only toggle or the bottom chevron"
+          },
+          {
+            "and_also": [],
+            "given": "an editable Todo notes page",
+            "name": "Drag and drop cue",
+            "then": "a persistent hint and active drag-over highlight guide the drop and the image is appended without showing cues in read-only, completed, or editor-open states",
+            "when": "a user drags an image file over the page and drops it"
+          },
+          {
+            "and_also": [],
+            "given": "a planned Todo with an in_progress task and checked subtasks",
+            "name": "Active plan box on Overview and Workflows",
+            "then": "Overview `/` displays active Todos with circular progress rings above completed Todos, updates live without changing the semantic snapshot, and keeps `/workflows` focused on Agent Workflow blueprints",
+            "when": "the user views / and /workflows or updates a subtask via CLI"
+          },
+          {
+            "and_also": [],
+            "given": "a planned Todo with multiple tasks and subtasks",
+            "name": "Circular progress rings and batch CLI updates",
+            "then": "compact deduplicated JSON responses return updated progress atomically, and /todos/{id}#plan and / render accessible circular progress rings with centered completion percentages for active items",
+            "when": "an agent inspects spec todo plan next and runs batch task-status (--check-subtasks, --append-note) or batch subtask updates"
+          },
+          {
+            "and_also": [
+              "Unchecking a subtask reverts a done task back to in_progress and moves a completed Todo out of completed when reopened."
+            ],
+            "given": "a planned Todo whose last remaining non-cancelled task has unchecked subtasks on a verified snapshot",
+            "name": "Automatic task and Todo completion",
+            "then": "the task automatically becomes done and the Todo automatically transitions to completed with completed_at set",
+            "when": "the last unchecked subtask is checked"
+          },
+          {
+            "and_also": [
+              "Clearing the failure automatically transitions the Todo back to planned or completed if all non-cancelled tasks are done and verified."
+            ],
+            "given": "a planned Todo with active or pending tasks",
+            "name": "Automatic failed state and recovery",
+            "then": "the Todo automatically transitions to failed while remaining editable and deletable",
+            "when": "a task is marked failed"
+          },
+          {
+            "and_also": [
+              "Unchecking Show New removes the New section and divider immediately while preserving scroll batching."
+            ],
+            "given": "new, planned, failed, and completed Todos",
+            "name": "Overview grouped Todos feed and Show New toggle",
+            "then": "Show New starts unchecked hiding new Todos, active planned/failed Todos appear above a horizontal divider and completed below without a progress ring, and checking Show New prepends new Todos above a top horizontal divider",
+            "when": "the user views Overview `/` and toggles the Show New checkbox"
+          },
+          {
+            "and_also": [
+              "Once `spec run` verifies the current snapshot, manual or automatic completion transitions the Todo to completed."
+            ],
+            "given": "a planned Todo whose non-cancelled tasks are all done on an unverified snapshot",
+            "name": "Verified spec run gate blocks premature Todo completion",
+            "then": "the Todo remains planned with explicit completion_blocked feedback and manual complete is rejected",
+            "when": "the last task becomes done or complete is invoked before `spec run` passes"
+          },
+          {
+            "and_also": [
+              "Cancelling a task excludes it from progress calculations and completion blockers."
+            ],
+            "given": "a planned Todo with a valid workflow_id per task",
+            "name": "Blocked approval link and cancelled task exclusion",
+            "then": "the blocked task surfaces its APR-### link in `/todos/{id}#plan` and `BLOCKED` badge on Overview, and cancelling an unnecessary task updates active progress without blocking completion",
+            "when": "an agent marks one task blocked with `--approval APR-054` and another task cancelled"
+          }
+        ],
+        "spec_schema": "sdd-v1"
+      },
+      "policy": {
+        "mode": "mutable",
+        "reason": ""
+      },
+      "revision": 12,
+      "status": "active",
+      "timestamp": "2026-12-28T14:53:00.310125Z",
+      "title": "Multimedia Todos, plan publication and agent retrieval"
+    },
+    {
+      "approval_id": null,
+      "note": "TD-0021: Apply SDD-v1 requirements and scenarios with fixed --replace-payload handling",
+      "payload": {
+        "acceptance_criteria": [],
+        "assumptions": [],
+        "constraints": [],
+        "intent": "Turn ordered frontend observations into versioned plans and traceable completed work without advancing workflow gates.",
+        "notes": {},
+        "out_of_scope": [],
+        "requirements": [
+          {
+            "id": "R01",
+            "pattern": "ubiquitous",
+            "statement": "Each Todo MUST have a unique ID, nonblank title, ordered text and media blocks, a revision, and a state in (new, planned, failed, completed). Planned, failed, and completed records MUST have a published plan (macro-task) covering problem, outcome, and ordered tasks with unique IDs, a planning-time `workflow_id` (validated against configured Agent Workflows on new publications, backwards-compatible on persisted plans), statuses (pending, in_progress, blocked, done, failed, cancelled), optional `approval_id` (`APR-###`) on blocked tasks, unique per-task acceptance criteria, verification checks, and notes, and binary check/uncheck subtasks with composite <task-id>-<subtask-id> IDs. A PlanTask MUST NOT be done while any of its subtasks is unchecked; a completed Todo MUST have at least one non-cancelled task and all non-cancelled tasks done; a Todo with any failed task MUST be in state failed. Legacy v1 steps-based plans MUST remain readable."
+          },
+          {
+            "id": "R02",
+            "pattern": "event_driven",
+            "statement": "WHEN the user captures a page, the dashboard SHALL support annotation and automatic attachment, reordering and review from compact state lists."
+          },
+          {
+            "id": "R03",
+            "pattern": "ubiquitous",
+            "statement": "The CLI and dashboard SHALL share validated transitions, optional task and spec links, plan-only retrieval with managed paths, and state-filtered hybrid search with lexical fallback and an agent skill."
+          },
+          {
+            "id": "R04",
+            "pattern": "unwanted",
+            "statement": "IF a caller submits a stale revision or invalid link the service MUST reject the entire edit."
+          },
+          {
+            "id": "R05",
+            "pattern": "event_driven",
+            "statement": "WHEN a user searches Todos, the dashboard SHALL separate clearing the query from resetting submitted filters and provide full-width notes, plan sections and linked work with selectable task and spec suggestions."
+          },
+          {
+            "id": "R06",
+            "pattern": "event_driven",
+            "statement": "WHEN deletion is confirmed for an editable Todo at its current revision, the service MUST remove it from lookup, search and backlinks without reusing the ID or changing linked work."
+          },
+          {
+            "id": "R07",
+            "pattern": "event_driven",
+            "statement": "WHEN annotating a captured or imported image, users SHALL be able to place text, erase pen marks at different sizes and extend any edge with a chosen background while preserving edits on reopen."
+          },
+          {
+            "id": "R08",
+            "pattern": "event_driven",
+            "statement": "WHEN agents read or mutate a Todo, the CLI MUST return compact evidence by default with rendered media paths, ordered captions and numbered pins, omitting coordinates, layer data, upload logs and event history."
+          },
+          {
+            "id": "R09",
+            "pattern": "event_driven",
+            "statement": "WHEN editing notes, the dashboard SHALL center creation actions below navigation, confirm removal of nonempty blocks, auto-save edits without a manual Save now button, and announce persistence status, revision, and local timestamp."
+          },
+          {
+            "id": "R10",
+            "pattern": "event_driven",
+            "statement": "WHEN annotating images, users SHALL be able to crop or extend any edge reversibly, pan the image, move independent layers and edit formatted text on the canvas. Saving MUST preserve editable layers and export a flattened image."
+          },
+          {
+            "id": "R11",
+            "pattern": "event_driven",
+            "statement": "WHEN annotating a screenshot, the editor SHALL show dimmed image content outside the frame and a size-accurate eraser cursor without exporting these aids, and SHALL focus new text and select existing text on edit."
+          },
+          {
+            "id": "R12",
+            "pattern": "event_driven",
+            "statement": "WHEN dragging from empty space in Move layer mode, the editor SHALL preview a rectangle in any direction and select enclosed layers on release for joint movement and deletion with undo."
+          },
+          {
+            "id": "R13",
+            "pattern": "event_driven",
+            "statement": "WHEN viewing a Todo, the dashboard SHALL emphasize its title, offer explicit back navigation and copying of the ID and title, omit the New badge, and show the revision with the local date and time of the last persisted change."
+          },
+          {
+            "id": "R14",
+            "pattern": "event_driven",
+            "statement": "WHEN viewing a text-only note, the dashboard SHALL open it at a normally large default height with safe sanitized Markdown rendered by default (opening newly created empty notes in raw edit mode), provide a top-right icon-only button whose icon and accessible label switch by mode between raw Markdown editing and parsed rendering, and retain the centered bottom chevron toggle to shrink to compact height and restore large height independently without changing content or revision."
+          },
+          {
+            "id": "R15",
+            "pattern": "event_driven",
+            "statement": "WHEN the screenshot editor opens, it SHALL use equal viewport insets on all sides and fit the workspace into the space available below the controls. The workspace SHALL have no separate panel surface and SHALL scroll when zoomed beyond the visible area."
+          },
+          {
+            "id": "R16",
+            "pattern": "event_driven",
+            "statement": "WHEN viewing editable Todo notes, the dashboard SHALL display a persistent graphical hint that images and files can be dragged onto the page and show a distinct drag-over highlight while files are dragged over the page, suppressing drop cues when read-only, completed, or when the image editor is open."
+          },
+          {
+            "id": "R17",
+            "pattern": "event_driven",
+            "statement": "WHEN inspecting or updating published Todo plans, the Service Layer and CLI SHALL compute deterministic per-task completion percentages from subtasks and global plan completion percentages (excluding `cancelled` tasks from active denominators), and SHALL expose revision-checked fast CLI commands (spec todo plan tasks with optional --status and --task filters and deduplicated progress summary, spec todo plan next, batch spec todo plan task-status with --check-subtasks, --append-note, and --approval APR-###, and batch spec todo plan subtask returning compact mutation payloads) plus updated schema and synced agent skill documentation."
+          },
+          {
+            "id": "R18",
+            "pattern": "event_driven",
+            "statement": "WHEN viewing a Todo plan or Overview `/`, the dashboard SHALL render color-coded task cards (pending, in_progress, blocked with clickable `/approvals/APR-###` link, done, failed, cancelled) with `workflow_id` chips, per-task subtasks, acceptance, verification, notes, `completion_blocked` banners, and live circular progress rings on /todos/{id}, and SHALL display the grouped `Todos` infinite-scroll feed on Overview `/` with active (planned/failed/blocked) Todos above a horizontal divider, completed Todos below (showing only the `COMPLETED` badge without a circular progress ring), an unchecked-by-default `Show New` checkbox at top-right that prepends `new` Todos above a top horizontal divider, concise essential rows with circular progress rings for non-completed planned/failed Todos, and live refresh without altering the semantic snapshot."
+          },
+          {
+            "id": "R19",
+            "pattern": "event_driven",
+            "statement": "WHEN all subtasks of a non-failed, non-cancelled task are checked, the service SHALL automatically mark the task done and clear any `approval_id` (and reverting a subtask to unchecked SHALL move a done task back to in_progress); WHEN any task is failed, the Todo SHALL automatically transition to failed (remaining editable and deletable); WHEN all non-cancelled plan tasks become done (at least one) with no failed tasks, the Todo SHALL automatically transition to completed with completed_at set IF AND ONLY IF the current workspace snapshot is verified by `spec run` (`is_verified == true`), otherwise remaining `planned` with explicit `completion_blocked` feedback while manual complete MUST be rejected."
+          },
+          {
+            "id": "R20",
+            "pattern": "ubiquitous",
+            "statement": "Agents SHALL track non-trivial execution requests in Todos (Macro-Task -> Plan Tasks -> Subtasks) using the Todo CLI and Service Layer (`overview_feed`, `todo_feed`) while Agent Workflows serve as reusable process blueprints and stage gates (`spec workflow list`, `spec workflow show`); historical `TSK-###` workflow tasks, routes, and backlinks SHALL remain readable."
+          }
+        ],
+        "scenarios": [
+          {
+            "and_also": [],
+            "given": "a new Todo",
+            "name": "Publish",
+            "then": "the Todo becomes planned and the agent can read just the plan",
+            "when": "a valid plan is published"
+          },
+          {
+            "and_also": [],
+            "given": "a completed Todo",
+            "name": "Reopen",
+            "then": "the published plan is retained and linked workflows stay unchanged",
+            "when": "the user reopens it"
+          },
+          {
+            "and_also": [],
+            "given": "an editable Todo",
+            "name": "Cancel deletion",
+            "then": "the Todo remains available with the same revision",
+            "when": "the user cancels the delete dialog"
+          },
+          {
+            "and_also": [],
+            "given": "a saved cropped screenshot with a text layer",
+            "name": "Edit after cropping",
+            "then": "the hidden pixels are available and the text remains movable",
+            "when": "the editor reopens and the user expands a cropped edge"
+          },
+          {
+            "and_also": [
+              "The exported image contains neither the rectangle nor the cropped margins."
+            ],
+            "given": "Two boxes inside a cropped screenshot",
+            "name": "Select a group without drawing on the image",
+            "then": "Both boxes move together and undo restores their positions",
+            "when": "The user drags a rectangle around both and releases, then moves the selection"
+          },
+          {
+            "and_also": [
+              "If clipboard access fails, the same reference is available for manual copying."
+            ],
+            "given": "A Todo with a saved title",
+            "name": "Reference a Todo in chat",
+            "then": "The clipboard contains the Todo ID and title and the revision stays unchanged",
+            "when": "The reader copies the reference"
+          },
+          {
+            "and_also": [
+              "Media captions and the other note keep their original height."
+            ],
+            "given": "Two text notes and an image",
+            "name": "Expand a text note for writing",
+            "then": "The arrow reverses, the original height returns and the selection is preserved",
+            "when": "The user expands one note and collapses it again"
+          },
+          {
+            "and_also": [
+              "Crop handles remain reachable at fit size and the canvas can scroll when zoomed."
+            ],
+            "given": "A square screenshot in the editor",
+            "name": "Use the available screenshot editing space",
+            "then": "The whole image fits the available workspace at its original aspect ratio",
+            "when": "The user fits the image and changes the viewport size"
+          },
+          {
+            "and_also": [],
+            "given": "a new Todo",
+            "name": "Plan tasks and subtasks",
+            "then": "the plan stores isolated per-task metadata, rejects invalid composite subtask IDs, and migrates legacy v1 steps plans losslessly",
+            "when": "a v2 plan with tasks, per-task acceptance/verification/notes, and composite-ID subtasks is published"
+          },
+          {
+            "and_also": [],
+            "given": "a planned Todo with tasks and subtasks",
+            "name": "Fast CLI status updates",
+            "then": "statuses and subtask checkmarks update atomically with recalculated per-task and global progress percentages while stale revisions are rejected",
+            "when": "an agent runs spec todo plan tasks, task-status, and subtask with the current revision"
+          },
+          {
+            "and_also": [],
+            "given": "a Todo with a nonempty Markdown text note",
+            "name": "Markdown toggle and default large note",
+            "then": "parsed sanitized Markdown renders by default at a large height, the icon toggles between raw Markdown and parsed rendering, and the chevron shrinks and restores height without altering content or revision",
+            "when": "the user opens the note and clicks the top-right icon-only toggle or the bottom chevron"
+          },
+          {
+            "and_also": [],
+            "given": "an editable Todo notes page",
+            "name": "Drag and drop cue",
+            "then": "a persistent hint and active drag-over highlight guide the drop and the image is appended without showing cues in read-only, completed, or editor-open states",
+            "when": "a user drags an image file over the page and drops it"
+          },
+          {
+            "and_also": [],
+            "given": "a planned Todo with an in_progress task and checked subtasks",
+            "name": "Active plan box on Overview and Workflows",
+            "then": "Overview `/` displays active Todos with circular progress rings above completed Todos, updates live without changing the semantic snapshot, and keeps `/workflows` focused on Agent Workflow blueprints",
+            "when": "the user views / and /workflows or updates a subtask via CLI"
+          },
+          {
+            "and_also": [],
+            "given": "a planned Todo with multiple tasks and subtasks",
+            "name": "Circular progress rings and batch CLI updates",
+            "then": "compact deduplicated JSON responses return updated progress atomically, and /todos/{id}#plan and / render accessible circular progress rings with centered completion percentages for active items",
+            "when": "an agent inspects spec todo plan next and runs batch task-status (--check-subtasks, --append-note) or batch subtask updates"
+          },
+          {
+            "and_also": [
+              "Unchecking a subtask reverts a done task back to in_progress and moves a completed Todo out of completed when reopened."
+            ],
+            "given": "a planned Todo whose last remaining non-cancelled task has unchecked subtasks on a verified snapshot",
+            "name": "Automatic task and Todo completion",
+            "then": "the task automatically becomes done and the Todo automatically transitions to completed with completed_at set",
+            "when": "the last unchecked subtask is checked"
+          },
+          {
+            "and_also": [
+              "Clearing the failure automatically transitions the Todo back to planned or completed if all non-cancelled tasks are done and verified."
+            ],
+            "given": "a planned Todo with active or pending tasks",
+            "name": "Automatic failed state and recovery",
+            "then": "the Todo automatically transitions to failed while remaining editable and deletable",
+            "when": "a task is marked failed"
+          },
+          {
+            "and_also": [
+              "Unchecking Show New removes the New section and divider immediately while preserving scroll batching."
+            ],
+            "given": "new, planned, failed, and completed Todos",
+            "name": "Overview grouped Todos feed and Show New toggle",
+            "then": "Show New starts unchecked hiding new Todos, active planned/failed Todos appear above a horizontal divider and completed below without a progress ring, and checking Show New prepends new Todos above a top horizontal divider",
+            "when": "the user views Overview `/` and toggles the Show New checkbox"
+          },
+          {
+            "and_also": [
+              "Once `spec run` verifies the current snapshot, manual or automatic completion transitions the Todo to completed."
+            ],
+            "given": "a planned Todo whose non-cancelled tasks are all done on an unverified snapshot",
+            "name": "Verified spec run gate blocks premature Todo completion",
+            "then": "the Todo remains planned with explicit completion_blocked feedback and manual complete is rejected",
+            "when": "the last task becomes done or complete is invoked before `spec run` passes"
+          },
+          {
+            "and_also": [
+              "Cancelling a task excludes it from progress calculations and completion blockers."
+            ],
+            "given": "a planned Todo with a valid workflow_id per task",
+            "name": "Blocked approval link and cancelled task exclusion",
+            "then": "the blocked task surfaces its APR-### link in `/todos/{id}#plan` and `BLOCKED` badge on Overview, and cancelling an unnecessary task updates active progress without blocking completion",
+            "when": "an agent marks one task blocked with `--approval APR-054` and another task cancelled"
+          }
+        ],
+        "spec_schema": "sdd-v1"
+      },
+      "policy": {
+        "mode": "mutable",
+        "reason": ""
+      },
+      "revision": 13,
+      "status": "active",
+      "timestamp": "2026-12-28T14:57:36.088158Z",
+      "title": "Multimedia Todos, plan publication and agent retrieval"
+    },
+    {
+      "approval_id": null,
+      "note": "TD-0022: Add PlanTask.spec_ids for backward-chaining traceability, clickable workflow chips, and Agent Plan default view",
+      "payload": {
+        "acceptance_criteria": [],
+        "assumptions": [],
+        "constraints": [],
+        "intent": "Turn ordered frontend observations into versioned plans and traceable completed work without advancing workflow gates.",
+        "notes": {},
+        "out_of_scope": [],
+        "requirements": [
+          {
+            "id": "R01",
+            "pattern": "ubiquitous",
+            "statement": "Each Todo MUST have a unique ID, nonblank title, ordered text and media blocks, a revision, and a state in (new, planned, failed, completed). Planned, failed, and completed records MUST have a published plan (macro-task) covering problem, outcome, and ordered tasks with unique IDs, a planning-time `workflow_id` (validated against configured Agent Workflows on new publications, backwards-compatible on persisted plans), statuses (pending, in_progress, blocked, done, failed, cancelled), optional `approval_id` (`APR-###`) on blocked tasks, unique per-task acceptance criteria, verification checks, and notes, and binary check/uncheck subtasks with composite <task-id>-<subtask-id> IDs. A PlanTask MUST NOT be done while any of its subtasks is unchecked; a completed Todo MUST have at least one non-cancelled task and all non-cancelled tasks done; a Todo with any failed task MUST be in state failed. Legacy v1 steps-based plans MUST remain readable."
+          },
+          {
+            "id": "R02",
+            "pattern": "event_driven",
+            "statement": "WHEN the user captures a page, the dashboard SHALL support annotation and automatic attachment, reordering and review from compact state lists."
+          },
+          {
+            "id": "R03",
+            "pattern": "ubiquitous",
+            "statement": "The CLI and dashboard SHALL share validated transitions, optional task and spec links, plan-only retrieval with managed paths, and state-filtered hybrid search with lexical fallback and an agent skill."
+          },
+          {
+            "id": "R04",
+            "pattern": "unwanted",
+            "statement": "IF a caller submits a stale revision or invalid link the service MUST reject the entire edit."
+          },
+          {
+            "id": "R05",
+            "pattern": "event_driven",
+            "statement": "WHEN a user searches Todos, the dashboard SHALL separate clearing the query from resetting submitted filters and provide full-width notes, plan sections and linked work with selectable task and spec suggestions."
+          },
+          {
+            "id": "R06",
+            "pattern": "event_driven",
+            "statement": "WHEN deletion is confirmed for an editable Todo at its current revision, the service MUST remove it from lookup, search and backlinks without reusing the ID or changing linked work."
+          },
+          {
+            "id": "R07",
+            "pattern": "event_driven",
+            "statement": "WHEN annotating a captured or imported image, users SHALL be able to place text, erase pen marks at different sizes and extend any edge with a chosen background while preserving edits on reopen."
+          },
+          {
+            "id": "R08",
+            "pattern": "event_driven",
+            "statement": "WHEN agents read or mutate a Todo, the CLI MUST return compact evidence by default with rendered media paths, ordered captions and numbered pins, omitting coordinates, layer data, upload logs and event history."
+          },
+          {
+            "id": "R09",
+            "pattern": "event_driven",
+            "statement": "WHEN editing notes, the dashboard SHALL center creation actions below navigation, confirm removal of nonempty blocks, auto-save edits without a manual Save now button, and announce persistence status, revision, and local timestamp."
+          },
+          {
+            "id": "R10",
+            "pattern": "event_driven",
+            "statement": "WHEN annotating images, users SHALL be able to crop or extend any edge reversibly, pan the image, move independent layers and edit formatted text on the canvas. Saving MUST preserve editable layers and export a flattened image."
+          },
+          {
+            "id": "R11",
+            "pattern": "event_driven",
+            "statement": "WHEN annotating a screenshot, the editor SHALL show dimmed image content outside the frame and a size-accurate eraser cursor without exporting these aids, and SHALL focus new text and select existing text on edit."
+          },
+          {
+            "id": "R12",
+            "pattern": "event_driven",
+            "statement": "WHEN dragging from empty space in Move layer mode, the editor SHALL preview a rectangle in any direction and select enclosed layers on release for joint movement and deletion with undo."
+          },
+          {
+            "id": "R13",
+            "pattern": "event_driven",
+            "statement": "WHEN viewing a Todo, the dashboard SHALL emphasize its title, offer explicit back navigation and copying of the ID and title, omit the New badge, and show the revision with the local date and time of the last persisted change."
+          },
+          {
+            "id": "R14",
+            "pattern": "event_driven",
+            "statement": "WHEN viewing a text-only note, the dashboard SHALL open it at a normally large default height with safe sanitized Markdown rendered by default (opening newly created empty notes in raw edit mode), provide a top-right icon-only button whose icon and accessible label switch by mode between raw Markdown editing and parsed rendering, and retain the centered bottom chevron toggle to shrink to compact height and restore large height independently without changing content or revision."
+          },
+          {
+            "id": "R15",
+            "pattern": "event_driven",
+            "statement": "WHEN the screenshot editor opens, it SHALL use equal viewport insets on all sides and fit the workspace into the space available below the controls. The workspace SHALL have no separate panel surface and SHALL scroll when zoomed beyond the visible area."
+          },
+          {
+            "id": "R16",
+            "pattern": "event_driven",
+            "statement": "WHEN viewing editable Todo notes, the dashboard SHALL display a persistent graphical hint that images and files can be dragged onto the page and show a distinct drag-over highlight while files are dragged over the page, suppressing drop cues when read-only, completed, or when the image editor is open."
+          },
+          {
+            "id": "R17",
+            "pattern": "event_driven",
+            "statement": "WHEN inspecting or updating published Todo plans, the Service Layer and CLI SHALL compute deterministic per-task completion percentages from subtasks and global plan completion percentages (excluding `cancelled` tasks from active denominators), and SHALL expose revision-checked fast CLI commands (spec todo plan tasks with optional --status and --task filters and deduplicated progress summary, spec todo plan next, batch spec todo plan task-status with --check-subtasks, --append-note, and --approval APR-###, and batch spec todo plan subtask returning compact mutation payloads) plus updated schema and synced agent skill documentation."
+          },
+          {
+            "id": "R18",
+            "pattern": "event_driven",
+            "statement": "WHEN viewing a Todo plan or Overview `/`, the dashboard SHALL render color-coded task cards (pending, in_progress, blocked with clickable `/approvals/APR-###` link, done, failed, cancelled) with `workflow_id` chips, per-task subtasks, acceptance, verification, notes, `completion_blocked` banners, and live circular progress rings on /todos/{id}, and SHALL display the grouped `Todos` infinite-scroll feed on Overview `/` with active (planned/failed/blocked) Todos above a horizontal divider, completed Todos below (showing only the `COMPLETED` badge without a circular progress ring), an unchecked-by-default `Show New` checkbox at top-right that prepends `new` Todos above a top horizontal divider, concise essential rows with circular progress rings for non-completed planned/failed Todos, and live refresh without altering the semantic snapshot."
+          },
+          {
+            "id": "R19",
+            "pattern": "event_driven",
+            "statement": "WHEN all subtasks of a non-failed, non-cancelled task are checked, the service SHALL automatically mark the task done and clear any `approval_id` (and reverting a subtask to unchecked SHALL move a done task back to in_progress); WHEN any task is failed, the Todo SHALL automatically transition to failed (remaining editable and deletable); WHEN all non-cancelled plan tasks become done (at least one) with no failed tasks, the Todo SHALL automatically transition to completed with completed_at set IF AND ONLY IF the current workspace snapshot is verified by `spec run` (`is_verified == true`), otherwise remaining `planned` with explicit `completion_blocked` feedback while manual complete MUST be rejected."
+          },
+          {
+            "id": "R20",
+            "pattern": "ubiquitous",
+            "statement": "Agents SHALL track non-trivial execution requests in Todos (Macro-Task -> Plan Tasks -> Subtasks) using the Todo CLI and Service Layer (`overview_feed`, `todo_feed`) while Agent Workflows serve as reusable process blueprints and stage gates (`spec workflow list`, `spec workflow show`); historical `TSK-###` workflow tasks, routes, and backlinks SHALL remain readable."
+          },
+          {
+            "id": "R21",
+            "pattern": "event_driven",
+            "statement": "WHEN viewing a Todo detail page (`/todos/{id}`), the navigation header SHALL render a directional `Human Notes` -> `Agent Plan` workflow bar (moving `Activity` and `Linked work` into dedicated boxes inside `Agent Plan`) and a single context-aware Agent Prompt copy button adjacent to `Agent Plan` with two distinct coherent icons and three configurable prompt states (`create` when no plan exists, `modify` ending in `:` when a plan exists with unchanged notes, and `update` when notes changed after publication / `review_changes` is true) backed by `/settings` templates and manual clipboard fallback."
+          },
+          {
+            "id": "R22",
+            "pattern": "event_driven",
+            "statement": "WHEN authoring notes or capturing/annotating media in a Todo, the composer SHALL integrate the drag-and-drop / click-to-browse button directly beneath `Add text` and `Share tab` (omitting the redundant paperclip upload button), the active tab-sharing preview SHALL frame the video with a crisp red border and flush top-left `LIVE` badge (WCAG 2.1 AA in Light and Dark themes), and the screenshot annotator SHALL render a distinct chisel-tip highlighter SVG icon clearly differentiated from `Pen`."
+          },
+          {
+            "id": "R23",
+            "pattern": "ubiquitous",
+            "statement": "The `/todos` list rows and `find_todos()` projection SHALL display per-Todo task completion counts and percentages adjacent to the title alongside right-aligned creation and last-modified timestamps, and `_overview_entry()` SHALL expose `created_at` and `completed_at` so Overview Todos rows display state-appropriate dates."
+          }
+        ],
+        "scenarios": [
+          {
+            "and_also": [],
+            "given": "a new Todo",
+            "name": "Publish",
+            "then": "the Todo becomes planned and the agent can read just the plan",
+            "when": "a valid plan is published"
+          },
+          {
+            "and_also": [],
+            "given": "a completed Todo",
+            "name": "Reopen",
+            "then": "the published plan is retained and linked workflows stay unchanged",
+            "when": "the user reopens it"
+          },
+          {
+            "and_also": [],
+            "given": "an editable Todo",
+            "name": "Cancel deletion",
+            "then": "the Todo remains available with the same revision",
+            "when": "the user cancels the delete dialog"
+          },
+          {
+            "and_also": [],
+            "given": "a saved cropped screenshot with a text layer",
+            "name": "Edit after cropping",
+            "then": "the hidden pixels are available and the text remains movable",
+            "when": "the editor reopens and the user expands a cropped edge"
+          },
+          {
+            "and_also": [
+              "The exported image contains neither the rectangle nor the cropped margins."
+            ],
+            "given": "Two boxes inside a cropped screenshot",
+            "name": "Select a group without drawing on the image",
+            "then": "Both boxes move together and undo restores their positions",
+            "when": "The user drags a rectangle around both and releases, then moves the selection"
+          },
+          {
+            "and_also": [
+              "If clipboard access fails, the same reference is available for manual copying."
+            ],
+            "given": "A Todo with a saved title",
+            "name": "Reference a Todo in chat",
+            "then": "The clipboard contains the Todo ID and title and the revision stays unchanged",
+            "when": "The reader copies the reference"
+          },
+          {
+            "and_also": [
+              "Media captions and the other note keep their original height."
+            ],
+            "given": "Two text notes and an image",
+            "name": "Expand a text note for writing",
+            "then": "The arrow reverses, the original height returns and the selection is preserved",
+            "when": "The user expands one note and collapses it again"
+          },
+          {
+            "and_also": [
+              "Crop handles remain reachable at fit size and the canvas can scroll when zoomed."
+            ],
+            "given": "A square screenshot in the editor",
+            "name": "Use the available screenshot editing space",
+            "then": "The whole image fits the available workspace at its original aspect ratio",
+            "when": "The user fits the image and changes the viewport size"
+          },
+          {
+            "and_also": [],
+            "given": "a new Todo",
+            "name": "Plan tasks and subtasks",
+            "then": "the plan stores isolated per-task metadata, rejects invalid composite subtask IDs, and migrates legacy v1 steps plans losslessly",
+            "when": "a v2 plan with tasks, per-task acceptance/verification/notes, and composite-ID subtasks is published"
+          },
+          {
+            "and_also": [],
+            "given": "a planned Todo with tasks and subtasks",
+            "name": "Fast CLI status updates",
+            "then": "statuses and subtask checkmarks update atomically with recalculated per-task and global progress percentages while stale revisions are rejected",
+            "when": "an agent runs spec todo plan tasks, task-status, and subtask with the current revision"
+          },
+          {
+            "and_also": [],
+            "given": "a Todo with a nonempty Markdown text note",
+            "name": "Markdown toggle and default large note",
+            "then": "parsed sanitized Markdown renders by default at a large height, the icon toggles between raw Markdown and parsed rendering, and the chevron shrinks and restores height without altering content or revision",
+            "when": "the user opens the note and clicks the top-right icon-only toggle or the bottom chevron"
+          },
+          {
+            "and_also": [],
+            "given": "an editable Todo notes page",
+            "name": "Drag and drop cue",
+            "then": "a persistent hint and active drag-over highlight guide the drop and the image is appended without showing cues in read-only, completed, or editor-open states",
+            "when": "a user drags an image file over the page and drops it"
+          },
+          {
+            "and_also": [],
+            "given": "a planned Todo with an in_progress task and checked subtasks",
+            "name": "Active plan box on Overview and Workflows",
+            "then": "Overview `/` displays active Todos with circular progress rings above completed Todos, updates live without changing the semantic snapshot, and keeps `/workflows` focused on Agent Workflow blueprints",
+            "when": "the user views / and /workflows or updates a subtask via CLI"
+          },
+          {
+            "and_also": [],
+            "given": "a planned Todo with multiple tasks and subtasks",
+            "name": "Circular progress rings and batch CLI updates",
+            "then": "compact deduplicated JSON responses return updated progress atomically, and /todos/{id}#plan and / render accessible circular progress rings with centered completion percentages for active items",
+            "when": "an agent inspects spec todo plan next and runs batch task-status (--check-subtasks, --append-note) or batch subtask updates"
+          },
+          {
+            "and_also": [
+              "Unchecking a subtask reverts a done task back to in_progress and moves a completed Todo out of completed when reopened."
+            ],
+            "given": "a planned Todo whose last remaining non-cancelled task has unchecked subtasks on a verified snapshot",
+            "name": "Automatic task and Todo completion",
+            "then": "the task automatically becomes done and the Todo automatically transitions to completed with completed_at set",
+            "when": "the last unchecked subtask is checked"
+          },
+          {
+            "and_also": [
+              "Clearing the failure automatically transitions the Todo back to planned or completed if all non-cancelled tasks are done and verified."
+            ],
+            "given": "a planned Todo with active or pending tasks",
+            "name": "Automatic failed state and recovery",
+            "then": "the Todo automatically transitions to failed while remaining editable and deletable",
+            "when": "a task is marked failed"
+          },
+          {
+            "and_also": [
+              "Unchecking Show New removes the New section and divider immediately while preserving scroll batching."
+            ],
+            "given": "new, planned, failed, and completed Todos",
+            "name": "Overview grouped Todos feed and Show New toggle",
+            "then": "Show New starts unchecked hiding new Todos, active planned/failed Todos appear above a horizontal divider and completed below without a progress ring, and checking Show New prepends new Todos above a top horizontal divider",
+            "when": "the user views Overview `/` and toggles the Show New checkbox"
+          },
+          {
+            "and_also": [
+              "Once `spec run` verifies the current snapshot, manual or automatic completion transitions the Todo to completed."
+            ],
+            "given": "a planned Todo whose non-cancelled tasks are all done on an unverified snapshot",
+            "name": "Verified spec run gate blocks premature Todo completion",
+            "then": "the Todo remains planned with explicit completion_blocked feedback and manual complete is rejected",
+            "when": "the last task becomes done or complete is invoked before `spec run` passes"
+          },
+          {
+            "and_also": [
+              "Cancelling a task excludes it from progress calculations and completion blockers."
+            ],
+            "given": "a planned Todo with a valid workflow_id per task",
+            "name": "Blocked approval link and cancelled task exclusion",
+            "then": "the blocked task surfaces its APR-### link in `/todos/{id}#plan` and `BLOCKED` badge on Overview, and cancelling an unnecessary task updates active progress without blocking completion",
+            "when": "an agent marks one task blocked with `--approval APR-054` and another task cancelled"
+          },
+          {
+            "and_also": [
+              "Customizing any of the three prompt templates in `/settings` immediately updates the copied text."
+            ],
+            "given": "A Todo in `/todos/{id}` transitioning from unplanned to planned and then having its notes edited",
+            "name": "Human Notes to Agent Plan flow and smart prompt copy",
+            "then": "The top bar shows the directional `Human Notes` -> `Agent Plan` flow with `Activity` and `Linked work` inside `Agent Plan`, and the smart copy button switches icons and copies the create, modify (ending in `:`), and notes-updated prompts accordingly",
+            "when": "The user switches views and clicks the smart Agent Prompt copy button in each state"
+          },
+          {
+            "and_also": [
+              "In the screenshot annotator, `Highlight` renders a distinct chisel-tip highlighter SVG icon clearly separated from `Pen`."
+            ],
+            "given": "An editable Todo with notes, live tab sharing, and multiple Todos on `/todos` and `/`",
+            "name": "Unified composer, LIVE capture frame, distinct Highlight icon, and Todo list metadata",
+            "then": "The composer integrates drag-and-drop under `Add text` and `Share tab` without a paperclip button, live sharing shows a red border with a flush top-left `LIVE` badge, `/todos` rows show task counts, percentage, and created/updated dates, and Overview rows show state-based dates",
+            "when": "The user opens `/todos`, starts tab sharing, opens the screenshot editor, and views Overview `/`"
+          }
+        ],
+        "spec_schema": "sdd-v1"
+      },
+      "policy": {
+        "mode": "mutable",
+        "reason": ""
+      },
+      "revision": 14,
+      "status": "active",
+      "timestamp": "2026-12-28T17:22:40.998585Z",
+      "title": "Multimedia Todos, plan publication and agent retrieval"
+    },
+    {
+      "approval_id": null,
+      "note": "TD-0022-T8: Auto-unblock blocked PlanTasks across open Todos when their linked approval_id is approved",
+      "payload": {
+        "acceptance_criteria": [],
+        "assumptions": [],
+        "constraints": [],
+        "intent": "Turn ordered frontend observations into versioned plans and traceable completed work without advancing workflow gates.",
+        "notes": {},
+        "out_of_scope": [],
+        "requirements": [
+          {
+            "id": "R01",
+            "pattern": "ubiquitous",
+            "statement": "Each Todo MUST have a unique ID, nonblank title, ordered text and media blocks, a revision, and a state in (new, planned, failed, completed). Planned, failed, and completed records MUST have a published plan (macro-task) covering problem, outcome, and ordered tasks with unique IDs, a planning-time `workflow_id` (validated against configured Agent Workflows on new publications, backwards-compatible on persisted plans), statuses (pending, in_progress, blocked, done, failed, cancelled), optional `approval_id` (`APR-###`) on blocked tasks, unique per-task acceptance criteria, verification checks, and notes, and binary check/uncheck subtasks with composite <task-id>-<subtask-id> IDs. A PlanTask MUST NOT be done while any of its subtasks is unchecked; a completed Todo MUST have at least one non-cancelled task and all non-cancelled tasks done; a Todo with any failed task MUST be in state failed. Legacy v1 steps-based plans MUST remain readable."
+          },
+          {
+            "id": "R02",
+            "pattern": "event_driven",
+            "statement": "WHEN the user captures a page, the dashboard SHALL support annotation and automatic attachment, reordering and review from compact state lists."
+          },
+          {
+            "id": "R03",
+            "pattern": "ubiquitous",
+            "statement": "The CLI and dashboard SHALL share validated transitions, optional task and spec links, plan-only retrieval with managed paths, and state-filtered hybrid search with lexical fallback and an agent skill."
+          },
+          {
+            "id": "R04",
+            "pattern": "unwanted",
+            "statement": "IF a caller submits a stale revision or invalid link the service MUST reject the entire edit."
+          },
+          {
+            "id": "R05",
+            "pattern": "event_driven",
+            "statement": "WHEN a user searches Todos, the dashboard SHALL separate clearing the query from resetting submitted filters and provide full-width notes, plan sections and linked work with selectable task and spec suggestions."
+          },
+          {
+            "id": "R06",
+            "pattern": "event_driven",
+            "statement": "WHEN deletion is confirmed for an editable Todo at its current revision, the service MUST remove it from lookup, search and backlinks without reusing the ID or changing linked work."
+          },
+          {
+            "id": "R07",
+            "pattern": "event_driven",
+            "statement": "WHEN annotating a captured or imported image, users SHALL be able to place text, erase pen marks at different sizes and extend any edge with a chosen background while preserving edits on reopen."
+          },
+          {
+            "id": "R08",
+            "pattern": "event_driven",
+            "statement": "WHEN agents read or mutate a Todo, the CLI MUST return compact evidence by default with rendered media paths, ordered captions and numbered pins, omitting coordinates, layer data, upload logs and event history."
+          },
+          {
+            "id": "R09",
+            "pattern": "event_driven",
+            "statement": "WHEN editing notes, the dashboard SHALL center creation actions below navigation, confirm removal of nonempty blocks, auto-save edits without a manual Save now button, and announce persistence status, revision, and local timestamp."
+          },
+          {
+            "id": "R10",
+            "pattern": "event_driven",
+            "statement": "WHEN annotating images, users SHALL be able to crop or extend any edge reversibly, pan the image, move independent layers and edit formatted text on the canvas. Saving MUST preserve editable layers and export a flattened image."
+          },
+          {
+            "id": "R11",
+            "pattern": "event_driven",
+            "statement": "WHEN annotating a screenshot, the editor SHALL show dimmed image content outside the frame and a size-accurate eraser cursor without exporting these aids, and SHALL focus new text and select existing text on edit."
+          },
+          {
+            "id": "R12",
+            "pattern": "event_driven",
+            "statement": "WHEN dragging from empty space in Move layer mode, the editor SHALL preview a rectangle in any direction and select enclosed layers on release for joint movement and deletion with undo."
+          },
+          {
+            "id": "R13",
+            "pattern": "event_driven",
+            "statement": "WHEN viewing a Todo, the dashboard SHALL emphasize its title, offer explicit back navigation and copying of the ID and title, omit the New badge, and show the revision with the local date and time of the last persisted change."
+          },
+          {
+            "id": "R14",
+            "pattern": "event_driven",
+            "statement": "WHEN viewing a text-only note, the dashboard SHALL open it at a normally large default height with safe sanitized Markdown rendered by default (opening newly created empty notes in raw edit mode), provide a top-right icon-only button whose icon and accessible label switch by mode between raw Markdown editing and parsed rendering, and retain the centered bottom chevron toggle to shrink to compact height and restore large height independently without changing content or revision."
+          },
+          {
+            "id": "R15",
+            "pattern": "event_driven",
+            "statement": "WHEN the screenshot editor opens, it SHALL use equal viewport insets on all sides and fit the workspace into the space available below the controls. The workspace SHALL have no separate panel surface and SHALL scroll when zoomed beyond the visible area."
+          },
+          {
+            "id": "R16",
+            "pattern": "event_driven",
+            "statement": "WHEN viewing editable Todo notes, the dashboard SHALL display a persistent graphical hint that images and files can be dragged onto the page and show a distinct drag-over highlight while files are dragged over the page, suppressing drop cues when read-only, completed, or when the image editor is open."
+          },
+          {
+            "id": "R17",
+            "pattern": "event_driven",
+            "statement": "WHEN inspecting or updating published Todo plans, the Service Layer and CLI SHALL compute deterministic per-task completion percentages from subtasks and global plan completion percentages (excluding `cancelled` tasks from active denominators), and SHALL expose revision-checked fast CLI commands (spec todo plan tasks with optional --status and --task filters and deduplicated progress summary, spec todo plan next, batch spec todo plan task-status with --check-subtasks, --append-note, and --approval APR-###, and batch spec todo plan subtask returning compact mutation payloads) plus updated schema and synced agent skill documentation."
+          },
+          {
+            "id": "R18",
+            "pattern": "event_driven",
+            "statement": "WHEN viewing a Todo plan or Overview `/`, the dashboard SHALL render color-coded task cards (pending, in_progress, blocked with clickable `/approvals/APR-###` link, done, failed, cancelled) with `workflow_id` chips, per-task subtasks, acceptance, verification, notes, `completion_blocked` banners, and live circular progress rings on /todos/{id}, and SHALL display the grouped `Todos` infinite-scroll feed on Overview `/` with active (planned/failed/blocked) Todos above a horizontal divider, completed Todos below (showing only the `COMPLETED` badge without a circular progress ring), an unchecked-by-default `Show New` checkbox at top-right that prepends `new` Todos above a top horizontal divider, concise essential rows with circular progress rings for non-completed planned/failed Todos, and live refresh without altering the semantic snapshot."
+          },
+          {
+            "id": "R19",
+            "pattern": "event_driven",
+            "statement": "WHEN all subtasks of a non-failed, non-cancelled task are checked, the service SHALL automatically mark the task done and clear any `approval_id` (and reverting a subtask to unchecked SHALL move a done task back to in_progress); WHEN any task is failed, the Todo SHALL automatically transition to failed (remaining editable and deletable); WHEN all non-cancelled plan tasks become done (at least one) with no failed tasks, the Todo SHALL automatically transition to completed with completed_at set IF AND ONLY IF the current workspace snapshot is verified by `spec run` (`is_verified == true`), otherwise remaining `planned` with explicit `completion_blocked` feedback while manual complete MUST be rejected."
+          },
+          {
+            "id": "R20",
+            "pattern": "ubiquitous",
+            "statement": "Agents SHALL track non-trivial execution requests in Todos (Macro-Task -> Plan Tasks -> Subtasks) using the Todo CLI and Service Layer (`overview_feed`, `todo_feed`) while Agent Workflows serve as reusable process blueprints and stage gates (`spec workflow list`, `spec workflow show`); historical `TSK-###` workflow tasks, routes, and backlinks SHALL remain readable."
+          },
+          {
+            "id": "R21",
+            "pattern": "event_driven",
+            "statement": "WHEN viewing a Todo detail page (`/todos/{id}`), the navigation header SHALL render a directional `Human Notes` -> `Agent Plan` workflow bar (moving `Activity` and `Linked work` into dedicated boxes inside `Agent Plan`) and a single context-aware Agent Prompt copy button adjacent to `Agent Plan` with two distinct coherent icons and three configurable prompt states (`create` when no plan exists, `modify` ending in `:` when a plan exists with unchanged notes, and `update` when notes changed after publication / `review_changes` is true) backed by `/settings` templates and manual clipboard fallback."
+          },
+          {
+            "id": "R22",
+            "pattern": "event_driven",
+            "statement": "WHEN authoring notes or capturing/annotating media in a Todo, the composer SHALL integrate the drag-and-drop / click-to-browse button directly beneath `Add text` and `Share tab` (omitting the redundant paperclip upload button), the active tab-sharing preview SHALL frame the video with a crisp red border and flush top-left `LIVE` badge (WCAG 2.1 AA in Light and Dark themes), and the screenshot annotator SHALL render a distinct chisel-tip highlighter SVG icon clearly differentiated from `Pen`."
+          },
+          {
+            "id": "R23",
+            "pattern": "ubiquitous",
+            "statement": "The `/todos` list rows and `find_todos()` projection SHALL display per-Todo task completion counts and percentages adjacent to the title alongside right-aligned creation and last-modified timestamps, and `_overview_entry()` SHALL expose `created_at` and `completed_at` so Overview Todos rows display state-appropriate dates."
+          },
+          {
+            "id": "R24",
+            "pattern": "ubiquitous",
+            "statement": "Every v2 Todo PlanTask SHALL support an optional list of referenced specification IDs (spec_ids) validated against existing repository specification nodes on plan publication, exposed in Todo plan CLI commands and JSON schema (spec schema --kind todo-plan), rendered as clickable /specs/{id} chips with inline editing on /todos/{id}#plan, and consumed by the E504 backward-chaining traceability gate; PlanTask workflow chips SHALL navigate directly to /workflows/{workflow_id}, and opening /todos/{id} for planned, completed, or failed Todos without a block anchor SHALL default to Agent Plan."
+          }
+        ],
+        "scenarios": [
+          {
+            "and_also": [],
+            "given": "a new Todo",
+            "name": "Publish",
+            "then": "the Todo becomes planned and the agent can read just the plan",
+            "when": "a valid plan is published"
+          },
+          {
+            "and_also": [],
+            "given": "a completed Todo",
+            "name": "Reopen",
+            "then": "the published plan is retained and linked workflows stay unchanged",
+            "when": "the user reopens it"
+          },
+          {
+            "and_also": [],
+            "given": "an editable Todo",
+            "name": "Cancel deletion",
+            "then": "the Todo remains available with the same revision",
+            "when": "the user cancels the delete dialog"
+          },
+          {
+            "and_also": [],
+            "given": "a saved cropped screenshot with a text layer",
+            "name": "Edit after cropping",
+            "then": "the hidden pixels are available and the text remains movable",
+            "when": "the editor reopens and the user expands a cropped edge"
+          },
+          {
+            "and_also": [
+              "The exported image contains neither the rectangle nor the cropped margins."
+            ],
+            "given": "Two boxes inside a cropped screenshot",
+            "name": "Select a group without drawing on the image",
+            "then": "Both boxes move together and undo restores their positions",
+            "when": "The user drags a rectangle around both and releases, then moves the selection"
+          },
+          {
+            "and_also": [
+              "If clipboard access fails, the same reference is available for manual copying."
+            ],
+            "given": "A Todo with a saved title",
+            "name": "Reference a Todo in chat",
+            "then": "The clipboard contains the Todo ID and title and the revision stays unchanged",
+            "when": "The reader copies the reference"
+          },
+          {
+            "and_also": [
+              "Media captions and the other note keep their original height."
+            ],
+            "given": "Two text notes and an image",
+            "name": "Expand a text note for writing",
+            "then": "The arrow reverses, the original height returns and the selection is preserved",
+            "when": "The user expands one note and collapses it again"
+          },
+          {
+            "and_also": [
+              "Crop handles remain reachable at fit size and the canvas can scroll when zoomed."
+            ],
+            "given": "A square screenshot in the editor",
+            "name": "Use the available screenshot editing space",
+            "then": "The whole image fits the available workspace at its original aspect ratio",
+            "when": "The user fits the image and changes the viewport size"
+          },
+          {
+            "and_also": [],
+            "given": "a new Todo",
+            "name": "Plan tasks and subtasks",
+            "then": "the plan stores isolated per-task metadata, rejects invalid composite subtask IDs, and migrates legacy v1 steps plans losslessly",
+            "when": "a v2 plan with tasks, per-task acceptance/verification/notes, and composite-ID subtasks is published"
+          },
+          {
+            "and_also": [],
+            "given": "a planned Todo with tasks and subtasks",
+            "name": "Fast CLI status updates",
+            "then": "statuses and subtask checkmarks update atomically with recalculated per-task and global progress percentages while stale revisions are rejected",
+            "when": "an agent runs spec todo plan tasks, task-status, and subtask with the current revision"
+          },
+          {
+            "and_also": [],
+            "given": "a Todo with a nonempty Markdown text note",
+            "name": "Markdown toggle and default large note",
+            "then": "parsed sanitized Markdown renders by default at a large height, the icon toggles between raw Markdown and parsed rendering, and the chevron shrinks and restores height without altering content or revision",
+            "when": "the user opens the note and clicks the top-right icon-only toggle or the bottom chevron"
+          },
+          {
+            "and_also": [],
+            "given": "an editable Todo notes page",
+            "name": "Drag and drop cue",
+            "then": "a persistent hint and active drag-over highlight guide the drop and the image is appended without showing cues in read-only, completed, or editor-open states",
+            "when": "a user drags an image file over the page and drops it"
+          },
+          {
+            "and_also": [],
+            "given": "a planned Todo with an in_progress task and checked subtasks",
+            "name": "Active plan box on Overview and Workflows",
+            "then": "Overview `/` displays active Todos with circular progress rings above completed Todos, updates live without changing the semantic snapshot, and keeps `/workflows` focused on Agent Workflow blueprints",
+            "when": "the user views / and /workflows or updates a subtask via CLI"
+          },
+          {
+            "and_also": [],
+            "given": "a planned Todo with multiple tasks and subtasks",
+            "name": "Circular progress rings and batch CLI updates",
+            "then": "compact deduplicated JSON responses return updated progress atomically, and /todos/{id}#plan and / render accessible circular progress rings with centered completion percentages for active items",
+            "when": "an agent inspects spec todo plan next and runs batch task-status (--check-subtasks, --append-note) or batch subtask updates"
+          },
+          {
+            "and_also": [
+              "Unchecking a subtask reverts a done task back to in_progress and moves a completed Todo out of completed when reopened."
+            ],
+            "given": "a planned Todo whose last remaining non-cancelled task has unchecked subtasks on a verified snapshot",
+            "name": "Automatic task and Todo completion",
+            "then": "the task automatically becomes done and the Todo automatically transitions to completed with completed_at set",
+            "when": "the last unchecked subtask is checked"
+          },
+          {
+            "and_also": [
+              "Clearing the failure automatically transitions the Todo back to planned or completed if all non-cancelled tasks are done and verified."
+            ],
+            "given": "a planned Todo with active or pending tasks",
+            "name": "Automatic failed state and recovery",
+            "then": "the Todo automatically transitions to failed while remaining editable and deletable",
+            "when": "a task is marked failed"
+          },
+          {
+            "and_also": [
+              "Unchecking Show New removes the New section and divider immediately while preserving scroll batching."
+            ],
+            "given": "new, planned, failed, and completed Todos",
+            "name": "Overview grouped Todos feed and Show New toggle",
+            "then": "Show New starts unchecked hiding new Todos, active planned/failed Todos appear above a horizontal divider and completed below without a progress ring, and checking Show New prepends new Todos above a top horizontal divider",
+            "when": "the user views Overview `/` and toggles the Show New checkbox"
+          },
+          {
+            "and_also": [
+              "Once `spec run` verifies the current snapshot, manual or automatic completion transitions the Todo to completed."
+            ],
+            "given": "a planned Todo whose non-cancelled tasks are all done on an unverified snapshot",
+            "name": "Verified spec run gate blocks premature Todo completion",
+            "then": "the Todo remains planned with explicit completion_blocked feedback and manual complete is rejected",
+            "when": "the last task becomes done or complete is invoked before `spec run` passes"
+          },
+          {
+            "and_also": [
+              "Cancelling a task excludes it from progress calculations and completion blockers."
+            ],
+            "given": "a planned Todo with a valid workflow_id per task",
+            "name": "Blocked approval link and cancelled task exclusion",
+            "then": "the blocked task surfaces its APR-### link in `/todos/{id}#plan` and `BLOCKED` badge on Overview, and cancelling an unnecessary task updates active progress without blocking completion",
+            "when": "an agent marks one task blocked with `--approval APR-054` and another task cancelled"
+          },
+          {
+            "and_also": [
+              "Customizing any of the three prompt templates in `/settings` immediately updates the copied text."
+            ],
+            "given": "A Todo in `/todos/{id}` transitioning from unplanned to planned and then having its notes edited",
+            "name": "Human Notes to Agent Plan flow and smart prompt copy",
+            "then": "The top bar shows the directional `Human Notes` -> `Agent Plan` flow with `Activity` and `Linked work` inside `Agent Plan`, and the smart copy button switches icons and copies the create, modify (ending in `:`), and notes-updated prompts accordingly",
+            "when": "The user switches views and clicks the smart Agent Prompt copy button in each state"
+          },
+          {
+            "and_also": [
+              "In the screenshot annotator, `Highlight` renders a distinct chisel-tip highlighter SVG icon clearly separated from `Pen`."
+            ],
+            "given": "An editable Todo with notes, live tab sharing, and multiple Todos on `/todos` and `/`",
+            "name": "Unified composer, LIVE capture frame, distinct Highlight icon, and Todo list metadata",
+            "then": "The composer integrates drag-and-drop under `Add text` and `Share tab` without a paperclip button, live sharing shows a red border with a flush top-left `LIVE` badge, `/todos` rows show task counts, percentage, and created/updated dates, and Overview rows show state-based dates",
+            "when": "The user opens `/todos`, starts tab sharing, opens the screenshot editor, and views Overview `/`"
+          },
+          {
+            "and_also": [
+              "Clicking a task workflow chip navigates to /workflows/{workflow_id}, and planned/completed/failed Todos open on Agent Plan by default."
+            ],
+            "given": "a Todo v2 plan whose tasks declare spec_ids referencing existing repository specifications",
+            "name": "PlanTask spec_ids validation, clickable spec chips, and E504 traceability",
+            "then": "unknown spec_ids are rejected on publish, valid spec_ids render as clickable /specs/{id} links inside each task card, and active (in_progress or done) tasks in open Todos satisfy E504 traceability for their declared specs",
+            "when": "the plan is published, viewed on /todos/{id}#plan, or validated by spec inspect / spec run"
+          }
+        ],
+        "spec_schema": "sdd-v1"
+      },
+      "policy": {
+        "mode": "mutable",
+        "reason": ""
+      },
+      "revision": 15,
+      "status": "active",
+      "timestamp": "2026-12-28T17:54:29.870281Z",
+      "title": "Multimedia Todos, plan publication and agent retrieval"
+    },
+    {
+      "approval_id": "APR-084",
+      "note": "",
+      "payload": {
+        "acceptance_criteria": [],
+        "assumptions": [],
+        "constraints": [],
+        "intent": "Turn ordered frontend observations into versioned plans and traceable completed work without advancing workflow gates.",
+        "notes": {},
+        "out_of_scope": [],
+        "requirements": [
+          {
+            "id": "R01",
+            "pattern": "ubiquitous",
+            "statement": "Each Todo MUST have a unique ID, nonblank title, ordered text and media blocks, a revision, and a state in (new, planned, failed, completed). Planned, failed, and completed records MUST have a published plan (macro-task) covering problem, outcome, and ordered tasks with unique IDs, a planning-time `workflow_id` (validated against configured Agent Workflows on new publications, backwards-compatible on persisted plans), statuses (pending, in_progress, blocked, done, failed, cancelled), optional `approval_id` (`APR-###`) on blocked tasks, unique per-task acceptance criteria, verification checks, and notes, and binary check/uncheck subtasks with composite <task-id>-<subtask-id> IDs. A PlanTask MUST NOT be done while any of its subtasks is unchecked; a completed Todo MUST have at least one non-cancelled task and all non-cancelled tasks done; a Todo with any failed task MUST be in state failed. Legacy v1 steps-based plans MUST remain readable."
+          },
+          {
+            "id": "R02",
+            "pattern": "event_driven",
+            "statement": "WHEN the user captures a page, the dashboard SHALL support annotation and automatic attachment, reordering and review from compact state lists."
+          },
+          {
+            "id": "R03",
+            "pattern": "ubiquitous",
+            "statement": "The CLI and dashboard SHALL share validated transitions, optional task and spec links, plan-only retrieval with managed paths, and state-filtered hybrid search with lexical fallback and an agent skill."
+          },
+          {
+            "id": "R04",
+            "pattern": "unwanted",
+            "statement": "IF a caller submits a stale revision or invalid link the service MUST reject the entire edit."
+          },
+          {
+            "id": "R05",
+            "pattern": "event_driven",
+            "statement": "WHEN a user searches Todos, the dashboard SHALL separate clearing the query from resetting submitted filters and provide full-width notes, plan sections and linked work with selectable task and spec suggestions."
+          },
+          {
+            "id": "R06",
+            "pattern": "event_driven",
+            "statement": "WHEN deletion is confirmed for an editable Todo at its current revision, the service MUST remove it from lookup, search and backlinks without reusing the ID or changing linked work."
+          },
+          {
+            "id": "R07",
+            "pattern": "event_driven",
+            "statement": "WHEN annotating a captured or imported image, users SHALL be able to place text, erase pen marks at different sizes and extend any edge with a chosen background while preserving edits on reopen."
+          },
+          {
+            "id": "R08",
+            "pattern": "event_driven",
+            "statement": "WHEN agents read or mutate a Todo, the CLI MUST return compact evidence by default with rendered media paths, ordered captions and numbered pins, omitting coordinates, layer data, upload logs and event history."
+          },
+          {
+            "id": "R09",
+            "pattern": "event_driven",
+            "statement": "WHEN editing notes, the dashboard SHALL center creation actions below navigation, confirm removal of nonempty blocks, auto-save edits without a manual Save now button, and announce persistence status, revision, and local timestamp."
+          },
+          {
+            "id": "R10",
+            "pattern": "event_driven",
+            "statement": "WHEN annotating images, users SHALL be able to crop or extend any edge reversibly, pan the image, move independent layers and edit formatted text on the canvas. Saving MUST preserve editable layers and export a flattened image."
+          },
+          {
+            "id": "R11",
+            "pattern": "event_driven",
+            "statement": "WHEN annotating a screenshot, the editor SHALL show dimmed image content outside the frame and a size-accurate eraser cursor without exporting these aids, and SHALL focus new text and select existing text on edit."
+          },
+          {
+            "id": "R12",
+            "pattern": "event_driven",
+            "statement": "WHEN dragging from empty space in Move layer mode, the editor SHALL preview a rectangle in any direction and select enclosed layers on release for joint movement and deletion with undo."
+          },
+          {
+            "id": "R13",
+            "pattern": "event_driven",
+            "statement": "WHEN viewing a Todo, the dashboard SHALL emphasize its title, offer explicit back navigation and copying of the ID and title, omit the New badge, and show the revision with the local date and time of the last persisted change."
+          },
+          {
+            "id": "R14",
+            "pattern": "event_driven",
+            "statement": "WHEN viewing a text-only note, the dashboard SHALL open it at a normally large default height with safe sanitized Markdown rendered by default (opening newly created empty notes in raw edit mode), provide a top-right icon-only button whose icon and accessible label switch by mode between raw Markdown editing and parsed rendering, and retain the centered bottom chevron toggle to shrink to compact height and restore large height independently without changing content or revision."
+          },
+          {
+            "id": "R15",
+            "pattern": "event_driven",
+            "statement": "WHEN the screenshot editor opens, it SHALL use equal viewport insets on all sides and fit the workspace into the space available below the controls. The workspace SHALL have no separate panel surface and SHALL scroll when zoomed beyond the visible area."
+          },
+          {
+            "id": "R16",
+            "pattern": "event_driven",
+            "statement": "WHEN viewing editable Todo notes, the dashboard SHALL display a persistent graphical hint that images and files can be dragged onto the page and show a distinct drag-over highlight while files are dragged over the page, suppressing drop cues when read-only, completed, or when the image editor is open."
+          },
+          {
+            "id": "R17",
+            "pattern": "event_driven",
+            "statement": "WHEN inspecting or updating published Todo plans, the Service Layer and CLI SHALL compute deterministic per-task completion percentages from subtasks and global plan completion percentages (excluding `cancelled` tasks from active denominators), and SHALL expose revision-checked fast CLI commands (spec todo plan tasks with optional --status and --task filters and deduplicated progress summary, spec todo plan next, batch spec todo plan task-status with --check-subtasks, --append-note, and --approval APR-###, and batch spec todo plan subtask returning compact mutation payloads) plus updated schema and synced agent skill documentation."
+          },
+          {
+            "id": "R18",
+            "pattern": "event_driven",
+            "statement": "WHEN viewing a Todo plan or Overview `/`, the dashboard SHALL render color-coded task cards (pending, in_progress, blocked with clickable `/approvals/APR-###` link, done, failed, cancelled) with `workflow_id` chips, per-task subtasks, acceptance, verification, notes, `completion_blocked` banners, and live circular progress rings on /todos/{id}, and SHALL display the grouped `Todos` infinite-scroll feed on Overview `/` with active (planned/failed/blocked) Todos above a horizontal divider, completed Todos below (showing only the `COMPLETED` badge without a circular progress ring), an unchecked-by-default `Show New` checkbox at top-right that prepends `new` Todos above a top horizontal divider, concise essential rows with circular progress rings for non-completed planned/failed Todos, and live refresh without altering the semantic snapshot."
+          },
+          {
+            "id": "R19",
+            "pattern": "event_driven",
+            "statement": "WHEN all subtasks of a non-failed, non-cancelled task are checked, the service SHALL automatically mark the task done and clear any `approval_id` (and reverting a subtask to unchecked SHALL move a done task back to in_progress); WHEN any task is failed, the Todo SHALL automatically transition to failed (remaining editable and deletable); WHEN all non-cancelled plan tasks become done (at least one) with no failed tasks, the Todo SHALL automatically transition to completed with completed_at set IF AND ONLY IF the current workspace snapshot is verified by `spec run` (`is_verified == true`), otherwise remaining `planned` with explicit `completion_blocked` feedback while manual complete MUST be rejected."
+          },
+          {
+            "id": "R20",
+            "pattern": "ubiquitous",
+            "statement": "Agents SHALL track non-trivial execution requests in Todos (Macro-Task -> Plan Tasks -> Subtasks) using the Todo CLI and Service Layer (`overview_feed`, `todo_feed`) while Agent Workflows serve as reusable process blueprints and stage gates (`spec workflow list`, `spec workflow show`); historical `TSK-###` workflow tasks, routes, and backlinks SHALL remain readable."
+          },
+          {
+            "id": "R21",
+            "pattern": "event_driven",
+            "statement": "WHEN viewing a Todo detail page (`/todos/{id}`), the navigation header SHALL render a directional `Human Notes` -> `Agent Plan` workflow bar (moving `Activity` and `Linked work` into dedicated boxes inside `Agent Plan`) and a single context-aware Agent Prompt copy button adjacent to `Agent Plan` with two distinct coherent icons and three configurable prompt states (`create` when no plan exists, `modify` ending in `:` when a plan exists with unchanged notes, and `update` when notes changed after publication / `review_changes` is true) backed by `/settings` templates and manual clipboard fallback."
+          },
+          {
+            "id": "R22",
+            "pattern": "event_driven",
+            "statement": "WHEN authoring notes or capturing/annotating media in a Todo, the composer SHALL integrate the drag-and-drop / click-to-browse button directly beneath `Add text` and `Share tab` (omitting the redundant paperclip upload button), the active tab-sharing preview SHALL frame the video with a crisp red border and flush top-left `LIVE` badge (WCAG 2.1 AA in Light and Dark themes), and the screenshot annotator SHALL render a distinct chisel-tip highlighter SVG icon clearly differentiated from `Pen`."
+          },
+          {
+            "id": "R23",
+            "pattern": "ubiquitous",
+            "statement": "The `/todos` list rows and `find_todos()` projection SHALL display per-Todo task completion counts and percentages adjacent to the title alongside right-aligned creation and last-modified timestamps, and `_overview_entry()` SHALL expose `created_at` and `completed_at` so Overview Todos rows display state-appropriate dates."
+          },
+          {
+            "id": "R24",
+            "pattern": "ubiquitous",
+            "statement": "Every v2 Todo PlanTask SHALL support an optional list of referenced specification IDs (spec_ids) validated against existing repository specification nodes on plan publication, exposed in Todo plan CLI commands and JSON schema (spec schema --kind todo-plan), rendered as clickable /specs/{id} chips with inline editing on /todos/{id}#plan, and consumed by the E504 backward-chaining traceability gate; PlanTask workflow chips SHALL navigate directly to /workflows/{workflow_id}, and opening /todos/{id} for planned, completed, or failed Todos without a block anchor SHALL default to Agent Plan."
+          },
+          {
+            "id": "R25",
+            "pattern": "event_driven",
+            "statement": "WHEN a HITL approval request (APR-###) is approved via ApprovalService, TodoService SHALL automatically unblock every blocked PlanTask across open (planned or failed) Todos whose approval_id matches APR-### by transitioning task status to in_progress, clearing approval_id, and recording an activity entry without mutating the semantic workspace snapshot, while leaving rejected/changes-requested tickets and unrelated approval_ids untouched."
+          }
+        ],
+        "scenarios": [
+          {
+            "and_also": [],
+            "given": "a new Todo",
+            "name": "Publish",
+            "then": "the Todo becomes planned and the agent can read just the plan",
+            "when": "a valid plan is published"
+          },
+          {
+            "and_also": [],
+            "given": "a completed Todo",
+            "name": "Reopen",
+            "then": "the published plan is retained and linked workflows stay unchanged",
+            "when": "the user reopens it"
+          },
+          {
+            "and_also": [],
+            "given": "an editable Todo",
+            "name": "Cancel deletion",
+            "then": "the Todo remains available with the same revision",
+            "when": "the user cancels the delete dialog"
+          },
+          {
+            "and_also": [],
+            "given": "a saved cropped screenshot with a text layer",
+            "name": "Edit after cropping",
+            "then": "the hidden pixels are available and the text remains movable",
+            "when": "the editor reopens and the user expands a cropped edge"
+          },
+          {
+            "and_also": [
+              "The exported image contains neither the rectangle nor the cropped margins."
+            ],
+            "given": "Two boxes inside a cropped screenshot",
+            "name": "Select a group without drawing on the image",
+            "then": "Both boxes move together and undo restores their positions",
+            "when": "The user drags a rectangle around both and releases, then moves the selection"
+          },
+          {
+            "and_also": [
+              "If clipboard access fails, the same reference is available for manual copying."
+            ],
+            "given": "A Todo with a saved title",
+            "name": "Reference a Todo in chat",
+            "then": "The clipboard contains the Todo ID and title and the revision stays unchanged",
+            "when": "The reader copies the reference"
+          },
+          {
+            "and_also": [
+              "Media captions and the other note keep their original height."
+            ],
+            "given": "Two text notes and an image",
+            "name": "Expand a text note for writing",
+            "then": "The arrow reverses, the original height returns and the selection is preserved",
+            "when": "The user expands one note and collapses it again"
+          },
+          {
+            "and_also": [
+              "Crop handles remain reachable at fit size and the canvas can scroll when zoomed."
+            ],
+            "given": "A square screenshot in the editor",
+            "name": "Use the available screenshot editing space",
+            "then": "The whole image fits the available workspace at its original aspect ratio",
+            "when": "The user fits the image and changes the viewport size"
+          },
+          {
+            "and_also": [],
+            "given": "a new Todo",
+            "name": "Plan tasks and subtasks",
+            "then": "the plan stores isolated per-task metadata, rejects invalid composite subtask IDs, and migrates legacy v1 steps plans losslessly",
+            "when": "a v2 plan with tasks, per-task acceptance/verification/notes, and composite-ID subtasks is published"
+          },
+          {
+            "and_also": [],
+            "given": "a planned Todo with tasks and subtasks",
+            "name": "Fast CLI status updates",
+            "then": "statuses and subtask checkmarks update atomically with recalculated per-task and global progress percentages while stale revisions are rejected",
+            "when": "an agent runs spec todo plan tasks, task-status, and subtask with the current revision"
+          },
+          {
+            "and_also": [],
+            "given": "a Todo with a nonempty Markdown text note",
+            "name": "Markdown toggle and default large note",
+            "then": "parsed sanitized Markdown renders by default at a large height, the icon toggles between raw Markdown and parsed rendering, and the chevron shrinks and restores height without altering content or revision",
+            "when": "the user opens the note and clicks the top-right icon-only toggle or the bottom chevron"
+          },
+          {
+            "and_also": [],
+            "given": "an editable Todo notes page",
+            "name": "Drag and drop cue",
+            "then": "a persistent hint and active drag-over highlight guide the drop and the image is appended without showing cues in read-only, completed, or editor-open states",
+            "when": "a user drags an image file over the page and drops it"
+          },
+          {
+            "and_also": [],
+            "given": "a planned Todo with an in_progress task and checked subtasks",
+            "name": "Active plan box on Overview and Workflows",
+            "then": "Overview `/` displays active Todos with circular progress rings above completed Todos, updates live without changing the semantic snapshot, and keeps `/workflows` focused on Agent Workflow blueprints",
+            "when": "the user views / and /workflows or updates a subtask via CLI"
+          },
+          {
+            "and_also": [],
+            "given": "a planned Todo with multiple tasks and subtasks",
+            "name": "Circular progress rings and batch CLI updates",
+            "then": "compact deduplicated JSON responses return updated progress atomically, and /todos/{id}#plan and / render accessible circular progress rings with centered completion percentages for active items",
+            "when": "an agent inspects spec todo plan next and runs batch task-status (--check-subtasks, --append-note) or batch subtask updates"
+          },
+          {
+            "and_also": [
+              "Unchecking a subtask reverts a done task back to in_progress and moves a completed Todo out of completed when reopened."
+            ],
+            "given": "a planned Todo whose last remaining non-cancelled task has unchecked subtasks on a verified snapshot",
+            "name": "Automatic task and Todo completion",
+            "then": "the task automatically becomes done and the Todo automatically transitions to completed with completed_at set",
+            "when": "the last unchecked subtask is checked"
+          },
+          {
+            "and_also": [
+              "Clearing the failure automatically transitions the Todo back to planned or completed if all non-cancelled tasks are done and verified."
+            ],
+            "given": "a planned Todo with active or pending tasks",
+            "name": "Automatic failed state and recovery",
+            "then": "the Todo automatically transitions to failed while remaining editable and deletable",
+            "when": "a task is marked failed"
+          },
+          {
+            "and_also": [
+              "Unchecking Show New removes the New section and divider immediately while preserving scroll batching."
+            ],
+            "given": "new, planned, failed, and completed Todos",
+            "name": "Overview grouped Todos feed and Show New toggle",
+            "then": "Show New starts unchecked hiding new Todos, active planned/failed Todos appear above a horizontal divider and completed below without a progress ring, and checking Show New prepends new Todos above a top horizontal divider",
+            "when": "the user views Overview `/` and toggles the Show New checkbox"
+          },
+          {
+            "and_also": [
+              "Once `spec run` verifies the current snapshot, manual or automatic completion transitions the Todo to completed."
+            ],
+            "given": "a planned Todo whose non-cancelled tasks are all done on an unverified snapshot",
+            "name": "Verified spec run gate blocks premature Todo completion",
+            "then": "the Todo remains planned with explicit completion_blocked feedback and manual complete is rejected",
+            "when": "the last task becomes done or complete is invoked before `spec run` passes"
+          },
+          {
+            "and_also": [
+              "Cancelling a task excludes it from progress calculations and completion blockers."
+            ],
+            "given": "a planned Todo with a valid workflow_id per task",
+            "name": "Blocked approval link and cancelled task exclusion",
+            "then": "the blocked task surfaces its APR-### link in `/todos/{id}#plan` and `BLOCKED` badge on Overview, and cancelling an unnecessary task updates active progress without blocking completion",
+            "when": "an agent marks one task blocked with `--approval APR-054` and another task cancelled"
+          },
+          {
+            "and_also": [
+              "Customizing any of the three prompt templates in `/settings` immediately updates the copied text."
+            ],
+            "given": "A Todo in `/todos/{id}` transitioning from unplanned to planned and then having its notes edited",
+            "name": "Human Notes to Agent Plan flow and smart prompt copy",
+            "then": "The top bar shows the directional `Human Notes` -> `Agent Plan` flow with `Activity` and `Linked work` inside `Agent Plan`, and the smart copy button switches icons and copies the create, modify (ending in `:`), and notes-updated prompts accordingly",
+            "when": "The user switches views and clicks the smart Agent Prompt copy button in each state"
+          },
+          {
+            "and_also": [
+              "In the screenshot annotator, `Highlight` renders a distinct chisel-tip highlighter SVG icon clearly separated from `Pen`."
+            ],
+            "given": "An editable Todo with notes, live tab sharing, and multiple Todos on `/todos` and `/`",
+            "name": "Unified composer, LIVE capture frame, distinct Highlight icon, and Todo list metadata",
+            "then": "The composer integrates drag-and-drop under `Add text` and `Share tab` without a paperclip button, live sharing shows a red border with a flush top-left `LIVE` badge, `/todos` rows show task counts, percentage, and created/updated dates, and Overview rows show state-based dates",
+            "when": "The user opens `/todos`, starts tab sharing, opens the screenshot editor, and views Overview `/`"
+          },
+          {
+            "and_also": [
+              "Clicking a task workflow chip navigates to /workflows/{workflow_id}, and planned/completed/failed Todos open on Agent Plan by default."
+            ],
+            "given": "a Todo v2 plan whose tasks declare spec_ids referencing existing repository specifications",
+            "name": "PlanTask spec_ids validation, clickable spec chips, and E504 traceability",
+            "then": "unknown spec_ids are rejected on publish, valid spec_ids render as clickable /specs/{id} links inside each task card, and active (in_progress or done) tasks in open Todos satisfy E504 traceability for their declared specs",
+            "when": "the plan is published, viewed on /todos/{id}#plan, or validated by spec inspect / spec run"
+          },
+          {
+            "and_also": [
+              "Rejecting or requesting changes on APR-076 leaves its linked task blocked."
+            ],
+            "given": "An open Todo has a PlanTask in blocked status referencing APR-075 and another blocked task referencing APR-076",
+            "name": "Auto-unblock blocked PlanTask on HITL approval",
+            "then": "The task referencing APR-075 automatically transitions to in_progress with approval_id cleared and an activity entry recorded, the task referencing APR-076 stays blocked, and compute_snapshot() remains unchanged",
+            "when": "The user approves APR-075 via /approvals or spec approvals approve APR-075"
+          }
+        ],
+        "spec_schema": "sdd-v1"
+      },
+      "policy": {
+        "mode": "mutable",
+        "reason": ""
+      },
+      "revision": 16,
+      "status": "active",
+      "timestamp": "2026-12-28T18:45:23.491001Z",
+      "title": "Multimedia Todos, plan publication and agent retrieval"
     }
   ],
   "id": "S044",
@@ -666,7 +3238,7 @@
       {
         "id": "R01",
         "pattern": "ubiquitous",
-        "statement": "Each Todo MUST have a unique ID, nonblank title, ordered text and media blocks and a revision. Planned and completed records MUST have a published plan covering problem, outcome, steps, acceptance and verification."
+        "statement": "Each Todo MUST have a unique ID, nonblank title, ordered text and media blocks, a revision, and a state in (new, planned, failed, completed). Planned, failed, and completed records MUST have a published plan (macro-task) covering problem, outcome, and ordered tasks with unique IDs, a planning-time `workflow_id` (validated against configured Agent Workflows on new publications, backwards-compatible on persisted plans), statuses (pending, in_progress, blocked, done, failed, cancelled), optional `approval_id` (`APR-###`) on blocked tasks, unique per-task acceptance criteria, verification checks, and notes, and binary check/uncheck subtasks with composite <task-id>-<subtask-id> IDs. A PlanTask MUST NOT be done while any of its subtasks is unchecked; a completed Todo MUST have at least one non-cancelled task and all non-cancelled tasks done; a Todo with any failed task MUST be in state failed. Legacy v1 steps-based plans MUST remain readable."
       },
       {
         "id": "R02",
@@ -706,7 +3278,7 @@
       {
         "id": "R09",
         "pattern": "event_driven",
-        "statement": "WHEN editing notes, the dashboard SHALL center creation actions below navigation, confirm removal of nonempty blocks and announce successful manual saves."
+        "statement": "WHEN editing notes, the dashboard SHALL center creation actions below navigation, confirm removal of nonempty blocks, auto-save edits without a manual Save now button, and announce persistence status, revision, and local timestamp."
       },
       {
         "id": "R10",
@@ -731,12 +3303,62 @@
       {
         "id": "R14",
         "pattern": "event_driven",
-        "statement": "WHEN a reader toggles the centered chevron below a text-only note, only that field SHALL switch between its original height and four times that height without changing content or revision."
+        "statement": "WHEN viewing a text-only note, the dashboard SHALL open it at a normally large default height with safe sanitized Markdown rendered by default (opening newly created empty notes in raw edit mode), provide a top-right icon-only button whose icon and accessible label switch by mode between raw Markdown editing and parsed rendering, and retain the centered bottom chevron toggle to shrink to compact height and restore large height independently without changing content or revision."
       },
       {
         "id": "R15",
         "pattern": "event_driven",
         "statement": "WHEN the screenshot editor opens, it SHALL use equal viewport insets on all sides and fit the workspace into the space available below the controls. The workspace SHALL have no separate panel surface and SHALL scroll when zoomed beyond the visible area."
+      },
+      {
+        "id": "R16",
+        "pattern": "event_driven",
+        "statement": "WHEN viewing editable Todo notes, the dashboard SHALL display a persistent graphical hint that images and files can be dragged onto the page and show a distinct drag-over highlight while files are dragged over the page, suppressing drop cues when read-only, completed, or when the image editor is open."
+      },
+      {
+        "id": "R17",
+        "pattern": "event_driven",
+        "statement": "WHEN inspecting or updating published Todo plans, the Service Layer and CLI SHALL compute deterministic per-task completion percentages from subtasks and global plan completion percentages (excluding `cancelled` tasks from active denominators), and SHALL expose revision-checked fast CLI commands (spec todo plan tasks with optional --status and --task filters and deduplicated progress summary, spec todo plan next, batch spec todo plan task-status with --check-subtasks, --append-note, and --approval APR-###, and batch spec todo plan subtask returning compact mutation payloads) plus updated schema and synced agent skill documentation."
+      },
+      {
+        "id": "R18",
+        "pattern": "event_driven",
+        "statement": "WHEN viewing a Todo plan or Overview `/`, the dashboard SHALL render color-coded task cards (pending, in_progress, blocked with clickable `/approvals/APR-###` link, done, failed, cancelled) with `workflow_id` chips, per-task subtasks, acceptance, verification, notes, `completion_blocked` banners, and live circular progress rings on /todos/{id}, and SHALL display the grouped `Todos` infinite-scroll feed on Overview `/` with active (planned/failed/blocked) Todos above a horizontal divider, completed Todos below (showing only the `COMPLETED` badge without a circular progress ring), an unchecked-by-default `Show New` checkbox at top-right that prepends `new` Todos above a top horizontal divider, concise essential rows with circular progress rings for non-completed planned/failed Todos, and live refresh without altering the semantic snapshot."
+      },
+      {
+        "id": "R19",
+        "pattern": "event_driven",
+        "statement": "WHEN all subtasks of a non-failed, non-cancelled task are checked, the service SHALL automatically mark the task done and clear any `approval_id` (and reverting a subtask to unchecked SHALL move a done task back to in_progress); WHEN any task is failed, the Todo SHALL automatically transition to failed (remaining editable and deletable); WHEN all non-cancelled plan tasks become done (at least one) with no failed tasks, the Todo SHALL automatically transition to completed with completed_at set IF AND ONLY IF the current workspace snapshot is verified by `spec run` (`is_verified == true`), otherwise remaining `planned` with explicit `completion_blocked` feedback while manual complete MUST be rejected."
+      },
+      {
+        "id": "R20",
+        "pattern": "ubiquitous",
+        "statement": "Agents SHALL track non-trivial execution requests in Todos (Macro-Task -> Plan Tasks -> Subtasks) using the Todo CLI and Service Layer (`overview_feed`, `todo_feed`) while Agent Workflows serve as reusable process blueprints and stage gates (`spec workflow list`, `spec workflow show`); historical `TSK-###` workflow tasks, routes, and backlinks SHALL remain readable."
+      },
+      {
+        "id": "R21",
+        "pattern": "event_driven",
+        "statement": "WHEN viewing a Todo detail page (`/todos/{id}`), the navigation header SHALL render a directional `Human Notes` -> `Agent Plan` workflow bar (moving `Activity` and `Linked work` into dedicated boxes inside `Agent Plan`) and a single context-aware Agent Prompt copy button adjacent to `Agent Plan` with one distinct coherent icon per state and three configurable prompt states (`create` when no plan exists, `implement` when a plan is ready with unchanged notes, and `modify` ending in `:` when notes changed after publication / `review_changes` is true or the Todo is completed) backed by `/settings` templates and manual clipboard fallback."
+      },
+      {
+        "id": "R22",
+        "pattern": "event_driven",
+        "statement": "WHEN authoring notes or capturing/annotating media in a Todo, the composer SHALL integrate the drag-and-drop / click-to-browse button directly beneath `Add text` and `Share tab` (omitting the redundant paperclip upload button), the active tab-sharing preview SHALL frame the video with a crisp red border and flush top-left `LIVE` badge (WCAG 2.1 AA in Light and Dark themes), and the screenshot annotator SHALL render a distinct chisel-tip highlighter SVG icon clearly differentiated from `Pen`."
+      },
+      {
+        "id": "R23",
+        "pattern": "ubiquitous",
+        "statement": "The `/todos` list rows and `find_todos()` projection SHALL display per-Todo task completion counts and percentages adjacent to the title alongside right-aligned creation and last-modified timestamps, and `_overview_entry()` SHALL expose `created_at` and `completed_at` so Overview Todos rows display state-appropriate dates."
+      },
+      {
+        "id": "R24",
+        "pattern": "ubiquitous",
+        "statement": "Every v2 Todo PlanTask SHALL support an optional list of referenced specification IDs (spec_ids) validated against existing repository specification nodes on plan publication, exposed in Todo plan CLI commands and JSON schema (spec schema --kind todo-plan), rendered as clickable /specs/{id} chips with inline editing on /todos/{id}#plan, and consumed by the E504 backward-chaining traceability gate; PlanTask workflow chips SHALL navigate directly to /workflows/{workflow_id}, and opening /todos/{id} for planned, completed, or failed Todos without a block anchor SHALL default to Agent Plan."
+      },
+      {
+        "id": "R25",
+        "pattern": "event_driven",
+        "statement": "WHEN a HITL approval request (APR-###) is approved via ApprovalService, TodoService SHALL automatically unblock every blocked PlanTask across open (planned or failed) Todos whose approval_id matches APR-### by transitioning task status to in_progress, clearing approval_id, and recording an activity entry without mutating the semantic workspace snapshot, while leaving rejected/changes-requested tickets and unrelated approval_ids untouched."
       }
     ],
     "scenarios": [
@@ -803,6 +3425,129 @@
         "name": "Use the available screenshot editing space",
         "then": "The whole image fits the available workspace at its original aspect ratio",
         "when": "The user fits the image and changes the viewport size"
+      },
+      {
+        "and_also": [],
+        "given": "a new Todo",
+        "name": "Plan tasks and subtasks",
+        "then": "the plan stores isolated per-task metadata, rejects invalid composite subtask IDs, and migrates legacy v1 steps plans losslessly",
+        "when": "a v2 plan with tasks, per-task acceptance/verification/notes, and composite-ID subtasks is published"
+      },
+      {
+        "and_also": [],
+        "given": "a planned Todo with tasks and subtasks",
+        "name": "Fast CLI status updates",
+        "then": "statuses and subtask checkmarks update atomically with recalculated per-task and global progress percentages while stale revisions are rejected",
+        "when": "an agent runs spec todo plan tasks, task-status, and subtask with the current revision"
+      },
+      {
+        "and_also": [],
+        "given": "a Todo with a nonempty Markdown text note",
+        "name": "Markdown toggle and default large note",
+        "then": "parsed sanitized Markdown renders by default at a large height, the icon toggles between raw Markdown and parsed rendering, and the chevron shrinks and restores height without altering content or revision",
+        "when": "the user opens the note and clicks the top-right icon-only toggle or the bottom chevron"
+      },
+      {
+        "and_also": [],
+        "given": "an editable Todo notes page",
+        "name": "Drag and drop cue",
+        "then": "a persistent hint and active drag-over highlight guide the drop and the image is appended without showing cues in read-only, completed, or editor-open states",
+        "when": "a user drags an image file over the page and drops it"
+      },
+      {
+        "and_also": [],
+        "given": "a planned Todo with an in_progress task and checked subtasks",
+        "name": "Active plan box on Overview and Workflows",
+        "then": "Overview `/` displays active Todos with circular progress rings above completed Todos, updates live without changing the semantic snapshot, and keeps `/workflows` focused on Agent Workflow blueprints",
+        "when": "the user views / and /workflows or updates a subtask via CLI"
+      },
+      {
+        "and_also": [],
+        "given": "a planned Todo with multiple tasks and subtasks",
+        "name": "Circular progress rings and batch CLI updates",
+        "then": "compact deduplicated JSON responses return updated progress atomically, and /todos/{id}#plan and / render accessible circular progress rings with centered completion percentages for active items",
+        "when": "an agent inspects spec todo plan next and runs batch task-status (--check-subtasks, --append-note) or batch subtask updates"
+      },
+      {
+        "and_also": [
+          "Unchecking a subtask reverts a done task back to in_progress and moves a completed Todo out of completed when reopened."
+        ],
+        "given": "a planned Todo whose last remaining non-cancelled task has unchecked subtasks on a verified snapshot",
+        "name": "Automatic task and Todo completion",
+        "then": "the task automatically becomes done and the Todo automatically transitions to completed with completed_at set",
+        "when": "the last unchecked subtask is checked"
+      },
+      {
+        "and_also": [
+          "Clearing the failure automatically transitions the Todo back to planned or completed if all non-cancelled tasks are done and verified."
+        ],
+        "given": "a planned Todo with active or pending tasks",
+        "name": "Automatic failed state and recovery",
+        "then": "the Todo automatically transitions to failed while remaining editable and deletable",
+        "when": "a task is marked failed"
+      },
+      {
+        "and_also": [
+          "Unchecking Show New removes the New section and divider immediately while preserving scroll batching."
+        ],
+        "given": "new, planned, failed, and completed Todos",
+        "name": "Overview grouped Todos feed and Show New toggle",
+        "then": "Show New starts unchecked hiding new Todos, active planned/failed Todos appear above a horizontal divider and completed below without a progress ring, and checking Show New prepends new Todos above a top horizontal divider",
+        "when": "the user views Overview `/` and toggles the Show New checkbox"
+      },
+      {
+        "and_also": [
+          "Once `spec run` verifies the current snapshot, manual or automatic completion transitions the Todo to completed."
+        ],
+        "given": "a planned Todo whose non-cancelled tasks are all done on an unverified snapshot",
+        "name": "Verified spec run gate blocks premature Todo completion",
+        "then": "the Todo remains planned with explicit completion_blocked feedback and manual complete is rejected",
+        "when": "the last task becomes done or complete is invoked before `spec run` passes"
+      },
+      {
+        "and_also": [
+          "Cancelling a task excludes it from progress calculations and completion blockers."
+        ],
+        "given": "a planned Todo with a valid workflow_id per task",
+        "name": "Blocked approval link and cancelled task exclusion",
+        "then": "the blocked task surfaces its APR-### link in `/todos/{id}#plan` and `BLOCKED` badge on Overview, and cancelling an unnecessary task updates active progress without blocking completion",
+        "when": "an agent marks one task blocked with `--approval APR-054` and another task cancelled"
+      },
+      {
+        "and_also": [
+          "Customizing any of the three prompt templates in `/settings` immediately updates the copied text."
+        ],
+        "given": "A Todo in `/todos/{id}` transitioning from unplanned to planned and then having its notes edited",
+        "name": "Human Notes to Agent Plan flow and smart prompt copy",
+        "then": "The top bar shows the directional `Human Notes` -> `Agent Plan` flow with `Activity` and `Linked work` inside `Agent Plan`, and the smart copy button switches icons and copies the create, implement, and modify (ending in `:`) prompts accordingly",
+        "when": "The user switches views and clicks the smart Agent Prompt copy button in each state"
+      },
+      {
+        "and_also": [
+          "In the screenshot annotator, `Highlight` renders a distinct chisel-tip highlighter SVG icon clearly separated from `Pen`."
+        ],
+        "given": "An editable Todo with notes, live tab sharing, and multiple Todos on `/todos` and `/`",
+        "name": "Unified composer, LIVE capture frame, distinct Highlight icon, and Todo list metadata",
+        "then": "The composer integrates drag-and-drop under `Add text` and `Share tab` without a paperclip button, live sharing shows a red border with a flush top-left `LIVE` badge, `/todos` rows show task counts, percentage, and created/updated dates, and Overview rows show state-based dates",
+        "when": "The user opens `/todos`, starts tab sharing, opens the screenshot editor, and views Overview `/`"
+      },
+      {
+        "and_also": [
+          "Clicking a task workflow chip navigates to /workflows/{workflow_id}, and planned/completed/failed Todos open on Agent Plan by default."
+        ],
+        "given": "a Todo v2 plan whose tasks declare spec_ids referencing existing repository specifications",
+        "name": "PlanTask spec_ids validation, clickable spec chips, and E504 traceability",
+        "then": "unknown spec_ids are rejected on publish, valid spec_ids render as clickable /specs/{id} links inside each task card, and active (in_progress or done) tasks in open Todos satisfy E504 traceability for their declared specs",
+        "when": "the plan is published, viewed on /todos/{id}#plan, or validated by spec inspect / spec run"
+      },
+      {
+        "and_also": [
+          "Rejecting or requesting changes on APR-076 leaves its linked task blocked."
+        ],
+        "given": "An open Todo has a PlanTask in blocked status referencing APR-075 and another blocked task referencing APR-076",
+        "name": "Auto-unblock blocked PlanTask on HITL approval",
+        "then": "The task referencing APR-075 automatically transitions to in_progress with approval_id cleared and an activity entry recorded, the task referencing APR-076 stays blocked, and compute_snapshot() remains unchanged",
+        "when": "The user approves APR-075 via /approvals or spec approvals approve APR-075"
       }
     ],
     "spec_schema": "sdd-v1"
@@ -812,10 +3557,10 @@
     "reason": ""
   },
   "provenance": "agent",
-  "revision": 7,
+  "revision": 17,
   "schema_version": 1,
   "scope": "groundcontrol.todos",
   "status": "active",
   "title": "Multimedia Todos, plan publication and agent retrieval",
-  "updated_at": "2026-12-17T17:28:40.419682Z"
+  "updated_at": "2026-12-28T18:45:23.491012Z"
 }

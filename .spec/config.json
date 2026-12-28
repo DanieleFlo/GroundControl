@@ -7,6 +7,7 @@
     "spec_modification": "approval_gated",
     "workflow_human_gate": "approval_gated"
   },
+  "complexity_limit": 85,
   "default_policy": "mutable",
   "description": "Machine-first infrastructure for AI-assisted software development with structured specs, Lean 4 formalization, continuous verification, HITL approvals, and NiceGUI dashboard.",
   "docs_dir": "docs",
@@ -19,11 +20,30 @@
     "output_dimensionality": 768,
     "provider": "google-genai"
   },
-  "exclusions": [],
+  "exclusions": [
+    {
+      "applies_to": "all",
+      "created_at": "2026-12-28T17:31:00.617077Z",
+      "created_by": "agent",
+      "enabled": true,
+      "id": "EXC-001",
+      "kind": "path_glob",
+      "pattern": "src/groundcontrol/dashboard/assets/js/vendor/**",
+      "reason": "TD-0022: Exclude third-party vendored ELK layout bundle (elk.bundled.js) from frontend asset coverage and search"
+    }
+  ],
   "formal_dir": "formal",
+  "manage_agents_md": true,
   "project_name": "GroundControl",
   "require_lean": true,
   "require_sdd_schema": true,
+  "require_todo_traceability": true,
+  "required_coverage_extensions": [
+    ".py",
+    ".js",
+    ".css",
+    ".html"
+  ],
   "required_coverage_paths": [
     "src/groundcontrol"
   ],

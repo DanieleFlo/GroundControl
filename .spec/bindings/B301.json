@@ -1,0 +1,18 @@
+{
+  "ast_hash": "fb1829df6597aadc34cb3f1e45997da954b5cb45af1c748b1228497352488192",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B301",
+  "kind": "function",
+  "language": "python",
+  "line_end": 156,
+  "line_start": 113,
+  "path": "src/groundcontrol/ir/todos.py",
+  "qualified_name": "groundcontrol.ir.todos.migrate_legacy_plan",
+  "signature_hash": "fba936e0e8a8b2a21824499e928b65557b0a7286d3fbe91747e4307f37652dd3",
+  "source_hash": "7242c9dddaf9d364354079495508d985aedaca5a99c4411c91965543f1ab320e",
+  "spec_id": "S044",
+  "status": "resolved",
+  "updated_at": "2026-12-28T17:36:21.850838Z"
+}

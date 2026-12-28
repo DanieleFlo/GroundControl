@@ -1,0 +1,23 @@
+{
+  "created_at": "2026-12-28T16:52:30.545799Z",
+  "history": [],
+  "id": "THM062",
+  "kind": "theorem",
+  "payload": {
+    "lean_theorem": "GroundControl.Flows.flow_and_preferences_snapshot_invariant",
+    "module": "GroundControl.Flows",
+    "path": "formal/GroundControl/Flows.lean",
+    "statement": "Proves mutating flows, favorite IDs, or flow prompt templates preserves the authoritative workspace snapshot digest."
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "groundcontrol.formal.s054",
+  "status": "active",
+  "title": "Project Flows, favorites, and flow prompts leave computeSnapshot invariant",
+  "updated_at": "2026-12-28T16:52:30.545809Z"
+}

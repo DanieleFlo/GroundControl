@@ -1,0 +1,18 @@
+{
+  "ast_hash": "13ef7b735cbfc4a1eae4320a51705db86efb3de7ce73b8dbee26b9c243446719",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B348",
+  "kind": "asset",
+  "language": "html",
+  "line_end": 46,
+  "line_start": 1,
+  "path": "src/groundcontrol/services/templates/report.html",
+  "qualified_name": "src/groundcontrol/services/templates/report.html",
+  "signature_hash": "6766002bdcd0a1cda84874096e30d5a53e538c101c4b254345187d3f3b719cee",
+  "source_hash": "04a7c641d333e31c0dd3d1e53b45dbd7f69da173647df49e426504ebe303dbc2",
+  "spec_id": "S019",
+  "status": "resolved",
+  "updated_at": "2026-12-28T17:35:31.648796Z"
+}

@@ -27,7 +27,7 @@ Formal models and proofs for GroundControl's machine-first CLI contract:
 
 ## Module Connections
 - Imports: `GroundControl.Core` (`FM001`)
-- Formalizes: `S008`, `S020`, `S025`, `S028`, `S029`
+- Formalizes: `S008`, `S020`, `S025`, `S028`, `S029`, `S055`, `S056`, `S057`, `S059`
 -/
 
 namespace GroundControl.Cli
@@ -66,13 +66,26 @@ def buildCliResponse (outcome : CliOutcome) : CliResponse :=
   { schemaVersion := 1, ok := outcome.isOk, exitCode := outcome.toExitCode }
 
 /-- `THM008` (`S008`): Every machine-first CLI envelope emits `schema_version = 1`, maps
-    `exitCode = 0` strictly iff `ok = true`, and maps `approvalPending` to non-zero exit code `3`. -/
+    `exitCode = 0` strictly iff `ok = true`, maps `approvalPending` to exit code `3`, and maps
+    `verificationFailed` to exit code `4` (`S056`). -/
 theorem cli_envelope_well_formed (outcome : CliOutcome) :
     (buildCliResponse outcome).schemaVersion = 1 ∧
     ((buildCliResponse outcome).exitCode = 0 ↔ (buildCliResponse outcome).ok = true) ∧
-    (buildCliResponse .approvalPending).exitCode = 3 := by
+    (buildCliResponse .approvalPending).exitCode = 3 ∧
+    (buildCliResponse .verificationFailed).exitCode = 4 := by
   unfold buildCliResponse
   cases outcome <;> simp [CliOutcome.isOk, CliOutcome.toExitCode]
+
+/-- Outcome of `spec node update` after an accepted patch, by whether it still waits for approval. -/
+def nodeUpdateOutcome (pending : Bool) : CliOutcome :=
+  if pending then .approvalPending else .success
+
+/-- `THM068` (`S059`): `spec node update` exits with code `3` exactly while its change is pending
+    approval, and with code `0` once it is applied. -/
+theorem node_update_exit_code_reports_pending (pending : Bool) :
+    ((nodeUpdateOutcome pending).toExitCode = 3 ↔ pending = true) ∧
+    ((nodeUpdateOutcome pending).toExitCode = 0 ↔ pending = false) := by
+  cases pending <;> simp [nodeUpdateOutcome, CliOutcome.toExitCode]
 
 /-! ## 2. Side-Effect-Free `spec inspect` & Three-Dimension Coverage (`S020`) -/
 

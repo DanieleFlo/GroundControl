@@ -3,18 +3,18 @@ id: S007
 kind: spec
 category: entities
 scope: groundcontrol.dashboard
-revision: 15
+revision: 20
 status: active
 effective_policy: mutable
 policy_source: S007
-snapshot: 2ced834c1458
+snapshot: 16c4736785b7
 ---
 
 # S007 — Optional NiceGUI Frontend Dashboard
 
 Provide a local-first NiceGUI human supervision dashboard with bounded navigation, compact Overview, Settings and Complexity explorers, live source inspection, exclusions management and non-destructive real-time live sync.
 
-- **Kind:** `spec` | **Status:** `active` | **Revision:** `15`
+- **Kind:** `spec` | **Status:** `active` | **Revision:** `20`
 - **Scope:** `groundcontrol.dashboard` | **Effective Policy:** `mutable` (from `S007`)
 
 ## Purpose
@@ -36,7 +36,7 @@ The dashboard SHALL be installable as optional extra `groundcontrol[ui]`, bind t
 
 ### Requirement: REQ-02 (`ubiquitous`)
 
-Dashboard pages MUST keep long lists inside bounded viewport containers using search, collapsible grouping, pagination, a single-workflow selector, or scroll-triggered batched loading. The Overview workflow task feed uses continuous scrolling through retained loaded batches as specified in REQ-26.
+Dashboard pages MUST keep long lists inside bounded viewport containers using search, collapsible grouping, pagination, a single-workflow selector, or scroll-triggered batched loading. The Overview Todos feed uses continuous scrolling through retained loaded batches as specified in REQ-26.
 
 ### Requirement: REQ-03 (`ubiquitous`)
 
@@ -52,31 +52,15 @@ When `.spec/`, `formal/**/*.lean`, `docs/**/*.md`, search indexes, or required P
 
 ### Requirement: REQ-06 (`ubiquitous`)
 
-Overview (`/`), Specifications (`/specs`), Knowledge Graph (`/graph`), and Workflows (`/workflows`) SHALL visualize the Trunk-Branch-Leaf tree, Dual Lean overlay, inline Start Workflow Task form, and separate 3-dimension coverage KPIs.
+Overview (`/`), Specifications (`/specs`), and Agent Workflows (`/workflows`) SHALL visualize the Trunk-Branch-Leaf tree, reusable Agent Workflow blueprints and stage gates (linking to `/todos` for execution tracking), and separate 3-dimension coverage KPIs.
 
 ### Requirement: R8 (`event_driven`)
 
 WHEN a route loads, the dashboard SHALL show a delayed accessible skeleton before slow work, honor reduced motion and clear on success or error without masking live updates.
 
-### Requirement: REQ-19 (`event_driven`)
-
-WHEN a large graph opens, the explorer SHALL show a bounded neighborhood, name the active scope, support focus by ID or title, full graph, filters, reset and explicit impact analysis without rereading policies for every node.
-
 ### Requirement: REQ-20 (`event_driven`)
 
 WHEN selecting or opening a specification, the hierarchy SHALL reveal and mark its path, preserve expanded branches across filtering and live refresh, and avoid rebuilding the tree on selection.
-
-### Requirement: REQ-21 (`ubiquitous`)
-
-The Knowledge Graph SHALL format every node label with a readable title and ID at every density, expose full titles in a browsable list, and allow following incoming and outgoing links and returning to the previous view.
-
-### Requirement: REQ-22 (`event_driven`)
-
-WHEN a user follows graph connections, the explorer SHALL retain the visited route on the map with highlighted links and clickable named steps, mark the current node, support jumping back to a step and fit narrow viewports.
-
-### Requirement: REQ-23 (`ubiquitous`)
-
-The map panel SHALL group Back, Full graph and Reset view in the upper right inside its border, above the path and canvas, including on narrow screens.
 
 ### Requirement: REQ-24 (`ubiquitous`)
 
@@ -88,7 +72,11 @@ Overview SHALL show six compact responsive KPI cards, including approvals and ma
 
 ### Requirement: REQ-26 (`event_driven`)
 
-WHEN viewing Overview, the full-width workflow task feed SHALL initially load up to 45 tasks of all states. When the user scrolls near the end, the feed SHALL automatically append up to 45 previously unseen tasks beneath the loaded records without removing earlier records, resetting the scroll position, or exposing manual Load more or Previous tasks buttons. The feed SHALL preserve the visible history on live refresh, avoid duplicates, expose accessible loading/end/error feedback and allow retry after a read failure. The Verification History panel SHALL show its chart above latest run diagnostics.
+WHEN viewing Overview, the full-width `Todos` feed SHALL initially load up to 45 grouped records, displaying active (`planned`/`failed`) Todos above a horizontal divider, `completed` Todos below, and an unchecked-by-default `Show New` checkbox at top-right that prepends `new` Todos above a top horizontal divider. When the user scrolls near the end, the feed SHALL automatically append up to 45 previously unseen records without removing earlier records, resetting the scroll position, or exposing manual Load more or Previous buttons. The feed SHALL preserve visible history on live refresh, avoid duplicates, expose accessible status/empty/error feedback and allow retry after a read failure. The Verification History panel SHALL show its chart above latest run diagnostics.
+
+### Requirement: REQ-27 (`ubiquitous`)
+
+Settings (`/settings`) SHALL expose a dedicated `Todo Agent Prompts` section to edit, persist, and reset the three English Todo Agent Prompt templates (`todo_prompt_create`, `todo_prompt_modify`, `todo_prompt_implement`) with `{id}` and `{title}` placeholder hints; Overview (`/`) Todos feed rows SHALL display state-appropriate dates (completion date for `completed` Todos; creation/last-modified date for `new`, `planned`, `in_progress`, and `failed` Todos).
 
 ## Scenarios
 
@@ -112,40 +100,25 @@ WHEN viewing Overview, the full-width workflow task feed SHALL initially load up
 - **WHEN** the user navigates
 - **THEN** a busy placeholder appears and clears when the route settles
 
-#### Scenario: Explore a dense graph
-- **GIVEN** a dense project
-- **WHEN** the user focuses a node and resets
-- **THEN** the local view is restored and hidden nodes remain discoverable
-
 #### Scenario: Retain the selected path
 - **GIVEN** two expanded branches
 - **WHEN** the user selects a nested leaf and clears a filter
 - **THEN** the selected leaf remains visible and the other branch stays open
-
-#### Scenario: Browse a dense graph by name
-- **GIVEN** More than sixteen nodes including long titles
-- **WHEN** The user opens Full graph, selects a named node, follows a relationship and goes back
-- **THEN** Labels contain titles and IDs, the selected neighborhood changes on navigation and Back restores the previous view.
-
-#### Scenario: Retrace the graph path
-- **GIVEN** Three connected nodes A to B to C and no direct edge A to C
-- **WHEN** The user follows A to B to C and returns to A
-- **THEN** At C the map includes A and B alongside direct neighbors. Returning to A trims the path. On a narrow viewport the map fits the available width.
-
-#### Scenario: Locate graph controls
-- **GIVEN** The graph panel in desktop or narrow view
-- **WHEN** The user explores nodes
-- **THEN** The panel retains a right-aligned navigation toolbar above the path and graph.
 
 #### Scenario: Browse settings and complexity
 - **GIVEN** A project with configured preferences and measured sources
 - **WHEN** The user opens Settings and Complexity
 - **THEN** The theme is persisted and the explorer displays exact scores and relative paths
 
-#### Scenario: Load workflow history
-- **GIVEN** A project has more than 90 tasks including completed tasks and the first 45 are loaded
-- **WHEN** The user scrolls near the bottom of the workflow task pane multiple times
-- **THEN** Each next batch of up to 45 is appended below the loaded records; earlier records remain reachable by scrolling up, every task appears at most once, and no paging buttons are needed
+#### Scenario: Load Todos history
+- **GIVEN** A project has more than 90 Todos including completed Todos and the first 45 are loaded
+- **WHEN** The user scrolls near the bottom of the Todos feed pane multiple times
+- **THEN** Each next batch of up to 45 is appended below the loaded records; earlier records remain reachable by scrolling up, every Todo appears at most once, and no paging buttons are needed
+
+#### Scenario: Configure Todo Agent Prompts and inspect Overview Todo dates
+- **GIVEN** A project with new, planned, and completed Todos
+- **WHEN** The user updates prompt templates in `/settings` and inspects the Overview `/` Todos feed
+- **THEN** Prompt edits persist across reloads without mutating the snapshot and Overview rows display completion dates for completed Todos and creation/modification dates for active or new Todos
 
 ## Assumptions
 
@@ -161,7 +134,6 @@ WHEN viewing Overview, the full-width workflow task feed SHALL initially load up
 - `B093` → `groundcontrol.dashboard.app.run_dashboard` in `src/groundcontrol/dashboard/app.py` (`resolved`)
 - `B100` → `groundcontrol.dashboard.layout.status_badge` in `src/groundcontrol/dashboard/layout.py` (`resolved`)
 - `B101` → `groundcontrol.dashboard.layout.app_shell` in `src/groundcontrol/dashboard/layout.py` (`resolved`)
-- `B105` → `groundcontrol.dashboard.pages.graph.register_graph_page` in `src/groundcontrol/dashboard/pages/graph.py` (`resolved`)
 - `B108` → `groundcontrol.dashboard.pages.overview.register_overview_page` in `src/groundcontrol/dashboard/pages/overview.py` (`resolved`)
 - `B110` → `groundcontrol.dashboard.pages.specifications.register_specifications_pages` in `src/groundcontrol/dashboard/pages/specifications.py` (`resolved`)
 - `B113` → `groundcontrol.dashboard.state.DashboardContext` in `src/groundcontrol/dashboard/state.py` (`resolved`)
@@ -172,9 +144,11 @@ WHEN viewing Overview, the full-width workflow task feed SHALL initially load up
 - `B275` → `groundcontrol.dashboard.pages.settings.register_settings_page` in `src/groundcontrol/dashboard/pages/settings.py` (`resolved`)
 - `B276` → `groundcontrol.dashboard.pages.complexity.register_complexity_page` in `src/groundcontrol/dashboard/pages/complexity.py` (`resolved`)
 - `B277` → `groundcontrol.dashboard.pages.overview_history.render_verification_history` in `src/groundcontrol/dashboard/pages/overview_history.py` (`resolved`)
-- `B278` → `groundcontrol.dashboard.pages.overview_tasks.render_task_feed` in `src/groundcontrol/dashboard/pages/overview_tasks.py` (`resolved`)
 - `B279` → `groundcontrol.services.complexity.complexity_report` in `src/groundcontrol/services/complexity.py` (`resolved`)
 - `B294` → `groundcontrol.services.workflows.WorkflowService._retained_task_page` in `src/groundcontrol/services/workflows.py` (`resolved`)
+- `B309` → `groundcontrol.dashboard.pages.overview_todos.render_todo_feed` in `src/groundcontrol/dashboard/pages/overview_todos.py` (`resolved`)
+- `B346` → `src/groundcontrol/dashboard/assets/js/shortcuts.js` in `src/groundcontrol/dashboard/assets/js/shortcuts.js` (`resolved`)
+- `B347` → `src/groundcontrol/dashboard/assets/html/unified_diff.html` in `src/groundcontrol/dashboard/assets/html/unified_diff.html` (`resolved`)
 
 ## Outgoing Relations
 
@@ -196,6 +170,7 @@ WHEN viewing Overview, the full-width workflow task feed SHALL initially load up
 - [S026 — File, Symbol, and Inline Code Exclusion Rules & Dedicated Management Page](../entities/s026-file-symbol-and-inline-code-exclusion-rules-dedicated-management.md) (`depends_on`)
 - [THM033 — Only pending loads past the delay show a skeleton](../concepts/thm033-only-pending-loads-past-the-delay-show-a-skeleton.md) (`formalizes`)
 - [THM056 — Continuous workflow history retains the loaded prefix](../concepts/thm056-continuous-workflow-history-retains-the-loaded-prefix.md) (`formalizes`)
+- [THM057 — Overview Todo feed grouping, Show New filter, and 45-item prefix retention](../concepts/thm057-overview-todo-feed-grouping-show-new-filter-and-45-item-prefix-r.md) (`formalizes`)
 
 ---
 Navigation: [Wiki Index](../../index.md) | [Project Overview](../overviews/project-overview.md)

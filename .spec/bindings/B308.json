@@ -1,0 +1,18 @@
+{
+  "ast_hash": "bc9ef4f0418700c602943be37cf6bd4bd59dbd0147dd82351b2c575222854c7f",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B308",
+  "kind": "function",
+  "language": "python",
+  "line_end": 41,
+  "line_start": 16,
+  "path": "src/groundcontrol/dashboard/components/progress_ring.py",
+  "qualified_name": "groundcontrol.dashboard.components.progress_ring.render_progress_ring",
+  "signature_hash": "28ec7de7fbfc80aeb1efaa268a623272ed0d3fe51b59975b13240289ac617089",
+  "source_hash": "e2947df0e69c632f94674fe73f13ac5359c3e74b3d418fbbe51019540279d8a5",
+  "spec_id": "S044",
+  "status": "resolved",
+  "updated_at": "2026-12-28T12:18:22.169054Z"
+}

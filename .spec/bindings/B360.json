@@ -1,0 +1,18 @@
+{
+  "ast_hash": "fa4b155be8262c221dc748a05b8c7bfd78c0f7d2d2b6e753f36cc1658e4cb308",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B360",
+  "kind": "function",
+  "language": "python",
+  "line_end": 429,
+  "line_start": 409,
+  "path": "src/groundcontrol/services/flow_clustering.py",
+  "qualified_name": "groundcontrol.services.flow_clustering.estimate_node_size",
+  "signature_hash": "f0f430aa0dbbe7f9fa09270d8bd62e4cb81b7398750675cbc0b5cc7777ec61ee",
+  "source_hash": "0f3fc04a46f98e6133c10d778ba35acf042956b65c40d78501abba9ae2e947e3",
+  "spec_id": "S054",
+  "status": "resolved",
+  "updated_at": "2026-12-28T18:47:50.343721Z"
+}

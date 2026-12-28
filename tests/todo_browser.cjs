@@ -339,7 +339,6 @@ async function editor(page, click) {
   const expectedPixels = await canvas.evaluate((c) => c.toDataURL());
   await click("Save image");
   await page.getByText("1 · Check this").waitFor();
-  await click("Save now");
   await page.getByText("All changes saved", { exact: true }).waitFor();
   const view = JSON.parse(
     require("node:child_process").execFileSync(
@@ -453,6 +452,7 @@ async function mobileEditor(page, click) {
   await click("Save image");
   await dialog.waitFor({ state: "hidden" });
   await page.reload();
+  await click("Human Notes");
   await page.getByText("Note · Mobile label", { exact: true }).waitFor();
   await click("Toggle navigation");
   await page.waitForFunction(
@@ -471,21 +471,23 @@ async function mobileEditor(page, click) {
   assert.equal(await page.getByText("Note · Mobile label", { exact: true }).count(), 0);
 }
 
-async function failedSave(page, click) {
-  const note = page.getByPlaceholder("Write a note…");
+async function failedSave(page) {
+  const editRaw = page.getByRole("button", { name: "Edit raw Markdown" }).first();
+  if (await editRaw.count()) await editRaw.click();
+  const note = page.getByPlaceholder("Write Markdown note…");
   await page.route("**/gc-todo", (route) => {
     if (route.request().postDataJSON().action === "edit")
       return route.fulfill({ status: 422, json: { detail: "Simulated write failure" } });
     return route.continue();
   });
   await note.fill("Retry this note");
-  await click("Save now");
   await page.getByText("Simulated write failure").waitFor();
   assert.equal(await page.getByText("All changes saved").count(), 0);
   await page.unroute("**/gc-todo");
-  await click("Save now");
+  await note.fill("Retry this note");
   await page.getByText("All changes saved", { exact: true }).waitFor();
   await page.reload();
+  await page.getByRole("button", { name: "Edit raw Markdown" }).first().click();
   assert.equal(await note.inputValue(), "Retry this note");
 }
 
@@ -505,8 +507,9 @@ async function share(page, click) {
   });
   await click("Share tab");
   await page.waitForFunction(() => document.querySelector(".td video").videoWidth === 420);
+  await page.locator(".td-live-frame .td-live-badge").filter({ hasText: "LIVE" }).waitFor();
   await click("Expand preview");
-  await page.locator(".td-sharing:modal").waitFor();
+  await page.locator(".td-sharing:modal .td-live-frame .td-live-badge").waitFor();
   await click("Restore preview");
   assert.equal(await page.locator(".td-sharing:modal").count(), 0);
   await click("Capture frame");
@@ -549,64 +552,47 @@ async function importedNotes(page, click) {
       );
     }, event);
   }
-  const notes = page.getByLabel("Text note", { exact: true });
-  assert.equal(await notes.last().inputValue(), "drop note");
+  const rendered = page.locator(".td-note-rendered");
+  await rendered.filter({ hasText: "drop note" }).waitFor();
+  assert.match(await rendered.last().innerText(), /drop note/);
   await page.getByRole("button", { name: "Move up", exact: true }).last().click();
-  await click("Save now");
   await page.getByText("All changes saved", { exact: true }).waitFor();
   await page.reload();
-  assert.equal(await notes.nth(1).inputValue(), "drop note");
-  assert.equal(await notes.last().inputValue(), "paste note");
+  await rendered.first().waitFor();
+  assert.match(await rendered.nth(1).innerText(), /drop note/);
+  assert.match(await rendered.last().innerText(), /paste note/);
   for (let i = 0; i < 2; i++) {
     await page.getByRole("button", { name: "Remove", exact: true }).last().click();
     await click("Confirm removal");
   }
-  assert.equal(await notes.count(), 1);
+  assert.equal(await rendered.count(), 1);
 }
 
-async function resizeNote(page, click) {
-  await click("Save now");
+async function resizeNote(page) {
   await page.getByText("All changes saved", { exact: true }).waitFor();
   const stamp = page.locator(".td-revision time");
   const saved = await stamp.getAttribute("datetime");
   const notes = page.getByLabel("Text note", { exact: true });
   const first = notes.first();
-  const toggle = page.getByRole("button", { name: "Expand text note" }).first();
-  await toggle.waitFor({ timeout: 2000 });
-  const original = await first.boundingBox();
-  const arrow = await toggle.boundingBox();
-  assert(arrow.y >= original.y + original.height - 1);
-  assert(Math.abs(arrow.x + arrow.width / 2 - original.x - original.width / 2) < 1);
-  await first.focus();
-  await first.evaluate((el) => el.setSelectionRange(5, 9));
-  await toggle.click();
-  const collapse = page.getByRole("button", { name: "Collapse text note" });
-  assert.equal(await collapse.getAttribute("aria-expanded"), "true");
-  assert.equal(await collapse.getAttribute("aria-controls"), await first.getAttribute("id"));
-  assert.equal((await first.boundingBox()).height, 4 * original.height);
-  assert.equal((await notes.last().boundingBox()).height, original.height);
-  assert.deepEqual(
-    await first.evaluate((el) => [
-      document.activeElement === el,
-      el.selectionStart,
-      el.selectionEnd,
-    ]),
-    [true, 5, 9],
-  );
-  await collapse.press("Enter");
-  assert.equal((await first.boundingBox()).height, original.height);
-  assert.equal(await first.inputValue(), "Move Save above the keyboard.");
-  assert.equal(await toggle.getAttribute("aria-expanded"), "false");
-  assert.equal(await stamp.getAttribute("datetime"), saved);
-  assert.equal(await page.getByText("All changes saved", { exact: true }).count(), 1);
-  await toggle.press("Space");
-  await first.fill("Write in the larger area.\n".repeat(12));
-  await click("Save now");
-  await page.getByText("All changes saved", { exact: true }).waitFor();
-  assert.equal((await first.boundingBox()).height, 4 * original.height);
+  const collapse = page.getByRole("button", { name: "Collapse text note" }).first();
+  await collapse.waitFor({ timeout: 2000 });
+  const large = await first.boundingBox();
+  assert(large.height >= 160, "Default text note height must be large");
+  const arrow = await collapse.boundingBox();
+  assert(arrow.y >= large.y + large.height - 1);
+  assert(Math.abs(arrow.x + arrow.width / 2 - large.x - large.width / 2) < 1);
   await collapse.click();
-  assert.equal((await first.boundingBox()).height, original.height);
-  assert.equal(await first.inputValue(), "Write in the larger area.\n".repeat(12));
+  const expand = page.getByRole("button", { name: "Expand text note" }).first();
+  assert.equal(await expand.getAttribute("aria-expanded"), "false");
+  assert((await first.boundingBox()).height < large.height);
+  assert.equal(await stamp.getAttribute("datetime"), saved);
+  await expand.press("Enter");
+  assert.equal((await first.boundingBox()).height, large.height);
+  assert.equal(await first.inputValue(), "Move Save above the keyboard.");
+  await page.getByRole("button", { name: "Show rendered Markdown" }).first().click();
+  await page.locator(".td-note-rendered").first().waitFor();
+  await page.getByRole("button", { name: "Edit raw Markdown" }).first().click();
+  assert.equal(await first.inputValue(), "Move Save above the keyboard.");
 }
 
 async function checkActionOrder(page) {
@@ -615,13 +601,13 @@ async function checkActionOrder(page) {
     await buttons.evaluateAll((els) =>
       els.map((el) => el.getAttribute("aria-label") || el.innerText),
     ),
-    ["Save now", "Copy task", "Delete Todo"],
+    ["Copy task", "Delete Todo"],
   );
-  const [save, copy, remove] = await buttons.evaluateAll((els) =>
+  const [copy, remove] = await buttons.evaluateAll((els) =>
     els.map((el) => el.getBoundingClientRect()),
   );
-  assert(save.right <= copy.left && copy.right <= remove.left);
-  assert(Math.abs(save.top - copy.top) < 2 && Math.abs(copy.top - remove.top) < 2);
+  assert(copy.right <= remove.left);
+  assert(Math.abs(copy.top - remove.top) < 2);
 }
 
 async function detailHeader(page, click) {
@@ -663,7 +649,6 @@ async function detailHeader(page, click) {
   await click("Copy task");
   assert.equal(await page.evaluate(() => window.copied), "TD-0001 — Keyboard layout");
   const height = (await header.boundingBox()).height;
-  await click("Save now");
   await page.getByText("All changes saved", { exact: true }).waitFor();
   assert.match(await status.innerText(), /All changes saved.*Rev 2/);
   assert.equal((await header.boundingBox()).height, height);
@@ -731,23 +716,36 @@ async function smoke() {
     const tabs = await page.locator(".td-tabs").boundingBox();
     assert(toolbar.y >= tabs.y + tabs.height);
     assert(Math.abs(toolbar.x + toolbar.width / 2 - tabs.x - tabs.width / 2) < 3);
+    assert.equal(await button("Import media").count(), 0);
+    assert.equal(await tools.locator(".td-dropzone").count(), 1);
+    assert.equal(await button("Activity").count(), 0);
+    assert.equal(await button("Linked work").count(), 0);
+    await page.locator(".td-flow-connector").waitFor();
+    await page.evaluate(() => {
+      window.copied = "";
+      navigator.clipboard.writeText = async (text) => {
+        window.copied = text;
+      };
+    });
+    await page.getByRole("button", { name: "Copy create plan prompt" }).click();
+    await page.locator(".td-prompt-copy .material-icons").filter({ hasText: "check" }).waitFor();
+    assert.match(await page.evaluate(() => window.copied), /^Create .+TD-0001/);
     await click("Add text");
     await click("Remove");
-    assert.equal(await page.locator(".td article").count(), 0);
+    assert.equal(await page.locator(".td section:not(.td-plan) article").count(), 0);
     await click("Add text");
-    await page.getByPlaceholder("Write a note…").fill("Move Save above the keyboard.");
+    await page.getByPlaceholder("Write Markdown note…").fill("Move Save above the keyboard.");
     await click("Duplicate");
-    await resizeNote(page, click);
+    await resizeNote(page);
     await click("Remove");
     await click("Cancel");
-    assert.equal(await page.locator(".td article").count(), 2);
+    assert.equal(await page.locator(".td section:not(.td-plan) article").count(), 2);
     await click("Remove");
     await click("Confirm removal");
-    assert.equal(await page.locator(".td article").count(), 1);
+    assert.equal(await page.locator(".td section:not(.td-plan) article").count(), 1);
     assert.equal(await button("Undo removal").count(), 0);
-    await click("Save now");
     await page.getByText("All changes saved", { exact: true }).waitFor();
-    await failedSave(page, click);
+    await failedSave(page);
     await importedNotes(page, click);
     await editorLayout(page, click);
     await uploadImage(page, 640, 360, "before.png");
@@ -763,51 +761,73 @@ async function smoke() {
       0,
     );
     await editor(page, click);
+    await click("Annotate");
+    assert.equal(await page.getByRole("button", { name: "Highlight" }).locator("svg").count(), 1);
+    await click("Cancel");
     assert.equal(await page.getByLabel("Image description").inputValue(), "Before keyboard opens");
     await page.getByRole("heading", { name: "Keyboard layout" }).waitFor();
     await page.getByRole("button", { name: "Move up" }).last().click();
-    await click("Plan");
-    for (const label of [
-      "Problem",
-      "Expected outcome",
-      "Steps",
-      "Acceptance criteria",
-      "Verification",
-    ]) {
-      await click(label);
-      await page.getByLabel(label, { exact: true }).fill(label + " for keyboard");
-    }
-    await click("Evidence");
+    await click("Agent Plan");
+    await page.getByLabel("Problem", { exact: true }).fill("Problem for keyboard");
+    await page.getByLabel("Expected outcome", { exact: true }).fill("Outcome for keyboard");
+    await click("＋ Add task");
+    await page.getByLabel("Task title", { exact: true }).fill("Adjust footer");
+    await page.getByLabel("Acceptance criteria", { exact: true }).fill("Save visible");
+    await page.getByLabel("Verification", { exact: true }).fill("Check phone");
+    await click("＋ Add subtask");
+    await page.getByLabel("Subtask title", { exact: true }).fill("Verify viewport");
     await page.getByLabel("Add evidence").selectOption({ index: 1 });
     await click("Save draft");
-    await page.getByText("Plan · Draft", { exact: true }).waitFor();
+    await page.getByText("New Plan · Draft", { exact: true }).waitFor();
     await page.reload();
-    await click("Plan");
+    await click("Agent Plan");
     assert.equal(
       await page.getByLabel("Problem", { exact: true }).inputValue(),
       "Problem for keyboard",
     );
+    await page.getByLabel("Target specs", { exact: true }).first().fill("S001");
     await click("Publish plan");
-    await click("Mark completed");
+    await page.getByText("Plan · v1", { exact: true }).waitFor();
+    const specChip = page.locator(".td-spec-chip").first();
+    assert.equal(await specChip.getAttribute("href"), "/specs/S001");
+    const wfChip = page.locator(".td-wf-chip").first();
+    const wfHref = await wfChip.getAttribute("href");
+    assert.match(wfHref, /^\/workflows\/[a-z0-9_-]+$/i);
+    const planPageUrl = page.url();
+    await wfChip.click();
+    await page.waitForURL("**" + wfHref);
+    await page.getByText("Agent Workflow Blueprint Explorer", { exact: true }).waitFor();
+    await page.goto(planPageUrl + "#plan");
+    await page.getByText("Plan · v1", { exact: true }).waitFor();
+    await page.evaluate(() => {
+      window.copied = "";
+      navigator.clipboard.writeText = async (text) => {
+        window.copied = text;
+      };
+    });
+    const promptIcon = page.locator(".td-prompt-copy .material-icons");
+    assert.equal(await promptIcon.innerText(), "play_arrow");
+    await page.getByRole("button", { name: "Copy implement plan prompt" }).click();
+    await promptIcon.filter({ hasText: "check" }).waitFor();
+    assert.match(await page.evaluate(() => window.copied), /^Proceed with implementing .+TD-0001/);
+    await page.locator(".td-subtask-row input[type='checkbox']").first().check();
     await button("Reopen").waitFor();
+    await page.goto(page.url().split("#")[0]);
+    await page.getByText("Plan · v1", { exact: true }).waitFor();
+    assert.equal(await button("Agent Plan").getAttribute("aria-pressed"), "true");
     assert(await button("Copy task").isVisible());
     assert.equal(await button("Edit title").count(), 0);
     assert.equal(await button("Delete Todo").count(), 0);
-    await click("Notes");
+    await click("Human Notes");
     for (const name of ["Remove", "Add text", "Import media", "Share tab", "Save now", "Annotate"])
       assert.equal(await button(name).count(), 0);
     await click("Reopen");
     await button("Mark completed").waitFor();
-    await page.reload();
-    await click("Plan");
+    await page.goto(page.url().split("#")[0]);
     await page.getByText("Plan · v1", { exact: true }).waitFor();
-    assert.equal(
-      await page.getByLabel("Problem", { exact: true }).inputValue(),
-      "Problem for keyboard",
-    );
-    await click("Evidence");
+    assert.equal(await button("Agent Plan").getAttribute("aria-pressed"), "true");
+    assert(await page.getByText("Problem for keyboard", { exact: true }).isVisible());
     await page.getByRole("link", { name: /File 1/ }).waitFor();
-    await click("Linked work");
     const picker = page.getByLabel("Find task or specification");
     await picker.fill("unmatched-name");
     await page.getByText("No matching tasks or specifications.").waitFor();
@@ -820,7 +840,8 @@ async function smoke() {
       await page.getByRole("link", { name: id, exact: true }).waitFor();
     }
     await page.reload();
-    await click("Linked work");
+    await page.getByText("Plan · v1", { exact: true }).waitFor();
+    assert.equal(await button("Agent Plan").getAttribute("aria-pressed"), "true");
     for (const id of ["TSK-001", "S001"])
       await page.getByRole("link", { name: id, exact: true }).waitFor();
     await click("Unlink");
@@ -828,15 +849,35 @@ async function smoke() {
     await picker.fill("TSK-001");
     await page.locator(".td-options button").filter({ hasText: "TSK-001" }).click();
     await page.getByRole("link", { name: "TSK-001", exact: true }).waitFor();
-    await click("Notes");
+    await page.getByRole("heading", { name: "Activity" }).waitFor();
+    await click("Human Notes");
+    await page.getByRole("button", { name: "Edit raw Markdown" }).first().click();
+    await page.getByPlaceholder("Write Markdown note…").first().fill("Updated note text.");
+    await page.getByText("All changes saved", { exact: true }).waitFor();
+    await page.evaluate(() => {
+      window.copied = "";
+      navigator.clipboard.writeText = async (text) => {
+        window.copied = text;
+      };
+    });
+    await promptIcon.filter({ hasText: "edit_note" }).waitFor();
+    await page.getByRole("button", { name: "Copy modify plan prompt" }).click();
+    await promptIcon.filter({ hasText: "check" }).waitFor();
+    assert.match(await page.evaluate(() => window.copied), /^Modify .+TD-0001.*:\s*$/);
+    assert(await page.locator(".td-prompt-copy.is-stale").isVisible());
     await click("Remove");
     await page.getByText("The plan will keep its reference to the file.").waitFor();
     await click("Cancel");
-    await click("Activity");
-    await page.getByRole("heading", { name: "Activity" }).waitFor();
-    await click("Notes");
-    await page.locator("button").filter({ hasText: "dark_mode" }).first().click();
+    const todoUrl = page.url().split("#")[0];
+    await page.goto(url.origin + "/settings");
+    await page.getByText("Todo Agent Prompts", { exact: true }).waitFor();
+    await page.getByRole("switch", { name: "Dark theme" }).click();
     await page.locator("body.body--dark").waitFor();
+    await page.goto(todoUrl);
+    await page.locator("body.body--dark").waitFor();
+    await page.getByText("Plan · v1", { exact: true }).waitFor();
+    assert.equal(await button("Agent Plan").getAttribute("aria-pressed"), "true");
+    await click("Human Notes");
     await share(page, click);
     await page.setViewportSize({ width: 390, height: 820 });
     await page.waitForFunction(
@@ -851,12 +892,14 @@ async function smoke() {
     await page.setViewportSize({ width: 320, height: 820 });
     await checkActionOrder(page);
     await page.setViewportSize({ width: 390, height: 820 });
+    const editMobileRaw = page.getByRole("button", { name: "Edit raw Markdown" }).first();
+    if (await editMobileRaw.count()) await editMobileRaw.click();
     const mobileNote = page.getByLabel("Text note", { exact: true }).first();
-    const normal = (await mobileNote.boundingBox()).height;
-    await click("Expand text note");
-    assert.equal((await mobileNote.boundingBox()).height, 4 * normal);
+    const large = (await mobileNote.boundingBox()).height;
     await click("Collapse text note");
-    assert.equal((await mobileNote.boundingBox()).height, normal);
+    assert((await mobileNote.boundingBox()).height < large);
+    await click("Expand text note");
+    assert.equal((await mobileNote.boundingBox()).height, large);
     await mobileEditor(page, click);
     await click("Edit title");
     const rename = page.getByLabel("Title", { exact: true });
@@ -865,10 +908,13 @@ async function smoke() {
     await page.waitForFunction(() => document.documentElement.scrollWidth <= 390);
     assert(await button("Copy task").isVisible());
     await click("Back to Todos");
-    await search.fill("Retry this note");
+    await search.fill("Updated note text.");
     await search.press("Enter");
-    await page.locator(".td-item").filter({ hasText: "Retry this note" }).click();
-    await page.getByPlaceholder("Write a note…").waitFor();
+    const itemRow = page.locator(".td-item").filter({ hasText: "Updated note text." });
+    await itemRow.locator(".td-item-progress").filter({ hasText: /tasks · \d+%/ }).waitFor();
+    await itemRow.locator(".td-item-dates").filter({ hasText: /Created .+ · Updated .+/ }).waitFor();
+    await itemRow.click();
+    await page.locator(".td-note-rendered").first().waitFor();
     assert((await page.locator(".td-heading h1").innerText()).endsWith("x".repeat(90)));
     await click("Delete Todo");
     await click("Cancel");

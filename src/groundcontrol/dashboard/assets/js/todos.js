@@ -1,43 +1,73 @@
 import { IconButton, TodoEditor } from "todo_editor";
-const fields = [
-  ["problem", "Problem"],
-  ["outcome", "Expected outcome"],
-  ["steps", "Steps"],
-  ["acceptance", "Acceptance criteria"],
-  ["verification", "Verification"],
-  ["notes", "Additional notes (optional)"],
+import { renderMarkdown } from "todo_markdown";
+
+const TASK_STATUSES = [
+  ["pending", "Pending"],
+  ["in_progress", "In progress"],
+  ["blocked", "Blocked"],
+  ["done", "Done"],
+  ["failed", "Failed"],
+  ["cancelled", "Cancelled"],
 ];
-const listFields = ["steps", "acceptance", "verification"];
+const DEFAULT_WORKFLOWS = [
+  "feature",
+  "bugfix",
+  "refactor",
+  "hotfix",
+  "release",
+  "security_audit",
+  "commit_and_push",
+];
+const DEFAULT_PROMPTS = {
+  create:
+    "Create a detailed v2 GroundControl plan for {id} ({title}) based on its Human Notes and attached evidence.",
+  modify:
+    "Modify the existing GroundControl plan for {id} ({title}) with the following changes: ",
+  implement:
+    "Proceed with implementing the published GroundControl plan for {id} ({title}), keeping task and subtask progress updated.",
+};
+const PROMPT_ACTIONS = {
+  create: { icon: "auto_awesome", label: "Copy create plan prompt" },
+  implement: { icon: "play_arrow", label: "Copy implement plan prompt" },
+  modify: { icon: "edit_note", label: "Copy modify plan prompt" },
+};
+const STATUS_LABELS = Object.fromEntries(TASK_STATUSES);
 const clone = (v) => JSON.parse(JSON.stringify(v));
 const uid = () => crypto.randomUUID();
+const linesOf = (value) =>
+  String(value || "")
+    .split("\n")
+    .map((s) => s.trim())
+    .filter(Boolean);
+const parseIds = (value) => [
+  ...new Set(
+    String(value || "")
+      .split(/[\s,]+/)
+      .map((s) => s.trim())
+      .filter(Boolean),
+  ),
+];
 
 const NoteSize = {
   components: { IconButton },
-  props: { fieldId: String },
-  data() {
-    return { expanded: false, previousHeight: "" };
-  },
-  template: `<icon-button class="td-note-size" :aria-controls="fieldId" :aria-expanded="expanded"
-    :label="expanded ? 'Collapse text note' : 'Expand text note'"
-    :icon="expanded ? 'expand_less' : 'expand_more'"
-    @mousedown.prevent @click="toggle"/>`,
-  methods: {
-    toggle() {
-      const field = document.getElementById(this.fieldId);
-      if (this.expanded) {
-        field.style.height = this.previousHeight;
-      } else {
-        this.previousHeight = field.style.height;
-        field.style.height = field.getBoundingClientRect().height * 4 + "px";
-      }
-      this.expanded = !this.expanded;
-    },
-  },
+  props: { fieldId: String, compact: Boolean },
+  emits: ["toggle"],
+  template: `<icon-button class="td-note-size" :aria-controls="fieldId" :aria-expanded="!compact"
+    :label="compact ? 'Expand text note' : 'Collapse text note'"
+    :icon="compact ? 'expand_more' : 'expand_less'"
+    @mousedown.prevent @click="$emit('toggle')"/>`,
 };
 
 export default {
   components: { IconButton, TodoEditor, NoteSize },
-  template: `<main class="td" @paste="paste" @dragover.prevent @drop.prevent="dropFiles">
+  template: `<main class="td" :class="{'td-dragging': dragging && canDrop}"
+    @paste="paste" @dragenter="dragEnter" @dragover="dragOver" @dragleave="dragLeave" @drop.prevent="dropFiles">
+  <div v-if="dragging && canDrop" class="td-drop-overlay" role="status" aria-live="polite">
+    <div class="td-drop-overlay-inner">
+      <span class="material-icons" aria-hidden="true">cloud_upload</span>
+      <strong>Drop images or files to add them to notes</strong>
+    </div>
+  </div>
   <div v-if="error" role="alert" class="td-alert">{{error}}
     <button v-if="failed" @click="retry">Retry upload</button>
     <button @click="error=''">Dismiss</button>
@@ -74,9 +104,19 @@ export default {
         <summary><span :class="['td-dot',group.state]"></span>{{label(group.state)}} <small>{{group.items.length}}</small></summary>
         <a v-for="row in group.items" :key="row.id" :href="'/todos/'+row.id+(row.anchor?'#'+row.anchor:'')" class="td-item">
           <code>{{row.id}}</code>
-          <div class="td-fill"><strong>{{row.title}}</strong><small v-if="row.snippet">{{row.snippet}}</small></div>
-          <small v-if="row.files">{{row.files}} file{{row.files===1?'':'s'}}</small>
-          <small>{{date(row.updated_at)}}</small><span aria-hidden="true">›</span>
+          <div class="td-item-main">
+            <div class="td-item-headline">
+              <strong>{{row.title}}</strong>
+              <span v-if="row.has_plan" class="td-item-progress">{{row.done_tasks}}/{{row.total_tasks}} tasks · {{row.progress_pct}}%</span>
+              <span v-else class="td-item-progress is-empty">Unplanned</span>
+            </div>
+            <small v-if="row.snippet">{{row.snippet}}</small>
+          </div>
+          <div class="td-item-meta td-end">
+            <small v-if="row.files">{{row.files}} file{{row.files===1?'':'s'}}</small>
+            <small class="td-item-dates">Created {{date(row.created_at)}} · Updated {{date(row.updated_at)}}</small>
+          </div>
+          <span aria-hidden="true">›</span>
         </a>
       </details>
     </template>
@@ -91,9 +131,9 @@ export default {
       <div class="td-row td-navigation">
         <button class="td-back" @click="back"><span class="material-icons" aria-hidden="true">arrow_back</span>Back to Todos</button>
         <code>{{todo.id}}</code>
-        <span v-if="todo.state!=='new'" class="td-badge">{{label(todo.state)}}</span>
+        <span v-if="todo.state!=='new'" class="td-badge" :class="'is-' + todo.state">{{label(todo.state)}}</span>
         <small role="status" class="td-revision td-end">
-          <span v-if="savedNow && status==='Saved'" class="td-saved">All changes saved</span><span v-else>{{status}}</span> · Rev {{todo.revision}} · <time :datetime="todo.updated_at">{{date(todo.updated_at)}}</time>
+          <span :class="{'td-saved': status==='Saved'}">{{status==='Saved'?'All changes saved':status}}</span> · Rev {{todo.revision}} · <time :datetime="todo.updated_at">{{date(todo.updated_at)}}</time>
         </small>
       </div>
       <div class="td-row td-title-row">
@@ -105,9 +145,8 @@ export default {
         </div>
         <div class="td-row td-end">
           <button v-if="!readonly && todo.state=='completed'" @click="act('reopen')">Reopen</button>
-          <button v-if="!readonly && todo.state=='planned'" @click="act('complete')">Mark completed</button>
+          <button v-if="!readonly && todo.state=='planned' && allTasksDone" :disabled="!!todo.completion_blocked" @click="act('complete')">Mark completed</button>
           <div class="td-row td-actions">
-            <button v-if="!locked" class="primary" :disabled="busy" @click="saveNow">Save now</button>
             <button class="td-copy" aria-label="Copy task" title="Copy Todo ID and title for chat"
               @mousedown="editing && $event.preventDefault()" @click="copyTask">
               <span class="material-icons" aria-hidden="true">{{copied?'check':'content_copy'}}</span>
@@ -118,12 +157,12 @@ export default {
           </div>
         </div>
       </div>
-      <span class="td-copy-status" role="status">{{copied?'Task ID and title copied':''}}</span>
+      <span class="td-copy-status" role="status">{{promptCopied ? promptButtonLabel + ' copied' : (copied ? 'Task ID and title copied' : '')}}</span>
     </header>
     <dialog ref="manualCopy" aria-labelledby="td-copy-title">
-      <h2 id="td-copy-title">Copy task</h2>
-      <p>Clipboard access is unavailable. Copy the selected text to share this task.</p>
-      <textarea readonly ref="reference" aria-label="Task reference" :value="taskReference"></textarea>
+      <h2 id="td-copy-title">{{manualCopyTitle}}</h2>
+      <p>Clipboard access is unavailable. Copy the selected text below.</p>
+      <textarea readonly ref="reference" aria-label="Task reference" :value="manualCopyText"></textarea>
       <button @click="$refs.manualCopy.close()">Close</button>
     </dialog>
     <dialog ref="deletion" aria-labelledby="delete-title">
@@ -140,10 +179,32 @@ export default {
       <button v-if="pending.size" @click="reapply">Reapply local edits</button>
     </div>
     <dialog ref="diff"><button @click="$refs.diff.close()">Close</button><div class="td-row"><pre class="td-fill">{{comparison}}</pre></div></dialog>
-    <div class="td-row td-tabs td-card">
-      <button v-for="t in ['Notes','Plan','Activity','Linked work']" :aria-pressed="tab===t" @click="selectTab(t)">{{t}}</button>
-      <small v-if="todo.review_changes">Evidence changed · Review plan</small>
-    </div>
+    <nav class="td-row td-tabs td-flow-bar td-card" aria-label="Todo workflow views">
+      <button type="button" class="td-flow-step is-human" :aria-pressed="tab==='Notes'" @click="selectTab('Notes')">
+        <span class="material-icons" aria-hidden="true">person</span>
+        <span>Human Notes</span>
+      </button>
+      <div class="td-flow-connector" aria-hidden="true">
+        <span class="td-flow-line"></span>
+        <span class="material-icons td-flow-arrow">arrow_forward</span>
+      </div>
+      <div class="td-flow-agent-group">
+        <button type="button" class="td-flow-step is-agent" :aria-pressed="tab==='Plan'" @click="selectTab('Plan')">
+          <span class="material-icons" aria-hidden="true">smart_toy</span>
+          <span>Agent Plan</span>
+          <span v-if="todo.review_changes" class="td-flow-dot" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="td-icon td-prompt-copy"
+          :class="{'is-stale': todo.review_changes}"
+          :aria-label="promptButtonLabel"
+          :title="promptButtonTitle"
+          @mousedown="editing && $event.preventDefault()"
+          @click="copyAgentPrompt">
+          <span class="material-icons" aria-hidden="true">{{promptCopied ? 'check' : promptIcon}}</span>
+        </button>
+      </div>
+      <small v-if="todo.review_changes" class="td-flow-hint td-end">Notes updated · Review plan</small>
+    </nav>
     <dialog ref="removeBlock" aria-labelledby="remove-title">
       <h2 id="remove-title">Remove this block?</h2>
       <p>The block will be removed from these notes. This cannot be undone.</p>
@@ -153,11 +214,16 @@ export default {
         <button class="td-danger" @click="confirmRemoval">Confirm removal</button>
       </div>
     </dialog>
-    <div v-if="!locked && tab==='Notes'" class="td-row td-add" role="group" aria-label="Add to notes">
+    <div v-if="!locked && tab==='Notes'" class="td-add" role="group" aria-label="Add to notes">
+      <div class="td-row td-add-actions">
         <icon-button label="Add text" icon="post_add" @click="note"/>
-        <icon-button label="Import media" icon="attach_file" @click="$refs.files.click()"/>
-        <input ref="files" type="file" hidden multiple accept="image/*,audio/*,video/*,text/plain,.md" @change="importFiles($event.target.files);$event.target.value=''">
         <icon-button v-if="!stream" class="primary" label="Share tab" icon="screen_share" @click="share"/>
+      </div>
+      <input ref="files" type="file" hidden multiple accept="image/*,audio/*,video/*,text/plain,.md" @change="importFiles($event.target.files);$event.target.value=''">
+      <button type="button" class="td-dropzone" @click="$refs.files.click()">
+        <span class="material-icons" aria-hidden="true">upload_file</span>
+        <span>Drag &amp; drop images, audio, video, or text files — or click to browse</span>
+      </button>
     </div>
     <div>
         <section v-show="tab=='Notes'">
@@ -168,7 +234,10 @@ export default {
               <icon-button :label="expanded?'Restore preview':'Expand preview'" :icon="expanded?'fullscreen_exit':'fullscreen'" @click="togglePreview"/>
               <icon-button label="Stop sharing" icon="close" @click="stop"/>
             </div>
-            <video ref="preview" muted autoplay playsinline></video>
+            <div class="td-live-frame">
+              <span class="td-live-badge" aria-label="Live screen sharing active">LIVE</span>
+              <video ref="preview" muted autoplay playsinline></video>
+            </div>
           </dialog>
           <div class="td-card td-empty" v-if="!todo.blocks.length">
             <h2>Notes &amp; evidence</h2>
@@ -176,7 +245,7 @@ export default {
           </div>
           <article class="td-card" v-for="(b,i) in todo.blocks" :key="b.id" :id="'td-'+b.id">
             <div class="td-row">
-              <small class="td-fill">{{i+1}} / {{todo.blocks.length}} · {{b.path?todo.assets[b.path]:'Text'}}</small>
+              <small class="td-fill">{{i+1}} / {{todo.blocks.length}} · {{b.path?todo.assets[b.path]:'Text (Markdown)'}}</small>
               <template v-if="!locked">
                 <icon-button :disabled="i===0" @click="move(i,i-1)" label="Move up" icon="arrow_upward"/>
                 <icon-button :disabled="i===todo.blocks.length-1" @click="move(i,i+1)" label="Move down" icon="arrow_downward"/>
@@ -198,63 +267,256 @@ export default {
               <small v-if="kind(b)=='image' && b.text && !isFilename(b)">{{b.text}}</small>
               <small v-for="a in b.annotations.filter(a=>a.text)">{{a.tool==='Pin'?a.number:'Note'}} · {{a.text}}</small>
             </template>
-            <div v-else class="td-note">
-              <textarea :id="'note-field-'+b.id" v-model="b.text" rows="4" :readonly="locked" @input="dirty('edit')"
-                aria-label="Text note" placeholder="Write a note…"></textarea>
-              <note-size :field-id="'note-field-'+b.id"/>
+            <div v-else class="td-note" :class="{'is-compact': isCompact(b.id)}">
+              <icon-button class="td-note-toggle"
+                :aria-pressed="isRaw(b)"
+                :label="isRaw(b) ? 'Show rendered Markdown' : (locked ? 'View raw Markdown' : 'Edit raw Markdown')"
+                :icon="isRaw(b) ? 'visibility' : (locked ? 'code' : 'edit')"
+                @mousedown.prevent @click="toggleMarkdown(b)"/>
+              <div v-if="!isRaw(b)" :id="'note-field-'+b.id" class="td-note-rendered" v-html="markdown(b.text)"></div>
+              <textarea v-else :id="'note-field-'+b.id" v-model="b.text" rows="12" :readonly="locked" @input="dirty('edit')"
+                aria-label="Text note" placeholder="Write Markdown note…"></textarea>
+              <note-size :field-id="'note-field-'+b.id" :compact="isCompact(b.id)" @toggle="toggleNoteSize(b.id)"/>
             </div>
           </article>
         </section>
-        <section v-show="tab=='Plan'" class="td-card">
-          <h2>{{todo.plan?'Plan · v'+todo.version:'Plan'}} {{todo.draft && !locked?' · Draft':''}}</h2>
-          <div class="td-row td-fields">
-            <button v-for="[key,name] in fields" :aria-pressed="field===key" @click="field=key">{{name}}</button>
-            <button :aria-pressed="field==='evidence'" @click="field='evidence'">Evidence</button>
-          </div>
-          <textarea v-if="field!=='evidence'" :key="field" rows="16" :aria-label="fieldLabel"
-            :placeholder="fieldLabel" :readonly="locked" v-model="form[field]" @input="dirty('draft')"></textarea>
-          <div v-else class="td-evidence">
-            <select v-if="!locked" aria-label="Add evidence" @change="cite($event.target.value);$event.target.value=''">
-              <option value="">Add evidence from notes…</option>
-              <option v-for="b in availableEvidence" :value="b.id">{{b.alt||b.text||b.path}}</option>
-            </select>
-            <p v-if="!form.evidence.length">No evidence selected.</p>
-            <div v-for="(ref,i) in form.evidence" class="td-row">
-              <a :href="media(ref.path)" target="_blank" rel="noopener">File {{i+1}} ↗</a>
-              <input class="td-fill" :readonly="locked" placeholder="Caption" aria-label="Caption" v-model="ref.caption" @input="dirty('draft')">
-              <icon-button v-if="!locked" label="Remove evidence" icon="delete_outline" @click="form.evidence.splice(i,1);dirty('draft')"/>
-            </div>
-          </div>
-          <div class="td-row" v-if="!locked">
-            <button class="primary" @click="act('publish',{plan:planData()})">Publish plan</button>
-            <button @click="dirty('draft');flush()">Save draft</button>
-            <button v-if="todo.plan" @click="withdraw">Withdraw plan</button>
-          </div>
-          <details v-for="(p,i) in todo.versions"><summary>Published version {{i+1}}</summary><pre>{{JSON.stringify(p,null,2)}}</pre></details>
-        </section>
-        <section v-show="tab=='Activity'" class="td-card">
-          <h2>Activity</h2>
-          <p v-for="e in [...todo.activity].reverse()">{{date(e.at)}} · {{e.actor}} · {{label(e.action)}}</p>
-        </section>
-        <section v-show="tab==='Linked work'" class="td-card">
-          <h2>Linked work</h2>
-          <template v-if="!readonly">
-            <input v-model.trim="linkId" aria-label="Find task or specification" placeholder="Search tasks and specifications by name or ID">
-            <div v-if="linkId" class="td-options">
-              <p v-if="!matches.length" role="status">No matching tasks or specifications.</p>
-              <button v-for="opt in matches" :key="opt.id" :disabled="busy" @click="link(opt)">
-                <code>{{opt.id}}</code> {{opt.name}}
-              </button>
-            </div>
+        <section v-show="tab=='Plan'" class="td-plan">
+          <template v-if="todo.plan && !editingPlan">
+            <article class="td-card td-plan-header" :class="'is-' + (progress?.execution_state || 'pending')">
+              <div class="td-row td-plan-head-row">
+                <div class="td-fill">
+                  <div class="td-row">
+                    <h2>Plan · v{{todo.version}}</h2>
+                    <span class="td-status-pill" :class="'is-' + (progress?.execution_state || 'pending')">
+                      {{statusLabel(progress?.execution_state || 'pending')}}
+                    </span>
+                    <span v-if="progress?.has_blocked" class="td-status-pill is-blocked">Blocked</span>
+                    <span v-if="progress?.has_failures" class="td-status-pill is-failed">Has failures</span>
+                  </div>
+                  <small class="td-plan-counts">
+                    {{progress?.status_counts.done || 0}}/{{progress?.total_tasks || 0}} tasks done ·
+                    {{progress?.done_subtasks || 0}}/{{progress?.total_subtasks || 0}} subtasks checked
+                    <template v-if="progress?.status_counts.in_progress"> · {{progress.status_counts.in_progress}} in progress</template>
+                    <template v-if="progress?.status_counts.blocked"> · {{progress.status_counts.blocked}} blocked</template>
+                    <template v-if="progress?.status_counts.failed"> · {{progress.status_counts.failed}} failed</template>
+                    <template v-if="progress?.status_counts.cancelled"> · {{progress.status_counts.cancelled}} cancelled</template>
+                  </small>
+                  <p v-if="todo.completion_blocked" class="td-gate-banner" role="status">{{todo.completion_blocked}}</p>
+                </div>
+                <div class="td-progress-ring" :class="'is-' + (progress?.execution_state || 'pending')"
+                  :style="{'--td-ring-pct': (progress?.progress_pct || 0) + '%'}"
+                  role="progressbar" aria-label="Global plan progress"
+                  aria-valuemin="0" aria-valuemax="100" :aria-valuenow="progress?.progress_pct || 0">
+                  <div class="td-progress-ring-inner">
+                    <strong class="td-progress-pct">{{progress?.progress_pct || 0}}%</strong>
+                  </div>
+                </div>
+              </div>
+              <div class="td-plan-overview">
+                <div><h3>Problem</h3><div class="td-md-inline" v-html="markdown(todo.plan.problem)"></div></div>
+                <div><h3>Expected outcome</h3><div class="td-md-inline" v-html="markdown(todo.plan.outcome)"></div></div>
+              </div>
+              <div v-if="todo.plan.notes" class="td-plan-notes">
+                <h3>Notes</h3>
+                <div class="td-md-inline" v-html="markdown(todo.plan.notes)"></div>
+              </div>
+              <div v-if="unassignedEvidence.length" class="td-plan-evidence">
+                <small class="td-section-label">Evidence</small>
+                <div v-for="(ref,ri) in unassignedEvidence" :key="ref.path + '-' + ri" class="td-row">
+                  <a :href="media(ref.path)" target="_blank" rel="noopener">File {{ri+1}} ↗</a>
+                  <small class="td-fill">{{ref.caption}}</small>
+                </div>
+              </div>
+              <div class="td-row" v-if="!locked">
+                <button @click="startEditPlan">Edit plan</button>
+                <button class="td-danger" @click="withdraw">Withdraw plan</button>
+              </div>
+            </article>
+            <article v-for="(task,ti) in todo.plan.tasks" :key="task.id"
+              class="td-card td-plan-task" :class="'is-' + task.status">
+              <div class="td-row td-plan-head-row">
+                <div class="td-fill">
+                  <div class="td-row">
+                    <code class="td-task-id">{{task.id}}</code>
+                    <a v-if="task.workflow_id" class="td-wf-chip"
+                      :href="'/workflows/' + encodeURIComponent(task.workflow_id)"
+                      :title="'Open ' + task.workflow_id + ' workflow blueprint'">{{task.workflow_id}} ↗</a>
+                    <a v-if="task.status==='blocked' && task.approval_id" class="td-approval-link" :href="'/approvals/' + task.approval_id">{{task.approval_id}} ↗</a>
+                    <a v-for="sid in (task.spec_ids || [])" :key="sid" class="td-spec-chip"
+                      :href="'/specs/' + encodeURIComponent(sid)"
+                      :title="'Open specification ' + sid">{{sid}} ↗</a>
+                    <h3 class="td-fill">{{task.title}}</h3>
+                  </div>
+                  <p v-if="task.description">{{task.description}}</p>
+                </div>
+                <div class="td-row td-task-controls">
+                  <select v-if="!locked" :aria-label="'Status for ' + task.id" :value="task.status"
+                    @change="changeTaskStatus(task.id, $event.target.value)">
+                    <option v-for="[val,name] in taskStatuses" :value="val">{{name}}</option>
+                  </select>
+                  <span v-else class="td-status-pill" :class="'is-' + task.status">{{statusLabel(task.status)}}</span>
+                  <div class="td-progress-ring is-mini" :class="'is-' + task.status"
+                    :style="{'--td-ring-pct': taskMetric(task.id).progress_pct + '%'}"
+                    role="progressbar" :aria-label="'Progress for ' + task.id"
+                    aria-valuemin="0" aria-valuemax="100" :aria-valuenow="taskMetric(task.id).progress_pct">
+                    <div class="td-progress-ring-inner">
+                      <strong class="td-progress-pct">{{taskMetric(task.id).progress_pct}}%</strong>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div v-if="task.subtasks && task.subtasks.length" class="td-subtasks">
+                <small class="td-section-label">Subtasks ({{taskMetric(task.id).done_subtasks}}/{{taskMetric(task.id).total_subtasks}})</small>
+                <label v-for="sub in task.subtasks" :key="sub.id" class="td-subtask-row" :class="{'is-done': sub.done}">
+                  <input type="checkbox" :checked="sub.done" :disabled="locked"
+                    @change="toggleSubtask(sub.id, $event.target.checked)">
+                  <code>{{sub.id}}</code>
+                  <span class="td-fill">{{sub.title}}</span>
+                </label>
+              </div>
+              <div class="td-task-meta">
+                <div>
+                  <small class="td-section-label">Acceptance criteria</small>
+                  <ul><li v-for="ac in task.acceptance">{{ac}}</li></ul>
+                </div>
+                <div>
+                  <small class="td-section-label">Verification</small>
+                  <ul><li v-for="vf in task.verification">{{vf}}</li></ul>
+                </div>
+                <div v-if="task.notes">
+                  <small class="td-section-label">Notes</small>
+                  <div class="td-md-inline" v-html="markdown(task.notes)"></div>
+                </div>
+                <div v-if="taskEvidence(task.id, ti).length">
+                  <small class="td-section-label">Evidence</small>
+                  <div v-for="(ref,ri) in taskEvidence(task.id, ti)" class="td-row">
+                    <a :href="media(ref.path)" target="_blank" rel="noopener">File {{ri+1}} ↗</a>
+                    <small class="td-fill">{{ref.caption}}</small>
+                  </div>
+                </div>
+              </div>
+            </article>
+            <details v-if="todo.versions && todo.versions.length" class="td-card">
+              <summary>Published version history ({{todo.versions.length}})</summary>
+              <details v-for="(p,i) in todo.versions"><summary>Version {{i+1}}</summary><pre>{{JSON.stringify(p,null,2)}}</pre></details>
+            </details>
           </template>
-          <div v-for="k in ['tasks','specs']">
-            <h3>{{label(k)}}</h3>
-            <div class="td-row" v-for="id in todo[k]">
-              <a :href="'/'+k+'/'+id">{{id}}</a>
-              <span class="td-fill">{{options.find(o=>o.id===id)?.name}}</span>
-              <icon-button v-if="!readonly" label="Unlink" icon="link_off" @click="act('unlink',{[k]:[id]})"/>
+          <article v-else class="td-card td-plan-editor">
+            <div class="td-row">
+              <h2 class="td-fill">{{todo.plan ? 'Edit Plan · v' + todo.version : 'New Plan'}} {{todo.draft && !locked ? ' · Draft' : ''}}</h2>
+              <button v-if="todo.plan" @click="cancelEditPlan">Cancel edit</button>
             </div>
-            <p v-if="!todo[k].length">None</p>
+            <label>Problem
+              <textarea rows="4" aria-label="Problem" placeholder="Describe the overall problem" :readonly="locked" v-model="form.problem" @input="dirty('draft')"></textarea>
+            </label>
+            <label>Expected outcome
+              <textarea rows="3" aria-label="Expected outcome" placeholder="Describe the expected macro-task outcome" :readonly="locked" v-model="form.outcome" @input="dirty('draft')"></textarea>
+            </label>
+            <label>Plan notes (optional)
+              <textarea rows="2" aria-label="Plan notes" placeholder="Cross-cutting assumptions or notes" :readonly="locked" v-model="form.notes" @input="dirty('draft')"></textarea>
+            </label>
+            <div class="td-row">
+              <h3 class="td-fill">Tasks ({{form.tasks.length}})</h3>
+              <button v-if="!locked" type="button" @click="addTask">＋ Add task</button>
+            </div>
+            <div v-for="(task,ti) in form.tasks" :key="task.id + '-' + ti" class="td-card td-plan-task" :class="'is-' + task.status">
+              <div class="td-row">
+                <input class="td-task-id-input" aria-label="Task ID" v-model="task.id" :readonly="locked" @input="dirty('draft')">
+                <input class="td-fill" aria-label="Task title" placeholder="Task title" v-model="task.title" :readonly="locked" @input="dirty('draft')">
+                <select :aria-label="'Workflow for ' + (ti + 1)" v-model="task.workflow_id" :disabled="locked" @change="dirty('draft')">
+                  <option v-for="wf in workflows" :value="wf">{{wf}}</option>
+                </select>
+                <select :aria-label="'Task status ' + (ti + 1)" v-model="task.status" :disabled="locked" @change="dirty('draft')">
+                  <option v-for="[val,name] in taskStatuses" :value="val">{{name}}</option>
+                </select>
+                <input v-if="task.status==='blocked'" class="td-task-id-input" aria-label="Approval ID" placeholder="APR-###" v-model="task.approval_id" :readonly="locked" @input="dirty('draft')">
+                <template v-if="!locked">
+                  <icon-button :disabled="ti===0" label="Move task up" icon="arrow_upward" @click="moveTask(ti,ti-1)"/>
+                  <icon-button :disabled="ti===form.tasks.length-1" label="Move task down" icon="arrow_downward" @click="moveTask(ti,ti+1)"/>
+                  <icon-button class="td-danger" label="Remove task" icon="delete_outline" @click="form.tasks.splice(ti,1);dirty('draft')"/>
+                </template>
+              </div>
+              <textarea rows="2" aria-label="Task description" placeholder="Task description (optional)" v-model="task.description" :readonly="locked" @input="dirty('draft')"></textarea>
+              <label>Target specs (comma-separated)
+                <input aria-label="Target specs" placeholder="S002, S043" v-model="task.specIdsText" :readonly="locked" @input="dirty('draft')">
+              </label>
+              <div class="td-task-meta">
+                <label>Acceptance criteria (one per line)
+                  <textarea rows="3" aria-label="Acceptance criteria" v-model="task.acceptanceText" :readonly="locked" @input="dirty('draft')"></textarea>
+                </label>
+                <label>Verification (one per line)
+                  <textarea rows="3" aria-label="Verification" v-model="task.verificationText" :readonly="locked" @input="dirty('draft')"></textarea>
+                </label>
+              </div>
+              <label>Task notes
+                <textarea rows="2" aria-label="Task notes" v-model="task.notes" :readonly="locked" @input="dirty('draft')"></textarea>
+              </label>
+              <div class="td-subtasks">
+                <div class="td-row">
+                  <small class="td-section-label td-fill">Subtasks ({{task.subtasks.length}})</small>
+                  <button v-if="!locked" type="button" @click="addSubtask(task)">＋ Add subtask</button>
+                </div>
+                <div v-for="(sub,si) in task.subtasks" :key="sub.id + '-' + si" class="td-row">
+                  <input type="checkbox" v-model="sub.done" :disabled="locked" @change="dirty('draft')">
+                  <input class="td-subtask-id-input" aria-label="Subtask ID" v-model="sub.id" :readonly="locked" @input="dirty('draft')">
+                  <input class="td-fill" aria-label="Subtask title" placeholder="Subtask title" v-model="sub.title" :readonly="locked" @input="dirty('draft')">
+                  <icon-button v-if="!locked" label="Remove subtask" icon="delete_outline" @click="task.subtasks.splice(si,1);dirty('draft')"/>
+                </div>
+              </div>
+            </div>
+            <div class="td-evidence">
+              <div class="td-row">
+                <h3 class="td-fill">Evidence</h3>
+                <select v-if="!locked" aria-label="Add evidence" @change="cite($event.target.value);$event.target.value=''">
+                  <option value="">Add evidence from notes…</option>
+                  <option v-for="b in availableEvidence" :value="b.id">{{b.alt||b.text||b.path}}</option>
+                </select>
+              </div>
+              <p v-if="!form.evidence.length">No evidence selected.</p>
+              <div v-for="(ref,i) in form.evidence" class="td-row">
+                <a :href="media(ref.path)" target="_blank" rel="noopener">File {{i+1}} ↗</a>
+                <select :aria-label="'Evidence task ' + (i+1)" v-model="ref.task_id" :disabled="locked" @change="dirty('draft')">
+                  <option :value="null">Unassigned</option>
+                  <option v-for="t in form.tasks" :value="t.id">{{t.id}}</option>
+                </select>
+                <input class="td-fill" :readonly="locked" placeholder="Caption" aria-label="Caption" v-model="ref.caption" @input="dirty('draft')">
+                <icon-button v-if="!locked" label="Remove evidence" icon="delete_outline" @click="form.evidence.splice(i,1);dirty('draft')"/>
+              </div>
+            </div>
+            <div class="td-row" v-if="!locked">
+              <button class="primary" @click="publishPlan">Publish plan</button>
+              <button @click="dirty('draft');flush()">Save draft</button>
+              <button v-if="todo.plan" class="td-danger" @click="withdraw">Withdraw plan</button>
+            </div>
+          </article>
+          <div class="td-plan-extras">
+            <section class="td-card td-plan-box" aria-labelledby="td-linked-heading">
+              <h2 id="td-linked-heading">Linked work</h2>
+              <template v-if="!readonly">
+                <input v-model.trim="linkId" aria-label="Find task or specification" placeholder="Search tasks and specifications by name or ID">
+                <div v-if="linkId" class="td-options">
+                  <p v-if="!matches.length" role="status">No matching tasks or specifications.</p>
+                  <button v-for="opt in matches" :key="opt.id" :disabled="busy" @click="link(opt)">
+                    <code>{{opt.id}}</code> {{opt.name}}
+                  </button>
+                </div>
+              </template>
+              <div v-for="k in ['tasks','specs']" :key="k">
+                <h3>{{label(k)}}</h3>
+                <div class="td-row" v-for="id in todo[k]" :key="id">
+                  <a :href="'/'+k+'/'+id">{{id}}</a>
+                  <span class="td-fill">{{options.find(o=>o.id===id)?.name}}</span>
+                  <icon-button v-if="!readonly" label="Unlink" icon="link_off" @click="act('unlink',{[k]:[id]})"/>
+                </div>
+                <p v-if="!todo[k].length">None</p>
+              </div>
+            </section>
+            <section class="td-card td-plan-box" aria-labelledby="td-activity-heading">
+              <h2 id="td-activity-heading">Activity</h2>
+              <div class="td-activity-list">
+                <p v-for="(e,i) in [...todo.activity].reverse()" :key="e.at + '-' + i">{{date(e.at)}} · {{e.actor}} · {{label(e.action)}}</p>
+              </div>
+            </section>
           </div>
         </section>
     </div>
@@ -262,11 +524,12 @@ export default {
   </template>
   <a v-else href="/todos">‹ All Todos</a>
 </main>`,
-  props: { todoid: String, token: String, readonly: Boolean },
+  props: { todoid: String, token: String, readonly: Boolean, prompts: String },
   data() {
     return {
-      states: ["new", "planned", "completed"],
-      fields,
+      states: ["new", "planned", "failed", "completed"],
+      taskStatuses: TASK_STATUSES,
+      workflows: DEFAULT_WORKFLOWS,
       todo: null,
       result: { items: [], count: 0 },
       offset: 0,
@@ -275,7 +538,8 @@ export default {
       filter: "",
       title: "",
       tab: "Notes",
-      form: { evidence: [] },
+      form: { problem: "", outcome: "", notes: "", tasks: [], evidence: [] },
+      editingPlan: false,
       linkId: "",
       busy: false,
       error: "",
@@ -283,11 +547,12 @@ export default {
       remote: null,
       comparison: "",
       removal: null,
-      savedNow: false,
       copied: false,
+      promptCopied: false,
+      manualCopyText: "",
+      manualCopyTitle: "Copy task",
       failed: null,
       status: "Saved",
-      field: "problem",
       options: [],
       newTitle: "",
       editing: false,
@@ -295,11 +560,43 @@ export default {
       searched: false,
       stream: null,
       expanded: false,
+      rawNotes: {},
+      compactNotes: {},
+      dragging: false,
+      dragDepth: 0,
     };
   },
   computed: {
     taskReference() {
       return this.todo.id + " — " + this.todo.title;
+    },
+    promptTemplates() {
+      try {
+        const parsed = this.prompts ? JSON.parse(this.prompts) : {};
+        return { ...DEFAULT_PROMPTS, ...parsed };
+      } catch {
+        return DEFAULT_PROMPTS;
+      }
+    },
+    promptMode() {
+      if (!this.todo?.plan) return "create";
+      const nothingToImplement = this.todo.state === "completed";
+      return this.todo.review_changes || nothingToImplement ? "modify" : "implement";
+    },
+    promptIcon() {
+      return PROMPT_ACTIONS[this.promptMode].icon;
+    },
+    promptButtonLabel() {
+      return PROMPT_ACTIONS[this.promptMode].label;
+    },
+    promptButtonTitle() {
+      return this.promptButtonLabel + ": " + this.agentPromptText;
+    },
+    agentPromptText() {
+      const template = this.promptTemplates[this.promptMode] || DEFAULT_PROMPTS[this.promptMode];
+      return String(template)
+        .replaceAll("{id}", this.todo?.id || "")
+        .replaceAll("{title}", this.todo?.title || "");
     },
     groups() {
       return this.states.map((state) => ({
@@ -309,6 +606,16 @@ export default {
     },
     locked() {
       return this.readonly || this.todo?.state === "completed";
+    },
+    canDrop() {
+      return !this.locked && !this.$refs.editor?.isOpen && !!this.todo;
+    },
+    progress() {
+      return this.todo?.progress || null;
+    },
+    allTasksDone() {
+      const tasks = (this.todo?.plan?.tasks || []).filter((t) => t.status !== "cancelled");
+      return tasks.length > 0 && tasks.every((t) => t.status === "done");
     },
     citedRemoval() {
       return (
@@ -324,13 +631,13 @@ export default {
         )
         .slice(0, 12);
     },
-    fieldLabel() {
-      return fields.find(([key]) => key === this.field)?.[1];
-    },
     availableEvidence() {
       return this.todo.blocks.filter(
         (b) => b.path && !this.form.evidence.some((r) => r.path === b.path),
       );
+    },
+    unassignedEvidence() {
+      return (this.todo.plan?.evidence || []).filter((ref) => !ref.task_id && !ref.step);
     },
   },
   async mounted() {
@@ -355,9 +662,17 @@ export default {
         );
       } else {
         await this.reload();
-        if (location.hash === "#plan") this.tab = "Plan";
+        const anchor = location.hash.slice(1);
+        const targetsNoteBlock = !!anchor && this.todo.blocks.some((b) => b.id === anchor);
+        if (
+          anchor === "plan" ||
+          (!targetsNoteBlock && ["planned", "completed", "failed"].includes(this.todo.state))
+        ) {
+          this.tab = "Plan";
+          await this.loadLinkOptions();
+        }
         this.$nextTick(() =>
-          document.getElementById("td-" + location.hash.slice(1))?.scrollIntoView(),
+          document.getElementById("td-" + anchor)?.scrollIntoView(),
         );
       }
       this.poll = setInterval(this.refresh, 5000);
@@ -368,7 +683,7 @@ export default {
   beforeUnmount() {
     clearInterval(this.poll);
     clearTimeout(this.copyTimer);
-    clearTimeout(this.saveTimer);
+    clearTimeout(this.promptCopyTimer);
     clearTimeout(this.timer);
     this.stop();
     window.removeEventListener("beforeunload", this.leave);
@@ -376,7 +691,44 @@ export default {
   },
   methods: {
     label(s) {
-      return s[0].toUpperCase() + s.slice(1);
+      return s[0].toUpperCase() + s.slice(1).replace(/_/g, " ");
+    },
+    statusLabel(s) {
+      return STATUS_LABELS[s] || this.label(s);
+    },
+    markdown(text) {
+      return renderMarkdown(text);
+    },
+    isRaw(block) {
+      if (this.rawNotes[block.id] !== undefined) return this.rawNotes[block.id];
+      return !block.text?.trim() && !this.locked;
+    },
+    toggleMarkdown(block) {
+      const nextRaw = !this.isRaw(block);
+      this.rawNotes = { ...this.rawNotes, [block.id]: nextRaw };
+      if (nextRaw && !this.locked) {
+        this.$nextTick(() => document.getElementById("note-field-" + block.id)?.focus());
+      }
+    },
+    isCompact(id) {
+      return !!this.compactNotes[id];
+    },
+    toggleNoteSize(id) {
+      this.compactNotes = { ...this.compactNotes, [id]: !this.compactNotes[id] };
+    },
+    taskMetric(taskId) {
+      return (
+        this.progress?.tasks?.find((t) => t.id === taskId) || {
+          progress_pct: 0,
+          done_subtasks: 0,
+          total_subtasks: 0,
+        }
+      );
+    },
+    taskEvidence(taskId, index) {
+      return (this.todo.plan?.evidence || []).filter(
+        (ref) => ref.task_id === taskId || (!ref.task_id && ref.step === index + 1),
+      );
     },
     date(s) {
       return new Date(s).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
@@ -457,29 +809,135 @@ export default {
       }
       try {
         const latest = await this.api("show");
-        if (!this.busy && latest.revision > this.todo.revision) this.remote = latest;
+        if (!this.busy && latest.revision > this.todo.revision) {
+          if (!this.pending.size && !this.editing && !this.editingPlan) {
+            this.todo = latest;
+            this.initForm();
+            this.remote = null;
+          } else {
+            this.remote = latest;
+          }
+        }
       } catch (e) {
         this.error = e.message;
       }
     },
     initForm() {
       const plan = (!this.locked && this.todo.draft) || this.todo.plan || {};
-      const form = { evidence: clone(plan.evidence || []) };
-      for (const [f] of fields)
-        form[f] = Array.isArray(plan[f]) ? plan[f].join("\n") : plan[f] || "";
-      this.form = form;
+      const tasks = (plan.tasks || []).map((t) => ({
+        id: t.id || "",
+        title: t.title || "",
+        description: t.description || "",
+        workflow_id: t.workflow_id || this.workflows[0] || "feature",
+        status: t.status || "pending",
+        approval_id: t.approval_id || "",
+        specIdsText: (t.spec_ids || []).join(", "),
+        acceptanceText: (t.acceptance || []).join("\n"),
+        verificationText: (t.verification || []).join("\n"),
+        notes: t.notes || "",
+        subtasks: clone(t.subtasks || []),
+      }));
+      this.form = {
+        problem: plan.problem || "",
+        outcome: plan.outcome || "",
+        notes: plan.notes || "",
+        tasks,
+        evidence: clone(plan.evidence || []).map((r) => ({ task_id: null, ...r })),
+      };
+      this.editingPlan = !this.todo.plan;
     },
     planData() {
-      const plan = clone(this.form);
-      for (const f of listFields)
-        plan[f] = plan[f]
-          .split("\n")
-          .map((s) => s.trim())
-          .filter(Boolean);
-      return plan;
+      return {
+        problem: this.form.problem,
+        outcome: this.form.outcome,
+        notes: this.form.notes || "",
+        tasks: this.form.tasks.map((t) => ({
+          id: t.id.trim(),
+          title: t.title,
+          description: t.description || "",
+          workflow_id: t.workflow_id || this.workflows[0] || "feature",
+          status: t.status || "pending",
+          ...(t.status === "blocked" && t.approval_id?.trim()
+            ? { approval_id: t.approval_id.trim() }
+            : { approval_id: null }),
+          spec_ids: parseIds(t.specIdsText),
+          acceptance: linesOf(t.acceptanceText),
+          verification: linesOf(t.verificationText),
+          notes: t.notes || "",
+          subtasks: (t.subtasks || []).map((s) => ({
+            id: s.id.trim(),
+            title: s.title,
+            done: !!s.done,
+          })),
+        })),
+        evidence: this.form.evidence.map((r) => ({
+          path: r.path,
+          caption: r.caption || "",
+          ...(r.task_id ? { task_id: r.task_id } : {}),
+          ...(r.step ? { step: r.step } : {}),
+          ...(r.pin ? { pin: r.pin } : {}),
+          ...(r.seconds !== undefined && r.seconds !== null ? { seconds: r.seconds } : {}),
+        })),
+      };
+    },
+    addTask() {
+      const next = this.form.tasks.length + 1;
+      let id = `${this.todo.id}-T${next}`;
+      const used = new Set(this.form.tasks.map((t) => t.id));
+      let n = next;
+      while (used.has(id)) id = `${this.todo.id}-T${++n}`;
+      this.form.tasks.push({
+        id,
+        title: "",
+        description: "",
+        workflow_id: this.workflows[0] || "feature",
+        status: "pending",
+        approval_id: "",
+        specIdsText: "",
+        acceptanceText: "",
+        verificationText: "",
+        notes: "",
+        subtasks: [],
+      });
+      this.dirty("draft");
+    },
+    moveTask(from, to) {
+      if (!this.form.tasks[from]) return;
+      this.form.tasks.splice(to, 0, this.form.tasks.splice(from, 1)[0]);
+      this.dirty("draft");
+    },
+    addSubtask(task) {
+      const used = new Set(task.subtasks.map((s) => s.id));
+      let n = task.subtasks.length + 1;
+      let id = `${task.id}-S${n}`;
+      while (used.has(id)) id = `${task.id}-S${++n}`;
+      task.subtasks.push({ id, title: "", done: false });
+      this.dirty("draft");
+    },
+    startEditPlan() {
+      this.editingPlan = true;
+    },
+    cancelEditPlan() {
+      this.initForm();
+      this.editingPlan = false;
+    },
+    async publishPlan() {
+      if (await this.act("publish", { plan: this.planData() })) this.editingPlan = false;
+    },
+    changeTaskStatus(taskId, status) {
+      return this.act("task_status", { task_id: taskId, status });
+    },
+    toggleSubtask(subtaskId, done) {
+      return this.act("subtask_toggle", { subtask_id: subtaskId, done });
     },
     async reload() {
       this.todo = await this.api("show");
+      try {
+        const wfs = await this.api("workflows");
+        if (Array.isArray(wfs) && wfs.length) this.workflows = wfs;
+      } catch {
+        // Keep built-in workflow defaults if read-only or unavailable
+      }
       this.initForm();
       this.pending.clear();
       this.remote = null;
@@ -518,7 +976,6 @@ export default {
     },
     dirty(kind) {
       if (this.locked) return;
-      this.savedNow = false;
       this.pending.add(kind);
       this.status = "Unsaved";
       clearTimeout(this.timer);
@@ -564,15 +1021,6 @@ export default {
       });
       return this.queue;
     },
-    async saveNow() {
-      this.savedNow = false;
-      clearTimeout(this.saveTimer);
-      clearTimeout(this.timer);
-      if ((await this.flush()) && !this.pending.size) {
-        this.savedNow = true;
-        this.saveTimer = setTimeout(() => (this.savedNow = false), 3000);
-      }
-    },
     flush() {
       return this.enqueue();
     },
@@ -586,22 +1034,48 @@ export default {
       return this.enqueue(async () => {
         const result = await this.api(action, args);
         this.commit(result);
-        if (["withdraw", "publish", "reopen", "complete"].includes(action)) this.initForm();
+        if (
+          ["withdraw", "publish", "reopen", "complete"].includes(action) ||
+          result.state === "completed"
+        )
+          this.initForm();
         if (this.locked) this.stop();
+      });
+    },
+    openManualCopy(title, text) {
+      this.manualCopyTitle = title;
+      this.manualCopyText = text;
+      this.$refs.manualCopy.showModal();
+      this.$nextTick(() => {
+        this.$refs.reference.focus();
+        this.$refs.reference.select();
       });
     },
     async copyTask() {
       this.finishTitle();
       clearTimeout(this.copyTimer);
       this.copied = false;
+      this.promptCopied = false;
       try {
         await navigator.clipboard.writeText(this.taskReference);
         this.copied = true;
         this.copyTimer = setTimeout(() => (this.copied = false), 2200);
       } catch {
-        this.$refs.manualCopy.showModal();
-        this.$refs.reference.focus();
-        this.$refs.reference.select();
+        this.openManualCopy("Copy task", this.taskReference);
+      }
+    },
+    async copyAgentPrompt() {
+      this.finishTitle();
+      clearTimeout(this.promptCopyTimer);
+      this.copied = false;
+      this.promptCopied = false;
+      const text = this.agentPromptText;
+      try {
+        await navigator.clipboard.writeText(text);
+        this.promptCopied = true;
+        this.promptCopyTimer = setTimeout(() => (this.promptCopied = false), 2200);
+      } catch {
+        this.openManualCopy(this.promptButtonLabel, text);
       }
     },
     editTitle() {
@@ -626,14 +1100,17 @@ export default {
         location.assign("/todos");
       }
     },
-    async selectTab(tab) {
-      this.tab = tab;
-      if (tab !== "Linked work" || this.readonly) return;
+    async loadLinkOptions() {
+      if (this.readonly) return;
       try {
         this.options = await this.api("link_options");
       } catch (e) {
         this.error = e.message;
       }
+    },
+    async selectTab(tab) {
+      this.tab = tab;
+      if (tab === "Plan") await this.loadLinkOptions();
     },
     async link(option) {
       if (await this.act("link", { [option.kind]: [option.id] })) this.linkId = "";
@@ -647,18 +1124,19 @@ export default {
     cite(id) {
       const b = this.availableEvidence.find((b) => b.id === id);
       if (!b) return;
-      this.form.evidence.push({ path: b.path, caption: b.alt || b.text });
+      this.form.evidence.push({ path: b.path, caption: b.alt || b.text, task_id: null });
       this.dirty("draft");
     },
     note() {
       const id = uid();
       this.todo.blocks.push({ id, text: "", path: "", annotations: [] });
+      this.rawNotes = { ...this.rawNotes, [id]: true };
       this.dirty("edit");
       this.$nextTick(() =>
         document
           .getElementById("td-" + id)
           ?.querySelector("textarea")
-          .focus(),
+          ?.focus(),
       );
     },
     move(from, to) {
@@ -690,6 +1168,25 @@ export default {
       }
       this.removal = null;
     },
+    hasFiles(e) {
+      return [...(e.dataTransfer?.types || [])].includes("Files");
+    },
+    dragEnter(e) {
+      if (!this.canDrop || !this.hasFiles(e)) return;
+      e.preventDefault();
+      this.dragDepth += 1;
+      this.dragging = true;
+    },
+    dragOver(e) {
+      if (!this.canDrop || !this.hasFiles(e)) return;
+      e.preventDefault();
+      this.dragging = true;
+    },
+    dragLeave(e) {
+      if (!this.dragging) return;
+      this.dragDepth = Math.max(0, this.dragDepth - 1);
+      if (this.dragDepth === 0) this.dragging = false;
+    },
     paste(e) {
       if (!this.$refs.editor?.isOpen && this.todo && e.clipboardData.files.length && !this.locked) {
         e.preventDefault();
@@ -697,8 +1194,9 @@ export default {
       }
     },
     dropFiles(e) {
-      if (!this.$refs.editor?.isOpen && this.todo && !this.locked && e.dataTransfer.files.length)
-        this.importFiles(e.dataTransfer.files);
+      this.dragDepth = 0;
+      this.dragging = false;
+      if (this.canDrop && e.dataTransfer?.files?.length) this.importFiles(e.dataTransfer.files);
     },
     async importFiles(files) {
       for (const file of [...files]) {

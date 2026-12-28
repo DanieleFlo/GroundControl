@@ -1,0 +1,46 @@
+{
+  "created_at": "2026-12-28T18:17:31.319619Z",
+  "history": [],
+  "id": "S056",
+  "kind": "spec",
+  "payload": {
+    "acceptance_criteria": [],
+    "assumptions": [],
+    "constraints": [],
+    "intent": "The spec run command SHALL exit with code 4 when RunRecord.ok is false.",
+    "notes": {
+      "category": "cli",
+      "problem": "S008 REQ-02 and the CLI contract require exit code 4 for verification failure, but the run command in src/groundcontrol/cli/app.py raises typer.Exit(code=1).",
+      "source_approval": "APR-082"
+    },
+    "out_of_scope": [],
+    "requirements": [
+      {
+        "id": "R01",
+        "pattern": "ubiquitous",
+        "statement": "The spec run command SHALL exit with code 4 when RunRecord.ok is false."
+      }
+    ],
+    "scenarios": [
+      {
+        "and_also": [],
+        "given": "S008 REQ-02 and the CLI contract require exit code 4 for verification failure, but the run command in src/groundcontrol/cli/app.py raises typer.Exit(code=1).",
+        "name": "Approved proposal: Return exit code 4 from failed spec run",
+        "then": "The spec run command SHALL exit with code 4 when RunRecord.ok is false.",
+        "when": "the behavior described by 'Return exit code 4 from failed spec run' is executed"
+      }
+    ],
+    "spec_schema": "sdd-v1"
+  },
+  "policy": {
+    "mode": "mutable",
+    "reason": ""
+  },
+  "provenance": "approval:APR-082",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "groundcontrol.cli",
+  "status": "active",
+  "title": "Return exit code 4 from failed spec run",
+  "updated_at": "2026-12-28T18:17:31.319626Z"
+}

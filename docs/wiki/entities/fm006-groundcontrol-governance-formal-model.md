@@ -7,7 +7,7 @@ revision: 1
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 2ced834c1458
+snapshot: 16c4736785b7
 ---
 
 # FM006 — GroundControl.Governance Formal Model
@@ -31,8 +31,10 @@ Formalizes HITL approval gates, multi-category revision freshness, non-bypassabl
 - `parent_of` → [THM022 — Agent Suggestion Guaranteed Frontend Delivery Theorem](../concepts/thm022-agent-suggestion-guaranteed-frontend-delivery-theorem.md)
 - `parent_of` → [THM034 — Requirement checkpoints preserve existing workflow gates](../concepts/thm034-requirement-checkpoints-preserve-existing-workflow-gates.md)
 - `parent_of` → [THM035 — Proposals require activation and ordinary gates](../concepts/thm035-proposals-require-activation-and-ordinary-gates.md)
-- `parent_of` → [THM044 — Only planned and completed Todos have a published plan](../concepts/thm044-only-planned-and-completed-todos-have-a-published-plan.md)
+- `parent_of` → [THM044 — Only planned, failed, and completed Todos have a published plan](../concepts/thm044-only-planned-failed-and-completed-todos-have-a-published-plan.md)
 - `parent_of` → [THM050 — Browser red evidence requires a failed frontend scenario](../concepts/thm050-browser-red-evidence-requires-a-failed-frontend-scenario.md)
+- `parent_of` → [THM058 — Todo completion requires verified spec run, excludes cancelled tasks, and tracks failure](../concepts/thm058-todo-completion-requires-verified-spec-run-excludes-cancelled-ta.md)
+- `parent_of` → [THM064 — Auto-unblock Todo plan tasks on HITL approval](../concepts/thm064-auto-unblock-todo-plan-tasks-on-hitl-approval.md)
 
 ## Backlinks (Referenced By)
 
@@ -42,8 +44,10 @@ Formalizes HITL approval gates, multi-category revision freshness, non-bypassabl
 - [THM013 — Non-Bypassable Workflow State Machine Gates Theorem](../concepts/thm013-non-bypassable-workflow-state-machine-gates-theorem.md) (`depends_on`)
 - [THM022 — Agent Suggestion Guaranteed Frontend Delivery Theorem](../concepts/thm022-agent-suggestion-guaranteed-frontend-delivery-theorem.md) (`depends_on`)
 - [THM034 — Requirement checkpoints preserve existing workflow gates](../concepts/thm034-requirement-checkpoints-preserve-existing-workflow-gates.md) (`depends_on`)
-- [THM044 — Only planned and completed Todos have a published plan](../concepts/thm044-only-planned-and-completed-todos-have-a-published-plan.md) (`depends_on`)
+- [THM044 — Only planned, failed, and completed Todos have a published plan](../concepts/thm044-only-planned-failed-and-completed-todos-have-a-published-plan.md) (`depends_on`)
 - [THM050 — Browser red evidence requires a failed frontend scenario](../concepts/thm050-browser-red-evidence-requires-a-failed-frontend-scenario.md) (`depends_on`)
+- [THM058 — Todo completion requires verified spec run, excludes cancelled tasks, and tracks failure](../concepts/thm058-todo-completion-requires-verified-spec-run-excludes-cancelled-ta.md) (`depends_on`)
+- [THM064 — Auto-unblock Todo plan tasks on HITL approval](../concepts/thm064-auto-unblock-todo-plan-tasks-on-hitl-approval.md) (`depends_on`)
 
 ---
 Navigation: [Wiki Index](../../index.md) | [Project Overview](../overviews/project-overview.md)

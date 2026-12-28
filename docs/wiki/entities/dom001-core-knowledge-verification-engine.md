@@ -7,7 +7,7 @@ revision: 1
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 2ced834c1458
+snapshot: 16c4736785b7
 ---
 
 # DOM001 — Core Knowledge & Verification Engine
@@ -52,7 +52,6 @@ Core Knowledge & Verification Engine
 - `parent_of` → [S036 — Make static inspection resilient to Windows file contention](../entities/s036-make-static-inspection-resilient-to-windows-file-contention.md)
 - `parent_of` → [S037 — Make snapshot verification portable across Git line endings](../entities/s037-make-snapshot-verification-portable-across-git-line-endings.md)
 - `parent_of` → [S038 — Detect lost requirements during specification migrations](../entities/s038-detect-lost-requirements-during-specification-migrations.md)
-- `parent_of` → [S039 — Exercise real graph canvas dimensions in browser tests](../entities/s039-exercise-real-graph-canvas-dimensions-in-browser-tests.md)
 - `parent_of` → [S040 — Keep the last complete wiki when page generation is interrupted](../entities/s040-keep-the-last-complete-wiki-when-page-generation-is-interrupted.md)
 - `parent_of` → [S041 — Robust pytest command detection for JUnit conformance evidence](../entities/s041-robust-pytest-command-detection-for-junit-conformance-evidence.md)
 - `parent_of` → [S043 — Multi-language symbol binding registry supporting C, C++, CUDA, and Metal sources](../entities/s043-multi-language-symbol-binding-registry-supporting-c-c-cuda-and-m.md)
@@ -63,6 +62,11 @@ Core Knowledge & Verification Engine
 - `parent_of` → [S049 — Keep mobile content accessible when opening the dashboard](../entities/s049-keep-mobile-content-accessible-when-opening-the-dashboard.md)
 - `parent_of` → [S050 — Document a Windows fallback for verification without uv cache writes](../entities/s050-document-a-windows-fallback-for-verification-without-uv-cache-wr.md)
 - `parent_of` → [S052 — Avoid drawer JavaScript timeout during rapid route navigation](../entities/s052-avoid-drawer-javascript-timeout-during-rapid-route-navigation.md)
+- `parent_of` → [S053 — Fix empty approval diff when using spec node update --replace-payload](../entities/s053-fix-empty-approval-diff-when-using-spec-node-update-replace-payl.md)
+- `parent_of` → [FM009 — GroundControl.Flows Formal Model](../entities/fm009-groundcontrol-flows-formal-model.md)
+- `parent_of` → [S055 — Disable Click windows_expand_args in spec CLI entrypoint](../entities/s055-disable-click-windows-expand-args-in-spec-cli-entrypoint.md)
+- `parent_of` → [S058 — Mix soft color tokens in a hue-safe color space](../entities/s058-mix-soft-color-tokens-in-a-hue-safe-color-space.md)
+- `parent_of` → [S059 — Return exit code 3 from spec node update when approval is pending](../entities/s059-return-exit-code-3-from-spec-node-update-when-approval-is-pendin.md)
 
 ## Backlinks (Referenced By)
 

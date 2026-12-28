@@ -1,12 +1,12 @@
 ---
 name: groundcontrol-sdd-specs
-description: Authoring and updating standardized SDD v1 specifications (OpenSpec + EARS + RFC 2119 + Given/When/Then + Design-by-Contract) and enforcing Trunk-Branch-Leaf grounding (`S023`). Activate when creating or modifying spec, contract, invariant, constraint, requirement, or decision nodes.
+description: Authoring and updating standardized SDD v1 specifications (OpenSpec + EARS + RFC 2119 + Given/When/Then + Design-by-Contract) and enforcing Trunk-Branch-Leaf grounding. Activate when creating or modifying spec, contract, invariant, constraint, requirement, or decision nodes.
 managed-by: groundcontrol
 ---
 
 # Standardized SDD v1 Specification Authoring
 
-All active specification nodes (`spec`, `contract`, `invariant`, `constraint`, `requirement`, `decision`) MUST conform to the `sdd-v1` schema (`S027`). Invalid payloads are rejected with `E101 INVALID_SCHEMA` (exit code `2`).
+All active specification nodes (`spec`, `contract`, `invariant`, `constraint`, `requirement`, `decision`) MUST conform to the `sdd-v1` schema. Invalid payloads are rejected with `E101 INVALID_SCHEMA` (exit code `2`).
 
 ## 1. Inspect Schema Before Authoring
 
@@ -35,7 +35,7 @@ Every active spec payload requires:
 
 ```bash
 spec node create \
-  --id S028 --kind contract --scope myproj.feature --policy mutable \
+  --id S001 --kind contract --scope myproj.feature --policy mutable \
   --title "Feature Contract Title" \
   --intent "Clear one-sentence purpose." \
   --req "R01|event_driven|WHEN X occurs, the system SHALL produce Y." \
@@ -47,7 +47,7 @@ spec node create \
 - For partial work-in-progress specs, use `--status draft` (relaxes strict validation until promoted to `active`).
 - For updating structured payloads on Windows PowerShell 5.1, write a JSON patch file and pass `spec node update <ID> --file patch.json --rationale "..."` to avoid shell quote stripping.
 
-## 4. Trunk-Branch-Leaf Grounding (`S023`)
+## 4. Trunk-Branch-Leaf Grounding
 
 Every active spec MUST be grounded (zero `E502` diagnostics):
 - **Leaf specs:** directly bound to Python AST symbols via `spec bind <SPEC_ID> --path <FILE> --symbol <SYMBOL>`.

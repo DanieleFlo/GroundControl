@@ -1,0 +1,46 @@
+{
+  "created_at": "2026-12-28T17:30:56.081500Z",
+  "history": [],
+  "id": "S055",
+  "kind": "spec",
+  "payload": {
+    "acceptance_criteria": [],
+    "assumptions": [],
+    "constraints": [],
+    "intent": "Invoke Typer/Click with windows_expand_args=False in groundcontrol.cli.app.main() so literal glob patterns pass through unchanged to spec ignore add and other pattern-taking commands.",
+    "notes": {
+      "category": "dx",
+      "problem": "On Windows, Click defaults to windows_expand_args=True so 'spec ignore add --pattern src/.../**' expands the glob into matching file paths before Typer parses options, failing with 'Got unexpected extra argument(s)'.",
+      "source_approval": "APR-079"
+    },
+    "out_of_scope": [],
+    "requirements": [
+      {
+        "id": "R01",
+        "pattern": "ubiquitous",
+        "statement": "The system SHALL invoke Typer/Click with windows_expand_args=False in groundcontrol.cli.app.main() so literal glob patterns pass through unchanged to spec ignore add and other pattern-taking commands.."
+      }
+    ],
+    "scenarios": [
+      {
+        "and_also": [],
+        "given": "On Windows, Click defaults to windows_expand_args=True so 'spec ignore add --pattern src/.../**' expands the glob into matching file paths before Typer parses options, failing with 'Got unexpected extra argument(s)'.",
+        "name": "Approved proposal: Disable Click windows_expand_args in spec CLI entrypoint",
+        "then": "Invoke Typer/Click with windows_expand_args=False in groundcontrol.cli.app.main() so literal glob patterns pass through unchanged to spec ignore add and other pattern-taking commands.",
+        "when": "the behavior described by 'Disable Click windows_expand_args in spec CLI entrypoint' is executed"
+      }
+    ],
+    "spec_schema": "sdd-v1"
+  },
+  "policy": {
+    "mode": "mutable",
+    "reason": ""
+  },
+  "provenance": "approval:APR-079",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "groundcontrol.dx",
+  "status": "active",
+  "title": "Disable Click windows_expand_args in spec CLI entrypoint",
+  "updated_at": "2026-12-28T17:30:56.081507Z"
+}

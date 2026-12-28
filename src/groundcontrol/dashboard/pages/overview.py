@@ -1,12 +1,13 @@
-"""Overview: compact KPIs, workflow tasks, and verification history."""
+"""Overview: compact KPIs, grouped Todos feed, and verification history."""
 
 from __future__ import annotations
 
 from nicegui import run, ui
 
 from groundcontrol.dashboard.layout import app_shell, loading_page, preview_heading, status_badge
+from groundcontrol.dashboard.pages.overview_flows import render_flows_overview
 from groundcontrol.dashboard.pages.overview_history import render_verification_history
-from groundcontrol.dashboard.pages.overview_tasks import render_task_feed
+from groundcontrol.dashboard.pages.overview_todos import render_todo_feed
 from groundcontrol.dashboard.state import get_context
 
 
@@ -41,7 +42,9 @@ def register_overview_page() -> None:
 
             body_box = ui.column().classes("w-full gap-3")
 
-            render_task_feed(live)
+            render_flows_overview(live)
+
+            render_todo_feed(live)
 
             history_box = ui.column().classes("w-full")
 
@@ -92,7 +95,7 @@ def register_overview_page() -> None:
 
                                 ui.button(
                                     "Inspect Tree",
-                                    on_click=lambda: ui.navigate.to("/graph"),
+                                    on_click=lambda: ui.navigate.to("/specs"),
                                 ).props("outline no-caps color=negative size=sm")
 
                     # Separate KPI cards (never collapsed into a single correctness percentage)

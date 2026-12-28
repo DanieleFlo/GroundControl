@@ -328,7 +328,16 @@ class BindingService:
                     continue
                 rel = self.repo.relative_posix(src_file)
                 source = src_file.read_text(encoding="utf-8", errors="replace")
-                inline_info = parse_inline_directives(rel, source)
+                inline_info = (
+                    parse_inline_directives(rel, source)
+                    if src_file.suffix.lower() == ".py"
+                    else {
+                        "ignore_file": False,
+                        "ignored_lines": set(),
+                        "ignored_ranges": [],
+                        "directives": [],
+                    }
+                )
                 if (
                     exclusions.matches_path(rel, scope=ExclusionScope.coverage, rules=rules) is not None
                     or inline_info["ignore_file"]
@@ -336,7 +345,12 @@ class BindingService:
                     excluded_files.add(rel)
 
                 for sym in self.discover_file_symbols(rel):
-                    if sym["name"].startswith("_") or sym["kind"] not in ("function", "class", "struct"):
+                    if sym["name"].startswith("_") or sym["kind"] not in (
+                        "function",
+                        "class",
+                        "struct",
+                        "asset",
+                    ):
                         continue
                     total_discovered += 1
                     excl = exclusions.match_symbol_exclusion(

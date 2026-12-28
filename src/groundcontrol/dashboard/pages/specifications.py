@@ -261,14 +261,11 @@ def _render_spec_detail(
                         ui.label(
                             "Ungrounded active node: bind code symbols or link to a grounded leaf specification (E502/E503)."
                         ).classes("text-xs font-semibold gc-text-danger")
-                with ui.row().classes("items-center gap-3"):
-                    if formal_theorems:
+                if formal_theorems:
+                    with ui.row().classes("items-center gap-3"):
                         ui.link(
                             f"Lean Proofs ({', '.join(formal_theorems)}) ->", "/lean"
                         ).classes("text-xs font-semibold gc-link")
-                    ui.link("Impact Graph ->", f"/graph?impact={node['id']}").classes(
-                        "text-xs font-semibold gc-link"
-                    )
 
         # Structured SDD v1 Specification Body (or legacy fallback)
         with ui.card().classes("gc-card p-4 w-full"):

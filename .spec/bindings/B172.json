@@ -1,5 +1,5 @@
 {
-  "ast_hash": "ce3655dcd3cc3f7101cc1ead0c699b328cdde4794be83d7fb73cef908497c84e",
+  "ast_hash": "358b56b0943b7034a7b33ad70a46b8691bda9205ed9b96c67f8f5961a44ea729",
   "candidates": [],
   "coverage": "direct",
   "dependency_mode": "conservative",
@@ -11,8 +11,8 @@
   "path": "src/groundcontrol/services/renderer.py",
   "qualified_name": "groundcontrol.services.renderer.RenderingService",
   "signature_hash": "365d640284ab6e022baac2cb6e8c933c7262ea8ba3f6a94d1e702ffa1a65fa92",
-  "source_hash": "01456b35e58d9044e7563f010c8b4d12365cc46e9b9c528dbefb6811bd481761",
+  "source_hash": "edea2e77583ddcd9dbc520ce494df2cdb6e31f5b8467c3a004be87fa1ea4c2eb",
   "spec_id": "S019",
   "status": "resolved",
-  "updated_at": "2026-12-15T12:21:50.621464Z"
+  "updated_at": "2026-12-28T17:43:21.028643Z"
 }

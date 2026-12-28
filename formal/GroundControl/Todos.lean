@@ -4,13 +4,21 @@ import GroundControl.Governance
 Draft saves and link edits preserve this projection. -/
 namespace GroundControl.Todos
 
-inductive State where | fresh | planned | completed
+inductive State where | fresh | planned | failed | completed
   deriving DecidableEq
 
 inductive Step : State → Bool → State → Bool → Prop where
   | publish : Step .fresh false .planned true
+  | publishFailed : Step .fresh false .failed true
+  | publishCompleted : Step .fresh false .completed true
   | revise : Step .planned true .planned true
+  | fail : Step .planned true .failed true
+  | failKeep : Step .failed true .failed true
+  | recover : Step .failed true .planned true
+  | autoComplete : Step .planned true .completed true
+  | autoCompleteFromFailed : Step .failed true .completed true
   | withdraw : Step .planned true .fresh false
+  | withdrawFailed : Step .failed true .fresh false
   | finish : Step .planned true .completed true
   | reopen : Step .completed true .planned true
   | edit (s valid) : Step s valid s valid
@@ -20,7 +28,7 @@ inductive Reachable : State → Bool → Prop where
   | next {s v t w} : Reachable s v → Step s v t w → Reachable t w
 
 theorem published_iff_planned_or_completed {s v} (h : Reachable s v) :
-    v = true ↔ s = .planned ∨ s = .completed := by
+    v = true ↔ s = .planned ∨ s = .failed ∨ s = .completed := by
   induction h with
   | create => simp
   | next _ step ih => cases step <;> first | exact ih | decide
@@ -31,9 +39,72 @@ def afterDelete (s : State) (current submitted : Nat) : Option State :=
 
 theorem deletion_guard (s : State) (current submitted : Nat) :
     (afterDelete s current submitted = none ↔
-      submitted = current ∧ (s = .fresh ∨ s = .planned)) ∧
+      submitted = current ∧ (s = .fresh ∨ s = .planned ∨ s = .failed)) ∧
     (submitted ≠ current ∨ s = .completed → afterDelete s current submitted = some s) := by
   cases s <;> by_cases h : submitted = current <;> simp [afterDelete, h]
+
+/- Plan task status, cancelled exclusion, verified `spec run` gate, and derived Todo state. -/
+inductive TaskStatus where | pending | in_progress | blocked | done | failed | cancelled
+  deriving DecidableEq
+
+def deriveTodoState (tasks : List TaskStatus) (verified : Bool) : State :=
+  if tasks.isEmpty then .fresh
+  else if TaskStatus.failed ∈ tasks then .failed
+  else
+    let active := tasks.filter (fun t => t != TaskStatus.cancelled)
+    if !active.isEmpty && active.all (fun t => t == TaskStatus.done) && verified then .completed
+    else .planned
+
+theorem completion_and_failure_invariants
+    (tasks : List TaskStatus) (verified : Bool) (hne : tasks ≠ []) :
+    (deriveTodoState tasks verified = .failed ↔ TaskStatus.failed ∈ tasks) ∧
+    (deriveTodoState tasks verified = .completed →
+      verified = true ∧
+      (∃ t ∈ tasks, t = TaskStatus.done) ∧
+      (∀ t ∈ tasks, t = TaskStatus.done ∨ t = TaskStatus.cancelled)) ∧
+    (verified = false → deriveTodoState tasks verified ≠ .completed) := by
+  have hempty : tasks.isEmpty = false := by
+    cases tasks with
+    | nil => contradiction
+    | cons _ _ => rfl
+  refine ⟨?_, ?_, ?_⟩
+  · by_cases hf : TaskStatus.failed ∈ tasks
+    · simp [deriveTodoState, hempty, hf]
+    · dsimp [deriveTodoState]
+      simp only [hempty, Bool.false_eq_true, ↓reduceIte, hf]
+      split <;> simp
+  · intro hc
+    by_cases hf : TaskStatus.failed ∈ tasks
+    · simp [deriveTodoState, hempty, hf] at hc
+    · dsimp [deriveTodoState] at hc
+      simp only [hempty, Bool.false_eq_true, ↓reduceIte, hf] at hc
+      split at hc
+      · rename_i hcond
+        simp only [Bool.and_eq_true, Bool.not_eq_true'] at hcond
+        rcases hcond with ⟨⟨hact_ne, hall⟩, hver⟩
+        refine ⟨hver, ?_, ?_⟩
+        · cases hfilt : tasks.filter (fun t => t != TaskStatus.cancelled) with
+          | nil => simp [hfilt] at hact_ne
+          | cons head tail =>
+            have hhead_mem : head ∈ tasks.filter (fun t => t != TaskStatus.cancelled) := by
+              simp [hfilt]
+            have hhead_in : head ∈ tasks := (List.mem_filter.mp hhead_mem).1
+            have hhead_done : (head == TaskStatus.done) = true :=
+              List.all_eq_true.mp hall head hhead_mem
+            exact ⟨head, hhead_in, beq_iff_eq.mp hhead_done⟩
+        · intro t ht
+          by_cases hcanc : t = TaskStatus.cancelled
+          · exact Or.inr hcanc
+          · have hmem : t ∈ tasks.filter (fun x => x != TaskStatus.cancelled) :=
+              List.mem_filter.mpr ⟨ht, by simp [hcanc]⟩
+            exact Or.inl (beq_iff_eq.mp (List.all_eq_true.mp hall t hmem))
+      · cases hc
+  · intro hv hc
+    subst hv
+    simp [deriveTodoState, hempty] at hc
+    split at hc
+    · simp at hc
+    · simp at hc
 
 /- The CLI reads rendered paths, captions and pins. Editing metadata stays local. -/
 structure EvidenceBlock where
@@ -50,5 +121,45 @@ theorem evidence_independent_of_strokes (blocks : List EvidenceBlock)
     agentEvidence (blocks.map fun b => { b with strokes := replace b }) =
       agentEvidence blocks := by
   simp [agentEvidence, List.map_map, Function.comp_def]
+
+/- Auto-unblock blocked Todo plan tasks when their linked HITL approval is approved. -/
+inductive ApprovalDecision where | approved | rejected | changes_requested
+  deriving DecidableEq
+
+structure BlockedPlanTask where
+  status : TaskStatus
+  approvalId : Option String
+  deriving DecidableEq
+
+def unblockTaskOnDecision (decision : ApprovalDecision) (resolvedId : String)
+    (task : BlockedPlanTask) : BlockedPlanTask :=
+  if decision == .approved && task.status == .blocked && task.approvalId == some resolvedId then
+    { status := .in_progress, approvalId := none }
+  else
+    task
+
+theorem auto_unblock_on_approval_sound
+    (decision : ApprovalDecision) (resolvedId : String) (task : BlockedPlanTask) :
+    (decision = .approved → task.status = .blocked → task.approvalId = some resolvedId →
+      unblockTaskOnDecision decision resolvedId task =
+        { status := .in_progress, approvalId := none }) ∧
+    (decision ≠ .approved → unblockTaskOnDecision decision resolvedId task = task) ∧
+    ((task.status ≠ .blocked ∨ task.approvalId ≠ some resolvedId) →
+      unblockTaskOnDecision decision resolvedId task = task) ∧
+    (unblockTaskOnDecision decision resolvedId
+      (unblockTaskOnDecision decision resolvedId task) =
+        unblockTaskOnDecision decision resolvedId task) := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · intro hDec hSt hId
+    simp [unblockTaskOnDecision, hDec, hSt, hId]
+  · intro hNe
+    cases decision <;> simp [unblockTaskOnDecision] at hNe ⊢
+  · intro hCond
+    cases hCond with
+    | inl hSt => simp [unblockTaskOnDecision, hSt]
+    | inr hId => simp [unblockTaskOnDecision, hId]
+  · cases decision <;> cases hSt : task.status <;>
+      by_cases hId : task.approvalId = some resolvedId <;>
+      simp [unblockTaskOnDecision, hSt, hId]
 
 end GroundControl.Todos

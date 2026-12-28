@@ -4,10 +4,28 @@ DARK_MODE = False
 DIFF_MODE = "side_by_side"
 DIFF_SHOW_UNCHANGED = False
 SEARCH_MODE = "hybrid"
-GRAPH_DEPTH = 3
-GRAPH_MIN_DEPTH = 1
-GRAPH_MAX_DEPTH = 8
-GRAPH_LAYOUT = "force"
 REPORT_VIEW = "overview"
 REPORT_FORMAT = "markdown"
 TASK_BATCH_SIZE = 45
+TODO_PROMPT_CREATE = (
+    "Create a detailed v2 GroundControl plan for {id} ({title}) based on its Human Notes and attached evidence."
+)
+TODO_PROMPT_MODIFY = (
+    "Modify the existing GroundControl plan for {id} ({title}) with the following changes: "
+)
+TODO_PROMPT_IMPLEMENT = (
+    "Proceed with implementing the published GroundControl plan for {id} ({title}), "
+    "keeping task and subtask progress updated."
+)
+FAVORITE_FLOW_IDS: tuple[str, ...] = ()
+FLOW_PROMPT_SYNC = (
+    "Synchronize Project Flow {id} ({title}) with the current specifications and codebase, "
+    "preserving its base-level logic accuracy and creating a new synced version."
+)
+FLOW_PROMPT_CREATE = (
+    "Create a new GroundControl Project Flow for {title} covering its base-level logical steps "
+    "and linked specifications."
+)
+FLOW_PROMPT_MODIFY = (
+    "Modify Project Flow {id} ({title}) with the following changes: "
+)

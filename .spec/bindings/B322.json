@@ -1,0 +1,18 @@
+{
+  "ast_hash": "4c85866c51a1eb4a76138598cfd7b48f24ea16ed1e5bea81e8a3c462bfbbe5eb",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B322",
+  "kind": "class",
+  "language": "python",
+  "line_end": 21,
+  "line_start": 13,
+  "path": "src/groundcontrol/ir/flows.py",
+  "qualified_name": "groundcontrol.ir.flows.FlowNodeKind",
+  "signature_hash": "af54ed7fb23b63cb06beec46519b501bd64b2117c52d8b273749b05a62516645",
+  "source_hash": "c593d43dbaff094f19e93391a661c1ff0e63f5a5cba1def30771d6ded76e3e01",
+  "spec_id": "S054",
+  "status": "resolved",
+  "updated_at": "2026-12-28T16:56:41.350785Z"
+}

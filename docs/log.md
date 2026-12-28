@@ -714,3 +714,194 @@
 ## [2026-12-19] lint | Wiki lint PASSED
 - Pages checked: 135, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
 
+## [2026-12-27] compile | Compiled LLM Wiki for snapshot 977be98ca0c8
+- Overviews: 7, Entities: 62, Concepts: 58, Comparisons: 3
+- Summaries preserved: 3, Pruned stale pages: 2
+- Generated AGENTS.md (11309 bytes)
+
+## [2026-12-27] lint | Wiki lint PASSED
+- Pages checked: 133, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-27] compile | Compiled LLM Wiki for snapshot 04fd7057f42d
+- Overviews: 7, Entities: 62, Concepts: 58, Comparisons: 3
+- Summaries preserved: 3, Pruned stale pages: 0
+- Generated AGENTS.md (11034 bytes)
+
+## [2026-12-27] lint | Wiki lint PASSED
+- Pages checked: 133, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-28] compile | Compiled LLM Wiki for snapshot 35588369b913
+- Overviews: 7, Entities: 62, Concepts: 58, Comparisons: 3
+- Summaries preserved: 3, Pruned stale pages: 0
+- Generated AGENTS.md (11034 bytes)
+
+## [2026-12-28] lint | Wiki lint PASSED
+- Pages checked: 133, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-28] compile | Compiled LLM Wiki for snapshot 47fc5a49c908
+- Overviews: 7, Entities: 62, Concepts: 58, Comparisons: 3
+- Summaries preserved: 3, Pruned stale pages: 0
+- Generated AGENTS.md (11034 bytes)
+
+## [2026-12-28] lint | Wiki lint PASSED
+- Pages checked: 133, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-28] compile | Compiled LLM Wiki for snapshot f0ddb7c8e1b9
+- Overviews: 7, Entities: 62, Concepts: 58, Comparisons: 3
+- Summaries preserved: 3, Pruned stale pages: 1
+- Generated AGENTS.md (11034 bytes)
+
+## [2026-12-28] lint | Wiki lint PASSED
+- Pages checked: 133, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-28] compile | Compiled LLM Wiki for snapshot 790428fd3dc3
+- Overviews: 7, Entities: 62, Concepts: 59, Comparisons: 3
+- Summaries preserved: 3, Pruned stale pages: 0
+- Generated AGENTS.md (11311 bytes)
+
+## [2026-12-28] lint | Wiki lint PASSED
+- Pages checked: 134, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-28] compile | Compiled LLM Wiki for snapshot 983942dc7f71
+- Overviews: 7, Entities: 62, Concepts: 60, Comparisons: 3
+- Summaries preserved: 3, Pruned stale pages: 0
+- Generated AGENTS.md (11403 bytes)
+
+## [2026-12-28] lint | Wiki lint PASSED
+- Pages checked: 135, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-28] compile | Compiled LLM Wiki for snapshot d3d9068192e0
+- Overviews: 7, Entities: 62, Concepts: 60, Comparisons: 3
+- Summaries preserved: 3, Pruned stale pages: 0
+- Generated AGENTS.md (11403 bytes)
+
+## [2026-12-28] lint | Wiki lint PASSED
+- Pages checked: 135, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-28] suggest | [dx] Fix empty approval diff when using spec node update --replace-payload
+- Problem: When running spec node update S021 --file patch_S021.json --replace-payload, APR-071 stored the new REQ-04 and scenario in action.payload, but diff.entries[0].after was identical to before, hiding the change from the reviewer in /approvals. Also spec node update exited with code 0 instead of documented exit code 3 on pending_approval.
+- Proposal: Ensure node.update diff generation reads the replacement payload without wrapping replace_payload inside payload, and return exit code 3 when status is pending_approval as documented in CLI specs.
+- Delivery: pending_approval (APR-072)
+
+## [2026-12-28] compile | Compiled LLM Wiki for snapshot 14d2c98f9fa5
+- Overviews: 7, Entities: 63, Concepts: 60, Comparisons: 3
+- Summaries preserved: 3, Pruned stale pages: 0
+- Generated AGENTS.md (11403 bytes)
+
+## [2026-12-28] lint | Wiki lint PASSED
+- Pages checked: 136, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-28] compile_failed | Failed LLM Wiki compile for snapshot f760efc649fc
+- Phase: publish
+- Cause: OSError: Cannot publish wiki page s008-machine-first-typer-cli.md: [WinError 5] Accesso negato: 'C:\\Users\\danie\\Desktop\\GroundControl\\docs\\.wiki-v6qi9oej\\entities\\s008-machine-first-typer-cli.md' -> 'C:\\Users\\danie\\Desktop\\GroundControl\\docs\\wiki\\entities\\s008-machine-first-typer-cli.md'
+
+## [2026-12-28] lint | Wiki lint FOUND 134 ISSUE(S)
+- Pages checked: 136, Broken links: 0, Stale: 133, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-28] compile | Compiled LLM Wiki for snapshot 006c7922c8fb
+- Overviews: 7, Entities: 65, Concepts: 64, Comparisons: 3
+- Summaries preserved: 3, Pruned stale pages: 0
+- Generated AGENTS.md (11403 bytes)
+
+## [2026-12-28] lint | Wiki lint FOUND 1 ISSUE(S)
+- Pages checked: 142, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-28] compile | Compiled LLM Wiki for snapshot 006c7922c8fb
+- Overviews: 7, Entities: 65, Concepts: 64, Comparisons: 3
+- Summaries preserved: 4, Pruned stale pages: 0
+- Generated AGENTS.md (11403 bytes)
+
+## [2026-12-28] lint | Wiki lint PASSED
+- Pages checked: 143, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-28] suggest | [dx] Disable Click windows_expand_args in spec CLI entrypoint
+- Problem: On Windows, Click defaults to windows_expand_args=True so 'spec ignore add --pattern src/.../**' expands the glob into matching file paths before Typer parses options, failing with 'Got unexpected extra argument(s)'.
+- Proposal: Invoke Typer/Click with windows_expand_args=False in groundcontrol.cli.app.main() so literal glob patterns pass through unchanged to spec ignore add and other pattern-taking commands.
+- Delivery: pending_approval (APR-079)
+
+## [2026-12-28] compile | Compiled LLM Wiki for snapshot 9f4c20e98243
+- Overviews: 7, Entities: 66, Concepts: 65, Comparisons: 3
+- Summaries preserved: 4, Pruned stale pages: 0
+- Generated AGENTS.md (11639 bytes)
+
+## [2026-12-28] lint | Wiki lint PASSED
+- Pages checked: 145, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-28] compile | Compiled LLM Wiki for snapshot e5fcc0443bb1
+- Overviews: 7, Entities: 66, Concepts: 66, Comparisons: 3
+- Summaries preserved: 4, Pruned stale pages: 0
+- Generated AGENTS.md (11639 bytes)
+
+## [2026-12-28] lint | Wiki lint PASSED
+- Pages checked: 146, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-28] lint | Wiki lint FOUND 142 ISSUE(S)
+- Pages checked: 146, Broken links: 0, Stale: 142, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-28] compile | Compiled LLM Wiki for snapshot a8f9e8a169be
+- Overviews: 7, Entities: 66, Concepts: 66, Comparisons: 3
+- Summaries preserved: 4, Pruned stale pages: 0
+- Generated AGENTS.md (11639 bytes)
+
+## [2026-12-28] lint | Wiki lint PASSED
+- Pages checked: 146, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-28] lint | Wiki lint PASSED
+- Pages checked: 146, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-28] lint | Wiki lint PASSED
+- Pages checked: 146, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-28] suggest | [cli] Route console scripts through main() so S055 takes effect
+- Problem: pyproject.toml maps the spec and groundcontrol console scripts to groundcontrol.cli.app:app, which bypasses main() and its windows_expand_args=False. On Windows, spec wiki query "pyproj*" still receives pyproject.toml instead of the literal pattern.
+- Proposal: The spec and groundcontrol console scripts SHALL target groundcontrol.cli.app:main so literal glob patterns reach commands unchanged.
+- Delivery: pending_approval (APR-081)
+
+## [2026-12-28] suggest | [cli] Return exit code 4 from failed spec run
+- Problem: S008 REQ-02 and the CLI contract require exit code 4 for verification failure, but the run command in src/groundcontrol/cli/app.py raises typer.Exit(code=1).
+- Proposal: The spec run command SHALL exit with code 4 when RunRecord.ok is false.
+- Delivery: pending_approval (APR-082)
+
+## [2026-12-28] compile | Compiled LLM Wiki for snapshot 7a52b538aa75
+- Overviews: 7, Entities: 68, Concepts: 66, Comparisons: 3
+- Summaries preserved: 4, Pruned stale pages: 0
+- Generated AGENTS.md (11639 bytes)
+
+## [2026-12-28] lint | Wiki lint PASSED
+- Pages checked: 148, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-28] lint | Wiki lint PASSED
+- Pages checked: 148, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-28] lint | Wiki lint PASSED
+- Pages checked: 148, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-28] suggest | [dx] Return exit code 3 from spec node update when approval is pending
+- Problem: spec node update S054 queued APR-083 with status pending_approval but exited 0, while the groundcontrol-workflow-hitl skill tells agents to detect gated changes through exit code 3.
+- Proposal: Exit with code 3 from node update whenever the change is queued for approval, and cover it with a CLI test.
+- Delivery: pending_approval (APR-087)
+
+## [2026-12-28] suggest | [dx] Mix soft color tokens in a hue-safe color space
+- Problem: In the Light theme the derived soft tokens use color-mix(in oklch) with a white surface of hue 0, so browsers shift the hue: --gc-success-soft renders pink, as in the IN SYNC badge. The contrast audit does not notice because it interpolates in OKLab.
+- Proposal: Use color-mix(in oklab) or (in srgb) for the soft and border tokens, and make the audit interpolate in the declared color space.
+- Delivery: pending_approval (APR-088)
+
+## [2026-12-28] compile | Compiled LLM Wiki for snapshot 0bf40edf8772
+- Overviews: 7, Entities: 68, Concepts: 68, Comparisons: 3
+- Summaries preserved: 4, Pruned stale pages: 0
+- Generated AGENTS.md (11639 bytes)
+
+## [2026-12-28] lint | Wiki lint PASSED
+- Pages checked: 150, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-28] compile | Compiled LLM Wiki for snapshot 16c4736785b7
+- Overviews: 7, Entities: 70, Concepts: 70, Comparisons: 3
+- Summaries preserved: 4, Pruned stale pages: 0
+- Generated AGENTS.md (11639 bytes)
+
+## [2026-12-28] lint | Wiki lint PASSED
+- Pages checked: 154, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-28] lint | Wiki lint PASSED
+- Pages checked: 154, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+

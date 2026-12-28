@@ -1,7 +1,7 @@
 ---
 id: overview:agent-suggestions
 category: overviews
-snapshot: 2ced834c1458
+snapshot: 16c4736785b7
 summary: Firsthand AI-agent friction notes and improvement proposals.
 ---
 
@@ -9,12 +9,48 @@ summary: Firsthand AI-agent friction notes and improvement proposals.
 
 # GroundControl — Agent Suggestions Report
 
-> Generated deterministically from GroundControl IR | Snapshot: `2ced834c1458`
+> Generated deterministically from GroundControl IR | Snapshot: `16c4736785b7`
 
 
 Firsthand AI-agent DX friction notes and improvement proposals compiled from `.spec/`.
 
-## Actionable Proposals in `/approvals` (27)
+## Actionable Proposals in `/approvals` (33)
+
+### APR-088 — [Suggestion/dx] Mix soft color tokens in a hue-safe color space (`approved`)
+
+- **Observed Friction:** In the Light theme the derived soft tokens use color-mix(in oklch) with a white surface of hue 0, so browsers shift the hue: --gc-success-soft renders pink, as in the IN SYNC badge. The contrast audit does not notice because it interpolates in OKLab.
+- **Proposal:** Use color-mix(in oklab) or (in srgb) for the soft and border tokens, and make the audit interpolate in the declared color space.
+- **Resolution:** `approved` (implement) — No note
+
+### APR-087 — [Suggestion/dx] Return exit code 3 from spec node update when approval is pending (`approved`)
+
+- **Observed Friction:** spec node update S054 queued APR-083 with status pending_approval but exited 0, while the groundcontrol-workflow-hitl skill tells agents to detect gated changes through exit code 3.
+- **Proposal:** Exit with code 3 from node update whenever the change is queued for approval, and cover it with a CLI test.
+- **Resolution:** `approved` (implement) — No note
+
+### APR-082 — [Suggestion/cli] Return exit code 4 from failed spec run (`approved`)
+
+- **Observed Friction:** S008 REQ-02 and the CLI contract require exit code 4 for verification failure, but the run command in src/groundcontrol/cli/app.py raises typer.Exit(code=1).
+- **Proposal:** The spec run command SHALL exit with code 4 when RunRecord.ok is false.
+- **Resolution:** `approved` (implement) — No note
+
+### APR-081 — [Suggestion/cli] Route console scripts through main() so S055 takes effect (`approved`)
+
+- **Observed Friction:** pyproject.toml maps the spec and groundcontrol console scripts to groundcontrol.cli.app:app, which bypasses main() and its windows_expand_args=False. On Windows, spec wiki query "pyproj*" still receives pyproject.toml instead of the literal pattern.
+- **Proposal:** The spec and groundcontrol console scripts SHALL target groundcontrol.cli.app:main so literal glob patterns reach commands unchanged.
+- **Resolution:** `approved` (implement) — No note
+
+### APR-079 — [Suggestion/dx] Disable Click windows_expand_args in spec CLI entrypoint (`approved`)
+
+- **Observed Friction:** On Windows, Click defaults to windows_expand_args=True so 'spec ignore add --pattern src/.../**' expands the glob into matching file paths before Typer parses options, failing with 'Got unexpected extra argument(s)'.
+- **Proposal:** Invoke Typer/Click with windows_expand_args=False in groundcontrol.cli.app.main() so literal glob patterns pass through unchanged to spec ignore add and other pattern-taking commands.
+- **Resolution:** `approved` (implement) — No note
+
+### APR-072 — [Suggestion/dx] Fix empty approval diff when using spec node update --replace-payload (`approved`)
+
+- **Observed Friction:** When running spec node update S021 --file patch_S021.json --replace-payload, APR-071 stored the new REQ-04 and scenario in action.payload, but diff.entries[0].after was identical to before, hiding the change from the reviewer in /approvals. Also spec node update exited with code 0 instead of documented exit code 3 on pending_approval.
+- **Proposal:** Ensure node.update diff generation reads the replacement payload without wrapping replace_payload inside payload, and return exit code 3 when status is pending_approval as documented in CLI specs.
+- **Resolution:** `approved` (implement) — No note
 
 ### APR-042 — [Suggestion/dx] Avoid drawer JavaScript timeout during rapid route navigation (`approved`)
 

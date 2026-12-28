@@ -7,7 +7,7 @@ revision: 2
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 2ced834c1458
+snapshot: 16c4736785b7
 ---
 
 # DEC002 — No Automatic Python-to-Lean Transpiler

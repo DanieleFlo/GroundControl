@@ -390,6 +390,7 @@ class Lockfile(BaseModel):
     verified_snapshot: str = ""
     updated_at: str = Field(default_factory=utc_now)
     entries: dict[str, LockEntry] = Field(default_factory=dict)
+    spec_hashes: dict[str, str] = Field(default_factory=dict)
 
 
 class TestingConfig(BaseModel):
@@ -446,6 +447,7 @@ class ProjectConfig(BaseModel):
     manage_agents_md: bool = True
     require_lean: bool = False
     require_sdd_schema: bool = False
+    require_todo_traceability: bool = False
     required_coverage_paths: list[str] = Field(default_factory=list)
     required_coverage_extensions: list[str] = Field(default_factory=lambda: [project_defaults.COVERAGE_EXTENSION])
     exclusions: list[ExclusionRule] = Field(default_factory=list)
@@ -462,7 +464,12 @@ class UiPreferences(BaseModel):
     diff_mode: Literal["side_by_side", "unified", "raw"] = ui_defaults.DIFF_MODE
     diff_show_unchanged: bool = ui_defaults.DIFF_SHOW_UNCHANGED
     search_mode: Literal["hybrid", "semantic", "lexical"] = ui_defaults.SEARCH_MODE
-    graph_depth: int = Field(default=ui_defaults.GRAPH_DEPTH, ge=ui_defaults.GRAPH_MIN_DEPTH, le=ui_defaults.GRAPH_MAX_DEPTH)
-    graph_layout: Literal["force", "tree"] = ui_defaults.GRAPH_LAYOUT
     report_view: str = ui_defaults.REPORT_VIEW
     report_format: Literal["markdown", "html", "mermaid", "dot"] = ui_defaults.REPORT_FORMAT
+    todo_prompt_create: str = ui_defaults.TODO_PROMPT_CREATE
+    todo_prompt_modify: str = ui_defaults.TODO_PROMPT_MODIFY
+    todo_prompt_implement: str = ui_defaults.TODO_PROMPT_IMPLEMENT
+    favorite_flow_ids: list[str] = Field(default_factory=list)
+    flow_prompt_sync: str = ui_defaults.FLOW_PROMPT_SYNC
+    flow_prompt_create: str = ui_defaults.FLOW_PROMPT_CREATE
+    flow_prompt_modify: str = ui_defaults.FLOW_PROMPT_MODIFY

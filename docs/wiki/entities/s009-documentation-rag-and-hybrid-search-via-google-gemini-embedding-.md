@@ -7,7 +7,7 @@ revision: 3
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 2ced834c1458
+snapshot: 16c4736785b7
 ---
 
 # S009 — Documentation RAG and Hybrid Search via Google Gemini Embedding 2

@@ -13,16 +13,41 @@ from groundcontrol.services.engine import GroundControlEngine
 PLAN = dict(
     problem="Keyboard overlaps Save",
     outcome="Reachable",
-    steps=["Adjust footer"],
-    acceptance=["Save visible"],
-    verification=["Check phone"],
+    tasks=[
+        dict(
+            id="TD-0001-T1",
+            title="Adjust footer",
+            description="Keep footer clear of mobile keyboard",
+            workflow_id="feature",
+            status="pending",
+            acceptance=["Save visible"],
+            verification=["Check phone"],
+            notes="Check 390 px",
+            subtasks=[
+                dict(id="TD-0001-T1-S1", title="Measure viewport", done=False),
+            ],
+        )
+    ],
 )
+
+
+def _mark_verified(engine):
+    from groundcontrol.ir.models import Lockfile
+
+    engine.repo.save_lockfile(
+        Lockfile(
+            verified_run="R001",
+            verified_snapshot=engine.repo.compute_snapshot(),
+            verification_digest=engine.repo.verification_digest(),
+        )
+    )
 
 
 @pytest.fixture
 def engine(tmp_path):
     e = GroundControlEngine(tmp_path)
     e.init_project(project_name="Todo", write_docs=False, write_skills=False)
+    _mark_verified(e)
     return e
 
 
@@ -35,24 +60,42 @@ def test_transitions(engine):
         return todos.change(key, action, todos.show(key)["revision"], **data)
 
     assert first["state"] == "new" and not todos.show(key, plan_only=True)["plan"]
-    for field in PLAN:
+    for field in ("problem", "outcome", "tasks"):
         with pytest.raises(ValueError):
             change("publish", plan={**PLAN, field: " "})
     assert change("draft", plan={"problem": "Working"})["state"] == "new"
-    for state, actions in {
-        "new": {"publish"},
-        "planned": {"publish", "complete", "withdraw"},
-        "completed": {"reopen"},
-    }.items():
-        for action in {"publish", "withdraw", "complete", "reopen"} - actions:
-            with pytest.raises(ValueError):
-                change(action, plan=PLAN)
-        assert todos.show(key)["state"] == state
-        assert bool(todos.show(key)["plan"]) == (state != "new")
-        change(dict(new="publish", planned="complete", completed="reopen")[state], plan=PLAN)
+    # Invalid actions from new
+    for action in ("withdraw", "complete", "reopen", "task_status", "subtask_toggle"):
+        with pytest.raises(ValueError):
+            change(action, plan=PLAN)
+    # Publishing a pending plan enters planned
+    pub = change("publish", plan=PLAN)
+    assert pub["state"] == "planned" and pub["version"] == 1
+    # Manual complete is rejected while tasks/subtasks are incomplete
+    with pytest.raises(ValueError, match="All non-cancelled plan tasks must be done"):
+        change("complete")
+    # Marking a task failed automatically transitions Todo to failed
+    failed = change("task_status", task_id="TD-0001-T1", status="failed")
+    assert failed["state"] == "failed" and failed["completed_at"] is None
+    # Clearing failure transitions back to planned
+    recovered = change("task_status", task_id="TD-0001-T1", status="in_progress")
+    assert recovered["state"] == "planned"
+    # Checking the final subtask auto-marks the task done AND auto-completes the Todo
+    auto = change("subtask_toggle", subtask_id="TD-0001-T1-S1", done=True)
+    assert auto["plan"]["tasks"][0]["status"] == "done"
+    assert auto["state"] == "completed" and auto["completed_at"] is not None
+    # Reopen moves completed -> planned (clearing completed_at); complete succeeds when all tasks are done
+    reopened = change("reopen")
+    assert reopened["state"] == "planned" and reopened["completed_at"] is None
+    assert change("complete")["state"] == "completed"
+    change("reopen")
     assert change("publish", plan=PLAN)["version"] == 2
     assert change("withdraw")["state"] == "new"
     assert not todos.show(key)["plan"]
+    # Withdrawing from failed returns to new
+    change("publish", plan=PLAN)
+    assert change("task_status", task_id="TD-0001-T1", status="failed")["state"] == "failed"
+    assert change("withdraw")["state"] == "new"
 
 
 def test_concurrency_and_order(engine):
@@ -79,7 +122,11 @@ def test_cli(engine):
     assert call("list", "--state", "new")["count"] == 1
     call("plan", "publish", key, "--payload", json.dumps(PLAN), "--if-revision", "1")
     assert "blocks" not in call("plan", "show", key)
-    call("complete", key, "--if-revision", "2")
+    # Manual complete before tasks are done fails
+    call("complete", key, "--if-revision", "2", code=2)
+    # Checking the subtask auto-completes both the task and the Todo
+    auto = call("plan", "subtask", key, "TD-0001-T1-S1", "--done", "--if-revision", "2")
+    assert auto["state"] == "completed"
     assert call("show", key)["state"] == "completed"
     assert call("search", "Mobile", "--state", "planned")["items"] == []
     call("reopen", key, "--if-revision", "3")
@@ -136,11 +183,8 @@ def test_cli_rendered_evidence(engine):
     )
     saved = todos.show(key)["blocks"][0]
     assert saved["source"] == source and len(saved["annotations"]) == 4
-    for data in [
-        view,
-        edited,
-        call("plan", "publish", key, "--if-revision", "5", "--payload", json.dumps(PLAN)),
-    ]:
+    published = call("plan", "publish", key, "--if-revision", "5", "--payload", json.dumps(PLAN))
+    for data in [view, edited, published]:
         for field in ("activity", "uploads", "versions", "annotations", "source", "points"):
             assert f'"{field}"' not in json.dumps(data)
 
@@ -156,11 +200,14 @@ def test_links_and_media(engine, monkeypatch):
     assert t.backlinks("S001") == []
     engine.create_node(node_id="S001", kind=NodeKind.spec, title="Mobile")
     task = engine.workflows.start_task("feature", "Testing")
+    _mark_verified(engine)
     original = engine.repo.compute_snapshot()
     record = t.create("Evidence")
     key = record["id"]
-    with pytest.raises(ValueError):
-        TodoRecord.model_validate({**record, "state": "planned"})
+    with pytest.raises(ValueError, match="Invalid publication state"):
+        TodoRecord.model_validate(
+            {**{k: v for k, v in record.items() if k not in ("progress", "completion_blocked")}, "state": "planned"}
+        )
     with pytest.raises(ValueError):
         t.show("TD-missing")
     with pytest.raises(ValueError):
@@ -198,10 +245,14 @@ def test_links_and_media(engine, monkeypatch):
     assert second["blocks"][0]["source"] == first["blocks"][0]["path"]
     path = second["blocks"][0]["path"]
     send("video", 3, "v.mp4", b"1234ftypmp42")
-    for ref in (dict(path="../arbitrary"), dict(path=path, step=5)):
+    for ref in (
+        dict(path="../arbitrary"),
+        dict(path=path, step=5),
+        dict(path=path, task_id="TD-0001-T99"),
+    ):
         with pytest.raises(ValueError):
             t.change(key, "publish", 4, plan={**PLAN, "evidence": [ref]})
-    plan = {**PLAN, "evidence": [dict(path=path, caption="Save")]}
+    plan = {**PLAN, "evidence": [dict(path=path, caption="Save", task_id="TD-0001-T1")]}
     t.change(key, "publish", 4, plan=plan, dry_run=True)
     t.change(key, "publish", 4, plan=plan)
     assert t.show(key, plan_only=True)["assets"] == {path: "image/jpeg"}
@@ -209,9 +260,16 @@ def test_links_and_media(engine, monkeypatch):
     with pytest.raises(ValueError):
         t.change(key, "complete", 6, tasks=[task.id], specs=["S999"])
     assert t.show(key)["tasks"] == []
-    t.change(key, "complete", 6, tasks=[task.id, task.id], specs=["S001"])
+    # Completing with unfinished tasks is rejected
+    with pytest.raises(ValueError, match="All non-cancelled plan tasks must be done"):
+        t.change(key, "complete", 6, tasks=[task.id], specs=["S001"])
+    # Check subtask -> auto-completes task and Todo, then reopen/re-complete with evidence and link work
+    done_todo = t.change(key, "subtask_toggle", 6, subtask_id="TD-0001-T1-S1", done=True)
+    assert done_todo["state"] == "completed"
+    t.change(key, "reopen", 7)
+    t.change(key, "complete", 8, tasks=[task.id, task.id], specs=["S001"])
     assert t.backlinks(task.id) == t.backlinks("S001") == [key]
-    assert not t.change(key, "unlink", 7, tasks=[task.id])["tasks"]
+    assert not t.change(key, "unlink", 9, tasks=[task.id])["tasks"]
     assert original == engine.repo.compute_snapshot()
     assert engine.repo.get_task(task.id) == task
 
@@ -273,8 +331,9 @@ def test_hybrid(engine, monkeypatch):
     assert "Keyboard Keyboard" not in str(provider.calls)
     assert t.search("synonym", states=["planned"], mode="semantic")["count"] == 1
     assert provider.calls[-1] == ["synonym"]
-    t.change(key, "complete", 2)
+    t.change(key, "subtask_toggle", 2, subtask_id="TD-0001-T1-S1", done=True)
     assert not t.search("keyboard", states=["planned"])["items"]
+    assert t.search("keyboard", states=["completed"])["count"] == 1
     provider.is_available = lambda: (False, "offline")
     assert t.search("keyboard")["fallback_reason"] == "offline"
 
@@ -377,19 +436,26 @@ def test_dashboard(engine):
     asyncio.run(scenario())
 
 
-@pytest.mark.parametrize("state", ["new", "planned", "completed"])
+@pytest.mark.parametrize("state", ["new", "planned", "failed", "completed"])
 def test_deletion_guard(engine, state):
     """THM045. Only current revisions of editable records can be removed."""
     from groundcontrol.ir.models import NodeKind
 
     engine.create_node(node_id="S001", kind=NodeKind.spec, title="Linked spec")
+    _mark_verified(engine)
     todos = engine.todos
     key = todos.create("UniqueNeedle")["id"]
     record = todos.change(key, "link", 1, specs=["S001"])
     if state != "new":
         record = todos.change(key, "publish", record["revision"], plan=PLAN)
+    if state == "failed":
+        record = todos.change(
+            key, "task_status", record["revision"], task_id="TD-0001-T1", status="failed"
+        )
     if state == "completed":
-        record = todos.change(key, "complete", record["revision"])
+        record = todos.change(
+            key, "subtask_toggle", record["revision"], subtask_id="TD-0001-T1-S1", done=True
+        )
     rev = record["revision"]
     for invalid in [rev - 1, rev + 1]:
         with pytest.raises(ValueError, match="Conflict"):
@@ -424,3 +490,566 @@ def test_work_choices(engine):
     with pytest.raises(api.HTTPException) as exc:
         api._request({"action": "delete", "id": "TD-0001", "revision": 1}, api._TOKEN)
     assert exc.value.status_code == 403
+
+
+def test_plan_v2_validation_and_legacy_migration(engine):
+    import sqlite3
+    from contextlib import closing
+
+    from groundcontrol.ir.todos import PlanSubtask, PlanTask, TodoPlan, migrate_legacy_plan
+
+    base_task = PLAN["tasks"][0]
+    assert PlanSubtask(id="T1-S1", title="Sub").done is False
+    # Duplicate task IDs
+    with pytest.raises(ValueError, match="Task IDs must be unique"):
+        TodoPlan.model_validate({**PLAN, "tasks": [base_task, base_task]})
+    # Invalid subtask prefix and empty suffix
+    for bad_id in ("OTHER-S1", "T1-"):
+        with pytest.raises(ValueError, match="prefix"):
+            PlanTask.model_validate({**base_task, "id": "T1", "subtasks": [{"id": bad_id, "title": "x"}]})
+    # Duplicate subtask IDs inside task
+    with pytest.raises(ValueError, match="Subtask IDs must be unique"):
+        PlanTask.model_validate(
+            {
+                **base_task,
+                "id": "T1",
+                "subtasks": [
+                    {"id": "T1-S1", "title": "a"},
+                    {"id": "T1-S1", "title": "b"},
+                ],
+            }
+        )
+    # Cannot mark a task done while subtasks are unchecked
+    with pytest.raises(ValueError, match="subtasks remain unchecked"):
+        PlanTask.model_validate({**base_task, "status": "done"})
+    # Invalid task status and empty per-task acceptance/verification
+    with pytest.raises(ValueError):
+        PlanTask.model_validate({**base_task, "status": "unknown"})
+    for field in ("acceptance", "verification"):
+        with pytest.raises(ValueError):
+            PlanTask.model_validate({**base_task, field: []})
+    # TodoRecord state invariants
+    from groundcontrol.ir.todos import TodoRecord
+
+    sample = engine.todos.create("InvariantCheck")
+    sample_base = {k: v for k, v in sample.items() if k not in ("progress", "completion_blocked")}
+    with pytest.raises(ValueError, match="All non-cancelled plan tasks must be done"):
+        TodoRecord.model_validate({**sample_base, "state": "completed", "plan": PLAN})
+    with pytest.raises(ValueError, match="at least one failed task"):
+        TodoRecord.model_validate({**sample_base, "state": "failed", "plan": PLAN})
+    failed_plan = {**PLAN, "tasks": [{**base_task, "status": "failed"}]}
+    with pytest.raises(ValueError, match="must be in the failed state"):
+        TodoRecord.model_validate({**sample_base, "state": "planned", "plan": failed_plan})
+    # Duplicate subtask ID across two tasks with overlapping prefix
+    with pytest.raises(ValueError, match="Subtask IDs must be unique"):
+        TodoPlan.model_validate(
+            {
+                **PLAN,
+                "tasks": [
+                    {**base_task, "id": "T1", "subtasks": [{"id": "T1-2-S1", "title": "a"}]},
+                    {**base_task, "id": "T1-2", "subtasks": [{"id": "T1-2-S1", "title": "b"}]},
+                ],
+            }
+        )
+    # Non-dict / already-v2 passthrough and non-dict evidence item
+    assert migrate_legacy_plan(None) is None
+    assert migrate_legacy_plan(PLAN) == PLAN
+    raw_with_bad_ev = {"problem": "p", "outcome": "o", "steps": ["s"], "evidence": ["keep"]}
+    assert migrate_legacy_plan(raw_with_bad_ev)["evidence"] == ["keep"]
+    from groundcontrol.ir.todos import TodoRecord
+
+    with pytest.raises(ValueError):
+        TodoRecord.model_validate("not-a-dict")
+    # Legacy v1 plan row in SQLite migrates losslessly for show() and search()
+    legacy_plan = {
+        "problem": "Legacy problem",
+        "outcome": "Legacy outcome",
+        "steps": ["First legacy step", "Second legacy step"],
+        "acceptance": ["Legacy acceptance"],
+        "verification": ["Legacy verification"],
+        "evidence": [{"path": ".spec/todos/TD-0001/media/x.png", "step": 2, "caption": "Ref"}],
+        "notes": "Legacy note",
+    }
+    key = engine.todos.create("LegacyTodo")["id"]
+    with closing(sqlite3.connect(engine.todos.store.path)) as db, db:
+        row = json.loads(db.execute("SELECT body FROM records WHERE id=?", (key,)).fetchone()[0])
+        row.update(state="planned", plan=legacy_plan, draft=legacy_plan, versions=[legacy_plan], version=1)
+        db.execute("UPDATE records SET state='planned', body=? WHERE id=?", (json.dumps(row), key))
+    loaded = engine.todos.show(key)
+    assert loaded["plan"]["tasks"][0]["id"] == "T1"
+    assert loaded["plan"]["tasks"][1]["title"] == "Second legacy step"
+    assert loaded["plan"]["evidence"][0]["task_id"] == "T2"
+    assert loaded["progress"]["total_tasks"] == 2
+    assert loaded["progress"]["progress_pct"] == 0
+    # Re-save via service to verify FTS5 search indexes migrated v2 fields (assign workflow_id)
+    repub = {
+        **loaded["plan"],
+        "tasks": [{**t, "workflow_id": "feature"} for t in loaded["plan"]["tasks"]],
+        "evidence": [],
+    }
+    engine.todos.change(key, "publish", loaded["revision"], plan=repub)
+    assert engine.todos.search("Second legacy step", states=["planned"])["count"] == 1
+    # Legacy completed v1 row migrates tasks as done (100%)
+    done_key = engine.todos.create("LegacyDone")["id"]
+    with closing(sqlite3.connect(engine.todos.store.path)) as db, db:
+        row = json.loads(db.execute("SELECT body FROM records WHERE id=?", (done_key,)).fetchone()[0])
+        row.update(state="completed", plan=legacy_plan, version=1)
+        db.execute("UPDATE records SET state='completed', body=? WHERE id=?", (json.dumps(row), done_key))
+    done_loaded = engine.todos.show(done_key)
+    assert done_loaded["state"] == "completed"
+    assert all(t["status"] == "done" for t in done_loaded["plan"]["tasks"])
+    assert done_loaded["progress"]["progress_pct"] == 100
+
+
+def test_progress_math_and_fast_cli(engine):
+    from groundcontrol.services.todos import derive_todo_state, plan_progress, task_progress
+
+    assert derive_todo_state(None) == "new"
+
+    t_empty = dict(id="T1", title="No sub", status="pending", subtasks=[])
+    assert task_progress(t_empty)["progress_pct"] == 0
+    assert task_progress({**t_empty, "status": "in_progress"})["progress_pct"] == 0
+    assert task_progress({**t_empty, "status": "failed"})["progress_pct"] == 0
+    assert task_progress({**t_empty, "status": "done"})["progress_pct"] == 100
+    t_part = dict(
+        id="T2",
+        title="Two of three",
+        status="in_progress",
+        subtasks=[
+            dict(id="T2-S1", title="a", done=True),
+            dict(id="T2-S2", title="b", done=True),
+            dict(id="T2-S3", title="c", done=False),
+        ],
+    )
+    tp = task_progress(t_part)
+    assert tp["done_subtasks"] == 2 and tp["total_subtasks"] == 3 and tp["progress_pct"] == 67
+
+    p_done = plan_progress(dict(tasks=[{**t_empty, "status": "done"}]))
+    assert p_done["execution_state"] == "done" and p_done["progress_pct"] == 100
+    p_fail = plan_progress(dict(tasks=[{**t_empty, "status": "failed"}]))
+    assert p_fail["execution_state"] == "failed" and p_fail["has_failures"] is True
+    p_pend = plan_progress(dict(tasks=[t_empty]))
+    assert p_pend["execution_state"] == "pending" and p_pend["progress_pct"] == 0
+
+    def call(*args, code=0):
+        result = CliRunner().invoke(app, ["--project", str(engine.project_root), "todo", *args])
+        assert result.exit_code == code, (result.stdout, result.exception)
+        return json.loads(result.stdout)["data"]
+
+    assert engine.todos.active_plans() == []
+    key = call("create", "--title", "Macro")["id"]
+    call("plan", "tasks", key, code=2)  # No published plan yet
+    call("plan", "next", key, code=2)  # No published plan yet
+    multi_plan = {
+        "problem": "Macro problem",
+        "outcome": "Macro outcome",
+        "tasks": [
+            {
+                "id": f"{key}-T1",
+                "title": "First task",
+                "description": "Details 1",
+                "workflow_id": "feature",
+                "status": "pending",
+                "acceptance": ["AC 1"],
+                "verification": ["VF 1"],
+                "notes": "Initial note",
+                "subtasks": [
+                    {"id": f"{key}-T1-S1", "title": "Sub 1", "done": False},
+                    {"id": f"{key}-T1-S2", "title": "Sub 2", "done": False},
+                ],
+            },
+            {
+                "id": f"{key}-T2",
+                "title": "Second task",
+                "description": "Details 2",
+                "workflow_id": "bugfix",
+                "status": "pending",
+                "acceptance": ["AC 2"],
+                "verification": ["VF 2"],
+                "notes": "",
+                "subtasks": [],
+            },
+        ],
+    }
+    call("plan", "publish", key, "--payload", json.dumps(multi_plan), "--if-revision", "1")
+    listing = call("plan", "tasks", key)
+    assert len(listing["tasks"]) == 2
+    assert "tasks" not in listing["progress"]
+    assert "acceptance" not in listing["tasks"][0]
+    full_listing = call("plan", "tasks", key, "--full")
+    assert full_listing["tasks"][0]["acceptance"] == ["AC 1"]
+    single = call("plan", "tasks", key, "--task", f"{key}-T2", "--full")
+    assert [t["id"] for t in single["tasks"]] == [f"{key}-T2"]
+    assert single["tasks"][0]["acceptance"] == ["AC 2"]
+    call("plan", "tasks", key, "--task", "NO-SUCH-TASK", code=2)
+    call("plan", "tasks", key, "--status", "bogus", code=2)
+    assert call("plan", "tasks", key, "--status", "in_progress")["tasks"] == []
+    assert engine.todos.active_plans() == []
+
+    # `plan next` picks the first pending task when none is in_progress
+    nxt0 = call("plan", "next", key)
+    assert nxt0["next_task"]["id"] == f"{key}-T1"
+    assert nxt0["next_task"]["acceptance"] == ["AC 1"]
+    assert "tasks" not in nxt0["progress"]
+
+    # Dry-run does not mutate and returns compact payload without blocks/assets
+    dry = call(
+        "plan", "task-status", key, f"{key}-T1", "--status", "in_progress",
+        "--if-revision", "2", "--notes", "Working", "--dry-run",
+    )
+    assert dry["progress"]["execution_state"] == "in_progress"
+    assert "blocks" not in dry and "assets" not in dry
+    assert engine.todos.show(key)["revision"] == 2
+
+    # Real task status update + --append-note
+    updated = call(
+        "plan", "task-status", key, f"{key}-T1", "--status", "in_progress",
+        "--if-revision", "2", "--notes", "Working", "--append-note", "Step A",
+    )
+    assert updated["revision"] == 3
+    assert "blocks" not in updated and "assets" not in updated
+    assert updated["updated_tasks"][0]["notes"] == "Working\nStep A"
+    assert len(call("plan", "tasks", key, "--status", "in_progress")["tasks"]) == 1
+    assert call("plan", "next", key)["next_task"]["id"] == f"{key}-T1"
+
+    # Stale revision and unknown task/subtask fail
+    call("plan", "task-status", key, f"{key}-T1", "--status", "done", "--if-revision", "2", code=2)
+    call("plan", "task-status", key, "MISSING", "--status", "done", "--if-revision", "3", code=2)
+    call("plan", "task-status", key, f"{key}-T1", "--status", "bogus", "--if-revision", "3", code=2)
+    call("plan", "subtask", key, "MISSING-S1", "--done", "--if-revision", "3", code=2)
+
+    # Batch subtask check updates both task % (100%), auto-marks T1 done, and global % (50%)
+    checked = call("plan", "subtask", key, f"{key}-T1-S1", f"{key}-T1-S2", "--done", "--if-revision", "3")
+    assert checked["revision"] == 4
+    assert "blocks" not in checked and "assets" not in checked
+    assert {s["id"]: s["done"] for s in checked["updated_subtasks"]} == {
+        f"{key}-T1-S1": True,
+        f"{key}-T1-S2": True,
+    }
+    assert checked["progress"]["tasks"][0]["progress_pct"] == 100
+    assert checked["progress"]["tasks"][0]["status"] == "done"
+    assert checked["progress"]["progress_pct"] == 50
+
+    # Uncheck both subtasks in one revision -> T1 automatically reverts to in_progress
+    unchecked = call("plan", "subtask", key, f"{key}-T1-S1", f"{key}-T1-S2", "--undone", "--if-revision", "4")
+    assert unchecked["revision"] == 5
+    assert unchecked["progress"]["tasks"][0]["status"] == "in_progress"
+    assert unchecked["progress"]["progress_pct"] == 0
+
+    # Active plans returns this macro-task (now T1 is in_progress)
+    active = engine.todos.active_plans()
+    assert len(active) == 1 and active[0]["id"] == key
+    assert active[0]["progress"]["progress_pct"] == 0
+    assert active[0]["active_tasks"][0]["id"] == f"{key}-T1"
+
+    # Marking done without --check-subtasks fails while subtasks remain unchecked
+    call("plan", "task-status", key, f"{key}-T1", "--status", "done", "--if-revision", "5", code=2)
+
+    # Batch task-status with --check-subtasks completes all tasks AND auto-completes Todo
+    finished = call(
+        "plan", "task-status", key, f"{key}-T1", f"{key}-T2",
+        "--status", "done", "--check-subtasks", "--append-note", "Verified",
+        "--if-revision", "5",
+    )
+    assert finished["revision"] == 6
+    assert finished["state"] == "completed"
+    assert finished["progress"]["progress_pct"] == 100
+    assert all(t["unchecked_subtasks"] == 0 for t in finished["updated_tasks"])
+    assert finished["updated_tasks"][1]["notes"] == "Verified"
+    assert call("plan", "next", key)["next_task"] is None
+
+    # Reopen, test failed state and automatic recovery
+    call("reopen", key, "--if-revision", "6")
+    failed = call("plan", "task-status", key, f"{key}-T2", "--status", "failed", "--if-revision", "7")
+    assert failed["state"] == "failed"
+    recovered = call("plan", "task-status", key, f"{key}-T2", "--status", "pending", "--if-revision", "8")
+    assert recovered["state"] == "planned"
+    # Revert for dashboard API checks
+    call("plan", "task-status", key, f"{key}-T1", "--status", "in_progress", "--if-revision", "9")
+    call("plan", "subtask", key, f"{key}-T1-S1", f"{key}-T1-S2", "--undone", "--if-revision", "10")
+
+    # Dashboard API endpoints honor read-only and mutate when writable
+    from groundcontrol.dashboard.state import configure_context
+
+    configure_context(engine.project_root)
+    res = api._request(
+        {"action": "subtask_toggle", "id": key, "revision": 11, "subtask_id": f"{key}-T1-S1", "done": True},
+        api._TOKEN,
+    )
+    assert res["progress"]["progress_pct"] == 25
+    res2 = api._request(
+        {"action": "task_status", "id": key, "revision": 12, "task_id": f"{key}-T2", "status": "done"},
+        api._TOKEN,
+    )
+    assert res2["progress"]["progress_pct"] == 75
+    configure_context(engine.project_root, read_only=True)
+    with pytest.raises(api.HTTPException) as exc:
+        api._request(
+            {"action": "task_status", "id": key, "revision": 13, "task_id": f"{key}-T2", "status": "failed"},
+            api._TOKEN,
+        )
+    assert exc.value.status_code == 403
+
+
+def test_workflow_id_blocked_cancelled_and_spec_run_gate(engine):
+    from groundcontrol.dashboard.state import configure_context
+    from groundcontrol.ir.models import Lockfile
+
+    def call(*args, code=0):
+        result = CliRunner().invoke(app, ["--project", str(engine.project_root), "todo", *args])
+        assert result.exit_code == code, (result.stdout, result.exception)
+        return json.loads(result.stdout)["data"]
+
+    key = call("create", "--title", "Gated Todo")["id"]
+    bad_plan = {
+        "problem": "Missing workflow",
+        "outcome": "Rejected",
+        "tasks": [
+            {
+                "id": f"{key}-T1",
+                "title": "No workflow",
+                "status": "pending",
+                "acceptance": ["AC"],
+                "verification": ["VF"],
+                "subtasks": [],
+            }
+        ],
+    }
+    call("plan", "publish", key, "--payload", json.dumps(bad_plan), "--if-revision", "1", code=2)
+
+    valid_plan = {
+        "problem": "Gated execution",
+        "outcome": "Verified completion",
+        "tasks": [
+            {
+                "id": f"{key}-T1",
+                "title": "Primary task",
+                "workflow_id": "feature",
+                "status": "pending",
+                "acceptance": ["AC"],
+                "verification": ["VF"],
+                "subtasks": [{"id": f"{key}-T1-S1", "title": "Step", "done": False}],
+            },
+            {
+                "id": f"{key}-T2",
+                "title": "Obsolete task",
+                "workflow_id": "refactor",
+                "status": "pending",
+                "acceptance": ["AC"],
+                "verification": ["VF"],
+                "subtasks": [],
+            },
+        ],
+    }
+    call("plan", "publish", key, "--payload", json.dumps(valid_plan), "--if-revision", "1")
+
+    # Blocked with valid/invalid approval ID, surfaced by `plan next`
+    call("plan", "task-status", key, f"{key}-T1", "--status", "blocked", "--approval", "BAD", "--if-revision", "2", code=2)
+    blocked = call("plan", "task-status", key, f"{key}-T1", "--status", "blocked", "--approval", "APR-054", "--if-revision", "2")
+    assert blocked["progress"]["execution_state"] == "blocked"
+    assert blocked["updated_tasks"][0]["approval_id"] == "APR-054"
+    nxt = call("plan", "next", key)
+    assert nxt["next_task"]["id"] == f"{key}-T1"
+    assert nxt["next_task"]["approval_id"] == "APR-054"
+
+    # Cancel T2 -> excluded from active denominator (total_tasks = 1)
+    cancelled = call("plan", "task-status", key, f"{key}-T2", "--status", "cancelled", "--if-revision", "3")
+    assert cancelled["progress"]["total_tasks"] == 1
+    assert cancelled["progress"]["status_counts"]["cancelled"] == 1
+
+    # Unverified snapshot blocks auto-completion and manual complete!
+    engine.repo.save_lockfile(Lockfile())
+    still_planned = call("plan", "subtask", key, f"{key}-T1-S1", "--done", "--if-revision", "4")
+    assert still_planned["state"] == "planned"
+    assert "spec run" in still_planned["completion_blocked"]
+    assert still_planned["progress"]["tasks"][0]["status"] == "done"
+    assert call("plan", "show", key)["completion_blocked"]
+    assert call("plan", "tasks", key)["completion_blocked"]
+    call("complete", key, "--if-revision", "5", code=2)
+
+    # Once snapshot is verified, manual complete succeeds
+    _mark_verified(engine)
+    completed = call("complete", key, "--if-revision", "5")
+    assert completed["state"] == "completed"
+
+    # Dashboard workflows endpoint returns blueprint IDs
+    configure_context(engine.project_root, read_only=True)
+    wfs = api._request({"action": "workflows"}, api._TOKEN)
+    assert "feature" in wfs
+
+
+def test_find_todos_and_overview_entry_metadata_and_prompt_prefs(engine):
+    """TD-0021: find_todos/overview_feed expose progress & timestamps; UiPreferences persists prompts."""
+    _mark_verified(engine)
+    unplanned = engine.todos.create("Unplanned item")
+    planned = engine.todos.create("Planned item")
+    engine.todos.change(planned["id"], "publish", 1, plan={
+        "problem": "P",
+        "outcome": "O",
+        "tasks": [
+            {
+                "id": f"{planned['id']}-T1",
+                "title": "Done task",
+                "workflow_id": "feature",
+                "status": "done",
+                "acceptance": ["A"],
+                "verification": ["V"],
+                "subtasks": [],
+            },
+            {
+                "id": f"{planned['id']}-T2",
+                "title": "Pending task",
+                "workflow_id": "feature",
+                "status": "pending",
+                "acceptance": ["A"],
+                "verification": ["V"],
+                "subtasks": [],
+            },
+        ],
+    })
+    completed = engine.todos.create("Completed item")
+    engine.todos.change(completed["id"], "publish", 1, plan={
+        "problem": "P",
+        "outcome": "O",
+        "tasks": [
+            {
+                "id": f"{completed['id']}-T1",
+                "title": "Only task",
+                "workflow_id": "feature",
+                "status": "done",
+                "acceptance": ["A"],
+                "verification": ["V"],
+                "subtasks": [],
+            }
+        ],
+    })
+
+    by_id = {row["id"]: row for row in engine.todos.search()["items"]}
+    assert by_id[unplanned["id"]]["has_plan"] is False
+    assert by_id[unplanned["id"]]["total_tasks"] == 0
+    assert by_id[unplanned["id"]]["done_tasks"] == 0
+    assert by_id[unplanned["id"]]["progress_pct"] == 0
+    assert by_id[unplanned["id"]]["created_at"]
+
+    assert by_id[planned["id"]]["has_plan"] is True
+    assert by_id[planned["id"]]["total_tasks"] == 2
+    assert by_id[planned["id"]]["done_tasks"] == 1
+    assert by_id[planned["id"]]["progress_pct"] == 50
+    assert by_id[planned["id"]]["created_at"]
+
+    assert by_id[completed["id"]]["has_plan"] is True
+    assert by_id[completed["id"]]["progress_pct"] == 100
+
+    feed_by_id = {
+        row["id"]: row
+        for row in engine.todo_feed(include_new=True, limit=50)["items"]
+    }
+    assert feed_by_id[unplanned["id"]]["created_at"]
+    assert feed_by_id[unplanned["id"]]["completed_at"] is None
+    assert feed_by_id[completed["id"]]["completed_at"] is not None
+
+    snap_before = engine.status()["current_snapshot"]
+    prefs = engine.get_ui_preferences()
+    assert "{id}" in prefs.todo_prompt_create
+    assert prefs.todo_prompt_modify.rstrip().endswith(":")
+    assert prefs.todo_prompt_implement.startswith("Proceed with implementing")
+    assert "{id}" in prefs.todo_prompt_implement
+    updated = engine.update_ui_preferences(
+        todo_prompt_create="Create {id}",
+        todo_prompt_modify="Modify {id}: ",
+        todo_prompt_implement="Implement {id}",
+    )
+    assert updated.todo_prompt_create == "Create {id}"
+    assert engine.get_ui_preferences().todo_prompt_modify == "Modify {id}: "
+    assert engine.get_ui_preferences().todo_prompt_implement == "Implement {id}"
+    assert engine.status()["current_snapshot"] == snap_before
+
+
+def test_plan_task_spec_ids_validation_and_tracking(engine):
+    from groundcontrol.ir.models import NodeKind
+    from groundcontrol.ir.todos import migrate_legacy_plan
+
+    engine.create_node(
+        node_id="S001",
+        kind=NodeKind.spec,
+        title="Tracked spec",
+        scope="todos",
+        payload={
+            "spec_schema": "sdd-v1",
+            "intent": "Test spec_ids.",
+            "requirements": [
+                {"id": "R01", "pattern": "ubiquitous", "statement": "The system SHALL track S001."}
+            ],
+            "scenarios": [
+                {"name": "Track", "given": "S001 exists", "when": "published", "then": "accepted"}
+            ],
+        },
+    )
+
+    # Missing Todo DB yields empty tracked spec set
+    assert engine.todos.tracked_spec_ids() == set()
+
+    # Legacy migration sets spec_ids=[]
+    migrated = migrate_legacy_plan(
+        {"problem": "P", "outcome": "O", "steps": ["Step 1"]}
+    )
+    assert migrated["tasks"][0]["spec_ids"] == []
+
+    # Unknown spec_id rejected on publish
+    todo = engine.todos.create("Track specs")
+    tid = todo["id"]
+    with pytest.raises(ValueError, match="unknown specification ID"):
+        engine.todos.change(
+            tid,
+            "publish",
+            1,
+            plan={
+                "problem": "P",
+                "outcome": "O",
+                "tasks": [
+                    {
+                        "id": f"{tid}-T1",
+                        "title": "Bad spec ref",
+                        "workflow_id": "feature",
+                        "status": "pending",
+                        "spec_ids": ["S999"],
+                        "acceptance": ["A"],
+                        "verification": ["V"],
+                    }
+                ],
+            },
+        )
+
+    # Deduplication and projection across plan_tasks / next_plan_task / compact_plan_update
+    pub = engine.todos.change(
+        tid,
+        "publish",
+        1,
+        plan={
+            "problem": "P",
+            "outcome": "O",
+            "tasks": [
+                {
+                    "id": f"{tid}-T1",
+                    "title": "Track S001",
+                    "workflow_id": "feature",
+                    "status": "pending",
+                    "spec_ids": ["S001", "S001"],
+                    "acceptance": ["A"],
+                    "verification": ["V"],
+                }
+            ],
+        },
+    )
+    assert pub["plan"]["tasks"][0]["spec_ids"] == ["S001"]
+    assert engine.todos.plan_tasks(tid)["tasks"][0]["spec_ids"] == ["S001"]
+    assert engine.todos.next_plan_task(tid)["next_task"]["spec_ids"] == ["S001"]
+    assert engine.todos.tracked_spec_ids() == set()
+
+    upd = engine.todos.compact_plan_update(
+        engine.todos.change(tid, "task_status", 2, task_ids=[f"{tid}-T1"], status="in_progress"),
+        task_ids=[f"{tid}-T1"],
+    )
+    assert upd["updated_tasks"][0]["spec_ids"] == ["S001"]
+    assert engine.todos.tracked_spec_ids() == {"S001"}
+

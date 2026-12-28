@@ -7,7 +7,7 @@ revision: 3
 status: active
 effective_policy: approval_required
 policy_source: S001
-snapshot: 2ced834c1458
+snapshot: 16c4736785b7
 ---
 
 # S001 — Strict English-Only Repository Language

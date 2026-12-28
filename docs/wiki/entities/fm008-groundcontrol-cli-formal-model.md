@@ -7,7 +7,7 @@ revision: 1
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 2ced834c1458
+snapshot: 16c4736785b7
 ---
 
 # FM008 — GroundControl.Cli Formal Model
@@ -32,6 +32,7 @@ Formalizes machine-first JSON CLI envelope invariants, read-only static inspecti
 - `parent_of` → [THM029 — Lean Theorem Validation and Governed Binding Removal Soundness Theorem](../concepts/thm029-lean-theorem-validation-and-governed-binding-removal-soundness-t.md)
 - `parent_of` → [THM048 — UTF-8 JSON wire round trip](../concepts/thm048-utf-8-json-wire-round-trip.md)
 - `parent_of` → [THM053 — Verification fallback avoids an unwritable cache](../concepts/thm053-verification-fallback-avoids-an-unwritable-cache.md)
+- `parent_of` → [THM068 — Node update exits with code 3 exactly while its approval is pending](../concepts/thm068-node-update-exits-with-code-3-exactly-while-its-approval-is-pend.md)
 
 ## Backlinks (Referenced By)
 

@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-28T16:53:04.608525Z",
+  "id": "E310",
+  "origin": "declared",
+  "reason": "",
+  "revision": 1,
+  "source": "THM062",
+  "target": "S054",
+  "type": "formalizes"
+}

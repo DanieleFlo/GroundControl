@@ -67,6 +67,13 @@ def test_state_token_detects_lean_docs_and_source_changes(tmp_path: Path) -> Non
     t4 = eng.state_token()
     assert t4 != t3
 
+    # 5. Todo SQLite mutation changes token without changing semantic snapshot
+    snap_before = eng.repo.compute_snapshot()
+    eng.todos.create("Live Todo")
+    t5 = eng.state_token()
+    assert t5 != t4
+    assert eng.repo.compute_snapshot() == snap_before
+
 
 def test_realtime_live_sync_updates_all_pages_non_destructively(tmp_path: Path) -> None:
     """Every dashboard route updates live on backend mutations without reload or wiping active user inputs."""
@@ -109,13 +116,35 @@ def test_realtime_live_sync_updates_all_pages_non_destructively(tmp_path: Path) 
         async with user_simulation() as user:
             dash_app.register_all_pages(force=True)
 
-            # 1. Overview `/` updates live when a new workflow task arrives
+            # 1. Overview `/` updates live when a new Todo arrives
             await user.open("/")
-            await user.should_see("Workflow Tasks", retries=50)
-            await user.should_see("No workflow tasks yet.")
-            task = eng.workflows.start_task("feature", "Live Overview Task")
+            await user.should_see("Show New", retries=50)
+            await user.should_see("No Todos yet.")
+            todo = eng.todos.create("Live Overview Todo")
+            eng.todos.change(
+                todo["id"],
+                "publish",
+                1,
+                plan={
+                    "problem": "Check live sync",
+                    "outcome": "Visible on Overview",
+                    "tasks": [
+                        {
+                            "id": f"{todo['id']}-T1",
+                            "title": "Render live",
+                            "description": "",
+                            "workflow_id": "feature",
+                            "status": "in_progress",
+                            "acceptance": ["Shown"],
+                            "verification": ["Check DOM"],
+                            "notes": "",
+                            "subtasks": [],
+                        }
+                    ],
+                },
+            )
             _trigger_live_poll(user)
-            await user.should_see("Live Overview Task")
+            await user.should_see("Live Overview Todo")
 
             # 2. `/specs` updates live when S002 is created
             await user.open("/specs")
@@ -139,21 +168,18 @@ def test_realtime_live_sync_updates_all_pages_non_destructively(tmp_path: Path) 
             _trigger_live_poll(user)
             await user.should_see("Live Lean 4 Source")
 
-            # 5. `/workflows` updates live while preserving user's draft task goal input
+            # 5. `/workflows` displays Agent Workflows blueprints and refreshes live
             await user.open("/workflows")
-            with user.client:
-                goal_in = next(
-                    el
-                    for el in user.find(ui.input).elements
-                    if "Task goal" in str(el._props.get("placeholder", ""))
-                )
-                goal_in.set_value("Unsaved draft goal")
-            eng.workflows.start_task("bugfix", "Background Bugfix Task")
+            await user.should_see("Agent Workflows", retries=50)
+            await user.should_see("Agent Workflow Blueprint Explorer")
+            wf = eng.workflows.get_workflow("feature")
+            wf.description = "Live updated blueprint description"
+            eng.workflows.save_workflow(wf)
             _trigger_live_poll(user)
-            await user.should_see("Background Bugfix Task")
-            assert goal_in.value == "Unsaved draft goal"
+            await user.should_see("Live updated blueprint description")
 
-            # 6. `/tasks/{id}` updates live when agent transitions stage
+            # 6. Legacy `/tasks/{id}` still updates live when agent transitions stage
+            task = eng.workflows.start_task("feature", "Live Legacy Task")
             await user.open(f"/tasks/{task.id}")
             await user.should_see("Current stage: guidance")
             eng.workflows.transition(task.id, to_stage="specification", reason="Live stage advance")
@@ -202,12 +228,7 @@ def test_realtime_live_sync_updates_all_pages_non_destructively(tmp_path: Path) 
             _trigger_live_poll(user)
             await user.should_see("S002 — Live Added Spec")
 
-            # 11. `/graph` and `/search` update live preserving active query
-            await user.open("/graph?impact=S001")
-            eng.create_node(node_id="S003", kind=NodeKind.spec, title="Graph Live Node", parent_id="PRJ001")
-            _trigger_live_poll(user)
-            await user.should_see("Knowledge Graph Explorer")
-
+            # 11. `/search` updates live preserving active query
             await user.open("/search?q=SearchableLiveSpec")
             await user.should_see("No matching records found")
             eng.create_node(node_id="S004", kind=NodeKind.spec, title="SearchableLiveSpec", parent_id="PRJ001")

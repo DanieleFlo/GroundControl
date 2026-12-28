@@ -1,7 +1,7 @@
 ---
 id: overview:workflows
 category: overviews
-snapshot: 2ced834c1458
+snapshot: 16c4736785b7
 summary: Configurable agent workflows, state transitions, and approval gates.
 ---
 
@@ -9,7 +9,7 @@ summary: Configurable agent workflows, state transitions, and approval gates.
 
 # GroundControl — Workflows Report
 
-> Generated deterministically from GroundControl IR | Snapshot: `2ced834c1458`
+> Generated deterministically from GroundControl IR | Snapshot: `16c4736785b7`
 
 
 ## Workflow: Bugfix (`bugfix`, rev 1)

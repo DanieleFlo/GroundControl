@@ -3,18 +3,18 @@ id: S005
 kind: contract
 category: entities
 scope: groundcontrol.approvals
-revision: 3
+revision: 4
 status: active
 effective_policy: approval_required
 policy_source: DOM002
-snapshot: 2ced834c1458
+snapshot: 16c4736785b7
 ---
 
 # S005 — Frontend Notification and Before/After Diff Approval Gate
 
 Gate modifications to protected (`approval_required` / `immutable`) specifications through frontend notifications with deterministic Before/After diffs and anti-stale revision checks.
 
-- **Kind:** `contract` | **Status:** `active` | **Revision:** `3`
+- **Kind:** `contract` | **Status:** `active` | **Revision:** `4`
 - **Scope:** `groundcontrol.approvals` | **Effective Policy:** `approval_required` (from `DOM002`)
 
 ## Purpose
@@ -41,6 +41,7 @@ Gate modifications to protected (`approval_required` / `immutable`) specificatio
 
 - Protected entities are never mutated directly without an approved fresh ticket.
 - Approval execution verifies `expected_revisions` and rejects drifted proposals with `REVISION_CONFLICT`.
+- Approving a pending ticket invokes registered post-approval listeners (such as auto-unblocking Todo plan tasks linked to that approval_id), whereas rejecting or requesting changes does not.
 
 ## Errors
 
@@ -65,6 +66,10 @@ If any target entity revision drifted before approval execution, then `ApprovalS
 
 When a human selects Approve & Apply, Request Changes, or Reject, the system SHALL record the decision and structured feedback immutably.
 
+### Requirement: REQ-05 (`event_driven`)
+
+When ApprovalService approves and applies a pending ApprovalRequest (APR-###), it SHALL notify registered post-approval listeners with the approved request so dependent domain services (such as TodoService auto-unblocking blocked PlanTasks) react automatically, while reject and request_changes SHALL NOT trigger approval listeners.
+
 ## Scenarios
 
 #### Scenario: Reject stale approval on revision drift
@@ -76,6 +81,12 @@ When a human selects Approve & Apply, Request Changes, or Reject, the system SHA
 - **GIVEN** Approval APR-001 has already been approved and applied
 - **WHEN** A second approve call is issued for APR-001
 - **THEN** ApprovalService rejects the call because status is no longer `pending`
+
+#### Scenario: Notify post-approval listeners only on approval
+- **GIVEN** A Todo PlanTask is blocked with approval_id APR-001 and a post-approval listener is registered on ApprovalService
+- **WHEN** A human approves APR-001 via /approvals or CLI
+- **THEN** ApprovalService executes the approved action and notifies listeners so the blocked task transitions automatically to in_progress with approval_id cleared
+- **AND** Rejecting or requesting changes on APR-001 does not invoke post-approval listeners and leaves the task blocked.
 
 ## Assumptions
 
@@ -106,6 +117,7 @@ When a human selects Approve & Apply, Request Changes, or Reject, the system SHA
 - [S022 — Agent Friction Notes and Frontend Improvement Notifications](../entities/s022-agent-friction-notes-and-frontend-improvement-notifications.md) (`depends_on`)
 - [THM005 — Protected Specification HITL Gate & Revision Conflict Theorem](../concepts/thm005-protected-specification-hitl-gate-revision-conflict-theorem.md) (`formalizes`)
 - [T001 — Python-to-Lean 4 Differential Conformance Test Suite](../entities/t001-python-to-lean-4-differential-conformance-test-suite.md) (`verifies`)
+- [THM064 — Auto-unblock Todo plan tasks on HITL approval](../concepts/thm064-auto-unblock-todo-plan-tasks-on-hitl-approval.md) (`formalizes`)
 
 ---
 Navigation: [Wiki Index](../../index.md) | [Project Overview](../overviews/project-overview.md)

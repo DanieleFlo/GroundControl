@@ -1,0 +1,265 @@
+{
+  "created_at": "2026-12-28T16:51:50.600239Z",
+  "history": [
+    {
+      "approval_id": "APR-083",
+      "note": "",
+      "payload": {
+        "acceptance_criteria": [],
+        "assumptions": [
+          "elkjs is vendored locally in dashboard assets with zero CDN dependency.",
+          "Agents author only base-level nodes and edges; multi-scale grouping is computed algorithmically."
+        ],
+        "constraints": [],
+        "errors": [
+          "Validation error (ValueError / exit code 2) for empty nodes, duplicate IDs, unknown edge endpoints, or missing flow ID.",
+          "Permission error (HTTP 403) on mutating /gc-flow endpoints when dashboard runs in --read-only mode.",
+          "HITL gate (exit code 3) when an agent invokes spec flow propose or spec flow delete."
+        ],
+        "inputs": [
+          "Base-level flow graph definition (nodes with kind/label/description/spec_ids/symbol_refs, directed edges with kind/label, optional tracked_roots)",
+          "Current .spec/ specification graph, parent_of hierarchy, semantic edges, and resolved code bindings",
+          "Local UiPreferences (favorite_flow_ids, flow_prompt_sync, flow_prompt_create, flow_prompt_modify)"
+        ],
+        "intent": "Provide versioned Project Flow diagrams stored canonically under .spec/flows/ with deterministic hierarchy-guided Leiden clustering, vendored elkjs compound layout and semantic zoom, zero-overhead live sync drift detection with git-style diffs, asymmetric human/agent deletion and proposal governance, dedicated /flows page, Overview priority table above Todos, and snapshot-invariant favorites and prompt preferences.",
+        "notes": {},
+        "out_of_scope": [
+          "Emitting flow staleness warnings during spec run or spec audit.",
+          "Freehand manual diagram editing."
+        ],
+        "outputs": [
+          "Canonical ProjectFlowRecord JSON persisted under .spec/flows/FLW-####.json with immutable version history",
+          "Deterministic multi-level cluster_tree, ELK-ready compound graphs, clustering benchmark metrics, and theme-adaptive SVG preview thumbnails",
+          "Live sync/drift report classifying specs as unchanged, modified, removed, or added with bottom-up propagation",
+          "HITL ApprovalRequest entries (exit code 3) for agent-initiated flow proposals and deletions"
+        ],
+        "postconditions": [
+          "Creating, syncing, deleting, favoriting, or editing flow prompt templates does NOT mutate compute_snapshot() or invalidate spec.lock.",
+          "Every cluster at every aggregation level is internally connected and deterministic for identical inputs."
+        ],
+        "preconditions": [
+          "A flow contains at least one base node with unique node IDs and valid edge endpoints.",
+          "Protected operations from agent actors supply a rationale and emit HITL approval requests."
+        ],
+        "requirements": [
+          {
+            "id": "REQ-01",
+            "pattern": "ubiquitous",
+            "statement": "Project Flows MUST be stored canonically under `.spec/flows/FLW-####.json` with immutable version history, SHALL be tracked by `compute_state_token()` for live UI refresh, and SHALL NOT alter `compute_snapshot()` or emit warnings during `spec run`, `spec audit`, or `spec bootstrap`."
+          },
+          {
+            "id": "REQ-02",
+            "pattern": "ubiquitous",
+            "statement": "The clustering engine SHALL deterministically group base-level flow nodes using a weighted affinity combining specification `parent_of` hierarchy, semantic specification edges, and flow graph topology via Leiden-inspired CPM community detection with guaranteed internal connectivity, generating adaptive semantic zoom levels and aggregated meta-edges."
+          },
+          {
+            "id": "REQ-03",
+            "pattern": "event_driven",
+            "statement": "WHEN a Project Flow is viewed, the system SHALL compare the baseline fingerprints of its current version against live specifications and resolved code bindings, marking modified or removed specs red, newly added specs under tracked roots or scopes green, and propagating out-of-sync state upward to containing nodes, clusters, and the flow border."
+          },
+          {
+            "id": "REQ-04",
+            "pattern": "event_driven",
+            "statement": "WHEN a user selects a historical version or enables version comparison, the system SHALL render a git-style diff highlighting added nodes, edges, and specs in green and modified or removed items in red."
+          },
+          {
+            "id": "REQ-05",
+            "pattern": "event_driven",
+            "statement": "WHEN an agent proposes a Project Flow (`spec flow propose`) or requests deletion (`spec flow delete`), the system MUST create a HITL `ApprovalRequest` and exit with code 3 without mutating stored flows until approved; WHEN a human deletes a flow from the writable dashboard, the system SHALL delete it directly."
+          },
+          {
+            "id": "REQ-06",
+            "pattern": "ubiquitous",
+            "statement": "The `/flows` page SHALL render a horizontal preview card strip with favorites pinned left and clickable star toggles above a full-width vendored `elkjs` compound canvas featuring semantic zoom, top-right overlay (version selector, sync badge, dates, Copy Sync Prompt button, Delete action), and bottom-right floating specification popover linking to `/specs/{id}`."
+          },
+          {
+            "id": "REQ-07",
+            "pattern": "ubiquitous",
+            "statement": "The Overview page (`/`) SHALL display a compact Project Flows table directly above the Todos section ordered by priority (Out of Sync first, then Favorites, then Others) showing title, creation date, and last modified date."
+          },
+          {
+            "id": "REQ-08",
+            "pattern": "ubiquitous",
+            "statement": "Frontend preferences in `.spec/cache/ui_preferences.json` SHALL persist `favorite_flow_ids`, `flow_prompt_sync`, `flow_prompt_create`, and `flow_prompt_modify` with editable fields and reset-to-defaults support on `/settings`, without mutating `compute_snapshot()`."
+          }
+        ],
+        "scenarios": [
+          {
+            "and_also": [],
+            "given": "A Project Flow FLW-0001 is synced against active specs under DOM001",
+            "name": "Zero-overhead drift detection with git-style highlighting",
+            "then": "spec run remains green without flow warnings, while /flows marks FLW-0001 out of sync with a red border, highlights the modified spec in red, and shows the new spec in green",
+            "when": "A linked spec is modified and a new spec is added under the tracked root"
+          },
+          {
+            "and_also": [],
+            "given": "An existing Project Flow FLW-0001",
+            "name": "Asymmetric human vs agent deletion governance",
+            "then": "The CLI exits with code 3, creates a pending ApprovalRequest, and preserves FLW-0001 until human approval; a human clicking Delete in the writable /flows UI removes FLW-0001 immediately",
+            "when": "An agent invokes spec flow delete FLW-0001 --rationale cleanup"
+          },
+          {
+            "and_also": [],
+            "given": "A base-level Project Flow linked to hierarchical specs",
+            "name": "Semantic zoom and deterministic hierarchy-guided clustering",
+            "then": "Both runs produce identical connected clusters, aggregated meta-edges, and multi-level ELK compound graphs where maximum zoom exposes clickable specification chips",
+            "when": "The clustering service builds the aggregate tree twice on the same inputs"
+          }
+        ],
+        "spec_schema": "sdd-v1"
+      },
+      "policy": {
+        "mode": "inherit",
+        "reason": ""
+      },
+      "revision": 1,
+      "status": "active",
+      "timestamp": "2026-12-28T18:43:21.568118Z",
+      "title": "Project Flows: Multi-Scale Diagrams, Live Sync Drift, Versioning, and HITL Governance"
+    }
+  ],
+  "id": "S054",
+  "kind": "contract",
+  "payload": {
+    "acceptance_criteria": [],
+    "assumptions": [
+      "elkjs is vendored locally in dashboard assets with zero CDN dependency.",
+      "Agents author only base-level nodes and edges; multi-scale grouping is computed algorithmically."
+    ],
+    "constraints": [],
+    "errors": [
+      "Validation error (ValueError / exit code 2) for empty nodes, duplicate IDs, unknown edge endpoints, or missing flow ID.",
+      "Permission error (HTTP 403) on mutating /gc-flow endpoints when dashboard runs in --read-only mode.",
+      "HITL gate (exit code 3) when an agent invokes spec flow propose or spec flow delete.",
+      "Validation error (ValueError / HTTP 422 / exit code 2) when the comparison version is unknown or equal to the selected version."
+    ],
+    "inputs": [
+      "Base-level flow graph definition (nodes with kind/label/description/spec_ids/symbol_refs, directed edges with kind/label, optional tracked_roots)",
+      "Current .spec/ specification graph, parent_of hierarchy, semantic edges, and resolved code bindings",
+      "Local UiPreferences (favorite_flow_ids, flow_prompt_sync, flow_prompt_create, flow_prompt_modify)"
+    ],
+    "intent": "Provide versioned Project Flow diagrams stored canonically under .spec/flows/ with deterministic hierarchy-guided Leiden clustering, vendored elkjs compound layout and semantic zoom, zero-overhead live sync drift detection with git-style diffs, asymmetric human/agent deletion and proposal governance, dedicated /flows page, Overview priority table above Todos, and snapshot-invariant favorites and prompt preferences.",
+    "notes": {},
+    "out_of_scope": [
+      "Emitting flow staleness warnings during spec run or spec audit.",
+      "Freehand manual diagram editing."
+    ],
+    "outputs": [
+      "Canonical ProjectFlowRecord JSON persisted under .spec/flows/FLW-####.json with immutable version history",
+      "Deterministic multi-level cluster_tree, ELK-ready compound graphs, clustering benchmark metrics, and theme-adaptive SVG preview thumbnails",
+      "Live sync/drift report classifying specs as unchanged, modified, removed, or added with bottom-up propagation",
+      "HITL ApprovalRequest entries (exit code 3) for agent-initiated flow proposals and deletions"
+    ],
+    "postconditions": [
+      "Creating, syncing, deleting, favoriting, or editing flow prompt templates does NOT mutate compute_snapshot() or invalidate spec.lock.",
+      "Every cluster at every aggregation level is internally connected and deterministic for identical inputs."
+    ],
+    "preconditions": [
+      "A flow contains at least one base node with unique node IDs and valid edge endpoints.",
+      "Protected operations from agent actors supply a rationale and emit HITL approval requests."
+    ],
+    "requirements": [
+      {
+        "id": "REQ-01",
+        "pattern": "ubiquitous",
+        "statement": "Project Flows MUST be stored canonically under `.spec/flows/FLW-####.json` with immutable version history, SHALL be tracked by `compute_state_token()` for live UI refresh, and SHALL NOT alter `compute_snapshot()` or emit warnings during `spec run`, `spec audit`, or `spec bootstrap`."
+      },
+      {
+        "id": "REQ-02",
+        "pattern": "ubiquitous",
+        "statement": "The clustering engine SHALL deterministically group base-level flow nodes using a weighted affinity combining specification `parent_of` hierarchy, semantic specification edges, and flow graph topology via Leiden-inspired CPM community detection with guaranteed internal connectivity, generating adaptive semantic zoom levels and aggregated meta-edges."
+      },
+      {
+        "id": "REQ-03",
+        "pattern": "event_driven",
+        "statement": "WHEN a Project Flow is viewed, the system SHALL compare the baseline fingerprints of its current version against live specifications and resolved code bindings, marking modified or removed specs red, newly added specs under tracked roots or scopes green, and propagating out-of-sync state upward to containing nodes, clusters, and the flow border."
+      },
+      {
+        "id": "REQ-04",
+        "pattern": "event_driven",
+        "statement": "WHEN a user compares two distinct versions of a Project Flow, the system SHALL order them chronologically (lower version is before, higher version is now) and render one comparison graph that shows before-only, now-only, and both sides of changed nodes and edges, with the before side in a dedicated color distinct from additions and current content, text tags on every change, and red reserved for sync drift; WHEN a user opens a historical version, the dashboard SHALL preselect the latest version for comparison and allow viewing the historical version alone."
+      },
+      {
+        "id": "REQ-05",
+        "pattern": "event_driven",
+        "statement": "WHEN an agent proposes a Project Flow (`spec flow propose`) or requests deletion (`spec flow delete`), the system MUST create a HITL `ApprovalRequest` and exit with code 3 without mutating stored flows until approved; WHEN a human deletes a flow from the writable dashboard, the system SHALL delete it directly."
+      },
+      {
+        "id": "REQ-06",
+        "pattern": "ubiquitous",
+        "statement": "The `/flows` page SHALL render a vertically scrollable bounded table of non-favorite flows (title, status, creation date, last modified date, and favorite toggle, without previews) above a horizontal preview card strip containing only favorites with clickable star toggles, both above a full-width vendored `elkjs` compound canvas featuring semantic zoom, top-right overlay (version selector, selector of any other version to compare with, sync badge, dates, Copy Sync Prompt button, Delete action), and bottom-right floating specification popover linking to `/specs/{id}`."
+      },
+      {
+        "id": "REQ-07",
+        "pattern": "ubiquitous",
+        "statement": "The Overview page (`/`) SHALL display a compact Project Flows table directly above the Todos section ordered by priority (Out of Sync first, then Favorites, then Others) showing title, creation date, and last modified date."
+      },
+      {
+        "id": "REQ-08",
+        "pattern": "ubiquitous",
+        "statement": "Frontend preferences in `.spec/cache/ui_preferences.json` SHALL persist `favorite_flow_ids`, `flow_prompt_sync`, `flow_prompt_create`, and `flow_prompt_modify` with editable fields and reset-to-defaults support on `/settings`, without mutating `compute_snapshot()`."
+      },
+      {
+        "id": "REQ-09",
+        "pattern": "state_driven",
+        "statement": "WHILE a version comparison is active, the `/flows` page SHALL offer Before, Both, and Now views that share one node layout, and SHALL list every change with its untruncated before and now content."
+      }
+    ],
+    "scenarios": [
+      {
+        "and_also": [],
+        "given": "A Project Flow FLW-0001 is synced against active specs under DOM001",
+        "name": "Zero-overhead drift detection with git-style highlighting",
+        "then": "spec run remains green without flow warnings, while /flows marks FLW-0001 out of sync with a red border, highlights the modified spec in red, and shows the new spec in green",
+        "when": "A linked spec is modified and a new spec is added under the tracked root"
+      },
+      {
+        "and_also": [],
+        "given": "An existing Project Flow FLW-0001",
+        "name": "Asymmetric human vs agent deletion governance",
+        "then": "The CLI exits with code 3, creates a pending ApprovalRequest, and preserves FLW-0001 until human approval; a human clicking Delete in the writable /flows UI removes FLW-0001 immediately",
+        "when": "An agent invokes spec flow delete FLW-0001 --rationale cleanup"
+      },
+      {
+        "and_also": [],
+        "given": "A base-level Project Flow linked to hierarchical specs",
+        "name": "Semantic zoom and deterministic hierarchy-guided clustering",
+        "then": "Both runs produce identical connected clusters, aggregated meta-edges, and multi-level ELK compound graphs where maximum zoom exposes clickable specification chips",
+        "when": "The clustering service builds the aggregate tree twice on the same inputs"
+      },
+      {
+        "and_also": [],
+        "given": "A Project Flow whose later version removes one node and changes the target of an existing edge",
+        "name": "Rerouted connection and removed node stay visible",
+        "then": "The removed node and the previous edge route are shown in the before color next to the current route, and red is not used for them",
+        "when": "The user compares the later version with the earlier one"
+      },
+      {
+        "and_also": [],
+        "given": "A Project Flow with four versions and version 4 selected",
+        "name": "Compare with any version",
+        "then": "Version 1 is presented as before and version 4 as now, and selecting version 1 compared with version 4 yields the same comparison",
+        "when": "The user selects version 1 to compare with"
+      },
+      {
+        "and_also": [],
+        "given": "A non-favorite Project Flow listed in the scrollable table",
+        "name": "Favorite a flow from the table",
+        "then": "The flow leaves the table and appears in the favorites strip while the open diagram stays unchanged",
+        "when": "The user activates its star button"
+      }
+    ],
+    "spec_schema": "sdd-v1"
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 2,
+  "schema_version": 1,
+  "scope": "groundcontrol.flows",
+  "status": "active",
+  "title": "Project Flows: Multi-Scale Diagrams, Live Sync Drift, Versioning, and HITL Governance",
+  "updated_at": "2026-12-28T18:43:21.568146Z"
+}

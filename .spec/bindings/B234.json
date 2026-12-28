@@ -6,13 +6,13 @@
   "id": "B234",
   "kind": "function",
   "language": "python",
-  "line_end": 95,
-  "line_start": 79,
+  "line_end": 89,
+  "line_start": 73,
   "path": "src/groundcontrol/dashboard/skeleton.py",
   "qualified_name": "groundcontrol.dashboard.skeleton.render_skeleton",
   "signature_hash": "586392b77ff1be73e33ec7e4f1a3b978262866a12e95d83f3e11f7414a6fa6c9",
   "source_hash": "6681316a69e57031b62f00d9598f8fa8fc8580f48634b995ea4d85ffe110fda5",
   "spec_id": "S032",
   "status": "resolved",
-  "updated_at": "2026-12-17T18:47:19.289867Z"
+  "updated_at": "2026-12-28T16:57:54.701862Z"
 }

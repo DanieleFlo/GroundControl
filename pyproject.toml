@@ -26,8 +26,8 @@ all = [
 ]
 
 [project.scripts]
-spec = "groundcontrol.cli.app:app"
-groundcontrol = "groundcontrol.cli.app:app"
+spec = "groundcontrol.cli.app:main"
+groundcontrol = "groundcontrol.cli.app:main"
 
 [dependency-groups]
 dev = [

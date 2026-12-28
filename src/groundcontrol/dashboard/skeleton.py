@@ -7,10 +7,10 @@ _LAYOUTS = {
     "/": ("Project Overview", "overview-kpis tasks chart activity"),
     "/approvals": ("Approvals & Notifications", "approval"),
     "/specs": ("Specifications Explorer", "filters specification"),
-    "/graph": ("Knowledge Graph Explorer", "filters graph"),
+    "/flows": ("Project Flows", "filters diagram"),
     "/lean": ("Lean & Formal Explorer", "kpis filters source"),
     "/bindings": ("Code Bindings & Coverage", "kpis filters binding"),
-    "/workflows": ("Workflows & Tasks", "form tasks diagram"),
+    "/workflows": ("Agent Workflows", "diagram"),
     "/tasks": ("", "diagram activity activity"),
     "/todos": ("Todos", "filters tasks"),
     "/instructions": ("Instructions & Governance", "tabs filters records"),
@@ -56,12 +56,6 @@ def _region(kind: str) -> None:
                     _region("pair")
                 else:
                     _card("detail", 6)
-    elif kind == "graph":
-        with ui.element("div").classes("gc-split-view"):
-            with ui.element("div").classes("gc-card gc-placeholder gc-placeholder-graph flex-1"):
-                _bar()
-            with ui.column().classes("w-[26rem] max-w-full shrink-0"):
-                _card("inspector", 8)
     elif kind == "tasks":
         with ui.element("div").classes("gc-card gc-placeholder gc-placeholder-tasks"):
             _bar("gc-loading-caption")

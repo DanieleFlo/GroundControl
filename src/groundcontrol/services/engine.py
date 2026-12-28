@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from groundcontrol.ir.flows import FlowEdge, FlowNode, ProjectFlowRecord, get_flow_schema_info
 from groundcontrol.ir.models import (
     ApprovalAction,
     ApprovalCategory,
@@ -55,6 +56,7 @@ from groundcontrol.services.binding import BindingService
 from groundcontrol.services.compiler import SpecCompiler
 from groundcontrol.services.complexity import complexity_report
 from groundcontrol.services.exclusions import ExclusionService, parse_inline_directives
+from groundcontrol.services.flows import ProjectFlowService
 from groundcontrol.services.formal_artifacts import FormalArtifactService
 from groundcontrol.services.graph import GraphService
 from groundcontrol.services.instructions import InstructionService
@@ -121,12 +123,19 @@ class GroundControlEngine:
         self.formal_artifacts = FormalArtifactService(self.repo, self.specs, self.graph)
         self.instructions = InstructionService(self.repo, self.approvals)
         self.workflows = WorkflowService(self.repo, self.approvals)
-        self.compiler = SpecCompiler(self.repo, self.graph, self.bindings, self.approvals)
         self.skills = SkillService(self.project_root)
         self.renderer = RenderingService(self.repo, self.graph, self.workflows, skills=self.skills)
         self.wiki = WikiService(self.repo, self.graph, self.renderer)
         self.rag = RAGService(self.repo, provider=embedding_provider)
         self.todos = TodoService(self.repo, self.rag)
+        self.compiler = SpecCompiler(
+            self.repo,
+            self.graph,
+            self.bindings,
+            self.approvals,
+            tracked_specs_provider=self.todos.tracked_spec_ids,
+        )
+        self.flows = ProjectFlowService(self.repo, self.graph, self.bindings, self.approvals)
         self._wire_approval_handlers()
 
     def _wire_approval_handlers(self) -> None:
@@ -143,6 +152,9 @@ class GroundControlEngine:
             lambda tid: task.checkpoint
             if (task := self.workflows.get_task(tid)) is not None
             else None
+        )
+        self.approvals.register_revision_resolver(
+            lambda tid: flow.revision if (flow := self.flows.get_flow(tid)) is not None else None
         )
 
         self.approvals.register_executor(
@@ -213,6 +225,19 @@ class GroundControlEngine:
             lambda req, _opt, _note: self.execute_binding_remove(
                 str(req.action.payload["binding_id"])
             ),
+        )
+        self.approvals.register_executor(
+            "flow.propose",
+            lambda req, _opt, _note: self.flows.execute_flow_propose(req.action.payload),
+        )
+        self.approvals.register_executor(
+            "flow.delete",
+            lambda req, _opt, _note: self.flows.execute_flow_delete(
+                str(req.action.payload["flow_id"])
+            ),
+        )
+        self.approvals.register_approved_listener(
+            lambda req: self.todos.unblock_for_approval(req.id)
         )
 
     def _execute_agent_decision(
@@ -310,9 +335,125 @@ class GroundControlEngine:
         """Merge and persist local dashboard user preferences without mutating repository snapshots."""
         current = self.repo.load_ui_preferences().model_dump(mode="json")
         current.update({k: v for k, v in changes.items() if v is not None})
+        if "favorite_flow_ids" in current:
+            current["favorite_flow_ids"] = list(dict.fromkeys(current["favorite_flow_ids"]))
         updated = UiPreferences.model_validate(current)
         self.repo.save_ui_preferences(updated)
         return updated
+
+    def toggle_favorite_flow(self, flow_id: str) -> list[str]:
+        """Toggle a Project Flow ID in local snapshot-invariant favorite preferences."""
+        prefs = self.repo.load_ui_preferences()
+        favorites = list(prefs.favorite_flow_ids)
+        if flow_id in favorites:
+            favorites.remove(flow_id)
+        else:
+            favorites.append(flow_id)
+        return self.update_ui_preferences(favorite_flow_ids=favorites).favorite_flow_ids
+
+    # --- Project Flows Facade (S054) ---
+
+    def list_flows(self, *, sort_mode: str = "overview") -> list[dict[str, Any]]:
+        """List Project Flow summaries sorted for Overview or horizontal preview strip."""
+        prefs = self.repo.load_ui_preferences()
+        return self.flows.list_flow_summaries(prefs.favorite_flow_ids, sort_mode=sort_mode)
+
+    def get_flow(
+        self,
+        flow_id: str,
+        *,
+        version: int | None = None,
+        compare_to: int | None = None,
+    ) -> dict[str, Any]:
+        """Return full Project Flow detail view including hierarchy, sync report, and optional comparison."""
+        prefs = self.repo.load_ui_preferences()
+        return self.flows.get_flow_detail(
+            flow_id,
+            version=version,
+            compare_to=compare_to,
+            favorite_ids=prefs.favorite_flow_ids,
+        )
+
+    def create_flow(
+        self,
+        title: str,
+        nodes: list[FlowNode | dict[str, Any]],
+        edges: list[FlowEdge | dict[str, Any]],
+        *,
+        description: str = "",
+        tracked_roots: list[str] | None = None,
+        flow_id: str | None = None,
+        actor: str = "agent",
+        summary: str = "Initial version",
+    ) -> ProjectFlowRecord:
+        return self.flows.create_flow(
+            title,
+            nodes,
+            edges,
+            description=description,
+            tracked_roots=tracked_roots,
+            flow_id=flow_id,
+            actor=actor,
+            summary=summary,
+        )
+
+    def sync_flow(
+        self,
+        flow_id: str,
+        nodes: list[FlowNode | dict[str, Any]],
+        edges: list[FlowEdge | dict[str, Any]],
+        *,
+        title: str | None = None,
+        description: str | None = None,
+        tracked_roots: list[str] | None = None,
+        actor: str = "agent",
+        summary: str = "Synchronized with specifications",
+    ) -> ProjectFlowRecord:
+        return self.flows.sync_flow(
+            flow_id,
+            nodes,
+            edges,
+            title=title,
+            description=description,
+            tracked_roots=tracked_roots,
+            actor=actor,
+            summary=summary,
+        )
+
+    def propose_flow(
+        self,
+        title: str,
+        nodes: list[FlowNode | dict[str, Any]],
+        edges: list[FlowEdge | dict[str, Any]],
+        *,
+        flow_id: str | None = None,
+        description: str = "",
+        tracked_roots: list[str] | None = None,
+        rationale: str = "",
+        actor: str = "agent",
+    ) -> ApprovalRequest:
+        return self.flows.propose_flow(
+            title,
+            nodes,
+            edges,
+            flow_id=flow_id,
+            description=description,
+            tracked_roots=tracked_roots,
+            rationale=rationale,
+            actor=actor,
+        )
+
+    def delete_flow(
+        self,
+        flow_id: str,
+        *,
+        actor: str = "agent",
+        rationale: str = "",
+    ) -> dict[str, Any]:
+        return self.flows.delete_flow(flow_id, actor=actor, rationale=rationale)
+
+    def benchmark_flow(self, flow_id: str) -> dict[str, Any]:
+        return self.flows.benchmark_flow(flow_id)
 
     def state_token(self) -> str:
         return self.repo.compute_state_token()
@@ -346,6 +487,18 @@ class GroundControlEngine:
 
     def list_tasks(self) -> list[TaskRecord]:
         return self.workflows.list_tasks()
+
+    def todo_feed(
+        self,
+        *,
+        offset: int = 0,
+        limit: int = 45,
+        loaded_ids: list[str] | None = None,
+        include_new: bool = False,
+    ) -> dict[str, Any]:
+        return self.todos.overview_feed(
+            offset=offset, limit=limit, loaded_ids=loaded_ids, include_new=include_new
+        )
 
     def task_feed(
         self, *, offset: int = 0, limit: int = 15, anchor: str | None = None,
@@ -737,17 +890,31 @@ class GroundControlEngine:
             for t in self.list_tasks()
             if t.state in ("active", "blocked_on_approval")
         ]
+        active_todos = [
+            {
+                "id": item["id"],
+                "title": item["title"],
+                "state": item["state"],
+                "progress_pct": item["progress_pct"],
+                "done_tasks": item["done_tasks"],
+                "total_tasks": item["total_tasks"],
+            }
+            for item in self.todos.overview_feed(include_new=False, limit=100)["items"]
+            if item["section"] == "in_progress"
+        ]
         return {
             "project": cfg.project_name,
             "description": cfg.description,
             "protocol_version": 1,
             "instructions": required_insts or default_rules,
+            "active_todos": active_todos,
             "active_tasks": active_tasks,
             "pending_approvals": self.approvals.pending_count(),
             "available_workflows": [w.id for w in self.list_workflows()],
             "task_workflow_policy": (
-                "Always start non-trivial work with `spec workflow start <workflow> --task '<goal>'` "
-                "and advance every stage via `spec workflow current` / `spec workflow next`."
+                "Track non-trivial work in a Todo (`spec todo create`, `spec todo plan publish`, "
+                "`spec todo plan task-status`, `spec todo plan subtask`) following the applicable "
+                "Agent Workflow blueprint rather than creating legacy `TSK-###` workflow tasks."
             ),
             "suggestions_channel": (
                 "Suggestions are ALWAYS open: whenever you encounter CLI, workflow, wiki, verification, "
@@ -766,8 +933,15 @@ class GroundControlEngine:
                 "query": "spec query",
                 "search": "spec search",
                 "instructions": "spec instructions query",
-                "start_workflow": "spec workflow start",
-                "current_stage": "spec workflow current",
+                "todo_list": "spec todo list --state new --state planned",
+                "todo_create": "spec todo create --title '<goal>'",
+                "todo_show": "spec todo show <TD-ID>",
+                "todo_plan_publish": "spec todo plan publish <TD-ID> --file plan.json --if-revision <N>",
+                "todo_plan_next": "spec todo plan next <TD-ID>",
+                "todo_plan_task_status": "spec todo plan task-status <TD-ID> <TASK_IDS...> --status <status> --if-revision <N>",
+                "todo_plan_subtask": "spec todo plan subtask <TD-ID> <SUBTASK_IDS...> --done --if-revision <N>",
+                "workflow_list": "spec workflow list",
+                "workflow_show": "spec workflow show <workflow_id>",
                 "approvals": "spec approvals list",
                 "suggest": "spec suggest",
                 "verify": "spec run",
@@ -1596,8 +1770,8 @@ class GroundControlEngine:
         st = self.status()
         cov = self.coverage_report()
         next_actions: list[str] = []
-        if not g["active_tasks"]:
-            next_actions.append("spec workflow start feature --task '<goal>'")
+        if not g["active_todos"]:
+            next_actions.append("spec todo list --state new --state planned")
         if st["pending_approvals"] > 0:
             next_actions.append("spec approvals list --status pending")
         if cov["code"]["uncovered_symbols"]:
@@ -1616,6 +1790,7 @@ class GroundControlEngine:
             "is_verified": st["is_verified"],
             "pending_approvals": st["pending_approvals"],
             "wiki_stale_pages": st["wiki_stale_pages"],
+            "active_todos": g["active_todos"],
             "active_tasks": g["active_tasks"],
             "mandatory_instructions": g["instructions"],
             "suggestions_channel": g["suggestions_channel"],
@@ -1694,6 +1869,8 @@ class GroundControlEngine:
                     "ApprovalStatus": [e.value for e in ApprovalStatus],
                 },
             }
+        if kind == "flow":
+            return get_flow_schema_info()
         models: dict[str, type[Any]] = {
             "todo": TodoRecord,
             "todo-plan": TodoPlan,

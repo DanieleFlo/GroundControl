@@ -6,9 +6,9 @@ managed-by: groundcontrol
 
 # Lean 4 Dual-Tree Formalization & Conformance
 
-GroundControl separates **Model Proof** (Lean 4 proves abstract invariants hold for the formal model) from **Implementation Conformance** (Python differential tests confirm the Python code obeys the modeled contract). Never conflate the two (`S014`, `DEC002`).
+GroundControl separates **Model Proof** (Lean 4 proves abstract invariants hold for the formal model) from **Implementation Conformance** (Python differential tests confirm the Python code obeys the modeled contract). Never conflate the two.
 
-## 1. Dual-Tree Grounding Rule (`S023`, `E503`)
+## 1. Dual-Tree Grounding Rule (`E503`)
 
 Every active Lean 4 artifact in `.spec/` MUST be grounded:
 - **`theorem` (`THM*`):** Linked via `formalizes` to at least one grounded active specification (`S*`), and via `depends_on` to the foundational `formal_model` (`FM*`) module it uses.
@@ -18,13 +18,13 @@ Register new theorems cleanly via CLI:
 
 ```bash
 spec formal create \
-  --id THM028 --kind theorem \
+  --id THM001 --kind theorem \
   --title "Theorem Title" \
-  --path formal/GroundControl/Cli.lean \
-  --module GroundControl.Cli \
-  --lean-theorem GroundControl.Cli.my_theorem_name \
+  --path formal/Shop/Orders.lean \
+  --module Shop.Orders \
+  --lean-theorem Shop.Orders.my_theorem_name \
   --statement "Concise summary of proven properties" \
-  --parent FM008 --formalizes S028 --depends-on FM008
+  --parent FM008 --formalizes S001 --depends-on FM008
 ```
 
 ## 2. Writing High-Quality Lean 4 Proofs
@@ -47,7 +47,7 @@ Verify zero warnings and zero errors, then check alignment with:
 
 ```bash
 spec formal list
-spec formal get THM028
+spec formal get THM001
 spec inspect
 ```
 

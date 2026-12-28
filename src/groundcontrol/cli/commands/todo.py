@@ -8,7 +8,7 @@ import typer
 from groundcontrol.cli.runtime import emit_ok, fail_command, get_runtime, read_json_input
 
 todo_app = typer.Typer(help="Manage multimedia Todos by stable ID.")
-plan_app = typer.Typer(help="Read, draft, publish or withdraw a structured plan.")
+plan_app = typer.Typer(help="Read, draft, publish, withdraw or update a structured plan.")
 todo_app.add_typer(plan_app, name="plan")
 
 
@@ -57,6 +57,88 @@ def search(
 def show(ctx: typer.Context, todo_id: str):
     """Read rendered evidence and pins, or just the publication under plan show."""
     _run(ctx, lambda s: s.show(todo_id, plan_only=ctx.parent.info_name == "plan"))
+
+
+@plan_app.command("tasks")
+def plan_tasks(
+    ctx: typer.Context,
+    todo_id: str,
+    status: str | None = typer.Option(None, "--status"),
+    task_id: str | None = typer.Option(None, "--task"),
+    full: bool = typer.Option(False, "--full"),
+):
+    """List tasks, subtasks, and computed completion progress for a planned Todo."""
+    _run(ctx, lambda s: s.plan_tasks(todo_id, status=status, task_id=task_id, full=full))
+
+
+@plan_app.command("next")
+def plan_next(ctx: typer.Context, todo_id: str):
+    """Return the active in_progress task (or first pending task) with full details."""
+    _run(ctx, lambda s: s.next_plan_task(todo_id))
+
+
+@plan_app.command("task-status")
+def set_task_status(
+    ctx: typer.Context,
+    todo_id: str,
+    task_ids: list[str] = typer.Argument(..., help="One or more plan task IDs."),
+    status: str = typer.Option(..., "--status"),
+    if_revision: int = typer.Option(..., "--if-revision"),
+    notes: str | None = typer.Option(None, "--notes"),
+    append_note: str | None = typer.Option(None, "--append-note"),
+    approval: str | None = typer.Option(
+        None, "--approval", help="Optional approval ID (e.g. APR-054) when marking a task blocked."
+    ),
+    check_subtasks: bool = typer.Option(False, "--check-subtasks/--no-check-subtasks"),
+    dry_run: bool = False,
+):
+    """Update one or more plan task statuses atomically and return a compact summary."""
+    _run(
+        ctx,
+        lambda s: s.compact_plan_update(
+            s.change(
+                todo_id,
+                "task_status",
+                if_revision,
+                task_ids=task_ids,
+                status=status,
+                notes=notes,
+                append_note=append_note,
+                approval_id=approval,
+                check_subtasks=check_subtasks,
+                dry_run=dry_run,
+            ),
+            task_ids=task_ids,
+        ),
+    )
+
+
+@plan_app.command("subtask")
+def set_subtask_done(
+    ctx: typer.Context,
+    todo_id: str,
+    subtask_ids: list[str] = typer.Argument(
+        ..., help="One or more composite <task-id>-<subtask-id> IDs."
+    ),
+    done: bool = typer.Option(True, "--done/--undone"),
+    if_revision: int = typer.Option(..., "--if-revision"),
+    dry_run: bool = False,
+):
+    """Toggle one or more plan subtask checkmarks atomically and return a compact summary."""
+    _run(
+        ctx,
+        lambda s: s.compact_plan_update(
+            s.change(
+                todo_id,
+                "subtask_toggle",
+                if_revision,
+                subtask_ids=subtask_ids,
+                done=done,
+                dry_run=dry_run,
+            ),
+            subtask_ids=subtask_ids,
+        ),
+    )
 
 
 @todo_app.command("edit")

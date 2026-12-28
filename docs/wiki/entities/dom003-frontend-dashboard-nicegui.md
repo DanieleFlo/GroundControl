@@ -7,7 +7,7 @@ revision: 1
 status: active
 effective_policy: mutable
 policy_source: DOM003
-snapshot: 2ced834c1458
+snapshot: 16c4736785b7
 ---
 
 # DOM003 — Frontend Dashboard (NiceGUI)
@@ -25,6 +25,7 @@ Frontend Dashboard (NiceGUI)
 - `parent_of` → [DEC003 — Dedicated Frontend Asset Separation and Unlayered Accessibility Overrides](../comparisons/dec003-dedicated-frontend-asset-separation-and-unlayered-accessibility-.md)
 - `parent_of` → [S021 — Persistent Frontend User Preferences Across Sessions](../entities/s021-persistent-frontend-user-preferences-across-sessions.md)
 - `parent_of` → [S044 — Multimedia Todos, plan publication and agent retrieval](../entities/s044-multimedia-todos-plan-publication-and-agent-retrieval.md) (Capture and plan multimedia feedback in the Todos workspace.)
+- `parent_of` → [S054 — Project Flows: Multi-Scale Diagrams, Live Sync Drift, Versioning, and HITL Governance](../entities/s054-project-flows-multi-scale-diagrams-live-sync-drift-versioning-an.md)
 
 ## Backlinks (Referenced By)
 

@@ -6,13 +6,13 @@
   "id": "B259",
   "kind": "function",
   "language": "python",
-  "line_end": 94,
-  "line_start": 65,
+  "line_end": 176,
+  "line_start": 147,
   "path": "src/groundcontrol/cli/commands/todo.py",
   "qualified_name": "groundcontrol.cli.commands.todo.write",
   "signature_hash": "bd9be9c6d56ca064eced5e4be2f8e6fa8af79aefec4055fc974523c56af1762a",
   "source_hash": "109174b002803d51e39aecfcb36ba2d6c0fd6694cc5553a157c63f34dd70075d",
   "spec_id": "S044",
   "status": "resolved",
-  "updated_at": "2026-12-17T09:21:17.092261Z"
+  "updated_at": "2026-12-28T14:46:23.274527Z"
 }

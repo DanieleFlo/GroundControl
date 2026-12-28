@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-28T17:40:34.502167Z",
+  "id": "E317",
+  "origin": "declared",
+  "reason": "CLI invocation contract covers literal glob pattern preservation without Windows arg expansion",
+  "revision": 1,
+  "source": "THM008",
+  "target": "S055",
+  "type": "formalizes"
+}

@@ -1,18 +1,18 @@
 {
-  "ast_hash": "a34bf4288d66e33735480ee861896d409039056a13bb9db7b177f53ff66a55e3",
+  "ast_hash": "fadeb0a23aaf16092bb6e3ff1ea306002bd10ea75775476336cbf02f87d0ee85",
   "candidates": [],
   "coverage": "direct",
   "dependency_mode": "conservative",
   "id": "B001",
   "kind": "method",
   "language": "python",
-  "line_end": 240,
-  "line_start": 110,
+  "line_end": 331,
+  "line_start": 192,
   "path": "src/groundcontrol/services/compiler.py",
   "qualified_name": "groundcontrol.services.compiler.SpecCompiler.run",
   "signature_hash": "f8474377cac97fa7a70740a7de786c484c3ca3b06392ca2dc0cc6f78f16e859e",
-  "source_hash": "78f7e2fff3c68f7fc5204aa919f9490e2f26c5460575337820252c0db3e24336",
+  "source_hash": "9cb11f6812ae5baca757e7904964cd9aa89bba6c650f53cfc0c779e6d351d3f0",
   "spec_id": "S002",
   "status": "resolved",
-  "updated_at": "2026-12-15T17:22:15.137323Z"
+  "updated_at": "2026-12-28T17:36:20.576270Z"
 }

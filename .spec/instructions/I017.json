@@ -2,13 +2,13 @@
   "category": "workflow_rule",
   "created_at": "2026-12-14T16:34:07.920853Z",
   "id": "I017",
-  "instruction": "Always start and track non-trivial changes through a GroundControl workflow task (`spec workflow start <workflow> --task ...`, `spec workflow current`, `spec workflow next`), and actively report any CLI, workflow, wiki, verification, or UI friction via `spec suggest --title ... --problem ... --proposal ... --request-approval` (suggestions are always open).",
+  "instruction": "Always track non-trivial changes in a GroundControl Todo (spec todo create, spec todo plan publish, spec todo plan task-status, spec todo plan subtask) following the applicable Agent Workflow blueprint (feature, bugfix, refactor, hotfix, release, security_audit, commit_and_push), and actively report any CLI, workflow, wiki, verification, or UI friction via spec suggest --title ... --problem ... --proposal ... --request-approval (suggestions are always open).",
   "policy": "mutable",
   "priority": "required",
-  "reason": "Dogfood workflow tasks intensively to surface real repo friction and keep progress visible in `/workflows`.",
-  "revision": 1,
+  "reason": "Move execution task tracking into Todos (Macro-Task -> Plan Tasks -> Subtasks) while Agent Workflows serve as reusable process blueprints (TD-0020).",
+  "revision": 2,
   "scope": {},
   "stages": [],
   "status": "active",
-  "updated_at": "2026-12-14T16:34:07.920862Z"
+  "updated_at": "2026-12-28T12:17:07.219020Z"
 }

@@ -1,0 +1,23 @@
+{
+  "created_at": "2026-12-28T12:17:21.049568Z",
+  "history": [],
+  "id": "THM057",
+  "kind": "theorem",
+  "payload": {
+    "lean_theorem": "GroundControl.Frontend.overview_todo_feed_invariants",
+    "module": "GroundControl.Frontend",
+    "path": "formal/GroundControl/Frontend.lean",
+    "statement": "Proves Show New hides new Todos when unchecked, shows them when checked, keeps section order new < inProgress < completed, and infinite-scroll batching retains the loaded prefix adding at most 45 records."
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "",
+  "status": "active",
+  "title": "Overview Todo feed grouping, Show New filter, and 45-item prefix retention",
+  "updated_at": "2026-12-28T12:17:21.049577Z"
+}

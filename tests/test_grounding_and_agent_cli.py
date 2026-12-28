@@ -370,7 +370,7 @@ def test_agent_first_cli_grounding_tree_formal_create_and_aprs(tmp_path: Path) -
 
 
 def test_dashboard_asset_mtime_live_reload_and_tree_ui(tmp_path: Path) -> None:
-    """Verify APR-002 mtime asset caching and S007/S023 Tree & Grounding UX/UI across /, /specs, /graph, /lean."""
+    """Verify APR-002 mtime asset caching and S007/S023 Tree & Grounding UX/UI across /, /specs, /lean."""
     # APR-002: asset cache hit & mtime invalidation
     asset_loader._ASSET_CACHE.clear()
     first = asset_loader.load_stylesheet("tokens.css")
@@ -412,9 +412,11 @@ def test_dashboard_asset_mtime_live_reload_and_tree_ui(tmp_path: Path) -> None:
 
             # 1. Overview `/` shows Ungrounded Alert Banner + Spec Tree Grounding KPI
             await user.open("/")
-            await user.should_see("Workflow Tasks", retries=50)
+            await user.should_see("Show New", retries=50)
             await user.should_see("Ungrounded Knowledge Tree Nodes Detected (E502 / E503)")
             await user.should_see("Spec Tree Grounding")
+            user.find("Inspect Tree").click()
+            await user.should_see("Specifications Explorer", retries=50)
 
             # 2. `/specs` grounding filter + ungrounded detail warning + grounded leaf chain
             await user.open("/specs/S_UNGR")
@@ -427,45 +429,7 @@ def test_dashboard_asset_mtime_live_reload_and_tree_ui(tmp_path: Path) -> None:
             await user.open("/specs/S001")
             await user.should_see("Grounded via code leaves: S001")
 
-            # 3. `/graph` Hierarchical Tree layout (persisted in UiPreferences), Dual Lean toggle, Highlight Ungrounded
-            await user.open("/graph")
-            with user.client:
-                for sel in list(user.find(ui.select).elements):
-                    if isinstance(sel.options, dict) and "tree" in sel.options:
-                        sel.set_value("tree")
-                for sw in list(user.find(ui.switch).elements):
-                    if getattr(sw, "text", "") == "Highlight Ungrounded":
-                        sw.set_value(True)
-                    elif getattr(sw, "text", "") == "Dual Lean Layer":
-                        sw.set_value(False)
-                        sw.set_value(True)
-                # Inspect FM001 (`Used by Lean`) and S_UNGR (`Ungrounded node`) in Node Inspector
-                chart = next(iter(user.find(ui.echart).elements))
-                for nid in ("FM001", "S_UNGR", "S001"):
-                    for listener in list(chart._event_listeners.values()):
-                        if listener.type == "componentClick":
-                            listener.handler(
-                                type(
-                                    "E",
-                                    (),
-                                    {
-                                        "args": {
-                                            "componentType": "series",
-                                            "seriesType": "graph",
-                                            "seriesIndex": 0,
-                                            "seriesName": "Knowledge Graph",
-                                            "name": nid,
-                                            "dataIndex": 0,
-                                            "data": {"id": nid, "name": nid, "value": nid},
-                                            "dataType": "node",
-                                            "value": nid,
-                                        }
-                                    },
-                                )()
-                            )
-            assert eng.get_ui_preferences().graph_layout == "tree"
-
-            # 4. `/lean` shows Dual-Tree Grounding, Formalizes links, and clickable Used By buttons
+            # 3. `/lean` shows Dual-Tree Grounding, Formalizes links, and clickable Used By buttons
             await user.open("/lean/FM001")
             await user.should_see("Used By Downstream Lean Artifacts")
             await user.open("/lean/THM001")

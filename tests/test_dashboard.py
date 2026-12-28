@@ -266,9 +266,8 @@ def test_skeletons_match_route_before_handshake(tmp_path: Path) -> None:
                 "/specs": ["gc-fields-filters", "gc-master-pane", "gc-placeholder-specification"],
                 "/bindings/B1": ["gc-kpi-grid", "w-96", "gc-placeholder-binding"],
                 "/lean": ["gc-kpi-grid", "gc-fields-filters", "gc-placeholder-source"],
-                "/graph": ["gc-fields-filters", "gc-placeholder-graph", "gc-placeholder-inspector"],
                 "/verification": ["gc-placeholder-chart", "gc-master-pane", "gc-placeholder-run"],
-                "/workflows": ["gc-fields-form", "gc-placeholder-tasks", "gc-placeholder-diagram"],
+                "/workflows": ["gc-placeholder-diagram"],
                 "/tasks/T1": ["gc-placeholder-diagram", "gc-placeholder-activity"],
                 "/docs": ["gc-fields-tabs", "gc-master-pane", "gc-placeholder-document"],
                 "/search": ["gc-fields-search"],
@@ -314,7 +313,6 @@ def test_dashboard_empty_project_and_read_only_pages(tmp_path: Path) -> None:
                 "/approvals",
                 "/specs",
                 "/specs/MISSING",
-                "/graph",
                 "/lean",
                 "/bindings",
                 "/workflows",
@@ -327,7 +325,7 @@ def test_dashboard_empty_project_and_read_only_pages(tmp_path: Path) -> None:
             ):
                 await user.open(route)
                 if route == "/":
-                    await user.should_see("Workflow Tasks", retries=50)
+                    await user.should_see("Todos", retries=50)
 
             # Empty notifications tab on /approvals
             await user.open("/approvals")
@@ -349,7 +347,7 @@ def test_dashboard_rich_interactions_all_pages(tmp_path: Path, monkeypatch: pyte
 
             # 1. Overview (with pending banner, failing & passing runs, tasks, diagnostics)
             await user.open("/")
-            await user.should_see("Workflow Tasks", retries=50)
+            await user.should_see("Show New", retries=50)
             await user.should_see("Project Overview")
             await user.should_see("awaiting your decision")
 
@@ -470,43 +468,6 @@ def test_dashboard_rich_interactions_all_pages(tmp_path: Path, monkeypatch: pyte
                         inp.set_value("nomatch_xyz")
                         inp.set_value("Auth")
 
-            # 4. Knowledge Graph Explorer + Impact Analysis
-            await user.open("/graph?impact=S001")
-            await user.should_see("Impact Summary (S001)")
-            with user.client:
-                for sel in list(user.find(ui.select).elements):
-                    opts = list(sel.options.keys()) if isinstance(sel.options, dict) else []
-                    if "contract" in opts:
-                        sel.set_value("contract")
-                        sel.set_value("all")
-                    elif "depends_on" in opts:
-                        sel.set_value("depends_on")
-                        sel.set_value("all")
-                for num in list(user.find(ui.number).elements):
-                    num.set_value(2)
-                for ch in list(user.find(ui.echart).elements):
-                    for listener in ch._event_listeners.values():
-                        listener.handler(
-                            type(
-                                "E",
-                                (),
-                                {
-                                    "args": {
-                                        "componentType": "series",
-                                        "seriesType": "graph",
-                                        "seriesIndex": 0,
-                                        "seriesName": "Knowledge Graph",
-                                        "name": "S002",
-                                        "dataIndex": 0,
-                                        "data": {"id": "S002", "name": "S002", "value": "Audit Logging"},
-                                        "dataType": "node",
-                                        "value": "Audit Logging",
-                                    }
-                                },
-                            )()
-                        )
-            user.find("Run Impact").click()
-
             # 5. Lean & Formal Explorer (click card + missing model ID)
             await user.open("/lean/L001")
             await user.should_see("Auth Lean Model")
@@ -545,8 +506,9 @@ def test_dashboard_rich_interactions_all_pages(tmp_path: Path, monkeypatch: pyte
             await user.open("/bindings/MISSING_BIND")
             await user.open("/bindings")
 
-            # 7. Workflows & Tasks (with history/approvals + fresh task with zero history/approvals)
+            # 7. Agent Workflows (blueprint explorer + legacy task detail compatibility)
             await user.open("/workflows")
+            await user.should_see("Agent Workflows")
             await user.should_see("Feature Development")
             await user.open(f"/tasks/{ids['task_id']}")
             await user.should_see("Transition Timeline")
@@ -597,7 +559,7 @@ def test_dashboard_rich_interactions_all_pages(tmp_path: Path, monkeypatch: pyte
             # Re-save R999 as newest run so Overview & Header render the clean PASS + 0 diagnostics state
             eng.repo.save_run(clean_pass)
             await user.open("/")
-            await user.should_see("Workflow Tasks", retries=50)
+            await user.should_see("Show New", retries=50)
             await user.should_see("completed with 0 diagnostics")
 
             # 10. Unified Search & RAG + Rebuild RAG Index (fallback warning AND mocked semantic success)
@@ -687,5 +649,37 @@ def test_dashboard_read_only_approval_and_verification_guards(tmp_path: Path) ->
             await user.open("/docs")
             user.find("Generate Docs & AGENTS.md").trigger("click")
             user.find("Lint Wiki").trigger("click")
+
+    asyncio.run(scenario())
+
+
+def test_knowledge_graph_page_removed(tmp_path: Path) -> None:
+    """Verify the Knowledge Graph page, navigation link, and graph preferences are removed."""
+    from groundcontrol.config.locales.navigation import NAV_GROUPS
+
+    nav_items = [item for _, items in NAV_GROUPS for item in items]
+    assert all(href != "/graph" and label != "Knowledge Graph" for label, href, _ in nav_items)
+
+    eng = GroundControlEngine(tmp_path)
+    eng.init_project(project_name="NoGraphUI", write_agents_md=False)
+
+    async def scenario() -> None:
+        async with user_simulation() as user:
+            configure_context(tmp_path, read_only=True)
+            dash_app.register_all_pages(force=True)
+
+            response = await user.http_client.get("/graph")
+            assert response.status_code == 404
+
+            await user.open("/")
+            await user.should_see("Show New", retries=50)
+            assert all(
+                link.props.get("href") != "/graph" for link in user.find(ui.link).elements
+            )
+
+            await user.open("/settings")
+            await user.should_see("Settings", retries=50)
+            await user.should_not_see("Graph layout")
+            await user.should_not_see("Graph depth")
 
     asyncio.run(scenario())

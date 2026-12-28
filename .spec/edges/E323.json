@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-28T18:17:36.744226Z",
+  "id": "E323",
+  "origin": "declared",
+  "reason": "",
+  "revision": 1,
+  "source": "S055",
+  "target": "S057",
+  "type": "parent_of"
+}

@@ -23,6 +23,7 @@ from groundcontrol.storage.repository import SpecRepository
 
 OperationHandler = Callable[[ApprovalRequest, str | None, str], dict[str, Any]]
 RevisionResolver = Callable[[str], int | None]
+ApprovalListener = Callable[[ApprovalRequest], None]
 
 
 class ApprovalError(RuntimeError):
@@ -42,6 +43,7 @@ class ApprovalService:
         self._executors: dict[str, OperationHandler] = {}
         self._rejection_handlers: dict[str, Callable[[ApprovalRequest, str, str], None]] = {}
         self._revision_resolvers: list[RevisionResolver] = []
+        self._approved_listeners: list[ApprovalListener] = []
 
     def register_executor(self, operation: str, handler: OperationHandler) -> None:
         """Register the owning domain service callback for an approved operation."""
@@ -56,6 +58,10 @@ class ApprovalService:
     def register_revision_resolver(self, resolver: RevisionResolver) -> None:
         """Register a revision lookup callback used by anti-stale freshness checks."""
         self._revision_resolvers.append(resolver)
+
+    def register_approved_listener(self, listener: ApprovalListener) -> None:
+        """Register a callback invoked after a pending approval is approved and persisted."""
+        self._approved_listeners.append(listener)
 
     def is_gated(self, category: ApprovalCategory) -> bool:
         cfg = self.repo.load_config()
@@ -341,6 +347,8 @@ class ApprovalService:
             approval_id=req.id,
             entity_id=req.action.target_ids[0] if req.action.target_ids else None,
         )
+        for listener in self._approved_listeners:
+            listener(req)
         return req
 
     def reject(

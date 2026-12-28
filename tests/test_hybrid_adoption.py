@@ -481,3 +481,58 @@ int unclosed_fn(int a) {
     b_rs = eng.bindings.register_binding("S009", "lib.rs", "main")
     assert b_rs.status == BindingStatus.missing
 
+
+def test_web_asset_symbol_resolver_coverage_and_vendor_exclusion(tmp_path: Path):
+    from groundcontrol.ir.models import ExclusionKind, ExclusionRule, ExclusionScope
+    from groundcontrol.services.symbol_resolvers import (
+        WebAssetSymbolResolver,
+        preview_language_for_path,
+    )
+
+    assert preview_language_for_path("app.js") == "javascript"
+    assert preview_language_for_path("theme.css") == "css"
+    assert preview_language_for_path("index.html") == "html"
+
+    resolver = WebAssetSymbolResolver()
+    empty_syms = resolver.discover("", "src/empty.css")
+    assert empty_syms[0]["line_start"] if "line_start" in empty_syms[0] else empty_syms[0]["lineno"] == 1
+    assert empty_syms[0]["end_lineno"] == 1
+    assert empty_syms[0]["language"] == "css"
+
+    h1 = resolver.fingerprint("body {\n  color: red;\n}\n", empty_syms[0])
+    h2 = resolver.fingerprint("body {\ncolor: red;\n}", empty_syms[0])
+    h3 = resolver.fingerprint("body {\n  color: blue;\n}\n", empty_syms[0])
+    assert h1[0] != h2[0]
+    assert h1[1] == h2[1]
+    assert h1[1] != h3[1]
+
+    eng = _make_project(tmp_path)
+    (tmp_path / "src" / "vendor").mkdir(parents=True, exist_ok=True)
+    (tmp_path / "src" / "ui.js").write_text("export const x = 1;\n", encoding="utf-8")
+    (tmp_path / "src" / "ui.css").write_text(".x { display: block; }\n", encoding="utf-8")
+    (tmp_path / "src" / "ui.html").write_text("<div>ok</div>\n", encoding="utf-8")
+    (tmp_path / "src" / "vendor" / "bundle.js").write_text("/* vendor */\n", encoding="utf-8")
+
+    cfg = eng.get_config()
+    cfg.required_coverage_paths = ["src"]
+    cfg.required_coverage_extensions = [".py", ".js", ".css", ".html"]
+    cfg.exclusions.append(
+        ExclusionRule(
+            id="EXC-001",
+            kind=ExclusionKind.path_glob,
+            pattern="src/vendor/**",
+            applies_to=ExclusionScope.all,
+            reason="Third-party vendored bundle",
+        )
+    )
+    eng.repo.save_config(cfg)
+
+    eng.create_node(node_id="S010", kind=NodeKind.spec, title="Web assets")
+    for rel in ("src/ui.js", "src/ui.css", "src/ui.html"):
+        b = eng.bindings.register_binding("S010", rel, rel, kind="asset")
+        assert b.status == BindingStatus.resolved
+    cov = eng.bindings.coverage_summary()
+    assert cov["coverage_pct"] == 100.0
+    assert cov["uncovered_symbols"] == []
+    assert cov["excluded_files_count"] == 1
+

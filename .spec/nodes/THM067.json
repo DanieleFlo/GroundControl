@@ -1,0 +1,23 @@
+{
+  "created_at": "2026-12-28T18:58:28.563683Z",
+  "history": [],
+  "id": "THM067",
+  "kind": "theorem",
+  "payload": {
+    "lean_theorem": "GroundControl.Frontend.oklab_tint_preserves_hue",
+    "module": "GroundControl.Frontend",
+    "path": "formal/GroundControl/Frontend.lean",
+    "statement": "Proves a weighted OKLab mix of a color and a gray is parallel to the color in the hue plane and never points in the opposite direction."
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "",
+  "status": "active",
+  "title": "Mixing a color with a gray in OKLab keeps its hue",
+  "updated_at": "2026-12-28T18:58:28.563690Z"
+}

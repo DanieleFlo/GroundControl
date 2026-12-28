@@ -1,0 +1,905 @@
+{
+  "created_at": "2026-12-28T16:55:34.710720Z",
+  "current_version": 3,
+  "description": "Capture multimedia user feedback in /todos, publish versioned v2 plans linked to specifications, update live task/subtask progress, resume tasks after HITL approval, and gate completion on verified spec run.",
+  "id": "FLW-0003",
+  "revision": 3,
+  "schema_version": 1,
+  "title": "Multimedia Todo & Plan Execution",
+  "updated_at": "2026-12-28T18:15:04.329240Z",
+  "versions": [
+    {
+      "actor": "agent",
+      "baseline": {
+        "known_scope_spec_ids": [
+          "DEC001",
+          "DEC003",
+          "DOM003",
+          "FM003",
+          "FM004",
+          "FM007",
+          "S002",
+          "S007",
+          "S010",
+          "S012",
+          "S013",
+          "S018",
+          "S021",
+          "S032",
+          "S033",
+          "S041",
+          "S044",
+          "S051",
+          "S054"
+        ],
+        "snapshot": "f760efc649fc",
+        "spec_fingerprints": {
+          "S002": {
+            "bindings_hash": "18922f9763b4796a",
+            "content_hash": "91fa151d7ae215a0",
+            "edge_hash": "5481b658bcfeb0b5",
+            "revision": 3,
+            "spec_id": "S002",
+            "status": "active"
+          },
+          "S007": {
+            "bindings_hash": "5b305a31b2fb9f5f",
+            "content_hash": "9038f84fc32bbbcd",
+            "edge_hash": "19c03050b75ef1dc",
+            "revision": 19,
+            "spec_id": "S007",
+            "status": "active"
+          },
+          "S013": {
+            "bindings_hash": "cc2a24636e6cd250",
+            "content_hash": "710104e7770dca16",
+            "edge_hash": "5dc95d9ee62c8c37",
+            "revision": 4,
+            "spec_id": "S013",
+            "status": "active"
+          },
+          "S018": {
+            "bindings_hash": "afd300ee942f4ee0",
+            "content_hash": "75294d3c80205f83",
+            "edge_hash": "cdaaa095c88fc37b",
+            "revision": 4,
+            "spec_id": "S018",
+            "status": "active"
+          },
+          "S021": {
+            "bindings_hash": "c19bba314c3ebe16",
+            "content_hash": "0f87f066e70c752a",
+            "edge_hash": "1ef6bcba4a6d60bc",
+            "revision": 6,
+            "spec_id": "S021",
+            "status": "active"
+          },
+          "S033": {
+            "bindings_hash": "396edf457f36fe37",
+            "content_hash": "0062819efdc3cbcd",
+            "edge_hash": "8ca1a3938d23fdfd",
+            "revision": 1,
+            "spec_id": "S033",
+            "status": "active"
+          },
+          "S044": {
+            "bindings_hash": "824c4e3a248b2b0f",
+            "content_hash": "3b8a957ec17dc09c",
+            "edge_hash": "576194d92658a022",
+            "revision": 14,
+            "spec_id": "S044",
+            "status": "active"
+          },
+          "S051": {
+            "bindings_hash": "5ca1048eaa43e3fc",
+            "content_hash": "f48180ebef2c344d",
+            "edge_hash": "6b99750e0c6dd28b",
+            "revision": 5,
+            "spec_id": "S051",
+            "status": "active"
+          }
+        },
+        "tracked_roots": [
+          "DOM003"
+        ],
+        "tracked_scopes": [
+          "groundcontrol.compiler",
+          "groundcontrol.dashboard",
+          "groundcontrol.dashboard.consistency",
+          "groundcontrol.dashboard.preferences",
+          "groundcontrol.storage",
+          "groundcontrol.todos",
+          "groundcontrol.ui",
+          "groundcontrol.workflows"
+        ]
+      },
+      "created_at": "2026-12-28T16:55:34.710720Z",
+      "edges": [
+        {
+          "id": "e1",
+          "kind": "data",
+          "label": "",
+          "source": "cap",
+          "target": "store"
+        },
+        {
+          "id": "e2",
+          "kind": "flow",
+          "label": "",
+          "source": "store",
+          "target": "prompt"
+        },
+        {
+          "id": "e3",
+          "kind": "flow",
+          "label": "",
+          "source": "prompt",
+          "target": "plan"
+        },
+        {
+          "id": "e4",
+          "kind": "flow",
+          "label": "",
+          "source": "plan",
+          "target": "exec"
+        },
+        {
+          "id": "e5",
+          "kind": "flow",
+          "label": "",
+          "source": "exec",
+          "target": "gate"
+        },
+        {
+          "id": "e6",
+          "kind": "flow",
+          "label": "yes",
+          "source": "gate",
+          "target": "done"
+        },
+        {
+          "id": "e7",
+          "kind": "error",
+          "label": "no",
+          "source": "gate",
+          "target": "blocked"
+        },
+        {
+          "id": "e8",
+          "kind": "flow",
+          "label": "verify",
+          "source": "blocked",
+          "target": "exec"
+        },
+        {
+          "id": "e9",
+          "kind": "data",
+          "label": "",
+          "source": "done",
+          "target": "feed"
+        }
+      ],
+      "nodes": [
+        {
+          "description": "User records text notes, screenshots, pins, or video.",
+          "id": "cap",
+          "kind": "start",
+          "label": "Capture Note or Media",
+          "spec_ids": [
+            "S044",
+            "S007"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Store blocks, assets, and revision atomically.",
+          "id": "store",
+          "kind": "store",
+          "label": "Persist Todo SQLite",
+          "spec_ids": [
+            "S044",
+            "S018"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Interpolate editable prompt templates from Settings.",
+          "id": "prompt",
+          "kind": "io",
+          "label": "Copy Agent Prompt",
+          "spec_ids": [
+            "S021",
+            "S044"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Validate tasks, workflow_id, acceptance, and subtasks.",
+          "id": "plan",
+          "kind": "process",
+          "label": "Publish v2 Plan",
+          "spec_ids": [
+            "S044",
+            "S013"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Advance task statuses and subtask checkboxes atomically.",
+          "id": "exec",
+          "kind": "process",
+          "label": "Update Live Progress",
+          "spec_ids": [
+            "S044",
+            "S051"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Verify spec run passed on the current workspace snapshot.",
+          "id": "gate",
+          "kind": "decision",
+          "label": "Snapshot Verified?",
+          "spec_ids": [
+            "S002",
+            "S044"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Keep Todo planned until spec run passes.",
+          "id": "blocked",
+          "kind": "io",
+          "label": "Completion Blocked",
+          "spec_ids": [
+            "S044"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Group New, In Progress, and Completed in 45-item scroll feed.",
+          "id": "feed",
+          "kind": "process",
+          "label": "Refresh Overview Feed",
+          "spec_ids": [
+            "S007",
+            "S033",
+            "S044"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Link verified specifications and close Todo.",
+          "id": "done",
+          "kind": "end",
+          "label": "Todo Completed",
+          "spec_ids": [
+            "S044"
+          ],
+          "symbol_refs": []
+        }
+      ],
+      "summary": "Initial verified baseline",
+      "tracked_roots": [
+        "DOM003"
+      ],
+      "version": 1
+    },
+    {
+      "actor": "agent",
+      "baseline": {
+        "known_scope_spec_ids": [
+          "DEC001",
+          "DEC003",
+          "DOM003",
+          "FM003",
+          "FM004",
+          "FM007",
+          "S002",
+          "S007",
+          "S010",
+          "S012",
+          "S013",
+          "S018",
+          "S021",
+          "S032",
+          "S033",
+          "S041",
+          "S044",
+          "S051",
+          "S054"
+        ],
+        "snapshot": "006c7922c8fb",
+        "spec_fingerprints": {
+          "S002": {
+            "bindings_hash": "18922f9763b4796a",
+            "content_hash": "91fa151d7ae215a0",
+            "edge_hash": "5481b658bcfeb0b5",
+            "revision": 3,
+            "spec_id": "S002",
+            "status": "active"
+          },
+          "S007": {
+            "bindings_hash": "edffbdbb94158c34",
+            "content_hash": "9038f84fc32bbbcd",
+            "edge_hash": "19c03050b75ef1dc",
+            "revision": 19,
+            "spec_id": "S007",
+            "status": "active"
+          },
+          "S013": {
+            "bindings_hash": "aa924e39074ad533",
+            "content_hash": "710104e7770dca16",
+            "edge_hash": "5dc95d9ee62c8c37",
+            "revision": 4,
+            "spec_id": "S013",
+            "status": "active"
+          },
+          "S018": {
+            "bindings_hash": "33646b57532f99cf",
+            "content_hash": "75294d3c80205f83",
+            "edge_hash": "cdaaa095c88fc37b",
+            "revision": 4,
+            "spec_id": "S018",
+            "status": "active"
+          },
+          "S021": {
+            "bindings_hash": "dc37ab3f5e4eecc7",
+            "content_hash": "0f87f066e70c752a",
+            "edge_hash": "1ef6bcba4a6d60bc",
+            "revision": 6,
+            "spec_id": "S021",
+            "status": "active"
+          },
+          "S033": {
+            "bindings_hash": "396edf457f36fe37",
+            "content_hash": "0062819efdc3cbcd",
+            "edge_hash": "8ca1a3938d23fdfd",
+            "revision": 1,
+            "spec_id": "S033",
+            "status": "active"
+          },
+          "S044": {
+            "bindings_hash": "824c4e3a248b2b0f",
+            "content_hash": "3b8a957ec17dc09c",
+            "edge_hash": "576194d92658a022",
+            "revision": 14,
+            "spec_id": "S044",
+            "status": "active"
+          },
+          "S051": {
+            "bindings_hash": "5ca1048eaa43e3fc",
+            "content_hash": "f48180ebef2c344d",
+            "edge_hash": "6b99750e0c6dd28b",
+            "revision": 5,
+            "spec_id": "S051",
+            "status": "active"
+          }
+        },
+        "tracked_roots": [
+          "DOM003"
+        ],
+        "tracked_scopes": [
+          "groundcontrol.compiler",
+          "groundcontrol.dashboard",
+          "groundcontrol.dashboard.consistency",
+          "groundcontrol.dashboard.preferences",
+          "groundcontrol.storage",
+          "groundcontrol.todos",
+          "groundcontrol.ui",
+          "groundcontrol.workflows"
+        ]
+      },
+      "created_at": "2026-12-28T17:01:15.465664Z",
+      "edges": [
+        {
+          "id": "e1",
+          "kind": "data",
+          "label": "",
+          "source": "cap",
+          "target": "store"
+        },
+        {
+          "id": "e2",
+          "kind": "flow",
+          "label": "",
+          "source": "store",
+          "target": "prompt"
+        },
+        {
+          "id": "e3",
+          "kind": "flow",
+          "label": "",
+          "source": "prompt",
+          "target": "plan"
+        },
+        {
+          "id": "e4",
+          "kind": "flow",
+          "label": "",
+          "source": "plan",
+          "target": "exec"
+        },
+        {
+          "id": "e5",
+          "kind": "flow",
+          "label": "",
+          "source": "exec",
+          "target": "gate"
+        },
+        {
+          "id": "e6",
+          "kind": "flow",
+          "label": "yes",
+          "source": "gate",
+          "target": "done"
+        },
+        {
+          "id": "e7",
+          "kind": "error",
+          "label": "no",
+          "source": "gate",
+          "target": "blocked"
+        },
+        {
+          "id": "e8",
+          "kind": "flow",
+          "label": "verify",
+          "source": "blocked",
+          "target": "exec"
+        },
+        {
+          "id": "e9",
+          "kind": "data",
+          "label": "",
+          "source": "done",
+          "target": "feed"
+        }
+      ],
+      "nodes": [
+        {
+          "description": "User records text notes, screenshots, pins, or video.",
+          "id": "cap",
+          "kind": "start",
+          "label": "Capture Note or Media",
+          "spec_ids": [
+            "S044",
+            "S007"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Store blocks, assets, and revision atomically.",
+          "id": "store",
+          "kind": "store",
+          "label": "Persist Todo SQLite",
+          "spec_ids": [
+            "S044",
+            "S018"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Interpolate editable prompt templates from Settings.",
+          "id": "prompt",
+          "kind": "io",
+          "label": "Copy Agent Prompt",
+          "spec_ids": [
+            "S021",
+            "S044"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Validate tasks, workflow_id, acceptance, and subtasks.",
+          "id": "plan",
+          "kind": "process",
+          "label": "Publish v2 Plan",
+          "spec_ids": [
+            "S044",
+            "S013"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Advance task statuses and subtask checkboxes atomically.",
+          "id": "exec",
+          "kind": "process",
+          "label": "Update Live Progress",
+          "spec_ids": [
+            "S044",
+            "S051"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Verify spec run passed on the current workspace snapshot.",
+          "id": "gate",
+          "kind": "decision",
+          "label": "Snapshot Verified?",
+          "spec_ids": [
+            "S002",
+            "S044"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Keep Todo planned until spec run passes.",
+          "id": "blocked",
+          "kind": "io",
+          "label": "Completion Blocked",
+          "spec_ids": [
+            "S044"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Group New, In Progress, and Completed in 45-item scroll feed.",
+          "id": "feed",
+          "kind": "process",
+          "label": "Refresh Overview Feed",
+          "spec_ids": [
+            "S007",
+            "S033",
+            "S044"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Link verified specifications and close Todo.",
+          "id": "done",
+          "kind": "end",
+          "label": "Todo Completed",
+          "spec_ids": [
+            "S044"
+          ],
+          "symbol_refs": []
+        }
+      ],
+      "summary": "Synced after S054 bindings and Lean formalization",
+      "tracked_roots": [
+        "DOM003"
+      ],
+      "version": 2
+    },
+    {
+      "actor": "agent",
+      "baseline": {
+        "known_scope_spec_ids": [
+          "DEC001",
+          "DEC003",
+          "DOM003",
+          "FM003",
+          "FM004",
+          "FM007",
+          "S002",
+          "S005",
+          "S006",
+          "S007",
+          "S010",
+          "S012",
+          "S013",
+          "S018",
+          "S021",
+          "S032",
+          "S033",
+          "S041",
+          "S044",
+          "S051",
+          "S054"
+        ],
+        "snapshot": "a8f9e8a169be",
+        "spec_fingerprints": {
+          "S002": {
+            "bindings_hash": "c60ee780352a7475",
+            "content_hash": "969b9ae180966c04",
+            "edge_hash": "062db9c799f58c03",
+            "revision": 4,
+            "spec_id": "S002",
+            "status": "active"
+          },
+          "S005": {
+            "bindings_hash": "bdca858ec39f94b4",
+            "content_hash": "4258e6128fa26f97",
+            "edge_hash": "e2fb6f8c7114cd74",
+            "revision": 4,
+            "spec_id": "S005",
+            "status": "active"
+          },
+          "S007": {
+            "bindings_hash": "cbd14ffb6af74eb0",
+            "content_hash": "9038f84fc32bbbcd",
+            "edge_hash": "19c03050b75ef1dc",
+            "revision": 19,
+            "spec_id": "S007",
+            "status": "active"
+          },
+          "S013": {
+            "bindings_hash": "aa924e39074ad533",
+            "content_hash": "710104e7770dca16",
+            "edge_hash": "5dc95d9ee62c8c37",
+            "revision": 4,
+            "spec_id": "S013",
+            "status": "active"
+          },
+          "S018": {
+            "bindings_hash": "33646b57532f99cf",
+            "content_hash": "75294d3c80205f83",
+            "edge_hash": "cdaaa095c88fc37b",
+            "revision": 4,
+            "spec_id": "S018",
+            "status": "active"
+          },
+          "S021": {
+            "bindings_hash": "dc37ab3f5e4eecc7",
+            "content_hash": "0f87f066e70c752a",
+            "edge_hash": "1ef6bcba4a6d60bc",
+            "revision": 6,
+            "spec_id": "S021",
+            "status": "active"
+          },
+          "S033": {
+            "bindings_hash": "396edf457f36fe37",
+            "content_hash": "0062819efdc3cbcd",
+            "edge_hash": "8ca1a3938d23fdfd",
+            "revision": 1,
+            "spec_id": "S033",
+            "status": "active"
+          },
+          "S044": {
+            "bindings_hash": "2d7fa0286269d5f0",
+            "content_hash": "881008db2636837c",
+            "edge_hash": "88b1d58d71b3b40b",
+            "revision": 16,
+            "spec_id": "S044",
+            "status": "active"
+          },
+          "S051": {
+            "bindings_hash": "5ca1048eaa43e3fc",
+            "content_hash": "f48180ebef2c344d",
+            "edge_hash": "6b99750e0c6dd28b",
+            "revision": 5,
+            "spec_id": "S051",
+            "status": "active"
+          }
+        },
+        "tracked_roots": [
+          "DOM003"
+        ],
+        "tracked_scopes": [
+          "groundcontrol.approvals",
+          "groundcontrol.compiler",
+          "groundcontrol.dashboard",
+          "groundcontrol.dashboard.consistency",
+          "groundcontrol.dashboard.preferences",
+          "groundcontrol.storage",
+          "groundcontrol.todos",
+          "groundcontrol.ui",
+          "groundcontrol.workflows"
+        ]
+      },
+      "created_at": "2026-12-28T18:15:04.329240Z",
+      "edges": [
+        {
+          "id": "e1",
+          "kind": "data",
+          "label": "",
+          "source": "cap",
+          "target": "store"
+        },
+        {
+          "id": "e2",
+          "kind": "flow",
+          "label": "",
+          "source": "store",
+          "target": "prompt"
+        },
+        {
+          "id": "e3",
+          "kind": "flow",
+          "label": "",
+          "source": "prompt",
+          "target": "plan"
+        },
+        {
+          "id": "e4",
+          "kind": "flow",
+          "label": "",
+          "source": "plan",
+          "target": "exec"
+        },
+        {
+          "id": "e5",
+          "kind": "flow",
+          "label": "all tasks done",
+          "source": "exec",
+          "target": "gate"
+        },
+        {
+          "id": "e6",
+          "kind": "flow",
+          "label": "yes",
+          "source": "gate",
+          "target": "done"
+        },
+        {
+          "id": "e7",
+          "kind": "error",
+          "label": "no",
+          "source": "gate",
+          "target": "blocked"
+        },
+        {
+          "id": "e8",
+          "kind": "flow",
+          "label": "run spec run",
+          "source": "blocked",
+          "target": "gate"
+        },
+        {
+          "id": "e9",
+          "kind": "data",
+          "label": "",
+          "source": "done",
+          "target": "feed"
+        },
+        {
+          "id": "e10",
+          "kind": "async",
+          "label": "blocked on APR",
+          "source": "exec",
+          "target": "hitl"
+        },
+        {
+          "id": "e11",
+          "kind": "async",
+          "label": "approved",
+          "source": "hitl",
+          "target": "exec"
+        },
+        {
+          "id": "e12",
+          "kind": "error",
+          "label": "task failed",
+          "source": "exec",
+          "target": "failed"
+        },
+        {
+          "id": "e13",
+          "kind": "flow",
+          "label": "resume",
+          "source": "failed",
+          "target": "exec"
+        }
+      ],
+      "nodes": [
+        {
+          "description": "User records text notes, screenshots, pins, or video.",
+          "id": "cap",
+          "kind": "start",
+          "label": "Capture Note or Media",
+          "spec_ids": [
+            "S044",
+            "S007"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Store blocks, assets, and revision atomically.",
+          "id": "store",
+          "kind": "store",
+          "label": "Persist Todo SQLite",
+          "spec_ids": [
+            "S044",
+            "S018"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Interpolate editable prompt templates from Settings.",
+          "id": "prompt",
+          "kind": "io",
+          "label": "Copy Agent Prompt",
+          "spec_ids": [
+            "S021",
+            "S044"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Validate tasks, workflow_id, spec_ids, acceptance, verification, and subtasks; append a plan version.",
+          "id": "plan",
+          "kind": "process",
+          "label": "Publish v2 Plan",
+          "spec_ids": [
+            "S044",
+            "S013"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Advance task statuses and subtask checkboxes atomically; declared spec_ids satisfy the E504 gate while in_progress or done.",
+          "id": "exec",
+          "kind": "process",
+          "label": "Update Live Progress",
+          "spec_ids": [
+            "S002",
+            "S044",
+            "S051"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "A blocked task references an APR ID; approval clears it and resumes the task in_progress, rejection leaves it blocked.",
+          "id": "hitl",
+          "kind": "io",
+          "label": "Task Waiting on Approval",
+          "spec_ids": [
+            "S005",
+            "S044"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Any failed task moves the Todo to failed; it stays editable and returns to planned once no task is failed.",
+          "id": "failed",
+          "kind": "process",
+          "label": "Todo Failed",
+          "spec_ids": [
+            "S044"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Require all non-cancelled tasks done and spec run passed on the current snapshot and verification digest.",
+          "id": "gate",
+          "kind": "decision",
+          "label": "Snapshot Verified?",
+          "spec_ids": [
+            "S002",
+            "S044"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Keep the Todo planned and prompt for spec run until the snapshot is verified.",
+          "id": "blocked",
+          "kind": "io",
+          "label": "Completion Blocked",
+          "spec_ids": [
+            "S002",
+            "S044"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Group New, In Progress, and Completed in 45-item scroll feed.",
+          "id": "feed",
+          "kind": "process",
+          "label": "Refresh Overview Feed",
+          "spec_ids": [
+            "S007",
+            "S033",
+            "S044"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Set the Todo to completed with a completion timestamp; tasks keep their linked specifications.",
+          "id": "done",
+          "kind": "end",
+          "label": "Todo Completed",
+          "spec_ids": [
+            "S044"
+          ],
+          "symbol_refs": []
+        }
+      ],
+      "summary": "Synced with TD-0022 traceability and approval changes; steps aligned with current service logic",
+      "tracked_roots": [
+        "DOM003"
+      ],
+      "version": 3
+    }
+  ]
+}

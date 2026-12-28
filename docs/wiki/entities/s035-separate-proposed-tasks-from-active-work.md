@@ -7,7 +7,7 @@ revision: 1
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 2ced834c1458
+snapshot: 16c4736785b7
 ---
 
 # S035 — Separate proposed tasks from active work
@@ -38,7 +38,6 @@ The system SHALL add a proposed state and explicit activation in CLI and dashboa
 ## Code Bindings
 
 - `B240` → `groundcontrol.services.workflows.WorkflowService.set_proposed` in `src/groundcontrol/services/workflows.py` (`resolved`)
-- `B241` → `groundcontrol.cli.commands.workflow.workflow_schedule` in `src/groundcontrol/cli/commands/workflow.py` (`resolved`)
 
 ## Backlinks (Referenced By)
 

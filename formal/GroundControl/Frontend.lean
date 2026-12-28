@@ -20,7 +20,7 @@ Formal models and proofs for GroundControl's NiceGUI dashboard:
 
 ## Module Connections
 - Imports: `GroundControl.Core` (`FM001`)
-- Formalizes: `S007`, `S010`, `S012`, `S021`
+- Formalizes: `S007`, `S010`, `S012`, `S021`, `S058`
 - Conformance tests: `tests/test_lean_conformance.py` (`T001`), `tests/test_accessibility.py`
 -/
 
@@ -130,7 +130,7 @@ theorem wcag_aa_contrast_sound (a : ThemeContrastAudit) :
 structure WorkspaceWithPrefs where
   authoritativeSpecDigest : String
   darkMode : Bool
-  graphDepth : Nat
+  searchMode : String
   diffMode : String
   deriving DecidableEq, Repr
 
@@ -141,12 +141,12 @@ def computeWorkspaceSnapshot (w : WorkspaceWithPrefs) : String :=
 /-- A single persistent preference mutation emitted by the frontend. -/
 structure PrefUpdate where
   darkMode : Bool
-  graphDepth : Nat
+  searchMode : String
   diffMode : String
   deriving DecidableEq, Repr
 
 def applyPrefUpdate (w : WorkspaceWithPrefs) (u : PrefUpdate) : WorkspaceWithPrefs :=
-  { w with darkMode := u.darkMode, graphDepth := u.graphDepth, diffMode := u.diffMode }
+  { w with darkMode := u.darkMode, searchMode := u.searchMode, diffMode := u.diffMode }
 
 /-- Apply an arbitrary sequence of user preference updates over a session. -/
 def applyPrefUpdates (w : WorkspaceWithPrefs) : List PrefUpdate → WorkspaceWithPrefs
@@ -154,7 +154,7 @@ def applyPrefUpdates (w : WorkspaceWithPrefs) : List PrefUpdate → WorkspaceWit
   | u :: rest => applyPrefUpdates (applyPrefUpdate w u) rest
 
 /-- `THM021` (`S021`): By induction over ANY sequence of frontend preference edits
-    (dark mode, graph layout/depth, diff mode, report format), the authoritative workspace
+    (dark mode, search mode, diff mode, report format), the authoritative workspace
     snapshot digest remains strictly invariant. -/
 theorem ui_preferences_snapshot_invariant
     (w : WorkspaceWithPrefs) (updates : List PrefUpdate) :
@@ -171,12 +171,6 @@ def skeletonVisible (pending delayElapsed : Bool) := pending && delayElapsed
 theorem skeleton_only_during_slow_load (pending delayElapsed : Bool) :
     skeletonVisible pending delayElapsed = true ↔ pending = true ∧ delayElapsed = true := by
   simp [skeletonVisible]
-
-/-- The panel bounds the canvas and following a link extends the visited prefix. -/
-theorem graph_path_and_viewport (visited : List String) (next : String)
-    (available requested : Nat) :
-    (visited ++ [next]).take visited.length = visited /\ min requested available <= available := by
-  exact And.intro (by simp) (Nat.min_le_right _ _)
 
 /-- Containment along one axis of the selection rectangle, in image coordinates. -/
 def enclosed (a b start finish : Int) : Prop :=
@@ -268,5 +262,71 @@ theorem workflow_history_retains_prefix (loaded available : List String) :
   constructor
   · simp [appendWorkflowBatch]
   · simp [appendWorkflowBatch, List.length_take, Nat.min_le_left]
+
+/-! ## Grouped Overview Todos feed (`S044`, `S007`) -/
+
+inductive OverviewTodoSection where
+  | new
+  | inProgress
+  | completed
+  deriving DecidableEq, Repr
+
+def overviewSectionRank : OverviewTodoSection → Nat
+  | .new => 0
+  | .inProgress => 1
+  | .completed => 2
+
+def includeOverviewSection (includeNew : Bool) : OverviewTodoSection → Bool
+  | .new => includeNew
+  | .inProgress => true
+  | .completed => true
+
+def appendOverviewTodoBatch (loaded available : List String) : List String :=
+  loaded ++ (available.filter fun id => !loaded.contains id).take 45
+
+/-- `THM057` (`S044`, `S007`):
+    1. `Show New` hides `.new` when unchecked and shows it when checked, while
+       `.inProgress` and `.completed` are always visible;
+    2. Section ordering strictly places `.new` < `.inProgress` < `.completed`;
+    3. Infinite-scroll batching retains the loaded prefix and appends at most 45 records. -/
+theorem overview_todo_feed_invariants
+    (includeNew : Bool) (loaded available : List String) :
+    includeOverviewSection false .new = false ∧
+    includeOverviewSection true .new = true ∧
+    includeOverviewSection includeNew .inProgress = true ∧
+    includeOverviewSection includeNew .completed = true ∧
+    overviewSectionRank .new < overviewSectionRank .inProgress ∧
+    overviewSectionRank .inProgress < overviewSectionRank .completed ∧
+    (appendOverviewTodoBatch loaded available).take loaded.length = loaded ∧
+    (appendOverviewTodoBatch loaded available).length ≤ loaded.length + 45 := by
+  refine ⟨rfl, rfl, rfl, rfl, by decide, by decide, ?_, ?_⟩
+  · simp [appendOverviewTodoBatch]
+  · simp [appendOverviewTodoBatch, List.length_take, Nat.min_le_left]
+
+/-! ## Hue-safe derived tokens (`S058`) -/
+
+/-- Hue plane of OKLab: the direction of `(a, b)` is the hue, and `(0, 0)` is a gray. -/
+structure HuePlane where
+  a : Int
+  b : Int
+  deriving DecidableEq, Repr
+
+/-- `color-mix(in oklab, color weight, gray)` in the hue plane, scaled by the total weight. -/
+def tintWithGray (weight : Nat) (color : HuePlane) : HuePlane :=
+  { a := weight * color.a + 0, b := weight * color.b + 0 }
+
+/-- `THM067` (`S058`): mixing a color with a gray in OKLab keeps its hue: the result is parallel to
+    the color and never points in the opposite direction. -/
+theorem oklab_tint_preserves_hue (weight : Nat) (color : HuePlane) :
+    (tintWithGray weight color).a * color.b = (tintWithGray weight color).b * color.a ∧
+    0 ≤ (tintWithGray weight color).a * color.a ∧
+    0 ≤ (tintWithGray weight color).b * color.b := by
+  have square (x : Int) : 0 ≤ x * x := by
+    cases Int.le_total 0 x with
+    | inl h => exact Int.mul_nonneg h h
+    | inr h => exact Int.mul_nonneg_of_nonpos_of_nonpos h h
+  have hw : (0 : Int) ≤ weight := Int.natCast_nonneg weight
+  simp only [tintWithGray, Int.add_zero, Int.mul_assoc]
+  exact ⟨by rw [Int.mul_comm color.a color.b], Int.mul_nonneg hw (square _), Int.mul_nonneg hw (square _)⟩
 
 end GroundControl.Frontend

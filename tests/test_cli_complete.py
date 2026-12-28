@@ -186,24 +186,29 @@ def test_cli_all_top_level_and_subcommands(tmp_path: Path, monkeypatch: pytest.M
     assert runner.invoke(app, ["-p", p, "instructions", "list"]).exit_code == 0
     assert runner.invoke(app, ["-p", p, "instructions", "query", "--language", "python"]).exit_code == 0
 
-    # Workflow commands & error paths
+    # Workflow blueprint commands & retirement of legacy task CLI subcommands
     assert runner.invoke(app, ["-p", p, "workflow", "list"]).exit_code == 0
-    assert runner.invoke(app, ["-p", p, "workflow", "start", "missing", "--task", "x"]).exit_code == 1
-    res_wf = runner.invoke(app, ["-p", p, "workflow", "start", "feature", "--task", "Build feature"])
-    assert res_wf.exit_code == 0
-    tid = json.loads(res_wf.stdout)["data"]["id"]
-    assert runner.invoke(app, ["-p", p, "workflow", "current", "--task", tid]).exit_code == 0
-    assert runner.invoke(app, ["-p", p, "workflow", "current", "--task", "NOPE"]).exit_code == 1
-    assert runner.invoke(app, ["-p", p, "workflow", "next", "--task", tid, "--to", "specification"]).exit_code == 0
-    assert runner.invoke(app, ["-p", p, "workflow", "next", "--task", "NOPE"]).exit_code == 1
-    assert runner.invoke(app, ["-p", p, "workflow", "status", "--task", tid]).exit_code == 0
-    assert runner.invoke(app, ["-p", p, "workflow", "status", "--task", "NOPE"]).exit_code == 1
-    assert runner.invoke(app, ["-p", p, "workflow", "back", "--task", tid, "--to", "guidance"]).exit_code == 0
-    assert runner.invoke(app, ["-p", p, "workflow", "back", "--task", "NOPE", "--to", "guidance"]).exit_code == 1
-    assert runner.invoke(app, ["-p", p, "workflow", "resume", tid]).exit_code == 0
-    assert runner.invoke(app, ["-p", p, "workflow", "resume", "NOPE"]).exit_code == 1
-    assert runner.invoke(app, ["-p", p, "workflow", "cancel", "--task", tid]).exit_code == 0
-    assert runner.invoke(app, ["-p", p, "workflow", "cancel", "--task", "NOPE"]).exit_code == 1
+    assert runner.invoke(app, ["-p", p, "workflow", "show", "feature"]).exit_code == 0
+    assert runner.invoke(app, ["-p", p, "workflow", "show", "missing"]).exit_code == 1
+    assert runner.invoke(app, ["-p", p, "workflow", "start", "feature", "--task", "Retired"]).exit_code != 0
+
+    # Legacy WorkflowService Python API remains functional and covered
+    eng_wf = GroundControlEngine(tmp_path)
+    with pytest.raises(ValueError, match="not found"):
+        eng_wf.workflows.start_task("missing", "x")
+    wf_task = eng_wf.workflows.start_task("feature", "Build feature")
+    assert eng_wf.workflows.get_current(wf_task.id)["stage"] == "guidance"
+    with pytest.raises(ValueError, match="not found"):
+        eng_wf.workflows.get_current("NOPE")
+    eng_wf.workflows.transition(wf_task.id, to_stage="specification")
+    with pytest.raises(ValueError, match="not found"):
+        eng_wf.workflows.transition("NOPE")
+    eng_wf.workflows.go_back(wf_task.id, to_stage="guidance")
+    with pytest.raises(ValueError, match="not found"):
+        eng_wf.workflows.go_back("NOPE", to_stage="guidance")
+    eng_wf.workflows.cancel_task(wf_task.id)
+    with pytest.raises(ValueError, match="not found"):
+        eng_wf.workflows.cancel_task("NOPE")
 
     # Approvals list, get, wait, reject, approve errors
     assert runner.invoke(app, ["-p", p, "approvals", "list"]).exit_code == 0
@@ -252,7 +257,7 @@ def test_cli_all_top_level_and_subcommands(tmp_path: Path, monkeypatch: pytest.M
         encoding="utf-8",
     )
     assert runner.invoke(app, ["-p", p, "audit"]).exit_code == 1
-    assert runner.invoke(app, ["-p", p, "run"]).exit_code == 1
+    assert runner.invoke(app, ["-p", p, "run"]).exit_code == 4
 
     # Dashboard command: mocked run_dashboard AND missing NiceGUI ImportError branch
     called: list[dict] = []
@@ -276,7 +281,7 @@ def test_cli_all_top_level_and_subcommands(tmp_path: Path, monkeypatch: pytest.M
     monkeypatch.setattr(builtins, "__import__", real_import)
 
     # Direct main() call with mocked app
-    invoked: list[bool] = []
-    monkeypatch.setattr(cli_app_mod, "app", lambda: invoked.append(True))
+    invoked: list[dict[str, object]] = []
+    monkeypatch.setattr(cli_app_mod, "app", lambda **kw: invoked.append(kw))
     cli_app_mod.main()
-    assert invoked == [True]
+    assert invoked == [{"windows_expand_args": False}]

@@ -1,0 +1,23 @@
+{
+  "created_at": "2026-12-28T14:36:41.749722Z",
+  "history": [],
+  "id": "THM058",
+  "kind": "theorem",
+  "payload": {
+    "lean_theorem": "GroundControl.Todos.completion_and_failure_invariants",
+    "module": "GroundControl.Todos",
+    "path": "formal/GroundControl/Todos.lean",
+    "statement": "Proves a Todo is failed iff it contains a failed task, completed only when verified is true with at least one done task and every task done or cancelled, and never completed when verified is false."
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "",
+  "status": "active",
+  "title": "Todo completion requires verified spec run, excludes cancelled tasks, and tracks failure",
+  "updated_at": "2026-12-28T14:36:41.749729Z"
+}

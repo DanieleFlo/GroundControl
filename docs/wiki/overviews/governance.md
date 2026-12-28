@@ -1,7 +1,7 @@
 ---
 id: overview:governance
 category: overviews
-snapshot: 2ced834c1458
+snapshot: 16c4736785b7
 summary: Protected specifications, inherited policies, and HITL approval history.
 ---
 
@@ -9,7 +9,7 @@ summary: Protected specifications, inherited policies, and HITL approval history
 
 # GroundControl — Governance Report
 
-> Generated deterministically from GroundControl IR | Snapshot: `2ced834c1458`
+> Generated deterministically from GroundControl IR | Snapshot: `16c4736785b7`
 
 
 ## Protected Entities
@@ -28,6 +28,7 @@ summary: Protected specifications, inherited policies, and HITL approval history
 | `FM006` | GroundControl.Governance Formal Model | `inherit` | `approval_required` | `DOM001` |
 | `FM007` | GroundControl.Frontend Formal Model | `inherit` | `approval_required` | `DOM001` |
 | `FM008` | GroundControl.Cli Formal Model | `inherit` | `approval_required` | `DOM001` |
+| `FM009` | GroundControl.Flows Formal Model | `inherit` | `approval_required` | `DOM001` |
 | `S001` | Strict English-Only Repository Language | `approval_required` | `approval_required` | `S001` |
 | `S002` | Unified Verification Pipeline Always Runs Application Tests | `inherit` | `approval_required` | `DOM001` |
 | `S003` | Acyclic Specification Hierarchy and Conservative Policy Inheritance | `inherit` | `approval_required` | `DOM001` |
@@ -59,7 +60,6 @@ summary: Protected specifications, inherited policies, and HITL approval history
 | `S036` | Make static inspection resilient to Windows file contention | `mutable` | `approval_required` | `DOM001` |
 | `S037` | Make snapshot verification portable across Git line endings | `mutable` | `approval_required` | `DOM001` |
 | `S038` | Detect lost requirements during specification migrations | `mutable` | `approval_required` | `DOM001` |
-| `S039` | Exercise real graph canvas dimensions in browser tests | `mutable` | `approval_required` | `DOM001` |
 | `S040` | Keep the last complete wiki when page generation is interrupted | `mutable` | `approval_required` | `DOM001` |
 | `S041` | Robust pytest command detection for JUnit conformance evidence | `mutable` | `approval_required` | `DOM001` |
 | `S043` | Multi-language symbol binding registry supporting C, C++, CUDA, and Metal sources | `mutable` | `approval_required` | `DOM001` |
@@ -70,6 +70,11 @@ summary: Protected specifications, inherited policies, and HITL approval history
 | `S049` | Keep mobile content accessible when opening the dashboard | `mutable` | `approval_required` | `DOM001` |
 | `S050` | Document a Windows fallback for verification without uv cache writes | `mutable` | `approval_required` | `DOM001` |
 | `S052` | Avoid drawer JavaScript timeout during rapid route navigation | `mutable` | `approval_required` | `DOM001` |
+| `S053` | Fix empty approval diff when using spec node update --replace-payload | `mutable` | `approval_required` | `DOM001` |
+| `S055` | Disable Click windows_expand_args in spec CLI entrypoint | `mutable` | `approval_required` | `DOM001` |
+| `S057` | Route console scripts through main() so S055 takes effect | `mutable` | `approval_required` | `DOM001` |
+| `S058` | Mix soft color tokens in a hue-safe color space | `mutable` | `approval_required` | `DOM001` |
+| `S059` | Return exit code 3 from spec node update when approval is pending | `mutable` | `approval_required` | `DOM001` |
 | `THM001` | English-Only All-Surfaces Theorem | `inherit` | `approval_required` | `DOM001` |
 | `THM002` | Unified Verification Always-Run Tests & Snapshot Stability Theorem | `inherit` | `approval_required` | `DOM001` |
 | `THM003` | Conservative Policy Inheritance & Acyclic Hierarchy Theorem | `inherit` | `approval_required` | `DOM001` |
@@ -108,12 +113,11 @@ summary: Protected specifications, inherited policies, and HITL approval history
 | `THM036` | Unchanged binding evidence requires no write | `inherit` | `approval_required` | `DOM001` |
 | `THM037` | CRLF and LF produce identical normalized input at each line break | `inherit` | `approval_required` | `DOM001` |
 | `THM038` | Changed requirements require a rationale and human approval | `inherit` | `approval_required` | `DOM001` |
-| `THM039` | Graph path and viewport bounds | `inherit` | `approval_required` | `DOM001` |
 | `THM040` | Failed publication retains the previous wiki | `inherit` | `approval_required` | `DOM001` |
 | `THM041` | Pytest command detection and non-duplicating JUnit attachment soundness | `inherit` | `approval_required` | `DOM001` |
 | `THM042` | Protected AGENTS.md preservation under manage_agents_md | `inherit` | `approval_required` | `DOM001` |
 | `THM043` | Multi-language binding lock invalidation and opt-in coverage soundness | `inherit` | `approval_required` | `DOM001` |
-| `THM044` | Only planned and completed Todos have a published plan | `inherit` | `approval_required` | `DOM001` |
+| `THM044` | Only planned, failed, and completed Todos have a published plan | `inherit` | `approval_required` | `DOM001` |
 | `THM045` | Deletion preserves stale and completed Todos | `inherit` | `approval_required` | `DOM001` |
 | `THM046` | Agent evidence is independent of stroke samples | `inherit` | `approval_required` | `DOM001` |
 | `THM047` | Marquee selection is independent of drag direction | `inherit` | `approval_required` | `DOM001` |
@@ -126,11 +130,66 @@ summary: Protected specifications, inherited policies, and HITL approval history
 | `THM054` | Semantic workflow tones distinguish every task state | `inherit` | `approval_required` | `DOM001` |
 | `THM055` | Responsive drawer avoids asynchronous initial state request | `inherit` | `approval_required` | `DOM001` |
 | `THM056` | Continuous workflow history retains the loaded prefix | `inherit` | `approval_required` | `DOM001` |
+| `THM057` | Overview Todo feed grouping, Show New filter, and 45-item prefix retention | `inherit` | `approval_required` | `DOM001` |
+| `THM058` | Todo completion requires verified spec run, excludes cancelled tasks, and tracks failure | `inherit` | `approval_required` | `DOM001` |
+| `THM059` | Cluster tree extraction is deterministic and preserves well-formedness | `inherit` | `approval_required` | `DOM001` |
+| `THM060` | Out-of-sync state holds iff a descendant carries drift | `inherit` | `approval_required` | `DOM001` |
+| `THM061` | Agent flow delete and propose require HITL approval while human delete executes directly | `inherit` | `approval_required` | `DOM001` |
+| `THM062` | Project Flows, favorites, and flow prompts leave computeSnapshot invariant | `inherit` | `approval_required` | `DOM001` |
+| `THM063` | Backward-chaining traceability gate soundness (E504) | `inherit` | `approval_required` | `DOM001` |
+| `THM064` | Auto-unblock Todo plan tasks on HITL approval | `inherit` | `approval_required` | `DOM001` |
+| `THM065` | Before and Now views recover exactly the two compared flow versions | `inherit` | `approval_required` | `DOM001` |
+| `THM066` | Every flow is listed in exactly one of the favorites strip and the flow table | `inherit` | `approval_required` | `DOM001` |
+| `THM067` | Mixing a color with a gray in OKLab keeps its hue | `inherit` | `approval_required` | `DOM001` |
+| `THM068` | Node update exits with code 3 exactly while its approval is pending | `inherit` | `approval_required` | `DOM001` |
 
 ## Approval Requests History
 
 | ID | Category | Status | Title |
 |---|---|---|---|
+| `APR-088` | `agent_decision_request` | `approved` | [Suggestion/dx] Mix soft color tokens in a hue-safe color space |
+| `APR-087` | `agent_decision_request` | `approved` | [Suggestion/dx] Return exit code 3 from spec node update when approval is pending |
+| `APR-086` | `spec_modification` | `approved` | Review requirement changes: spec S007: Optional NiceGUI Frontend Dashboard |
+| `APR-085` | `spec_modification` | `approved` | Review requirement changes: contract S021: Persistent Frontend User Preferences Across Sessions |
+| `APR-084` | `spec_modification` | `approved` | Review requirement changes: spec S044: Multimedia Todos, plan publication and agent retrieval |
+| `APR-083` | `spec_modification` | `approved` | Review requirement changes: contract S054: Project Flows: Multi-Scale Diagrams, Live Sync Drift, Versioning, and HITL Governance |
+| `APR-082` | `agent_decision_request` | `approved` | [Suggestion/cli] Return exit code 4 from failed spec run |
+| `APR-081` | `agent_decision_request` | `approved` | [Suggestion/cli] Route console scripts through main() so S055 takes effect |
+| `APR-080` | `spec_modification` | `approved` | Update contract S005: Frontend Notification and Before/After Diff Approval Gate |
+| `APR-079` | `agent_decision_request` | `approved` | [Suggestion/dx] Disable Click windows_expand_args in spec CLI entrypoint |
+| `APR-078` | `process_modification` | `approved` | Add exclusion rule EXC-001: src/groundcontrol/dashboard/assets/js/vendor/** |
+| `APR-077` | `spec_modification` | `approved` | Update contract S002: Unified Verification Pipeline Always Runs Application Tests |
+| `APR-076` | `spec_modification` | `approved` | Update contract S004: Static Python AST Binding and Safe Source Preview |
+| `APR-075` | `spec_modification` | `approved` | Update spec S043: Multi-language symbol binding registry supporting C, C++, CUDA, and Metal sources |
+| `APR-074` | `spec_modification` | `approved` | Update contract S021: Persistent Frontend User Preferences Across Sessions |
+| `APR-073` | `spec_modification` | `approved` | Review requirement changes: spec S053: Fix empty approval diff when using spec node update --replace-payload |
+| `APR-072` | `agent_decision_request` | `approved` | [Suggestion/dx] Fix empty approval diff when using spec node update --replace-payload |
+| `APR-071` | `spec_modification` | `approved` | Update contract S021: Persistent Frontend User Preferences Across Sessions |
+| `APR-070` | `spec_modification` | `approved` | Remove binding B288 (groundcontrol.cli.commands.workflow.workflow_next) from S047 |
+| `APR-069` | `spec_modification` | `approved` | Remove binding B241 (groundcontrol.cli.commands.workflow.workflow_schedule) from S035 |
+| `APR-068` | `spec_modification` | `approved` | Remove binding B239 (groundcontrol.cli.commands.workflow.workflow_change) from S034 |
+| `APR-067` | `spec_modification` | `approved` | Remove binding B193 (groundcontrol.cli.commands.workflow.workflow_tasks) from S025 |
+| `APR-066` | `spec_modification` | `approved` | Remove binding B074 (groundcontrol.cli.commands.workflow.workflow_resume) from S013 |
+| `APR-065` | `spec_modification` | `approved` | Remove binding B073 (groundcontrol.cli.commands.workflow.workflow_cancel) from S013 |
+| `APR-064` | `spec_modification` | `approved` | Remove binding B072 (groundcontrol.cli.commands.workflow.workflow_back) from S013 |
+| `APR-063` | `spec_modification` | `approved` | Remove binding B071 (groundcontrol.cli.commands.workflow.workflow_status) from S013 |
+| `APR-062` | `spec_modification` | `approved` | Remove binding B070 (groundcontrol.cli.commands.workflow.workflow_next) from S013 |
+| `APR-061` | `spec_modification` | `approved` | Remove binding B069 (groundcontrol.cli.commands.workflow.workflow_current) from S013 |
+| `APR-060` | `spec_modification` | `approved` | Remove binding B068 (groundcontrol.cli.commands.workflow.workflow_start) from S013 |
+| `APR-059` | `spec_modification` | `approved` | Review requirement changes: spec S044: Multimedia Todos, plan publication and agent retrieval |
+| `APR-058` | `spec_modification` | `approved` | Review requirement changes: spec S025: Add spec workflow tasks subcommand to list active and historical tasks |
+| `APR-057` | `spec_modification` | `approved` | Review requirement changes: contract S013: Configurable Workflow State Machine with Non-Bypassable Human and Verified Gates |
+| `APR-056` | `spec_modification` | `approved` | Review requirement changes: spec S007: Optional NiceGUI Frontend Dashboard |
+| `APR-055` | `spec_modification` | `approved` | Review requirement changes: spec S051: Consistent frontend interactions and visual semantics |
+| `APR-054` | `spec_modification` | `approved` | Review requirement changes: spec S044: Multimedia Todos, plan publication and agent retrieval |
+| `APR-053` | `formal_modification` | `approved` | Update theorem THM045: Deletion preserves stale and completed Todos |
+| `APR-052` | `formal_modification` | `approved` | Update theorem THM044: Only planned and completed Todos have a published plan |
+| `APR-051` | `spec_modification` | `approved` | Review requirement changes: spec S044: Multimedia Todos, plan publication and agent retrieval |
+| `APR-050` | `spec_modification` | `approved` | Review requirement changes: spec S044: Multimedia Todos, plan publication and agent retrieval |
+| `APR-049` | `spec_modification` | `approved` | Review requirement changes: contract S021: Persistent Frontend User Preferences Across Sessions |
+| `APR-048` | `spec_modification` | `approved` | Delete spec S039: Exercise real graph canvas dimensions in browser tests |
+| `APR-047` | `spec_modification` | `approved` | Delete theorem THM039: Graph path and viewport bounds |
+| `APR-046` | `spec_modification` | `approved` | Review requirement changes: spec S007: Optional NiceGUI Frontend Dashboard |
 | `APR-045` | `spec_modification` | `approved` | Review requirement changes: spec S051: Consistent frontend interactions and visual semantics |
 | `APR-044` | `spec_modification` | `approved` | Review requirement changes: spec S007: Optional NiceGUI Frontend Dashboard |
 | `APR-043` | `workflow_human_gate` | `approved` | Workflow gate: TSK-046 (push_approval -> push) |

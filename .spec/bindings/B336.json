@@ -1,0 +1,18 @@
+{
+  "ast_hash": "97ed1c5f74e9d59959e50ca971acaaee6ed6a805211654c03fe006cb1cec2dca",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B336",
+  "kind": "function",
+  "language": "python",
+  "line_end": 644,
+  "line_start": 467,
+  "path": "src/groundcontrol/services/flow_clustering.py",
+  "qualified_name": "groundcontrol.services.flow_clustering.build_cluster_hierarchy",
+  "signature_hash": "fe2f8b0be6199ffcfb2b47d07955fb6a1d695cf33471129cf99db2402fefb3bc",
+  "source_hash": "79496a257fe84b8f44129aa234c5ee26f1e38431278cf7c9456e430a9118d1fe",
+  "spec_id": "S054",
+  "status": "resolved",
+  "updated_at": "2026-12-28T18:47:38.727857Z"
+}

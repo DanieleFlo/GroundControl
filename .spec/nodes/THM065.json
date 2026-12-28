@@ -1,0 +1,23 @@
+{
+  "created_at": "2026-12-28T18:47:48.514179Z",
+  "history": [],
+  "id": "THM065",
+  "kind": "theorem",
+  "payload": {
+    "lean_theorem": "GroundControl.Flows.comparison_recovers_both_versions",
+    "module": "GroundControl.Flows",
+    "path": "formal/GroundControl/Flows.lean",
+    "statement": "Proves the merged comparison graph is lossless: filtering out now-only entries yields exactly the elements of the earlier version, and filtering out before-only entries yields exactly the elements of the later version."
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "",
+  "status": "active",
+  "title": "Before and Now views recover exactly the two compared flow versions",
+  "updated_at": "2026-12-28T18:47:48.514187Z"
+}

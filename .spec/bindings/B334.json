@@ -1,0 +1,18 @@
+{
+  "ast_hash": "a01f199cfd1f14d5f0fc9ab51aecee695d4b1507bb2e6b1c0dda3ccfc6dbdfde",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B334",
+  "kind": "function",
+  "language": "python",
+  "line_end": 179,
+  "line_start": 125,
+  "path": "src/groundcontrol/services/flow_clustering.py",
+  "qualified_name": "groundcontrol.services.flow_clustering.build_affinity_graph",
+  "signature_hash": "79f7ae0a749121e31df7cdb48e1e461a68dc90d21b15aa2e4c0fc97fccbabb68",
+  "source_hash": "3949a4776edd616d974d33f3d0bf8db456ab48da74b1fe3195f8fbf91cb13af1",
+  "spec_id": "S054",
+  "status": "resolved",
+  "updated_at": "2026-12-28T16:56:46.298722Z"
+}

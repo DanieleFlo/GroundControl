@@ -7,7 +7,7 @@ revision: 2
 status: active
 effective_policy: mutable
 policy_source: S010
-snapshot: 2ced834c1458
+snapshot: 16c4736785b7
 ---
 
 # S010 — Modern Baseline CSS Design System for Frontend
@@ -64,6 +64,7 @@ Dashboard Python files MUST NOT contain hardcoded non-adaptive Tailwind color cl
 ## Outgoing Relations
 
 - `refines` → [S007 — Optional NiceGUI Frontend Dashboard](../entities/s007-optional-nicegui-frontend-dashboard.md) (Defines CSS architecture for the NiceGUI dashboard)
+- `parent_of` → [S058 — Mix soft color tokens in a hue-safe color space](../entities/s058-mix-soft-color-tokens-in-a-hue-safe-color-space.md)
 
 ## Backlinks (Referenced By)
 

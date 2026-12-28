@@ -1,0 +1,18 @@
+{
+  "ast_hash": "bf8d1ab0627c2141d1e347145743a8e3949ea6dabcc54a8e6d287836136fc413",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B332",
+  "kind": "function",
+  "language": "python",
+  "line_end": 160,
+  "line_start": 126,
+  "path": "src/groundcontrol/ir/flows.py",
+  "qualified_name": "groundcontrol.ir.flows.get_flow_schema_info",
+  "signature_hash": "e02ff1b47975b747650254a56b7ddec595fdfbe1a938b7a460a8d9d892c21f63",
+  "source_hash": "47f79bef123221e21f40dc37fa57b90d96d8bdcc55a579beeadbe381b66c9c49",
+  "spec_id": "S054",
+  "status": "resolved",
+  "updated_at": "2026-12-28T18:47:38.692840Z"
+}

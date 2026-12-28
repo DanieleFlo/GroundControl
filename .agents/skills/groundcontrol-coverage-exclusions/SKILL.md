@@ -6,11 +6,12 @@ managed-by: groundcontrol
 
 # Three-Dimension Coverage, Bindings & Transparent Exclusions
 
-GroundControl tracks **three independent coverage dimensions**—100% in one never masks a gap in another (`S020`):
+GroundControl tracks **three independent coverage dimensions**—100% in one never masks a gap in another:
 
-1. **Code -> Spec (`E501`):** Every required Python public symbol under `required_coverage_paths` is bound to an active spec (or explicitly excluded).
-2. **Spec -> Code Grounding (`E502`):** Every active specification is either a code-bound leaf or transitively connected to a code-bound leaf (`S023`).
+1. **Code -> Spec (`E501`):** Every required public symbol (and file-level `.js`/`.css`/`.html` web asset when opted into `required_coverage_extensions`) under `required_coverage_paths` is bound to an active spec (or explicitly excluded).
+2. **Spec -> Code Grounding (`E502`):** Every active specification is either a code-bound leaf or transitively connected to a code-bound leaf.
 3. **Lean 4 Dual Grounding (`E503`):** Every active Lean 4 artifact either formalizes a grounded spec or is used by one.
+4. **Backward-Chaining Todo Traceability (`E504`):** When `require_todo_traceability` is enabled and a verified `spec.lock` baseline exists, every code, web asset, or spec change must be declared in `spec_ids` of an `in_progress` or `done` PlanTask inside an open (`planned`/`failed`) Todo.
 
 ## 1. Diagnosing & Binding Code Symbols
 
@@ -20,16 +21,17 @@ spec bindings list
 spec audit
 ```
 
-Bind each new public class or function statically via Python AST:
+Bind each new public class or function statically via Python AST, or bind first-party frontend assets (`.js`, `.css`, `.html`) at file level via `WebAssetSymbolResolver` (use `spec ignore` for third-party vendored bundles):
 
 ```bash
-spec bind S028 --path src/groundcontrol/services/skills.py --symbol SkillService
-spec bind S028 --path src/groundcontrol/cli/commands/skills.py --symbol list_skills
+spec bind S001 --path src/shop/orders.py --symbol shop.orders.Order
+spec bind S001 --path src/shop/orders.py --symbol shop.orders.submit_order
+spec bind S007 --path src/shop/assets/app.js --symbol src/shop/assets/app.js --kind asset
 ```
 
 If a symbol was renamed or moved, re-bind the updated qualified symbol via `spec bind <SPEC_ID> --path <FILE> --symbol <QUALIFIED_SYMBOL>` and remove stale candidate bindings via `spec bindings remove <BINDING_ID>` (respecting HITL governance on protected specs) so `missing_bindings` stays `0`.
 
-## 2. Transparent Code & Documentation Exclusions (`S026`)
+## 2. Transparent Code & Documentation Exclusions
 
 When files, globs, symbols, or line regions legitimately belong outside specification coverage or documentation indexing (e.g., generated code, vendored assets, scratch harnesses), use transparent exclusions instead of weakening coverage thresholds.
 

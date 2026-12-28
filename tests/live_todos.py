@@ -8,7 +8,7 @@ import time
 from pathlib import Path
 from urllib.request import urlopen
 
-from groundcontrol.ir.models import NodeKind
+from groundcontrol.ir.models import Lockfile, NodeKind
 from groundcontrol.services.engine import GroundControlEngine
 
 
@@ -19,6 +19,13 @@ def main():
         engine.init_project(project_name="Todo browser", write_docs=False, write_skills=False)
         engine.create_node(node_id="S001", kind=NodeKind.spec, title="Mobile keyboard")
         engine.workflows.start_task("feature", "Adjust footer")
+        engine.repo.save_lockfile(
+            Lockfile(
+                verified_run="R001",
+                verified_snapshot=engine.repo.compute_snapshot(),
+                verification_digest=engine.repo.verification_digest(),
+            )
+        )
         with socket.socket() as sock:
             sock.bind(("127.0.0.1", 0))
             port = sock.getsockname()[1]

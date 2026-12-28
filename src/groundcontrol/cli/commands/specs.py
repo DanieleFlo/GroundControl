@@ -210,12 +210,14 @@ def node_update(
         fail_command(ctx, "node.update", str(exc))
     if not isinstance(patch, dict):
         fail_command(ctx, "node.update", "Patch input must be a JSON object.")
+    if replace_payload:
+        if "payload" not in patch:
+            patch = {"payload": patch}
+        patch["replace_payload"] = True
     if title is not None:
         patch["title"] = title
     if scope is not None:
         patch["scope"] = scope
-    if replace_payload:
-        patch["replace_payload"] = True
     if not patch:
         fail_command(
             ctx, "node.update", "Provide a non-empty patch via --patch, --file, stdin, --title, or --scope."
@@ -244,6 +246,8 @@ def node_update(
         result["status"] = resolved.status.value
 
     emit_ok(ctx, "node.update", result, warnings=result.get("warnings"))
+    if result.get("status") == "pending_approval":
+        raise typer.Exit(code=3)
 
 
 @node_app.command("delete")

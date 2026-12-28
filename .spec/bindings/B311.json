@@ -1,0 +1,18 @@
+{
+  "ast_hash": "f6880aa7980fc1aa87e7efd1b47279b4adc771fe39040087d3ee6082b1c607e2",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B311",
+  "kind": "method",
+  "language": "python",
+  "line_end": 690,
+  "line_start": 689,
+  "path": "src/groundcontrol/services/workflows.py",
+  "qualified_name": "groundcontrol.services.workflows.WorkflowService.list_tasks",
+  "signature_hash": "ffce4dc0698d86be33813122ef57fe3a13fe287a75ca88358c379956b1b5bb13",
+  "source_hash": "96d767b19a942c1c77b5ea22c1153ab5180cec84b3c96fc78264788428ab4c74",
+  "spec_id": "S025",
+  "status": "resolved",
+  "updated_at": "2026-12-28T14:34:44.660164Z"
+}

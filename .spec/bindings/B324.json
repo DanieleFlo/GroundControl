@@ -1,0 +1,18 @@
+{
+  "ast_hash": "619780ab4c8a873f271dbdd359a12ecaa0733e0a8a585f853266a10d4db0138f",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B324",
+  "kind": "class",
+  "language": "python",
+  "line_end": 39,
+  "line_start": 33,
+  "path": "src/groundcontrol/ir/flows.py",
+  "qualified_name": "groundcontrol.ir.flows.FlowDiffStatus",
+  "signature_hash": "60c86a38690144f2ba5509f04c30112405e27c7c919bb7f1f1925a9deb5c9e11",
+  "source_hash": "57ddce8a0fedb8bf8a34c8c882e6fa0357357515819104a092f73bf87951da12",
+  "spec_id": "S054",
+  "status": "resolved",
+  "updated_at": "2026-12-28T16:56:42.096005Z"
+}

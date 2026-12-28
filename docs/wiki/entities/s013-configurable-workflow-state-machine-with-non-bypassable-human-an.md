@@ -3,23 +3,23 @@ id: S013
 kind: contract
 category: entities
 scope: groundcontrol.workflows
-revision: 3
+revision: 4
 status: active
 effective_policy: approval_required
 policy_source: DOM002
-snapshot: 2ced834c1458
+snapshot: 16c4736785b7
 ---
 
 # S013 — Configurable Workflow State Machine with Non-Bypassable Human and Verified Gates
 
-Orchestrate stateful multi-stage agent tasks via a configurable workflow state machine with checkpoints, verified `spec run` gates, and non-bypassable human approval gates.
+Expose reusable Agent Workflow blueprints via CLI (`spec workflow list`, `spec workflow show`) while preserving `WorkflowService` historical state-machine compatibility with non-bypassable human and verified gates.
 
-- **Kind:** `contract` | **Status:** `active` | **Revision:** `3`
+- **Kind:** `contract` | **Status:** `active` | **Revision:** `4`
 - **Scope:** `groundcontrol.workflows` | **Effective Policy:** `approval_required` (from `DOM002`)
 
 ## Purpose
 
-Orchestrate stateful multi-stage agent tasks via a configurable workflow state machine with checkpoints, verified `spec run` gates, and non-bypassable human approval gates.
+Expose reusable Agent Workflow blueprints via CLI (`spec workflow list`, `spec workflow show`) while preserving `WorkflowService` historical state-machine compatibility with non-bypassable human and verified gates.
 
 
 ## Inputs
@@ -30,7 +30,7 @@ Orchestrate stateful multi-stage agent tasks via a configurable workflow state m
 
 ## Outputs
 
-- TaskRecord (`TSK-###`) with checkpoint history, stage instructions, or pending ApprovalRequest on human gates
+- WorkflowDefinition blueprint JSON or historical TaskRecord (`TSK-###`) via `WorkflowService`
 
 ## Preconditions
 
@@ -65,17 +65,26 @@ When a human rejects or requests changes on a `workflow.transition` approval, th
 
 `WorkflowService.get_current()` MUST remain idempotent and read-only even while a task is `blocked_on_approval`.
 
+### Requirement: REQ-05 (`ubiquitous`)
+
+The `spec workflow` CLI group SHALL expose only Agent Workflow blueprint commands (`list` and read-only `show <workflow_id>`); legacy task-execution CLI subcommands are retired in favor of `spec todo`.
+
 ## Scenarios
 
 #### Scenario: Block unverified task at verified gate
 - **GIVEN** A task reaches a stage whose transition requires `gate = verified`, and the workspace snapshot is unverified
-- **WHEN** An agent calls `spec workflow next`
+- **WHEN** WorkflowService.transition is called
 - **THEN** The transition is rejected with a verified-gate error and the task stays in its current stage
 
 #### Scenario: Unblock task cleanly on human gate rejection
 - **GIVEN** A task is in `blocked_on_approval` awaiting a human gate
 - **WHEN** The supervisor rejects the approval in `/approvals`
 - **THEN** The task transitions back to `active` in its current stage and records the rejection in history
+
+#### Scenario: Inspect Agent Workflow blueprint via CLI
+- **GIVEN** Built-in Agent Workflow blueprints exist
+- **WHEN** An agent inspects workflow definitions from the CLI
+- **THEN** `spec workflow list` and `spec workflow show feature` return the blueprint JSON, while legacy task commands are absent
 
 ## Assumptions
 
@@ -92,16 +101,10 @@ When a human rejects or requests changes on a `workflow.transition` approval, th
 - `B064` → `groundcontrol.cli.commands.workflow.instructions_create` in `src/groundcontrol/cli/commands/workflow.py` (`resolved`)
 - `B065` → `groundcontrol.cli.commands.workflow.instructions_query` in `src/groundcontrol/cli/commands/workflow.py` (`resolved`)
 - `B067` → `groundcontrol.cli.commands.workflow.workflow_list` in `src/groundcontrol/cli/commands/workflow.py` (`resolved`)
-- `B068` → `groundcontrol.cli.commands.workflow.workflow_start` in `src/groundcontrol/cli/commands/workflow.py` (`resolved`)
-- `B069` → `groundcontrol.cli.commands.workflow.workflow_current` in `src/groundcontrol/cli/commands/workflow.py` (`resolved`)
-- `B070` → `groundcontrol.cli.commands.workflow.workflow_next` in `src/groundcontrol/cli/commands/workflow.py` (`resolved`)
-- `B071` → `groundcontrol.cli.commands.workflow.workflow_status` in `src/groundcontrol/cli/commands/workflow.py` (`resolved`)
-- `B072` → `groundcontrol.cli.commands.workflow.workflow_back` in `src/groundcontrol/cli/commands/workflow.py` (`resolved`)
-- `B073` → `groundcontrol.cli.commands.workflow.workflow_cancel` in `src/groundcontrol/cli/commands/workflow.py` (`resolved`)
-- `B074` → `groundcontrol.cli.commands.workflow.workflow_resume` in `src/groundcontrol/cli/commands/workflow.py` (`resolved`)
 - `B112` → `groundcontrol.dashboard.pages.workflows.register_workflows_pages` in `src/groundcontrol/dashboard/pages/workflows.py` (`resolved`)
 - `B176` → `groundcontrol.services.workflows.default_workflows` in `src/groundcontrol/services/workflows.py` (`resolved`)
 - `B177` → `groundcontrol.services.workflows.WorkflowService` in `src/groundcontrol/services/workflows.py` (`resolved`)
+- `B310` → `groundcontrol.cli.commands.workflow.workflow_show` in `src/groundcontrol/cli/commands/workflow.py` (`resolved`)
 
 ## Outgoing Relations
 

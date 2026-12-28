@@ -1,11 +1,7 @@
 """Persist requirement checkpoints without changing stage or relaxing existing gates."""
 
-import json
-
 import pytest
-from typer.testing import CliRunner
 
-from groundcontrol.cli.app import app
 from groundcontrol.ir.models import NodeKind
 from groundcontrol.services.engine import GroundControlEngine
 
@@ -30,18 +26,14 @@ def test_checkpoint(tmp_path):
     )
     w = e.workflows
     task = w.start_task("bugfix", "Change")
-
-    def command(*args):
-        return CliRunner().invoke(
-            app, ["--project", str(tmp_path), "workflow", "change", "--task", task.id, *args]
-        )
-
-    assert command("--reason", "Too early").exit_code == 2
-    w.transition(task.id)
     change = w.requirement_change
+
+    with pytest.raises(ValueError, match="implementation or verification"):
+        change(task.id, reason="Too early")
+    w.transition(task.id)
     with pytest.raises(ValueError, match="Open"):
         change(task.id)
-    paused = json.loads(command("--reason", "Add loading").stdout)["data"]
+    paused = change(task.id, reason="Add loading")
     assert paused["pending_requirement"] and not paused["possible_transitions"]
     with pytest.raises(ValueError, match="Finish"):
         change(task.id, reason="Second")

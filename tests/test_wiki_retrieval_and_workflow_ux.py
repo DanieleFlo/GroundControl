@@ -6,8 +6,6 @@ import asyncio
 import json
 from pathlib import Path
 
-from nicegui import events as ng_events
-from nicegui import ui
 from nicegui.testing import user_simulation
 from typer.testing import CliRunner
 
@@ -189,69 +187,45 @@ def test_task_first_workflow_guidance_and_dashboard_start_task_ui(tmp_path: Path
     eng.init_project(project_name="TaskFirstDemo")
     eng.generate_docs(include_agents_md=True)
 
-    # 1. `bootstrap` and `guide` remind agents to start a task when none is active and advertise open suggestions
+    # 1. `bootstrap` and `guide` remind agents to track work in Todos and advertise open suggestions
     boot = eng.bootstrap()
     assert "suggestions_channel" in boot
-    assert any(a.startswith("spec workflow start ") for a in boot["next_actions"])
+    assert "active_todos" in boot
+    assert any(a.startswith("spec todo list ") for a in boot["next_actions"])
     g = eng.guide()
     assert "suggestions_channel" in g
+    assert "todo_create" in g["commands"]
 
-    # 2. Generated AGENTS.md explicitly highlights task-first workflow and open suggestions
+    # 2. Generated AGENTS.md explicitly highlights Todo-first execution, Agent Workflows, and open suggestions
     agents_md = (tmp_path / "AGENTS.md").read_text(encoding="utf-8")
-    assert "spec workflow start" in agents_md
+    assert "spec todo create" in agents_md
+    assert "Agent Workflow" in agents_md
     assert "spec suggest" in agents_md
 
-    # 3. Dashboard `/workflows` provides an inline Start Workflow Task form (enabled when writable, blocked when read-only)
+    # 3. Dashboard `/workflows` renders the blueprint-only Agent Workflows explorer with Open Todos link
     async def scenario() -> None:
         async with user_simulation() as user:
             configure_context(tmp_path, read_only=False)
             dash_app.register_all_pages(force=True)
             await user.open("/workflows")
-            await user.should_see("Start Workflow Task")
+            await user.should_see("Agent Workflows", retries=50)
+            await user.should_see("Agent Workflow Blueprint Explorer")
+            await user.should_see("Open Todos")
+            await user.should_not_see("Start Workflow Task")
 
-            with user.client:
-                goal_in = next(
-                    inp
-                    for inp in user.find(ui.input).elements
-                    if "Task goal" in str(inp.props.get("placeholder", ""))
-                )
-                start_btn = next(
-                    b for b in user.find(ui.button).elements if getattr(b, "text", None) == "Start Task"
-                )
-                # Empty goal notifies warning without creating a task
-                for listener in list(start_btn._event_listeners.values()):
-                    ng_events.handle_event(
-                        listener.handler,
-                        ng_events.GenericEventArguments(sender=start_btn, client=user.client, args={}),
-                    )
-                goal_in.set_value("Implement benchmarked search")
-                for listener in list(start_btn._event_listeners.values()):
-                    ng_events.handle_event(
-                        listener.handler,
-                        ng_events.GenericEventArguments(sender=start_btn, client=user.client, args={}),
-                    )
-            assert any(t.goal == "Implement benchmarked search" for t in eng.list_tasks())
+            # Agent Workflow blueprint CLI commands remain available; legacy task CLI commands are retired
+            r_wf_list = runner.invoke(app, ["-p", str(tmp_path), "workflow", "list"])
+            assert r_wf_list.exit_code == 0
+            assert json.loads(r_wf_list.stdout)["data"]["count"] >= 1
+            r_wf_show = runner.invoke(app, ["-p", str(tmp_path), "workflow", "show", "feature"])
+            assert r_wf_show.exit_code == 0
+            assert json.loads(r_wf_show.stdout)["data"]["id"] == "feature"
+            assert runner.invoke(app, ["-p", str(tmp_path), "workflow", "start", "feature", "--task", "Retired"]).exit_code != 0
+            assert runner.invoke(app, ["-p", str(tmp_path), "workflow", "tasks"]).exit_code != 0
 
-            # Exercise `spec workflow tasks` CLI (all + filtered by --state) (S025)
-            r_wt_all = runner.invoke(app, ["-p", str(tmp_path), "workflow", "tasks"])
-            assert r_wt_all.exit_code == 0
-            assert json.loads(r_wt_all.stdout)["data"]["count"] >= 1
-            r_wt_act = runner.invoke(app, ["-p", str(tmp_path), "workflow", "tasks", "--state", "active"])
-            assert r_wt_act.exit_code == 0
-            assert json.loads(r_wt_act.stdout)["data"]["count"] >= 1
-
-            # Read-only mode disables Start Task button and blocks callback if invoked
             configure_context(tmp_path, read_only=True)
             await user.open("/workflows")
-            start_btn_ro = next(
-                b for b in user.find(ui.button).elements if getattr(b, "text", None) == "Start Task"
-            )
-            assert start_btn_ro.enabled is False
-            with user.client:
-                for listener in list(start_btn_ro._event_listeners.values()):
-                    ng_events.handle_event(
-                        listener.handler,
-                        ng_events.GenericEventArguments(sender=start_btn_ro, client=user.client, args={}),
-                    )
+            await user.should_see("Agent Workflows", retries=50)
+            await user.should_not_see("Start Task")
 
     asyncio.run(scenario())

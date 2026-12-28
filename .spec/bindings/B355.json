@@ -1,0 +1,18 @@
+{
+  "ast_hash": "3af71fd8ba8f9ba7a62f915cd7d01469343fc4cd9d706bb62aa8dbeaada92a1b",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B355",
+  "kind": "asset",
+  "language": "javascript",
+  "line_end": 1454,
+  "line_start": 1,
+  "path": "src/groundcontrol/dashboard/assets/js/flows.js",
+  "qualified_name": "src/groundcontrol/dashboard/assets/js/flows.js",
+  "signature_hash": "f2e94e3d1e534bc51ecc3caeef878bc61a256fb0b17bc6fc203555eed722d652",
+  "source_hash": "f1990637e80b0e07249dc39072fcc544b86110e9bb30a26fd29c8ab38b409b9a",
+  "spec_id": "S054",
+  "status": "resolved",
+  "updated_at": "2026-12-28T19:01:21.092310Z"
+}

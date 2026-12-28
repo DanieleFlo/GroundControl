@@ -6,13 +6,13 @@
   "id": "B265",
   "kind": "class",
   "language": "python",
-  "line_end": 66,
-  "line_start": 59,
+  "line_end": 181,
+  "line_start": 174,
   "path": "src/groundcontrol/ir/todos.py",
   "qualified_name": "groundcontrol.ir.todos.TodoBlock",
   "signature_hash": "ca8f2ddc293bd3e333d50fc652be0e181a61ac8dd1e9103cadd6e958dff11339",
   "source_hash": "ad5b45d03a0c2f1f681072a8f26e13815c9ac984ee83b70c4c016f7c5c30a4b0",
   "spec_id": "S044",
   "status": "resolved",
-  "updated_at": "2026-12-17T09:21:17.113934Z"
+  "updated_at": "2026-12-28T17:36:21.694462Z"
 }

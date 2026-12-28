@@ -1,0 +1,18 @@
+{
+  "ast_hash": "8285e1d0d01cbfef0c1cad76ae8108a196efdf25063864d0dc8488ee24f4a3c6",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B335",
+  "kind": "function",
+  "language": "python",
+  "line_end": 268,
+  "line_start": 210,
+  "path": "src/groundcontrol/services/flow_clustering.py",
+  "qualified_name": "groundcontrol.services.flow_clustering.leiden_cpm_partition",
+  "signature_hash": "ed21decd4b4c92767783421808d216e2a8e664a270a8bef8588ceb98f98a07ef",
+  "source_hash": "245a2b79969cee12a7ef80ecf477ba500a65e5a61d6e889a870d6b74df86c74c",
+  "spec_id": "S054",
+  "status": "resolved",
+  "updated_at": "2026-12-28T16:56:46.700421Z"
+}

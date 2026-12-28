@@ -3,28 +3,28 @@ id: S021
 kind: contract
 category: entities
 scope: groundcontrol.dashboard.preferences
-revision: 3
+revision: 7
 status: active
 effective_policy: approval_required
 policy_source: S021
-snapshot: 2ced834c1458
+snapshot: 16c4736785b7
 ---
 
 # S021 — Persistent Frontend User Preferences Across Sessions
 
-Persist user-configured frontend viewing preferences (dark mode, diff viewer mode, search mode, graph layout/depth, report defaults) permanently across sessions without altering workspace snapshots.
+Persist user-configured frontend viewing preferences (dark mode, diff viewer mode, search mode, report defaults, and editable Todo Agent Prompt templates) permanently across sessions without altering workspace snapshots.
 
-- **Kind:** `contract` | **Status:** `active` | **Revision:** `3`
+- **Kind:** `contract` | **Status:** `active` | **Revision:** `7`
 - **Scope:** `groundcontrol.dashboard.preferences` | **Effective Policy:** `approval_required` (from `S021`)
 
 ## Purpose
 
-Persist user-configured frontend viewing preferences (dark mode, diff viewer mode, search mode, graph layout/depth, report defaults) permanently across sessions without altering workspace snapshots.
+Persist user-configured frontend viewing preferences (dark mode, diff viewer mode, search mode, report defaults, and editable Todo Agent Prompt templates) permanently across sessions without altering workspace snapshots.
 
 
 ## Inputs
 
-- Partial preference updates: dark_mode, diff_mode, diff_show_unchanged, search_mode, graph_depth, graph_layout, report_view, report_format
+- Partial preference updates: dark_mode, diff_mode, diff_show_unchanged, search_mode, report_view, report_format, todo_prompt_create, todo_prompt_modify, todo_prompt_implement
 
 ## Outputs
 
@@ -57,12 +57,21 @@ When any dashboard page renders, `dark_mode` SHALL be applied server-side on ini
 
 While the dashboard runs in `--read-only` mode, viewing preferences SHALL remain usable.
 
+### Requirement: REQ-04 (`ubiquitous`)
+
+Frontend preferences SHALL persist three editable English Todo Agent Prompt templates (`todo_prompt_create`, `todo_prompt_modify`, `todo_prompt_implement`) with safe defaults and reset-to-defaults support, without mutating the authoritative workspace snapshot.
+
 ## Scenarios
 
 #### Scenario: Toggle dark mode without invalidating snapshot
 - **GIVEN** Workspace snapshot is verified
-- **WHEN** User toggles dark mode and switches graph layout to `tree`
+- **WHEN** User toggles dark mode and switches search mode to `lexical`
 - **THEN** Preferences persist across reload and `compute_snapshot()` returns the exact same digest
+
+#### Scenario: Customize and reset Todo Agent Prompt templates
+- **GIVEN** The user opens `/settings` on a verified workspace
+- **WHEN** The user edits the Todo Agent Prompt templates and later clicks Reset to defaults
+- **THEN** The customized or reset prompt templates persist in `.spec/cache/ui_preferences.json`, are used by `/todos/{id}`, and `compute_snapshot()` remains identical
 
 ## Assumptions
 

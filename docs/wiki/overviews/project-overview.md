@@ -1,7 +1,7 @@
 ---
 id: overview:project-overview
 category: overviews
-snapshot: 2ced834c1458
+snapshot: 16c4736785b7
 summary: High-level project summary, metrics, and architecture diagram.
 ---
 
@@ -9,7 +9,7 @@ summary: High-level project summary, metrics, and architecture diagram.
 
 # GroundControl — Overview Report
 
-> Generated deterministically from GroundControl IR | Snapshot: `2ced834c1458`
+> Generated deterministically from GroundControl IR | Snapshot: `16c4736785b7`
 
 
 Machine-first infrastructure for AI-assisted software development with structured specs, Lean 4 formalization, continuous verification, HITL approvals, and NiceGUI dashboard.
@@ -18,12 +18,12 @@ Machine-first infrastructure for AI-assisted software development with structure
 
 | Dimension | Value |
 |---|---|
-| Specifications / Nodes | 125 |
-| Code Bindings | 292 |
+| Specifications / Nodes | 143 |
+| Code Bindings | 346 |
 | Instructions | 17 |
 | Pending Approvals | 0 |
-| Last Run | R067 (PASSED) |
-| Last Verified Run | R067 |
+| Last Run | R091 (FAILED) |
+| Last Verified Run | R090 |
 
 ## Architecture Diagram
 
@@ -44,6 +44,7 @@ flowchart TD
     FM006["FM006: GroundControl.Governance Formal Model"]
     FM007["FM007: GroundControl.Frontend Formal Model"]
     FM008["FM008: GroundControl.Cli Formal Model"]
+    FM009["FM009: GroundControl.Flows Formal Model"]
     PRJ001["PRJ001: GroundControl"]
     S001["S001: Strict English-Only Repository Language"]
     S002["S002: Unified Verification Pipeline Always Runs Application Tests"]
@@ -83,7 +84,6 @@ flowchart TD
     S036["S036: Make static inspection resilient to Windows file contention"]
     S037["S037: Make snapshot verification portable across Git line endings"]
     S038["S038: Detect lost requirements during specification migrations"]
-    S039["S039: Exercise real graph canvas dimensions in browser tests"]
     S040["S040: Keep the last complete wiki when page generation is interrupted"]
     S041["S041: Robust pytest command detection for JUnit conformance evidence"]
     S042["S042: Safe existing-repository adoption with configurable docs_dir, formal_dir, and AGENTS.md protection"]
@@ -97,6 +97,13 @@ flowchart TD
     S050["S050: Document a Windows fallback for verification without uv cache writes"]
     S051["S051: Consistent frontend interactions and visual semantics"]
     S052["S052: Avoid drawer JavaScript timeout during rapid route navigation"]
+    S053["S053: Fix empty approval diff when using spec node update --replace-payload"]
+    S054["S054: Project Flows: Multi-Scale Diagrams, Live Sync Drift, Versioning, and HITL Governance"]
+    S055["S055: Disable Click windows_expand_args in spec CLI entrypoint"]
+    S056["S056: Return exit code 4 from failed spec run"]
+    S057["S057: Route console scripts through main() so S055 takes effect"]
+    S058["S058: Mix soft color tokens in a hue-safe color space"]
+    S059["S059: Return exit code 3 from spec node update when approval is pending"]
     T001["T001: Python-to-Lean 4 Differential Conformance Test Suite"]
     THM001["THM001: English-Only All-Surfaces Theorem"]
     THM002["THM002: Unified Verification Always-Run Tests & Snapshot Stability Theorem"]
@@ -136,12 +143,11 @@ flowchart TD
     THM036["THM036: Unchanged binding evidence requires no write"]
     THM037["THM037: CRLF and LF produce identical normalized input at each line break"]
     THM038["THM038: Changed requirements require a rationale and human approval"]
-    THM039["THM039: Graph path and viewport bounds"]
     THM040["THM040: Failed publication retains the previous wiki"]
     THM041["THM041: Pytest command detection and non-duplicating JUnit attachment soundness"]
     THM042["THM042: Protected AGENTS.md preservation under manage_agents_md"]
     THM043["THM043: Multi-language binding lock invalidation and opt-in coverage soundness"]
-    THM044["THM044: Only planned and completed Todos have a published plan"]
+    THM044["THM044: Only planned, failed, and completed Todos have a published plan"]
     THM045["THM045: Deletion preserves stale and completed Todos"]
     THM046["THM046: Agent evidence is independent of stroke samples"]
     THM047["THM047: Marquee selection is independent of drag direction"]
@@ -154,6 +160,18 @@ flowchart TD
     THM054["THM054: Semantic workflow tones distinguish every task state"]
     THM055["THM055: Responsive drawer avoids asynchronous initial state request"]
     THM056["THM056: Continuous workflow history retains the loaded prefix"]
+    THM057["THM057: Overview Todo feed grouping, Show New filter, and 45-item prefix retention"]
+    THM058["THM058: Todo completion requires verified spec run, excludes cancelled tasks, and tracks failure"]
+    THM059["THM059: Cluster tree extraction is deterministic and preserves well-formedness"]
+    THM060["THM060: Out-of-sync state holds iff a descendant carries drift"]
+    THM061["THM061: Agent flow delete and propose require HITL approval while human delete executes directly"]
+    THM062["THM062: Project Flows, favorites, and flow prompts leave computeSnapshot invariant"]
+    THM063["THM063: Backward-chaining traceability gate soundness (E504)"]
+    THM064["THM064: Auto-unblock Todo plan tasks on HITL approval"]
+    THM065["THM065: Before and Now views recover exactly the two compared flow versions"]
+    THM066["THM066: Every flow is listed in exactly one of the favorites strip and the flow table"]
+    THM067["THM067: Mixing a color with a gray in OKLab keeps its hue"]
+    THM068["THM068: Node update exits with code 3 exactly while its approval is pending"]
     PRJ001 -->|"parent_of"| DOM001
     PRJ001 -->|"parent_of"| DOM002
     PRJ001 -->|"parent_of"| DOM003
@@ -380,9 +398,6 @@ flowchart TD
     THM037 -->|"formalizes"| S037
     FM004 -->|"parent_of"| THM038
     THM038 -->|"formalizes"| S038
-    DOM001 -->|"parent_of"| S039
-    FM007 -->|"parent_of"| THM039
-    THM039 -->|"formalizes"| S039
     DOM001 -->|"parent_of"| S040
     FM005 -->|"parent_of"| THM040
     THM040 -->|"formalizes"| S040
@@ -444,4 +459,51 @@ flowchart TD
     FM007 -->|"parent_of"| THM056
     THM056 -->|"formalizes"| S007
     THM056 -->|"depends_on"| FM007
+    FM007 -->|"parent_of"| THM057
+    THM057 -->|"formalizes"| S044
+    THM057 -->|"depends_on"| FM007
+    THM057 -->|"formalizes"| S007
+    FM006 -->|"parent_of"| THM058
+    THM058 -->|"formalizes"| S044
+    THM058 -->|"depends_on"| FM006
+    DOM001 -->|"parent_of"| S053
+    THM027 -->|"formalizes"| S053
+    DOM003 -->|"parent_of"| S054
+    DOM001 -->|"parent_of"| FM009
+    FM009 -->|"parent_of"| THM059
+    FM009 -->|"parent_of"| THM060
+    FM009 -->|"parent_of"| THM061
+    FM009 -->|"parent_of"| THM062
+    FM009 -->|"depends_on"| FM001
+    THM059 -->|"formalizes"| S054
+    THM060 -->|"formalizes"| S054
+    THM061 -->|"formalizes"| S054
+    THM062 -->|"formalizes"| S054
+    DOM001 -->|"parent_of"| S055
+    FM003 -->|"parent_of"| THM063
+    THM063 -->|"formalizes"| S002
+    THM063 -->|"depends_on"| FM003
+    THM063 -->|"formalizes"| S043
+    THM063 -->|"formalizes"| S044
+    THM008 -->|"formalizes"| S055
+    FM006 -->|"parent_of"| THM064
+    THM064 -->|"formalizes"| S044
+    THM064 -->|"depends_on"| FM006
+    THM064 -->|"formalizes"| S005
+    S008 -->|"parent_of"| S056
+    S055 -->|"parent_of"| S057
+    THM008 -->|"formalizes"| S056
+    THM008 -->|"formalizes"| S057
+    FM009 -->|"parent_of"| THM065
+    THM065 -->|"formalizes"| S054
+    FM009 -->|"parent_of"| THM066
+    THM066 -->|"formalizes"| S054
+    DOM001 -->|"parent_of"| S058
+    DOM001 -->|"parent_of"| S059
+    FM007 -->|"parent_of"| THM067
+    THM067 -->|"formalizes"| S058
+    FM008 -->|"parent_of"| THM068
+    THM068 -->|"formalizes"| S059
+    S010 -->|"parent_of"| S058
+    S008 -->|"parent_of"| S059
 ```

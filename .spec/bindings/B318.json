@@ -1,0 +1,18 @@
+{
+  "ast_hash": "b5baa5c8d6ce3b770f83a14b92fe7c7286980d798b614e9acb2c3350064391bf",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B318",
+  "kind": "function",
+  "language": "python",
+  "line_end": 162,
+  "line_start": 150,
+  "path": "src/groundcontrol/cli/commands/flow.py",
+  "qualified_name": "groundcontrol.cli.commands.flow.flow_delete",
+  "signature_hash": "4e6704c8cb49cc9e5acc01a20e9233477fbfe5b2c4e81c598bbba9eb2abb01ca",
+  "source_hash": "b25be269b1569fadb5d3d9f35d4e14e14f9265edb2a0d82c78845766bc70c7a1",
+  "spec_id": "S054",
+  "status": "resolved",
+  "updated_at": "2026-12-28T16:56:39.867775Z"
+}

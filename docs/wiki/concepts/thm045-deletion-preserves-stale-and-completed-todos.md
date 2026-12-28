@@ -3,18 +3,18 @@ id: THM045
 kind: theorem
 category: concepts
 scope: global
-revision: 1
+revision: 2
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 2ced834c1458
+snapshot: 16c4736785b7
 ---
 
 # THM045 — Deletion preserves stale and completed Todos
 
 Deletion preserves stale and completed Todos
 
-- **Kind:** `theorem` | **Status:** `active` | **Revision:** `1`
+- **Kind:** `theorem` | **Status:** `active` | **Revision:** `2`
 - **Scope:** `-` | **Effective Policy:** `approval_required` (from `DOM001`)
 
 ## Details
@@ -22,7 +22,7 @@ Deletion preserves stale and completed Todos
 - **Lean Theorem:** GroundControl.Todos.deletion_guard
 - **Module:** GroundControl.Todos
 - **Path:** formal/GroundControl/Todos.lean
-- **Statement:** Only a matching revision of a new or planned Todo can be deleted. A rejected request leaves its state intact.
+- **Statement:** Only a matching revision of a new, planned, or failed Todo can be deleted. A rejected request leaves its state intact.
 
 ## Outgoing Relations
 

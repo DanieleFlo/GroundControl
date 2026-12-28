@@ -1,0 +1,18 @@
+{
+  "ast_hash": "ea646006554f2ba917a718815bf8bca23c5d065a372264bb79b66af0bb8e9c3e",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B346",
+  "kind": "asset",
+  "language": "javascript",
+  "line_end": 46,
+  "line_start": 1,
+  "path": "src/groundcontrol/dashboard/assets/js/shortcuts.js",
+  "qualified_name": "src/groundcontrol/dashboard/assets/js/shortcuts.js",
+  "signature_hash": "28687fa047222fae9284da5423bb85529241ede874a508f737c37c073e6a48cb",
+  "source_hash": "02441cad485e2ebc255d3747601eef6242dc12560b91f3a116dd63ba1e5b1a85",
+  "spec_id": "S007",
+  "status": "resolved",
+  "updated_at": "2026-12-28T17:35:30.358437Z"
+}

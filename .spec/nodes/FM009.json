@@ -1,0 +1,22 @@
+{
+  "created_at": "2026-12-28T16:52:28.748307Z",
+  "history": [],
+  "id": "FM009",
+  "kind": "formal_model",
+  "payload": {
+    "intent": "Formalizes S054 Project Flow cluster tree determinism, bottom-up sync drift propagation, asymmetric human/agent delete and proposal governance, and snapshot invariance.",
+    "module": "GroundControl.Flows",
+    "path": "formal/GroundControl/Flows.lean"
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "groundcontrol.flows",
+  "status": "active",
+  "title": "GroundControl.Flows Formal Model",
+  "updated_at": "2026-12-28T16:52:28.748315Z"
+}

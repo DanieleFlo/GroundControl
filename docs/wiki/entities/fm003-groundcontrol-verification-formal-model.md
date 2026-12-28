@@ -7,7 +7,7 @@ revision: 1
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 2ced834c1458
+snapshot: 16c4736785b7
 ---
 
 # FM003 — GroundControl.Verification Formal Model
@@ -31,6 +31,7 @@ Formalizes unified verification pipeline guarantees, snapshot-stable lock update
 - `parent_of` → [THM031 — Missing, skipped or failed evidence prevents conformance](../concepts/thm031-missing-skipped-or-failed-evidence-prevents-conformance.md)
 - `parent_of` → [THM032 — Increasing file metrics preserves a refactoring requirement](../concepts/thm032-increasing-file-metrics-preserves-a-refactoring-requirement.md)
 - `parent_of` → [THM041 — Pytest command detection and non-duplicating JUnit attachment soundness](../concepts/thm041-pytest-command-detection-and-non-duplicating-junit-attachment-so.md)
+- `parent_of` → [THM063 — Backward-chaining traceability gate soundness (E504)](../concepts/thm063-backward-chaining-traceability-gate-soundness-e504.md)
 
 ## Backlinks (Referenced By)
 
@@ -40,6 +41,7 @@ Formalizes unified verification pipeline guarantees, snapshot-stable lock update
 - [THM030 — Changed verification inputs invalidate a stable snapshot](../concepts/thm030-changed-verification-inputs-invalidate-a-stable-snapshot.md) (`depends_on`)
 - [THM031 — Missing, skipped or failed evidence prevents conformance](../concepts/thm031-missing-skipped-or-failed-evidence-prevents-conformance.md) (`depends_on`)
 - [THM032 — Increasing file metrics preserves a refactoring requirement](../concepts/thm032-increasing-file-metrics-preserves-a-refactoring-requirement.md) (`depends_on`)
+- [THM063 — Backward-chaining traceability gate soundness (E504)](../concepts/thm063-backward-chaining-traceability-gate-soundness-e504.md) (`depends_on`)
 
 ---
 Navigation: [Wiki Index](../../index.md) | [Project Overview](../overviews/project-overview.md)

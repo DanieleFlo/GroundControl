@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-28T18:18:41.702475Z",
+  "id": "E325",
+  "origin": "declared",
+  "reason": "CLI invocation contract covers the console script route that preserves literal glob patterns",
+  "revision": 1,
+  "source": "THM008",
+  "target": "S057",
+  "type": "formalizes"
+}

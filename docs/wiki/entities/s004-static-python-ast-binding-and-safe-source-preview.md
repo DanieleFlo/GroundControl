@@ -3,18 +3,18 @@ id: S004
 kind: contract
 category: entities
 scope: groundcontrol.binding
-revision: 4
+revision: 5
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 2ced834c1458
+snapshot: 16c4736785b7
 ---
 
 # S004 — Static Python AST Binding and Safe Source Preview
 
 Bind leaf specifications statically to Python symbols via AST parsing without importing project code, providing root-bounded source previews and leaf anchors for the specification tree.
 
-- **Kind:** `contract` | **Status:** `active` | **Revision:** `4`
+- **Kind:** `contract` | **Status:** `active` | **Revision:** `5`
 - **Scope:** `groundcontrol.binding` | **Effective Policy:** `approval_required` (from `DOM001`)
 
 ## Purpose
@@ -61,6 +61,10 @@ If zero or multiple AST symbols match a binding, then `BindingService` SHALL rep
 
 Read-only source previews MUST reject any path resolving outside `project_root`.
 
+### Requirement: REQ-04 (`ubiquitous`)
+
+When binding resolution targets a registered non-Python file-level web asset (.js, .css, .html) under S043, BindingService SHALL delegate resolution and fingerprinting to WebAssetSymbolResolver without executing the asset while enforcing the same project_root path boundary and deterministic hashing.
+
 ## Scenarios
 
 #### Scenario: Resolve unique Python symbol statically
@@ -72,6 +76,11 @@ Read-only source previews MUST reject any path resolving outside `project_root`.
 - **GIVEN** A caller requests a source preview for `../../etc/passwd`
 - **WHEN** `read_source_preview` validates the path
 - **THEN** The call returns `ok=False` without reading outside the project root
+
+#### Scenario: Resolve file-level web asset inside project root
+- **GIVEN** File src/groundcontrol/dashboard/assets/js/todos.js exists inside project root
+- **WHEN** A binding is registered for the asset path
+- **THEN** Status is resolved with deterministic source_hash, ast_hash, signature_hash, and line range spanning the file
 
 ## Assumptions
 

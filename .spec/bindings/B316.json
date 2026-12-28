@@ -1,0 +1,18 @@
+{
+  "ast_hash": "df8c9fabd712ef5d06bc0b5e5d8477031b49c6e138fe3cdd185f41e5ef4053cf",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B316",
+  "kind": "function",
+  "language": "python",
+  "line_end": 113,
+  "line_start": 88,
+  "path": "src/groundcontrol/cli/commands/flow.py",
+  "qualified_name": "groundcontrol.cli.commands.flow.flow_sync",
+  "signature_hash": "81814dedaf143d81c80260e4c4cf784b9ddc29d89b048bdb9052d4fb44a3b638",
+  "source_hash": "cd85fdb961665fd9c732eab986484f871de1e748bc12f6e4eb0a51a6f803d41e",
+  "spec_id": "S054",
+  "status": "resolved",
+  "updated_at": "2026-12-28T16:56:39.070693Z"
+}

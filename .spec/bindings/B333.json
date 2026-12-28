@@ -1,0 +1,18 @@
+{
+  "ast_hash": "8bad7b8b1ae503c461be34ee8e71fdfa973df8e2c2c357d52b6f66feee3a92ca",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B333",
+  "kind": "class",
+  "language": "python",
+  "line_end": 49,
+  "line_start": 44,
+  "path": "src/groundcontrol/services/flow_clustering.py",
+  "qualified_name": "groundcontrol.services.flow_clustering.ClusteringWeights",
+  "signature_hash": "6638b0a9b6c090ac7530a57d147b5d8f519b0c886f304089143f2c752ce8262f",
+  "source_hash": "0795c36b75d13f0f03726647af686bfd32f4ea575f5e65cdfbbe430310504209",
+  "spec_id": "S054",
+  "status": "resolved",
+  "updated_at": "2026-12-28T16:56:45.889078Z"
+}

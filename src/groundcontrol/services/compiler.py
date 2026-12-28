@@ -7,7 +7,7 @@ import shutil
 import subprocess
 import sys
 import time
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any
@@ -20,6 +20,7 @@ from groundcontrol.ir.models import (
     Lockfile,
     NodeKind,
     NodeStatus,
+    ProjectConfig,
     RunRecord,
 )
 from groundcontrol.ir.spec_schema import (
@@ -27,6 +28,7 @@ from groundcontrol.ir.spec_schema import (
     SPEC_STRICT_KINDS,
     audit_node_payload,
 )
+from groundcontrol.ir.todos import TodoRecord
 from groundcontrol.services.approvals import ApprovalService
 from groundcontrol.services.binding import BindingService
 from groundcontrol.services.complexity import measure_files
@@ -34,6 +36,7 @@ from groundcontrol.services.evidence import conformance_evidence
 from groundcontrol.services.graph import GraphService
 from groundcontrol.services.specifications import SpecificationService
 from groundcontrol.storage.repository import SpecRepository
+from groundcontrol.storage.todos import TodoStore
 
 _PYTEST_EXECUTABLES = frozenset({"pytest", "pytest.exe", "py.test", "py.test.exe"})
 _WRAPPER_RUNNERS = frozenset(
@@ -101,11 +104,90 @@ class SpecCompiler:
         graph: GraphService,
         bindings: BindingService,
         approvals: ApprovalService,
+        *,
+        tracked_specs_provider: Callable[[], set[str]] | None = None,
     ) -> None:
         self.repo = repo
         self.graph = graph
         self.bindings = bindings
         self.approvals = approvals
+        self._tracked_specs_provider = tracked_specs_provider
+
+    def _tracked_spec_ids(self) -> set[str]:
+        if self._tracked_specs_provider is not None:
+            return set(self._tracked_specs_provider())
+        store = TodoStore(self.repo.project_root)
+        if not store.path.exists():
+            return set()
+        with store.session() as db:
+            rows = db.execute(
+                "SELECT body FROM records WHERE state IN ('planned', 'failed')"
+            ).fetchall()
+        tracked: set[str] = set()
+        for row in rows:
+            todo = TodoRecord.model_validate_json(row["body"])
+            for task in todo.plan.tasks:
+                if task.status in ("in_progress", "done"):
+                    tracked.update(task.spec_ids)
+        return tracked
+
+    def _check_todo_traceability(
+        self, cfg: ProjectConfig, invalidated_specs: list[str]
+    ) -> list[Diagnostic]:
+        """Emit blocking E504 for code, asset, or spec deltas lacking an active Todo task."""
+        if not cfg.require_todo_traceability:
+            return []
+        lock = self.repo.load_lockfile()
+        if not lock.verified_run:
+            return []
+        impacted: dict[str, list[str]] = {}
+        for sid in invalidated_specs:
+            impacted.setdefault(sid, []).append(
+                "code, asset, or bound specification changed since verified run"
+            )
+        if lock.spec_hashes:
+            active_specs = {
+                n.id: SpecificationService.node_semantic_hash(n)
+                for n in self.repo.list_nodes()
+                if (n.kind in SPEC_STRICT_KINDS or n.kind == NodeKind.decision)
+                and n.status == NodeStatus.active
+            }
+            for sid, cur_hash in active_specs.items():
+                if lock.spec_hashes.get(sid) != cur_hash:
+                    impacted.setdefault(sid, []).append(
+                        "specification added or modified since verified run"
+                    )
+            for sid in lock.spec_hashes:
+                if sid not in active_specs:
+                    impacted.setdefault(sid, []).append(
+                        "specification removed or deactivated since verified run"
+                    )
+        if not impacted:
+            return []
+        tracked = self._tracked_spec_ids()
+        diags: list[Diagnostic] = []
+        for sid in sorted(impacted):
+            if sid in tracked:
+                continue
+            reasons = "; ".join(dict.fromkeys(impacted[sid]))
+            diags.append(
+                Diagnostic(
+                    code="E504",
+                    severity="error",
+                    reason="UNTRACKED_CODE_OR_SPEC_CHANGE",
+                    message=(
+                        f"Impacted specification '{sid}' ({reasons}) is not tracked by an "
+                        "in_progress or done PlanTask in an open Todo."
+                    ),
+                    entity_refs=[sid],
+                    suggested_action=(
+                        f"Declare `spec_ids: ['{sid}']` on a task in an open Todo plan "
+                        "(`spec todo plan publish`) and mark it `in_progress` "
+                        "(`spec todo plan task-status`)."
+                    ),
+                )
+            )
+        return diags
 
     def run(self, *, check_locked: bool = False) -> RunRecord:
         start_time = time.monotonic()
@@ -150,6 +232,15 @@ class SpecCompiler:
         _, complexity_errors = measure_files(self.repo)
         checks["complexity"] = CheckStatus.failed if complexity_errors else CheckStatus.passed
         diagnostics.extend(complexity_errors)
+
+        # 3b. Enforce backward-chaining Todo traceability (E504) when opted in.
+        trace_diags = self._check_todo_traceability(cfg, invalidated)
+        diagnostics.extend(trace_diags)
+        checks["todo_traceability"] = (
+            CheckStatus.not_required
+            if not cfg.require_todo_traceability
+            else (CheckStatus.failed if trace_diags else CheckStatus.passed)
+        )
 
         # 4. Check formal Lean models & proofs (explicitly distinguishing not_required vs failed).
         lean_build, req_proofs, axiom_policy, lean_diags = self._check_lean(cfg)
@@ -242,6 +333,7 @@ class SpecCompiler:
     def inspect(self) -> dict[str, Any]:
         """Run fast static diagnostics (structure, bindings, coverage, Lean sorry scan) without running tests or updating spec.lock."""
         snapshot = self.repo.compute_snapshot()
+        cfg = self.repo.load_config()
         struct_status, struct_diags = self._check_structure()
         bind_status, invalidated, bind_diags = self._check_bindings_and_coverage(
             check_locked=False
@@ -249,6 +341,8 @@ class SpecCompiler:
         diags: list[Diagnostic] = [*struct_diags, *bind_diags]
         complexity, complexity_errors = measure_files(self.repo)
         diags.extend(complexity_errors)
+        trace_diags = self._check_todo_traceability(cfg, invalidated)
+        diags.extend(trace_diags)
 
         # Static Lean sorry check without invoking external `lake build`
         lean_files = self.repo.list_formal_files()
@@ -285,6 +379,11 @@ class SpecCompiler:
                 "bindings": bind_status.value,
                 "lean_static": lean_static.value,
                 "complexity": "failed" if complexity_errors else "passed",
+                "todo_traceability": (
+                    "not_required"
+                    if not cfg.require_todo_traceability
+                    else ("failed" if trace_diags else "passed")
+                ),
             },
             "coverage": self.bindings.coverage_summary(),
             "grounding": {
@@ -580,7 +679,10 @@ class SpecCompiler:
                             entity_refs=[resolved.spec_id, resolved.id],
                         )
                     )
-                if prev.ast_hash and prev.ast_hash != resolved.ast_hash:
+                symbol_changed = (prev.ast_hash and prev.ast_hash != resolved.ast_hash) or (
+                    prev.symbol_hash and prev.symbol_hash != resolved.source_hash
+                )
+                if symbol_changed:
                     invalidated.append(resolved.spec_id)
                     diags.append(
                         Diagnostic(
@@ -594,6 +696,8 @@ class SpecCompiler:
                             location=resolved.path,
                         )
                     )
+            elif lock.verified_run and lock.entries:
+                invalidated.append(resolved.spec_id)
 
         cov = self.bindings.coverage_summary()
         for sym in cov["uncovered_symbols"]:
@@ -737,10 +841,17 @@ class SpecCompiler:
                 ast_hash=binding.ast_hash,
                 signature_hash=binding.signature_hash,
             )
+        spec_hashes = {
+            node.id: SpecificationService.node_semantic_hash(node)
+            for node in nodes.values()
+            if (node.kind in SPEC_STRICT_KINDS or node.kind == NodeKind.decision)
+            and node.status == NodeStatus.active
+        }
         lock = Lockfile(
             verification_digest=digest,
             verified_run=run_id,
             verified_snapshot=snapshot,
             entries=entries,
+            spec_hashes=spec_hashes,
         )
         self.repo.save_lockfile(lock)

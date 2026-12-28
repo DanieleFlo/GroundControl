@@ -110,6 +110,96 @@
       "status": "active",
       "timestamp": "2026-12-15T09:52:47.962282Z",
       "title": "Configurable Workflow State Machine with Non-Bypassable Human and Verified Gates"
+    },
+    {
+      "approval_id": "APR-057",
+      "note": "",
+      "payload": {
+        "acceptance_criteria": [],
+        "assumptions": [
+          "Workflow definitions are stored in `.spec/workflows/*.json`."
+        ],
+        "constraints": [],
+        "errors": [
+          "Task blocked awaiting human approval",
+          "Verified gate unsatisfied on current snapshot",
+          "Invalid transition from current stage"
+        ],
+        "inputs": [
+          "workflow_id: str",
+          "goal: str",
+          "transition target stage and reason"
+        ],
+        "intent": "Orchestrate stateful multi-stage agent tasks via a configurable workflow state machine with checkpoints, verified `spec run` gates, and non-bypassable human approval gates.",
+        "notes": {
+          "legacy_guarantees": [
+            "Calling `WorkflowService.transition()` on a task in `blocked_on_approval` MUST raise `ValueError` so human gates cannot be bypassed.",
+            "Calling `WorkflowService.get_current()` remains idempotent and read-only even while a task is `blocked_on_approval`.",
+            "Rejecting or requesting changes on a `workflow.transition` approval automatically unblocks the task back to `active` in its current stage and records the decision in `task.history`.",
+            "Verified gates (`gate=verified`) require the latest `spec run` to have `ok=True` on the exact current workspace snapshot."
+          ]
+        },
+        "out_of_scope": [
+          "Distributed multi-machine task queues."
+        ],
+        "outputs": [
+          "TaskRecord (`TSK-###`) with checkpoint history, stage instructions, or pending ApprovalRequest on human gates"
+        ],
+        "postconditions": [
+          "Blocked tasks cannot advance until their linked approval resolves.",
+          "Verified gates require a passing `spec run` on the exact current workspace snapshot."
+        ],
+        "preconditions": [
+          "Workflow definition exists under `.spec/workflows/` with declared stages and transitions."
+        ],
+        "requirements": [
+          {
+            "id": "REQ-01",
+            "pattern": "unwanted",
+            "statement": "If `WorkflowService.transition()` is called on a task in `blocked_on_approval`, then the service SHALL raise `ValueError` so human gates cannot be bypassed."
+          },
+          {
+            "id": "REQ-02",
+            "pattern": "state_driven",
+            "statement": "While a transition declares `gate = verified`, `WorkflowService` SHALL reject advancement unless the latest `spec run` passed on the exact current snapshot."
+          },
+          {
+            "id": "REQ-03",
+            "pattern": "event_driven",
+            "statement": "When a human rejects or requests changes on a `workflow.transition` approval, the service SHALL unblock the task back to `active` in its prior stage and record the decision in `task.history`."
+          },
+          {
+            "id": "REQ-04",
+            "pattern": "ubiquitous",
+            "statement": "`WorkflowService.get_current()` MUST remain idempotent and read-only even while a task is `blocked_on_approval`."
+          }
+        ],
+        "scenarios": [
+          {
+            "and_also": [],
+            "given": "A task reaches a stage whose transition requires `gate = verified`, and the workspace snapshot is unverified",
+            "name": "Block unverified task at verified gate",
+            "then": "The transition is rejected with a verified-gate error and the task stays in its current stage",
+            "when": "An agent calls `spec workflow next`"
+          },
+          {
+            "and_also": [],
+            "given": "A task is in `blocked_on_approval` awaiting a human gate",
+            "name": "Unblock task cleanly on human gate rejection",
+            "then": "The task transitions back to `active` in its current stage and records the rejection in history",
+            "when": "The supervisor rejects the approval in `/approvals`"
+          }
+        ],
+        "spec_schema": "sdd-v1"
+      },
+      "policy": {
+        "mode": "inherit",
+        "reason": ""
+      },
+      "revision": 3,
+      "status": "active",
+      "timestamp": "2026-12-28T14:38:51.900065Z",
+      "title": "Configurable Workflow State Machine with Non-Bypassable Human and Verified Gates"
     }
   ],
   "id": "S013",
@@ -130,7 +220,7 @@
       "goal: str",
       "transition target stage and reason"
     ],
-    "intent": "Orchestrate stateful multi-stage agent tasks via a configurable workflow state machine with checkpoints, verified `spec run` gates, and non-bypassable human approval gates.",
+    "intent": "Expose reusable Agent Workflow blueprints via CLI (`spec workflow list`, `spec workflow show`) while preserving `WorkflowService` historical state-machine compatibility with non-bypassable human and verified gates.",
     "notes": {
       "legacy_guarantees": [
         "Calling `WorkflowService.transition()` on a task in `blocked_on_approval` MUST raise `ValueError` so human gates cannot be bypassed.",
@@ -143,7 +233,7 @@
       "Distributed multi-machine task queues."
     ],
     "outputs": [
-      "TaskRecord (`TSK-###`) with checkpoint history, stage instructions, or pending ApprovalRequest on human gates"
+      "WorkflowDefinition blueprint JSON or historical TaskRecord (`TSK-###`) via `WorkflowService`"
     ],
     "postconditions": [
       "Blocked tasks cannot advance until their linked approval resolves.",
@@ -172,6 +262,11 @@
         "id": "REQ-04",
         "pattern": "ubiquitous",
         "statement": "`WorkflowService.get_current()` MUST remain idempotent and read-only even while a task is `blocked_on_approval`."
+      },
+      {
+        "id": "REQ-05",
+        "pattern": "ubiquitous",
+        "statement": "The `spec workflow` CLI group SHALL expose only Agent Workflow blueprint commands (`list` and read-only `show <workflow_id>`); legacy task-execution CLI subcommands are retired in favor of `spec todo`."
       }
     ],
     "scenarios": [
@@ -180,7 +275,7 @@
         "given": "A task reaches a stage whose transition requires `gate = verified`, and the workspace snapshot is unverified",
         "name": "Block unverified task at verified gate",
         "then": "The transition is rejected with a verified-gate error and the task stays in its current stage",
-        "when": "An agent calls `spec workflow next`"
+        "when": "WorkflowService.transition is called"
       },
       {
         "and_also": [],
@@ -188,6 +283,13 @@
         "name": "Unblock task cleanly on human gate rejection",
         "then": "The task transitions back to `active` in its current stage and records the rejection in history",
         "when": "The supervisor rejects the approval in `/approvals`"
+      },
+      {
+        "and_also": [],
+        "given": "Built-in Agent Workflow blueprints exist",
+        "name": "Inspect Agent Workflow blueprint via CLI",
+        "then": "`spec workflow list` and `spec workflow show feature` return the blueprint JSON, while legacy task commands are absent",
+        "when": "An agent inspects workflow definitions from the CLI"
       }
     ],
     "spec_schema": "sdd-v1"
@@ -197,10 +299,10 @@
     "reason": ""
   },
   "provenance": "agent",
-  "revision": 3,
+  "revision": 4,
   "schema_version": 1,
   "scope": "groundcontrol.workflows",
   "status": "active",
   "title": "Configurable Workflow State Machine with Non-Bypassable Human and Verified Gates",
-  "updated_at": "2026-12-15T09:52:47.962292Z"
+  "updated_at": "2026-12-28T14:38:51.900076Z"
 }

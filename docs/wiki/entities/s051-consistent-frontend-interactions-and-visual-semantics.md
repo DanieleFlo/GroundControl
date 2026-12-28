@@ -3,18 +3,18 @@ id: S051
 kind: spec
 category: entities
 scope: groundcontrol.dashboard.consistency
-revision: 2
+revision: 5
 status: active
 effective_policy: mutable
 policy_source: S051
-snapshot: 2ced834c1458
+snapshot: 16c4736785b7
 ---
 
 # S051 — Consistent frontend interactions and visual semantics
 
 Make recurring dashboard interactions recognizable and predictable through shared accessible presentation conventions.
 
-- **Kind:** `spec` | **Status:** `active` | **Revision:** `2`
+- **Kind:** `spec` | **Status:** `active` | **Revision:** `5`
 - **Scope:** `groundcontrol.dashboard.consistency` | **Effective Policy:** `mutable` (from `S051`)
 
 ## Purpose
@@ -34,7 +34,7 @@ Preview-to-full-page navigation SHALL use a single compact forward-arrow link al
 
 ### Requirement: REQ-03 (`ubiquitous`)
 
-Overview SHALL expose the same preview link on all six KPI cards, Workflow Tasks and Verification History; equivalent dashboard previews SHALL reuse the same control.
+Overview SHALL expose the same preview link on all six KPI cards, Todos (`/todos`), and Verification History (`/verification`); equivalent dashboard previews SHALL reuse the same control.
 
 ### Requirement: REQ-04 (`ubiquitous`)
 
@@ -47,6 +47,10 @@ Shared styles SHALL follow S010 and S012, provide visible focus, adequate contra
 ### Requirement: REQ-06 (`ubiquitous`)
 
 Equivalent loading, empty, retry and error feedback SHALL follow shared presentation conventions and remain understandable while live refresh preserves user context under S007.
+
+### Requirement: REQ-07 (`ubiquitous`)
+
+Todo workflow navigation (`Human Notes` -> `Agent Plan`), live capture indicators (`LIVE` badge with red frame), and screenshot annotation tools (`Highlight` vs `Pen`) SHALL use unmistakable semantic iconography and EN 301 549 / WCAG 2.1 AA compliant tokens across both Light and Dark themes.
 
 ## Scenarios
 
@@ -67,7 +71,7 @@ Equivalent loading, empty, retry and error feedback SHALL follow shared presenta
 
 ## Assumptions
 
-- Equivalent preview links include Overview KPIs, workflow and verification panels, Exclusions coverage preview and Settings exclusions section; entity-specific references, global navigation, explicit commands and back links retain their contextual labels.
+- Equivalent preview links include Overview KPIs, Todos and verification panels, Exclusions coverage preview and Settings exclusions section; entity-specific references, global navigation, explicit commands and back links retain their contextual labels.
 
 ## Code Bindings
 

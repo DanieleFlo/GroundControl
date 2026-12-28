@@ -16,7 +16,7 @@ Formal models and proofs for GroundControl's unified verification pipeline and
 
 ## Module Connections
 - Imports: `GroundControl.Core` (`FM001`)
-- Formalizes: `S002`, `S016`
+- Formalizes: `S002`, `S016`, `S043`, `S044`
 - Conformance tests: `tests/test_lean_conformance.py` (`T001`)
 -/
 
@@ -210,5 +210,108 @@ theorem pytest_junit_attachment_sound (runnerIsPytest hasPytestToken hasExisting
       pytestEvidenceAttached runnerIsPytest hasPytestToken = false) := by
   cases runnerIsPytest <;> cases hasPytestToken <;> cases hasExistingJunit <;>
     simp [pytestEvidenceAttached, shouldAppendJunitFlag]
+
+/-! ## 3. Backward-Chaining Traceability Gate (`E504`, `S002` / `S043` / `S044`) -/
+
+/-- Operational Todo lifecycle states tracked by the E504 traceability gate. -/
+inductive TodoLifecycle
+  | new
+  | planned
+  | failed
+  | completed
+  deriving DecidableEq, Repr
+
+/-- Plan task execution states tracked by the E504 traceability gate. -/
+inductive PlanTaskState
+  | pending
+  | in_progress
+  | blocked
+  | done
+  | failed
+  | cancelled
+  deriving DecidableEq, Repr
+
+/-- Minimal projection of a Todo plan task for traceability reasoning. -/
+structure TraceableTask where
+  state : PlanTaskState
+  specIds : List String
+  deriving DecidableEq, Repr
+
+/-- Minimal projection of an operational Todo for traceability reasoning. -/
+structure TraceableTodo where
+  lifecycle : TodoLifecycle
+  tasks : List TraceableTask
+  deriving DecidableEq, Repr
+
+/-- Only `planned` and `failed` Todos are open for active traceability coverage. -/
+def isOpenTodo (t : TraceableTodo) : Bool :=
+  t.lifecycle == .planned || t.lifecycle == .failed
+
+/-- Only `in_progress` and `done` plan tasks actively cover declared specification IDs. -/
+def isActiveTask (task : TraceableTask) : Bool :=
+  task.state == .in_progress || task.state == .done
+
+/-- Whether one Todo actively covers specification `sid`. -/
+def todoCoversSpec (todo : TraceableTodo) (sid : String) : Bool :=
+  isOpenTodo todo && todo.tasks.any (fun t => isActiveTask t && t.specIds.contains sid)
+
+/-- Whether any open Todo actively covers specification `sid`. -/
+def trackedByOpenTodo (todos : List TraceableTodo) (sid : String) : Bool :=
+  todos.any (fun todo => todoCoversSpec todo sid)
+
+/-- Impacted specifications lacking active Todo coverage when the E504 gate is active. -/
+def untrackedSpecs
+    (requireTraceability hasVerifiedBaseline : Bool)
+    (impactedSpecs : List String)
+    (todos : List TraceableTodo) : List String :=
+  if requireTraceability && hasVerifiedBaseline then
+    impactedSpecs.filter (fun sid => !trackedByOpenTodo todos sid)
+  else
+    []
+
+/-- Whether the E504 backward-chaining traceability check passes. -/
+def traceabilityGatePasses
+    (requireTraceability hasVerifiedBaseline : Bool)
+    (impactedSpecs : List String)
+    (todos : List TraceableTodo) : Bool :=
+  (untrackedSpecs requireTraceability hasVerifiedBaseline impactedSpecs todos).isEmpty
+
+/-- `THM063` (`S002`, `S043`, `S044`): Soundness of the E504 backward-chaining gate:
+    1. When disabled or without a verified lockfile baseline, E504 never blocks.
+    2. When enabled with a verified baseline, E504 passes iff every impacted spec is
+       covered by an `in_progress` or `done` task in an open (`planned`/`failed`) Todo.
+    3. `new` and `completed` Todos never satisfy active E504 coverage.
+    4. `pending`, `blocked`, `failed`, and `cancelled` tasks never satisfy active coverage. -/
+theorem backward_chaining_traceability_sound
+    (requireTraceability hasVerifiedBaseline : Bool)
+    (impactedSpecs : List String)
+    (todos : List TraceableTodo) :
+    ((requireTraceability = false ∨ hasVerifiedBaseline = false) →
+      traceabilityGatePasses requireTraceability hasVerifiedBaseline impactedSpecs todos = true) ∧
+    (requireTraceability = true → hasVerifiedBaseline = true →
+      (traceabilityGatePasses requireTraceability hasVerifiedBaseline impactedSpecs todos = true ↔
+        ∀ sid ∈ impactedSpecs, trackedByOpenTodo todos sid = true)) ∧
+    (∀ todo sid, (todo.lifecycle = .new ∨ todo.lifecycle = .completed) →
+      todoCoversSpec todo sid = false) ∧
+    (∀ task, (task.state = .pending ∨ task.state = .blocked ∨
+              task.state = .failed ∨ task.state = .cancelled) →
+      isActiveTask task = false) := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · intro hOff
+    cases hOff with
+    | inl hReq => simp [traceabilityGatePasses, untrackedSpecs, hReq]
+    | inr hBase => simp [traceabilityGatePasses, untrackedSpecs, hBase]
+  · intro hReq hBase
+    simp [traceabilityGatePasses, untrackedSpecs, hReq, hBase, List.filter_eq_nil_iff]
+  · intro todo sid hLife
+    cases hLife with
+    | inl hNew => simp [todoCoversSpec, isOpenTodo, hNew]
+    | inr hDone => simp [todoCoversSpec, isOpenTodo, hDone]
+  · intro task hState
+    rcases hState with hP | hB | hF | hC
+    · simp [isActiveTask, hP]
+    · simp [isActiveTask, hB]
+    · simp [isActiveTask, hF]
+    · simp [isActiveTask, hC]
 
 end GroundControl.Verification

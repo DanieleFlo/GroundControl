@@ -6,7 +6,7 @@ managed-by: groundcontrol
 
 # Karpathy 3-Layer LLM Wiki & Progressive Retrieval
 
-GroundControl organizes repository knowledge into Karpathy's three-layer LLM Wiki architecture (`S011`) to minimize token burn and prevent documentation drift.
+GroundControl organizes repository knowledge into Karpathy's three-layer LLM Wiki architecture to minimize token burn and prevent documentation drift.
 
 ## 1. Three-Layer Rules
 
@@ -25,9 +25,9 @@ Prefer progressive disclosure over reading raw files blindly:
 spec wiki query "how does HITL approval freshness work?" --hops 1
 
 # Step 2: Progressive read — start small, expand only what you need
-spec wiki read S006 --level summary
-spec wiki read S006 --level outline
-spec wiki read S006 --level full
+spec wiki read S001 --level summary
+spec wiki read S001 --level outline
+spec wiki read S001 --level full
 ```
 
 Use `--level summary` first to confirm relevance, then `--level outline` for headings/requirements, and `--level full` only for the exact pages you will modify.

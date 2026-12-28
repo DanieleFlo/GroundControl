@@ -1,18 +1,18 @@
 {
-  "ast_hash": "d1ee386c29d65ac69070efeb03cdd952e1b8de2d04ba8b5fefdb45c4bd5dd9bd",
+  "ast_hash": "274a941505420ab62faffe02cbb2d1a7e2de87a418d4664cd996fc8d22593f4f",
   "candidates": [],
   "coverage": "direct",
   "dependency_mode": "conservative",
   "id": "B151",
   "kind": "class",
   "language": "python",
-  "line_end": 392,
+  "line_end": 393,
   "line_start": 385,
   "path": "src/groundcontrol/ir/models.py",
   "qualified_name": "groundcontrol.ir.models.Lockfile",
   "signature_hash": "79b8cd1efd51d96f019d413f447ddf498b77ffe1b9e89c3348ec44220f137fd1",
-  "source_hash": "40a83163602e0cd35f2242a77d63c4b9fe01853a05477713664da09d8408306a",
+  "source_hash": "8ef913caa01396205d105693828c73f7a381dbdd7f75a7f7666719170c18daf1",
   "spec_id": "S017",
   "status": "resolved",
-  "updated_at": "2026-12-19T10:23:35.686632Z"
+  "updated_at": "2026-12-28T17:36:21.066827Z"
 }

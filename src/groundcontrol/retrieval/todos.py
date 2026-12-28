@@ -7,7 +7,7 @@ import re
 import sqlite3
 from contextlib import closing
 
-from groundcontrol.ir.todos import States
+from groundcontrol.ir.todos import States, migrate_legacy_plan
 from groundcontrol.retrieval.semantic import cosine_similarity
 
 
@@ -45,6 +45,21 @@ def _rank(channels):
         yield key, dict(score=scores[key], snippet=hit["content"][:320], anchor=hit["anchor"])
 
 
+def _plan_summary(plan_json: str | None) -> dict:
+    """Compute compact task completion metrics for a Todo list row."""
+    if not plan_json:
+        return {"has_plan": False, "done_tasks": 0, "total_tasks": 0, "progress_pct": 0}
+    from groundcontrol.services.todos import plan_progress
+
+    progress = plan_progress(migrate_legacy_plan(json.loads(plan_json)))
+    return {
+        "has_plan": True,
+        "done_tasks": progress["status_counts"].get("done", 0),
+        "total_tasks": progress["total_tasks"],
+        "progress_pct": progress["progress_pct"],
+    }
+
+
 def find_todos(store, rag, query="", states=None, mode="hybrid", limit=50, offset=0):
     states = states or States
     if (
@@ -62,14 +77,21 @@ def find_todos(store, rag, query="", states=None, mode="hybrid", limit=50, offse
         db.execute("BEGIN")
         metadata = db.execute(
             f"""SELECT id,state,updated AS updated_at,
+            json_extract(body,'$.created_at') AS created_at,
             json_extract(body,'$.title') AS title, json_extract(body,'$.revision') AS revision,
+            json_extract(body,'$.plan') AS plan_json,
             (SELECT count(*) FROM json_each(body,'$.blocks') WHERE json_extract(value,'$.path')!='') AS files
             FROM records WHERE {where} ORDER BY updated DESC,id""",
             states,
         )
-        items = {
-            r["id"]: dict(r, entity_type="todo", kind=r["state"], policy="local") for r in metadata
-        }
+        items = {}
+        for r in metadata:
+            entry = dict(r)
+            plan_json = entry.pop("plan_json", None)
+            entry["created_at"] = entry["created_at"] or entry["updated_at"]
+            entry.update(_plan_summary(plan_json))
+            entry.update(entity_type="todo", kind=entry["state"], policy="local")
+            items[entry["id"]] = entry
         sql = f"SELECT chunks.* FROM chunks JOIN records ON records.id=chunks.id WHERE {where}"
         terms = re.findall(r"\w+", query)[:64] if not exact_id else []
         pattern = " OR ".join(f'"{term}"*' for term in terms)

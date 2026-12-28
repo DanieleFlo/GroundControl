@@ -3,7 +3,7 @@
 from nicegui import ui
 
 from groundcontrol.config.locales import preferences as labels
-from groundcontrol.config.ui import preferences as defaults
+from groundcontrol.config.ui import preferences as ui_defaults
 from groundcontrol.dashboard.layout import app_shell, loading_page, preview_heading
 from groundcontrol.dashboard.state import get_context
 
@@ -31,7 +31,6 @@ def register_settings_page() -> None:
                 choices = {
                     "diff_mode": ("Diff mode", labels.DIFF_MODES),
                     "search_mode": ("Search mode", labels.SEARCH_MODES),
-                    "graph_layout": ("Graph layout", labels.GRAPH_LAYOUTS),
                     "report_view": ("Report view", labels.REPORT_VIEWS),
                     "report_format": ("Report format", labels.REPORT_FORMATS),
                 }
@@ -47,12 +46,6 @@ def register_settings_page() -> None:
                                 **{name: event.value}
                             ),
                         ).classes("w-full")
-                    ui.select(
-                        list(range(defaults.GRAPH_MIN_DEPTH, defaults.GRAPH_MAX_DEPTH + 1)),
-                        label="Graph depth",
-                        value=prefs.graph_depth,
-                        on_change=lambda e: ctx.engine().update_ui_preferences(graph_depth=e.value),
-                    ).classes("w-full")
                     ui.switch(
                         "Show unchanged diff lines",
                         value=prefs.diff_show_unchanged,
@@ -60,6 +53,74 @@ def register_settings_page() -> None:
                             diff_show_unchanged=e.value
                         ),
                     )
+            with ui.card().classes("gc-card p-4 w-full"):
+                prompt_defaults = {
+                    "todo_prompt_create": ui_defaults.TODO_PROMPT_CREATE,
+                    "todo_prompt_modify": ui_defaults.TODO_PROMPT_MODIFY,
+                    "todo_prompt_implement": ui_defaults.TODO_PROMPT_IMPLEMENT,
+                }
+                prompt_inputs: dict[str, ui.textarea] = {}
+
+                def reset_prompts() -> None:
+                    ctx.engine().update_ui_preferences(**prompt_defaults)
+                    for key, control in prompt_inputs.items():
+                        control.set_value(prompt_defaults[key])
+                    ui.notify("Todo Agent Prompts reset to defaults", type="positive")
+
+                with ui.row().classes("w-full items-center justify-between gap-2"):
+                    ui.label("Todo Agent Prompts").classes("text-base font-bold gc-heading")
+                    ui.button("Reset to defaults", on_click=reset_prompts).props(
+                        "outline no-caps dense"
+                    )
+                ui.label(labels.TODO_PROMPT_PLACEHOLDERS_HINT).classes("text-xs gc-muted")
+                with ui.column().classes("w-full gap-3"):
+                    for key, (field_label, hint) in labels.TODO_AGENT_PROMPTS.items():
+                        prompt_inputs[key] = (
+                            ui.textarea(
+                                label=field_label,
+                                value=getattr(prefs, key),
+                                on_change=lambda event, name=key: (
+                                    ctx.engine().update_ui_preferences(**{name: event.value})
+                                ),
+                            )
+                            .props(f'outlined dense rows=2 hint="{hint}"')
+                            .classes("w-full")
+                        )
+            with ui.card().classes("gc-card p-4 w-full"):
+                flow_prompt_defaults = {
+                    "flow_prompt_sync": ui_defaults.FLOW_PROMPT_SYNC,
+                    "flow_prompt_create": ui_defaults.FLOW_PROMPT_CREATE,
+                    "flow_prompt_modify": ui_defaults.FLOW_PROMPT_MODIFY,
+                }
+                flow_prompt_inputs: dict[str, ui.textarea] = {}
+
+                def reset_flow_prompts() -> None:
+                    ctx.engine().update_ui_preferences(**flow_prompt_defaults)
+                    for key, control in flow_prompt_inputs.items():
+                        control.set_value(flow_prompt_defaults[key])
+                    ui.notify("Project Flow Agent Prompts reset to defaults", type="positive")
+
+                with ui.row().classes("w-full items-center justify-between gap-2"):
+                    ui.label("Project Flow Agent Prompts").classes(
+                        "text-base font-bold gc-heading"
+                    )
+                    ui.button("Reset to defaults", on_click=reset_flow_prompts).props(
+                        "outline no-caps dense"
+                    )
+                ui.label(labels.FLOW_PROMPT_PLACEHOLDERS_HINT).classes("text-xs gc-muted")
+                with ui.column().classes("w-full gap-3"):
+                    for key, (field_label, hint) in labels.FLOW_AGENT_PROMPTS.items():
+                        flow_prompt_inputs[key] = (
+                            ui.textarea(
+                                label=field_label,
+                                value=getattr(prefs, key),
+                                on_change=lambda event, name=key: (
+                                    ctx.engine().update_ui_preferences(**{name: event.value})
+                                ),
+                            )
+                            .props(f'outlined dense rows=2 hint="{hint}"')
+                            .classes("w-full")
+                        )
             config_box = ui.column().classes("w-full gap-2")
 
             def refresh_config() -> None:
@@ -77,6 +138,7 @@ def register_settings_page() -> None:
                         "complexity_limit",
                         "require_lean",
                         "require_sdd_schema",
+                        "require_todo_traceability",
                         "required_coverage_paths",
                         "required_coverage_extensions",
                         "testing",

@@ -1,0 +1,18 @@
+{
+  "ast_hash": "c467b98caa0ef36a2a287570c0e64c57c80e4d84eee6bba7ea0603e25306753e",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B347",
+  "kind": "asset",
+  "language": "html",
+  "line_end": 1,
+  "line_start": 1,
+  "path": "src/groundcontrol/dashboard/assets/html/unified_diff.html",
+  "qualified_name": "src/groundcontrol/dashboard/assets/html/unified_diff.html",
+  "signature_hash": "86d0cdef27c8104b1527f3cd3bb7fe4c52502cc9753fac33e8bb7f20e41b8192",
+  "source_hash": "bb8a96d736b9744f21c3115aba343bd0d74918806a237272667834537ba8cc48",
+  "spec_id": "S007",
+  "status": "resolved",
+  "updated_at": "2026-12-28T17:35:30.997464Z"
+}

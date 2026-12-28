@@ -14,7 +14,7 @@ from groundcontrol.dashboard.pages.bindings import register_bindings_pages
 from groundcontrol.dashboard.pages.complexity import register_complexity_page
 from groundcontrol.dashboard.pages.docs import register_docs_page
 from groundcontrol.dashboard.pages.exclusions import register_exclusions_page
-from groundcontrol.dashboard.pages.graph import register_graph_page
+from groundcontrol.dashboard.pages.flows import register_flows_pages
 from groundcontrol.dashboard.pages.instructions import register_instructions_page
 from groundcontrol.dashboard.pages.lean import register_lean_pages
 from groundcontrol.dashboard.pages.overview import register_overview_page
@@ -30,14 +30,14 @@ _REGISTERED = False
 
 
 def register_all_pages(*, force: bool = False) -> None:
-    """Register all 11 GroundControl NiceGUI pages once (or re-register when force=True)."""
+    """Register all GroundControl NiceGUI pages once (or re-register when force=True)."""
     global _REGISTERED
     if _REGISTERED and not force:
         return
     register_overview_page()
     register_approvals_pages()
     register_specifications_pages()
-    register_graph_page()
+    register_flows_pages()
     register_lean_pages()
     register_bindings_pages()
     register_workflows_pages()

@@ -10,6 +10,7 @@ import typer
 from groundcontrol import __version__
 from groundcontrol.cli.commands.approvals import approvals_app, index_app, runs_app
 from groundcontrol.cli.commands.exclusions import ignore_app
+from groundcontrol.cli.commands.flow import flow_app
 from groundcontrol.cli.commands.skills import skills_app
 from groundcontrol.cli.commands.specs import (
     bindings_app,
@@ -49,6 +50,7 @@ app.add_typer(wiki_app, name="wiki")
 app.add_typer(ignore_app, name="ignore")
 app.add_typer(skills_app, name="skills")
 app.add_typer(todo_app, name="todo")
+app.add_typer(flow_app, name="flow")
 
 __all__ = ["app", "main", "node_update"]
 
@@ -508,7 +510,7 @@ def run(
     record = get_runtime(ctx).engine().compiler.run(check_locked=check_locked)
     emit_ok(ctx, "run", record.model_dump(mode="json"), ok=record.ok)
     if not record.ok:
-        raise typer.Exit(code=1)
+        raise typer.Exit(code=4)
 
 
 @app.command()
@@ -568,7 +570,7 @@ def dashboard(
 
 def main() -> None:
     """Console script entrypoint."""
-    app()
+    app(windows_expand_args=False)
 
 
 if __name__ == "__main__":  # pragma: no cover

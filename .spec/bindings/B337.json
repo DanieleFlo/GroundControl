@@ -1,0 +1,18 @@
+{
+  "ast_hash": "2c54a94ad71b6a5563735aa10e46465b951bfbb2154285ed8a67d538afb79466",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B337",
+  "kind": "function",
+  "language": "python",
+  "line_end": 726,
+  "line_start": 647,
+  "path": "src/groundcontrol/services/flow_clustering.py",
+  "qualified_name": "groundcontrol.services.flow_clustering.compute_clustering_metrics",
+  "signature_hash": "d177025fff24c31e9096993864d9dabd53536552e4c9541edee886cdcaac2263",
+  "source_hash": "fa2d9c9f36901733001b921ed366a08bb4ace16644e9e18dc9271aa66caf7fd9",
+  "spec_id": "S054",
+  "status": "resolved",
+  "updated_at": "2026-12-28T18:47:38.737931Z"
+}

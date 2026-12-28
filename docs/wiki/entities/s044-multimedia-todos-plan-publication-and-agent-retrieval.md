@@ -3,18 +3,18 @@ id: S044
 kind: spec
 category: entities
 scope: groundcontrol.todos
-revision: 7
+revision: 17
 status: active
 effective_policy: mutable
 policy_source: S044
-snapshot: 2ced834c1458
+snapshot: 16c4736785b7
 ---
 
 # S044 — Multimedia Todos, plan publication and agent retrieval
 
 Turn ordered frontend observations into versioned plans and traceable completed work without advancing workflow gates.
 
-- **Kind:** `spec` | **Status:** `active` | **Revision:** `7`
+- **Kind:** `spec` | **Status:** `active` | **Revision:** `17`
 - **Scope:** `groundcontrol.todos` | **Effective Policy:** `mutable` (from `S044`)
 
 ## Purpose
@@ -26,7 +26,7 @@ Turn ordered frontend observations into versioned plans and traceable completed 
 
 ### Requirement: R01 (`ubiquitous`)
 
-Each Todo MUST have a unique ID, nonblank title, ordered text and media blocks and a revision. Planned and completed records MUST have a published plan covering problem, outcome, steps, acceptance and verification.
+Each Todo MUST have a unique ID, nonblank title, ordered text and media blocks, a revision, and a state in (new, planned, failed, completed). Planned, failed, and completed records MUST have a published plan (macro-task) covering problem, outcome, and ordered tasks with unique IDs, a planning-time `workflow_id` (validated against configured Agent Workflows on new publications, backwards-compatible on persisted plans), statuses (pending, in_progress, blocked, done, failed, cancelled), optional `approval_id` (`APR-###`) on blocked tasks, unique per-task acceptance criteria, verification checks, and notes, and binary check/uncheck subtasks with composite <task-id>-<subtask-id> IDs. A PlanTask MUST NOT be done while any of its subtasks is unchecked; a completed Todo MUST have at least one non-cancelled task and all non-cancelled tasks done; a Todo with any failed task MUST be in state failed. Legacy v1 steps-based plans MUST remain readable.
 
 ### Requirement: R02 (`event_driven`)
 
@@ -58,7 +58,7 @@ WHEN agents read or mutate a Todo, the CLI MUST return compact evidence by defau
 
 ### Requirement: R09 (`event_driven`)
 
-WHEN editing notes, the dashboard SHALL center creation actions below navigation, confirm removal of nonempty blocks and announce successful manual saves.
+WHEN editing notes, the dashboard SHALL center creation actions below navigation, confirm removal of nonempty blocks, auto-save edits without a manual Save now button, and announce persistence status, revision, and local timestamp.
 
 ### Requirement: R10 (`event_driven`)
 
@@ -78,11 +78,51 @@ WHEN viewing a Todo, the dashboard SHALL emphasize its title, offer explicit bac
 
 ### Requirement: R14 (`event_driven`)
 
-WHEN a reader toggles the centered chevron below a text-only note, only that field SHALL switch between its original height and four times that height without changing content or revision.
+WHEN viewing a text-only note, the dashboard SHALL open it at a normally large default height with safe sanitized Markdown rendered by default (opening newly created empty notes in raw edit mode), provide a top-right icon-only button whose icon and accessible label switch by mode between raw Markdown editing and parsed rendering, and retain the centered bottom chevron toggle to shrink to compact height and restore large height independently without changing content or revision.
 
 ### Requirement: R15 (`event_driven`)
 
 WHEN the screenshot editor opens, it SHALL use equal viewport insets on all sides and fit the workspace into the space available below the controls. The workspace SHALL have no separate panel surface and SHALL scroll when zoomed beyond the visible area.
+
+### Requirement: R16 (`event_driven`)
+
+WHEN viewing editable Todo notes, the dashboard SHALL display a persistent graphical hint that images and files can be dragged onto the page and show a distinct drag-over highlight while files are dragged over the page, suppressing drop cues when read-only, completed, or when the image editor is open.
+
+### Requirement: R17 (`event_driven`)
+
+WHEN inspecting or updating published Todo plans, the Service Layer and CLI SHALL compute deterministic per-task completion percentages from subtasks and global plan completion percentages (excluding `cancelled` tasks from active denominators), and SHALL expose revision-checked fast CLI commands (spec todo plan tasks with optional --status and --task filters and deduplicated progress summary, spec todo plan next, batch spec todo plan task-status with --check-subtasks, --append-note, and --approval APR-###, and batch spec todo plan subtask returning compact mutation payloads) plus updated schema and synced agent skill documentation.
+
+### Requirement: R18 (`event_driven`)
+
+WHEN viewing a Todo plan or Overview `/`, the dashboard SHALL render color-coded task cards (pending, in_progress, blocked with clickable `/approvals/APR-###` link, done, failed, cancelled) with `workflow_id` chips, per-task subtasks, acceptance, verification, notes, `completion_blocked` banners, and live circular progress rings on /todos/{id}, and SHALL display the grouped `Todos` infinite-scroll feed on Overview `/` with active (planned/failed/blocked) Todos above a horizontal divider, completed Todos below (showing only the `COMPLETED` badge without a circular progress ring), an unchecked-by-default `Show New` checkbox at top-right that prepends `new` Todos above a top horizontal divider, concise essential rows with circular progress rings for non-completed planned/failed Todos, and live refresh without altering the semantic snapshot.
+
+### Requirement: R19 (`event_driven`)
+
+WHEN all subtasks of a non-failed, non-cancelled task are checked, the service SHALL automatically mark the task done and clear any `approval_id` (and reverting a subtask to unchecked SHALL move a done task back to in_progress); WHEN any task is failed, the Todo SHALL automatically transition to failed (remaining editable and deletable); WHEN all non-cancelled plan tasks become done (at least one) with no failed tasks, the Todo SHALL automatically transition to completed with completed_at set IF AND ONLY IF the current workspace snapshot is verified by `spec run` (`is_verified == true`), otherwise remaining `planned` with explicit `completion_blocked` feedback while manual complete MUST be rejected.
+
+### Requirement: R20 (`ubiquitous`)
+
+Agents SHALL track non-trivial execution requests in Todos (Macro-Task -> Plan Tasks -> Subtasks) using the Todo CLI and Service Layer (`overview_feed`, `todo_feed`) while Agent Workflows serve as reusable process blueprints and stage gates (`spec workflow list`, `spec workflow show`); historical `TSK-###` workflow tasks, routes, and backlinks SHALL remain readable.
+
+### Requirement: R21 (`event_driven`)
+
+WHEN viewing a Todo detail page (`/todos/{id}`), the navigation header SHALL render a directional `Human Notes` -> `Agent Plan` workflow bar (moving `Activity` and `Linked work` into dedicated boxes inside `Agent Plan`) and a single context-aware Agent Prompt copy button adjacent to `Agent Plan` with one distinct coherent icon per state and three configurable prompt states (`create` when no plan exists, `implement` when a plan is ready with unchanged notes, and `modify` ending in `:` when notes changed after publication / `review_changes` is true or the Todo is completed) backed by `/settings` templates and manual clipboard fallback.
+
+### Requirement: R22 (`event_driven`)
+
+WHEN authoring notes or capturing/annotating media in a Todo, the composer SHALL integrate the drag-and-drop / click-to-browse button directly beneath `Add text` and `Share tab` (omitting the redundant paperclip upload button), the active tab-sharing preview SHALL frame the video with a crisp red border and flush top-left `LIVE` badge (WCAG 2.1 AA in Light and Dark themes), and the screenshot annotator SHALL render a distinct chisel-tip highlighter SVG icon clearly differentiated from `Pen`.
+
+### Requirement: R23 (`ubiquitous`)
+
+The `/todos` list rows and `find_todos()` projection SHALL display per-Todo task completion counts and percentages adjacent to the title alongside right-aligned creation and last-modified timestamps, and `_overview_entry()` SHALL expose `created_at` and `completed_at` so Overview Todos rows display state-appropriate dates.
+
+### Requirement: R24 (`ubiquitous`)
+
+Every v2 Todo PlanTask SHALL support an optional list of referenced specification IDs (spec_ids) validated against existing repository specification nodes on plan publication, exposed in Todo plan CLI commands and JSON schema (spec schema --kind todo-plan), rendered as clickable /specs/{id} chips with inline editing on /todos/{id}#plan, and consumed by the E504 backward-chaining traceability gate; PlanTask workflow chips SHALL navigate directly to /workflows/{workflow_id}, and opening /todos/{id} for planned, completed, or failed Todos without a block anchor SHALL default to Agent Plan.
+
+### Requirement: R25 (`event_driven`)
+
+WHEN a HITL approval request (APR-###) is approved via ApprovalService, TodoService SHALL automatically unblock every blocked PlanTask across open (planned or failed) Todos whose approval_id matches APR-### by transitioning task status to in_progress, clearing approval_id, and recording an activity entry without mutating the semantic workspace snapshot, while leaving rejected/changes-requested tickets and unrelated approval_ids untouched.
 
 ## Scenarios
 
@@ -130,6 +170,90 @@ WHEN the screenshot editor opens, it SHALL use equal viewport insets on all side
 - **THEN** The whole image fits the available workspace at its original aspect ratio
 - **AND** Crop handles remain reachable at fit size and the canvas can scroll when zoomed.
 
+#### Scenario: Plan tasks and subtasks
+- **GIVEN** a new Todo
+- **WHEN** a v2 plan with tasks, per-task acceptance/verification/notes, and composite-ID subtasks is published
+- **THEN** the plan stores isolated per-task metadata, rejects invalid composite subtask IDs, and migrates legacy v1 steps plans losslessly
+
+#### Scenario: Fast CLI status updates
+- **GIVEN** a planned Todo with tasks and subtasks
+- **WHEN** an agent runs spec todo plan tasks, task-status, and subtask with the current revision
+- **THEN** statuses and subtask checkmarks update atomically with recalculated per-task and global progress percentages while stale revisions are rejected
+
+#### Scenario: Markdown toggle and default large note
+- **GIVEN** a Todo with a nonempty Markdown text note
+- **WHEN** the user opens the note and clicks the top-right icon-only toggle or the bottom chevron
+- **THEN** parsed sanitized Markdown renders by default at a large height, the icon toggles between raw Markdown and parsed rendering, and the chevron shrinks and restores height without altering content or revision
+
+#### Scenario: Drag and drop cue
+- **GIVEN** an editable Todo notes page
+- **WHEN** a user drags an image file over the page and drops it
+- **THEN** a persistent hint and active drag-over highlight guide the drop and the image is appended without showing cues in read-only, completed, or editor-open states
+
+#### Scenario: Active plan box on Overview and Workflows
+- **GIVEN** a planned Todo with an in_progress task and checked subtasks
+- **WHEN** the user views / and /workflows or updates a subtask via CLI
+- **THEN** Overview `/` displays active Todos with circular progress rings above completed Todos, updates live without changing the semantic snapshot, and keeps `/workflows` focused on Agent Workflow blueprints
+
+#### Scenario: Circular progress rings and batch CLI updates
+- **GIVEN** a planned Todo with multiple tasks and subtasks
+- **WHEN** an agent inspects spec todo plan next and runs batch task-status (--check-subtasks, --append-note) or batch subtask updates
+- **THEN** compact deduplicated JSON responses return updated progress atomically, and /todos/{id}#plan and / render accessible circular progress rings with centered completion percentages for active items
+
+#### Scenario: Automatic task and Todo completion
+- **GIVEN** a planned Todo whose last remaining non-cancelled task has unchecked subtasks on a verified snapshot
+- **WHEN** the last unchecked subtask is checked
+- **THEN** the task automatically becomes done and the Todo automatically transitions to completed with completed_at set
+- **AND** Unchecking a subtask reverts a done task back to in_progress and moves a completed Todo out of completed when reopened.
+
+#### Scenario: Automatic failed state and recovery
+- **GIVEN** a planned Todo with active or pending tasks
+- **WHEN** a task is marked failed
+- **THEN** the Todo automatically transitions to failed while remaining editable and deletable
+- **AND** Clearing the failure automatically transitions the Todo back to planned or completed if all non-cancelled tasks are done and verified.
+
+#### Scenario: Overview grouped Todos feed and Show New toggle
+- **GIVEN** new, planned, failed, and completed Todos
+- **WHEN** the user views Overview `/` and toggles the Show New checkbox
+- **THEN** Show New starts unchecked hiding new Todos, active planned/failed Todos appear above a horizontal divider and completed below without a progress ring, and checking Show New prepends new Todos above a top horizontal divider
+- **AND** Unchecking Show New removes the New section and divider immediately while preserving scroll batching.
+
+#### Scenario: Verified spec run gate blocks premature Todo completion
+- **GIVEN** a planned Todo whose non-cancelled tasks are all done on an unverified snapshot
+- **WHEN** the last task becomes done or complete is invoked before `spec run` passes
+- **THEN** the Todo remains planned with explicit completion_blocked feedback and manual complete is rejected
+- **AND** Once `spec run` verifies the current snapshot, manual or automatic completion transitions the Todo to completed.
+
+#### Scenario: Blocked approval link and cancelled task exclusion
+- **GIVEN** a planned Todo with a valid workflow_id per task
+- **WHEN** an agent marks one task blocked with `--approval APR-054` and another task cancelled
+- **THEN** the blocked task surfaces its APR-### link in `/todos/{id}#plan` and `BLOCKED` badge on Overview, and cancelling an unnecessary task updates active progress without blocking completion
+- **AND** Cancelling a task excludes it from progress calculations and completion blockers.
+
+#### Scenario: Human Notes to Agent Plan flow and smart prompt copy
+- **GIVEN** A Todo in `/todos/{id}` transitioning from unplanned to planned and then having its notes edited
+- **WHEN** The user switches views and clicks the smart Agent Prompt copy button in each state
+- **THEN** The top bar shows the directional `Human Notes` -> `Agent Plan` flow with `Activity` and `Linked work` inside `Agent Plan`, and the smart copy button switches icons and copies the create, implement, and modify (ending in `:`) prompts accordingly
+- **AND** Customizing any of the three prompt templates in `/settings` immediately updates the copied text.
+
+#### Scenario: Unified composer, LIVE capture frame, distinct Highlight icon, and Todo list metadata
+- **GIVEN** An editable Todo with notes, live tab sharing, and multiple Todos on `/todos` and `/`
+- **WHEN** The user opens `/todos`, starts tab sharing, opens the screenshot editor, and views Overview `/`
+- **THEN** The composer integrates drag-and-drop under `Add text` and `Share tab` without a paperclip button, live sharing shows a red border with a flush top-left `LIVE` badge, `/todos` rows show task counts, percentage, and created/updated dates, and Overview rows show state-based dates
+- **AND** In the screenshot annotator, `Highlight` renders a distinct chisel-tip highlighter SVG icon clearly separated from `Pen`.
+
+#### Scenario: PlanTask spec_ids validation, clickable spec chips, and E504 traceability
+- **GIVEN** a Todo v2 plan whose tasks declare spec_ids referencing existing repository specifications
+- **WHEN** the plan is published, viewed on /todos/{id}#plan, or validated by spec inspect / spec run
+- **THEN** unknown spec_ids are rejected on publish, valid spec_ids render as clickable /specs/{id} links inside each task card, and active (in_progress or done) tasks in open Todos satisfy E504 traceability for their declared specs
+- **AND** Clicking a task workflow chip navigates to /workflows/{workflow_id}, and planned/completed/failed Todos open on Agent Plan by default.
+
+#### Scenario: Auto-unblock blocked PlanTask on HITL approval
+- **GIVEN** An open Todo has a PlanTask in blocked status referencing APR-075 and another blocked task referencing APR-076
+- **WHEN** The user approves APR-075 via /approvals or spec approvals approve APR-075
+- **THEN** The task referencing APR-075 automatically transitions to in_progress with approval_id cleared and an activity entry recorded, the task referencing APR-076 stays blocked, and compute_snapshot() remains unchanged
+- **AND** Rejecting or requesting changes on APR-076 leaves its linked task blocked.
+
 ## Code Bindings
 
 - `B255` → `groundcontrol.cli.commands.todo.create` in `src/groundcontrol/cli/commands/todo.py` (`resolved`)
@@ -152,14 +276,36 @@ WHEN the screenshot editor opens, it SHALL use equal viewport insets on all side
 - `B272` → `groundcontrol.storage.todos.TodoStore` in `src/groundcontrol/storage/todos.py` (`resolved`)
 - `B273` → `TodoService.link_options` in `src/groundcontrol/services/todos.py` (`resolved`)
 - `B274` → `TodoService.agent_view` in `src/groundcontrol/services/todos.py` (`resolved`)
+- `B295` → `groundcontrol.cli.commands.todo.plan_tasks` in `src/groundcontrol/cli/commands/todo.py` (`resolved`)
+- `B296` → `groundcontrol.cli.commands.todo.set_task_status` in `src/groundcontrol/cli/commands/todo.py` (`resolved`)
+- `B297` → `groundcontrol.cli.commands.todo.set_subtask_done` in `src/groundcontrol/cli/commands/todo.py` (`resolved`)
+- `B299` → `groundcontrol.ir.todos.PlanSubtask` in `src/groundcontrol/ir/todos.py` (`resolved`)
+- `B300` → `groundcontrol.ir.todos.PlanTask` in `src/groundcontrol/ir/todos.py` (`resolved`)
+- `B301` → `groundcontrol.ir.todos.migrate_legacy_plan` in `src/groundcontrol/ir/todos.py` (`resolved`)
+- `B302` → `groundcontrol.services.todos.task_progress` in `src/groundcontrol/services/todos.py` (`resolved`)
+- `B303` → `groundcontrol.services.todos.plan_progress` in `src/groundcontrol/services/todos.py` (`resolved`)
+- `B304` → `groundcontrol.cli.commands.todo.plan_next` in `src/groundcontrol/cli/commands/todo.py` (`resolved`)
+- `B305` → `groundcontrol.services.todos.derive_todo_state` in `src/groundcontrol/services/todos.py` (`resolved`)
+- `B306` → `groundcontrol.services.todos.TodoService.overview_feed` in `src/groundcontrol/services/todos.py` (`resolved`)
+- `B307` → `groundcontrol.services.engine.GroundControlEngine.todo_feed` in `src/groundcontrol/services/engine.py` (`resolved`)
+- `B308` → `groundcontrol.dashboard.components.progress_ring.render_progress_ring` in `src/groundcontrol/dashboard/components/progress_ring.py` (`resolved`)
+- `B349` → `src/groundcontrol/dashboard/assets/css/todos.css` in `src/groundcontrol/dashboard/assets/css/todos.css` (`resolved`)
+- `B350` → `src/groundcontrol/dashboard/assets/js/todos.js` in `src/groundcontrol/dashboard/assets/js/todos.js` (`resolved`)
+- `B351` → `src/groundcontrol/dashboard/assets/js/todo_canvas.js` in `src/groundcontrol/dashboard/assets/js/todo_canvas.js` (`resolved`)
+- `B352` → `src/groundcontrol/dashboard/assets/js/todo_editor.js` in `src/groundcontrol/dashboard/assets/js/todo_editor.js` (`resolved`)
+- `B353` → `src/groundcontrol/dashboard/assets/js/todo_markdown.js` in `src/groundcontrol/dashboard/assets/js/todo_markdown.js` (`resolved`)
 
 ## Backlinks (Referenced By)
 
-- [THM044 — Only planned and completed Todos have a published plan](../concepts/thm044-only-planned-and-completed-todos-have-a-published-plan.md) (`formalizes`)
+- [THM044 — Only planned, failed, and completed Todos have a published plan](../concepts/thm044-only-planned-failed-and-completed-todos-have-a-published-plan.md) (`formalizes`)
 - [DOM003 — Frontend Dashboard (NiceGUI)](../entities/dom003-frontend-dashboard-nicegui.md) (`parent_of`)
 - [THM045 — Deletion preserves stale and completed Todos](../concepts/thm045-deletion-preserves-stale-and-completed-todos.md) (`formalizes`)
 - [THM046 — Agent evidence is independent of stroke samples](../concepts/thm046-agent-evidence-is-independent-of-stroke-samples.md) (`formalizes`)
 - [THM047 — Marquee selection is independent of drag direction](../concepts/thm047-marquee-selection-is-independent-of-drag-direction.md) (`formalizes`)
+- [THM057 — Overview Todo feed grouping, Show New filter, and 45-item prefix retention](../concepts/thm057-overview-todo-feed-grouping-show-new-filter-and-45-item-prefix-r.md) (`formalizes`)
+- [THM058 — Todo completion requires verified spec run, excludes cancelled tasks, and tracks failure](../concepts/thm058-todo-completion-requires-verified-spec-run-excludes-cancelled-ta.md) (`formalizes`)
+- [THM063 — Backward-chaining traceability gate soundness (E504)](../concepts/thm063-backward-chaining-traceability-gate-soundness-e504.md) (`formalizes`)
+- [THM064 — Auto-unblock Todo plan tasks on HITL approval](../concepts/thm064-auto-unblock-todo-plan-tasks-on-hitl-approval.md) (`formalizes`)
 
 ---
 Navigation: [Wiki Index](../../index.md) | [Project Overview](../overviews/project-overview.md)

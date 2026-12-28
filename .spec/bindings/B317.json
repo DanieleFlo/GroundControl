@@ -1,0 +1,18 @@
+{
+  "ast_hash": "5519d55740979d3719b6d4a9b0084085221c5388ef96eee7f4c21a5299e8f679",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B317",
+  "kind": "function",
+  "language": "python",
+  "line_end": 146,
+  "line_start": 117,
+  "path": "src/groundcontrol/cli/commands/flow.py",
+  "qualified_name": "groundcontrol.cli.commands.flow.flow_propose",
+  "signature_hash": "e7fbfc798335cc1eb4716f2211b8868cdc3038268d46306427b6d00a7880f90e",
+  "source_hash": "783de19f6c4eedbc5262ddca19013f31fd21e182aedec5e4e2887e9d9f6e2251",
+  "spec_id": "S054",
+  "status": "resolved",
+  "updated_at": "2026-12-28T16:56:39.509202Z"
+}

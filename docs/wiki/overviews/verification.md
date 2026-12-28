@@ -1,7 +1,7 @@
 ---
 id: overview:verification
 category: overviews
-snapshot: 2ced834c1458
+snapshot: 16c4736785b7
 summary: Latest verification run checks, diagnostics, and test results.
 ---
 
@@ -9,14 +9,14 @@ summary: Latest verification run checks, diagnostics, and test results.
 
 # GroundControl — Verification Report
 
-> Generated deterministically from GroundControl IR | Snapshot: `2ced834c1458`
+> Generated deterministically from GroundControl IR | Snapshot: `16c4736785b7`
 
 
-- **Run ID:** `R067`
-- **Result:** `PASSED`
-- **Snapshot:** `2ced834c1458`
-- **Duration:** `112.528s`
-- **Lock Updated:** `True`
+- **Run ID:** `R091`
+- **Result:** `FAILED`
+- **Snapshot:** `0bf40edf8772`
+- **Duration:** `91.301s`
+- **Lock Updated:** `False`
 
 ## Checks
 
@@ -29,29 +29,13 @@ summary: Latest verification run checks, diagnostics, and test results.
 | `conformance` | `passed` |
 | `lean_build` | `passed` |
 | `required_proofs` | `passed` |
-| `structure` | `passed` |
+| `structure` | `failed` |
+| `todo_traceability` | `failed` |
 
 ## Diagnostics
 
-- **[W201] (warning)** SPEC_CHANGED_SINCE_VERIFIED_RUN: Specification S007 changed since last verified run.
-- **[W201] (warning)** SPEC_CHANGED_SINCE_VERIFIED_RUN: Specification S007 changed since last verified run.
-- **[W201] (warning)** SPEC_CHANGED_SINCE_VERIFIED_RUN: Specification S007 changed since last verified run.
-- **[W201] (warning)** SPEC_CHANGED_SINCE_VERIFIED_RUN: Specification S007 changed since last verified run.
-- **[W201] (warning)** SPEC_CHANGED_SINCE_VERIFIED_RUN: Specification S007 changed since last verified run.
-- **[W201] (warning)** SPEC_CHANGED_SINCE_VERIFIED_RUN: Specification S007 changed since last verified run.
-- **[W201] (warning)** SPEC_CHANGED_SINCE_VERIFIED_RUN: Specification S007 changed since last verified run.
-- **[W201] (warning)** SPEC_CHANGED_SINCE_VERIFIED_RUN: Specification S007 changed since last verified run.
-- **[W201] (warning)** SPEC_CHANGED_SINCE_VERIFIED_RUN: Specification S007 changed since last verified run.
-- **[W201] (warning)** SPEC_CHANGED_SINCE_VERIFIED_RUN: Specification S007 changed since last verified run.
-- **[W202] (warning)** SYMBOL_CHANGED_SINCE_VERIFIED_RUN: Bound symbol 'groundcontrol.services.engine.GroundControlEngine' changed since last verified run.
-- **[W202] (warning)** SYMBOL_CHANGED_SINCE_VERIFIED_RUN: Bound symbol 'groundcontrol.services.workflows.WorkflowService' changed since last verified run.
-- **[W201] (warning)** SPEC_CHANGED_SINCE_VERIFIED_RUN: Specification S007 changed since last verified run.
-- **[W201] (warning)** SPEC_CHANGED_SINCE_VERIFIED_RUN: Specification S007 changed since last verified run.
-- **[W201] (warning)** SPEC_CHANGED_SINCE_VERIFIED_RUN: Specification S007 changed since last verified run.
-- **[W201] (warning)** SPEC_CHANGED_SINCE_VERIFIED_RUN: Specification S007 changed since last verified run.
-- **[W201] (warning)** SPEC_CHANGED_SINCE_VERIFIED_RUN: Specification S007 changed since last verified run.
-- **[W201] (warning)** SPEC_CHANGED_SINCE_VERIFIED_RUN: Specification S007 changed since last verified run.
-- **[W202] (warning)** SYMBOL_CHANGED_SINCE_VERIFIED_RUN: Bound symbol 'groundcontrol.dashboard.pages.overview_tasks.render_task_feed' changed since last verified run.
-- **[W201] (warning)** SPEC_CHANGED_SINCE_VERIFIED_RUN: Specification S007 changed since last verified run.
-- **[W201] (warning)** SPEC_CHANGED_SINCE_VERIFIED_RUN: Specification S051 changed since last verified run.
-- **[W201] (warning)** SPEC_CHANGED_SINCE_VERIFIED_RUN: Specification S051 changed since last verified run.
+- **[E502] (error)** UNGROUNDED_SPECIFICATION: Active specification 'S058' is ungrounded: no resolved code bindings and no downward path to a code-bound leaf.
+- **[E502] (error)** UNGROUNDED_SPECIFICATION: Active specification 'S059' is ungrounded: no resolved code bindings and no downward path to a code-bound leaf.
+- **[E504] (error)** UNTRACKED_CODE_OR_SPEC_CHANGE: Impacted specification 'S058' (specification added or modified since verified run) is not tracked by an in_progress or done PlanTask in an open Todo.
+- **[E504] (error)** UNTRACKED_CODE_OR_SPEC_CHANGE: Impacted specification 'S059' (specification added or modified since verified run) is not tracked by an in_progress or done PlanTask in an open Todo.
+- **[E702] (error)** SNAPSHOT_CHANGED_DURING_RUN: Snapshot or test inputs changed during verification (0bf40edf8772 -> 426e757bfa0a). Lockfile will not be updated.

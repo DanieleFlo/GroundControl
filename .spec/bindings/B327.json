@@ -1,0 +1,18 @@
+{
+  "ast_hash": "1b56d1119dbd1f4317701ca3ffe70da37cef0ade38e5f855b71b3e765a6561f8",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B327",
+  "kind": "class",
+  "language": "python",
+  "line_end": 75,
+  "line_start": 68,
+  "path": "src/groundcontrol/ir/flows.py",
+  "qualified_name": "groundcontrol.ir.flows.FlowEdge",
+  "signature_hash": "72bacaf8d146ea5d1fa27875fc7cc37d73d0e78bacfcd63349ef3e93ff86dbe2",
+  "source_hash": "6bac4ac0a74f2cdbcf919a09368f49c18dc6f29bc2295a57c2aa71edc69581d5",
+  "spec_id": "S054",
+  "status": "resolved",
+  "updated_at": "2026-12-28T18:47:38.679393Z"
+}

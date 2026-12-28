@@ -1,0 +1,23 @@
+{
+  "created_at": "2026-12-28T16:52:29.205310Z",
+  "history": [],
+  "id": "THM059",
+  "kind": "theorem",
+  "payload": {
+    "lean_theorem": "GroundControl.Flows.cluster_tree_deterministic_well_formed",
+    "module": "GroundControl.Flows",
+    "path": "formal/GroundControl/Flows.lean",
+    "statement": "Deterministically extracts leaf IDs from a well-formed cluster tree and preserves well-formedness under equality."
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "groundcontrol.formal.s054",
+  "status": "active",
+  "title": "Cluster tree extraction is deterministic and preserves well-formedness",
+  "updated_at": "2026-12-28T16:52:29.205317Z"
+}

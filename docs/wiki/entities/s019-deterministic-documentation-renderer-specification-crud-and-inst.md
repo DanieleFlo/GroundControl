@@ -7,7 +7,7 @@ revision: 2
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 2ced834c1458
+snapshot: 16c4736785b7
 ---
 
 # S019 — Deterministic Documentation Renderer, Specification CRUD, and Instruction Engine
@@ -57,6 +57,7 @@ When a specification update is applied, `SpecificationService` SHALL increment `
 - `B171` → `groundcontrol.services.instructions.InstructionService` in `src/groundcontrol/services/instructions.py` (`resolved`)
 - `B172` → `groundcontrol.services.renderer.RenderingService` in `src/groundcontrol/services/renderer.py` (`resolved`)
 - `B173` → `groundcontrol.services.specifications.SpecificationService` in `src/groundcontrol/services/specifications.py` (`resolved`)
+- `B348` → `src/groundcontrol/services/templates/report.html` in `src/groundcontrol/services/templates/report.html` (`resolved`)
 
 ## Outgoing Relations
 

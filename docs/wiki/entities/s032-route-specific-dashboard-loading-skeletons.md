@@ -7,7 +7,7 @@ revision: 1
 status: active
 effective_policy: mutable
 policy_source: S007
-snapshot: 2ced834c1458
+snapshot: 16c4736785b7
 ---
 
 # S032 — Route-specific dashboard loading skeletons

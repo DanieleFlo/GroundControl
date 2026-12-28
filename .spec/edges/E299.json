@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-28T15:32:14.772679Z",
+  "id": "E299",
+  "origin": "declared",
+  "reason": "SDD-v1 schema soundness covers --replace-payload raw payload wrapping in spec node update",
+  "revision": 1,
+  "source": "THM027",
+  "target": "S053",
+  "type": "formalizes"
+}

@@ -32,8 +32,8 @@ def test_pyproject_exposes_groundcontrol_and_spec_entrypoints() -> None:
     pyproject_path = Path(__file__).resolve().parents[1] / "pyproject.toml"
     data = tomllib.loads(pyproject_path.read_text(encoding="utf-8"))
     scripts = data["project"]["scripts"]
-    assert scripts["spec"] == "groundcontrol.cli.app:app"
-    assert scripts["groundcontrol"] == "groundcontrol.cli.app:app"
+    assert scripts["spec"] == "groundcontrol.cli.app:main"
+    assert scripts["groundcontrol"] == "groundcontrol.cli.app:main"
 
 
 def test_bundled_skills_catalog_and_frontmatter() -> None:

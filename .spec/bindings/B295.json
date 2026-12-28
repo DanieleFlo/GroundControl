@@ -1,0 +1,18 @@
+{
+  "ast_hash": "9597cf72c250d3cbcd26af6846e32c8f634e35e835897fe8c1134a778923f09e",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B295",
+  "kind": "function",
+  "language": "python",
+  "line_end": 71,
+  "line_start": 63,
+  "path": "src/groundcontrol/cli/commands/todo.py",
+  "qualified_name": "groundcontrol.cli.commands.todo.plan_tasks",
+  "signature_hash": "7814a04ea0edb6da79453499b980b6d52c14b002ec7814cd25fd1b09fef9c353",
+  "source_hash": "0df6267f94be616cf6945bf0b54a5ba73d7c148a8a4bea812d4b0dc24f795efd",
+  "spec_id": "S044",
+  "status": "resolved",
+  "updated_at": "2026-12-28T10:34:15.224258Z"
+}

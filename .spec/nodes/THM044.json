@@ -1,23 +1,42 @@
 {
   "created_at": "2026-12-16T10:12:04.869510Z",
-  "history": [],
+  "history": [
+    {
+      "approval_id": "APR-052",
+      "note": "",
+      "payload": {
+        "lean_theorem": "GroundControl.Todos.published_iff_planned_or_completed",
+        "module": "GroundControl.Todos",
+        "path": "formal/GroundControl/Todos.lean",
+        "statement": "In every reachable state, a validated plan exists exactly for planned and completed Todos."
+      },
+      "policy": {
+        "mode": "inherit",
+        "reason": ""
+      },
+      "revision": 1,
+      "status": "active",
+      "timestamp": "2026-12-28T11:16:10.937955Z",
+      "title": "Only planned and completed Todos have a published plan"
+    }
+  ],
   "id": "THM044",
   "kind": "theorem",
   "payload": {
     "lean_theorem": "GroundControl.Todos.published_iff_planned_or_completed",
     "module": "GroundControl.Todos",
     "path": "formal/GroundControl/Todos.lean",
-    "statement": "In every reachable state, a validated plan exists exactly for planned and completed Todos."
+    "statement": "In every reachable state, a validated plan exists exactly for planned, failed, and completed Todos."
   },
   "policy": {
     "mode": "inherit",
     "reason": ""
   },
   "provenance": "agent",
-  "revision": 1,
+  "revision": 2,
   "schema_version": 1,
   "scope": "",
   "status": "active",
-  "title": "Only planned and completed Todos have a published plan",
-  "updated_at": "2026-12-16T10:12:04.869518Z"
+  "title": "Only planned, failed, and completed Todos have a published plan",
+  "updated_at": "2026-12-28T11:16:10.937977Z"
 }

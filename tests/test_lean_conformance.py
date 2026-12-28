@@ -168,7 +168,7 @@ def test_conformance_hitl_gates_workflow_bindings_and_ui_prefs_match_lean(tmp_pa
 
     # THM021: UI preferences update strictly preserves authoritative snapshot
     snap_before = eng.repo.compute_snapshot()
-    eng.update_ui_preferences(dark_mode=True, graph_depth=6, diff_mode="unified")
+    eng.update_ui_preferences(dark_mode=True, search_mode="lexical", diff_mode="unified")
     assert eng.repo.compute_snapshot() == snap_before
 
     # THM022: Suggestions always reach frontend via notification or approval queue
@@ -276,12 +276,6 @@ def test_dx_wiki_retry_preserves_compile_failure(tmp_path, monkeypatch) -> None:
 
 
 def test_dx_browser_red_evidence_is_validated_and_persisted(tmp_path) -> None:
-    import json
-
-    from typer.testing import CliRunner
-
-    from groundcontrol.cli.app import app
-
     engine = GroundControlEngine(tmp_path)
     engine.init_project(project_name="Browser workflow")
     workflow = engine.workflows
@@ -297,20 +291,8 @@ def test_dx_browser_red_evidence_is_validated_and_persisted(tmp_path) -> None:
         "exit_code": 1,
         "failure": "Menu is covered",
     }
-    report = tmp_path / "browser-red.json"
-    report.write_text(json.dumps(evidence), encoding="utf-8")
-    runner = CliRunner()
-    args = [
-        "-p",
-        str(tmp_path),
-        "workflow",
-        "next",
-        "--task",
-        record.id,
-        "--browser-red-evidence",
-        str(report),
-    ]
-    assert runner.invoke(app, args).exit_code != 0
+    with pytest.raises(ValueError):
+        workflow.transition(record.id, browser_red_evidence=evidence)
     for stage in ("specification", "formalization", "spec_compile_red"):
         workflow.transition(record.id, to_stage=stage)
     assert any(
@@ -322,14 +304,11 @@ def test_dx_browser_red_evidence_is_validated_and_persisted(tmp_path) -> None:
         {**evidence, "frontend_only": False},
         {**evidence, "failure": "  "},
     ):
-        report.write_text(json.dumps(invalid), encoding="utf-8")
-        assert runner.invoke(app, args).exit_code != 0
+        with pytest.raises(ValueError):
+            workflow.transition(record.id, browser_red_evidence=invalid)
         assert workflow.get_task(record.id).stage == "spec_compile_red"
-    report.write_text("null", encoding="utf-8")
-    assert runner.invoke(app, args).exit_code != 0
-    report.write_text(json.dumps(evidence), encoding="utf-8")
-    result = runner.invoke(app, args)
-    assert result.exit_code == 0, result.output
+    result = workflow.transition(record.id, browser_red_evidence=evidence)
+    assert result["to_stage"] == "test_authoring"
     task = engine.get_task(record.id)
     assert task.stage == "test_authoring"
     assert task.history[-1].browser_red_evidence.model_dump() == evidence
@@ -393,7 +372,7 @@ def test_dx_named_navigation_and_mobile_first_shell(tmp_path) -> None:
                 )
                 client.delete()
             client = await user.open("/")
-            await user.should_see("Workflow Tasks", retries=50)
+            await user.should_see("Show New", retries=50)
             shell = client.storage["gc_navigation"]
             assert shell.header in client.elements.values()
             assert shell.drawer in client.elements.values()
@@ -482,3 +461,397 @@ def test_workflow_history_batches_preserve_prefix(tmp_path: Path) -> None:
     anchored = engine.task_feed(offset=0, limit=45, anchor=loaded[45])
     assert anchored["offset"] == 45
     assert [task.id for task in anchored["items"]] == loaded[45:90]
+
+
+def test_overview_todo_feed_conformance_matches_lean(tmp_path: Path) -> None:
+    """THM057: Show New filter, section order new < inProgress < completed, and 45-item prefix retention."""
+    engine = GroundControlEngine(tmp_path)
+    engine.init_project(project_name="Overview Todo Feed Conformance")
+    empty_loaded = engine.todo_feed(loaded_ids=[], limit=45)
+    assert empty_loaded["total"] == 0 and empty_loaded["retained"] == []
+    empty_offset = engine.todo_feed(offset=0, limit=45)
+    assert empty_offset["total"] == 0 and empty_offset["items"] == []
+
+    def make_plan(key: str, *, status: str = "pending", done: bool = False) -> dict:
+        return {
+            "problem": f"P {key}",
+            "outcome": f"O {key}",
+            "tasks": [
+                {
+                    "id": f"{key}-T1",
+                    "title": f"Task {key}",
+                    "description": "",
+                    "workflow_id": "feature",
+                    "status": status,
+                    "acceptance": ["ok"],
+                    "verification": ["ok"],
+                    "notes": "",
+                    "subtasks": [{"id": f"{key}-T1-S1", "title": "S1", "done": done}],
+                }
+            ],
+        }
+
+    # Mark snapshot verified so done plans auto-complete (THM058)
+    from groundcontrol.ir.models import Lockfile
+
+    engine.repo.save_lockfile(
+        Lockfile(
+            verified_run="R001",
+            verified_snapshot=engine.repo.compute_snapshot(),
+            verification_digest=engine.repo.verification_digest(),
+        )
+    )
+
+    # THM058 conformance: cancelled excluded, unverified never completed
+    from groundcontrol.services.todos import derive_todo_state
+
+    assert derive_todo_state({"tasks": [{"status": "done"}, {"status": "cancelled"}]}, verified=True) == "completed"
+    assert derive_todo_state({"tasks": [{"status": "done"}, {"status": "cancelled"}]}, verified=False) == "planned"
+    assert derive_todo_state({"tasks": [{"status": "cancelled"}]}, verified=True) == "planned"
+    assert derive_todo_state({"tasks": [{"status": "done"}, {"status": "failed"}]}, verified=True) == "failed"
+
+    # 10 new, 50 planned/failed, 50 completed (110 total; 100 excluding new)
+    for i in range(110):
+        t = engine.todos.create(f"Todo {i}")
+        key = t["id"]
+        if i < 10:
+            continue
+        if i < 60:
+            status = "failed" if i % 10 == 0 else ("in_progress" if i % 2 == 0 else "pending")
+            engine.todos.change(key, "publish", 1, plan=make_plan(key, status=status))
+        else:
+            engine.todos.change(key, "publish", 1, plan=make_plan(key, status="done", done=True))
+
+    # Default include_new=False hides 'new'
+    hidden = engine.todo_feed(loaded_ids=[], limit=45, include_new=False)
+    assert hidden["new_count"] == 10
+    assert hidden["total"] == 100
+    assert all(item["section"] != "new" for item in hidden["head"])
+
+    # include_new=True places new < in_progress < completed strictly
+    rank = {"new": 0, "in_progress": 1, "completed": 2}
+    all_items = engine.todo_feed(offset=0, limit=200, include_new=True)["items"]
+    assert len(all_items) == 110
+    ranks = [rank[item["section"]] for item in all_items]
+    assert ranks == sorted(ranks)
+    assert ranks[0] == 0 and ranks[-1] == 2
+
+    # 45-item prefix-retaining batching
+    loaded: list[str] = []
+    for expected_size in (45, 90, 110, 110):
+        res = engine.todo_feed(loaded_ids=loaded, limit=45, include_new=True)
+        assert [item["id"] for item in res["retained"]] == loaded
+        batch = [item["id"] for item in res["items"]]
+        assert len(batch) <= 45 and not set(loaded).intersection(batch)
+        loaded.extend(batch)
+        assert len(loaded) == expected_size == len(set(loaded))
+
+
+def test_thm063_backward_chaining_traceability_conformance(tmp_path: Path):
+    """THM063 conformance: E504 backward-chaining traceability gate matches Lean 4 theorem."""
+    from groundcontrol.ir.models import NodeKind, ProjectConfig
+    from groundcontrol.services.compiler import SpecCompiler
+
+    eng = GroundControlEngine(tmp_path)
+    eng.init_project(project_name="TraceConf", write_agents_md=False)
+    src = tmp_path / "src" / "app.js"
+    src.parent.mkdir(parents=True, exist_ok=True)
+    src.write_text("export function hello() { return 1; }\n", encoding="utf-8")
+
+    eng.create_node(
+        node_id="S001",
+        kind=NodeKind.spec,
+        title="App asset spec",
+        scope="app.js",
+        payload={
+            "spec_schema": "sdd-v1",
+            "intent": "Cover app.js.",
+            "requirements": [
+                {
+                    "id": "R01",
+                    "pattern": "ubiquitous",
+                    "statement": "The system SHALL bind app.js.",
+                }
+            ],
+            "scenarios": [
+                {
+                    "name": "Bound asset",
+                    "given": "app.js exists",
+                    "when": "spec run executes",
+                    "then": "lock updates",
+                }
+            ],
+        },
+    )
+    eng.bindings.register_binding("S001", "src/app.js", "src/app.js", kind="asset")
+    cfg = eng.get_config()
+    cfg.required_coverage_paths = ["src"]
+    cfg.required_coverage_extensions = [".py", ".js", ".css", ".html"]
+    cfg.require_todo_traceability = False
+    cfg.testing.command = [
+        "python",
+        "-c",
+        "print('1 passed')",
+    ]
+    cfg.testing.require_nonempty_suite = False
+    eng.repo.save_config(cfg)
+
+    # 1. No verified baseline yet -> E504 never blocks even when enabled
+    cfg.require_todo_traceability = True
+    eng.repo.save_config(cfg)
+    assert all(d["code"] != "E504" for d in eng.compiler.inspect()["diagnostics"])
+
+    # First clean run establishes verified spec.lock baseline (with spec_hashes)
+    first_run = eng.compiler.run()
+    assert first_run.ok is True
+    assert first_run.lock_updated is True
+    assert "S001" in eng.repo.load_lockfile().spec_hashes
+    assert eng.compiler.inspect()["checks"]["todo_traceability"] == "passed"
+
+    # 2. Modify web asset without any open Todo (and before Todo DB exists) -> E504 blocks inspect and run
+    src.write_text("export function hello() { return 2; }\n", encoding="utf-8")
+    no_db_compiler = SpecCompiler(eng.repo, eng.graph, eng.bindings, eng.approvals)
+    insp_untracked = no_db_compiler.inspect()
+    assert insp_untracked["ok"] is False
+    assert insp_untracked["checks"]["todo_traceability"] == "failed"
+    assert any(d["code"] == "E504" and "S001" in d["entity_refs"] for d in insp_untracked["diagnostics"])
+
+    # Disabled flag suppresses E504
+    disabled_cfg = ProjectConfig(**{**cfg.model_dump(), "require_todo_traceability": False})
+    eng.repo.save_config(disabled_cfg)
+    assert eng.compiler.inspect()["checks"]["todo_traceability"] == "not_required"
+    eng.repo.save_config(cfg)
+
+    # 3. `new` Todo and non-active task states (pending/blocked/failed/cancelled) do NOT clear E504
+    todo = eng.todos.create("Fix app.js")
+    tid = todo["id"]
+    rev = todo["revision"]
+    for non_active in ("pending", "blocked", "failed", "cancelled"):
+        plan = {
+            "problem": "Change app.js",
+            "outcome": "Updated return value",
+            "tasks": [
+                {
+                    "id": f"{tid}-T1",
+                    "title": "Update app.js",
+                    "workflow_id": "feature",
+                    "status": non_active,
+                    "spec_ids": ["S001"],
+                    "acceptance": ["Updated"],
+                    "verification": ["Inspect"],
+                }
+            ],
+        }
+        updated = eng.todos.change(tid, "publish", rev, plan=plan)
+        rev = updated["revision"]
+        assert eng.compiler.inspect()["checks"]["todo_traceability"] == "failed"
+
+    # 4. Run while E504 fails MUST NOT update spec.lock
+    blocked_run = eng.compiler.run()
+    assert blocked_run.ok is False
+    assert blocked_run.lock_updated is False
+    assert blocked_run.checks["todo_traceability"].value == "failed"
+
+    # 5. Active task (`in_progress`) in open Todo clears E504 (also verify fallback provider)
+    eng.todos.change(tid, "task_status", rev, task_ids=[f"{tid}-T1"], status="in_progress")
+    fallback_compiler = SpecCompiler(eng.repo, eng.graph, eng.bindings, eng.approvals)
+    insp_tracked = fallback_compiler.inspect()
+    assert insp_tracked["ok"] is True
+    assert insp_tracked["checks"]["todo_traceability"] == "passed"
+
+    # 6. `done` task in open Todo also satisfies E504 while spec run updates lockfile
+    rev = eng.todos.show(tid)["revision"]
+    eng.todos.change(tid, "task_status", rev, task_ids=[f"{tid}-T1"], status="done")
+    passing_run = eng.compiler.run()
+    assert passing_run.ok is True
+    assert passing_run.lock_updated is True
+    assert passing_run.checks["todo_traceability"].value == "passed"
+
+    # 7. Spec-only change (new active spec) & removal trigger E504 until tracked
+    eng.create_node(
+        node_id="S002",
+        kind=NodeKind.spec,
+        title="Trunk spec",
+        scope="trunk",
+        payload={
+            "spec_schema": "sdd-v1",
+            "intent": "Spec delta test.",
+            "requirements": [
+                {"id": "R01", "pattern": "ubiquitous", "statement": "The system SHALL track specs."}
+            ],
+            "scenarios": [
+                {"name": "Delta", "given": "baseline", "when": "spec added", "then": "E504"}
+            ],
+        },
+    )
+    diags_spec_add = eng.compiler.inspect()["diagnostics"]
+    assert any(d["code"] == "E504" and "S002" in d["entity_refs"] for d in diags_spec_add)
+
+    # Remove S001 from active specs while untracked (revert T1 to pending) to test removed/deactivated path + newly added binding
+    rev = eng.todos.show(tid)["revision"]
+    eng.todos.change(tid, "task_status", rev, task_ids=[f"{tid}-T1"], status="pending")
+    s001 = eng.repo.get_node("S001")
+    s001.status = s001.status.deprecated
+    eng.repo.save_node(s001)
+    eng.bindings.register_binding("S002", "src/app.js", "src/app.js", kind="asset")
+    diags_rm = eng.compiler.inspect()["diagnostics"]
+    assert any(
+        d["code"] == "E504"
+        and "S001" in d["entity_refs"]
+        and "removed or deactivated" in d["message"]
+        for d in diags_rm
+    )
+    assert any(d["code"] == "E504" and "S002" in d["entity_refs"] for d in diags_rm)
+
+
+def test_thm064_auto_unblock_on_approval_conformance(tmp_path: Path):
+    """THM064 conformance: approving APR-### auto-unblocks matching blocked PlanTasks only."""
+    from groundcontrol.ir.models import NodeKind, PolicyConfig, PolicyMode
+
+    eng = GroundControlEngine(tmp_path)
+    eng.init_project(project_name="UnblockConf", write_agents_md=False)
+
+    # Missing Todo DB returns empty list cleanly
+    assert eng.todos.unblock_for_approval("APR-001") == []
+
+    spec_payload = {
+        "spec_schema": "sdd-v1",
+        "intent": "Protected contract for auto-unblock test.",
+        "requirements": [
+            {
+                "id": "R01",
+                "pattern": "ubiquitous",
+                "statement": "The system SHALL gate protected updates.",
+            }
+        ],
+        "scenarios": [
+            {
+                "name": "Gated update",
+                "given": "S001 is protected",
+                "when": "agent proposes update",
+                "then": "approval queued",
+            }
+        ],
+    }
+    eng.create_node(
+        node_id="S001",
+        kind=NodeKind.contract,
+        title="Protected S001",
+        scope="unblock",
+        policy=PolicyConfig(mode=PolicyMode.approval_required, reason="Protected"),
+        payload=spec_payload,
+    )
+
+    apr1 = eng.update_node("S001", {"title": "Protected v2"}, rationale="Change 1")["approval_id"]
+    apr2 = eng.update_node("S001", {"title": "Protected v3"}, rationale="Change 2")["approval_id"]
+    apr3 = eng.update_node("S001", {"title": "Protected v4"}, rationale="Change 3")["approval_id"]
+
+    # Create a Todo with matching & non-matching tasks, plus a second unrelated open Todo
+    todo = eng.todos.create("Blocked workflow")
+    tid = todo["id"]
+    eng.todos.change(
+        tid,
+        "publish",
+        1,
+        plan={
+            "problem": "Wait on HITL approvals",
+            "outcome": "Resume automatically on approval",
+            "tasks": [
+                {
+                    "id": f"{tid}-T1",
+                    "title": "Blocked on APR-1",
+                    "workflow_id": "feature",
+                    "status": "blocked",
+                    "approval_id": apr1,
+                    "spec_ids": ["S001"],
+                    "acceptance": ["Unblocked on approve"],
+                    "verification": ["Check status"],
+                },
+                {
+                    "id": f"{tid}-T2",
+                    "title": "Blocked on APR-2",
+                    "workflow_id": "feature",
+                    "status": "blocked",
+                    "approval_id": apr2,
+                    "spec_ids": ["S001"],
+                    "acceptance": ["Stays blocked on reject"],
+                    "verification": ["Check status"],
+                },
+                {
+                    "id": f"{tid}-T3",
+                    "title": "Pending task",
+                    "workflow_id": "feature",
+                    "status": "pending",
+                    "acceptance": ["Stays pending until blocked"],
+                    "verification": ["Check status"],
+                },
+            ],
+        },
+    )
+    other = eng.todos.create("Unrelated Todo")
+    oid = other["id"]
+    eng.todos.change(
+        oid,
+        "publish",
+        1,
+        plan={
+            "problem": "Other work",
+            "outcome": "Untouched",
+            "tasks": [
+                {
+                    "id": f"{oid}-T1",
+                    "title": "Active other task",
+                    "workflow_id": "feature",
+                    "status": "in_progress",
+                    "acceptance": ["Unchanged"],
+                    "verification": ["Check"],
+                }
+            ],
+        },
+    )
+
+    snap_before = eng.repo.compute_snapshot()
+    assert eng.todos.unblock_for_approval("APR-999") == []
+    assert eng.repo.compute_snapshot() == snap_before
+
+    # Approving apr1 auto-unblocks T1 -> in_progress (approval_id cleared), leaves T2/T3/other untouched
+    eng.approvals.approve(apr1, note="LGTM")
+    snap_after_unblock = eng.repo.compute_snapshot()
+    shown = eng.todos.show(tid)
+    by_id = {t["id"]: t for t in shown["plan"]["tasks"]}
+    assert by_id[f"{tid}-T1"]["status"] == "in_progress"
+    assert by_id[f"{tid}-T1"]["approval_id"] is None
+    assert by_id[f"{tid}-T2"]["status"] == "blocked"
+    assert by_id[f"{tid}-T2"]["approval_id"] == apr2
+    assert by_id[f"{tid}-T3"]["status"] == "pending"
+    assert shown["activity"][-1]["action"] == "auto_unblock"
+    feed_row = next(r for r in eng.todo_feed()["items"] if r["id"] == tid)
+    assert apr1 not in feed_row["blocked_approvals"]
+    assert apr2 in feed_row["blocked_approvals"]
+
+    # Idempotent: calling unblock_for_approval again does nothing and preserves snapshot
+    rev_after = shown["revision"]
+    assert eng.todos.unblock_for_approval(apr1) == []
+    assert eng.todos.show(tid)["revision"] == rev_after
+    assert eng.repo.compute_snapshot() == snap_after_unblock
+
+    # Rejecting apr2 MUST NOT unblock T2
+    eng.approvals.reject(apr2, reason="Needs revision")
+    by_id = {t["id"]: t for t in eng.todos.show(tid)["plan"]["tasks"]}
+    assert by_id[f"{tid}-T2"]["status"] == "blocked"
+    assert by_id[f"{tid}-T2"]["approval_id"] == apr2
+
+    # Requesting changes on apr3 MUST NOT unblock T3
+    eng.todos.change(
+        tid,
+        "task_status",
+        eng.todos.show(tid)["revision"],
+        task_ids=[f"{tid}-T3"],
+        status="blocked",
+        approval_id=apr3,
+    )
+    eng.approvals.request_changes(apr3, feedback="Clarify scope")
+    by_id = {t["id"]: t for t in eng.todos.show(tid)["plan"]["tasks"]}
+    assert by_id[f"{tid}-T3"]["status"] == "blocked"
+    assert by_id[f"{tid}-T3"]["approval_id"] == apr3
+

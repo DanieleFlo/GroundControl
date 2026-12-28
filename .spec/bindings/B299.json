@@ -1,0 +1,18 @@
+{
+  "ast_hash": "5fa04fcbf3de293434b127174973b0d0bec7e2dfd30160c56bc9123b9352448a",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B299",
+  "kind": "class",
+  "language": "python",
+  "line_end": 31,
+  "line_start": 28,
+  "path": "src/groundcontrol/ir/todos.py",
+  "qualified_name": "groundcontrol.ir.todos.PlanSubtask",
+  "signature_hash": "285fd36713d9cfca57177b6b8c95d6070bb686457d57095202fbe71384ab8381",
+  "source_hash": "bd37be6d12072b38559194b5f1f95daaf27e0992f206fa4830598b588feb4bc8",
+  "spec_id": "S044",
+  "status": "resolved",
+  "updated_at": "2026-12-28T14:46:23.428982Z"
+}

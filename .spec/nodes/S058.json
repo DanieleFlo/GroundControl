@@ -1,0 +1,46 @@
+{
+  "created_at": "2026-12-28T18:51:29.570652Z",
+  "history": [],
+  "id": "S058",
+  "kind": "spec",
+  "payload": {
+    "acceptance_criteria": [],
+    "assumptions": [],
+    "constraints": [],
+    "intent": "Use color-mix(in oklab) or (in srgb) for the soft and border tokens, and make the audit interpolate in the declared color space.",
+    "notes": {
+      "category": "dx",
+      "problem": "In the Light theme the derived soft tokens use color-mix(in oklch) with a white surface of hue 0, so browsers shift the hue: --gc-success-soft renders pink, as in the IN SYNC badge. The contrast audit does not notice because it interpolates in OKLab.",
+      "source_approval": "APR-088"
+    },
+    "out_of_scope": [],
+    "requirements": [
+      {
+        "id": "R01",
+        "pattern": "ubiquitous",
+        "statement": "The system SHALL use color-mix(in oklab) or (in srgb) for the soft and border tokens, and make the audit interpolate in the declared color space.."
+      }
+    ],
+    "scenarios": [
+      {
+        "and_also": [],
+        "given": "In the Light theme the derived soft tokens use color-mix(in oklch) with a white surface of hue 0, so browsers shift the hue: --gc-success-soft renders pink, as in the IN SYNC badge. The contrast audit does not notice because it interpolates in OKLab.",
+        "name": "Approved proposal: Mix soft color tokens in a hue-safe color space",
+        "then": "Use color-mix(in oklab) or (in srgb) for the soft and border tokens, and make the audit interpolate in the declared color space.",
+        "when": "the behavior described by 'Mix soft color tokens in a hue-safe color space' is executed"
+      }
+    ],
+    "spec_schema": "sdd-v1"
+  },
+  "policy": {
+    "mode": "mutable",
+    "reason": ""
+  },
+  "provenance": "approval:APR-088",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "groundcontrol.dx",
+  "status": "active",
+  "title": "Mix soft color tokens in a hue-safe color space",
+  "updated_at": "2026-12-28T18:51:29.570659Z"
+}

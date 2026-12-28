@@ -23,9 +23,9 @@ from groundcontrol.services.engine import GroundControlEngine
 runner = CliRunner()
 
 
-def _cli_json(root: Path, *args: str) -> dict[str, Any]:
+def _cli_json(root: Path, *args: str, expected_code: int = 0) -> dict[str, Any]:
     result = runner.invoke(cli_app, ["-p", str(root), *args])
-    assert result.exit_code == 0, f"CLI failed ({args}): {result.output}"
+    assert result.exit_code == expected_code, f"CLI failed ({args}): {result.output}"
     payload = json.loads(result.stdout)
     return payload["data"]
 
@@ -140,6 +140,7 @@ def test_e2e_protected_spec_approval_revision_and_live_verification_journey(tmp_
         str(patch1_file),
         "--rationale",
         "Add MFA requirement",
+        expected_code=3,
     )
     assert prop1["status"] == "pending_approval"
     apr1 = prop1["approval_id"]
@@ -156,7 +157,7 @@ def test_e2e_protected_spec_approval_revision_and_live_verification_journey(tmp_
 
             # Step 2: User checks Overview -> sees pending banner & STALE header badge
             await user.open("/")
-            await user.should_see("Workflow Tasks", retries=50)
+            await user.should_see("Show New", retries=50)
             await user.should_see("1 approval request(s) awaiting your decision")
             await user.should_see("(STALE)")
 
@@ -230,6 +231,7 @@ def test_e2e_protected_spec_approval_revision_and_live_verification_journey(tmp_
                 str(patch2_file),
                 "--rationale",
                 "Incorporated user feedback with rate limits",
+                expected_code=3,
             )
             apr2 = prop2["approval_id"]
 
@@ -256,7 +258,7 @@ def test_e2e_protected_spec_approval_revision_and_live_verification_journey(tmp_
 
             # Step 6: Run `spec run` via CLI and verify live header badge updates STALE -> VERIFIED
             await user.open("/")
-            await user.should_see("Workflow Tasks", retries=50)
+            await user.should_see("Show New", retries=50)
             await user.should_see("(STALE)")
 
             run_res = _cli_json(tmp_path, "run")
@@ -488,35 +490,7 @@ def test_e2e_wiki_link_rewriting_search_graph_specs_xss_and_readonly(tmp_path: P
             assert any("/docs?page=index.md" in m.content for m in md_s003)
             assert all("<script" not in m.content.lower() for m in md_s003)
 
-            # 2. /graph?impact=S001: clicking another node preserves Impact Summary (BUG #6)
-            await user.open("/graph?impact=S001")
-            await user.should_see("Impact Summary (S001)")
-            with user.client:
-                for ch in list(user.find(ui.echart).elements):
-                    for listener in list(ch._event_listeners.values()):
-                        listener.handler(
-                            type(
-                                "E",
-                                (),
-                                {
-                                    "args": {
-                                        "componentType": "series",
-                                        "seriesType": "graph",
-                                        "seriesIndex": 0,
-                                        "seriesName": "Knowledge Graph",
-                                        "name": "S002",
-                                        "dataIndex": 0,
-                                        "data": {"id": "S002", "name": "S002", "value": "Audit Logging"},
-                                        "dataType": "node",
-                                        "value": "Audit Logging",
-                                    }
-                                },
-                            )()
-                        )
-            await user.should_see("Audit Logging")
-            await user.should_see("Impact Summary (S001)")
-
-            # 3. /specs/S001: filtering to non-matching search hides stale S001 (BUG #8)
+            # 2. /specs/S001: filtering to non-matching search hides stale S001 (BUG #8)
             await user.open("/specs/S001")
             await user.should_see("Authorization Contract")
             with user.client:
@@ -553,7 +527,7 @@ def test_e2e_wiki_link_rewriting_search_graph_specs_xss_and_readonly(tmp_path: P
 
 
 def test_e2e_persistent_frontend_preferences_across_sessions(tmp_path: Path) -> None:
-    """Verify S021: theme, diff viewer, search, graph, and report preferences persist across browser/server restarts without invalidating snapshots."""
+    """Verify S021: theme, diff viewer, search, and report preferences persist across browser/server restarts without invalidating snapshots."""
     eng = _setup_workspace(tmp_path)
     apr_id = eng.update_node("S001", {"title": "Auth Contract Persisted"}, rationale="Test diff prefs")[
         "approval_id"
@@ -563,14 +537,14 @@ def test_e2e_persistent_frontend_preferences_across_sessions(tmp_path: Path) -> 
     snap_before = eng.status()["current_snapshot"]
     assert eng.status()["is_verified"] is True
 
-    # Session 1: User changes dark mode + diff + search + graph + report preferences
+    # Session 1: User changes dark mode + diff + search + report preferences
     async def session_one() -> None:
         async with user_simulation() as user:
             configure_context(tmp_path, read_only=False)
             dash_app.register_all_pages(force=True)
 
             await user.open("/")
-            await user.should_see("Workflow Tasks", retries=50)
+            await user.should_see("Show New", retries=50)
             dm = next(iter(user.find(ui.dark_mode).elements))
             assert dm.value is False
 
@@ -594,12 +568,6 @@ def test_e2e_persistent_frontend_preferences_across_sessions(tmp_path: Path) -> 
                     s for s in user.find(ui.select).elements if isinstance(s.options, dict) and "lexical" in s.options
                 )
                 mode_sel.set_value("lexical")
-
-            # Persist graph depth
-            await user.open("/graph")
-            with user.client:
-                depth_num = next(iter(user.find(ui.number).elements))
-                depth_num.set_value(5)
 
             # Persist report view & format
             await user.open("/docs")
@@ -639,9 +607,6 @@ def test_e2e_persistent_frontend_preferences_across_sessions(tmp_path: Path) -> 
             )
             assert mode_sel.value == "lexical"
 
-            await user.open("/graph")
-            assert int(next(iter(user.find(ui.number).elements)).value) == 5
-
             await user.open("/docs")
             sels = list(user.find(ui.select).elements)
             view_sel = next(s for s in sels if isinstance(s.options, dict) and "governance" in s.options)
@@ -662,132 +627,6 @@ def test_e2e_persistent_frontend_preferences_across_sessions(tmp_path: Path) -> 
     fallback = eng.get_ui_preferences()
     assert fallback.dark_mode is False
     assert fallback.diff_mode == "side_by_side"
-
-
-def test_e2e_knowledge_graph_click_displays_node_knowledge(tmp_path: Path) -> None:
-    """Verify clicking a Knowledge Graph node displays its full knowledge (payload, edges, bindings, approvals)."""
-    eng = _setup_workspace(tmp_path)
-    eng.create_node(
-        node_id="DOM001",
-        kind=NodeKind.domain,
-        title="Core Domain",
-        scope="e2e.core",
-        parent_id="PRJ001",
-        payload={},
-    )
-    eng.create_node(
-        node_id="S010",
-        kind=NodeKind.contract,
-        title="Rate Limiter Sliding Window Contract",
-        scope="e2e.ratelimit",
-        parent_id="DOM001",
-        policy=PolicyConfig(mode=PolicyMode.approval_required),
-        payload={
-            "intent": "Enforce bounded request throughput per tenant.",
-            "rules": [
-                "Reject bursts above configured quota with HTTP 429.",
-                {"window_seconds": 60, "max_requests": 120},
-            ],
-            "limits": {"burst": 20, "sustained": 10},
-        },
-    )
-    eng.add_edge(
-        source="S010",
-        target="S002",
-        edge_type=EdgeType.depends_on,
-        reason="Log every throttled request to the audit trail",
-    )
-    eng.add_edge(
-        source="S001",
-        target="S010",
-        edge_type=EdgeType.constrains,
-        reason="Authorization checks run before rate limiting",
-    )
-    eng.bindings.register_binding("S010", "auth.py", "auth.authorize")
-    apr = eng.update_node("S010", {"title": "Rate Limiter Contract v2"}, rationale="Raise burst quota")
-    apr_id = apr["approval_id"]
-
-    def _emit_chart_click(chart: ui.echart, *, name: str, data_type: str, value: str) -> None:
-        listeners = list(chart._event_listeners.values())
-        assert any(listener.type == "componentClick" for listener in listeners)
-        for listener in listeners:
-            if listener.type == "componentClick":
-                listener.handler(
-                    type(
-                        "E",
-                        (),
-                        {
-                            "args": {
-                                "componentType": "series",
-                                "seriesType": "graph",
-                                "seriesIndex": 0,
-                                "seriesName": "Knowledge Graph",
-                                "name": name,
-                                "dataIndex": 0,
-                                "data": {"id": name, "name": name, "value": value},
-                                "dataType": data_type,
-                                "value": value,
-                            }
-                        },
-                    )()
-                )
-
-    async def scenario() -> None:
-        async with user_simulation() as user:
-            configure_context(tmp_path, read_only=False)
-            dash_app.register_all_pages(force=True)
-
-            await user.open("/graph")
-            await user.should_see("Choose a node below to see its connections.")
-
-            # Verify graph nodes use descriptive human-readable labels (`Title\n(ID)`) + rich tooltips
-            chart = next(iter(user.find(ui.echart).elements))
-            chart_nodes_by_id = {
-                n["id"]: n for n in chart.options["series"][0]["data"]
-            }
-            assert chart_nodes_by_id["S002"]["label"]["formatter"] == "Audit Logging\n(S002)"
-            assert chart_nodes_by_id["S010"]["label"]["formatter"].endswith("…\n(S010)")
-            assert "Rate Limiter Sliding Window" in chart_nodes_by_id["S010"]["label"]["formatter"]
-            assert "Rate Limiter Sliding Window Contract" in chart_nodes_by_id["S010"]["tooltip"]["formatter"]
-
-            # Clicking an edge is ignored and keeps the placeholder prompt
-            with user.client:
-                _emit_chart_click(chart, name="S010 > S002", data_type="edge", value="depends_on")
-            await user.should_see("Choose a node below to see its connections.")
-
-            # Clicking S010 displays full node knowledge in the Node Inspector
-            with user.client:
-                _emit_chart_click(
-                    chart,
-                    name="S010",
-                    data_type="node",
-                    value="Rate Limiter Sliding Window Contract",
-                )
-
-            await user.should_see("Rate Limiter Sliding Window Contract")
-            await user.should_see(f"Pending proposal: {apr_id}")
-            await user.should_see("Node Knowledge")
-            await user.should_see("Enforce bounded request throughput per tenant.")
-            await user.should_see("Reject bursts above configured quota with HTTP 429.")
-            await user.should_see("Log every throttled request to the audit trail")
-            await user.should_see("Authorization checks run before rate limiting")
-            await user.should_see("auth.authorize")
-
-            # Clicking an outgoing neighbor button (`Title (ID)`) selects that node right in the inspector
-            _click_button(user, "Audit Logging (S002)")
-            await user.should_see("Audit Logging")
-
-            # Clicking incoming neighbors switches to S010 then DOM001 (empty payload fallback)
-            _click_button(user, "Rate Limiter Sliding Window Contract (S010)")
-            await user.should_see("Rate Limiter Sliding Window Contract")
-            _click_button(user, "Core Domain (DOM001)")
-            await user.should_see("Core Domain")
-            await user.should_see("No structured knowledge payload recorded.")
-
-            # Open Spec button navigates cleanly
-            _click_button(user, "Open Spec")
-
-    asyncio.run(scenario())
 
 
 def test_e2e_approvals_stay_on_pending_when_more_pending_remain(tmp_path: Path) -> None:
@@ -850,4 +689,58 @@ def test_e2e_approvals_stay_on_pending_when_more_pending_remain(tmp_path: Path) 
     asyncio.run(scenario())
 
 
+def test_e2e_approval_auto_unblocks_plan_task_from_cli_and_dashboard(tmp_path: Path) -> None:
+    """Approving APR-### from the CLI or `/approvals` resumes the plan task blocked on it (S044 R25)."""
+    eng = _setup_workspace(tmp_path)
+    cli_apr = eng.update_node("S001", {"title": "Authorization v2"}, rationale="CLI gate")["approval_id"]
+    eng.create_node(
+        node_id="S010",
+        kind=NodeKind.contract,
+        title="Session Contract",
+        scope="e2e.session",
+        parent_id="PRJ001",
+        policy=PolicyConfig(mode=PolicyMode.approval_required, reason="Security contract"),
+        payload={"intent": "Sessions expire after inactivity."},
+    )
+    ui_apr = eng.update_node("S010", {"title": "Session v2"}, rationale="UI gate")["approval_id"]
+    todo_id = eng.todos.create("Resume after approval")["id"]
+    eng.todos.change(
+        todo_id,
+        "publish",
+        1,
+        plan={
+            "problem": "Tasks wait on HITL approvals.",
+            "outcome": "Tasks resume on approval.",
+            "tasks": [
+                {
+                    "id": f"{todo_id}-T{index}",
+                    "title": f"Wait for {approval_id}",
+                    "workflow_id": "feature",
+                    "status": "blocked",
+                    "approval_id": approval_id,
+                    "spec_ids": ["S001"],
+                    "acceptance": ["Task resumes."],
+                    "verification": ["Check status."],
+                }
+                for index, approval_id in enumerate((cli_apr, ui_apr), start=1)
+            ],
+        },
+    )
 
+    def task_states() -> list[tuple[str, str | None]]:
+        tasks = _cli_json(tmp_path, "todo", "show", todo_id)["plan"]["tasks"]
+        return [(task["status"], task["approval_id"]) for task in tasks]
+
+    _cli_json(tmp_path, "approvals", "approve", cli_apr)
+    assert task_states() == [("in_progress", None), ("blocked", ui_apr)]
+
+    async def approve_in_dashboard() -> None:
+        async with user_simulation() as user:
+            configure_context(tmp_path, read_only=False)
+            dash_app.register_all_pages(force=True)
+            await user.open(f"/approvals/{ui_apr}")
+            await user.should_see("Approve & Apply", retries=30)
+            _click_button(user, "Approve & Apply")
+
+    asyncio.run(approve_in_dashboard())
+    assert task_states() == [("in_progress", None), ("in_progress", None)]

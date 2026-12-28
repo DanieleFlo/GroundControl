@@ -1,0 +1,18 @@
+{
+  "ast_hash": "08f68e116b0adec9053aa55c1d84abca8e7e7c1cd6041b16cf1299919cc7a6c7",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B329",
+  "kind": "class",
+  "language": "python",
+  "line_end": 96,
+  "line_start": 89,
+  "path": "src/groundcontrol/ir/flows.py",
+  "qualified_name": "groundcontrol.ir.flows.FlowSyncBaseline",
+  "signature_hash": "68d4d733c35a70ab79f9fe5eecba84d26a5fc5a6e8f3e2244a2406629b3dc34a",
+  "source_hash": "607136216a61ec731c74e6dc4d2cac1efa2b354d096fe194504af994bcc97d11",
+  "spec_id": "S054",
+  "status": "resolved",
+  "updated_at": "2026-12-28T18:47:38.684692Z"
+}

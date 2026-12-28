@@ -1,0 +1,18 @@
+{
+  "ast_hash": "1f101481213d16739d7697d5e43e7644edc6b1f003488fc1ab4564fedc561a5b",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B331",
+  "kind": "class",
+  "language": "python",
+  "line_end": 123,
+  "line_start": 112,
+  "path": "src/groundcontrol/ir/flows.py",
+  "qualified_name": "groundcontrol.ir.flows.ProjectFlowRecord",
+  "signature_hash": "b2f552dce411f8b01a2b6b60053df40e931e4a15234854c29ef5856de46e3f56",
+  "source_hash": "b3e94507c28d4828568a56cf93dfa6609ea853ddc6fac8fccf8d1c499c6b2e51",
+  "spec_id": "S054",
+  "status": "resolved",
+  "updated_at": "2026-12-28T18:47:38.690061Z"
+}

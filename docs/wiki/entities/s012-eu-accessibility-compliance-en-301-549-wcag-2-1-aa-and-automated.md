@@ -7,7 +7,7 @@ revision: 3
 status: active
 effective_policy: approval_required
 policy_source: S012
-snapshot: 2ced834c1458
+snapshot: 16c4736785b7
 ---
 
 # S012 — EU Accessibility Compliance (EN 301 549 / WCAG 2.1 AA) and Automated Contrast Auditing
@@ -87,6 +87,10 @@ Automated tests in `tests/test_accessibility.py` SHALL audit token contrast, der
 - `B090` → `groundcontrol.dashboard.accessibility.parse_css_color` in `src/groundcontrol/dashboard/accessibility.py` (`resolved`)
 - `B091` → `groundcontrol.dashboard.accessibility.parse_css_theme_tokens` in `src/groundcontrol/dashboard/accessibility.py` (`resolved`)
 - `B092` → `groundcontrol.dashboard.accessibility.audit_dashboard_source_classes` in `src/groundcontrol/dashboard/accessibility.py` (`resolved`)
+- `B342` → `src/groundcontrol/dashboard/assets/css/base.css` in `src/groundcontrol/dashboard/assets/css/base.css` (`resolved`)
+- `B343` → `src/groundcontrol/dashboard/assets/css/components.css` in `src/groundcontrol/dashboard/assets/css/components.css` (`resolved`)
+- `B344` → `src/groundcontrol/dashboard/assets/css/layout.css` in `src/groundcontrol/dashboard/assets/css/layout.css` (`resolved`)
+- `B345` → `src/groundcontrol/dashboard/assets/css/tokens.css` in `src/groundcontrol/dashboard/assets/css/tokens.css` (`resolved`)
 
 ## Outgoing Relations
 

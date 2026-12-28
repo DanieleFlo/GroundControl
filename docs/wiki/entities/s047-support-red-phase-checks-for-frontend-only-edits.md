@@ -7,7 +7,7 @@ revision: 1
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 2ced834c1458
+snapshot: 16c4736785b7
 ---
 
 # S047 — Support red-phase checks for frontend-only edits
@@ -39,7 +39,6 @@ The system SHALL let feature tasks record a failing browser scenario as compile-
 
 - `B282` → `groundcontrol.ir.models.BrowserRedEvidence` in `src/groundcontrol/ir/models.py` (`resolved`)
 - `B287` → `groundcontrol.services.workflows.WorkflowService.transition` in `src/groundcontrol/services/workflows.py` (`resolved`)
-- `B288` → `groundcontrol.cli.commands.workflow.workflow_next` in `src/groundcontrol/cli/commands/workflow.py` (`resolved`)
 
 ## Backlinks (Referenced By)
 
