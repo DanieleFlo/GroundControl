@@ -1,0 +1,23 @@
+{
+  "created_at": "2026-12-28T21:41:32.413237Z",
+  "history": [],
+  "id": "THM073",
+  "kind": "theorem",
+  "payload": {
+    "lean_theorem": "GroundControl.Cli.node_update_checks_keys_and_changes",
+    "module": "GroundControl.Cli",
+    "path": "formal/GroundControl/Cli.lean",
+    "statement": "A patch with an unknown key fails and keeps the revision; an accepted patch adds a revision exactly when it changes the node."
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "",
+  "status": "active",
+  "title": "Node updates reject unknown keys and skip empty changes",
+  "updated_at": "2026-12-28T21:41:32.413245Z"
+}

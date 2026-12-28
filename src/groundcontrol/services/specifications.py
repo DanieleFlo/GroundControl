@@ -43,6 +43,18 @@ _KIND_PREFIXES: dict[NodeKind, str] = {
     NodeKind.theorem: "P",
     NodeKind.test: "TST",
 }
+_PATCH_KEYS = ("title", "status", "scope", "policy", "payload", "replace_payload")
+
+
+def _checked_patch(patch: dict[str, Any]) -> dict[str, Any]:
+    """Copy a node patch, rejecting keys that would otherwise be ignored."""
+    unknown = sorted(set(patch) - set(_PATCH_KEYS))
+    if unknown:
+        raise ValueError(
+            f"INVALID_SCHEMA: Unknown patch keys: {', '.join(unknown)}. "
+            f"Accepted keys: {', '.join(_PATCH_KEYS)}. Put specification fields under 'payload'."
+        )
+    return dict(patch)
 
 
 class SpecificationService:
@@ -272,7 +284,7 @@ class SpecificationService:
                 f"Revision conflict on {node_id}: expected {expected_revision}, current is {node.revision}."
             )
 
-        patch = dict(patch)
+        patch = _checked_patch(patch)
         next_status = NodeStatus(patch["status"]) if "status" in patch else node.status
         if isinstance(patch.get("payload"), dict) and node.kind in SPEC_STRICT_KINDS:
             merged_payload = (
@@ -316,7 +328,8 @@ class SpecificationService:
             ],
         )
 
-        requires_approval = (
+        changed = before != after
+        requires_approval = changed and (
             effective_before.effective in (PolicyMode.approval_required, PolicyMode.immutable)
             or policy_relaxed
         )
@@ -337,6 +350,9 @@ class SpecificationService:
                 "diff": diff.model_dump(mode="json"),
                 "impact": impact_raw,
             }
+
+        if not changed:
+            return {"status": "unchanged", "id": node.id, "revision": node.revision, "warnings": []}
 
         if review:
             rationale = self._review_reason(rationale)
@@ -521,7 +537,7 @@ class SpecificationService:
             if op_type != "node.update":
                 raise ValueError(f"Unsupported batch op '{op_type}'. Supported: node.update")
             nid = str(op["id"])
-            patch = dict(op.get("patch", {}))
+            patch = _checked_patch(op.get("patch", {}))
             node = self.repo.get_node(nid)
             if node is None:
                 raise ValueError(f"Node '{nid}' not found.")

@@ -13,7 +13,7 @@ from typer.testing import CliRunner
 from groundcontrol.cli.app import app as cli_app
 from groundcontrol.dashboard import app as dash_app
 from groundcontrol.dashboard.state import configure_context
-from groundcontrol.ir.models import NodeKind, NodeStatus
+from groundcontrol.ir.models import NodeKind, NodeStatus, PolicyConfig, PolicyMode
 from groundcontrol.ir.spec_schema import (
     SPEC_SCHEMA_VERSION,
     audit_node_payload,
@@ -589,3 +589,38 @@ def test_sdd_v1_suggestion_auto_creation_audit_batch_and_upgraded_specs_ui(
     other_err = RuntimeError("real failure")
     dash_app._handle_loop_exception(dummy_loop, {"exception": other_err})  # type: ignore[arg-type]
     assert len(dummy_loop.forwarded) == 1
+
+
+def test_node_update_rejects_unknown_keys_and_skips_empty_changes(tmp_path: Path) -> None:
+    """S060 / THM073: misplaced keys fail, and an update without differences adds no revision."""
+    eng = GroundControlEngine(tmp_path)
+    eng.init_project(project_name="Patches", write_docs=False, write_skills=False)
+    eng.create_node(
+        node_id="S001",
+        kind=NodeKind.spec,
+        title="Protected",
+        policy=PolicyConfig(mode=PolicyMode.approval_required),
+    )
+    before = eng.repo.get_node("S001")
+    misplaced = {"requirements": [], "title": "New"}
+    with pytest.raises(ValueError, match="requirements.*Accepted keys.*payload"):
+        eng.update_node("S001", misplaced, dry_run=True)
+    with pytest.raises(ValueError, match="requirements"):
+        eng.specs.apply_batch([{"op": "node.update", "id": "S001", "patch": misplaced}])
+
+    def update(*args: str):
+        return runner.invoke(cli_app, ["-p", str(tmp_path), "node", "update", "S001", *args])
+
+    rejected = update("--patch", json.dumps(misplaced))
+    assert rejected.exit_code == 2
+    assert "INVALID_SCHEMA" in rejected.output
+
+    preview = json.loads(update("--title", "Protected", "--dry-run").stdout)["data"]
+    assert preview["requires_approval"] is False
+    unchanged = update("--title", "Protected")
+    assert unchanged.exit_code == 0
+    data = json.loads(unchanged.stdout)["data"]
+    assert (data["status"], data["revision"]) == ("unchanged", 1)
+    assert eng.repo.get_node("S001") == before
+    assert eng.approvals.list_requests(entity_id="S001") == []
+    assert update("--title", "Renamed").exit_code == 3

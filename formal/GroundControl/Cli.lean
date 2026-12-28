@@ -27,7 +27,7 @@ Formal models and proofs for GroundControl's machine-first CLI contract:
 
 ## Module Connections
 - Imports: `GroundControl.Core` (`FM001`)
-- Formalizes: `S008`, `S020`, `S025`, `S028`, `S029`, `S055`, `S056`, `S057`, `S059`
+- Formalizes: `S008`, `S020`, `S025`, `S028`, `S029`, `S055`, `S056`, `S057`, `S059`, `S060`
 -/
 
 namespace GroundControl.Cli
@@ -86,6 +86,35 @@ theorem node_update_exit_code_reports_pending (pending : Bool) :
     ((nodeUpdateOutcome pending).toExitCode = 3 ↔ pending = true) ∧
     ((nodeUpdateOutcome pending).toExitCode = 0 ↔ pending = false) := by
   cases pending <;> simp [nodeUpdateOutcome, CliOutcome.toExitCode]
+
+/-- `spec node update` on a node at `revision`: the patch is checked before the node is compared. -/
+def nodeUpdate {Node : Type} [DecidableEq Node] (accepted keys : List String)
+    (before after : Node) (revision : Nat) : CliOutcome × Nat :=
+  if keys.all accepted.contains then
+    (.success, if before = after then revision else revision + 1)
+  else
+    (.validationError, revision)
+
+/-- `THM073` (`S060`): a patch with an unknown key fails and keeps the revision; an accepted patch
+    adds a revision exactly when it changes the node. -/
+theorem node_update_checks_keys_and_changes {Node : Type} [DecidableEq Node]
+    (accepted keys : List String) (before after : Node) (revision : Nat) :
+    ((∃ key ∈ keys, key ∉ accepted) →
+      nodeUpdate accepted keys before after revision = (.validationError, revision)) ∧
+    ((∀ key ∈ keys, key ∈ accepted) →
+      (nodeUpdate accepted keys before after revision).1 = .success ∧
+      ((nodeUpdate accepted keys before after revision).2 = revision ↔ before = after)) := by
+  constructor
+  · rintro ⟨key, member, unknown⟩
+    have rejected : ¬ (keys.all accepted.contains = true) := by
+      intro all
+      exact unknown (by simpa using List.all_eq_true.mp all key member)
+    simp only [nodeUpdate, ite_eq_right rejected]
+  · intro known
+    have passed : keys.all accepted.contains = true :=
+      List.all_eq_true.mpr fun key member => by simpa using known key member
+    simp only [nodeUpdate, ite_eq_left passed]
+    by_cases same : before = after <;> simp [same]
 
 /-! ## 2. Side-Effect-Free `spec inspect` & Three-Dimension Coverage (`S020`) -/
 
