@@ -1,0 +1,23 @@
+{
+  "created_at": "2026-12-28T20:40:19.767578Z",
+  "history": [],
+  "id": "THM069",
+  "kind": "theorem",
+  "payload": {
+    "lean_theorem": "GroundControl.Todos.approval_release_order_independent",
+    "module": "GroundControl.Todos",
+    "path": "formal/GroundControl/Todos.lean",
+    "statement": "Saving a task blocked on an approved request yields in_progress with approval_id cleared, exactly as approving after blocking does; a request that is unknown or not approved leaves the task blocked, and tasks without an approval ID are unchanged."
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "",
+  "status": "active",
+  "title": "Blocked tasks resume whatever the order of block and approval",
+  "updated_at": "2026-12-28T20:40:19.767591Z"
+}

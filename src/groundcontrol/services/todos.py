@@ -4,7 +4,7 @@ import json
 import re
 from datetime import UTC, datetime
 
-from groundcontrol.ir.models import NodeKind
+from groundcontrol.ir.models import ApprovalStatus, NodeKind
 from groundcontrol.ir.spec_schema import SPEC_STRICT_KINDS
 from groundcontrol.ir.todos import TaskStatuses, TodoBlock, TodoPlan, TodoRecord
 from groundcontrol.retrieval.todos import find_todos
@@ -262,6 +262,17 @@ def _toggle_subtask(todo, data, *, verified: bool = True):
         elif any(not s.done for s in task.subtasks) and task.status == "done":
             task.status = "in_progress"
     _sync_todo_state(todo, verified=verified)
+
+
+def _release_approved_tasks(todo, is_approved) -> list[str]:
+    """Resume blocked plan tasks whose approval satisfies `is_approved`; return their IDs."""
+    released = []
+    for task in todo.plan.tasks if todo.plan else []:
+        if task.status == "blocked" and task.approval_id and is_approved(task.approval_id):
+            task.status = "in_progress"
+            task.approval_id = None
+            released.append(task.id)
+    return released
 
 
 def _transition(todo, action, data, root, repo):
@@ -663,22 +674,14 @@ class TodoService:
             ).fetchall()
             for row in rows:
                 todo = TodoRecord.model_validate_json(row["body"])
-                matched = [
-                    task
-                    for task in todo.plan.tasks
-                    if task.status == "blocked" and task.approval_id == approval_id
-                ]
-                if not matched:
+                released = _release_approved_tasks(todo, lambda key: key == approval_id)
+                if not released:
                     continue
-                for task in matched:
-                    task.status = "in_progress"
-                    task.approval_id = None
-                _sync_todo_state(todo, verified=_is_snapshot_verified(self.repo))
                 committed = self._commit(db, todo, "auto_unblock", actor)
                 unblocked.append(
                     {
                         "todo_id": todo.id,
-                        "task_ids": [task.id for task in matched],
+                        "task_ids": released,
                         "revision": committed["revision"],
                     }
                 )
@@ -783,10 +786,17 @@ class TodoService:
                 _transition(todo, action, data, self.store.root, self.repo)
             return self._commit(db, todo, action, actor, dry_run)
 
+    def _is_approved(self, approval_id: str) -> bool:
+        request = self.repo.get_approval(approval_id)
+        return request is not None and request.status == ApprovalStatus.approved
+
     def _commit(self, db, todo, action, actor, dry_run=False):
         todo.revision += 1
         todo.updated_at = _now()
         todo.activity.append(dict(actor=actor, action=action, at=todo.updated_at))
+        # The approval listener runs once: a task blocked after the decision is released here.
+        if _release_approved_tasks(todo, self._is_approved):
+            todo.activity.append(dict(actor="approval", action="auto_unblock", at=todo.updated_at))
         checked = TodoRecord.model_validate(todo.model_dump(warnings=False))
         if not dry_run:
             self.store.save(db, checked)

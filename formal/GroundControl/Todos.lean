@@ -162,4 +162,40 @@ theorem auto_unblock_on_approval_sound
       by_cases hId : task.approvalId = some resolvedId <;>
       simp [unblockTaskOnDecision, hSt, hId]
 
+/-- State of a task saved as blocked on approval `id`. -/
+def blockTaskOn (id : String) : BlockedPlanTask :=
+  { status := .blocked, approvalId := some id }
+
+/-- Saving a Todo looks up the decision recorded for the approval a task waits on, if any. -/
+def commitTask (decisionOf : String → Option ApprovalDecision) (task : BlockedPlanTask) :
+    BlockedPlanTask :=
+  match task.approvalId with
+  | none => task
+  | some id =>
+    match decisionOf id with
+    | none => task
+    | some decision => unblockTaskOnDecision decision id task
+
+/-- `THM069` (`S044`): a task resumes whether it is blocked before or after the approval, and
+saving keeps it unchanged while its approval is pending or decided otherwise. -/
+theorem approval_release_order_independent
+    (decisionOf : String → Option ApprovalDecision) (id : String) :
+    (decisionOf id = some .approved →
+      commitTask decisionOf (blockTaskOn id) = { status := .in_progress, approvalId := none } ∧
+      commitTask decisionOf (blockTaskOn id) =
+        unblockTaskOnDecision .approved id (blockTaskOn id)) ∧
+    (decisionOf id ≠ some .approved →
+      commitTask decisionOf (blockTaskOn id) = blockTaskOn id) ∧
+    (∀ status, commitTask decisionOf { status := status, approvalId := none } =
+      { status := status, approvalId := none }) := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro h
+    simp [commitTask, blockTaskOn, unblockTaskOnDecision, h]
+  · intro h
+    cases hd : decisionOf id with
+    | none => simp [commitTask, blockTaskOn, hd]
+    | some d => cases d <;> simp_all [commitTask, blockTaskOn, unblockTaskOnDecision]
+  · intro status
+    rfl
+
 end GroundControl.Todos
