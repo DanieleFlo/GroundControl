@@ -144,6 +144,12 @@ def copy_postpone_reset_delete(page, base, engine):
     button(page, "Copy ID AUD-0001").click()
     expect(page.get_by_text("AUD-0001 copied")).to_be_visible()
     assert page.evaluate("navigator.clipboard.readText()") == "AUD-0001"
+    for path in ("/audits", "/audits/AUD-0001"):
+        page.goto(base + path)
+        button(page, "Copy audit prompt").first.click()
+        expect(page.get_by_text("AUD-0001 audit prompt copied")).to_be_visible()
+        sentence = page.evaluate("navigator.clipboard.readText()")
+        assert "`spec reminder show AUD-0001`" in sentence and "Security review" in sentence, sentence
     button(page, "Postpone").click()
     page.get_by_text("Choose a date…").click()
     page.get_by_label("Until").fill("2999-01-01")

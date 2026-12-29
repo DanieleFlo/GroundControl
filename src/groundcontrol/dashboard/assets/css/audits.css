@@ -11,6 +11,7 @@
   .gc-audit-main { display: grid; gap: 0.5rem; min-inline-size: 0; }
   .gc-audit-title { font-weight: 600; overflow-wrap: anywhere; }
   .gc-audit-meta, .gc-audit-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.6rem; }
+  .gc-audit-id { display: inline-flex; align-items: center; }
   .gc-audit-limits { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 0.5rem 1.25rem; }
   .gc-audit-bar {
     block-size: 6px;

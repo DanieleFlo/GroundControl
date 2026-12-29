@@ -124,7 +124,7 @@ Open **Audit Reminders** at `/audits` to be reminded of recurring checks, such a
 
 Change points are counted when `spec run` passes, by comparing the project with the previous passing run. Each changed source file is worth 1 plus its complexity score divided by the complexity limit (1 for files without a score, such as JS and CSS). Each affected specification adds 1, or 2 when it is protected. Tests, documentation and excluded files are not counted. The page of a reminder lists the changes counted since its last reset.
 
-Copy the ID to ask the agent for the audit, postpone the reminder, or reset its timer. The agent has the same actions:
+Select **Copy audit prompt** and paste the sentence into your agent to start the audit. You can also copy only the ID, postpone the reminder, or reset its timer. The agent has the same actions:
 
 ```bash
 spec reminder create --title "Bug hunt" --prompt "Look for bugs in recent changes." --workflow bugfix --every-days 30 --every-points 60

@@ -231,6 +231,28 @@ def test_read_only_shows_due_without_writing(engine):
     assert engine.state_token() == token and engine.approvals.list_notifications() == []
 
 
+@pytest.mark.parametrize("path", ["/audits", "/audits/AUD-0001"])
+@pytest.mark.parametrize("read_only", [False, True])
+def test_copy_audit_prompt_gives_the_agent_every_step(engine, monkeypatch, path, read_only):
+    copied = []
+    monkeypatch.setattr(ui.clipboard, "write", copied.append)
+    engine.audits.create(SETTINGS)
+    before = engine.state_token()
+
+    async def scenario(user):
+        await user.open(path)
+        _press(user, "Copy audit prompt")
+        await user.should_see("AUD-0001 audit prompt copied")
+
+    _browse(engine, scenario, read_only=read_only)
+    (sentence,) = copied
+    assert "AUD-0001 (Security <b>review</b>)" in sentence and "\n" not in sentence
+    steps = ["spec reminder show AUD-0001", "Todo", "workflows", "spec run", "spec reminder reset AUD-0001"]
+    positions = [sentence.index(step) for step in steps]
+    assert positions == sorted(positions)
+    assert engine.state_token() == before
+
+
 def test_continuous_progress_is_not_a_visible_change(engine):
     engine.audits.create(SETTINGS)
     first = _load(engine.audits, "AUD-0001")

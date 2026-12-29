@@ -24,6 +24,21 @@ def _required(message: str) -> dict[str, Callable[[Any], bool]]:
     return {message: lambda value: bool(value.strip() if isinstance(value, str) else value)}
 
 
+def _agent_prompt(row: dict) -> str:
+    """Return one sentence that is enough for an agent to carry out the audit."""
+    key = row["id"]
+    return (
+        f"Run the GroundControl audit {key} ({row['title']}): read it with `spec reminder show {key}`, "
+        "track it in a Todo with its workflows, finish with a passing `spec run`, "
+        f"then restart its timer with `spec reminder reset {key}`."
+    )
+
+
+def _copy(text: str, message: str) -> None:
+    ui.clipboard.write(text)
+    ui.notify(message, type="positive")
+
+
 def _dialog_actions(cancel: Callable[[], Any], kind: ActionKind, label: str, apply: Callable[[], Any]) -> None:
     with ui.row().classes("w-full justify-end gap-2"):
         action_button(ActionKind.cancel, lambda: cancel())
@@ -45,8 +60,13 @@ def _render_limit(done: float, limit: int, unit: str) -> None:
 
 def _render_timer(row: dict) -> None:
     """Show state, workflows and progress in the same way in the list and in the detail."""
+    key = row["id"]
     with ui.element("div").classes("gc-audit-meta"):
-        ui.label(row["id"]).classes("text-xs font-mono gc-muted")
+        with ui.element("div").classes("gc-audit-id"):
+            ui.label(key).classes("text-xs font-mono gc-muted")
+            action_button(
+                ActionKind.copy, lambda: _copy(key, f"{key} copied"), label=f"Copy ID {key}", icon_only=True
+            )
         status_badge(row["state"])
         if row["state"] == "postponed":
             ui.label(f"until {_local_time(row['postponed_until'])}").classes("text-xs gc-muted")
@@ -85,14 +105,6 @@ class _AuditActions:
 
     def button(self, kind: ActionKind, on_click: Callable[[], Any], label: str | None = None) -> ui.button:
         return action_button(kind, lambda: on_click(), label=label, read_only=self.ctx.read_only)
-
-    def copy_button(self, key: str) -> None:
-        action_button(
-            ActionKind.copy,
-            lambda: (ui.clipboard.write(key), ui.notify(f"{key} copied", type="positive")),
-            label=f"Copy ID {key}",
-            icon_only=True,
-        )
 
     def _confirm(
         self, title: str, text: str, kind: ActionKind, action: str, apply: Callable[[], Any]
@@ -147,7 +159,12 @@ class _AuditActions:
 
             _dialog_actions(dialog.close, ActionKind.postpone, "Postpone", save)
 
-    def timer_buttons(self, row: dict) -> None:
+    def main_buttons(self, row: dict) -> None:
+        self.button(
+            ActionKind.copy,
+            lambda: _copy(_agent_prompt(row), f"{row['id']} audit prompt copied"),
+            "Copy audit prompt",
+        )
         self.button(ActionKind.reset, lambda: self.confirm_reset(row), "Reset timer")
         with self.button(ActionKind.postpone, lambda: None), ui.menu():
             for label, days in _POSTPONE_DAYS.items():
@@ -231,8 +248,7 @@ def _render_list(rows: list[dict], actions: _AuditActions) -> None:
                 ui.link(row["title"], f"/audits/{row['id']}").classes("gc-link gc-audit-title")
                 _render_timer(row)
             with ui.element("div").classes("gc-audit-actions"):
-                actions.copy_button(row["id"])
-                actions.timer_buttons(row)
+                actions.main_buttons(row)
 
 
 def _render_changes(row: dict) -> None:
@@ -259,8 +275,7 @@ def _render_detail(row: dict, actions: _AuditActions) -> None:
             _render_timer(row)
             ui.label(f"Last reset {_local_time(row['reset_at'])}").classes("text-xs gc-muted")
         with ui.element("div").classes("gc-audit-actions"):
-            actions.copy_button(row["id"])
-            actions.timer_buttons(row)
+            actions.main_buttons(row)
             actions.button(ActionKind.edit, lambda: actions.open_form(row))
             actions.button(ActionKind.delete, lambda: actions.confirm_delete(row))
     with ui.element("div").classes("gc-audit-detail"):
