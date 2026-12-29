@@ -6,6 +6,8 @@ from typing import Any
 
 from nicegui import ui
 
+from groundcontrol.config.conventions import ActionKind
+from groundcontrol.dashboard.actions import action_button
 from groundcontrol.dashboard.layout import (
     app_shell,
     loading_page,
@@ -152,15 +154,8 @@ def register_exclusions_page() -> None:
                     redraw_all()
 
                 with ui.row().classes("items-center justify-end gap-2 w-full mt-2"):
-                    ui.button(
-                        "Preview Impact", icon="preview", on_click=do_preview_candidate
-                    ).props("outline no-caps size=sm color=indigo")
-                    add_btn = ui.button(
-                        "Add Rule", icon="add_circle", on_click=do_add_rule
-                    ).props("unelevated no-caps size=sm color=indigo")
-                    if ctx.read_only:
-                        add_btn.disable()
-                        add_btn.tooltip("Disabled in --read-only mode")
+                    action_button(ActionKind.preview, do_preview_candidate, label="Preview Impact")
+                    action_button(ActionKind.create, do_add_rule, label="Add Rule", read_only=ctx.read_only)
 
             # Tabs: Configured Rules | Live Excluded Preview | Inline Directives Guide
             with ui.tabs().classes("w-full") as tabs:
@@ -322,17 +317,13 @@ def register_exclusions_page() -> None:
                                             ui.notify(f"Removed {rid}.", type="warning")
                                             redraw_all()
 
-                                        tog_btn = ui.button(
-                                            "Disable" if rule.enabled else "Enable",
-                                            on_click=_toggle,
-                                        ).props("outline dense no-caps size=xs color=indigo")
-                                        del_btn = ui.button(
-                                            "Delete",
-                                            on_click=_delete,
-                                        ).props("outline dense no-caps size=xs color=negative")
-                                        if ctx.read_only:
-                                            tog_btn.disable()
-                                            del_btn.disable()
+                                        action_button(
+                                            ActionKind.toggle,
+                                            _toggle,
+                                            label="Disable" if rule.enabled else "Enable",
+                                            read_only=ctx.read_only,
+                                        )
+                                        action_button(ActionKind.delete, _delete, read_only=ctx.read_only)
 
                                 ui.label(rule.pattern).classes(
                                     "text-sm font-mono font-bold gc-heading mt-1"

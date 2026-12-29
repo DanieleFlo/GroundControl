@@ -2,8 +2,10 @@
 
 from nicegui import ui
 
+from groundcontrol.config.conventions import ActionKind
 from groundcontrol.config.locales import preferences as labels
 from groundcontrol.config.ui import preferences as ui_defaults
+from groundcontrol.dashboard.actions import action_button
 from groundcontrol.dashboard.layout import app_shell, loading_page, preview_heading
 from groundcontrol.dashboard.state import get_context
 
@@ -69,8 +71,8 @@ def register_settings_page() -> None:
 
                 with ui.row().classes("w-full items-center justify-between gap-2"):
                     ui.label("Todo Agent Prompts").classes("text-base font-bold gc-heading")
-                    ui.button("Reset to defaults", on_click=reset_prompts).props(
-                        "outline no-caps dense"
+                    action_button(
+                        ActionKind.reset, reset_prompts, label="Reset to defaults"
                     )
                 ui.label(labels.TODO_PROMPT_PLACEHOLDERS_HINT).classes("text-xs gc-muted")
                 with ui.column().classes("w-full gap-3"):
@@ -104,8 +106,8 @@ def register_settings_page() -> None:
                     ui.label("Project Flow Agent Prompts").classes(
                         "text-base font-bold gc-heading"
                     )
-                    ui.button("Reset to defaults", on_click=reset_flow_prompts).props(
-                        "outline no-caps dense"
+                    action_button(
+                        ActionKind.reset, reset_flow_prompts, label="Reset to defaults"
                     )
                 ui.label(labels.FLOW_PROMPT_PLACEHOLDERS_HINT).classes("text-xs gc-muted")
                 with ui.column().classes("w-full gap-3"):

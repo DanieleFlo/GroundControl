@@ -1,4 +1,4 @@
-import { IconButton } from "icon_button";
+import { ActionButton } from "action_button";
 
 let elkLoadPromise = null;
 
@@ -228,7 +228,7 @@ const FlowBox = {
 };
 
 export default {
-  components: { FlowBox, IconButton },
+  components: { ActionButton, FlowBox },
   props: {
     token: { type: String, required: true },
     flowid: { type: String, default: "" },
@@ -1122,7 +1122,7 @@ export default {
   <div class="gc-flow-page">
     <div v-if="error" role="alert" class="gc-alert-danger p-3 rounded">
       <strong>Error:</strong> {{ error }}
-      <button class="gc-flow-btn" style="margin-left:0.5rem" @click="error=''">Dismiss</button>
+      <action-button kind="cancel" label="Dismiss" style="margin-left:0.5rem" @click="error=''"/>
     </div>
 
     <Transition name="gc-toast-fade">
@@ -1143,9 +1143,7 @@ export default {
       <p class="gc-muted" style="margin:0 0 0.75rem;font-size:0.875rem">
         Ask your agent to author a Project Flow using <code>spec flow create</code> or copy the template prompt below.
       </p>
-      <button class="gc-flow-btn gc-flow-btn-primary" @click="copyPrompt('create', 'Create flow prompt')">
-        Copy Create Flow Prompt
-      </button>
+      <action-button kind="copy" label="Copy Create Flow Prompt" @click="copyPrompt('create', 'Create flow prompt')"/>
     </div>
 
     <template v-else-if="loaded">
@@ -1200,7 +1198,7 @@ export default {
         </div>
         <div v-if="totalRows" class="gc-flow-meta gc-flow-row-count">
           <span role="status">{{ rowsFailed ? 'Could not load more flows.' : rowSummary }}</span>
-          <button v-if="rowsFailed" class="gc-flow-btn" @click="loadMoreRows">Retry</button>
+          <action-button kind="retry" v-if="rowsFailed" @click="loadMoreRows"/>
         </div>
       </section>
 
@@ -1298,27 +1296,25 @@ export default {
             </span>
             <div class="gc-flow-actions">
               <template v-if="!overlayCollapsed">
-              <icon-button
-                v-if="isStale" class="gc-flow-btn gc-flow-action" label="Copy sync prompt"
-                :icon="copiedPrompt === 'sync' ? 'check' : 'play_arrow'"
+              <action-button
+                kind="copy" icon-only v-if="isStale" label="Copy sync prompt"
+                prompt-icon="play_arrow" :done="copiedPrompt === 'sync'"
                 @click="copyPrompt('sync', 'Sync prompt')"
               />
-              <icon-button
-                class="gc-flow-btn gc-flow-action" label="Copy modify prompt"
-                :icon="copiedPrompt === 'modify' ? 'check' : 'edit_note'"
+              <action-button
+                kind="copy" icon-only label="Copy modify prompt"
+                prompt-icon="edit_note" :done="copiedPrompt === 'modify'"
                 @click="copyPrompt('modify', 'Modify prompt')"
               />
-              <icon-button
-                v-if="!readonly" class="gc-flow-btn gc-flow-btn-danger"
-                label="Delete flow" icon="delete_outline" @click="openDeleteDialog"
+              <action-button
+                kind="delete" icon-only v-if="!readonly" label="Delete flow" @click="openDeleteDialog"
               />
               </template>
-              <button
-                class="gc-flow-btn"
+              <action-button
+                :kind="overlayCollapsed ? 'expand' : 'collapse'" icon-only
+                :label="overlayCollapsed ? 'Expand flow metadata panel' : 'Collapse flow metadata panel'"
                 @click="toggleOverlay"
-                :aria-label="overlayCollapsed ? 'Expand flow metadata panel' : 'Collapse flow metadata panel'"
-                :title="overlayCollapsed ? 'Expand panel' : 'Collapse panel'"
-              >{{ overlayCollapsed ? '▾' : '▴' }}</button>
+              />
             </div>
           </div>
           <template v-if="!overlayCollapsed">
@@ -1351,9 +1347,9 @@ export default {
                   v{{ v.version }} · {{ formatDate(v.created_at) }} · {{ v.summary }}
                 </option>
               </select>
-              <icon-button
-                v-if="compareTo !== null" class="gc-flow-btn gc-flow-clear"
-                label="Clear comparison" icon="close" @click="clearComparison"
+              <action-button
+                kind="cancel" icon-only v-if="compareTo !== null"
+                label="Clear comparison" @click="clearComparison"
               />
               </div>
             </div>
@@ -1526,7 +1522,7 @@ export default {
           <div v-if="activeSpec" class="gc-flow-spec-popover" :style="{ '--gc-flow-docked': dockedPx + 'px' }" role="dialog" aria-label="Specification quick info">
             <div class="gc-flow-overlay-row">
               <strong class="gc-heading" style="font-size:0.88rem">{{ activeSpec.id }} · {{ activeSpec.kind }}</strong>
-              <button class="gc-flow-btn" @click="activeSpec = null" aria-label="Close specification popover">✕</button>
+              <action-button kind="cancel" icon-only label="Close specification popover" @click="activeSpec = null"/>
             </div>
             <div class="gc-heading" style="font-size:0.84rem;font-weight:700">{{ activeSpec.title }}</div>
             <div class="gc-flow-meta">
@@ -1548,8 +1544,8 @@ export default {
             This will permanently delete <strong>{{ detail.id }} ({{ detail.title }})</strong> and its version history.
           </p>
           <div style="display:flex;justify-content:flex-end;gap:0.5rem">
-            <button class="gc-flow-btn" @click="closeDeleteDialog">Cancel</button>
-            <button class="gc-flow-btn gc-flow-btn-danger" @click="confirmDelete">Delete Flow</button>
+            <action-button kind="cancel" @click="closeDeleteDialog"/>
+            <action-button kind="delete" label="Delete Flow" @click="confirmDelete"/>
           </div>
         </dialog>
         </template>

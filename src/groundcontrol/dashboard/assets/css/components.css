@@ -524,30 +524,9 @@ body.body--dark .q-tab--active {
   color: var(--gc-primary-text) !important;
 }
 
-body.body--dark .q-btn--outline {
-  color: var(--gc-primary-text) !important;
-}
-
-body.body--dark .q-btn--unelevated.bg-indigo,
 body.body--dark .q-btn--unelevated.bg-primary {
   background-color: var(--gc-primary) !important;
   color: var(--gc-on-primary) !important;
-}
-
-body.body--dark .q-btn--unelevated.bg-positive {
-  background-color: var(--gc-badge-positive-bg) !important;
-  color: var(--gc-badge-positive-fg) !important;
-}
-
-body.body--dark .q-btn--unelevated.bg-deep-orange {
-  background-color: var(--gc-badge-protected-bg) !important;
-  color: var(--gc-badge-protected-fg) !important;
-}
-
-body.body--dark .q-btn--unelevated.bg-amber,
-body.body--dark .q-btn--unelevated.bg-warning {
-  background-color: var(--gc-badge-warning-bg) !important;
-  color: var(--gc-badge-warning-fg) !important;
 }
 
 body.body--dark .q-btn-group .q-btn:not(.bg-indigo) {

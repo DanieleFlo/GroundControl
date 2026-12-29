@@ -91,7 +91,7 @@ def test_create_validates_filters_and_opens_the_detail(engine):
         await user.should_see("No skills installed yet")
         await user.should_see("Bundled skills not installed")
         _press(user, "Create a skill")
-        await user.should_see("Say what the skill does")
+        await user.should_see(kind=ui.label, content="New skill")
         _press(user, "Create")
         for message in ("lowercase letters", "Enter a description", "Enter the instructions"):
             await user.should_see(message)
@@ -115,9 +115,9 @@ def test_create_validates_filters_and_opens_the_detail(engine):
         _set(user, "Destination", "claude")
         _press(user, "Create")
         assert "already exists" in user.notify.messages[-1]
-        await user.should_see("Say what the skill does")
+        await user.should_see(kind=ui.label, content="New skill")
         _press(user, "Cancel")
-        await user.should_not_see("Say what the skill does")
+        await user.should_not_see(kind=ui.label, content="New skill")
 
         _set(user, "Filter skills", "notes CLAUDE")
         await user.should_not_see("No skill matches")
@@ -125,6 +125,47 @@ def test_create_validates_filters_and_opens_the_detail(engine):
         await user.should_see("No skill matches the filter.")
         _set(user, "Filter skills", None)
         await user.should_not_see("No skill matches")
+
+    _browse(engine, scenario)
+
+
+def test_selection_keeps_the_filter_and_changes_only_the_detail(engine):
+    for target, name in (("claude", "alpha"), ("agents", "beta"), ("agents", "gamma")):
+        engine.skill_library.create(target, name, f"About `{name}` files", f"Body of {name}")
+
+    def current(user):
+        links = [e for e in user.client.elements.values() if isinstance(e, ui.link)]
+        return [e.props["href"] for e in links if e.props.get("aria-current") and "/skills/" in e.props["href"]]
+
+    async def scenario(user):
+        await user.open("/skills")
+        # The list groups by destination, and the preview is its first entry.
+        await user.should_see("Body of beta")
+        assert current(user) == ["/skills/agents/beta"]
+        _set(user, "Filter skills", "alpha")
+        await user.should_see("Body of alpha")
+        _set(user, "Filter skills", "a")
+        await user.should_see("Body of beta")
+        links = {e.id for e in user.client.elements.values() if isinstance(e, ui.link)}
+        gamma = _newest(user, ui.link, lambda e: e.props.get("href") == "/skills/agents/gamma")
+        UserInteraction(user, {gamma}, None).click()
+        await user.should_see("Body of gamma")
+        await user.should_not_see("Body of beta")
+        assert current(user) == ["/skills/agents/gamma"]
+        assert links == {e.id for e in user.client.elements.values() if isinstance(e, ui.link)}
+        user.find("← All skills").click()
+        await user.should_see("Body of beta")
+
+    _browse(engine, scenario)
+
+
+def test_tilde_fences_render_as_code(engine):
+    engine.skill_library.create("agents", "notes", "First", "~~~bash\nspec run\n~~~")
+
+    async def scenario(user):
+        await user.open("/skills/agents/notes")
+        await user.should_see("First")
+        assert _newest(user, ui.markdown, lambda e: True).content.strip() == "```bash\nspec run\n```"
 
     _browse(engine, scenario)
 
@@ -232,7 +273,7 @@ def test_import_preview_errors_and_confirmation(engine):
         UserInteraction(user, {upload}, None).trigger("rejected")
         assert "at most 10 MB" in user.notify.messages[-1]
         _press(user, "Cancel")
-        await user.should_not_see("Files (2)")
+        await user.should_not_see(kind=ui.label, content="Import a skill")
 
     _browse(engine, scenario)
 

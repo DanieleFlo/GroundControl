@@ -1,7 +1,7 @@
 ---
 id: overview:traceability
 category: overviews
-snapshot: 268212501f48
+snapshot: 3260ee4163d4
 summary: End-to-end links from specifications to code bindings and formal artifacts.
 ---
 
@@ -9,7 +9,7 @@ summary: End-to-end links from specifications to code bindings and formal artifa
 
 # GroundControl — Traceability Report
 
-> Generated deterministically from GroundControl IR | Snapshot: `268212501f48`
+> Generated deterministically from GroundControl IR | Snapshot: `3260ee4163d4`
 
 
 | Spec | Kind | Policy | Code Bindings | Formal Refs |
@@ -95,7 +95,7 @@ summary: End-to-end links from specifications to code bindings and formal artifa
 | `S061` Audit reminders by time and weighted changes | `spec` | `mutable` | `groundcontrol.cli.commands.reminder.list_reminders` (resolved), `groundcontrol.cli.commands.reminder.show` (resolved), `groundcontrol.cli.commands.reminder.create` (resolved), `groundcontrol.cli.commands.reminder.edit` (resolved), `groundcontrol.cli.commands.reminder.postpone` (resolved), `groundcontrol.cli.commands.reminder.reset` (resolved), `groundcontrol.cli.commands.reminder.delete` (resolved), `groundcontrol.dashboard.pages.audits.register_audits_pages` (resolved), `groundcontrol.ir.audits.AuditSettings` (resolved), `groundcontrol.ir.audits.AuditActivity` (resolved), `groundcontrol.ir.audits.AuditReminder` (resolved), `groundcontrol.ir.audits.ChangeItem` (resolved), `groundcontrol.ir.audits.ChangeEntry` (resolved), `groundcontrol.ir.audits.ChangeBaseline` (resolved), `groundcontrol.services.audits.parse_moment` (resolved), `groundcontrol.services.audits.AuditReminderService` (resolved), `groundcontrol.services.change_points.file_points` (resolved), `groundcontrol.services.change_points.spec_points` (resolved), `groundcontrol.services.change_points.score_changes` (resolved), `groundcontrol.services.change_points.fingerprint_sources` (resolved), `groundcontrol.storage.audits.AuditStore` (resolved), `groundcontrol.storage.local.LocalDatabase` (resolved), `src/groundcontrol/dashboard/assets/css/audits.css` (resolved) | THM074, THM075, THM076, THM077 |
 | `S062` Browser regression script for explorers fails on the committed version | `spec` | `approval_required` | - | THM084 |
 | `S063` Skill library management from the dashboard | `spec` | `mutable` | `groundcontrol.services.skill_library.is_windows_device` (resolved), `groundcontrol.services.skill_library.name_problem` (resolved), `groundcontrol.services.skill_library.description_problem` (resolved), `groundcontrol.services.skill_library.instructions_problem` (resolved), `groundcontrol.services.skill_library.skill_problems` (resolved), `groundcontrol.services.skill_library.compose_skill` (resolved), `groundcontrol.services.skill_library.SkillLibraryService` (resolved), `groundcontrol.services.skill_import.SkillPackage` (resolved), `groundcontrol.services.skill_import.read_skill_upload` (resolved), `groundcontrol.dashboard.pages.skills.register_skills_pages` (resolved), `src/groundcontrol/dashboard/assets/css/skills.css` (resolved) | THM078, THM079 |
-| `S064` One catalog, style and behavior for dashboard actions | `spec` | `mutable` | `ActionRole` (resolved), `ActionKind` (resolved), `Action` (resolved), `action_button` (resolved), `src/groundcontrol/dashboard/assets/css/actions.css` (resolved) | FM011, THM080, THM081, THM082 |
+| `S064` One catalog, style and behavior for dashboard actions | `spec` | `mutable` | `ActionRole` (resolved), `ActionKind` (resolved), `Action` (resolved), `action_button` (resolved), `src/groundcontrol/dashboard/assets/css/actions.css` (resolved), `src/groundcontrol/dashboard/assets/js/action_button.js` (resolved) | FM011, THM080, THM081, THM082 |
 | `S065` One outcome table for the CLI and the dashboard | `spec` | `approval_required` | `Outcome` (resolved) | FM011, THM083 |
 | `S066` Create nothing when spec formal create fails on a link | `spec` | `approval_required` | `SpecificationService.create_node` (resolved) | THM085 |
 | `T001` Python-to-Lean 4 Differential Conformance Test Suite | `test` | `mutable` | - | - |

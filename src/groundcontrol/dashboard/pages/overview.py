@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from nicegui import run, ui
 
+from groundcontrol.config.conventions import ActionKind
+from groundcontrol.dashboard.actions import action_button
 from groundcontrol.dashboard.layout import app_shell, loading_page, preview_heading, status_badge
 from groundcontrol.dashboard.pages.overview_flows import render_flows_overview
 from groundcontrol.dashboard.pages.overview_history import render_verification_history
@@ -28,17 +30,8 @@ def register_overview_page() -> None:
                     subtitle_lbl = ui.label("").classes("text-xs gc-muted font-mono")
 
                 with ui.row().classes("gap-2"):
-                    ui.button(
-                        "Approvals",
-                        icon="fact_check",
-                        on_click=lambda: ui.navigate.to("/approvals"),
-                    ).props("outline no-caps color=indigo size=sm")
-
-                    ui.button(
-                        "Verification",
-                        icon="verified",
-                        on_click=lambda: ui.navigate.to("/verification"),
-                    ).props("unelevated no-caps color=indigo size=sm")
+                    for label, target in (("Approvals", "/approvals"), ("Verification", "/verification")):
+                        action_button(ActionKind.view, lambda to=target: ui.navigate.to(to), label=label)
 
             body_box = ui.column().classes("w-full gap-3")
 
@@ -93,10 +86,9 @@ def register_overview_page() -> None:
                                         f"Ungrounded Lean artifacts: {', '.join(formal_cov['ungrounded_formal']) or 'None'}"
                                     ).classes("text-xs font-mono gc-muted")
 
-                                ui.button(
-                                    "Inspect Tree",
-                                    on_click=lambda: ui.navigate.to("/specs"),
-                                ).props("outline no-caps color=negative size=sm")
+                                action_button(
+                                    ActionKind.view, lambda: ui.navigate.to("/specs"), label="Inspect Tree"
+                                )
 
                     # Separate KPI cards (never collapsed into a single correctness percentage)
 

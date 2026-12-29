@@ -270,7 +270,7 @@ def test_skeletons_match_route_before_handshake(tmp_path: Path) -> None:
                 "/workflows": ["gc-placeholder-diagram"],
                 "/flows": ["gc-placeholder-flow-table", "gc-loading-strip", "gc-placeholder-diagram"],
                 "/audits": ["gc-placeholder-tasks"],
-                "/skills": ["gc-placeholder-tasks"],
+                "/skills": ["gc-master-pane", "gc-placeholder-document"],
                 "/tasks/T1": ["gc-placeholder-diagram", "gc-placeholder-activity"],
                 "/docs": ["gc-fields-tabs", "gc-master-pane", "gc-placeholder-document"],
                 "/search": ["gc-fields-search"],

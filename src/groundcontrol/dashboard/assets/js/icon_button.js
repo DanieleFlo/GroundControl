@@ -1,8 +1,8 @@
-/* Accessible icon-only button shared by the Todo and Project Flow components. */
+/* Icon-only button for editor and media tools, which are not actions of the catalog (S064). It has the same shape. */
 
 export const IconButton = {
   props: ["label", "icon"],
-  template: `<button class="td-icon" type="button" :aria-label="label" :title="label">
+  template: `<button class="gc-action gc-action-quiet gc-action-compact" type="button" :aria-label="label" :title="label">
     <svg v-if="icon==='eraser'" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"
       fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
       <path d="M8 20 2 14 14 2 22 10 12 20H8ZM7 9 15 17M12 20H22"/>

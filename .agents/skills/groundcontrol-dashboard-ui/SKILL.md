@@ -23,10 +23,10 @@ This skill applies **only** to developing GroundControl's own NiceGUI frontend (
 
 ## 3. Buttons: One Function, One Look (`S064`)
 
-- In Python create every button with `action_button(ActionKind.<kind>, on_click, ...)` from `dashboard/actions.py`. In JavaScript use the classes `gc-action gc-action-<role>` or `IconButton`. Never call `ui.button` in a page and never add a page-specific button style.
+- In Python create every button with `action_button(ActionKind.<kind>, on_click, ...)` from `dashboard/actions.py`. In JavaScript use `<action-button kind="<kind>">` from `action_button.js`, which reads the same catalog. `IconButton` is only for editor and media tools that are not catalog actions. Never call `ui.button` in a page and never add a page-specific button style.
 - The kind says what the button does, and decides style, icon and read-only behavior. `label` only names the object, as in "Delete Flow".
 - If no kind fits, add it to `config/conventions.py` and `formal/GroundControl/Uniformity.lean` together.
-- `tests/test_uniformity.py` counts the older buttons by file. When you migrate one, lower its count; never raise it.
+- `tests/test_uniformity.py` fails for every other button, except the structural controls listed there by name.
 
 ## 4. Bounded Viewport Layouts & Pagination (`S007`)
 

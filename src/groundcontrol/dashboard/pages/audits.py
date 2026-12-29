@@ -8,6 +8,8 @@ from typing import Any
 
 from nicegui import ui
 
+from groundcontrol.config.conventions import ActionKind
+from groundcontrol.dashboard.actions import action_button
 from groundcontrol.dashboard.layout import app_shell, loading_page, status_badge
 from groundcontrol.dashboard.state import get_context
 
@@ -22,20 +24,10 @@ def _required(message: str) -> dict[str, Callable[[Any], bool]]:
     return {message: lambda value: bool(value.strip() if isinstance(value, str) else value)}
 
 
-def _button(label: str, on_click: Callable[[], Any], *, icon: str | None = None, primary: bool = False) -> ui.button:
-    # Omit Quasar's default primary color class so semantic tokens own the palette.
-    tone = " gc-audit-primary" if primary else ""
-    return (
-        ui.button(label, icon=icon, on_click=lambda: on_click(), color=None)
-        .props("unelevated no-caps dense size=sm padding='4px 10px'")
-        .classes(f"gc-audit-button{tone}")
-    )
-
-
-def _dialog_actions(cancel: Callable[[], Any], label: str, apply: Callable[[], Any]) -> None:
+def _dialog_actions(cancel: Callable[[], Any], kind: ActionKind, label: str, apply: Callable[[], Any]) -> None:
     with ui.row().classes("w-full justify-end gap-2"):
-        _button("Cancel", cancel)
-        _button(label, apply, primary=True)
+        action_button(ActionKind.cancel, lambda: cancel())
+        action_button(kind, lambda: apply(), label=label)
 
 
 def _render_limit(done: float, limit: int, unit: str) -> None:
@@ -91,30 +83,31 @@ class _AuditActions:
         self.refresh()
         return True
 
-    def button(self, label: str, icon: str, on_click: Callable[[], Any], *, primary: bool = False) -> ui.button:
-        control = _button(label, on_click, icon=icon, primary=primary)
-        if self.ctx.read_only:
-            control.disable()
-        return control
+    def button(self, kind: ActionKind, on_click: Callable[[], Any], label: str | None = None) -> ui.button:
+        return action_button(kind, lambda: on_click(), label=label, read_only=self.ctx.read_only)
 
     def copy_button(self, key: str) -> None:
-        ui.button(
-            icon="content_copy",
-            on_click=lambda: (ui.clipboard.write(key), ui.notify(f"{key} copied", type="positive")),
-            color=None,
-        ).classes("gc-audit-copy").props(f'flat round dense size=sm aria-label="Copy ID {key}"').tooltip(f"Copy {key}")
+        action_button(
+            ActionKind.copy,
+            lambda: (ui.clipboard.write(key), ui.notify(f"{key} copied", type="positive")),
+            label=f"Copy ID {key}",
+            icon_only=True,
+        )
 
-    def _confirm(self, title: str, text: str, action: str, apply: Callable[[], Any]) -> None:
+    def _confirm(
+        self, title: str, text: str, kind: ActionKind, action: str, apply: Callable[[], Any]
+    ) -> None:
         with self.dialogs, ui.dialog(value=True) as dialog, ui.card().classes("gc-card p-4"):
             dialog.on_value_change(lambda e: None if e.value else dialog.delete())
             ui.label(title).classes("text-base font-bold gc-heading")
             ui.label(text).classes("text-sm gc-muted")
-            _dialog_actions(dialog.close, action, lambda: (apply(), dialog.close()))
+            _dialog_actions(dialog.close, kind, action, lambda: (apply(), dialog.close()))
 
     def confirm_reset(self, row: dict) -> None:
         self._confirm(
             f"Reset {row['id']}?",
             "Days and change points restart from zero.",
+            ActionKind.reset,
             "Reset timer",
             lambda: self._apply(
                 lambda audits: audits.reset(row["id"], row["revision"], actor="dashboard"),
@@ -130,7 +123,7 @@ class _AuditActions:
                 ui.navigate.to("/audits")
 
         self._confirm(
-            f"Delete {row['id']}?", f"“{row['title']}” and its history are removed.", "Delete", apply
+            f"Delete {row['id']}?", f"“{row['title']}” and its history are removed.", ActionKind.delete, "Delete", apply
         )
 
     def _postpone(self, row: dict, until: str | datetime) -> bool:
@@ -152,11 +145,11 @@ class _AuditActions:
                 if date.validate() and self._postpone(row, date.value):
                     dialog.close()
 
-            _dialog_actions(dialog.close, "Postpone", save)
+            _dialog_actions(dialog.close, ActionKind.postpone, "Postpone", save)
 
     def timer_buttons(self, row: dict) -> None:
-        self.button("Reset timer", "restart_alt", lambda: self.confirm_reset(row))
-        with self.button("Postpone", "snooze", lambda: None), ui.menu():
+        self.button(ActionKind.reset, lambda: self.confirm_reset(row), "Reset timer")
+        with self.button(ActionKind.postpone, lambda: None), ui.menu():
             for label, days in _POSTPONE_DAYS.items():
                 ui.menu_item(
                     label,
@@ -218,7 +211,7 @@ class _AuditActions:
                 if done:
                     dialog.close()
 
-            _dialog_actions(dialog.close, "Save", save)
+            _dialog_actions(dialog.close, ActionKind.save, "Save", save)
 
 
 def _render_list(rows: list[dict], actions: _AuditActions) -> None:
@@ -229,7 +222,7 @@ def _render_list(rows: list[dict], actions: _AuditActions) -> None:
                 "A reminder suggests repeating an audit, such as a bug hunt or a security review, "
                 "after some days or enough changes."
             ).classes("text-sm gc-muted text-center")
-            actions.button("Create a reminder", "add", actions.open_form, primary=True)
+            actions.button(ActionKind.create, actions.open_form, "Create a reminder")
         return
     for row in rows:
         due = " gc-audit-due" if row["state"] == "due" else ""
@@ -268,8 +261,8 @@ def _render_detail(row: dict, actions: _AuditActions) -> None:
         with ui.element("div").classes("gc-audit-actions"):
             actions.copy_button(row["id"])
             actions.timer_buttons(row)
-            actions.button("Edit", "edit", lambda: actions.open_form(row))
-            actions.button("Delete", "delete", lambda: actions.confirm_delete(row))
+            actions.button(ActionKind.edit, lambda: actions.open_form(row))
+            actions.button(ActionKind.delete, lambda: actions.confirm_delete(row))
     with ui.element("div").classes("gc-audit-detail"):
         with ui.card().classes("gc-card p-4"):
             ui.label("Prompt").classes("text-sm font-bold gc-heading")
@@ -335,7 +328,7 @@ def register_audits_pages() -> None:
                     if reminder_id:
                         ui.link("← All reminders", "/audits").classes("gc-link text-xs")
                 actions = _AuditActions(refresh, ui.element("div"))
-                actions.button("New reminder", "add", actions.open_form, primary=True)
+                actions.button(ActionKind.create, actions.open_form, "New reminder")
             content = ui.column().classes("w-full gap-3")
             refresh()
             live.on_change(refresh)

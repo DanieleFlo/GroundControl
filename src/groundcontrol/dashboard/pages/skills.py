@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable
 from typing import Any
 
@@ -32,8 +33,36 @@ _ORIGIN_TONES = {
 }
 
 
-def _url(row: dict) -> str:
-    return f"/skills/{row['target']}/{row['folder']}"
+# The Markdown renderer knows only backtick fences.
+_TILDE_FENCE = re.compile(r"^( {0,3})(~{3,})", re.MULTILINE)
+_INLINE_CODE = re.compile(r"`([^`]+)`")
+
+# A plain click selects in place; with a modifier key, or while disconnected, the link opens as usual.
+_SELECT_JS = (
+    "(e) => { if (e.ctrlKey || e.metaKey || e.shiftKey || !window.socket?.connected) return; "
+    "e.preventDefault(); emit(); }"
+)
+
+# Only the list scrolls, so that the page itself stays where it is.
+_REVEAL_JS = """
+const list = document.querySelector(".gc-skill-items");
+const item = list?.querySelector("[aria-current]");
+if (item) {
+  const outer = list.getBoundingClientRect(), inner = item.getBoundingClientRect();
+  if (inner.top < outer.top || inner.bottom > outer.bottom) list.scrollTop += inner.top - outer.top - 8;
+}
+"""
+
+_DROP_ZONE = """
+<q-btn flat no-caps class="gc-skill-drop" icon="upload_file" @click="props.pickFiles">
+  <span>Choose a SKILL.md or .zip, or drop it here</span>
+  <q-uploader-add-trigger />
+</q-btn>
+"""
+
+
+def _url(target: str, name: str) -> str:
+    return f"/skills/{target}/{name}"
 
 
 def _file_size(size: int) -> str:
@@ -48,6 +77,14 @@ def _render_files(files: list[dict]) -> None:
             ui.label(f"{_file_size(file['size'])}{note}").classes("gc-muted gc-tabular")
 
 
+def _render_description(text: str) -> None:
+    """Show a description as plain text, with its `inline code` in a code style."""
+    with ui.element("p").classes("text-sm gc-skill-description"):
+        for index, part in enumerate(_INLINE_CODE.split(text)):
+            if part:
+                ui.label(part).classes("gc-skill-code" if index % 2 else "")
+
+
 def _destination_select() -> ui.select:
     return ui.select(SKILL_FOLDERS, value="agents", label="Destination").props("outlined dense").classes("w-full")
 
@@ -55,9 +92,12 @@ def _destination_select() -> ui.select:
 class _SkillActions:
     """Buttons and dialogs that change skills."""
 
-    def __init__(self, refresh: Callable[[], None], dialogs: ui.element) -> None:
+    def __init__(
+        self, refresh: Callable[[], None], select: Callable[[str, str], None], dialogs: ui.element
+    ) -> None:
         self.ctx = get_context()
         self.refresh = refresh
+        self.select = select
         # Dialogs live outside the refreshed content, so a live change never closes an open form.
         self.dialogs = dialogs
 
@@ -94,12 +134,16 @@ class _SkillActions:
     def open_create(self) -> None:
         dialog, card = self._dialog("New skill", persistent=True)
         with card:
-            name = ui.input("Name", placeholder="release-notes", validation=name_problem)
-            description = ui.textarea("Description", validation=description_problem).props(
-                f"autogrow counter maxlength={MAX_DESCRIPTION}"
+            name = ui.input("Name", validation=name_problem).props(
+                'autofocus hint="Lowercase letters, digits and hyphens, such as release-notes"'
             )
-            ui.label("Say what the skill does and when an agent should use it.").classes("text-xs gc-muted")
-            instructions = ui.textarea("Instructions (Markdown)", validation=instructions_problem)
+            description = ui.textarea("Description", validation=description_problem).props(
+                f"autogrow counter maxlength={MAX_DESCRIPTION} "
+                'hint="Say what the skill does and when an agent should use it"'
+            )
+            instructions = ui.textarea("Instructions (Markdown)", validation=instructions_problem).props(
+                'hint="The steps and rules that the agent follows"'
+            )
             controls = (name, description, instructions)
             for control in controls:
                 control.props("outlined dense").classes("w-full")
@@ -110,7 +154,7 @@ class _SkillActions:
                     return
                 values = (target.value, name.value, description.value, instructions.value)
                 if self._apply(lambda library: library.create(*values), f"{name.value} created"):
-                    ui.navigate.to(f"/skills/{target.value}/{name.value}")
+                    self.select(target.value, name.value)
                     dialog.close()
 
             self._dialog_actions(dialog, ActionKind.create, "Create", save)
@@ -157,7 +201,7 @@ class _SkillActions:
                 lambda library: library.delete(row["target"], row["folder"], row["digest"]),
                 f"{row['folder']} deleted",
             ):
-                ui.navigate.to("/skills")
+                self.select("", "")
 
         count = len(row["files"])
         lines = [
@@ -189,6 +233,7 @@ class _SkillActions:
                 if self._apply(
                     lambda library: library.install_bundled(target.value, name), f"{name} installed"
                 ):
+                    self.select(target.value, name)
                     dialog.close()
 
             self._dialog_actions(dialog, ActionKind.create, "Install", install)
@@ -215,12 +260,11 @@ class _SkillActions:
 
         with card:
             ui.label(
-                f"Choose a SKILL.md, or a .zip with one skill: at most {MAX_BYTES // 1024**2} MB and {MAX_FILES} "
-                "files. Import only from sources you trust, because agents follow these instructions."
+                f"A .zip holds one skill, with at most {MAX_FILES} files and {MAX_BYTES // 1024**2} MB. "
+                "Import only from sources you trust, because agents follow these instructions."
             ).classes("text-sm gc-muted")
             upload = (
                 ui.upload(
-                    label="SKILL.md or .zip",
                     auto_upload=True,
                     max_file_size=MAX_BYTES,
                     on_upload=choose,
@@ -229,6 +273,7 @@ class _SkillActions:
                 .props('accept=".md,.zip" flat bordered')
                 .classes("w-full gc-skill-upload")
             )
+            upload.add_slot("header", _DROP_ZONE)
             preview = ui.column().classes("w-full gap-2")
             with ui.row().classes("w-full justify-end") as footer:
                 self.button(ActionKind.cancel, "Cancel", dialog.close)
@@ -236,7 +281,7 @@ class _SkillActions:
     def _render_package(self, package: SkillPackage, dialog: ui.dialog) -> None:
         """Show what would be installed, and install it only on request."""
         ui.label(package.name).classes("font-semibold gc-heading")
-        ui.label(package.description).classes("text-sm gc-heading gc-skill-text")
+        _render_description(package.description)
         with ui.expansion("Instructions").classes("w-full gc-expansion"):
             ui.label(package.instructions).classes("text-xs font-mono gc-heading gc-skill-text")
         files = package.listing()
@@ -246,23 +291,26 @@ class _SkillActions:
 
         def install() -> None:
             if self._apply(lambda library: library.add(target.value, package.files), f"{package.name} imported"):
-                ui.navigate.to(f"/skills/{target.value}/{package.name}")
+                self.select(target.value, package.name)
                 dialog.close()
 
         self._dialog_actions(dialog, ActionKind.save, "Import skill", install)
 
 
-def _render_meta(row: dict) -> None:
-    """Show origin, path and problems in the same way in the list and in the detail."""
-    with ui.element("div").classes("gc-skill-meta"):
-        ui.badge(row["origin"].upper(), color=None).classes(
-            f"text-[11px] font-semibold px-2 py-0.5 {_ORIGIN_TONES[row['origin']]}"
-        )
-        ui.label(row["path"]).classes("text-xs font-mono gc-muted gc-skill-text")
-    if row["linked"]:
-        ui.label("Reached through a link: change it in its original folder.").classes("text-xs gc-muted")
+def _origin_badge(row: dict) -> None:
+    ui.badge(row["origin"].upper(), color=None).classes(
+        f"text-[11px] font-semibold px-2 py-0.5 {_ORIGIN_TONES[row['origin']]}"
+    )
+
+
+def _render_problems(row: dict) -> None:
     for problem in row["problems"]:
         ui.label(problem).classes("text-xs gc-text-danger gc-skill-text")
+
+
+def _matches(row: dict, query: str) -> bool:
+    text = f"{row['name']} {row['path']} {row['origin']} {row['description']}".casefold()
+    return all(word in text for word in query.casefold().split())
 
 
 def _render_empty(actions: _SkillActions) -> None:
@@ -271,78 +319,180 @@ def _render_empty(actions: _SkillActions) -> None:
         ui.label("A skill gives agents instructions for one kind of work, loaded only when needed.").classes(
             "text-sm gc-muted text-center"
         )
-        with ui.row().classes("gap-2"):
+        with ui.row().classes("gap-2 justify-center"):
             actions.button(ActionKind.create, "Create a skill", actions.open_create)
             actions.button(ActionKind.upload, "Import a skill", actions.open_import)
 
 
-def _render_list(data: dict, query: str, actions: _SkillActions) -> None:
-    if data["agents_outdated"]:
-        with ui.element("div").classes("gc-card gc-skill-notice").props('role="status"'):
-            ui.label("AGENTS.md does not list the current skills.").classes("text-sm gc-heading")
-            ui.link("Regenerate it in Docs & Reports", "/docs").classes("gc-link text-sm")
-    if not data["skills"]:
-        _render_empty(actions)
-    words = query.casefold().split()
-    rows = [
-        row
-        for row in data["skills"]
-        if all(word in f"{row['name']} {row['path']} {row['origin']} {row['description']}".casefold() for word in words)
-    ]
+def _render_notice() -> ui.element:
+    with ui.element("div").classes("gc-card gc-skill-notice").props('role="status"') as notice:
+        ui.label("AGENTS.md does not list the current skills.").classes("text-sm gc-heading")
+        ui.link("Regenerate it in Docs & Reports", "/docs").classes("gc-link text-sm")
+    return notice
+
+
+def _render_item(row: dict, actions: _SkillActions) -> ui.link:
+    target, folder = row["target"], row["folder"]
+    link = ui.link(target=_url(target, folder)).classes("gc-skill-item")
+    link.on("click", lambda: actions.select(target, folder), js_handler=_SELECT_JS)
+    with link:
+        with ui.element("div").classes("gc-skill-item-head"):
+            ui.label(row["name"]).classes("text-sm gc-skill-title")
+            _origin_badge(row)
+        ui.label(row["description"].replace("`", "")).classes("text-xs gc-muted gc-skill-summary")
+        _render_problems(row)
+    return link
+
+
+def _render_list(data: dict, query: str, actions: _SkillActions) -> dict[tuple[str, str], ui.link]:
+    """Show the skills that match, and return the link of each one."""
+    links: dict[tuple[str, str], ui.link] = {}
+    rows = [row for row in data["skills"] if _matches(row, query)]
     if data["skills"] and not rows:
         ui.label("No skill matches the filter.").classes("text-sm gc-muted")
-    for row in rows:
-        with ui.element("div").classes("gc-card gc-skill-row"):
-            ui.link(row["name"], _url(row)).classes("gc-link gc-skill-title")
-            ui.label(row["description"]).classes("text-sm gc-heading gc-skill-text")
-            _render_meta(row)
+    for target, folder in SKILL_FOLDERS.items():
+        group = [row for row in rows if row["target"] == target]
+        if group:
+            ui.label(f"{folder} ({len(group)})").classes("text-xs font-mono gc-muted")
+        for row in group:
+            links[target, row["folder"]] = _render_item(row, actions)
     if data["missing"]:
-        ui.label("Bundled skills not installed").classes("text-sm font-bold gc-heading mt-2")
+        ui.label("Bundled skills not installed").classes("text-xs font-bold gc-muted mt-2")
     for item in data["missing"]:
-        with ui.element("div").classes("gc-card gc-skill-row gc-skill-row-action"):
+        with ui.element("div").classes("gc-card gc-skill-missing"):
             with ui.element("div"):
-                ui.label(item["name"]).classes("gc-heading gc-skill-title")
-                ui.label(item["description"]).classes("text-xs gc-muted gc-skill-text")
-            actions.button(ActionKind.create, "Install", lambda name=item["name"]: actions.open_install(name)).props(
+                ui.label(item["name"]).classes("text-sm gc-heading gc-skill-title")
+                ui.label(item["description"].replace("`", "")).classes("text-xs gc-muted gc-skill-summary")
+            actions.button(ActionKind.add, "Install", lambda name=item["name"]: actions.open_install(name)).props(
                 f'aria-label="Install {item["name"]}"'
             )
+    return links
 
 
 def _render_detail(row: dict, actions: _SkillActions) -> None:
-    with ui.element("div").classes("gc-card gc-skill-row"):
-        ui.label(row["name"]).classes("text-lg gc-heading gc-skill-title")
-        ui.label(row["description"]).classes("text-sm gc-heading gc-skill-text")
-        _render_meta(row)
-        if not row["linked"]:
+    with ui.element("div").classes("gc-card gc-skill-panel"):
+        with ui.element("div").classes("gc-skill-panel-head"):
             with ui.element("div").classes("gc-skill-meta"):
-                actions.button(ActionKind.edit, "Edit", lambda: actions.open_edit(row))
-                if row["origin"] == "modified":
-                    actions.button(ActionKind.reset, "Restore", lambda: actions.confirm_restore(row))
-                actions.button(ActionKind.delete, "Delete", lambda: actions.confirm_delete(row))
-    with ui.element("div").classes("gc-skill-detail"):
-        with ui.card().classes("gc-card p-4 min-w-0"):
-            ui.label("Instructions").classes("text-sm font-bold gc-heading")
-            ui.markdown(row["instructions"], extras=["tables", "fenced-code-blocks"], sanitize=True).classes(
-                "w-full gc-heading gc-skill-markdown"
-            )
-        with ui.card().classes("gc-card p-4 min-w-0"):
-            ui.label("Files").classes("text-sm font-bold gc-heading")
-            _render_files(row["files"])
+                ui.label(row["name"]).classes("text-lg gc-heading gc-skill-title").props('role="heading" aria-level="2"')
+                _origin_badge(row)
+            if not row["linked"]:
+                with ui.element("div").classes("gc-skill-meta"):
+                    actions.button(ActionKind.edit, "Edit", lambda: actions.open_edit(row))
+                    if row["origin"] == "modified":
+                        actions.button(ActionKind.reset, "Restore", lambda: actions.confirm_restore(row))
+                    actions.button(ActionKind.delete, "Delete", lambda: actions.confirm_delete(row))
+        _render_description(row["description"])
+        ui.label(row["path"]).classes("text-xs font-mono gc-muted gc-skill-text")
+        if row["linked"]:
+            ui.label("Reached through a link: change it in its original folder.").classes("text-xs gc-muted")
+        _render_problems(row)
+        if len(row["files"]) > 1:
+            with ui.expansion(f"Files ({len(row['files'])})").classes("w-full gc-expansion"):
+                _render_files(row["files"])
+    with ui.element("div").classes("gc-card gc-skill-panel"):
+        instructions = _TILDE_FENCE.sub(lambda match: match[1] + "`" * len(match[2]), row["instructions"])
+        ui.markdown(instructions, extras=["tables", "fenced-code-blocks"], sanitize=True).classes(
+            "w-full gc-skill-markdown"
+        )
 
 
-def _load(engine: Any, target: str, name: str) -> dict | None:
-    """Return the data of the list, of one skill, or None when it does not exist."""
-    library = engine.skill_library
-    if not name:
-        return {
-            "skills": library.list_skills(),
-            "missing": library.missing_bundled(),
-            "agents_outdated": engine.wiki.agents_skills_outdated(),
-        }
+def _load_skill(library: Any, target: str, name: str) -> dict | None:
     try:
         return library.show(target, name)
     except ValueError:
         return None
+
+
+class _SkillBrowser:
+    """The list beside the selected skill. Without a selection, a wide screen previews the first one."""
+
+    def __init__(self, target: str, name: str) -> None:
+        self.ctx = get_context()
+        self.selected = (target, name)
+        self.shown: dict[str, Any] = {}
+
+    def build(self) -> None:
+        self.actions = _SkillActions(self.refresh, self.select, ui.element("div").classes("hidden"))
+        with ui.row().classes("items-center justify-between w-full gap-2"):
+            with ui.column().classes("gap-0"):
+                ui.label("Skills").classes("text-2xl font-bold gc-heading")
+                ui.label("Instructions that agents load for one kind of work.").classes("text-xs gc-muted")
+            with ui.row().classes("gap-2"):
+                self.actions.button(ActionKind.upload, "Import skill", self.actions.open_import)
+                self.actions.button(ActionKind.create, "New skill", self.actions.open_create)
+        self.notice = _render_notice()
+        with ui.element("div").classes("gc-skill-split") as self.split:
+            with ui.element("div").classes("gc-skill-side"):
+                self.search = (
+                    ui.input("Filter skills", on_change=self.refresh)
+                    .props("outlined dense clearable debounce=200")
+                    .classes("w-full")
+                )
+                self.items = ui.element("div").classes("gc-skill-items")
+            with ui.element("div").classes("gc-skill-view"):
+                ui.link("← All skills", "/skills").classes("gc-link text-sm gc-skill-back").on(
+                    "click", lambda: self.select("", ""), js_handler=_SELECT_JS
+                )
+                self.detail = ui.element("div").classes("gc-skill-detail")
+        # The address changes without a page load, so Back and Forward load the page of their address.
+        ui.run_javascript("window.addEventListener('popstate', () => location.reload())")
+        self.refresh()
+
+    def select(self, target: str, name: str) -> None:
+        """Show one skill, or only the list when the name is empty, and give it its own address."""
+        self.selected = (target, name)
+        ui.navigate.history.push(_url(target, name) if name else "/skills")
+        ui.run_javascript("window.scrollTo(0, 0)")
+        self.refresh()
+
+    def _changed(self, part: str, state: object) -> bool:
+        """Tell whether a part of the page shows other data, so that an unchanged part is left alone."""
+        if part in self.shown and self.shown[part] == state:
+            return False
+        self.shown[part] = state
+        return True
+
+    def refresh(self) -> None:
+        engine = self.ctx.engine()
+        skills = sorted(engine.skill_library.list_skills(), key=lambda row: list(SKILL_FOLDERS).index(row["target"]))
+        data = {"skills": skills, "missing": engine.skill_library.missing_bundled()}
+        query = self.search.value or ""
+        preview = next(((r["target"], r["folder"]) for r in skills if _matches(r, query)), ("", ""))
+        chosen = bool(self.selected[1])
+        target, name = self.selected if chosen else preview
+        if chosen or not skills:
+            self.split.classes("gc-skill-open")
+        else:
+            self.split.classes(remove="gc-skill-open")
+        outdated = engine.wiki.agents_skills_outdated()
+        self.notice.set_visibility(outdated)
+        if self._changed("items", (data, query)):
+            self.items.clear()
+            with self.items:
+                self.links = _render_list(data, query, self.actions)
+        self._mark(target, name)
+        row = _load_skill(engine.skill_library, target, name) if name else None
+        if self._changed("detail", (row, name, bool(skills))):
+            self.detail.clear()
+            with self.detail:
+                self._render_view(row, name, bool(skills))
+
+    def _mark(self, target: str, name: str) -> None:
+        """Mark the shown skill without rendering the list again, which would lose its scroll position."""
+        for key, link in self.links.items():
+            if key == (target, name):
+                link.props('aria-current="page"')
+            else:
+                link.props(remove="aria-current")
+        ui.run_javascript(_REVEAL_JS)
+
+    def _render_view(self, row: dict | None, name: str, installed: bool) -> None:
+        if row:
+            _render_detail(row, self.actions)
+        elif name:
+            ui.label(f"Skill {name} was not found in {self.selected[0]}.").classes("gc-muted gc-skill-gone")
+        elif not installed:
+            _render_empty(self.actions)
 
 
 def register_skills_pages() -> None:
@@ -352,43 +502,7 @@ def register_skills_pages() -> None:
     @ui.page("/skills/{target}/{name}")
     @loading_page
     def skills_page(target: str = "", name: str = "") -> None:
-        ctx = get_context()
-        shown: dict[str, Any] = {}
-        search: ui.input | None = None
-
-        def refresh() -> None:
-            query = (search.value or "") if search else ""
-            state = (_load(ctx.engine(), target, name), query)
-            if shown.get("state") == state:
-                return
-            shown["state"] = state
-            data = state[0]
-            content.clear()
-            with content:
-                if data is None:
-                    ui.label(f"Skill {name} was not found in {target}.").classes("gc-muted")
-                elif name:
-                    _render_detail(data, actions)
-                else:
-                    _render_list(data, query, actions)
-
         with app_shell("/skills", "Skills") as live:
-            with ui.row().classes("items-center justify-between w-full gap-2"):
-                with ui.column().classes("gap-0"):
-                    ui.label("Skills").classes("text-2xl font-bold gc-heading")
-                    ui.label("Instructions that agents load for one kind of work.").classes("text-xs gc-muted")
-                    if name:
-                        ui.link("← All skills", "/skills").classes("gc-link text-xs")
-                actions = _SkillActions(refresh, ui.element("div"))
-                with ui.row().classes("gap-2"):
-                    actions.button(ActionKind.upload, "Import skill", actions.open_import)
-                    actions.button(ActionKind.create, "New skill", actions.open_create)
-            if not name:
-                search = (
-                    ui.input("Filter skills", on_change=refresh)
-                    .props("outlined dense clearable debounce=200")
-                    .classes("w-full gc-skill-filter")
-                )
-            content = ui.column().classes("w-full gap-3")
-            refresh()
-            live.on_change(refresh)
+            browser = _SkillBrowser(target, name)
+            browser.build()
+            live.on_change(browser.refresh)

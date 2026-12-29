@@ -7,7 +7,7 @@ revision: 1
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 268212501f48
+snapshot: 3260ee4163d4
 ---
 
 # THM074 — An audit reminder is due exactly when a limit is reached and it is not postponed

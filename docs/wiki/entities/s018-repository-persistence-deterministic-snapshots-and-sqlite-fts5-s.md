@@ -7,7 +7,7 @@ revision: 4
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 268212501f48
+snapshot: 3260ee4163d4
 ---
 
 # S018 — Repository Persistence, Deterministic Snapshots, and SQLite FTS5 Search Index

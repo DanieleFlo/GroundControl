@@ -1,7 +1,7 @@
 ---
 id: overview:governance
 category: overviews
-snapshot: 268212501f48
+snapshot: 3260ee4163d4
 summary: Protected specifications, inherited policies, and HITL approval history.
 ---
 
@@ -9,7 +9,7 @@ summary: Protected specifications, inherited policies, and HITL approval history
 
 # GroundControl — Governance Report
 
-> Generated deterministically from GroundControl IR | Snapshot: `268212501f48`
+> Generated deterministically from GroundControl IR | Snapshot: `3260ee4163d4`
 
 
 ## Protected Entities
@@ -170,6 +170,7 @@ summary: Protected specifications, inherited policies, and HITL approval history
 
 | ID | Category | Status | Title |
 |---|---|---|---|
+| `APR-100` | `spec_modification` | `approved` | Review requirement changes: spec S064: One catalog, style and behavior for dashboard actions |
 | `APR-099` | `agent_decision_request` | `approved` | [Suggestion/dx] Create nothing when spec formal create fails on a link |
 | `APR-098` | `spec_modification` | `approved` | Update spec S065: One outcome table for the CLI and the dashboard |
 | `APR-097` | `spec_modification` | `approved` | Update spec S015: Service Layer Architecture, Encapsulation, and Zero-Leak Boundaries |

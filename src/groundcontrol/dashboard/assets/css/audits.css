@@ -8,13 +8,6 @@
     padding: 0.9rem 1rem;
   }
   .gc-audit-due { box-shadow: inset 4px 0 0 var(--gc-warning); }
-  .gc-audit-button {
-    border: 1px solid var(--gc-primary);
-    background-color: var(--gc-surface);
-    color: var(--gc-primary-text);
-  }
-  .gc-audit-primary { background-color: var(--gc-primary); color: var(--gc-on-primary); }
-  .gc-audit-copy { color: var(--gc-primary-text); }
   .gc-audit-main { display: grid; gap: 0.5rem; min-inline-size: 0; }
   .gc-audit-title { font-weight: 600; overflow-wrap: anywhere; }
   .gc-audit-meta, .gc-audit-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.6rem; }
@@ -34,8 +27,5 @@
   .gc-toast-link { color: inherit; font-weight: 600; text-decoration: underline; margin-inline-start: 0.5rem; }
   @container main (max-width: 640px) {
     .gc-audit-row { grid-template-columns: minmax(0, 1fr); }
-  }
-  @media (pointer: coarse) {
-    .gc-audit-actions .q-btn { min-block-size: 2.5rem; min-inline-size: 2.5rem; }
   }
 }

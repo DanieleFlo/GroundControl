@@ -5,6 +5,8 @@ from __future__ import annotations
 from nicegui import run as ng_run
 from nicegui import ui
 
+from groundcontrol.config.conventions import ActionKind
+from groundcontrol.dashboard.actions import action_button
 from groundcontrol.dashboard.layout import (
     app_shell,
     loading_page,
@@ -127,12 +129,12 @@ def _verification_view(selected_run_id: str | None = None) -> None:
                     run_btn.enable()
 
             with ui.row().classes("items-center gap-3"):
-                run_btn = ui.button("Run Verification (`spec run`)", icon="play_arrow", on_click=trigger_run).props(
-                    "unelevated no-caps color=indigo"
+                run_btn = action_button(
+                    ActionKind.run,
+                    trigger_run,
+                    label="Run Verification (`spec run`)",
+                    read_only=ctx.read_only,
                 )
-                if ctx.read_only:
-                    run_btn.disable()
-                    run_btn.tooltip("Disabled in --read-only mode")
 
         chart_box = ui.column().classes("w-full")
         with ui.element("div").classes("gc-split-view"):

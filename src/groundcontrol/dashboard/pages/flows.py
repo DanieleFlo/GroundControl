@@ -22,7 +22,7 @@ _ELK_PATH = Path(__file__).resolve().parent.parent / "assets" / "js" / "vendor" 
 class _Flows(
     ui.element,
     component="../assets/js/flows.js",
-    dependencies=["../assets/js/icon_button.js"],
+    dependencies=["../assets/js/action_button.js"],
 ):
     """Mounted interactive Project Flows component using vendored ELK compound layout."""
 

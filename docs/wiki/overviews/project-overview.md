@@ -1,7 +1,7 @@
 ---
 id: overview:project-overview
 category: overviews
-snapshot: 268212501f48
+snapshot: 3260ee4163d4
 summary: High-level project summary, metrics, and architecture diagram.
 ---
 
@@ -9,7 +9,7 @@ summary: High-level project summary, metrics, and architecture diagram.
 
 # GroundControl — Overview Report
 
-> Generated deterministically from GroundControl IR | Snapshot: `268212501f48`
+> Generated deterministically from GroundControl IR | Snapshot: `3260ee4163d4`
 
 
 Machine-first infrastructure for AI-assisted software development with structured specs, Lean 4 formalization, continuous verification, HITL approvals, and NiceGUI dashboard.
@@ -19,11 +19,11 @@ Machine-first infrastructure for AI-assisted software development with structure
 | Dimension | Value |
 |---|---|
 | Specifications / Nodes | 169 |
-| Code Bindings | 392 |
+| Code Bindings | 393 |
 | Instructions | 17 |
 | Pending Approvals | 0 |
-| Last Run | R108 (PASSED) |
-| Last Verified Run | R108 |
+| Last Run | R110 (PASSED) |
+| Last Verified Run | R110 |
 
 ## Architecture Diagram
 

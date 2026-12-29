@@ -1,18 +1,107 @@
 {
   "created_at": "2026-12-29T11:02:19.969682Z",
-  "history": [],
+  "history": [
+    {
+      "approval_id": "APR-100",
+      "note": "",
+      "payload": {
+        "acceptance_criteria": [],
+        "assumptions": [
+          "Buttons that existed before this specification are counted as legacy until they are migrated."
+        ],
+        "constraints": [],
+        "intent": "Give every dashboard action one look and one behavior, chosen by what the action does and never by the page that shows it.",
+        "notes": {},
+        "out_of_scope": [
+          "Links, tabs, toggles and the drawing handles of the image editor."
+        ],
+        "requirements": [
+          {
+            "id": "R01",
+            "pattern": "ubiquitous",
+            "statement": "The dashboard SHALL have one closed catalog of action kinds (such as copy, retry, create, save, delete, cancel). Each kind MUST define exactly one role, one icon, one default English label and whether it changes data."
+          },
+          {
+            "id": "R02",
+            "pattern": "ubiquitous",
+            "statement": "Each role (primary, secondary, quiet, danger) SHALL have exactly one style, defined once in the shared stylesheet with semantic tokens and used by both NiceGUI and JavaScript buttons."
+          },
+          {
+            "id": "R03",
+            "pattern": "ubiquitous",
+            "statement": "Two buttons that perform the same kind of action SHALL have the same style and icon on every page. A label MAY name the object, as in `Delete Flow`."
+          },
+          {
+            "id": "R04",
+            "pattern": "ubiquitous",
+            "statement": "Two different action kinds MUST NOT share an icon, and only kinds that remove or refuse something SHALL use the danger role."
+          },
+          {
+            "id": "R05",
+            "pattern": "state_driven",
+            "statement": "WHILE the dashboard is read-only, every action that changes data SHALL be visible but disabled with the same explanation, and every other action SHALL stay enabled."
+          },
+          {
+            "id": "R06",
+            "pattern": "ubiquitous",
+            "statement": "New dashboard buttons MUST be created with the shared control in Python, or with its shared classes or `IconButton` in JavaScript. A page MUST NOT define its own button style."
+          },
+          {
+            "id": "R07",
+            "pattern": "unwanted",
+            "statement": "IF a dashboard file contains more buttons outside the shared control than its recorded legacy count, THEN the application tests SHALL fail and name the file. A legacy count MUST NOT increase."
+          },
+          {
+            "id": "R08",
+            "pattern": "optional",
+            "statement": "WHERE a button shows only an icon, it SHALL have an accessible name and a tooltip equal to its label."
+          }
+        ],
+        "scenarios": [
+          {
+            "and_also": [],
+            "given": "two pages that both let the user copy an ID",
+            "name": "Same function on two pages",
+            "then": "they have the same style, icon and behavior",
+            "when": "both buttons are created with the shared control"
+          },
+          {
+            "and_also": [],
+            "given": "a dashboard file whose legacy count is zero",
+            "name": "A page adds its own button style",
+            "then": "the application tests fail and name that file",
+            "when": "a button is added without the shared control"
+          },
+          {
+            "and_also": [],
+            "given": "a read-only dashboard with a delete button and a copy button",
+            "name": "Read-only mode",
+            "then": "delete is disabled with the shared explanation and copy is enabled",
+            "when": "the page opens"
+          }
+        ],
+        "spec_schema": "sdd-v1"
+      },
+      "policy": {
+        "mode": "mutable",
+        "reason": ""
+      },
+      "revision": 1,
+      "status": "active",
+      "timestamp": "2026-12-29T12:09:36.359684Z",
+      "title": "One catalog, style and behavior for dashboard actions"
+    }
+  ],
   "id": "S064",
   "kind": "spec",
   "payload": {
     "acceptance_criteria": [],
-    "assumptions": [
-      "Buttons that existed before this specification are counted as legacy until they are migrated."
-    ],
+    "assumptions": [],
     "constraints": [],
     "intent": "Give every dashboard action one look and one behavior, chosen by what the action does and never by the page that shows it.",
     "notes": {},
     "out_of_scope": [
-      "Links, tabs, toggles and the drawing handles of the image editor."
+      "Links, tabs, toggles, selectable rows and cards, favorite stars, the navigation menu toggle, drop zones, pin references, search results, the zoom, level and view controls of diagrams, and the drawing tools and handles of the image editor."
     ],
     "requirements": [
       {
@@ -23,7 +112,7 @@
       {
         "id": "R02",
         "pattern": "ubiquitous",
-        "statement": "Each role (primary, secondary, quiet, danger) SHALL have exactly one style, defined once in the shared stylesheet with semantic tokens and used by both NiceGUI and JavaScript buttons."
+        "statement": "Each role (primary, secondary, quiet, danger) SHALL have exactly one style, defined once in the shared stylesheet with semantic tokens and used by both NiceGUI and JavaScript buttons. Icon-only tool buttons SHALL have the same size and shape."
       },
       {
         "id": "R03",
@@ -38,22 +127,27 @@
       {
         "id": "R05",
         "pattern": "state_driven",
-        "statement": "WHILE the dashboard is read-only, every action that changes data SHALL be visible but disabled with the same explanation, and every other action SHALL stay enabled."
+        "statement": "WHILE the dashboard is read-only, every action that changes project data SHALL be disabled with the same explanation or hidden, and every other action, including a change of interface preferences, SHALL stay enabled."
       },
       {
         "id": "R06",
         "pattern": "ubiquitous",
-        "statement": "New dashboard buttons MUST be created with the shared control in Python, or with its shared classes or `IconButton` in JavaScript. A page MUST NOT define its own button style."
+        "statement": "Dashboard buttons MUST be created with the shared control in Python (`action_button`) or in JavaScript (`ActionButton`), and both MUST read the same catalog. A page MUST NOT define its own button style, and a tool button MUST NOT use the icon of a catalog action."
       },
       {
         "id": "R07",
         "pattern": "unwanted",
-        "statement": "IF a dashboard file contains more buttons outside the shared control than its recorded legacy count, THEN the application tests SHALL fail and name the file. A legacy count MUST NOT increase."
+        "statement": "IF a dashboard file contains a button outside the shared control that is not one of the controls excluded by name, THEN the application tests SHALL fail and name the file."
       },
       {
         "id": "R08",
         "pattern": "optional",
         "statement": "WHERE a button shows only an icon, it SHALL have an accessible name and a tooltip equal to its label."
+      },
+      {
+        "id": "R09",
+        "pattern": "optional",
+        "statement": "WHERE a button copies a prompt for an agent, it SHALL have the style of the copy action and MAY show the icon of that prompt, so that prompts next to each other can be told apart."
       }
     ],
     "scenarios": [
@@ -66,7 +160,7 @@
       },
       {
         "and_also": [],
-        "given": "a dashboard file whose legacy count is zero",
+        "given": "a dashboard page",
         "name": "A page adds its own button style",
         "then": "the application tests fail and name that file",
         "when": "a button is added without the shared control"
@@ -86,10 +180,10 @@
     "reason": ""
   },
   "provenance": "agent",
-  "revision": 1,
+  "revision": 2,
   "schema_version": 1,
   "scope": "groundcontrol.dashboard.actions",
   "status": "active",
   "title": "One catalog, style and behavior for dashboard actions",
-  "updated_at": "2026-12-29T11:02:19.969691Z"
+  "updated_at": "2026-12-29T12:09:36.359713Z"
 }

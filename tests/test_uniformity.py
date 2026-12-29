@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import ast
 import asyncio
+import json
 import re
 from collections import Counter
 from pathlib import Path
@@ -21,7 +22,7 @@ from groundcontrol.config.conventions import (
     Outcome,
 )
 from groundcontrol.dashboard.actions import READ_ONLY_HINT, action_button
-from groundcontrol.dashboard.assets.loader import load_dashboard_styles
+from groundcontrol.dashboard.assets.loader import load_dashboard_head_html, load_dashboard_styles
 
 ROOT = Path(__file__).resolve().parent.parent
 DASHBOARD = ROOT / "src/groundcontrol/dashboard"
@@ -29,27 +30,22 @@ CLI = ROOT / "src/groundcontrol/cli"
 LEAN = (ROOT / "formal/GroundControl/Uniformity.lean").read_text(encoding="utf-8")
 LEAN_CLI = (ROOT / "formal/GroundControl/Cli.lean").read_text(encoding="utf-8")
 
-# Buttons that existed before S064. Lower a count when you migrate a button; never raise one.
-LEGACY_BUTTONS = {
-    "assets/js/flows.js": 17,
-    "assets/js/todo_editor.js": 7,
-    "assets/js/todos.js": 35,
-    "layout.py": 4,
-    "pages/approvals.py": 4,
-    "pages/audits.py": 2,
-    "pages/complexity.py": 1,
-    "pages/docs.py": 3,
-    "pages/exclusions.py": 4,
-    "pages/lean.py": 2,
-    "pages/overview.py": 3,
-    "pages/overview_flows.py": 1,
-    "pages/overview_todos.py": 1,
-    "pages/search.py": 1,
-    "pages/settings.py": 2,
-    "pages/specifications.py": 2,
-    "pages/verification.py": 1,
-    "pages/workflows.py": 1,
+# Controls that S064 excludes by name, because they are not actions of the catalog: selectable rows and
+# cards, favorites, tabs, the diagram viewport, drop zone, pins, search results and drawing handles.
+STRUCTURAL_CLASSES = {
+    "gc-flow-btn",
+    "gc-flow-card",
+    "gc-flow-row-open",
+    "gc-flow-star",
+    "td-dropzone",
+    "td-flow-step",
+    "td-handle",
+    "td-option",
+    "td-pin-insert",
+    "td-zoom",
 }
+# The navigation menu toggle of the header.
+STRUCTURAL_PYTHON = {"layout.py": 1}
 
 # (command, error code, exit code) that differed from the shared table before S065. Never add one.
 LEGACY_EXIT_CODES = {
@@ -79,9 +75,9 @@ def _unshared_buttons(root: Path) -> dict[str, int]:
     """Count buttons made without the shared control in Python and JavaScript files."""
     counts = {p: len(_calls(p, "ui.button")) for p in root.rglob("*.py") if p.name != "actions.py"}
     for path in root.rglob("*.js"):
-        if "vendor" not in path.parts and path.name != "icon_button.js":
+        if "vendor" not in path.parts and path.name not in ("action_button.js", "icon_button.js"):
             tags = _JS_BUTTON.findall(path.read_text(encoding="utf-8"))
-            counts[path] = sum("gc-action-" not in tag for tag in tags)
+            counts[path] = sum(STRUCTURAL_CLASSES.isdisjoint(re.findall(r"[\w-]+", tag)) for tag in tags)
     return {path.relative_to(root).as_posix(): n for path, n in counts.items() if n}
 
 
@@ -114,16 +110,35 @@ def _lean_cases(source: str, definition: str) -> dict[str, str]:
 
 
 def test_no_new_button_outside_the_shared_control() -> None:
-    assert _unshared_buttons(DASHBOARD) == LEGACY_BUTTONS
+    assert _unshared_buttons(DASHBOARD) == STRUCTURAL_PYTHON
 
 
 def test_a_new_page_button_is_detected(tmp_path: Path) -> None:
     (tmp_path / "page.py").write_text("ui.button('Copy')\naction_button(ActionKind.copy, f)\n", encoding="utf-8")
     (tmp_path / "page.js").write_text(
-        '`<button :disabled="a > b">Go</button><button class="gc-action gc-action-quiet">Copy</button>`',
+        '`<button :disabled="a > b">Go</button><button class="td-option">Todo</button>`',
         encoding="utf-8",
     )
     assert _unshared_buttons(tmp_path) == {"page.py": 1, "page.js": 1}
+
+
+def test_catalog_icons_are_not_used_for_other_functions() -> None:
+    """A drawing tool with the icon of an action, such as delete, must use the shared control instead."""
+    catalog = {action.icon for action in ACTIONS.values()}
+    for path in (DASHBOARD / "assets/js").glob("*.js"):
+        tags = re.findall(r"""<icon-button\b(?:"[^"]*"|[^">])*>""", path.read_text(encoding="utf-8"))
+        shown = {icon for tag in tags for icon in re.findall(r"""\bicon="(?:[^"]*')?(\w+)""", tag)}
+        assert catalog.isdisjoint(shown), path.name
+
+
+def test_javascript_gets_the_catalog_from_python() -> None:
+    raw = re.search(r"window\.GC_ACTIONS = (\{.*\});", load_dashboard_head_html())
+    assert json.loads(raw[1]) == {kind: action._asdict() for kind, action in ACTIONS.items()}
+    source = (DASHBOARD / "assets/js/action_button.js").read_text(encoding="utf-8")
+    assert "window.GC_ACTIONS[this.kind]" in source
+    for path in (DASHBOARD / "assets/js").glob("*.js"):
+        kinds = re.findall(r"""<action-button\b[^>]*?\bkind="(\w+)\"""", path.read_text(encoding="utf-8"))
+        assert set(kinds) <= set(ACTIONS), path.name
 
 
 def test_no_new_divergent_exit_code(tmp_path: Path) -> None:

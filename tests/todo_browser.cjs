@@ -946,7 +946,7 @@ async function smoke() {
     assert.equal(await page.getByLabel("Search mode").inputValue(), "hybrid");
     const top = async (loc) => Math.round((await loc.boundingBox()).y);
     assert(Math.abs((await top(search)) - (await top(button("Search")))) < 5);
-    await click("＋ New Todo");
+    await click("New Todo");
     await page.getByPlaceholder("What needs to change?").fill("Save button overlaps keyboard");
     await click("Create Todo");
     await detailHeader(page, click);
@@ -1010,11 +1010,11 @@ async function smoke() {
     await click("Agent Plan");
     await page.getByLabel("Problem", { exact: true }).fill("Problem for keyboard");
     await page.getByLabel("Expected outcome", { exact: true }).fill("Outcome for keyboard");
-    await click("＋ Add task");
+    await click("Add task");
     await page.getByLabel("Task title", { exact: true }).fill("Adjust footer");
     await page.getByLabel("Acceptance criteria", { exact: true }).fill("Save visible");
     await page.getByLabel("Verification", { exact: true }).fill("Check phone");
-    await click("＋ Add subtask");
+    await click("Add subtask");
     await page.getByLabel("Subtask title", { exact: true }).fill("Verify viewport");
     await page.getByLabel("Add evidence").selectOption({ index: 1 });
     await click("Save draft");

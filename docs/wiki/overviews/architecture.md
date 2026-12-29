@@ -1,7 +1,7 @@
 ---
 id: overview:architecture
 category: overviews
-snapshot: 268212501f48
+snapshot: 3260ee4163d4
 summary: Domains, modules, components, and architectural decisions.
 ---
 
@@ -9,7 +9,7 @@ summary: Domains, modules, components, and architectural decisions.
 
 # GroundControl — Architecture Report
 
-> Generated deterministically from GroundControl IR | Snapshot: `268212501f48`
+> Generated deterministically from GroundControl IR | Snapshot: `3260ee4163d4`
 
 
 ## Components & Decisions

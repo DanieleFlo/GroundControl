@@ -1,3 +1,4 @@
+import { ActionButton } from "action_button";
 import { IconButton } from "icon_button";
 import { TodoEditor } from "todo_editor";
 import { pinPosition } from "todo_canvas";
@@ -57,17 +58,17 @@ const PRIORITIES = [
 const PRIORITY_FILTERS = [{ value: "", label: "All priorities" }, ...PRIORITIES];
 
 const NoteSize = {
-  components: { IconButton },
+  components: { ActionButton },
   props: { fieldId: String, compact: Boolean },
   emits: ["toggle"],
-  template: `<icon-button class="td-note-size" :aria-controls="fieldId" :aria-expanded="!compact"
+  template: `<action-button class="td-note-size" icon-only :aria-controls="fieldId" :aria-expanded="!compact"
     :label="compact ? 'Expand text note' : 'Collapse text note'"
-    :icon="compact ? 'expand_more' : 'expand_less'"
+    :kind="compact ? 'expand' : 'collapse'"
     @mousedown.prevent @click="$emit('toggle')"/>`,
 };
 
 export default {
-  components: { IconButton, TodoEditor, NoteSize },
+  components: { ActionButton, IconButton, TodoEditor, NoteSize },
   template: `<main class="td" :class="{'td-dragging': dragging && canDrop}"
     @click="followPin" @paste="paste" @dragenter="dragEnter" @dragover="dragOver" @dragleave="dragLeave" @drop.prevent="dropFiles">
   <div v-if="dragging && canDrop" class="td-drop-overlay" role="status" aria-live="polite">
@@ -77,24 +78,24 @@ export default {
     </div>
   </div>
   <div v-if="error" role="alert" class="td-alert">{{error}}
-    <button v-if="failed" @click="retry">Retry upload</button>
-    <button @click="error=priorityError=''">Dismiss</button>
+    <action-button kind="retry" v-if="failed" label="Retry upload" @click="retry"/>
+    <action-button kind="cancel" label="Dismiss" @click="error=priorityError=''"/>
   </div>
   <template v-if="!todoid">
     <div class="td-row">
       <div class="td-fill"><h1>Todos</h1><p>Capture feedback, plan changes and track outcomes.</p></div>
-      <button class="primary" v-if="!readonly" @click="$refs.create.showModal();$nextTick(()=>$refs.title.focus())">＋ New Todo</button>
+      <action-button kind="create" v-if="!readonly" label="New Todo" @click="$refs.create.showModal();$nextTick(()=>$refs.title.focus())"/>
     </div>
     <dialog ref="create"><form @submit.prevent="create">
       <h2>New Todo</h2>
       <input ref="title" v-model.trim="title" placeholder="What needs to change?" aria-label="Todo title" required>
-      <div class="td-row"><button type="button" @click="$refs.create.close()">Cancel</button>
-      <button class="primary" :disabled="!title || busy">Create Todo</button></div>
+      <div class="td-row"><action-button kind="cancel" @click="$refs.create.close()"/>
+      <action-button kind="create" type="submit" label="Create Todo" :disabled="!title || busy"/></div>
     </form></dialog>
     <form class="td-card td-search" @submit.prevent="load(0,true)">
       <div class="td-query">
         <input ref="query" v-model="query" placeholder="Search notes, annotations and plans" aria-label="Search Todos">
-        <icon-button v-if="query" label="Clear search" icon="close" @click="query='';$refs.query.focus()"/>
+        <action-button kind="cancel" icon-only v-if="query" label="Clear search" @click="query='';$refs.query.focus()"/>
       </div>
       <select aria-label="Filter by state" v-model="filter" @change="load(0,true)">
         <option value="">All states</option><option v-for="s in states" :value="s">{{label(s)}}</option>
@@ -103,8 +104,8 @@ export default {
         <option v-for="p in priorityFilters" :key="p.value" :value="p.value">{{p.label}}</option>
       </select>
       <select aria-label="Search mode" v-model="mode" @change="load(0,true)"><option value="hybrid">Hybrid</option><option value="lexical">Keywords</option><option value="semantic">Semantic</option></select>
-      <button class="primary">Search</button>
-      <icon-button v-if="searched" icon="cleaning_services" label="Reset search" @click="resetSearch"/>
+      <action-button kind="search" type="submit"/>
+      <action-button kind="reset" icon-only v-if="searched" label="Reset search" @click="resetSearch"/>
     </form>
     <small v-if="result.fallback_reason">Keyword search · {{result.fallback_reason}}</small>
     <p role="status" class="td-visually-hidden">{{notice}}</p>
@@ -143,15 +144,15 @@ export default {
       </details>
     </template>
     <div class="td-row" v-if="result.count>50">
-      <button :disabled="!offset" @click="load(offset-50)">Previous</button>
+      <action-button kind="previous" :disabled="!offset" @click="load(offset-50)"/>
       {{offset+1}}–{{offset+result.items.length}} of {{result.count}}
-      <button :disabled="offset+50>=result.count" @click="load(offset+50)">Next</button>
+      <action-button kind="next" :disabled="offset+50>=result.count" @click="load(offset+50)"/>
     </div>
   </template>
   <template v-else-if="todo">
     <header class="td-heading">
       <div class="td-row td-navigation">
-        <button class="td-back" @click="back"><span class="material-icons" aria-hidden="true">arrow_back</span>Back to Todos</button>
+        <action-button kind="previous" label="Back to Todos" @click="back"/>
         <code>{{todo.id}}</code>
         <span v-if="todo.state!=='new'" class="td-badge" :class="'is-' + todo.state">{{label(todo.state)}}</span>
         <small role="status" class="td-revision td-end">
@@ -163,18 +164,16 @@ export default {
           <input v-if="editing && !locked" ref="rename" v-model="newTitle" aria-label="Title"
             @keydown.enter.prevent="finishTitle" @keydown.esc="editing=false" @blur="finishTitle">
           <h1 v-else>{{todo.title}}</h1>
-          <icon-button v-if="!locked" label="Edit title" icon="edit" @click="editTitle"/>
+          <action-button kind="edit" icon-only v-if="!locked" label="Edit title" @click="editTitle"/>
         </div>
         <div class="td-row td-end">
-          <button v-if="!readonly && todo.state=='completed'" @click="act('reopen')">Reopen</button>
-          <button v-if="!readonly && todo.state=='planned' && allTasksDone" :disabled="!!todo.completion_blocked" @click="act('complete')">Mark completed</button>
+          <action-button kind="reset" v-if="!readonly && todo.state=='completed'" label="Reopen" @click="act('reopen')"/>
+          <action-button kind="complete" v-if="!readonly && todo.state=='planned' && allTasksDone" :disabled="!!todo.completion_blocked" @click="act('complete')"/>
           <div class="td-row td-actions">
-            <button class="td-copy" aria-label="Copy task" title="Copy Todo ID and title for chat"
-              @mousedown="editing && $event.preventDefault()" @click="copyTask">
-              <span class="material-icons" aria-hidden="true">{{copied?'check':'content_copy'}}</span>
-              <span>{{copied?'Copied':'Copy task'}}</span>
-            </button>
-            <icon-button v-if="!locked" class="td-danger" label="Delete Todo" icon="delete_outline"
+            <action-button kind="copy" class="td-copy" :done="copied" :label="copied?'Copied':'Copy task'"
+              aria-label="Copy task" title="Copy Todo ID and title for chat"
+              @mousedown="editing && $event.preventDefault()" @click="copyTask"/>
+            <action-button kind="delete" icon-only v-if="!locked" label="Delete Todo"
               :disabled="busy" @click="$refs.deletion.showModal()"/>
           </div>
         </div>
@@ -185,22 +184,22 @@ export default {
       <h2 id="td-copy-title">{{manualCopyTitle}}</h2>
       <p>Clipboard access is unavailable. Copy the selected text below.</p>
       <textarea readonly ref="reference" aria-label="Task reference" :value="manualCopyText"></textarea>
-      <button @click="$refs.manualCopy.close()">Close</button>
+      <action-button kind="cancel" label="Close" @click="$refs.manualCopy.close()"/>
     </dialog>
     <dialog ref="deletion" aria-labelledby="delete-title">
       <h2 id="delete-title">Delete {{todo.id}}?</h2>
       <p>“{{todo.title}}” will be removed from Todos and search. A local archive keeps the record and files. Linked work stays unchanged.</p>
       <div class="td-row">
-        <button autofocus @click="$refs.deletion.close()">Cancel</button>
-        <button class="td-danger" :disabled="busy" @click="deleteTodo">Confirm deletion</button>
+        <action-button kind="cancel" autofocus @click="$refs.deletion.close()"/>
+        <action-button kind="delete" label="Confirm deletion" :disabled="busy" @click="deleteTodo"/>
       </div>
     </dialog>
     <div v-if="remote" class="td-alert">
       A newer revision is available. Local edits are preserved here.
-      <button @click="compare">Compare</button><button @click="reload">Reload saved copy</button>
-      <button v-if="pending.size" @click="reapply">Reapply local edits</button>
+      <action-button kind="preview" label="Compare" @click="compare"/><action-button kind="retry" label="Reload saved copy" @click="reload"/>
+      <action-button kind="save" v-if="pending.size" label="Reapply local edits" @click="reapply"/>
     </div>
-    <dialog ref="diff"><button @click="$refs.diff.close()">Close</button><div class="td-row"><pre class="td-fill">{{comparison}}</pre></div></dialog>
+    <dialog ref="diff"><action-button kind="cancel" label="Close" @click="$refs.diff.close()"/><div class="td-row"><pre class="td-fill">{{comparison}}</pre></div></dialog>
     <nav class="td-row td-tabs td-flow-bar td-card" aria-label="Todo workflow views">
       <button type="button" class="td-flow-step is-human" :aria-pressed="tab==='Notes'" @click="selectTab('Notes')">
         <span class="material-icons" aria-hidden="true">person</span>
@@ -216,14 +215,12 @@ export default {
           <span>Agent Plan</span>
           <span v-if="todo.review_changes" class="td-flow-dot" aria-hidden="true"></span>
         </button>
-        <button type="button" class="td-icon td-prompt-copy"
+        <action-button kind="copy" icon-only class="td-prompt-copy"
           :class="{'is-stale': todo.review_changes}"
-          :aria-label="promptButtonLabel"
+          :label="promptButtonLabel" :prompt-icon="promptIcon" :done="promptCopied"
           :title="promptButtonTitle"
           @mousedown="editing && $event.preventDefault()"
-          @click="copyAgentPrompt">
-          <span class="material-icons" aria-hidden="true">{{promptCopied ? 'check' : promptIcon}}</span>
-        </button>
+          @click="copyAgentPrompt"/>
       </div>
       <small v-if="todo.review_changes" class="td-flow-hint td-end">Notes updated · Review plan</small>
     </nav>
@@ -232,13 +229,13 @@ export default {
       <p>The block will be removed from these notes. This cannot be undone.</p>
       <p v-if="citedRemoval">The plan will keep its reference to the file.</p>
       <div class="td-row">
-        <button autofocus @click="$refs.removeBlock.close()">Cancel</button>
-        <button class="td-danger" @click="confirmRemoval">Confirm removal</button>
+        <action-button kind="cancel" autofocus @click="$refs.removeBlock.close()"/>
+        <action-button kind="delete" label="Confirm removal" @click="confirmRemoval"/>
       </div>
     </dialog>
     <div v-if="!locked && tab==='Notes'" class="td-add" role="group" aria-label="Add to notes">
       <div class="td-row td-add-actions">
-        <icon-button label="Add text" icon="post_add" @click="note"/>
+        <action-button kind="add" icon-only label="Add text" @click="note"/>
         <icon-button v-if="!stream" class="primary" label="Share tab" icon="screen_share" @click="share"/>
       </div>
       <input ref="files" type="file" hidden multiple accept="image/*,audio/*,video/*,text/plain,.md" @change="importFiles($event.target.files);$event.target.value=''">
@@ -254,7 +251,7 @@ export default {
               <icon-button label="Capture frame" icon="photo_camera" class="primary" @click="capture(false)"/>
               <icon-button label="Redact frame" icon="privacy_tip" @click="capture(true)"/>
               <icon-button :label="expanded?'Restore preview':'Expand preview'" :icon="expanded?'fullscreen_exit':'fullscreen'" @click="togglePreview"/>
-              <icon-button label="Stop sharing" icon="close" @click="stop"/>
+              <action-button kind="cancel" icon-only label="Stop sharing" @click="stop"/>
             </div>
             <div class="td-live-frame">
               <span class="td-live-badge" aria-label="Live screen sharing active">LIVE</span>
@@ -271,15 +268,15 @@ export default {
               <template v-if="!locked">
                 <icon-button :disabled="i===0" @click="move(i,i-1)" label="Move up" icon="arrow_upward"/>
                 <icon-button :disabled="i===todo.blocks.length-1" @click="move(i,i+1)" label="Move down" icon="arrow_downward"/>
-                <icon-button label="Duplicate" icon="content_copy" @click="duplicate(i)"/>
-                <icon-button label="Remove" icon="delete_outline" class="td-danger" @click="remove(i)"/>
+                <icon-button label="Duplicate" icon="library_add" @click="duplicate(i)"/>
+                <action-button kind="delete" icon-only label="Remove" @click="remove(i)"/>
               </template>
             </div>
             <template v-if="b.path">
               <div v-if="kind(b)=='image'" class="td-image">
                 <img :src="media(b.path)" :alt="altText(b)">
                 <span v-if="activePin && activePin.block===b.id" class="td-pin-focus" :style="activePin.style" aria-hidden="true"></span>
-                <icon-button v-if="!locked" label="Annotate" icon="edit" @click="annotate(b)"/>
+                <action-button kind="edit" icon-only v-if="!locked" label="Annotate" @click="annotate(b)"/>
               </div>
               <audio v-else-if="kind(b)=='audio'" controls preload="metadata" :src="media(b.path)"></audio>
               <video v-else controls preload="metadata" :src="media(b.path)"></video>
@@ -287,7 +284,7 @@ export default {
                 <icon-button v-if="!locked || b.alt.trim()" class="td-note-toggle"
                   :aria-pressed="isRaw(b)"
                   :label="isRaw(b) ? 'Show rendered description' : (locked ? 'View raw description' : 'Edit raw description')"
-                  :icon="isRaw(b) ? 'visibility' : (locked ? 'code' : 'edit')"
+                  :icon="isRaw(b) ? 'visibility' : 'code'"
                   @mousedown.prevent @click="toggleMarkdown(b)"/>
                 <div v-if="!isRaw(b)" class="td-note-rendered" v-html="markdown(b.alt)"></div>
                 <textarea v-else :id="'note-field-'+b.id" rows="6" :readonly="locked" v-model="b.alt"
@@ -309,7 +306,7 @@ export default {
               <icon-button class="td-note-toggle"
                 :aria-pressed="isRaw(b)"
                 :label="isRaw(b) ? 'Show rendered Markdown' : (locked ? 'View raw Markdown' : 'Edit raw Markdown')"
-                :icon="isRaw(b) ? 'visibility' : (locked ? 'code' : 'edit')"
+                :icon="isRaw(b) ? 'visibility' : 'code'"
                 @mousedown.prevent @click="toggleMarkdown(b)"/>
               <div v-if="!isRaw(b)" :id="'note-field-'+b.id" class="td-note-rendered" v-html="markdown(b.text)"></div>
               <textarea v-else :id="'note-field-'+b.id" v-model="b.text" rows="12" :readonly="locked" @input="dirty('edit')"
@@ -366,8 +363,8 @@ export default {
                 </div>
               </div>
               <div class="td-row" v-if="!locked">
-                <button @click="startEditPlan">Edit plan</button>
-                <button class="td-danger" @click="withdraw">Withdraw plan</button>
+                <action-button kind="edit" label="Edit plan" @click="startEditPlan"/>
+                <action-button kind="withdraw" label="Withdraw plan" @click="withdraw"/>
               </div>
             </article>
             <article v-for="(task,ti) in todo.plan.tasks" :key="task.id"
@@ -442,7 +439,7 @@ export default {
           <article v-else class="td-card td-plan-editor">
             <div class="td-row">
               <h2 class="td-fill">{{todo.plan ? 'Edit Plan · v' + todo.version : 'New Plan'}} {{todo.draft && !locked ? ' · Draft' : ''}}</h2>
-              <button v-if="todo.plan" @click="cancelEditPlan">Cancel edit</button>
+              <action-button kind="cancel" v-if="todo.plan" label="Cancel edit" @click="cancelEditPlan"/>
             </div>
             <label>Problem
               <textarea rows="4" aria-label="Problem" placeholder="Describe the overall problem" :readonly="locked" v-model="form.problem" @input="dirty('draft')"></textarea>
@@ -455,7 +452,7 @@ export default {
             </label>
             <div class="td-row">
               <h3 class="td-fill">Tasks ({{form.tasks.length}})</h3>
-              <button v-if="!locked" type="button" @click="addTask">＋ Add task</button>
+              <action-button kind="add" v-if="!locked" label="Add task" @click="addTask"/>
             </div>
             <div v-for="(task,ti) in form.tasks" :key="task.id + '-' + ti" class="td-card td-plan-task" :class="'is-' + task.status">
               <div class="td-row">
@@ -471,7 +468,7 @@ export default {
                 <template v-if="!locked">
                   <icon-button :disabled="ti===0" label="Move task up" icon="arrow_upward" @click="moveTask(ti,ti-1)"/>
                   <icon-button :disabled="ti===form.tasks.length-1" label="Move task down" icon="arrow_downward" @click="moveTask(ti,ti+1)"/>
-                  <icon-button class="td-danger" label="Remove task" icon="delete_outline" @click="form.tasks.splice(ti,1);dirty('draft')"/>
+                  <action-button kind="delete" icon-only label="Remove task" @click="form.tasks.splice(ti,1);dirty('draft')"/>
                 </template>
               </div>
               <textarea rows="2" aria-label="Task description" placeholder="Task description (optional)" v-model="task.description" :readonly="locked" @input="dirty('draft')"></textarea>
@@ -492,13 +489,13 @@ export default {
               <div class="td-subtasks">
                 <div class="td-row">
                   <small class="td-section-label td-fill">Subtasks ({{task.subtasks.length}})</small>
-                  <button v-if="!locked" type="button" @click="addSubtask(task)">＋ Add subtask</button>
+                  <action-button kind="add" v-if="!locked" label="Add subtask" @click="addSubtask(task)"/>
                 </div>
                 <div v-for="(sub,si) in task.subtasks" :key="sub.id + '-' + si" class="td-row">
                   <input type="checkbox" v-model="sub.done" :disabled="locked" @change="dirty('draft')">
                   <input class="td-subtask-id-input" aria-label="Subtask ID" v-model="sub.id" :readonly="locked" @input="dirty('draft')">
                   <input class="td-fill" aria-label="Subtask title" placeholder="Subtask title" v-model="sub.title" :readonly="locked" @input="dirty('draft')">
-                  <icon-button v-if="!locked" label="Remove subtask" icon="delete_outline" @click="task.subtasks.splice(si,1);dirty('draft')"/>
+                  <action-button kind="delete" icon-only v-if="!locked" label="Remove subtask" @click="task.subtasks.splice(si,1);dirty('draft')"/>
                 </div>
               </div>
             </div>
@@ -518,13 +515,13 @@ export default {
                   <option v-for="t in form.tasks" :value="t.id">{{t.id}}</option>
                 </select>
                 <input class="td-fill" :readonly="locked" placeholder="Caption" aria-label="Caption" v-model="ref.caption" @input="dirty('draft')">
-                <icon-button v-if="!locked" label="Remove evidence" icon="delete_outline" @click="form.evidence.splice(i,1);dirty('draft')"/>
+                <action-button kind="delete" icon-only v-if="!locked" label="Remove evidence" @click="form.evidence.splice(i,1);dirty('draft')"/>
               </div>
             </div>
             <div class="td-row" v-if="!locked">
-              <button class="primary" @click="publishPlan">Publish plan</button>
-              <button @click="dirty('draft');flush()">Save draft</button>
-              <button v-if="todo.plan" class="td-danger" @click="withdraw">Withdraw plan</button>
+              <action-button kind="publish" label="Publish plan" @click="publishPlan"/>
+              <action-button kind="save" label="Save draft" @click="dirty('draft');flush()"/>
+              <action-button kind="withdraw" v-if="todo.plan" label="Withdraw plan" @click="withdraw"/>
             </div>
           </article>
           <div class="td-plan-extras">
@@ -534,7 +531,7 @@ export default {
                 <input v-model.trim="linkId" aria-label="Find task or specification" placeholder="Search tasks and specifications by name or ID">
                 <div v-if="linkId" class="td-options">
                   <p v-if="!matches.length" role="status">No matching tasks or specifications.</p>
-                  <button v-for="opt in matches" :key="opt.id" :disabled="busy" @click="link(opt)">
+                  <button v-for="opt in matches" :key="opt.id" class="td-option" :disabled="busy" @click="link(opt)">
                     <code>{{opt.id}}</code> {{opt.name}}
                   </button>
                 </div>

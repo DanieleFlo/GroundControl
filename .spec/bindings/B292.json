@@ -6,13 +6,13 @@
   "id": "B292",
   "kind": "function",
   "language": "python",
-  "line_end": 175,
-  "line_start": 166,
+  "line_end": 177,
+  "line_start": 168,
   "path": "src/groundcontrol/dashboard/layout.py",
   "qualified_name": "groundcontrol.dashboard.layout.workflow_state_badge",
   "signature_hash": "2871e5ad03fc6a07260fe2e9f1033c67b13c5606dac5ba9fe9d1506f13763874",
   "source_hash": "d4d47dd69d8dbb603736cbb1e69ed0b5a956c7ae4c9d2e187104c5fb5b45dcb1",
   "spec_id": "S051",
   "status": "resolved",
-  "updated_at": "2026-12-29T09:47:43.124220Z"
+  "updated_at": "2026-12-29T11:45:20.407840Z"
 }

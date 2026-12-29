@@ -3,18 +3,18 @@ id: S064
 kind: spec
 category: entities
 scope: groundcontrol.dashboard.actions
-revision: 1
+revision: 2
 status: active
 effective_policy: mutable
 policy_source: S064
-snapshot: 268212501f48
+snapshot: 3260ee4163d4
 ---
 
 # S064 — One catalog, style and behavior for dashboard actions
 
 Give every dashboard action one look and one behavior, chosen by what the action does and never by the page that shows it.
 
-- **Kind:** `spec` | **Status:** `active` | **Revision:** `1`
+- **Kind:** `spec` | **Status:** `active` | **Revision:** `2`
 - **Scope:** `groundcontrol.dashboard.actions` | **Effective Policy:** `mutable` (from `S064`)
 
 ## Purpose
@@ -30,7 +30,7 @@ The dashboard SHALL have one closed catalog of action kinds (such as copy, retry
 
 ### Requirement: R02 (`ubiquitous`)
 
-Each role (primary, secondary, quiet, danger) SHALL have exactly one style, defined once in the shared stylesheet with semantic tokens and used by both NiceGUI and JavaScript buttons.
+Each role (primary, secondary, quiet, danger) SHALL have exactly one style, defined once in the shared stylesheet with semantic tokens and used by both NiceGUI and JavaScript buttons. Icon-only tool buttons SHALL have the same size and shape.
 
 ### Requirement: R03 (`ubiquitous`)
 
@@ -42,19 +42,23 @@ Two different action kinds MUST NOT share an icon, and only kinds that remove or
 
 ### Requirement: R05 (`state_driven`)
 
-WHILE the dashboard is read-only, every action that changes data SHALL be visible but disabled with the same explanation, and every other action SHALL stay enabled.
+WHILE the dashboard is read-only, every action that changes project data SHALL be disabled with the same explanation or hidden, and every other action, including a change of interface preferences, SHALL stay enabled.
 
 ### Requirement: R06 (`ubiquitous`)
 
-New dashboard buttons MUST be created with the shared control in Python, or with its shared classes or `IconButton` in JavaScript. A page MUST NOT define its own button style.
+Dashboard buttons MUST be created with the shared control in Python (`action_button`) or in JavaScript (`ActionButton`), and both MUST read the same catalog. A page MUST NOT define its own button style, and a tool button MUST NOT use the icon of a catalog action.
 
 ### Requirement: R07 (`unwanted`)
 
-IF a dashboard file contains more buttons outside the shared control than its recorded legacy count, THEN the application tests SHALL fail and name the file. A legacy count MUST NOT increase.
+IF a dashboard file contains a button outside the shared control that is not one of the controls excluded by name, THEN the application tests SHALL fail and name the file.
 
 ### Requirement: R08 (`optional`)
 
 WHERE a button shows only an icon, it SHALL have an accessible name and a tooltip equal to its label.
+
+### Requirement: R09 (`optional`)
+
+WHERE a button copies a prompt for an agent, it SHALL have the style of the copy action and MAY show the icon of that prompt, so that prompts next to each other can be told apart.
 
 ## Scenarios
 
@@ -64,7 +68,7 @@ WHERE a button shows only an icon, it SHALL have an accessible name and a toolti
 - **THEN** they have the same style, icon and behavior
 
 #### Scenario: A page adds its own button style
-- **GIVEN** a dashboard file whose legacy count is zero
+- **GIVEN** a dashboard page
 - **WHEN** a button is added without the shared control
 - **THEN** the application tests fail and name that file
 
@@ -73,13 +77,9 @@ WHERE a button shows only an icon, it SHALL have an accessible name and a toolti
 - **WHEN** the page opens
 - **THEN** delete is disabled with the shared explanation and copy is enabled
 
-## Assumptions
-
-- Buttons that existed before this specification are counted as legacy until they are migrated.
-
 ## Out Of Scope
 
-- Links, tabs, toggles and the drawing handles of the image editor.
+- Links, tabs, toggles, selectable rows and cards, favorite stars, the navigation menu toggle, drop zones, pin references, search results, the zoom, level and view controls of diagrams, and the drawing tools and handles of the image editor.
 
 ## Code Bindings
 
@@ -88,6 +88,7 @@ WHERE a button shows only an icon, it SHALL have an accessible name and a toolti
 - `B403` → `Action` in `src/groundcontrol/config/conventions.py` (`resolved`)
 - `B405` → `action_button` in `src/groundcontrol/dashboard/actions.py` (`resolved`)
 - `B406` → `src/groundcontrol/dashboard/assets/css/actions.css` in `src/groundcontrol/dashboard/assets/css/actions.css` (`resolved`)
+- `B410` → `src/groundcontrol/dashboard/assets/js/action_button.js` in `src/groundcontrol/dashboard/assets/js/action_button.js` (`resolved`)
 
 ## Outgoing Relations
 

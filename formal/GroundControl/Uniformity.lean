@@ -33,16 +33,17 @@ inductive ActionRole where
   deriving DecidableEq, Repr
 
 inductive ActionKind where
-  | create | save | run | approve | publish
-  | edit | revise | upload | reset | toggle | postpone
+  | create | save | run | approve | publish | search
+  | add | edit | revise | upload | reset | toggle | postpone | check | complete
   | view | preview | download
   | copy | retry | cancel | previous | next | expand | collapse
   | delete | reject | withdraw
   deriving DecidableEq, Repr
 
 def ActionKind.role : ActionKind → ActionRole
-  | .create | .save | .run | .approve | .publish => .primary
-  | .edit | .revise | .upload | .reset | .toggle | .postpone => .secondary
+  | .create | .save | .run | .approve | .publish | .search => .primary
+  | .add | .edit | .revise | .upload | .reset | .toggle | .postpone => .secondary
+  | .check | .complete => .secondary
   | .view | .preview | .download => .secondary
   | .copy | .retry | .cancel | .previous | .next | .expand | .collapse => .quiet
   | .delete | .reject | .withdraw => .danger
@@ -53,12 +54,16 @@ def ActionKind.icon : ActionKind → String
   | .run => "play_arrow"
   | .approve => "check"
   | .publish => "publish"
+  | .search => "search"
+  | .add => "playlist_add"
   | .edit => "edit"
   | .revise => "edit_note"
   | .upload => "upload_file"
   | .reset => "restart_alt"
   | .toggle => "power_settings_new"
   | .postpone => "schedule"
+  | .check => "health_and_safety"
+  | .complete => "done_all"
   | .view => "arrow_forward"
   | .preview => "preview"
   | .download => "download"
@@ -71,11 +76,11 @@ def ActionKind.icon : ActionKind → String
   | .collapse => "unfold_less"
   | .delete => "delete_outline"
   | .reject => "block"
-  | .withdraw => "undo"
+  | .withdraw => "unpublished"
 
 /-- What an action does to the project, in the terms of the read-only guard (`THM007`). -/
 def ActionKind.effect : ActionKind → DashboardAction
-  | .view | .preview | .download => .readView
+  | .search | .view | .preview | .download => .readView
   | .copy | .retry | .cancel | .previous | .next | .expand | .collapse => .readView
   | _ => .mutateState
 

@@ -403,47 +403,11 @@
     filter: brightness(1.07);
   }
 
-  .gc-flow-btn-danger {
-    background: var(--gc-danger-soft);
-    color: var(--gc-danger-text);
-    border-color: var(--gc-danger-border);
-  }
-
   .gc-flow-actions {
     display: flex;
     align-items: center;
     gap: 0.3rem;
     margin-inline-start: auto;
-  }
-
-  .gc-flow-page .gc-flow-actions > button {
-    width: 1.75rem;
-    height: 1.75rem;
-    padding: 0;
-  }
-
-  .gc-flow-page .td-icon {
-    display: inline-grid;
-    place-items: center;
-    flex-shrink: 0;
-    width: 2rem;
-    height: 2rem;
-    padding: 0;
-  }
-
-  .gc-flow-page .td-icon .material-icons {
-    font-size: 1.15rem;
-  }
-
-  .gc-flow-action {
-    background: var(--gc-primary-soft);
-    color: var(--gc-primary-text);
-    border-color: var(--gc-primary);
-  }
-
-  .gc-flow-action:hover {
-    background: var(--gc-primary);
-    color: var(--gc-on-primary);
   }
 
   .gc-flow-compare-row {

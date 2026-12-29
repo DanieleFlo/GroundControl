@@ -4,7 +4,9 @@ from __future__ import annotations
 
 from nicegui import ui
 
+from groundcontrol.config.conventions import ActionKind
 from groundcontrol.config.locales.preferences import REPORT_FORMATS, REPORT_VIEWS
+from groundcontrol.dashboard.actions import action_button
 from groundcontrol.dashboard.layout import app_shell, loading_page, status_badge
 from groundcontrol.dashboard.state import get_context
 
@@ -76,19 +78,13 @@ def register_docs_page() -> None:
                         render_lint_summary(rep)
                         redraw_wiki()
 
-                    compile_btn = ui.button(
-                        "Generate Docs & AGENTS.md" if cfg.manage_agents_md else "Generate Docs",
-                        icon="auto_stories",
-                        on_click=do_compile,
-                    ).props("unelevated no-caps color=indigo size=sm")
-                    lint_btn = ui.button("Lint Wiki", icon="health_and_safety", on_click=do_lint).props(
-                        "outline no-caps color=indigo size=sm"
+                    action_button(
+                        ActionKind.run,
+                        do_compile,
+                        label="Generate Docs & AGENTS.md" if cfg.manage_agents_md else "Generate Docs",
+                        read_only=ctx.read_only,
                     )
-                    if ctx.read_only:
-                        compile_btn.disable()
-                        compile_btn.tooltip("Disabled in --read-only mode")
-                        lint_btn.disable()
-                        lint_btn.tooltip("Disabled in --read-only mode")
+                    action_button(ActionKind.check, do_lint, label="Lint Wiki", read_only=ctx.read_only)
 
             lint_banner = ui.column().classes("w-full")
 
@@ -158,9 +154,7 @@ def register_docs_page() -> None:
                                 )
                                 ui.download(content.encode("utf-8"), filename)
 
-                            ui.button(
-                                "Download Export", icon="download", on_click=download_report
-                            ).props("unelevated no-caps color=indigo")
+                            action_button(ActionKind.download, download_report, label="Download Export")
 
                     preview_card = ui.card().classes("gc-card p-5 w-full")
 

@@ -108,7 +108,7 @@ assuming that any changes have been applied.
 
 ## Skills
 
-Open **Skills** at `/skills` to see the agent skills of the project. Each one is a folder with a `SKILL.md` in `.agents/skills/` or `.claude/skills/`; Claude Code reads the second one. The page shows whether a skill is custom, bundled with GroundControl, or bundled and modified, and names what makes a skill invalid.
+Open **Skills** at `/skills` to see the agent skills of the project. Each one is a folder with a `SKILL.md` in `.agents/skills/` or `.claude/skills/`; Claude Code reads the second one. The page shows whether a skill is custom, bundled with GroundControl, or bundled and modified, and names what makes a skill invalid. The list stays beside the selected skill; on a narrow screen you see one at a time.
 
 - **Create** a skill from a name (lowercase letters, digits and hyphens), a description and Markdown instructions.
 - **Import** a `SKILL.md`, or a `.zip` with one skill at its root or in one top folder, of at most 10 MB and 200 files. You see its content before you confirm. Nothing is executed, but agents follow imported instructions, so import only from sources you trust.

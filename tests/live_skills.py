@@ -81,12 +81,49 @@ def import_edit_and_delete(page, base, engine):
     page.wait_for_timeout(2500)
     assert "better" in source.input_value()
     button(page.get_by_role("dialog"), "Save").click()
-    expect(page.locator(".gc-skill-row").get_by_text("Draw better charts")).to_be_visible()
+    expect(page.locator(".gc-skill-panel").get_by_text("Draw better charts")).to_be_visible()
     button(page, "Delete").click()
     button(page.get_by_role("dialog"), "Delete").click()
     page.wait_for_url("**/skills")
+    expect(page.get_by_role("dialog")).to_have_count(0)
     names = [row["folder"] for row in engine.skill_library.list_skills()]
     assert "charts" not in names and "release-notes" in names
+
+
+def select_and_go_back(page, base, engine):
+    library = engine.skill_library
+    for number in range(12):
+        library.create("agents", f"sample-{number:02}", f"Sample {number}", f"Body {number}.")
+    page.goto(base + "/skills")
+    items = page.locator(".gc-skill-items")
+    item = page.locator("a.gc-skill-item", has_text="sample-11")
+    item.scroll_into_view_if_needed()
+    offset = items.evaluate("e => e.scrollTop")
+    assert offset > 0
+    item.click()
+    page.wait_for_url("**/skills/agents/sample-11")
+    expect(page.get_by_text("Body 11.")).to_be_visible()
+    expect(item).to_have_attribute("aria-current", "page")
+    page.wait_for_timeout(300)
+    assert items.evaluate("e => e.scrollTop") == offset
+    page.locator("a.gc-skill-item", has_text="sample-10").click()
+    expect(page.get_by_text("Body 10.")).to_be_visible()
+    page.go_back()
+    expect(page.get_by_text("Body 11.")).to_be_visible()
+    expect(item).to_be_in_viewport()
+
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.goto(base + "/skills")
+    expect(page.locator(".gc-skill-panel").first).to_be_hidden()
+    item.click()
+    expect(page.get_by_text("Body 11.")).to_be_visible()
+    expect(item).to_be_hidden()
+    page.get_by_role("link", name="All skills").click()
+    expect(item).to_be_visible()
+    page.set_viewport_size({"width": 1440, "height": 1000})
+    for number in range(12):
+        row = library.show("agents", f"sample-{number:02}")
+        library.delete("agents", row["folder"], row["digest"])
 
 
 def themes_and_narrow_screen(page, base, engine, shots):
@@ -111,7 +148,8 @@ def themes_and_narrow_screen(page, base, engine, shots):
                 if name == "import":
                     page.locator("input[type=file]").set_input_files(package())
                     expect(page.get_by_role("dialog").get_by_text("Draw charts")).to_be_visible()
-                page.wait_for_timeout(400)
+                # A focused label fades to its color after the dialog has opened.
+                page.wait_for_timeout(900 if action else 400)
                 assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), (name, width)
                 assert not (low := page.evaluate(LOW_CONTRAST)), (name, dark, width, low)
                 if shots:
@@ -143,6 +181,7 @@ def main():
                 page.on("pageerror", lambda exc: errors.append(str(exc)))
                 create_with_the_keyboard(page, base, engine)
                 import_edit_and_delete(page, base, engine)
+                select_and_go_back(page, base, engine)
                 themes_and_narrow_screen(page, base, engine, shots)
                 assert not errors, errors
                 browser.close()

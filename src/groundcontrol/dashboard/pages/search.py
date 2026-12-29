@@ -7,7 +7,9 @@ from urllib.parse import quote
 from nicegui import run as ng_run
 from nicegui import ui
 
+from groundcontrol.config.conventions import ActionKind
 from groundcontrol.config.locales.preferences import SEARCH_MODES
+from groundcontrol.dashboard.actions import action_button
 from groundcontrol.dashboard.layout import app_shell, loading_page, status_badge
 from groundcontrol.dashboard.state import get_context
 
@@ -82,12 +84,9 @@ def register_search_page() -> None:
                     finally:
                         rebuild_btn.enable()
 
-                rebuild_btn = ui.button(
-                    "Rebuild RAG Index", icon="auto_awesome", on_click=rebuild_rag
-                ).props("outline no-caps color=indigo size=sm")
-                if ctx.read_only:
-                    rebuild_btn.disable()
-                    rebuild_btn.tooltip("Disabled in --read-only mode")
+                rebuild_btn = action_button(
+                    ActionKind.run, rebuild_rag, label="Rebuild RAG Index", read_only=ctx.read_only
+                )
 
             def refresh_rag_banner() -> None:
                 rag_status_box.clear()

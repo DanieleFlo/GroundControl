@@ -8,6 +8,8 @@ from typing import Any
 
 from nicegui import ui
 
+from groundcontrol.config.conventions import ActionKind
+from groundcontrol.dashboard.actions import action_button
 from groundcontrol.dashboard.layout import app_shell, loading_page, status_badge
 from groundcontrol.dashboard.state import get_context
 from groundcontrol.ir.models import NodeKind, NodeStatus
@@ -572,12 +574,8 @@ def _specs_view(selected_id: str | None = None) -> None:
                                     "text-[11px] font-bold uppercase gc-muted"
                                 )
                                 with ui.row().classes("items-center gap-1"):
-                                    ui.button("Expand all", on_click=tree_el.expand).props(
-                                        "flat dense no-caps size=xs"
-                                    )
-                                    ui.button("Collapse all", on_click=tree_el.collapse).props(
-                                        "flat dense no-caps size=xs"
-                                    )
+                                    action_button(ActionKind.expand, tree_el.expand)
+                                    action_button(ActionKind.collapse, tree_el.collapse)
                     else:
                         ui.label("No specifications created yet.").classes(
                             "text-xs gc-muted italic p-3"

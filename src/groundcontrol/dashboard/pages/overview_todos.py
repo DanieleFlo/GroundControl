@@ -4,7 +4,9 @@ from __future__ import annotations
 
 from nicegui import ui
 
+from groundcontrol.config.conventions import ActionKind
 from groundcontrol.config.ui.preferences import TASK_BATCH_SIZE
+from groundcontrol.dashboard.actions import action_button
 from groundcontrol.dashboard.components.progress_ring import render_progress_ring
 from groundcontrol.dashboard.layout import preview_heading
 from groundcontrol.dashboard.state import get_context
@@ -98,7 +100,7 @@ def render_todo_feed(live) -> None:
             rows = ui.column().classes("w-full gap-0")
         with ui.row().classes("w-full items-center justify-between"):
             count = ui.label("").classes("text-xs gc-muted").props('role="status"')
-            retry = ui.button("Retry", on_click=lambda: retry_read()).props("flat no-caps dense")
+            retry = action_button(ActionKind.retry, lambda: retry_read())
             retry.set_visibility(False)
 
     def render_divider(label: str) -> None:

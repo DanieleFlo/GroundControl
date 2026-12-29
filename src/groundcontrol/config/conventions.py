@@ -26,12 +26,16 @@ class ActionKind(StrEnum):
     run = "run"
     approve = "approve"
     publish = "publish"
+    search = "search"
+    add = "add"
     edit = "edit"
     revise = "revise"
     upload = "upload"
     reset = "reset"
     toggle = "toggle"
     postpone = "postpone"
+    check = "check"
+    complete = "complete"
     view = "view"
     preview = "preview"
     download = "download"
@@ -62,12 +66,17 @@ ACTIONS: dict[ActionKind, Action] = {
     ActionKind.run: Action(ActionRole.primary, "play_arrow", "Run", True),
     ActionKind.approve: Action(ActionRole.primary, "check", "Approve", True),
     ActionKind.publish: Action(ActionRole.primary, "publish", "Publish", True),
+    ActionKind.search: Action(ActionRole.primary, "search", "Search", False),
+    # `add` puts a row or block into the open form; `create` makes a record of its own.
+    ActionKind.add: Action(ActionRole.secondary, "playlist_add", "Add", True),
     ActionKind.edit: Action(ActionRole.secondary, "edit", "Edit", True),
     ActionKind.revise: Action(ActionRole.secondary, "edit_note", "Request changes", True),
     ActionKind.upload: Action(ActionRole.secondary, "upload_file", "Import", True),
     ActionKind.reset: Action(ActionRole.secondary, "restart_alt", "Reset", True),
     ActionKind.toggle: Action(ActionRole.secondary, "power_settings_new", "Enable or disable", True),
     ActionKind.postpone: Action(ActionRole.secondary, "schedule", "Postpone", True),
+    ActionKind.check: Action(ActionRole.secondary, "health_and_safety", "Check", True),
+    ActionKind.complete: Action(ActionRole.secondary, "done_all", "Mark completed", True),
     ActionKind.view: Action(ActionRole.secondary, "arrow_forward", "Open", False),
     ActionKind.preview: Action(ActionRole.secondary, "preview", "Preview", False),
     ActionKind.download: Action(ActionRole.secondary, "download", "Download", False),
@@ -80,7 +89,7 @@ ACTIONS: dict[ActionKind, Action] = {
     ActionKind.collapse: Action(ActionRole.quiet, "unfold_less", "Collapse all", False),
     ActionKind.delete: Action(ActionRole.danger, "delete_outline", "Delete", True),
     ActionKind.reject: Action(ActionRole.danger, "block", "Reject", True),
-    ActionKind.withdraw: Action(ActionRole.danger, "undo", "Withdraw", True),
+    ActionKind.withdraw: Action(ActionRole.danger, "unpublished", "Withdraw", True),
 }
 
 

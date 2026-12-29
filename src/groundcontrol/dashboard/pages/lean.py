@@ -40,6 +40,14 @@ def _render_formal_item(
         ui.label(node.title).classes("text-xs font-semibold gc-heading mt-0.5 leading-snug")
 
 
+def _artifact_link(artifact: dict[str, Any], on_select: Any) -> None:
+    """Link to another artifact; a plain click shows it in place and keeps the current filters."""
+    key = artifact["id"]
+    ui.link(f"{key} — {artifact['title']}", f"/lean/{key}").classes(
+        "gc-link text-xs font-semibold"
+    ).on("click.prevent", lambda: on_select(key))
+
+
 def _render_formal_detail(detail: dict[str, Any], *, on_select: Any) -> None:
     node = detail["node"]
     payload = node.get("payload", {})
@@ -101,12 +109,7 @@ def _render_formal_detail(detail: dict[str, Any], *, on_select: Any) -> None:
                         )
                     for dep in detail["depends_on"]:
                         with ui.row().classes("items-center justify-between w-full gap-1"):
-                            ui.button(
-                                f"{dep['id']} — {dep['title']}",
-                                on_click=lambda cid=dep["id"]: on_select(cid),
-                            ).props("flat dense no-caps align=left size=xs").classes(
-                                "gc-link font-semibold text-left"
-                            )
+                            _artifact_link(dep, on_select)
                             status_badge(dep["role"])
 
                 # Column B: Used By Downstream Lean Artifacts
@@ -122,12 +125,7 @@ def _render_formal_detail(detail: dict[str, Any], *, on_select: Any) -> None:
                         with ui.column().classes("w-full gap-1 gc-scroll-pane-sm"):
                             for user_art in detail["used_by"]:
                                 with ui.row().classes("items-center justify-between w-full gap-1"):
-                                    ui.button(
-                                        f"{user_art['id']} — {user_art['title']}",
-                                        on_click=lambda cid=user_art["id"]: on_select(cid),
-                                    ).props("flat dense no-caps align=left size=xs").classes(
-                                        "gc-link font-semibold text-left"
-                                    )
+                                    _artifact_link(user_art, on_select)
                                     status_badge(user_art["role"])
 
                 # Column C: Formalized Specifications & Conformance Tests

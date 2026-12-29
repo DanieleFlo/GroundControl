@@ -1,18 +1,18 @@
 {
-  "ast_hash": "9a89ffe162e6afe4984dd8975827660c159708e1ce8f32a695bcb869caa7c50b",
+  "ast_hash": "b0db474b5917e7026de92e099fb52faea93faf7d51b7339b25fd792832bb26f4",
   "candidates": [],
   "coverage": "direct",
   "dependency_mode": "conservative",
   "id": "B321",
   "kind": "function",
   "language": "python",
-  "line_end": 96,
-  "line_start": 42,
+  "line_end": 97,
+  "line_start": 44,
   "path": "src/groundcontrol/dashboard/pages/overview_flows.py",
   "qualified_name": "groundcontrol.dashboard.pages.overview_flows.render_flows_overview",
   "signature_hash": "56ba7f9523be10a7986da347d4829bc123e03bec6551855627ba0dfd4d7c0cc6",
-  "source_hash": "3b2a3dbf594a6b89aeb4b14056ca7df2eb2409f1ad8e5f6f86775315b3f2a921",
+  "source_hash": "0e865a12edc21db14670850b407619d57c40590fddc9454ef73478bd353c8da3",
   "spec_id": "S054",
   "status": "resolved",
-  "updated_at": "2026-12-28T20:44:47.729867Z"
+  "updated_at": "2026-12-29T11:45:20.515207Z"
 }

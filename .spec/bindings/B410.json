@@ -1,0 +1,18 @@
+{
+  "ast_hash": "6bfdd0a09e78452552c1222ce0035688afc5c41df4128cefbe1e8841afa129aa",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B410",
+  "kind": "asset",
+  "language": "javascript",
+  "line_end": 29,
+  "line_start": 1,
+  "path": "src/groundcontrol/dashboard/assets/js/action_button.js",
+  "qualified_name": "src/groundcontrol/dashboard/assets/js/action_button.js",
+  "signature_hash": "3bd8e1b0a99c8db3ebebfbde7f73843ccd2de4c6ee9acb6026f9426856d7f4de",
+  "source_hash": "e5a7c52cc8f138b23207b904234f4efa6f3c02948fad78110cbbc028ce3eaeaa",
+  "spec_id": "S064",
+  "status": "resolved",
+  "updated_at": "2026-12-29T11:37:23.043675Z"
+}

@@ -7,7 +7,7 @@ revision: 20
 status: active
 effective_policy: mutable
 policy_source: S007
-snapshot: 268212501f48
+snapshot: 3260ee4163d4
 ---
 
 # S007 — Optional NiceGUI Frontend Dashboard

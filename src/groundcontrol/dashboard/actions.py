@@ -27,6 +27,7 @@ def action_button(
     button = ui.button("" if icon_only else text, icon=action.icon, on_click=on_click, color=None)
     button.props("unelevated no-caps dense").classes(f"gc-action gc-action-{action.role}")
     if icon_only:
+        button.classes("gc-action-compact")
         button.props["aria-label"] = text
     if read_only and action.changes_data:
         button.disable()

@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from nicegui import ui
 
+from groundcontrol.config.conventions import ActionKind
+from groundcontrol.dashboard.actions import action_button
 from groundcontrol.dashboard.layout import preview_heading
 from groundcontrol.dashboard.state import get_context
 
@@ -62,8 +64,7 @@ def render_flows_overview(live) -> None:
             body = ui.element("tbody")
         with ui.row().classes("w-full items-center justify-between"):
             count = ui.label("").classes("text-xs gc-muted").props('role="status"')
-            retry = ui.button("Retry", on_click=lambda: fill(append=bool(failed_append)))
-            retry.props("flat no-caps dense")
+            retry = action_button(ActionKind.retry, lambda: fill(append=bool(failed_append)))
 
     def fill(*, append: bool) -> None:
         nonlocal rows, total, failed_append

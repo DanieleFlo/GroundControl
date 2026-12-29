@@ -6,13 +6,13 @@
   "id": "B403",
   "kind": "class",
   "language": "python",
-  "line_end": 56,
-  "line_start": 50,
+  "line_end": 60,
+  "line_start": 54,
   "path": "src/groundcontrol/config/conventions.py",
   "qualified_name": "Action",
   "signature_hash": "160ce175a85a9c9fd4adfbf75e67e14bb840052f338c7d3ae0bc9b8f7178a5ac",
   "source_hash": "d5d1026af17c7577e9a4f77e8c051cc81feebfa4b9282055cd9ab953d139ea2e",
   "spec_id": "S064",
   "status": "resolved",
-  "updated_at": "2026-12-29T11:04:43.263715Z"
+  "updated_at": "2026-12-29T11:45:20.775680Z"
 }

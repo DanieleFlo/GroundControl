@@ -7,7 +7,7 @@ revision: 1
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 268212501f48
+snapshot: 3260ee4163d4
 ---
 
 # THM060 — Out-of-sync state holds iff a descendant carries drift

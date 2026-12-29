@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from nicegui import ui
 
+from groundcontrol.config.conventions import ActionKind
+from groundcontrol.dashboard.actions import action_button
 from groundcontrol.dashboard.layout import (
     app_shell,
     loading_page,
@@ -35,11 +37,7 @@ def register_workflows_pages() -> None:
                     ui.label(
                         "Inspect reusable agent workflow state machines, stage instructions, and transition gates. Execution work is tracked in Todos."
                     ).classes("text-xs gc-muted")
-                ui.button(
-                    "Open Todos",
-                    icon="checklist",
-                    on_click=lambda: ui.navigate.to("/todos"),
-                ).props("outline no-caps size=sm color=indigo")
+                action_button(ActionKind.view, lambda: ui.navigate.to("/todos"), label="Open Todos")
 
             selected_bp = {"wf_id": default_wf_id}
             blueprint_body: ui.column | None = None

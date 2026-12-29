@@ -1053,3 +1053,16 @@
 ## [2026-12-29] lint | Wiki lint PASSED
 - Pages checked: 180, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
 
+## [2026-12-29] compile | Compiled LLM Wiki for snapshot 3260ee4163d4
+- Overviews: 7, Entities: 79, Concepts: 87, Comparisons: 3
+- Summaries preserved: 4, Pruned stale pages: 0
+- Generated AGENTS.md (11967 bytes)
+
+## [2026-12-29] compile | Compiled LLM Wiki for snapshot 3260ee4163d4
+- Overviews: 7, Entities: 79, Concepts: 87, Comparisons: 3
+- Summaries preserved: 4, Pruned stale pages: 0
+- Generated AGENTS.md (11967 bytes)
+
+## [2026-12-29] lint | Wiki lint PASSED
+- Pages checked: 180, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+

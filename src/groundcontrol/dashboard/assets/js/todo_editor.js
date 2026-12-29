@@ -8,6 +8,7 @@ import {
   hitLayer,
   render,
 } from "todo_canvas";
+import { ActionButton } from "action_button";
 import { IconButton } from "icon_button";
 
 const icons = {
@@ -37,13 +38,13 @@ const shift = (a, dx, dy, image) => ({
 });
 
 export const TodoEditor = {
-  components: { IconButton },
+  components: { ActionButton, IconButton },
   props: { save: Function, busy: Boolean },
   template: `<dialog ref="dialog" class="td-editor" aria-labelledby="td-edit-heading" @cancel.prevent="escape" @keydown="keyboard">
     <header class="td-row">
       <h2 class="td-fill" id="td-edit-heading">Annotate screenshot</h2>
-      <button @click="close" :disabled="saving">Cancel</button>
-      <button class="primary" @click="submit" :disabled="busy || saving">Save image</button>
+      <action-button kind="cancel" @click="close" :disabled="saving"/>
+      <action-button kind="save" label="Save image" @click="submit" :disabled="busy || saving"/>
     </header>
     <div class="td-row td-toolbar" role="group" aria-label="Image tools" :inert="saving">
       <icon-button v-for="name in tools" :key="name" :label="name" :icon="icons[name]"
@@ -68,8 +69,8 @@ export const TodoEditor = {
         <icon-button label="Italic" icon="format_italic" :aria-pressed="italic" @click="italic=!italic"/>
         <icon-button label="Underline" icon="format_underlined" :aria-pressed="underline" @click="underline=!underline"/>
         <template v-if="draft">
-          <button @click="discard">Discard text</button>
-          <button class="primary" @click="applyText" :disabled="!draft.text.trim()">Apply text</button>
+          <action-button kind="cancel" label="Discard text" @click="discard"/>
+          <action-button kind="save" label="Apply text" @click="applyText" :disabled="!draft.text.trim()"/>
         </template>
         <small v-else>Click the image to type.</small>
       </template>
@@ -78,14 +79,14 @@ export const TodoEditor = {
           <option value="-1">{{selected.length > 1 ? selected.length+' layers selected' : 'Select a layer…'}}</option>
           <option v-for="row in choices" :key="row.index" :value="row.index">{{row.name}}</option>
         </select>
-        <icon-button v-if="active?.tool==='Text'" label="Edit text" icon="edit" @click="editText(selected[0])"/>
-        <icon-button :label="selected.length>1 ? 'Delete layers' : 'Delete layer'" icon="delete_outline" @click="remove" :disabled="!selected.length"/>
+        <action-button kind="edit" icon-only v-if="active?.tool==='Text'" label="Edit text" @click="editText(selected[0])"/>
+        <action-button kind="delete" icon-only :label="selected.length>1 ? 'Delete layers' : 'Delete layer'" @click="remove" :disabled="!selected.length"/>
       </template>
       <template v-else-if="tool==='Hand'">
-        <button @click="resetFrame">Reset frame</button>
+        <action-button kind="reset" label="Reset frame" @click="resetFrame"/>
         <select aria-label="Frame edge" v-model="edge"><option v-for="e in edges" :value="e">{{e}}</option></select>
-        <icon-button icon="remove" label="Shrink edge" @click="adjust(-10)"/>
-        <icon-button icon="add" label="Expand edge" @click="adjust(10)"/>
+        <icon-button icon="remove_circle_outline" label="Shrink edge" @click="adjust(-10)"/>
+        <icon-button icon="add_circle_outline" label="Expand edge" @click="adjust(10)"/>
       </template>
       <label v-else-if="tool==='Pin'">Pin caption <input aria-label="Pin caption" v-model="caption" placeholder="Optional"></label>
       <label v-else-if="tool==='Eraser'">Eraser size

@@ -4,6 +4,8 @@ from pathlib import PurePosixPath
 
 from nicegui import run, ui
 
+from groundcontrol.config.conventions import ActionKind
+from groundcontrol.dashboard.actions import action_button
 from groundcontrol.dashboard.layout import app_shell, loading_page
 from groundcontrol.dashboard.state import get_context
 
@@ -48,13 +50,15 @@ def _render_tree(tree: dict, expanded: dict[str, bool], prefix: str = "") -> Non
                 "font-mono font-semibold gc-tabular "
                 + ("gc-text-danger" if child["status"] == "exceeded" else "gc-heading")
             )
-            ui.button(
-                icon="content_copy",
-                on_click=lambda _, value=path: (
+            action_button(
+                ActionKind.copy,
+                lambda _, value=path: (
                     ui.clipboard.write(value),
                     ui.notify("Relative path copied"),
                 ),
-            ).props('flat round dense aria-label="Copy relative path"').tooltip(f"Copy {path}")
+                label=f"Copy relative path {path}",
+                icon_only=True,
+            )
 
 
 def register_complexity_page() -> None:

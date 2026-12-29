@@ -16,7 +16,9 @@ from inspect import isawaitable
 
 from nicegui import background_tasks, ui
 
+from groundcontrol.config.conventions import ActionKind
 from groundcontrol.config.locales.navigation import NAV_GROUPS
+from groundcontrol.dashboard.actions import action_button
 from groundcontrol.dashboard.skeleton import render_skeleton
 from groundcontrol.dashboard.state import get_context
 from groundcontrol.dashboard.styles import get_dashboard_head
@@ -106,7 +108,7 @@ def loading_page(build: Callable) -> Callable:
                 navigation = client.storage["gc_navigation"]
                 navigation.sync_label.set_text("Load failed")
                 ui.label("Could not load this page.").props('role="alert"')
-                ui.button("Retry", on_click=ui.navigate.reload)
+                action_button(ActionKind.retry, ui.navigate.reload)
             finally:
                 overlay.delete()
 
@@ -331,18 +333,16 @@ def render_pagination_bar[T](
     page_items = items[start : start + page_size]
 
     if always_show or total_pages > 1:
-        with ui.row().classes("items-center justify-between w-full gc-pagination-bar"):
-            prev_btn = ui.button(
-                "Previous",
-                on_click=lambda: on_page_change(max(1, cur_page - 1)),
-            ).props("flat dense no-caps size=xs")
+        with ui.row().classes("items-center justify-between w-full flex-nowrap gap-1 text-center gc-pagination-bar"):
+            prev_btn = action_button(
+                ActionKind.previous, lambda: on_page_change(max(1, cur_page - 1))
+            )
             ui.label(
                 f"Page {cur_page} of {total_pages} ({len(items)} {item_label})"
             ).classes("text-[11px] font-mono gc-muted gc-tabular")
-            next_btn = ui.button(
-                "Next",
-                on_click=lambda: on_page_change(min(total_pages, cur_page + 1)),
-            ).props("flat dense no-caps size=xs")
+            next_btn = action_button(
+                ActionKind.next, lambda: on_page_change(min(total_pages, cur_page + 1))
+            )
             if cur_page <= 1:
                 prev_btn.disable()
             if cur_page >= total_pages:

@@ -1,18 +1,18 @@
 {
-  "ast_hash": "b18f2dff391e10323da7c9accf0ec0997a19a2c2359f16a3fa8a253fce79d677",
+  "ast_hash": "c7c3ea01c0d3e4fbd1adada183e51203599c66ae64e6d5103796ac4d631e6c0e",
   "candidates": [],
   "coverage": "direct",
   "dependency_mode": "conservative",
   "id": "B407",
   "kind": "function",
   "language": "python",
-  "line_end": 394,
-  "line_start": 348,
+  "line_end": 508,
+  "line_start": 498,
   "path": "src/groundcontrol/dashboard/pages/skills.py",
   "qualified_name": "groundcontrol.dashboard.pages.skills.register_skills_pages",
   "signature_hash": "4118b7c2b3765f4ad180bbd556b7ed864df007636aeee38bb8e5141dcb288d35",
-  "source_hash": "de060f4b9ad5a8ae9d6aa70b8f008581c64a836cad625009db7878d88026b624",
+  "source_hash": "2e941731a71f0f05c6f5817779b50a2d9eb4d144da4ce797040ab6811970d413",
   "spec_id": "S063",
   "status": "resolved",
-  "updated_at": "2026-12-29T11:08:25.447878Z"
+  "updated_at": "2026-12-29T12:09:42.233982Z"
 }

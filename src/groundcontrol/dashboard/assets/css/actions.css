@@ -10,6 +10,7 @@
     font-weight: 600;
     line-height: 1.3;
     cursor: pointer;
+    white-space: normal;
     transition: background-color var(--gc-transition), color var(--gc-transition);
   }
   .gc-action.gc-action-primary {
@@ -31,6 +32,23 @@
     border-color: var(--gc-danger);
     background-color: var(--gc-surface);
     color: var(--gc-danger-text);
+  }
+  /* NiceGUI buttons lay out their own content; JavaScript buttons get the same layout here. */
+  .gc-action:not(.q-btn) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+  }
+  .gc-action.gc-action .on-left { margin-inline-end: 0.35rem; }
+  .gc-action.gc-action :is(.material-icons, .q-icon) { font-size: 1.15rem; line-height: 1; overflow-wrap: normal; }
+  .gc-action.gc-action-compact { flex-shrink: 0; min-inline-size: 2rem; padding-inline: 0.3rem; }
+  .gc-pagination-bar .gc-action.gc-action { flex-shrink: 0; padding-inline: 0.3rem; }
+  .gc-action .q-btn__content { flex-wrap: nowrap; }
+  .gc-action.gc-action svg { inline-size: 1.15rem; block-size: 1.15rem; }
+  .gc-action.gc-action-primary:not(:disabled):hover {
+    background-color: color-mix(in oklch, var(--gc-primary) 88%, var(--gc-fg));
+    color: var(--gc-on-primary);
   }
   .gc-action:is(.gc-action-secondary, .gc-action-quiet):hover { background-color: var(--gc-primary-soft); }
   .gc-action.gc-action-danger:hover { background-color: var(--gc-danger-soft); }

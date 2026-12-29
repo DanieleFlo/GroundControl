@@ -7,6 +7,8 @@ from typing import Any
 
 from nicegui import ui
 
+from groundcontrol.config.conventions import ActionKind
+from groundcontrol.dashboard.actions import action_button
 from groundcontrol.dashboard.components.diff_viewer import render_approval_diff
 from groundcontrol.dashboard.layout import (
     app_shell,
@@ -189,19 +191,12 @@ def _render_approval_detail(
                         ui.notify(exc.message, type="negative")
 
                 with ui.row().classes("items-center justify-end gap-2 w-full mt-3"):
-                    reject_btn = ui.button("Reject", icon="close", on_click=do_reject).props(
-                        "outline no-caps color=negative"
-                    )
-                    changes_btn = ui.button(
-                        "Request Changes", icon="edit_note", on_click=do_request_changes
-                    ).props("outline no-caps color=warning")
-                    approve_btn = ui.button(
-                        "Approve & Apply", icon="check", on_click=do_approve
-                    ).props("unelevated no-caps color=positive")
-                    if read_only:
-                        for btn in (reject_btn, changes_btn, approve_btn):
-                            btn.disable()
-                            btn.tooltip("Disabled in --read-only mode")
+                    for kind, label, decide in (
+                        (ActionKind.reject, "Reject", do_reject),
+                        (ActionKind.revise, "Request Changes", do_request_changes),
+                        (ActionKind.approve, "Approve & Apply", do_approve),
+                    ):
+                        action_button(kind, decide, label=label, read_only=read_only)
 
 
 def _approvals_view(selected_id: str | None = None) -> None:
@@ -269,9 +264,9 @@ def _approvals_view(selected_id: str | None = None) -> None:
                         ctx.engine().approvals.mark_all_notifications_read()
                         refresh_all()
 
-                    mark_button = ui.button("Mark all read", on_click=mark_all).props("flat no-caps dense")
-                    if ctx.read_only:
-                        mark_button.disable()
+                    action_button(
+                        ActionKind.complete, mark_all, label="Mark all read", read_only=ctx.read_only
+                    )
                     notifs = eng.approvals.list_notifications()
                     if not notifs:
                         ui.label("No notifications recorded.").classes("text-xs gc-muted italic p-3")

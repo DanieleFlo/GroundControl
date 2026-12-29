@@ -7,7 +7,7 @@ revision: 1
 status: active
 effective_policy: mutable
 policy_source: DOM004
-snapshot: 268212501f48
+snapshot: 3260ee4163d4
 ---
 
 # DOM004 — CLI & Agent Protocol
