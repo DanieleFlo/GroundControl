@@ -1,0 +1,18 @@
+{
+  "ast_hash": "b18f2dff391e10323da7c9accf0ec0997a19a2c2359f16a3fa8a253fce79d677",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B407",
+  "kind": "function",
+  "language": "python",
+  "line_end": 394,
+  "line_start": 348,
+  "path": "src/groundcontrol/dashboard/pages/skills.py",
+  "qualified_name": "groundcontrol.dashboard.pages.skills.register_skills_pages",
+  "signature_hash": "4118b7c2b3765f4ad180bbd556b7ed864df007636aeee38bb8e5141dcb288d35",
+  "source_hash": "de060f4b9ad5a8ae9d6aa70b8f008581c64a836cad625009db7878d88026b624",
+  "spec_id": "S063",
+  "status": "resolved",
+  "updated_at": "2026-12-29T11:08:25.447878Z"
+}

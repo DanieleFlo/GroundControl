@@ -1,6 +1,6 @@
 # GroundControl — Repository Agent Protocol
 
-> Generated deterministically from GroundControl IR (Snapshot: `9e45998136c5`). Regenerate via the Frontend (`Docs & Reports -> Generate Docs & AGENTS.md`) or `spec wiki compile`.
+> Generated deterministically from GroundControl IR (Snapshot: `268212501f48`). Regenerate via the Frontend (`Docs & Reports -> Generate Docs & AGENTS.md`) or `spec wiki compile`.
 
 Machine-first infrastructure for AI-assisted software development with structured specs, Lean 4 formalization, continuous verification, HITL approvals, and NiceGUI dashboard.
 
@@ -18,6 +18,7 @@ Before editing code or specifications, run the CLI to load protocol rules, check
 
 - **Always track work in Todos (Macro-Task -> Plan Tasks -> Subtasks):** Do NOT create legacy `TSK-###` workflow tasks for new requests. Declare a valid `workflow_id` (`bugfix`, `commit_and_push`, `feature`, `hotfix`, `refactor`, `release`, `security_audit`) and impacted `spec_ids` on every plan task at planning time, mark active tasks `in_progress` to satisfy `E504 UNTRACKED_CODE_OR_SPEC_CHANGE` when `require_todo_traceability` is enabled, use `blocked` (`--approval APR-###`) when waiting on HITL approval and `cancelled` for superseded tasks, and ensure `spec run` passes on the current snapshot before completing a Todo plan.
 - **Suggestions are ALWAYS open (`spec suggest`):** Whenever you hit ANY friction, bug, missing flag, awkward UX, or workflow limitation while using this repository, immediately log it via `spec suggest --title "..." --problem "..." --proposal "..." --request-approval` so the user receives an actionable proposal in `/approvals`.
+- **Audit reminders only suggest (`spec reminder`):** When `spec bootstrap` lists `due_audits`, tell the user and wait for their request. Given an `AUD-####` ID, read it with `spec reminder show`, track the audit in a Todo with its workflows, finish with a passing `spec run`, then restart the timer with `spec reminder reset`.
 - **Respect HITL approval gates:** Never bypass approval gates on protected (`approval_required` / `immutable`) specifications; submit structured proposals (`spec node update`) with clear rationale and await user decision in `/approvals` (`spec dashboard`).
 - **Verification & Docs:** Use `spec inspect` for fast static diagnostics during development, ALWAYS finish with `spec run` (application tests + bindings + Lean 4 + conformance), and regenerate docs & this file via `spec wiki compile` followed by `spec wiki lint`.
 

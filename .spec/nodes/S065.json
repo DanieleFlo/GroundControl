@@ -1,0 +1,133 @@
+{
+  "created_at": "2026-12-29T11:02:20.609981Z",
+  "history": [
+    {
+      "approval_id": "APR-098",
+      "note": "",
+      "payload": {
+        "acceptance_criteria": [],
+        "assumptions": [
+          "Commands that differ from the table today are recorded as legacy exceptions until they are migrated, because agents may depend on their exit codes."
+        ],
+        "constraints": [],
+        "intent": "Report the same result in the same way from every command and page, so that one kind of failure never has two exit codes or two meanings.",
+        "notes": {},
+        "out_of_scope": [
+          "The text of error messages."
+        ],
+        "requirements": [
+          {
+            "id": "R01",
+            "pattern": "ubiquitous",
+            "statement": "Every operation SHALL end in exactly one outcome: success, internal error, validation error, approval pending or verification failed. Its CLI exit code and its dashboard notification type MUST come from one shared table."
+          },
+          {
+            "id": "R02",
+            "pattern": "ubiquitous",
+            "statement": "Each CLI error code SHALL be registered with exactly one outcome, so that the same error code has the same exit code in every command. A missing entity is an internal error (1) and rejected input is a validation error (2), as in S008."
+          },
+          {
+            "id": "R03",
+            "pattern": "ubiquitous",
+            "statement": "Exit code 3 and the warning notification type of an outcome MUST be used only while an approval is pending. A failure MUST NOT use them."
+          },
+          {
+            "id": "R04",
+            "pattern": "unwanted",
+            "statement": "IF a command uses an unregistered error code, or an exit code that differs from the shared table and is not a recorded legacy exception, THEN the application tests SHALL fail and name the command. A new legacy exception MUST NOT be added."
+          }
+        ],
+        "scenarios": [
+          {
+            "and_also": [],
+            "given": "two commands that look up different kinds of entities",
+            "name": "Missing entity in two commands",
+            "then": "both report NOT_FOUND with exit code 1",
+            "when": "the requested ID does not exist"
+          },
+          {
+            "and_also": [],
+            "given": "a new command that reports NOT_FOUND with exit code 2",
+            "name": "New command with a different exit code",
+            "then": "they fail and name the command",
+            "when": "the application tests run"
+          }
+        ],
+        "spec_schema": "sdd-v1"
+      },
+      "policy": {
+        "mode": "mutable",
+        "reason": ""
+      },
+      "revision": 1,
+      "status": "active",
+      "timestamp": "2026-12-29T11:19:18.842119Z",
+      "title": "One outcome table for the CLI and the dashboard"
+    }
+  ],
+  "id": "S065",
+  "kind": "spec",
+  "payload": {
+    "acceptance_criteria": [],
+    "assumptions": [
+      "Commands that differ from the table today are recorded as legacy exceptions until they are migrated, because agents may depend on their exit codes."
+    ],
+    "constraints": [],
+    "intent": "Report the same result in the same way from every command and page, so that one kind of failure never has two exit codes or two meanings.",
+    "notes": {},
+    "out_of_scope": [
+      "The text of error messages.",
+      "Reports that find problems, such as `spec audit`, `spec inspect` and `spec wiki lint`: they keep exit code 1."
+    ],
+    "requirements": [
+      {
+        "id": "R01",
+        "pattern": "ubiquitous",
+        "statement": "Every operation SHALL end in exactly one outcome: success, internal error, validation error, approval pending or verification failed. Its CLI exit code and its dashboard notification type MUST come from one shared table."
+      },
+      {
+        "id": "R02",
+        "pattern": "ubiquitous",
+        "statement": "Each CLI error code SHALL be registered with exactly one outcome, so that the same error code has the same exit code in every command. A missing entity is an internal error (1) and rejected input is a validation error (2), as in S008."
+      },
+      {
+        "id": "R03",
+        "pattern": "ubiquitous",
+        "statement": "Exit code 3 and the warning notification type of an outcome MUST be used only while an approval is pending. A failure MUST NOT use them."
+      },
+      {
+        "id": "R04",
+        "pattern": "unwanted",
+        "statement": "IF a command uses an unregistered error code, or an exit code that differs from the shared table and is not a recorded legacy exception, THEN the application tests SHALL fail and name the command. A new legacy exception MUST NOT be added."
+      }
+    ],
+    "scenarios": [
+      {
+        "and_also": [],
+        "given": "two commands that look up different kinds of entities",
+        "name": "Missing entity in two commands",
+        "then": "both report NOT_FOUND with exit code 1",
+        "when": "the requested ID does not exist"
+      },
+      {
+        "and_also": [],
+        "given": "a new command that reports NOT_FOUND with exit code 2",
+        "name": "New command with a different exit code",
+        "then": "they fail and name the command",
+        "when": "the application tests run"
+      }
+    ],
+    "spec_schema": "sdd-v1"
+  },
+  "policy": {
+    "mode": "mutable",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 2,
+  "schema_version": 1,
+  "scope": "groundcontrol.outcomes",
+  "status": "active",
+  "title": "One outcome table for the CLI and the dashboard",
+  "updated_at": "2026-12-29T11:19:18.842133Z"
+}

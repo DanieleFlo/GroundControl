@@ -1,0 +1,158 @@
+{
+  "created_at": "2026-12-29T10:58:59.525895Z",
+  "history": [],
+  "id": "S063",
+  "kind": "spec",
+  "payload": {
+    "acceptance_criteria": [],
+    "assumptions": [],
+    "constraints": [],
+    "intent": "Let the user create, import, edit, delete and restore the agent skills of a project from one page, without losing or executing any file.",
+    "notes": {},
+    "out_of_scope": [],
+    "requirements": [
+      {
+        "id": "R01",
+        "pattern": "ubiquitous",
+        "statement": "The Skills page and its service SHALL list every folder with a SKILL.md under .agents/skills and .claude/skills, naming its destination, its origin (custom, bundled or modified bundled) and its validation problems, and SHALL list the bundled skills that are not installed."
+      },
+      {
+        "id": "R02",
+        "pattern": "ubiquitous",
+        "statement": "A created, edited or imported skill MUST have a name of 1 to 64 lowercase letters, digits and single inner hyphens that equals its folder name, a description of 1 to 1024 characters and nonblank instructions. An invalid skill MUST be rejected without writing anything."
+      },
+      {
+        "id": "R03",
+        "pattern": "unwanted",
+        "statement": "IF a folder with the same name already exists in the destination, THEN create, install and import SHALL fail and leave it unchanged."
+      },
+      {
+        "id": "R04",
+        "pattern": "unwanted",
+        "statement": "IF the files of a skill differ from the version that the user saw, THEN edit, restore and delete SHALL write nothing and ask to reload."
+      },
+      {
+        "id": "R05",
+        "pattern": "event_driven",
+        "statement": "WHEN a skill is edited, the service SHALL store the given SKILL.md text, including unknown frontmatter fields, and SHALL NOT change its name or its supporting files."
+      },
+      {
+        "id": "R06",
+        "pattern": "event_driven",
+        "statement": "WHEN a skill is deleted after confirmation, the service SHALL remove its whole folder in that destination only."
+      },
+      {
+        "id": "R07",
+        "pattern": "event_driven",
+        "statement": "WHEN the user restores a modified bundled skill, the service SHALL rewrite only its SKILL.md. It SHALL NOT overwrite a custom skill that uses a bundled name, and SHALL NOT write the package templates."
+      },
+      {
+        "id": "R08",
+        "pattern": "event_driven",
+        "statement": "WHEN a SKILL.md or .zip file is chosen for import, the service SHALL show its name, description, instructions and files before anything is installed, and SHALL NOT execute any imported file."
+      },
+      {
+        "id": "R09",
+        "pattern": "unwanted",
+        "statement": "IF an archive holds no skill or more than one, unsafe or ambiguous paths, links, encrypted entries, more than 200 files or more than 10 MB of extracted data, THEN the service SHALL reject all of it and leave no file in the skills folders."
+      },
+      {
+        "id": "R10",
+        "pattern": "unwanted",
+        "statement": "IF a skill path is reached through a symbolic link or junction, or leaves the skills folder, THEN the service SHALL NOT write to it."
+      },
+      {
+        "id": "R11",
+        "pattern": "ubiquitous",
+        "statement": "Changes to skills SHALL refresh open dashboard pages and SHALL NOT change the semantic snapshot."
+      },
+      {
+        "id": "R12",
+        "pattern": "state_driven",
+        "statement": "WHILE the dashboard is read-only, every operation of the Skills page that writes SHALL be disabled."
+      },
+      {
+        "id": "R13",
+        "pattern": "state_driven",
+        "statement": "WHILE AGENTS.md is managed by GroundControl and its skill table is outdated, the Skills page SHALL say so and link to the page that regenerates it."
+      }
+    ],
+    "scenarios": [
+      {
+        "and_also": [],
+        "given": "a custom skill in .agents/skills and a modified bundled skill in .claude/skills",
+        "name": "List both destinations",
+        "then": "both are listed with their destination and origin, and the missing bundled skills are listed separately",
+        "when": "the Skills page opens"
+      },
+      {
+        "and_also": [],
+        "given": "no folder named release-notes in .agents/skills",
+        "name": "Create a skill",
+        "then": "release-notes/SKILL.md exists and its detail page opens",
+        "when": "the user saves a valid name, description and instructions"
+      },
+      {
+        "and_also": [],
+        "given": "an installed skill named release-notes",
+        "name": "Name conflict",
+        "then": "the operation fails and the installed files are unchanged",
+        "when": "a skill with the same name is created or imported in the same destination"
+      },
+      {
+        "and_also": [],
+        "given": "a skill that changed on disk after the user opened it",
+        "name": "Stale version",
+        "then": "nothing is written and the user is asked to reload",
+        "when": "the user saves or deletes it"
+      },
+      {
+        "and_also": [],
+        "given": "a .zip with one skill and a script",
+        "name": "Import an archive",
+        "then": "all its files are installed with the same content and none is executed",
+        "when": "the user confirms the preview"
+      },
+      {
+        "and_also": [],
+        "given": "a .zip with an entry outside its folder",
+        "name": "Unsafe archive",
+        "then": "the whole archive is rejected with the reason and nothing is installed",
+        "when": "the user chooses it"
+      },
+      {
+        "and_also": [],
+        "given": "the same skill in both destinations",
+        "name": "Delete one copy",
+        "then": "only that folder is removed",
+        "when": "the user confirms the deletion of one copy"
+      },
+      {
+        "and_also": [],
+        "given": "a bundled skill with a modified SKILL.md and an extra file",
+        "name": "Restore a bundled skill",
+        "then": "SKILL.md equals the bundled version and the extra file is unchanged",
+        "when": "the user restores it"
+      },
+      {
+        "and_also": [],
+        "given": "a dashboard started with --read-only",
+        "name": "Read-only dashboard",
+        "then": "skills can be read and no write is accepted",
+        "when": "the Skills page opens"
+      }
+    ],
+    "spec_schema": "sdd-v1"
+  },
+  "policy": {
+    "mode": "mutable",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "groundcontrol.skills",
+  "status": "active",
+  "title": "Skill library management from the dashboard",
+  "updated_at": "2026-12-29T10:58:59.525903Z"
+}

@@ -3,18 +3,18 @@ id: S051
 kind: spec
 category: entities
 scope: groundcontrol.dashboard.consistency
-revision: 5
+revision: 6
 status: active
 effective_policy: mutable
 policy_source: S051
-snapshot: 9e45998136c5
+snapshot: 268212501f48
 ---
 
 # S051 — Consistent frontend interactions and visual semantics
 
 Make recurring dashboard interactions recognizable and predictable through shared accessible presentation conventions.
 
-- **Kind:** `spec` | **Status:** `active` | **Revision:** `5`
+- **Kind:** `spec` | **Status:** `active` | **Revision:** `6`
 - **Scope:** `groundcontrol.dashboard.consistency` | **Effective Policy:** `mutable` (from `S051`)
 
 ## Purpose
@@ -52,6 +52,10 @@ Equivalent loading, empty, retry and error feedback SHALL follow shared presenta
 
 Todo workflow navigation (`Human Notes` -> `Agent Plan`), live capture indicators (`LIVE` badge with red frame), and screenshot annotation tools (`Highlight` vs `Pen`) SHALL use unmistakable semantic iconography and EN 301 549 / WCAG 2.1 AA compliant tokens across both Light and Dark themes.
 
+### Requirement: REQ-08 (`ubiquitous`)
+
+Every dashboard button SHALL take its style, icon and read-only behavior from the action catalog of S064. A page MUST NOT choose them itself.
+
 ## Scenarios
 
 #### Scenario: Open a preview
@@ -81,11 +85,13 @@ Todo workflow navigation (`Human Notes` -> `Agent Plan`), live capture indicator
 ## Outgoing Relations
 
 - `refines` → [S010 — Modern Baseline CSS Design System for Frontend](../entities/s010-modern-baseline-css-design-system-for-frontend.md)
+- `parent_of` → [S064 — One catalog, style and behavior for dashboard actions](../entities/s064-one-catalog-style-and-behavior-for-dashboard-actions.md)
 
 ## Backlinks (Referenced By)
 
 - [S007 — Optional NiceGUI Frontend Dashboard](../entities/s007-optional-nicegui-frontend-dashboard.md) (`parent_of`)
 - [THM054 — Semantic workflow tones distinguish every task state](../concepts/thm054-semantic-workflow-tones-distinguish-every-task-state.md) (`formalizes`)
+- [S064 — One catalog, style and behavior for dashboard actions](../entities/s064-one-catalog-style-and-behavior-for-dashboard-actions.md) (`refines`)
 
 ---
 Navigation: [Wiki Index](../../index.md) | [Project Overview](../overviews/project-overview.md)

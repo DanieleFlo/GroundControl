@@ -151,6 +151,7 @@ def node_create(
             policy=pol,
             parent_id=parent or body.get("parent"),
             strict_schema=True,
+            linked_ids=[*refines, *constrains, *applies_to, *formalizes, *depends_on, *used_by],
         )
         new_id = result["node"]["id"]
         extra_edges: list[dict[str, object]] = []

@@ -42,6 +42,7 @@ Follow up as needed with:
 
 - Read the target project's configuration and instructions. Use the project's own source roots, test commands, architecture and release process.
 - Manage specifications, bindings and approvals through the CLI or dashboard.
+- The user creates, imports, edits and deletes agent skills on the dashboard page `/skills`. List them with `spec skills list`.
 - **Machine-First CLI Envelope:** Both `spec` and `groundcontrol` invoke the same Typer app and return deterministic JSON envelopes (`schema_version: 1`, `ok`, `data`) with semantic exit codes:
   - `0` success, `1` internal error, `2` validation/schema error, `3` pending HITL approval, `4` verification failure.
 

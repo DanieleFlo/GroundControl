@@ -911,3 +911,103 @@ def test_todo_inbox_conformance_matches_lean(tmp_path: Path) -> None:
             assert {r["id"]: r.get("priority") for r in rows} == {
                 key: expected_level[key] for key in shown
             }
+
+
+def test_audit_reminder_timer_conformance_matches_lean(tmp_path: Path) -> None:
+    """THM074-THM077: the due rule, its monotonicity, reset isolation and snapshot invariance."""
+    from datetime import UTC, datetime, timedelta
+    from itertools import product
+
+    from groundcontrol.ir.audits import POINT, AuditReminder
+
+    start = datetime(2027, 1, 1, tzinfo=UTC)
+
+    def model_due(days, points, postponed, elapsed, changed):
+        reached = (days is not None and days * 86400 <= elapsed) or (
+            points is not None and points * POINT <= changed
+        )
+        return reached and not (postponed is not None and elapsed < postponed)
+
+    times = (0, 86399, 86400, 172800)
+    totals = (0, 99, 100, 250)
+    for days, points, postponed in product((None, 1, 2), (None, 1, 2), (None, 86400, 100000)):
+        if days is None and points is None:
+            continue
+        reminder = AuditReminder(
+            id="AUD-0001", title="T", prompt="P", workflow_ids=["bugfix"],
+            every_days=days, every_points=points, created_at=start, updated_at=start, reset_at=start,
+            reset_total=500, postponed_until=start + timedelta(seconds=postponed) if postponed else None,
+        )
+        due = {
+            (elapsed, changed): reminder.is_due(start + timedelta(seconds=elapsed), 500 + changed)
+            for elapsed, changed in product(times, totals)
+        }
+        for (elapsed, changed), actual in due.items():
+            assert actual == model_due(days, points, postponed, elapsed, changed)
+            later = [value for (e, c), value in due.items() if e >= elapsed and c >= changed]
+            assert not actual or all(later)
+
+    eng = GroundControlEngine(tmp_path)
+    eng.init_project(project_name="Timers", write_docs=False, write_skills=False)
+    snapshot = eng.repo.compute_snapshot()
+    for title in ("First", "Second"):
+        eng.audits.create({"title": title, "prompt": "P", "workflow_ids": ["bugfix"], "every_days": 1})
+    eng.audits.clock = lambda now=eng.audits.clock() + timedelta(days=2): now
+    other = eng.audits.show("AUD-0002")
+    row = eng.audits.reset("AUD-0001", 1)
+    assert (row["elapsed_days"], row["points"], row["postponed_until"]) == (0, 0, None)
+    assert eng.audits.show("AUD-0002") == other
+    assert eng.repo.compute_snapshot() == snapshot
+
+
+def test_thm078_thm079_skill_writes_conformance(tmp_path: Path) -> None:
+    """THM078, THM079: rejected skill writes change nothing; accepted ones change one key."""
+    from groundcontrol.services.skill_library import compose_skill
+
+    def model_write(library: dict, digests: dict, kind: str, key: tuple, seen: str, content: str) -> dict:
+        if kind == "add":
+            return library if key in library else {**library, key: content}
+        if key not in library or digests[key] != seen:
+            return library
+        rest = {k: v for k, v in library.items() if k != key}
+        return {**rest, key: content} if kind == "edit" else rest
+
+    eng = GroundControlEngine(tmp_path)
+    eng.init_project(project_name="Skills", write_docs=False, write_skills=False)
+    service = eng.skill_library
+
+    def installed() -> dict:
+        return {(r["target"], r["folder"]): service.show(r["target"], r["folder"])["source"] for r in service.list_skills()}
+
+    keys = [(target, name) for target in ("agents", "claude") for name in ("one", "two")]
+    model: dict = {}
+    for step, (kind, key, fresh) in enumerate(
+        itertools.product(("edit", "add", "add", "edit", "delete", "add", "delete"), keys, (False, True))
+    ):
+        target, name = key
+        digests = {k: service.show(*k)["digest"] for k in model}
+        seen = digests.get(key, "none") if fresh else "outdated"
+        content = compose_skill(name, f"Step {step}", "Body")
+        expected = model_write(model, digests, kind, key, seen, content)
+        try:
+            if kind == "add":
+                service.create(target, name, f"Step {step}", "Body")
+            elif kind == "edit":
+                service.edit(target, name, seen, content)
+            else:
+                service.delete(target, name, seen)
+        except ValueError:
+            assert expected == model
+        assert installed() == expected
+        assert {k: v for k, v in expected.items() if k != key} == {k: v for k, v in model.items() if k != key}
+        model = expected
+
+
+def test_commit_workflow_names_the_browser_scripts() -> None:
+    """S062: this repository's commit gate asks for the live scripts, which pytest does not collect."""
+    repo_root = Path(__file__).resolve().parent.parent
+    workflow = GroundControlEngine(repo_root).workflows.get_workflow("commit_and_push")
+    assert workflow is not None
+    instructions = " ".join(workflow.stages["full_verification"].instructions)
+    assert "tests/live_*.py" in instructions
+    assert list((repo_root / "tests").glob("live_*.py"))

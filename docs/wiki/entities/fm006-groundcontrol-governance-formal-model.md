@@ -7,7 +7,7 @@ revision: 1
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 9e45998136c5
+snapshot: 268212501f48
 ---
 
 # FM006 — GroundControl.Governance Formal Model
@@ -38,6 +38,7 @@ Formalizes HITL approval gates, multi-category revision freshness, non-bypassabl
 - `parent_of` → [THM069 — Blocked tasks resume whatever the order of block and approval](../concepts/thm069-blocked-tasks-resume-whatever-the-order-of-block-and-approval.md)
 - `parent_of` → [THM071 — Todo priority is absent from the agent view](../concepts/thm071-todo-priority-is-absent-from-the-agent-view.md)
 - `parent_of` → [THM072 — Todo page order and priority filter](../concepts/thm072-todo-page-order-and-priority-filter.md)
+- `parent_of` → [THM084 — A commit requires every browser script to pass](../concepts/thm084-a-commit-requires-every-browser-script-to-pass.md)
 
 ## Backlinks (Referenced By)
 
@@ -54,6 +55,7 @@ Formalizes HITL approval gates, multi-category revision freshness, non-bypassabl
 - [THM069 — Blocked tasks resume whatever the order of block and approval](../concepts/thm069-blocked-tasks-resume-whatever-the-order-of-block-and-approval.md) (`depends_on`)
 - [THM071 — Todo priority is absent from the agent view](../concepts/thm071-todo-priority-is-absent-from-the-agent-view.md) (`depends_on`)
 - [THM072 — Todo page order and priority filter](../concepts/thm072-todo-page-order-and-priority-filter.md) (`depends_on`)
+- [THM084 — A commit requires every browser script to pass](../concepts/thm084-a-commit-requires-every-browser-script-to-pass.md) (`depends_on`)
 
 ---
 Navigation: [Wiki Index](../../index.md) | [Project Overview](../overviews/project-overview.md)

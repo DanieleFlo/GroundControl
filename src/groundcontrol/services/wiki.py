@@ -98,6 +98,13 @@ class WikiService:
     def agents_md_path(self) -> Path:
         return self.repo.project_root / "AGENTS.md"
 
+    def agents_skills_outdated(self) -> bool:
+        """Tell whether a managed AGENTS.md lists other skills than the installed ones."""
+        path = self.agents_md_path()
+        if not self.repo.load_config().manage_agents_md or not path.is_file():
+            return False
+        return "\n".join(self.renderer.skills_section()) not in path.read_text(encoding="utf-8")
+
     def compile_agents_md(self, *, _stage: Path | None = None) -> dict[str, Any]:
         """Generate repository root `AGENTS.md` deterministically from `.spec/` IR."""
         rendered = self.renderer.render(view="agents", fmt="markdown")

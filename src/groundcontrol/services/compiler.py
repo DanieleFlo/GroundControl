@@ -106,12 +106,14 @@ class SpecCompiler:
         approvals: ApprovalService,
         *,
         tracked_specs_provider: Callable[[], set[str]] | None = None,
+        run_listener: Callable[..., None] | None = None,
     ) -> None:
         self.repo = repo
         self.graph = graph
         self.bindings = bindings
         self.approvals = approvals
         self._tracked_specs_provider = tracked_specs_provider
+        self._run_listener = run_listener
 
     def _tracked_spec_ids(self) -> set[str]:
         if self._tracked_specs_provider is not None:
@@ -130,6 +132,26 @@ class SpecCompiler:
                 if task.status in ("in_progress", "done"):
                     tracked.update(task.spec_ids)
         return tracked
+
+    def _notify_run_listener(
+        self, run_id: str, passed: bool, invalidated: list[str], metrics: list[dict]
+    ) -> list[Diagnostic]:
+        """Hand the finished run to its listener. A failure there never changes the outcome."""
+        if self._run_listener is None:
+            return []
+        try:
+            self._run_listener(run_id, passed=passed, invalidated=invalidated, metrics=metrics)
+        except Exception as exc:
+            return [
+                Diagnostic(
+                    code="W701",
+                    severity="warning",
+                    reason="RUN_LISTENER_FAILED",
+                    message=f"Changes of {run_id} were not counted for audit reminders: {exc}",
+                    suggested_action="Fix the cause; the next passing run counts the same changes.",
+                )
+            ]
+        return []
 
     def _check_todo_traceability(
         self, cfg: ProjectConfig, invalidated_specs: list[str]
@@ -229,7 +251,7 @@ class SpecCompiler:
         )
         checks["bindings"] = bind_status
         diagnostics.extend(bind_diags)
-        _, complexity_errors = measure_files(self.repo)
+        metrics, complexity_errors = measure_files(self.repo)
         checks["complexity"] = CheckStatus.failed if complexity_errors else CheckStatus.passed
         diagnostics.extend(complexity_errors)
 
@@ -300,6 +322,7 @@ class SpecCompiler:
         if overall_ok:
             self._update_lockfile(run_id, snapshot_before, digest)
             lock_updated = True
+        diagnostics.extend(self._notify_run_listener(run_id, overall_ok, invalidated, metrics))
 
         duration = round(time.monotonic() - start_time, 3)
         record = RunRecord(

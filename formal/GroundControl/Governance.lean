@@ -20,7 +20,7 @@ Formal models and proofs for Human-in-the-Loop governance and workflow safety:
 
 ## Module Connections
 - Imports: `GroundControl.Core` (`FM001`)
-- Formalizes: `S005`, `S006`, `S013`, `S022`
+- Formalizes: `S005`, `S006`, `S013`, `S022`, `S062`
 - Conformance tests: `tests/test_lean_conformance.py` (`T001`)
 -/
 
@@ -228,5 +228,23 @@ theorem browser_red_evidence_requires_failed_frontend_scenario
     feature = true ∧ compileRed = true ∧ targetTestAuthoring = true ∧ frontendOnly = true ∧
       nonempty = true ∧ exitCode ≠ 0 := by
   simp [validBrowserRed, Bool.and_eq_true, and_assoc]
+
+/-! ## Pre-commit evidence includes the browser scripts (`S062`) -/
+
+/-- The evidence that `commit_and_push` asks for before a commit: the pytest suite, and one
+    result for each `tests/live_*.py` script, which pytest does not run. -/
+def readyToCommit (pytestPassed : Bool) (browserScripts : List Bool) : Bool :=
+  pytestPassed && browserScripts.all id
+
+/-- `S062`: a commit is ready exactly when pytest and every browser script pass, so one
+    failing script blocks it whatever the pytest result is. -/
+theorem commit_requires_every_browser_script (pytestPassed : Bool) (browserScripts : List Bool) :
+    (readyToCommit pytestPassed browserScripts = true ↔
+      pytestPassed = true ∧ ∀ passed ∈ browserScripts, passed = true) ∧
+    (false ∈ browserScripts → readyToCommit pytestPassed browserScripts = false) := by
+  constructor
+  · simp [readyToCommit]
+  · intro h
+    cases pytestPassed <;> simp [readyToCommit, h]
 
 end GroundControl.Governance

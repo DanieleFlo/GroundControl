@@ -1,0 +1,18 @@
+{
+  "ast_hash": "d4fc0cf7abbd09801ef9226a5f0829c9a0b9454e4fe627d34e59ae25635174ff",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B391",
+  "kind": "function",
+  "language": "python",
+  "line_end": 27,
+  "line_start": 25,
+  "path": "src/groundcontrol/services/skill_library.py",
+  "qualified_name": "groundcontrol.services.skill_library.is_windows_device",
+  "signature_hash": "789767373172ce9b50b8cad426b829b5732e3fa6061f5608d5c678f6445a8d10",
+  "source_hash": "9c7491d934946048590fe7dc54646ba7b83fa2768880c599347436d087dde0d9",
+  "spec_id": "S063",
+  "status": "resolved",
+  "updated_at": "2026-12-29T11:03:04.236489Z"
+}

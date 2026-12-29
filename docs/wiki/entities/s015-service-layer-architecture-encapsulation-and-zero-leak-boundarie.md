@@ -3,18 +3,18 @@ id: S015
 kind: spec
 category: entities
 scope: groundcontrol.architecture
-revision: 3
+revision: 4
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 9e45998136c5
+snapshot: 268212501f48
 ---
 
 # S015 — Service Layer Architecture, Encapsulation, and Zero-Leak Boundaries
 
 Enforce strict Service Layer encapsulation behind `GroundControlEngine` so CLI and NiceGUI remain thin presentation adapters obeying Single Responsibility and Law of Demeter.
 
-- **Kind:** `spec` | **Status:** `active` | **Revision:** `3`
+- **Kind:** `spec` | **Status:** `active` | **Revision:** `4`
 - **Scope:** `groundcontrol.architecture` | **Effective Policy:** `approval_required` (from `DOM001`)
 
 ## Purpose
@@ -35,6 +35,10 @@ Presentation adapters under `src/groundcontrol/cli/` and `src/groundcontrol/dash
 ### Requirement: REQ-03 (`event_driven`)
 
 When an approval request is resolved or marked stale, `ApprovalService` SHALL automatically mark its prior `approval_requested` notification as read.
+
+### Requirement: REQ-04 (`ubiquitous`)
+
+The CLI and the dashboard SHALL report the result of the same operation through the shared outcome table of S065. An adapter MUST NOT define its own meaning for an exit code or a notification type.
 
 ## Scenarios
 
@@ -61,6 +65,7 @@ When an approval request is resolved or marked stale, `ApprovalService` SHALL au
 
 - `constrains` → [S007 — Optional NiceGUI Frontend Dashboard](../entities/s007-optional-nicegui-frontend-dashboard.md) (Dashboard delegates all domain operations to GroundControlEngine)
 - `constrains` → [S008 — Machine-First Typer CLI](../entities/s008-machine-first-typer-cli.md) (CLI delegates all domain operations to GroundControlEngine)
+- `parent_of` → [S065 — One outcome table for the CLI and the dashboard](../entities/s065-one-outcome-table-for-the-cli-and-the-dashboard.md)
 
 ## Backlinks (Referenced By)
 

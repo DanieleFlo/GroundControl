@@ -6,7 +6,7 @@ from pathlib import Path
 from string import Template
 
 ASSETS_ROOT = Path(__file__).resolve().parent
-CSS_LAYER_FILES = ("tokens.css", "base.css", "layout.css", "components.css", "todos.css", "flows.css")
+CSS_LAYER_FILES = ("tokens.css", "base.css", "layout.css", "components.css", "todos.css", "flows.css", "audits.css", "skills.css", "actions.css")
 _ASSET_CACHE: dict[tuple[str, ...], tuple[int, str]] = {}
 
 

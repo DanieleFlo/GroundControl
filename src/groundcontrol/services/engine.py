@@ -6,10 +6,12 @@ import importlib.util
 import re
 import shutil
 import sys
+from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
 from groundcontrol.config.ui.preferences import TASK_BATCH_SIZE
+from groundcontrol.ir.audits import AuditReminder
 from groundcontrol.ir.flows import FlowEdge, FlowNode, ProjectFlowRecord, get_flow_schema_info
 from groundcontrol.ir.models import (
     ApprovalAction,
@@ -53,6 +55,7 @@ from groundcontrol.ir.spec_schema import (
 from groundcontrol.ir.todos import TodoPlan, TodoRecord
 from groundcontrol.retrieval.semantic import EmbeddingProvider, RAGService
 from groundcontrol.services.approvals import ApprovalService
+from groundcontrol.services.audits import AuditReminderService
 from groundcontrol.services.binding import BindingService
 from groundcontrol.services.compiler import SpecCompiler
 from groundcontrol.services.complexity import complexity_report
@@ -62,6 +65,7 @@ from groundcontrol.services.formal_artifacts import FormalArtifactService
 from groundcontrol.services.graph import GraphService
 from groundcontrol.services.instructions import InstructionService
 from groundcontrol.services.renderer import RenderingService
+from groundcontrol.services.skill_library import SkillLibraryService
 from groundcontrol.services.skills import (
     ConflictMode,
     SkillService,
@@ -125,16 +129,19 @@ class GroundControlEngine:
         self.instructions = InstructionService(self.repo, self.approvals)
         self.workflows = WorkflowService(self.repo, self.approvals)
         self.skills = SkillService(self.project_root)
+        self.skill_library = SkillLibraryService(self.skills)
         self.renderer = RenderingService(self.repo, self.graph, self.workflows, skills=self.skills)
         self.wiki = WikiService(self.repo, self.graph, self.renderer)
         self.rag = RAGService(self.repo, provider=embedding_provider)
         self.todos = TodoService(self.repo, self.rag)
+        self.audits = AuditReminderService(self.repo, self.graph, self.approvals)
         self.compiler = SpecCompiler(
             self.repo,
             self.graph,
             self.bindings,
             self.approvals,
             tracked_specs_provider=self.todos.tracked_spec_ids,
+            run_listener=self.audits.after_run,
         )
         self.flows = ProjectFlowService(self.repo, self.graph, self.bindings, self.approvals)
         self._wire_approval_handlers()
@@ -962,6 +969,8 @@ class GroundControlEngine:
                 "workflow_show": "spec workflow show <workflow_id>",
                 "approvals": "spec approvals list",
                 "suggest": "spec suggest",
+                "reminder_list": "spec reminder list --due",
+                "reminder_show": "spec reminder show <AUD-ID>",
                 "verify": "spec run",
                 "wiki_compile": "spec wiki compile",
                 "wiki_query": "spec wiki query",
@@ -1059,6 +1068,7 @@ class GroundControlEngine:
         parent_id: str | None = None,
         provenance: str = "agent",
         strict_schema: bool = False,
+        linked_ids: Iterable[str] = (),
     ) -> dict[str, Any]:
         return self.specs.create_node(
             kind=kind,
@@ -1071,6 +1081,7 @@ class GroundControlEngine:
             parent_id=parent_id,
             provenance=provenance,
             strict_schema=strict_schema,
+            linked_ids=linked_ids,
         )
 
     def get_node_detail(self, node_id: str) -> dict[str, Any] | None:
@@ -1751,6 +1762,7 @@ class GroundControlEngine:
             status=status,
             parent_id=parent_id,
             payload=payload,
+            linked_ids=[*(formalizes or []), *(depends_on or []), *(used_by or [])],
         )
         fid = res["node"]["id"]
         for sid in formalizes or []:
@@ -1802,6 +1814,9 @@ class GroundControlEngine:
             next_actions.append("spec wiki compile")
         if not st["is_verified"]:
             next_actions.append("spec run")
+        due_audits = self.audits.due_summary()
+        if due_audits:
+            next_actions.append("spec reminder list --due")
         return {
             "project": g["project"],
             "snapshot": st["current_snapshot"],
@@ -1810,6 +1825,7 @@ class GroundControlEngine:
             "wiki_stale_pages": st["wiki_stale_pages"],
             "active_todos": g["active_todos"],
             "active_tasks": g["active_tasks"],
+            "due_audits": due_audits,
             "mandatory_instructions": g["instructions"],
             "suggestions_channel": g["suggestions_channel"],
             "skills": self.skills.skills_summary(),
@@ -1895,6 +1911,7 @@ class GroundControlEngine:
             "node": SpecNode,
             "approval": ApprovalRequest,
             "config": ProjectConfig,
+            "audit-reminder": AuditReminder,
         }
         model_cls = models.get(kind)
         if model_cls is None:

@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-29T10:53:54.426197Z",
+  "id": "E373",
+  "origin": "declared",
+  "reason": "The commit_and_push workflow must include the browser scripts",
+  "revision": 1,
+  "source": "S062",
+  "target": "S013",
+  "type": "constrains"
+}

@@ -994,3 +994,62 @@
 ## [2026-12-28] lint | Wiki lint PASSED
 - Pages checked: 160, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
 
+## [2026-12-29] compile | Compiled LLM Wiki for snapshot 16e8dd8d464f
+- Overviews: 7, Entities: 73, Concepts: 79, Comparisons: 3
+- Summaries preserved: 4, Pruned stale pages: 0
+- Generated AGENTS.md (11967 bytes)
+
+## [2026-12-29] lint | Wiki lint PASSED
+- Pages checked: 166, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-29] lint | Wiki lint PASSED
+- Pages checked: 166, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-29] suggest | [dx] Browser regression script for explorers fails on the committed version
+- Problem: tests/live_explorers.py fails 3 of 4 checks on commit 9857952, before TD-0013: fresh_mobile_navigation finds two 'Todos' texts, consistent_previews expects 8 preview links and finds 9, continuous_task_history expects workflow tasks in the Overview feed, which now lists Todos. pytest does not run this script, so nobody is told.
+- Proposal: Update the three checks to the current Overview, and mention all live_*.py scripts in the commit_and_push workflow so that drift is noticed.
+- Delivery: pending_approval (APR-095)
+
+## [2026-12-29] compile | Compiled LLM Wiki for snapshot 863a8f209e70
+- Overviews: 7, Entities: 74, Concepts: 79, Comparisons: 3
+- Summaries preserved: 4, Pruned stale pages: 0
+- Generated AGENTS.md (11967 bytes)
+
+## [2026-12-29] lint | Wiki lint PASSED
+- Pages checked: 167, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-29] suggest | [dx] Create nothing when spec formal create fails on a link
+- Problem: spec formal create with --parent FM011 failed with "Source node 'FM011' not found", but it had already saved the theorem node without its links. Running it again then fails with "already exists", and the links must be added one by one with spec edge add.
+- Proposal: Check the parent, --formalizes and --depends-on targets before saving, so that a failed command leaves no node, as spec node create --dry-run already previews.
+- Delivery: pending_approval (APR-099)
+
+## [2026-12-29] compile | Compiled LLM Wiki for snapshot 4648c3c5766a
+- Overviews: 7, Entities: 78, Concepts: 85, Comparisons: 3
+- Summaries preserved: 4, Pruned stale pages: 0
+- Generated AGENTS.md (11967 bytes)
+
+## [2026-12-29] lint | Wiki lint PASSED
+- Pages checked: 177, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-29] compile | Compiled LLM Wiki for snapshot cf7967b606a8
+- Overviews: 7, Entities: 78, Concepts: 86, Comparisons: 3
+- Summaries preserved: 4, Pruned stale pages: 0
+- Generated AGENTS.md (11967 bytes)
+
+## [2026-12-29] lint | Wiki lint PASSED
+- Pages checked: 178, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-29] lint | Wiki lint PASSED
+- Pages checked: 178, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-29] lint | Wiki lint PASSED
+- Pages checked: 178, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-29] compile | Compiled LLM Wiki for snapshot 268212501f48
+- Overviews: 7, Entities: 79, Concepts: 87, Comparisons: 3
+- Summaries preserved: 4, Pruned stale pages: 0
+- Generated AGENTS.md (11967 bytes)
+
+## [2026-12-29] lint | Wiki lint PASSED
+- Pages checked: 180, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+

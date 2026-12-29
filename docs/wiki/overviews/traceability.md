@@ -1,7 +1,7 @@
 ---
 id: overview:traceability
 category: overviews
-snapshot: 9e45998136c5
+snapshot: 268212501f48
 summary: End-to-end links from specifications to code bindings and formal artifacts.
 ---
 
@@ -9,7 +9,7 @@ summary: End-to-end links from specifications to code bindings and formal artifa
 
 # GroundControl — Traceability Report
 
-> Generated deterministically from GroundControl IR | Snapshot: `9e45998136c5`
+> Generated deterministically from GroundControl IR | Snapshot: `268212501f48`
 
 
 | Spec | Kind | Policy | Code Bindings | Formal Refs |
@@ -30,6 +30,8 @@ summary: End-to-end links from specifications to code bindings and formal artifa
 | `FM007` GroundControl.Frontend Formal Model | `formal_model` | `approval_required` | - | - |
 | `FM008` GroundControl.Cli Formal Model | `formal_model` | `approval_required` | - | - |
 | `FM009` GroundControl.Flows Formal Model | `formal_model` | `approval_required` | - | - |
+| `FM010` GroundControl.Audits Formal Model | `formal_model` | `approval_required` | - | - |
+| `FM011` GroundControl.Uniformity Formal Model | `formal_model` | `approval_required` | - | - |
 | `PRJ001` GroundControl | `project` | `mutable` | - | - |
 | `S001` Strict English-Only Repository Language | `constraint` | `approval_required` | - | THM001 |
 | `S002` Unified Verification Pipeline Always Runs Application Tests | `contract` | `approval_required` | `groundcontrol.services.compiler.SpecCompiler.run` (resolved), `groundcontrol.dashboard.pages.verification.register_verification_pages` (resolved), `groundcontrol.services.compiler.SpecCompiler` (resolved) | THM002, T001, THM063 |
@@ -58,7 +60,7 @@ summary: End-to-end links from specifications to code bindings and formal artifa
 | `S025` Add spec workflow tasks subcommand to list active and historical tasks | `spec` | `approval_required` | `groundcontrol.services.workflows.WorkflowService.list_tasks` (resolved) | THM025 |
 | `S026` File, Symbol, and Inline Code Exclusion Rules & Dedicated Management Page | `spec` | `approval_required` | `groundcontrol.services.exclusions.parse_inline_directives` (resolved), `groundcontrol.cli.commands.exclusions.ignore_list` (resolved), `groundcontrol.cli.commands.exclusions.ignore_preview` (resolved), `groundcontrol.cli.commands.exclusions.ignore_add` (resolved), `groundcontrol.cli.commands.exclusions.ignore_toggle` (resolved), `groundcontrol.cli.commands.exclusions.ignore_remove` (resolved), `groundcontrol.ir.models.ExclusionKind` (resolved), `groundcontrol.ir.models.ExclusionScope` (resolved), `groundcontrol.ir.models.ExclusionRule` (resolved), `groundcontrol.services.exclusions.ExclusionService` (resolved), `groundcontrol.dashboard.pages.exclusions.register_exclusions_page` (resolved) | THM026, T001 |
 | `S027` Standardized SDD Specification Schema & CLI Enforcement | `contract` | `approval_required` | `groundcontrol.ir.spec_schema.EarsPattern` (resolved), `groundcontrol.ir.spec_schema.SpecRequirement` (resolved), `groundcontrol.ir.spec_schema.SpecScenario` (resolved), `groundcontrol.ir.spec_schema.SpecPayload` (resolved), `groundcontrol.ir.spec_schema.ContractPayload` (resolved), `groundcontrol.ir.spec_schema.InvariantPayload` (resolved), `groundcontrol.ir.spec_schema.ConstraintPayload` (resolved), `groundcontrol.ir.spec_schema.DecisionPayload` (resolved), `groundcontrol.ir.spec_schema.validate_node_payload` (resolved), `groundcontrol.ir.spec_schema.audit_node_payload` (resolved), `groundcontrol.ir.spec_schema.parse_cli_requirement` (resolved), `groundcontrol.ir.spec_schema.parse_cli_scenario` (resolved), `groundcontrol.ir.spec_schema.get_spec_schema_info` (resolved) | THM027, T001 |
-| `S028` Single-Command Non-Destructive Project Init, Bundled Agent Skills, and AGENTS.md Skill Discovery | `contract` | `mutable` | `groundcontrol.cli.commands.skills.skills_list` (resolved), `groundcontrol.cli.commands.skills.skills_sync` (resolved), `groundcontrol.services.skills.SkillTarget` (resolved), `groundcontrol.services.skills.ConflictMode` (resolved), `groundcontrol.services.skills.make_conflict_warning` (resolved), `groundcontrol.services.skills.parse_skill_frontmatter` (resolved), `groundcontrol.services.skills.SkillService` (resolved) | THM028 |
+| `S028` Single-Command Non-Destructive Project Init, Bundled Agent Skills, and AGENTS.md Skill Discovery | `contract` | `mutable` | `groundcontrol.cli.commands.skills.skills_list` (resolved), `groundcontrol.cli.commands.skills.skills_sync` (resolved), `groundcontrol.services.skills.SkillTarget` (resolved), `groundcontrol.services.skills.ConflictMode` (resolved), `groundcontrol.services.skills.make_conflict_warning` (resolved), `groundcontrol.services.skills.parse_skill_frontmatter` (resolved), `groundcontrol.services.skills.SkillService` (resolved), `groundcontrol.services.skills.split_skill` (resolved) | THM028 |
 | `S029` Add --lean-theorem to spec formal create and add spec bindings remove | `spec` | `approval_required` | `groundcontrol.cli.commands.specs.bindings_remove` (resolved) | THM029 |
 | `S030` Track verification inputs separately from the semantic snapshot | `spec` | `approval_required` | `groundcontrol.storage.repository.SpecRepository.verification_digest` (resolved) | THM030 |
 | `S031` Require evidence for conformance results | `spec` | `approval_required` | `groundcontrol.services.evidence.conformance_evidence` (resolved) | THM031 |
@@ -90,6 +92,12 @@ summary: End-to-end links from specifications to code bindings and formal artifa
 | `S058` Mix soft color tokens in a hue-safe color space | `spec` | `approval_required` | `groundcontrol.dashboard.accessibility.parse_css_color` (resolved) | THM067 |
 | `S059` Return exit code 3 from spec node update when approval is pending | `spec` | `approval_required` | `groundcontrol.cli.commands.specs.node_update` (resolved) | THM068 |
 | `S060` Reject unknown top-level keys in spec node update patches | `spec` | `approval_required` | `SpecificationService.update_node` (resolved) | THM073 |
+| `S061` Audit reminders by time and weighted changes | `spec` | `mutable` | `groundcontrol.cli.commands.reminder.list_reminders` (resolved), `groundcontrol.cli.commands.reminder.show` (resolved), `groundcontrol.cli.commands.reminder.create` (resolved), `groundcontrol.cli.commands.reminder.edit` (resolved), `groundcontrol.cli.commands.reminder.postpone` (resolved), `groundcontrol.cli.commands.reminder.reset` (resolved), `groundcontrol.cli.commands.reminder.delete` (resolved), `groundcontrol.dashboard.pages.audits.register_audits_pages` (resolved), `groundcontrol.ir.audits.AuditSettings` (resolved), `groundcontrol.ir.audits.AuditActivity` (resolved), `groundcontrol.ir.audits.AuditReminder` (resolved), `groundcontrol.ir.audits.ChangeItem` (resolved), `groundcontrol.ir.audits.ChangeEntry` (resolved), `groundcontrol.ir.audits.ChangeBaseline` (resolved), `groundcontrol.services.audits.parse_moment` (resolved), `groundcontrol.services.audits.AuditReminderService` (resolved), `groundcontrol.services.change_points.file_points` (resolved), `groundcontrol.services.change_points.spec_points` (resolved), `groundcontrol.services.change_points.score_changes` (resolved), `groundcontrol.services.change_points.fingerprint_sources` (resolved), `groundcontrol.storage.audits.AuditStore` (resolved), `groundcontrol.storage.local.LocalDatabase` (resolved), `src/groundcontrol/dashboard/assets/css/audits.css` (resolved) | THM074, THM075, THM076, THM077 |
+| `S062` Browser regression script for explorers fails on the committed version | `spec` | `approval_required` | - | THM084 |
+| `S063` Skill library management from the dashboard | `spec` | `mutable` | `groundcontrol.services.skill_library.is_windows_device` (resolved), `groundcontrol.services.skill_library.name_problem` (resolved), `groundcontrol.services.skill_library.description_problem` (resolved), `groundcontrol.services.skill_library.instructions_problem` (resolved), `groundcontrol.services.skill_library.skill_problems` (resolved), `groundcontrol.services.skill_library.compose_skill` (resolved), `groundcontrol.services.skill_library.SkillLibraryService` (resolved), `groundcontrol.services.skill_import.SkillPackage` (resolved), `groundcontrol.services.skill_import.read_skill_upload` (resolved), `groundcontrol.dashboard.pages.skills.register_skills_pages` (resolved), `src/groundcontrol/dashboard/assets/css/skills.css` (resolved) | THM078, THM079 |
+| `S064` One catalog, style and behavior for dashboard actions | `spec` | `mutable` | `ActionRole` (resolved), `ActionKind` (resolved), `Action` (resolved), `action_button` (resolved), `src/groundcontrol/dashboard/assets/css/actions.css` (resolved) | FM011, THM080, THM081, THM082 |
+| `S065` One outcome table for the CLI and the dashboard | `spec` | `approval_required` | `Outcome` (resolved) | FM011, THM083 |
+| `S066` Create nothing when spec formal create fails on a link | `spec` | `approval_required` | `SpecificationService.create_node` (resolved) | THM085 |
 | `T001` Python-to-Lean 4 Differential Conformance Test Suite | `test` | `mutable` | - | - |
 | `THM001` English-Only All-Surfaces Theorem | `theorem` | `approval_required` | - | - |
 | `THM002` Unified Verification Always-Run Tests & Snapshot Stability Theorem | `theorem` | `approval_required` | - | - |
@@ -163,3 +171,15 @@ summary: End-to-end links from specifications to code bindings and formal artifa
 | `THM071` Todo priority is absent from the agent view | `theorem` | `approval_required` | - | - |
 | `THM072` Todo page order and priority filter | `theorem` | `approval_required` | - | - |
 | `THM073` Node updates reject unknown keys and skip empty changes | `theorem` | `approval_required` | - | - |
+| `THM074` An audit reminder is due exactly when a limit is reached and it is not postponed | `theorem` | `approval_required` | - | - |
+| `THM075` More time or changes never make a due audit reminder not due | `theorem` | `approval_required` | - | - |
+| `THM076` Resetting an audit reminder restarts only that reminder | `theorem` | `approval_required` | - | - |
+| `THM077` Audit reminders leave the semantic snapshot unchanged | `theorem` | `approval_required` | - | - |
+| `THM078` Rejected skill writes change nothing | `theorem` | `approval_required` | - | - |
+| `THM079` A skill write leaves all other skills unchanged | `theorem` | `approval_required` | - | - |
+| `THM080` Buttons with the same function look and behave the same | `theorem` | `approval_required` | - | - |
+| `THM081` An icon identifies one action | `theorem` | `approval_required` | - | - |
+| `THM082` Legacy buttons never increase | `theorem` | `approval_required` | - | - |
+| `THM083` The CLI and the dashboard report the same outcome | `theorem` | `approval_required` | - | - |
+| `THM084` A commit requires every browser script to pass | `theorem` | `approval_required` | - | - |
+| `THM085` Create commands check their links first | `theorem` | `approval_required` | - | - |

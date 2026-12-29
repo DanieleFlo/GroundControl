@@ -1,0 +1,18 @@
+{
+  "ast_hash": "7307cc54df06ad9bc3f9988d534588bae2e60ed33d435058a5ade3e0980f66c0",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B374",
+  "kind": "function",
+  "language": "python",
+  "line_end": 160,
+  "line_start": 158,
+  "path": "src/groundcontrol/cli/commands/reminder.py",
+  "qualified_name": "groundcontrol.cli.commands.reminder.delete",
+  "signature_hash": "ef396ea4dbfb7ae943924f4328dec63fdf2da15dd24166e46e4e8bbe522dff6c",
+  "source_hash": "d38f09b6bf15515a47d03b6ace355c253597df3ec92f6118b9f0348b980034d8",
+  "spec_id": "S061",
+  "status": "resolved",
+  "updated_at": "2026-12-29T09:37:57.203412Z"
+}

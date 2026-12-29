@@ -330,7 +330,7 @@ class ApprovalRequest(BaseModel):
 class NotificationEvent(BaseModel):
     id: str
     created_at: str = Field(default_factory=utc_now)
-    kind: str = "approval_requested"  # approval_requested | approval_resolved | run_finished | info
+    kind: str = "approval_requested"  # approval_requested | approval_resolved | run_finished | audit_due | info
     severity: str = "info"  # info | warning | error | action_required
     title: str
     message: str = ""

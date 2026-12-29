@@ -6,13 +6,13 @@
   "id": "B285",
   "kind": "method",
   "language": "python",
-  "line_end": 149,
-  "line_start": 134,
+  "line_end": 181,
+  "line_start": 166,
   "path": "src/groundcontrol/services/skills.py",
   "qualified_name": "groundcontrol.services.skills.SkillService.list_bundled_skills",
   "signature_hash": "6aa107c3c3ca8ddb608fc33360077dace1b567fb37762e0059c8e29d0773d530",
   "source_hash": "c0e316f08fbc55c9953f474afbaf00bb75fecda789646a62fb2238bc9fea8536",
   "spec_id": "S050",
   "status": "resolved",
-  "updated_at": "2026-12-19T10:19:58.172472Z"
+  "updated_at": "2026-12-29T11:04:47.471966Z"
 }

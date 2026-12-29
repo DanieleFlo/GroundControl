@@ -2,11 +2,19 @@
 
 from __future__ import annotations
 
+import json
+import re
+from collections.abc import Iterator
 from enum import StrEnum
 from pathlib import Path
 from typing import Any
 
+from groundcontrol.storage.repository import SKILL_FOLDERS
+
 BUNDLED_SKILLS_DIR = Path(__file__).resolve().parent / "templates" / "skills"
+
+SKILL_FILE = "SKILL.md"
+_BLOCK_HEADER = re.compile(r"[>|][+-]?[1-9]?[+-]?")
 
 BUNDLED_SKILL_NAMES: tuple[str, ...] = (
     "groundcontrol-architecture",
@@ -53,29 +61,46 @@ def make_conflict_warning(
     }
 
 
+def split_skill(text: str) -> tuple[list[str] | None, str]:
+    """Separate the frontmatter lines of a SKILL.md (None when missing or not closed) from its body."""
+    lines = text.splitlines()
+    if lines and lines[0].strip() == "---":
+        for end, line in enumerate(lines[1:], start=1):
+            if line.strip() == "---":
+                return lines[1:end], "\n".join(lines[end + 1 :])
+    return None, text
+
+
+def _read_scalar(lines: list[str]) -> str:
+    """Read a plain, quoted or block (`>`, `|`) YAML text as a single line."""
+    if _BLOCK_HEADER.fullmatch(lines[0]):
+        lines = lines[1:]
+    value = " ".join(" ".join(lines).split())
+    if value.startswith("'"):
+        return value.strip("'").replace("''", "'")
+    if value.startswith('"'):
+        try:
+            return " ".join(str(json.loads(value)).split())
+        except ValueError:
+            return value.strip('"')
+    return value
+
+
 def parse_skill_frontmatter(text: str) -> dict[str, Any]:
     """Parse minimal YAML frontmatter from a SKILL.md document without external dependencies."""
-    lines = text.splitlines()
-    if not lines or lines[0].strip() != "---":
-        return {"name": "", "description": "", "managed_by": "", "scope": ""}
-    meta: dict[str, str] = {}
-    for line in lines[1:]:
-        stripped = line.strip()
-        if stripped == "---":
-            break
-        if ":" in stripped:
-            key, _, val = stripped.partition(":")
-            meta[key.strip().lower().replace("-", "_")] = val.strip().strip('"').strip("'")
+    values: dict[str, list[str]] = {}
+    current: list[str] = []
+    for line in split_skill(text)[0] or []:
+        if line[:1].isspace():
+            current.append(line.strip())
+        elif ":" in line and not line.startswith("#"):
+            key, _, value = line.partition(":")
+            current = values.setdefault(key.strip().lower().replace("-", "_"), [])
+            current[:] = [value.strip()]
     return {
-        "name": meta.get("name", ""),
-        "description": meta.get("description", ""),
-        "managed_by": meta.get("managed_by", ""),
-        "scope": meta.get("scope", ""),
+        key: _read_scalar(values[key]) if key in values else ""
+        for key in ("name", "description", "managed_by", "scope")
     }
-
-
-def _relative_posix(root: Path, path: Path) -> str:
-    return path.resolve().relative_to(root.resolve()).as_posix()
 
 
 class SkillService:
@@ -123,12 +148,19 @@ class SkillService:
         return parsed
 
     def target_directories(self, target: SkillTarget) -> list[tuple[str, Path]]:
-        dirs: list[tuple[str, Path]] = []
-        if target in (SkillTarget.agents, SkillTarget.all):
-            dirs.append(("agents", self.project_root / ".agents" / "skills"))
-        if target in (SkillTarget.claude, SkillTarget.all):
-            dirs.append(("claude", self.project_root / ".claude" / "skills"))
-        return dirs
+        return [
+            (label, self.project_root / folder)
+            for label, folder in SKILL_FOLDERS.items()
+            if target in (label, SkillTarget.all)
+        ]
+
+    def installed_folders(self, target: SkillTarget) -> Iterator[tuple[str, Path]]:
+        """Yield the destination and folder of every installed skill, by destination and name."""
+        for label, base in self.target_directories(target):
+            if base.is_dir():
+                for folder in sorted(base.iterdir()):
+                    if (folder / SKILL_FILE).is_file():
+                        yield label, folder
 
     @classmethod
     def list_bundled_skills(cls) -> list[dict[str, Any]]:
@@ -156,25 +188,20 @@ class SkillService:
         """Discover all installed workspace skills (managed and custom) for the selected target."""
         resolved_target = self.coerce_target(target)
         discovered: list[dict[str, Any]] = []
-        for target_label, base_dir in self.target_directories(resolved_target):
-            if not base_dir.is_dir():
-                continue
-            for skill_dir in sorted(p for p in base_dir.iterdir() if p.is_dir()):
-                skill_file = skill_dir / "SKILL.md"
-                if not skill_file.is_file():
-                    continue
-                content = skill_file.read_text(encoding="utf-8")
-                meta = parse_skill_frontmatter(content)
-                discovered.append(
-                    {
-                        "name": meta["name"] or skill_dir.name,
-                        "description": meta["description"],
-                        "path": _relative_posix(self.project_root, skill_file),
-                        "target": target_label,
-                        "managed": meta["managed_by"] == "groundcontrol",
-                        "scope": meta["scope"] or ("core" if meta["managed_by"] == "groundcontrol" else "custom"),
-                    }
-                )
+        for target_label, skill_dir in self.installed_folders(resolved_target):
+            content = (skill_dir / SKILL_FILE).read_text(encoding="utf-8", errors="replace")
+            meta = parse_skill_frontmatter(content)
+            managed = meta["managed_by"] == "groundcontrol"
+            discovered.append(
+                {
+                    "name": meta["name"] or skill_dir.name,
+                    "description": meta["description"],
+                    "path": f".{target_label}/skills/{skill_dir.name}/{SKILL_FILE}",
+                    "target": target_label,
+                    "managed": managed,
+                    "scope": meta["scope"] or ("core" if managed else "custom"),
+                }
+            )
         return discovered
 
     def sync_skills(

@@ -30,6 +30,8 @@ from groundcontrol.ir.models import (
 from groundcontrol.storage.canonical import canonical_dumps
 from groundcontrol.storage.index import SearchIndex
 
+SKILL_FOLDERS = {"agents": ".agents/skills", "claude": ".claude/skills"}
+
 ModelT = TypeVar("ModelT", bound=BaseModel)
 
 _BINDING_OBSERVED_FIELDS = (
@@ -495,6 +497,10 @@ class SpecRepository:
         """Hash text as stored by Git irrespective of checkout line endings."""
         return path.read_bytes().replace(b"\r\n", b"\n")
 
+    def file_digest(self, path: Path) -> str:
+        """Fingerprint one project file independently of its checkout line endings."""
+        return hashlib.sha256(self._portable_text(path)).hexdigest()
+
     def verification_digest(self) -> str:
         """Fingerprint test inputs independently of the semantic snapshot."""
         digest = hashlib.sha256(canonical_dumps(self.load_config().testing.model_dump()).encode())
@@ -592,16 +598,22 @@ class SpecRepository:
                 hasher.update(
                     f"py:{self.relative_posix(py_file)}:{st.st_mtime_ns}:{st.st_size};".encode()
                 )
-        for todo_db in ("todos.sqlite3", "todos.sqlite3-wal"):
-            tdf = self.spec_dir / "todos" / todo_db
-            if tdf.is_file():
-                st = tdf.stat()
-                hasher.update(f"todos/{todo_db}:{st.st_mtime_ns}:{st.st_size};".encode())
+        for local_db in ("todos/todos.sqlite3", "todos/todos.sqlite3-wal", "audits/audits.sqlite3"):
+            db_file = self.spec_dir / local_db
+            if db_file.is_file():
+                st = db_file.stat()
+                hasher.update(f"{local_db}:{st.st_mtime_ns}:{st.st_size};".encode())
         flows_dir = self._flows_dir()
         if flows_dir.is_dir():
             for flow_file in sorted(flows_dir.glob("*.json")):
                 st = flow_file.stat()
                 hasher.update(f"flows/{flow_file.name}:{st.st_mtime_ns}:{st.st_size};".encode())
+        for name in SKILL_FOLDERS.values():
+            for base, folders, files in os.walk(self.project_root / name):
+                folders.sort()
+                for file in sorted(files):
+                    st = os.stat(os.path.join(base, file), follow_symlinks=False)
+                    hasher.update(f"skill:{base}/{file}:{st.st_mtime_ns}:{st.st_size};".encode())
         for path in self._verification_files(declared=False):
             st = path.stat()
             hasher.update(f"test:{self.relative_posix(path)}:{st.st_mtime_ns}:{st.st_size};".encode())

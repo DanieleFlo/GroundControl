@@ -114,6 +114,13 @@ class ApprovalService:
                 count += 1
         return count
 
+    def mark_entity_notifications_read(self, kind: str, entity_id: str) -> None:
+        """Clear the unread alerts of one kind about an entity that no longer needs attention."""
+        for notif in self.repo.list_notifications():
+            if not notif.read and notif.kind == kind and notif.entity_id == entity_id:
+                notif.read = True
+                self.repo.save_notification(notif)
+
     def _mark_request_notifications_read(self, approval_id: str) -> None:
         """Automatically clear unread `approval_requested` alerts once the request is resolved."""
         for notif in self.repo.list_notifications():

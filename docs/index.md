@@ -1,6 +1,6 @@
 # GroundControl — LLM Wiki Index
 
-> Content-oriented knowledge catalog compiled from GroundControl IR | Snapshot: `9e45998136c5`
+> Content-oriented knowledge catalog compiled from GroundControl IR | Snapshot: `268212501f48`
 > Start here when querying repository knowledge; raw immutable sources live in `raw/`, chronological history in [log.md](log.md).
 
 ## Overviews (7)
@@ -13,7 +13,7 @@
 - [GroundControl — Verification Report](wiki/overviews/verification.md) — Latest verification run checks, diagnostics, and test results.
 - [GroundControl — Workflows Report](wiki/overviews/workflows.md) — Configurable agent workflows, state transitions, and approval gates.
 
-## Entities (Domains, Specs, Contracts, Models) (71)
+## Entities (Domains, Specs, Contracts, Models) (79)
 
 - [DOM001 — Core Knowledge & Verification Engine](wiki/entities/dom001-core-knowledge-verification-engine.md) — Core Knowledge & Verification Engine
 - [DOM002 — Governance & Human-in-the-Loop Approvals](wiki/entities/dom002-governance-human-in-the-loop-approvals.md) — Governance & Human-in-the-Loop Approvals
@@ -28,6 +28,8 @@
 - [FM007 — GroundControl.Frontend Formal Model](wiki/entities/fm007-groundcontrol-frontend-formal-model.md) — Formalizes NiceGUI read-only safety, Baseline CSS token compliance, EU EN 301 549 / WCAG 2.1 AA contrast thresholds, and snapshot-invariant…
 - [FM008 — GroundControl.Cli Formal Model](wiki/entities/fm008-groundcontrol-cli-formal-model.md) — Formalizes machine-first JSON CLI envelope invariants, read-only static inspection, and separate Code/Formal coverage dimensions.
 - [FM009 — GroundControl.Flows Formal Model](wiki/entities/fm009-groundcontrol-flows-formal-model.md) — Formalizes S054 Project Flow cluster tree determinism, bottom-up sync drift propagation, asymmetric human/agent delete and proposal…
+- [FM010 — GroundControl.Audits Formal Model](wiki/entities/fm010-groundcontrol-audits-formal-model.md) — GroundControl.Audits Formal Model
+- [FM011 — GroundControl.Uniformity Formal Model](wiki/entities/fm011-groundcontrol-uniformity-formal-model.md) — GroundControl.Uniformity Formal Model
 - [PRJ001 — GroundControl](wiki/entities/prj001-groundcontrol.md) — Persistent machine-first knowledge, verification, workflow, and HITL approval infrastructure.
 - [S002 — Unified Verification Pipeline Always Runs Application Tests](wiki/entities/s002-unified-verification-pipeline-always-runs-application-tests.md) — Execute the full unified verification pipeline (`spec run`) without silently skipping application tests and update `spec.lock` atomically…
 - [S004 — Static Python AST Binding and Safe Source Preview](wiki/entities/s004-static-python-ast-binding-and-safe-source-preview.md) — Bind leaf specifications statically to Python symbols via AST parsing without importing project code, providing root-bounded source…
@@ -85,9 +87,15 @@
 - [S058 — Mix soft color tokens in a hue-safe color space](wiki/entities/s058-mix-soft-color-tokens-in-a-hue-safe-color-space.md) — Use color-mix(in oklab) or (in srgb) for the soft and border tokens, and make the audit interpolate in the declared color space.
 - [S059 — Return exit code 3 from spec node update when approval is pending](wiki/entities/s059-return-exit-code-3-from-spec-node-update-when-approval-is-pendin.md) — Exit with code 3 from node update whenever the change is queued for approval, and cover it with a CLI test.
 - [S060 — Reject unknown top-level keys in spec node update patches](wiki/entities/s060-reject-unknown-top-level-keys-in-spec-node-update-patches.md) — Fail with a clear error when a patch has unknown top-level keys, and do not create a revision when the diff is empty.
+- [S061 — Audit reminders by time and weighted changes](wiki/entities/s061-audit-reminders-by-time-and-weighted-changes.md) — Remind the user to repeat an audit after a chosen time or amount of change, without ever starting it.
+- [S062 — Browser regression script for explorers fails on the committed version](wiki/entities/s062-browser-regression-script-for-explorers-fails-on-the-committed-v.md) — Keep the browser regression scripts in tests/live_*.py aligned with the dashboard, and make them part of the pre-commit verification so…
+- [S063 — Skill library management from the dashboard](wiki/entities/s063-skill-library-management-from-the-dashboard.md) — Let the user create, import, edit, delete and restore the agent skills of a project from one page, without losing or executing any file.
+- [S064 — One catalog, style and behavior for dashboard actions](wiki/entities/s064-one-catalog-style-and-behavior-for-dashboard-actions.md) — Give every dashboard action one look and one behavior, chosen by what the action does and never by the page that shows it.
+- [S065 — One outcome table for the CLI and the dashboard](wiki/entities/s065-one-outcome-table-for-the-cli-and-the-dashboard.md) — Report the same result in the same way from every command and page, so that one kind of failure never has two exit codes or two meanings.
+- [S066 — Create nothing when spec formal create fails on a link](wiki/entities/s066-create-nothing-when-spec-formal-create-fails-on-a-link.md) — Check the parent, --formalizes and --depends-on targets before saving, so that a failed command leaves no node, as spec node create…
 - [T001 — Python-to-Lean 4 Differential Conformance Test Suite](wiki/entities/t001-python-to-lean-4-differential-conformance-test-suite.md) — Verify Python Service Layer behavior conforms to all kernel-checked Lean 4 models across policy inheritance, HITL gates, workflow…
 
-## Concepts (Invariants, Constraints, Theorems) (75)
+## Concepts (Invariants, Constraints, Theorems) (87)
 
 - [S001 — Strict English-Only Repository Language](wiki/concepts/s001-strict-english-only-repository-language.md) — Enforce strict English across every repository source file, CLI response, UI label, test, and specification.
 - [S003 — Acyclic Specification Hierarchy and Conservative Policy Inheritance](wiki/concepts/s003-acyclic-specification-hierarchy-and-conservative-policy-inherita.md) — Maintain a strictly acyclic `parent_of` hierarchy, enforce conservative policy inheritance, and guarantee Trunk-Branch-Leaf grounding…
@@ -164,6 +172,18 @@
 - [THM071 — Todo priority is absent from the agent view](wiki/concepts/thm071-todo-priority-is-absent-from-the-agent-view.md) — Todo priority is absent from the agent view
 - [THM072 — Todo page order and priority filter](wiki/concepts/thm072-todo-page-order-and-priority-filter.md) — Todo page order and priority filter
 - [THM073 — Node updates reject unknown keys and skip empty changes](wiki/concepts/thm073-node-updates-reject-unknown-keys-and-skip-empty-changes.md) — Node updates reject unknown keys and skip empty changes
+- [THM074 — An audit reminder is due exactly when a limit is reached and it is not postponed](wiki/concepts/thm074-an-audit-reminder-is-due-exactly-when-a-limit-is-reached-and-it-.md) — An audit reminder is due exactly when a limit is reached and it is not postponed
+- [THM075 — More time or changes never make a due audit reminder not due](wiki/concepts/thm075-more-time-or-changes-never-make-a-due-audit-reminder-not-due.md) — More time or changes never make a due audit reminder not due
+- [THM076 — Resetting an audit reminder restarts only that reminder](wiki/concepts/thm076-resetting-an-audit-reminder-restarts-only-that-reminder.md) — Resetting an audit reminder restarts only that reminder
+- [THM077 — Audit reminders leave the semantic snapshot unchanged](wiki/concepts/thm077-audit-reminders-leave-the-semantic-snapshot-unchanged.md) — Audit reminders leave the semantic snapshot unchanged
+- [THM078 — Rejected skill writes change nothing](wiki/concepts/thm078-rejected-skill-writes-change-nothing.md) — Rejected skill writes change nothing
+- [THM079 — A skill write leaves all other skills unchanged](wiki/concepts/thm079-a-skill-write-leaves-all-other-skills-unchanged.md) — A skill write leaves all other skills unchanged
+- [THM080 — Buttons with the same function look and behave the same](wiki/concepts/thm080-buttons-with-the-same-function-look-and-behave-the-same.md) — Buttons with the same function look and behave the same
+- [THM081 — An icon identifies one action](wiki/concepts/thm081-an-icon-identifies-one-action.md) — An icon identifies one action
+- [THM082 — Legacy buttons never increase](wiki/concepts/thm082-legacy-buttons-never-increase.md) — Legacy buttons never increase
+- [THM083 — The CLI and the dashboard report the same outcome](wiki/concepts/thm083-the-cli-and-the-dashboard-report-the-same-outcome.md) — The CLI and the dashboard report the same outcome
+- [THM084 — A commit requires every browser script to pass](wiki/concepts/thm084-a-commit-requires-every-browser-script-to-pass.md) — A commit requires every browser script to pass
+- [THM085 — Create commands check their links first](wiki/concepts/thm085-create-commands-check-their-links-first.md) — Create commands check their links first
 
 ## Comparisons & Decisions (3)
 

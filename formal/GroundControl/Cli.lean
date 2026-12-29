@@ -24,10 +24,18 @@ Formal models and proofs for GroundControl's machine-first CLI contract:
   Models `--lean-theorem` declaration validation on `spec formal create` and policy-gated
   `spec bindings remove`, proving invalid theorem references are rejected and protected or
   immutable specifications never bypass HITL governance.
+- **Skill Library Writes (`THM078`, `THM079` -> `S063`)**:
+  Models the installed skills as a partial map from destination and folder to content, proving
+  that an occupied name or an outdated version changes nothing, and that every write leaves all
+  the other skills unchanged.
+
+- **Linked Node Creation (`THM085` -> `S066`)**:
+  Models a create command that checks every link target first, proving that a refused command
+  changes nothing and that no accepted command leaves an edge to a missing node.
 
 ## Module Connections
 - Imports: `GroundControl.Core` (`FM001`)
-- Formalizes: `S008`, `S020`, `S025`, `S028`, `S029`, `S055`, `S056`, `S057`, `S059`, `S060`
+- Formalizes: `S008`, `S020`, `S025`, `S028`, `S029`, `S055`, `S056`, `S057`, `S059`, `S060`, `S063`, `S066`
 -/
 
 namespace GroundControl.Cli
@@ -378,5 +386,98 @@ theorem verification_fallback_avoids_unwritable_cache (venvAvailable : Bool) :
     verificationRoute false venvAvailable ≠ some .uv ∧
     (verificationRoute false venvAvailable = some .venv ↔ venvAvailable = true) := by
   cases venvAvailable <;> simp [verificationRoute]
+
+/-! ## Skill library writes (`S063`) -/
+
+/-- One installed copy: its destination (`.agents/skills` or `.claude/skills`) and its folder. -/
+structure SkillKey where
+  target : String
+  folder : String
+  deriving DecidableEq, Repr
+
+/-- Content of each installed skill; `none` when the folder does not exist. -/
+abbrev SkillLibrary := SkillKey → Option String
+
+/-- Writes offered by the Skills page. `add` covers create, install and import; `edit` also
+    covers restore. `edit` and `delete` carry the digest of the version that the user saw. -/
+inductive SkillWrite where
+  | add (key : SkillKey) (content : String)
+  | edit (key : SkillKey) (seen content : String)
+  | delete (key : SkillKey) (seen : String)
+
+def SkillWrite.key : SkillWrite → SkillKey
+  | .add key _ => key
+  | .edit key _ _ => key
+  | .delete key _ => key
+
+def setSkill (library : SkillLibrary) (key : SkillKey) (value : Option String) : SkillLibrary :=
+  fun other => if other = key then value else library other
+
+/-- The library after a write; a rejected write returns the library as it was. -/
+def applySkillWrite (digest : String → String) (library : SkillLibrary) : SkillWrite → SkillLibrary
+  | .add key content =>
+    if (library key).isSome then library else setSkill library key (some content)
+  | .edit key seen content =>
+    if (library key).map digest = some seen then setSkill library key (some content) else library
+  | .delete key seen =>
+    if (library key).map digest = some seen then setSkill library key none else library
+
+/-- `THM078` (`S063`): adding to an occupied key, or editing and deleting with an outdated digest,
+    leaves the whole library unchanged. -/
+theorem rejected_skill_writes_change_nothing
+    (digest : String → String) (library : SkillLibrary) (key : SkillKey) (seen content : String) :
+    ((library key).isSome = true → applySkillWrite digest library (.add key content) = library) ∧
+    ((library key).map digest ≠ some seen →
+      applySkillWrite digest library (.edit key seen content) = library ∧
+      applySkillWrite digest library (.delete key seen) = library) := by
+  refine ⟨?_, ?_⟩
+  · intro occupied
+    simp [applySkillWrite, occupied]
+  · intro stale
+    exact ⟨ite_eq_right stale, ite_eq_right stale⟩
+
+/-- `THM079` (`S063`): every write, accepted or rejected, leaves all the other skills unchanged,
+    including the copy with the same name in the other destination. -/
+theorem skill_write_preserves_other_skills
+    (digest : String → String) (library : SkillLibrary) (write : SkillWrite) (other : SkillKey)
+    (different : other ≠ write.key) :
+    applySkillWrite digest library write other = library other := by
+  cases write <;> simp only [SkillWrite.key] at different <;>
+    simp only [applySkillWrite] <;> split <;> simp [setSkill, different]
+
+/-! ## Linked node creation (`S066`) -/
+
+structure LinkedNodes where
+  nodes : List String
+  edges : List (String × String)
+
+/-- `spec node create` and `spec formal create`: all link targets are checked before saving.
+    A target is an existing node or the new node itself. -/
+def createLinked (g : LinkedNodes) (id : String) (links : List String) : LinkedNodes :=
+  if id ∉ g.nodes ∧ ∀ link ∈ links, link ∈ id :: g.nodes then
+    { nodes := id :: g.nodes, edges := links.map (fun link => (id, link)) ++ g.edges }
+  else g
+
+def LinkedNodes.WellLinked (g : LinkedNodes) : Prop :=
+  ∀ edge ∈ g.edges, edge.1 ∈ g.nodes ∧ edge.2 ∈ g.nodes
+
+/-- `THM085` (`S066`): a missing link target leaves everything unchanged, and no create command
+    ever produces an edge to a node that does not exist. -/
+theorem create_checks_links_first (g : LinkedNodes) (id : String) (links : List String) :
+    ((∃ link ∈ links, link ∉ id :: g.nodes) → createLinked g id links = g) ∧
+    (g.WellLinked → (createLinked g id links).WellLinked) := by
+  constructor
+  · rintro ⟨link, member, missing⟩
+    exact ite_eq_right fun accepted => missing (accepted.2 link member)
+  · intro well
+    unfold createLinked
+    split
+    · rename_i accepted
+      intro edge member
+      rcases List.mem_append.mp member with new | old
+      · obtain ⟨link, isLink, rfl⟩ := List.mem_map.mp new
+        exact ⟨List.mem_cons_self, accepted.2 link isLink⟩
+      · exact ⟨List.mem_cons_of_mem _ (well edge old).1, List.mem_cons_of_mem _ (well edge old).2⟩
+    · exact well
 
 end GroundControl.Cli

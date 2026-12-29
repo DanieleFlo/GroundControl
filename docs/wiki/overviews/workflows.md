@@ -1,7 +1,7 @@
 ---
 id: overview:workflows
 category: overviews
-snapshot: 9e45998136c5
+snapshot: 268212501f48
 summary: Configurable agent workflows, state transitions, and approval gates.
 ---
 
@@ -9,7 +9,7 @@ summary: Configurable agent workflows, state transitions, and approval gates.
 
 # GroundControl — Workflows Report
 
-> Generated deterministically from GroundControl IR | Snapshot: `9e45998136c5`
+> Generated deterministically from GroundControl IR | Snapshot: `268212501f48`
 
 
 ## Workflow: Bugfix (`bugfix`, rev 1)
@@ -29,7 +29,7 @@ flowchart TD
     verification -->|"check_failed"| implementation
 ```
 
-## Workflow: Commit & Push (Full Pre-Push Verification Gate) (`commit_and_push`, rev 1)
+## Workflow: Commit & Push (Full Pre-Push Verification Gate) (`commit_and_push`, rev 2)
 
 Best-practice Git commit and push workflow: secret/diff preflight, mandatory full test/coverage/lint/spec verification gate, atomic Conventional Commit, and human-gated remote push.
 

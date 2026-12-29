@@ -13,6 +13,8 @@ _LAYOUTS = {
     "/workflows": ("Agent Workflows", "diagram"),
     "/tasks": ("", "diagram activity activity"),
     "/todos": ("Todos", "filters tasks"),
+    "/audits": ("Audit Reminders", "tasks"),
+    "/skills": ("Skills", "tasks"),
     "/instructions": ("Instructions & Governance", "tabs filters records"),
     "/exclusions": ("Exclusions & Ignore Rules", "kpis rule tabs records"),
     "/verification": ("Verification & Runs", "chart run"),

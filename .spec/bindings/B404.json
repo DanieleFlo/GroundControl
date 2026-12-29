@@ -1,0 +1,18 @@
+{
+  "ast_hash": "2b746985366cfe8a632e0aa3107c66b4b2e3ca7b34c0fd18f4ba86fe7c80d8c2",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B404",
+  "kind": "class",
+  "language": "python",
+  "line_end": 94,
+  "line_start": 87,
+  "path": "src/groundcontrol/config/conventions.py",
+  "qualified_name": "Outcome",
+  "signature_hash": "da4c66e9c22fb8a413ebed058aab6847791c2e276adddfc4a7bb89f12a805bb0",
+  "source_hash": "987a31a40ee590324506825b856adba94e83a063457a4d4655b09e40390e62dd",
+  "spec_id": "S065",
+  "status": "resolved",
+  "updated_at": "2026-12-29T11:04:43.753571Z"
+}

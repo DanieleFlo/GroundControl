@@ -1,0 +1,18 @@
+{
+  "ast_hash": "2a00817211344affbc6fe90ee35d521ba15514739974d5db56072a7c900af507",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B399",
+  "kind": "function",
+  "language": "python",
+  "line_end": 131,
+  "line_start": 109,
+  "path": "src/groundcontrol/services/skill_import.py",
+  "qualified_name": "groundcontrol.services.skill_import.read_skill_upload",
+  "signature_hash": "259f9fe5a839bc81f95057cfff63467d3b4c48f2ab505c266619a113b1383c6b",
+  "source_hash": "4835d2e56a6d5a24a081bc89ecb6a5d60c64d5ec71c7c86310f23609d297be70",
+  "spec_id": "S063",
+  "status": "resolved",
+  "updated_at": "2026-12-29T11:03:04.927285Z"
+}

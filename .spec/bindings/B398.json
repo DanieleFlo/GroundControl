@@ -1,0 +1,18 @@
+{
+  "ast_hash": "b421e9f400e9448e47f3a5418e77adbabed19fc6aa016079f4d5e108289be56a",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B398",
+  "kind": "class",
+  "language": "python",
+  "line_end": 42,
+  "line_start": 25,
+  "path": "src/groundcontrol/services/skill_import.py",
+  "qualified_name": "groundcontrol.services.skill_import.SkillPackage",
+  "signature_hash": "33b568d6fc2b394c2fa3e8a8299a063fe487e954c6b90f0a217c042b3ffe1eeb",
+  "source_hash": "50c8a841461db86f6b4f2be5f00b929da309a332e163f9481483f6ca7cbc96ad",
+  "spec_id": "S063",
+  "status": "resolved",
+  "updated_at": "2026-12-29T11:03:04.900187Z"
+}

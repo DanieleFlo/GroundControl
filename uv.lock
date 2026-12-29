@@ -854,8 +854,8 @@ dev = [
 requires-dist = [
     { name = "google-genai", marker = "extra == 'all'", specifier = ">=1.0,<3" },
     { name = "google-genai", marker = "extra == 'rag'", specifier = ">=1.0,<3" },
-    { name = "nicegui", marker = "extra == 'all'", specifier = ">=2.0,<4" },
-    { name = "nicegui", marker = "extra == 'ui'", specifier = ">=2.0,<4" },
+    { name = "nicegui", marker = "extra == 'all'", specifier = ">=3.0,<4" },
+    { name = "nicegui", marker = "extra == 'ui'", specifier = ">=3.0,<4" },
     { name = "pydantic", specifier = ">=2.10,<3" },
     { name = "typer", specifier = ">=0.15,<1" },
 ]
@@ -864,7 +864,7 @@ provides-extras = ["ui", "rag", "all"]
 [package.metadata.requires-dev]
 dev = [
     { name = "google-genai", specifier = ">=1.0,<3" },
-    { name = "nicegui", specifier = ">=2.0,<4" },
+    { name = "nicegui", specifier = ">=3.0,<4" },
     { name = "pytest", specifier = ">=8.0,<10" },
     { name = "pytest-cov", specifier = ">=6.0,<8" },
     { name = "ruff", specifier = ">=0.9,<1" },

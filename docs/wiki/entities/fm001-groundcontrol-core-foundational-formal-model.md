@@ -7,7 +7,7 @@ revision: 1
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 9e45998136c5
+snapshot: 268212501f48
 ---
 
 # FM001 — GroundControl.Core Foundational Formal Model
@@ -33,6 +33,7 @@ Foundational Lean 4 types (PolicyMode lattice, CheckStatus, BindingStatus, Appro
 - [FM007 — GroundControl.Frontend Formal Model](../entities/fm007-groundcontrol-frontend-formal-model.md) (`depends_on`)
 - [FM008 — GroundControl.Cli Formal Model](../entities/fm008-groundcontrol-cli-formal-model.md) (`depends_on`)
 - [FM009 — GroundControl.Flows Formal Model](../entities/fm009-groundcontrol-flows-formal-model.md) (`depends_on`)
+- [FM010 — GroundControl.Audits Formal Model](../entities/fm010-groundcontrol-audits-formal-model.md) (`depends_on`)
 
 ---
 Navigation: [Wiki Index](../../index.md) | [Project Overview](../overviews/project-overview.md)

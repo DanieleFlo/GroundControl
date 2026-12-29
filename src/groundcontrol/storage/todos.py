@@ -1,12 +1,11 @@
 """Project-local operational data, separate from the verification snapshot."""
 
 import json
-import sqlite3
-from contextlib import closing, contextmanager
 from pathlib import Path
 
 from groundcontrol.ir.todos import TodoRecord
 from groundcontrol.retrieval.semantic import chunk_text
+from groundcontrol.storage.local import LocalDatabase
 
 
 def _chunks(record):
@@ -21,38 +20,20 @@ def _chunks(record):
             yield "plan", field + " " + json.dumps(value, ensure_ascii=False)
 
 
-class TodoStore:
+class TodoStore(LocalDatabase):
     def __init__(self, root: Path):
-        self.root = root
-        self.folder = root / ".spec" / "todos"
-        self.path = self.folder / "todos.sqlite3"
+        super().__init__(root, "todos", "todos.sqlite3", extra_files=("vectors.sqlite3",))
 
-    @contextmanager
-    def session(self, *, write=False):
-        paths = (self.folder.parent, self.folder, self.path, self.folder / "vectors.sqlite3")
-        if any(path.is_symlink() or path.is_junction() for path in paths):
-            raise ValueError("Invalid Todo storage path")
-        if write:
-            self.folder.mkdir(parents=True, exist_ok=True)
-            if not (self.folder / ".gitignore").exists():
-                (self.folder / ".gitignore").write_text("*\n", encoding="utf-8")
-        path = self.path if write or self.path.exists() else ":memory:"
-        with closing(sqlite3.connect(path, timeout=10)) as db, db:
-            db.row_factory = sqlite3.Row
-            db.execute(
-                "CREATE TABLE IF NOT EXISTS records(id TEXT PRIMARY KEY, state TEXT, updated TEXT, body TEXT)"
-            )
-            db.execute(
-                "CREATE VIRTUAL TABLE IF NOT EXISTS chunks USING fts5(id UNINDEXED,anchor UNINDEXED,content)"
-            )
-            # User-only levels stay out of the record, which agents can read.
-            db.execute(
-                "CREATE TABLE IF NOT EXISTS priorities(id TEXT PRIMARY KEY, level TEXT NOT NULL)"
-            )
-            if write:
-                db.execute("BEGIN IMMEDIATE")
-                db.execute("CREATE TABLE IF NOT EXISTS deleted(id TEXT PRIMARY KEY, body TEXT)")
-            yield db
+    def create_tables(self, db):
+        db.execute(
+            "CREATE TABLE IF NOT EXISTS records(id TEXT PRIMARY KEY, state TEXT, updated TEXT, body TEXT)"
+        )
+        db.execute(
+            "CREATE VIRTUAL TABLE IF NOT EXISTS chunks USING fts5(id UNINDEXED,anchor UNINDEXED,content)"
+        )
+        # User-only levels stay out of the record, which agents can read.
+        db.execute("CREATE TABLE IF NOT EXISTS priorities(id TEXT PRIMARY KEY, level TEXT NOT NULL)")
+        db.execute("CREATE TABLE IF NOT EXISTS deleted(id TEXT PRIMARY KEY, body TEXT)")
 
     @staticmethod
     def next_id(db):

@@ -23,6 +23,8 @@ NAV_GROUPS: list[tuple[str, list[tuple[str, str, str]]]] = [
         [
             ("Agent Workflows", "/workflows", "account_tree"),
             ("Todos", "/todos", "checklist"),
+            ("Audit Reminders", "/audits", "notification_important"),
+            ("Skills", "/skills", "school"),
             ("Instructions & Governance", "/instructions", "gavel"),
             ("Exclusions & Ignores", "/exclusions", "visibility_off"),
         ],

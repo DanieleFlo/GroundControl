@@ -1,0 +1,18 @@
+{
+  "ast_hash": "11db60d172f1853bd866a78b1825bfb0f9e61bee546592e63f8609cdc9c04e36",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B386",
+  "kind": "function",
+  "language": "python",
+  "line_end": 45,
+  "line_start": 31,
+  "path": "src/groundcontrol/services/change_points.py",
+  "qualified_name": "groundcontrol.services.change_points.score_changes",
+  "signature_hash": "28f5c77a4e3d083f717e7c021cfc9bcd86d567f793b20af6d31cf72bf7e9e9fc",
+  "source_hash": "eb389a165a6b47c91a55f973e5b665c4e1b70e7d6eed687a9222c966ee2246c7",
+  "spec_id": "S061",
+  "status": "resolved",
+  "updated_at": "2026-12-29T09:37:57.632650Z"
+}

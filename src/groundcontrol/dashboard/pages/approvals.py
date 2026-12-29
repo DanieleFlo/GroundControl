@@ -294,6 +294,10 @@ def _approvals_view(selected_id: str | None = None) -> None:
                                     ui.label("New").classes("text-xs gc-text-primary")
                                 if n.run_id:
                                     ui.link(f"View run {n.run_id}", f"/runs/{n.run_id}").classes("gc-link text-xs")
+                                if n.kind == "audit_due":
+                                    ui.link(f"Open {n.entity_id}", f"/audits/{n.entity_id}").classes(
+                                        "gc-link text-xs"
+                                    )
                                 if n.approval_id:
                                     ui.link(f"Open {n.approval_id} ->", f"/approvals/{n.approval_id}").classes(
                                         "text-xs gc-link font-semibold mt-1"

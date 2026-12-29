@@ -1,0 +1,18 @@
+{
+  "ast_hash": "2fdbd19f34bdad43618b12b4a5680a6009e367fdaf7a7560c417edea217526f9",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B370",
+  "kind": "function",
+  "language": "python",
+  "line_end": 99,
+  "line_start": 83,
+  "path": "src/groundcontrol/cli/commands/reminder.py",
+  "qualified_name": "groundcontrol.cli.commands.reminder.create",
+  "signature_hash": "c52d80c020aa1cbf35c66866e3caa7afc6d9725df72c49c9ad4d9b066d368fe5",
+  "source_hash": "6444a97ea46406f4f7d7a30bf6f7447002a1f834546faf0e650efbcbbf61b147",
+  "spec_id": "S061",
+  "status": "resolved",
+  "updated_at": "2026-12-29T09:37:57.099345Z"
+}

@@ -7,7 +7,7 @@ revision: 1
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 9e45998136c5
+snapshot: 268212501f48
 ---
 
 # S060 — Reject unknown top-level keys in spec node update patches

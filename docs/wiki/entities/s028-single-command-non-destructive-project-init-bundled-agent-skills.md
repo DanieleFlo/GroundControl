@@ -7,7 +7,7 @@ revision: 5
 status: active
 effective_policy: mutable
 policy_source: S028
-snapshot: 9e45998136c5
+snapshot: 268212501f48
 ---
 
 # S028 — Single-Command Non-Destructive Project Init, Bundled Agent Skills, and AGENTS.md Skill Discovery
@@ -99,6 +99,7 @@ WHEN initializing a consumer project, GroundControl SHALL install usage guidance
 - `B225` → `groundcontrol.services.skills.make_conflict_warning` in `src/groundcontrol/services/skills.py` (`resolved`)
 - `B226` → `groundcontrol.services.skills.parse_skill_frontmatter` in `src/groundcontrol/services/skills.py` (`resolved`)
 - `B227` → `groundcontrol.services.skills.SkillService` in `src/groundcontrol/services/skills.py` (`resolved`)
+- `B400` → `groundcontrol.services.skills.split_skill` in `src/groundcontrol/services/skills.py` (`resolved`)
 
 ## Backlinks (Referenced By)
 

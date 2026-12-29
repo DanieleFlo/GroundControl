@@ -1,0 +1,23 @@
+{
+  "created_at": "2026-12-29T11:21:00.843738Z",
+  "history": [],
+  "id": "THM085",
+  "kind": "theorem",
+  "payload": {
+    "lean_theorem": "GroundControl.Cli.create_checks_links_first",
+    "module": "GroundControl.Cli",
+    "path": "formal/GroundControl/Cli.lean",
+    "statement": "A missing link target leaves the nodes and edges unchanged, and no create command produces an edge to a missing node."
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "",
+  "status": "active",
+  "title": "Create commands check their links first",
+  "updated_at": "2026-12-29T11:21:00.843751Z"
+}

@@ -1,7 +1,7 @@
 ---
 id: overview:project-overview
 category: overviews
-snapshot: 9e45998136c5
+snapshot: 268212501f48
 summary: High-level project summary, metrics, and architecture diagram.
 ---
 
@@ -9,7 +9,7 @@ summary: High-level project summary, metrics, and architecture diagram.
 
 # GroundControl — Overview Report
 
-> Generated deterministically from GroundControl IR | Snapshot: `9e45998136c5`
+> Generated deterministically from GroundControl IR | Snapshot: `268212501f48`
 
 
 Machine-first infrastructure for AI-assisted software development with structured specs, Lean 4 formalization, continuous verification, HITL approvals, and NiceGUI dashboard.
@@ -18,12 +18,12 @@ Machine-first infrastructure for AI-assisted software development with structure
 
 | Dimension | Value |
 |---|---|
-| Specifications / Nodes | 149 |
-| Code Bindings | 350 |
+| Specifications / Nodes | 169 |
+| Code Bindings | 392 |
 | Instructions | 17 |
 | Pending Approvals | 0 |
-| Last Run | R101 (FAILED) |
-| Last Verified Run | R100 |
+| Last Run | R108 (PASSED) |
+| Last Verified Run | R108 |
 
 ## Architecture Diagram
 
@@ -45,6 +45,8 @@ flowchart TD
     FM007["FM007: GroundControl.Frontend Formal Model"]
     FM008["FM008: GroundControl.Cli Formal Model"]
     FM009["FM009: GroundControl.Flows Formal Model"]
+    FM010["FM010: GroundControl.Audits Formal Model"]
+    FM011["FM011: GroundControl.Uniformity Formal Model"]
     PRJ001["PRJ001: GroundControl"]
     S001["S001: Strict English-Only Repository Language"]
     S002["S002: Unified Verification Pipeline Always Runs Application Tests"]
@@ -105,6 +107,12 @@ flowchart TD
     S058["S058: Mix soft color tokens in a hue-safe color space"]
     S059["S059: Return exit code 3 from spec node update when approval is pending"]
     S060["S060: Reject unknown top-level keys in spec node update patches"]
+    S061["S061: Audit reminders by time and weighted changes"]
+    S062["S062: Browser regression script for explorers fails on the committed version"]
+    S063["S063: Skill library management from the dashboard"]
+    S064["S064: One catalog, style and behavior for dashboard actions"]
+    S065["S065: One outcome table for the CLI and the dashboard"]
+    S066["S066: Create nothing when spec formal create fails on a link"]
     T001["T001: Python-to-Lean 4 Differential Conformance Test Suite"]
     THM001["THM001: English-Only All-Surfaces Theorem"]
     THM002["THM002: Unified Verification Always-Run Tests & Snapshot Stability Theorem"]
@@ -178,6 +186,18 @@ flowchart TD
     THM071["THM071: Todo priority is absent from the agent view"]
     THM072["THM072: Todo page order and priority filter"]
     THM073["THM073: Node updates reject unknown keys and skip empty changes"]
+    THM074["THM074: An audit reminder is due exactly when a limit is reached and it is not postponed"]
+    THM075["THM075: More time or changes never make a due audit reminder not due"]
+    THM076["THM076: Resetting an audit reminder restarts only that reminder"]
+    THM077["THM077: Audit reminders leave the semantic snapshot unchanged"]
+    THM078["THM078: Rejected skill writes change nothing"]
+    THM079["THM079: A skill write leaves all other skills unchanged"]
+    THM080["THM080: Buttons with the same function look and behave the same"]
+    THM081["THM081: An icon identifies one action"]
+    THM082["THM082: Legacy buttons never increase"]
+    THM083["THM083: The CLI and the dashboard report the same outcome"]
+    THM084["THM084: A commit requires every browser script to pass"]
+    THM085["THM085: Create commands check their links first"]
     PRJ001 -->|"parent_of"| DOM001
     PRJ001 -->|"parent_of"| DOM002
     PRJ001 -->|"parent_of"| DOM003
@@ -528,4 +548,56 @@ flowchart TD
     FM008 -->|"parent_of"| THM073
     THM073 -->|"formalizes"| S060
     THM073 -->|"depends_on"| FM008
+    DOM003 -->|"parent_of"| S061
+    DOM001 -->|"parent_of"| FM010
+    FM010 -->|"depends_on"| FM001
+    FM010 -->|"parent_of"| THM074
+    THM074 -->|"formalizes"| S061
+    THM074 -->|"depends_on"| FM010
+    FM010 -->|"parent_of"| THM075
+    THM075 -->|"formalizes"| S061
+    THM075 -->|"depends_on"| FM010
+    FM010 -->|"parent_of"| THM076
+    THM076 -->|"formalizes"| S061
+    THM076 -->|"depends_on"| FM010
+    FM010 -->|"parent_of"| THM077
+    THM077 -->|"formalizes"| S061
+    THM077 -->|"depends_on"| FM010
+    DOM001 -->|"parent_of"| S062
+    S062 -->|"constrains"| S013
+    DOM003 -->|"parent_of"| S063
+    FM008 -->|"parent_of"| THM078
+    THM078 -->|"formalizes"| S063
+    THM078 -->|"depends_on"| FM008
+    FM008 -->|"parent_of"| THM079
+    THM079 -->|"formalizes"| S063
+    THM079 -->|"depends_on"| FM008
+    S051 -->|"parent_of"| S064
+    S064 -->|"refines"| S051
+    S015 -->|"parent_of"| S065
+    S065 -->|"refines"| S008
+    DOM001 -->|"parent_of"| FM011
+    FM011 -->|"formalizes"| S064
+    FM011 -->|"formalizes"| S065
+    FM011 -->|"depends_on"| FM007
+    FM011 -->|"depends_on"| FM008
+    FM011 -->|"parent_of"| THM080
+    THM080 -->|"formalizes"| S064
+    THM080 -->|"depends_on"| FM011
+    FM011 -->|"parent_of"| THM081
+    THM081 -->|"formalizes"| S064
+    THM081 -->|"depends_on"| FM011
+    FM011 -->|"parent_of"| THM082
+    THM082 -->|"formalizes"| S064
+    THM082 -->|"depends_on"| FM011
+    FM011 -->|"parent_of"| THM083
+    THM083 -->|"formalizes"| S065
+    THM083 -->|"depends_on"| FM011
+    FM006 -->|"parent_of"| THM084
+    THM084 -->|"formalizes"| S062
+    THM084 -->|"depends_on"| FM006
+    DOM001 -->|"parent_of"| S066
+    FM008 -->|"parent_of"| THM085
+    THM085 -->|"formalizes"| S066
+    THM085 -->|"depends_on"| FM008
 ```

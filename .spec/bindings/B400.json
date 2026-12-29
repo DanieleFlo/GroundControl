@@ -1,0 +1,18 @@
+{
+  "ast_hash": "d5ac81c7fb464ecd6506d04d533ad12c65d37d54bbea8a838933e458b80a2261",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B400",
+  "kind": "function",
+  "language": "python",
+  "line_end": 71,
+  "line_start": 64,
+  "path": "src/groundcontrol/services/skills.py",
+  "qualified_name": "groundcontrol.services.skills.split_skill",
+  "signature_hash": "c27f84997250f5b196d567b25a12dce1d06da40afbf85aedb537b17e60ccfae7",
+  "source_hash": "1b355b3114b971053496dc93b6077c7868999fa68b8a75fddab2bab06bf850b3",
+  "spec_id": "S028",
+  "status": "resolved",
+  "updated_at": "2026-12-29T11:03:05.450360Z"
+}

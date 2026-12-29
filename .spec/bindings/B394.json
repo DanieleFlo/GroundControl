@@ -1,0 +1,18 @@
+{
+  "ast_hash": "74ef2ad2ddf583198525b98147f56ff21b3248373541141d8c1a0e7bc4a116c3",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B394",
+  "kind": "function",
+  "language": "python",
+  "line_end": 48,
+  "line_start": 46,
+  "path": "src/groundcontrol/services/skill_library.py",
+  "qualified_name": "groundcontrol.services.skill_library.instructions_problem",
+  "signature_hash": "3e9f542133221be440da660d26e1d97c7bad06be52b59f09d5fb55d2625d6603",
+  "source_hash": "0040df4e843d8cc360ed0f2b0f678ce3413baf67768b78985c3a19dfd0142bf8",
+  "spec_id": "S063",
+  "status": "resolved",
+  "updated_at": "2026-12-29T11:03:04.316811Z"
+}

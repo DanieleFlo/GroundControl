@@ -1,0 +1,46 @@
+{
+  "created_at": "2026-12-29T11:19:16.728041Z",
+  "history": [],
+  "id": "S066",
+  "kind": "spec",
+  "payload": {
+    "acceptance_criteria": [],
+    "assumptions": [],
+    "constraints": [],
+    "intent": "Check the parent, --formalizes and --depends-on targets before saving, so that a failed command leaves no node, as spec node create --dry-run already previews.",
+    "notes": {
+      "category": "dx",
+      "problem": "spec formal create with --parent FM011 failed with \"Source node 'FM011' not found\", but it had already saved the theorem node without its links. Running it again then fails with \"already exists\", and the links must be added one by one with spec edge add.",
+      "source_approval": "APR-099"
+    },
+    "out_of_scope": [],
+    "requirements": [
+      {
+        "id": "R01",
+        "pattern": "ubiquitous",
+        "statement": "The system SHALL check the parent, --formalizes and --depends-on targets before saving, so that a failed command leaves no node, as spec node create --dry-run already previews.."
+      }
+    ],
+    "scenarios": [
+      {
+        "and_also": [],
+        "given": "spec formal create with --parent FM011 failed with \"Source node 'FM011' not found\", but it had already saved the theorem node without its links. Running it again then fails with \"already exists\", and the links must be added one by one with spec edge add.",
+        "name": "Approved proposal: Create nothing when spec formal create fails on a link",
+        "then": "Check the parent, --formalizes and --depends-on targets before saving, so that a failed command leaves no node, as spec node create --dry-run already previews.",
+        "when": "the behavior described by 'Create nothing when spec formal create fails on a link' is executed"
+      }
+    ],
+    "spec_schema": "sdd-v1"
+  },
+  "policy": {
+    "mode": "mutable",
+    "reason": ""
+  },
+  "provenance": "approval:APR-099",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "groundcontrol.dx",
+  "status": "active",
+  "title": "Create nothing when spec formal create fails on a link",
+  "updated_at": "2026-12-29T11:19:16.728047Z"
+}

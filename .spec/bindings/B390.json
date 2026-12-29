@@ -1,0 +1,18 @@
+{
+  "ast_hash": "34ecc5c7535cceaaa7bd93ce3349313638652037259b032540f225d63ba01bbf",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B390",
+  "kind": "asset",
+  "language": "css",
+  "line_end": 41,
+  "line_start": 1,
+  "path": "src/groundcontrol/dashboard/assets/css/audits.css",
+  "qualified_name": "src/groundcontrol/dashboard/assets/css/audits.css",
+  "signature_hash": "cd84a55a755b5afe0252a6c2ab7d7464e6629c77e8d960e6beb458d89c0414f7",
+  "source_hash": "c7d0b098537b4e753597a5365685e546d4d1c3ed5eef68a8a9f65ca4c9bd72d4",
+  "spec_id": "S061",
+  "status": "resolved",
+  "updated_at": "2026-12-29T09:47:43.475370Z"
+}

@@ -7,7 +7,7 @@ revision: 4
 status: active
 effective_policy: approval_required
 policy_source: DOM002
-snapshot: 9e45998136c5
+snapshot: 268212501f48
 ---
 
 # S013 — Configurable Workflow State Machine with Non-Bypassable Human and Verified Gates
@@ -118,6 +118,7 @@ The `spec workflow` CLI group SHALL expose only Agent Workflow blueprint command
 - [DOM002 — Governance & Human-in-the-Loop Approvals](../entities/dom002-governance-human-in-the-loop-approvals.md) (`parent_of`)
 - [THM013 — Non-Bypassable Workflow State Machine Gates Theorem](../concepts/thm013-non-bypassable-workflow-state-machine-gates-theorem.md) (`formalizes`)
 - [T001 — Python-to-Lean 4 Differential Conformance Test Suite](../entities/t001-python-to-lean-4-differential-conformance-test-suite.md) (`verifies`)
+- [S062 — Browser regression script for explorers fails on the committed version](../entities/s062-browser-regression-script-for-explorers-fails-on-the-committed-v.md) (`constrains`)
 
 ---
 Navigation: [Wiki Index](../../index.md) | [Project Overview](../overviews/project-overview.md)

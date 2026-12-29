@@ -1,0 +1,18 @@
+{
+  "ast_hash": "d9bcb272dceaa6387aae6050dccef68bb958ec2b0186a95be0f807d04ee90478",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B382",
+  "kind": "function",
+  "language": "python",
+  "line_end": 35,
+  "line_start": 32,
+  "path": "src/groundcontrol/services/audits.py",
+  "qualified_name": "groundcontrol.services.audits.parse_moment",
+  "signature_hash": "e181c3a1bf31bcf5b724e38930f89517927a485a13d3b25315a6eb56b001bef1",
+  "source_hash": "2552d57616a65e393fbc0f9acaa50e5bd3a6e828adbe2b40ee8b4b5fb7306f39",
+  "spec_id": "S061",
+  "status": "resolved",
+  "updated_at": "2026-12-29T09:37:57.498795Z"
+}

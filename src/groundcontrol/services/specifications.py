@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from typing import Any
 
 from groundcontrol.ir.models import (
@@ -212,10 +213,17 @@ class SpecificationService:
         parent_id: str | None = None,
         provenance: str = "agent",
         strict_schema: bool = False,
+        linked_ids: Iterable[str] = (),
     ) -> dict[str, Any]:
+        """Create a node. Nothing is saved if its parent or one of `linked_ids` does not exist (S066)."""
         nid = node_id or self.repo.next_node_id(_KIND_PREFIXES.get(kind, "S"))
         if self.repo.get_node(nid) is not None:
             raise ValueError(f"Node '{nid}' already exists.")
+        targets = [parent_id] if parent_id else []
+        targets += [linked_id for linked_id in linked_ids if linked_id != nid]
+        for linked_id in targets:
+            if self.repo.get_node(linked_id) is None:
+                raise ValueError(f"Node '{linked_id}' not found. Nothing was created.")
         raw_payload = dict(payload or {})
         if (
             strict_schema or raw_payload.get("spec_schema") == SPEC_SCHEMA_VERSION

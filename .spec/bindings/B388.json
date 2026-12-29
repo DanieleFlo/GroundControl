@@ -1,0 +1,18 @@
+{
+  "ast_hash": "5d34556832edf291a8f9873384ad8c5c7ed82c4a67f486529d9b9b9e608cfe64",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B388",
+  "kind": "class",
+  "language": "python",
+  "line_end": 86,
+  "line_start": 9,
+  "path": "src/groundcontrol/storage/audits.py",
+  "qualified_name": "groundcontrol.storage.audits.AuditStore",
+  "signature_hash": "cd890df35cd03987dd8fcb98aee8c64ee905613f2727b988aa7aa94132db8999",
+  "source_hash": "e6c8be118c8d580d501b3fdfac93f8afe9359e27af0df89e30ec248c2f316f19",
+  "spec_id": "S061",
+  "status": "resolved",
+  "updated_at": "2026-12-29T09:37:57.704328Z"
+}

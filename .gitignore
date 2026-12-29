@@ -36,6 +36,7 @@ htmlcov/
 .spec/approvals/
 .spec/tasks/
 .spec/todos/
+.spec/audits/
 .env
 .env.*
 !.env.example

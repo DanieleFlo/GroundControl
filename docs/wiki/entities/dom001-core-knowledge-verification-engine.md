@@ -7,7 +7,7 @@ revision: 1
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 9e45998136c5
+snapshot: 268212501f48
 ---
 
 # DOM001 — Core Knowledge & Verification Engine
@@ -68,6 +68,10 @@ Core Knowledge & Verification Engine
 - `parent_of` → [S058 — Mix soft color tokens in a hue-safe color space](../entities/s058-mix-soft-color-tokens-in-a-hue-safe-color-space.md)
 - `parent_of` → [S059 — Return exit code 3 from spec node update when approval is pending](../entities/s059-return-exit-code-3-from-spec-node-update-when-approval-is-pendin.md)
 - `parent_of` → [S060 — Reject unknown top-level keys in spec node update patches](../entities/s060-reject-unknown-top-level-keys-in-spec-node-update-patches.md)
+- `parent_of` → [FM010 — GroundControl.Audits Formal Model](../entities/fm010-groundcontrol-audits-formal-model.md)
+- `parent_of` → [S062 — Browser regression script for explorers fails on the committed version](../entities/s062-browser-regression-script-for-explorers-fails-on-the-committed-v.md)
+- `parent_of` → [FM011 — GroundControl.Uniformity Formal Model](../entities/fm011-groundcontrol-uniformity-formal-model.md)
+- `parent_of` → [S066 — Create nothing when spec formal create fails on a link](../entities/s066-create-nothing-when-spec-formal-create-fails-on-a-link.md)
 
 ## Backlinks (Referenced By)
 

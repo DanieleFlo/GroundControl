@@ -1,0 +1,18 @@
+{
+  "ast_hash": "fe9b676348f7c6a4096d14b85727306abbe855b7626ea4debb19d0b4d1244ad3",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B381",
+  "kind": "class",
+  "language": "python",
+  "line_end": 104,
+  "line_start": 100,
+  "path": "src/groundcontrol/ir/audits.py",
+  "qualified_name": "groundcontrol.ir.audits.ChangeBaseline",
+  "signature_hash": "c3e3809733fa77439a591cf391667ab87e63df18fc47be45408607e450ee4153",
+  "source_hash": "7e021dc4daf21ea497e6f34ca4bfdaa56f1d6f9ab7dfe6ee7f09a35afb226e4f",
+  "spec_id": "S061",
+  "status": "resolved",
+  "updated_at": "2026-12-29T09:37:57.447924Z"
+}

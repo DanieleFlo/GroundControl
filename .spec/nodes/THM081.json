@@ -1,0 +1,23 @@
+{
+  "created_at": "2026-12-29T11:04:40.430754Z",
+  "history": [],
+  "id": "THM081",
+  "kind": "theorem",
+  "payload": {
+    "lean_theorem": "GroundControl.Uniformity.icon_identifies_action",
+    "module": "GroundControl.Uniformity",
+    "path": "formal/GroundControl/Uniformity.lean",
+    "statement": "Two actions share an icon only if they are the same action, and a danger button always changes data."
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "",
+  "status": "active",
+  "title": "An icon identifies one action",
+  "updated_at": "2026-12-29T11:04:40.430763Z"
+}

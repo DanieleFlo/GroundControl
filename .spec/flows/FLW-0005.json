@@ -1,12 +1,12 @@
 {
   "created_at": "2026-12-28T18:15:05.324561Z",
-  "current_version": 4,
+  "current_version": 5,
   "description": "spec wiki query ranks the index, searches with lexical fallback, and optionally expands the graph; spec wiki read then discloses pages progressively within a token budget.",
   "id": "FLW-0005",
-  "revision": 4,
+  "revision": 5,
   "schema_version": 1,
   "title": "LLM Wiki Query & Progressive Reading",
-  "updated_at": "2026-12-28T21:47:33.837047Z",
+  "updated_at": "2026-12-29T09:45:21.053095Z",
   "versions": [
     {
       "actor": "agent",
@@ -1641,6 +1641,427 @@
         "DOM001"
       ],
       "version": 4
+    },
+    {
+      "actor": "agent",
+      "baseline": {
+        "known_scope_spec_ids": [
+          "DEC001",
+          "DEC002",
+          "DOM004",
+          "FM001",
+          "FM002",
+          "FM003",
+          "FM004",
+          "FM005",
+          "FM006",
+          "FM007",
+          "FM008",
+          "FM009",
+          "FM010",
+          "S001",
+          "S002",
+          "S003",
+          "S004",
+          "S008",
+          "S009",
+          "S011",
+          "S014",
+          "S015",
+          "S017",
+          "S018",
+          "S019",
+          "S023",
+          "S024",
+          "S026",
+          "S027",
+          "S029",
+          "S030",
+          "S031",
+          "S033",
+          "S034",
+          "S035",
+          "S036",
+          "S037",
+          "S038",
+          "S040",
+          "S041",
+          "S042",
+          "S043",
+          "S045",
+          "S046",
+          "S047",
+          "S048",
+          "S049",
+          "S050",
+          "S052",
+          "S053",
+          "S055",
+          "S056",
+          "S057",
+          "S058",
+          "S059",
+          "S060",
+          "THM001",
+          "THM002",
+          "THM003",
+          "THM004",
+          "THM005",
+          "THM006",
+          "THM007",
+          "THM008",
+          "THM009",
+          "THM010",
+          "THM011",
+          "THM012",
+          "THM013",
+          "THM014",
+          "THM015",
+          "THM016",
+          "THM017",
+          "THM018",
+          "THM019",
+          "THM020",
+          "THM021",
+          "THM022",
+          "THM023",
+          "THM024",
+          "THM025",
+          "THM026",
+          "THM027",
+          "THM028",
+          "THM029",
+          "THM030",
+          "THM031",
+          "THM032",
+          "THM033",
+          "THM034",
+          "THM035",
+          "THM036",
+          "THM037",
+          "THM038",
+          "THM040",
+          "THM041",
+          "THM042",
+          "THM043",
+          "THM044",
+          "THM045",
+          "THM046",
+          "THM047",
+          "THM048",
+          "THM049",
+          "THM050",
+          "THM051",
+          "THM052",
+          "THM053",
+          "THM054",
+          "THM055",
+          "THM056",
+          "THM057",
+          "THM058",
+          "THM059",
+          "THM060",
+          "THM061",
+          "THM062",
+          "THM063",
+          "THM064",
+          "THM065",
+          "THM066",
+          "THM067",
+          "THM068",
+          "THM069",
+          "THM070",
+          "THM071",
+          "THM072",
+          "THM073",
+          "THM074",
+          "THM075",
+          "THM076",
+          "THM077"
+        ],
+        "snapshot": "16e8dd8d464f",
+        "spec_fingerprints": {
+          "S008": {
+            "bindings_hash": "22154a70f26ab8b5",
+            "content_hash": "35045b622f3dd89f",
+            "edge_hash": "c5653cf3c714f044",
+            "revision": 4,
+            "spec_id": "S008",
+            "status": "active"
+          },
+          "S009": {
+            "bindings_hash": "168ff5be95a06911",
+            "content_hash": "947ddc8ebecabfeb",
+            "edge_hash": "bba9d1ed7c4e2b5e",
+            "revision": 3,
+            "spec_id": "S009",
+            "status": "active"
+          },
+          "S011": {
+            "bindings_hash": "9a83e894c65029f3",
+            "content_hash": "f8e7b6c895098267",
+            "edge_hash": "25a53511fd09d31e",
+            "revision": 4,
+            "spec_id": "S011",
+            "status": "active"
+          },
+          "S018": {
+            "bindings_hash": "33646b57532f99cf",
+            "content_hash": "75294d3c80205f83",
+            "edge_hash": "cdaaa095c88fc37b",
+            "revision": 4,
+            "spec_id": "S018",
+            "status": "active"
+          }
+        },
+        "tracked_roots": [
+          "DOM001"
+        ],
+        "tracked_scopes": [
+          "groundcontrol.cli",
+          "groundcontrol.retrieval",
+          "groundcontrol.storage",
+          "groundcontrol.wiki"
+        ]
+      },
+      "created_at": "2026-12-29T09:45:21.053095Z",
+      "edges": [
+        {
+          "id": "e1",
+          "kind": "flow",
+          "label": "",
+          "source": "start",
+          "target": "index"
+        },
+        {
+          "id": "e2",
+          "kind": "flow",
+          "label": "",
+          "source": "index",
+          "target": "mode"
+        },
+        {
+          "id": "e3",
+          "kind": "flow",
+          "label": "hybrid or semantic",
+          "source": "mode",
+          "target": "avail"
+        },
+        {
+          "id": "e4",
+          "kind": "flow",
+          "label": "lexical",
+          "source": "mode",
+          "target": "lex"
+        },
+        {
+          "id": "e5",
+          "kind": "flow",
+          "label": "yes",
+          "source": "avail",
+          "target": "sem"
+        },
+        {
+          "id": "e6",
+          "kind": "error",
+          "label": "no",
+          "source": "avail",
+          "target": "lex"
+        },
+        {
+          "id": "e7",
+          "kind": "data",
+          "label": "",
+          "source": "sem",
+          "target": "hops"
+        },
+        {
+          "id": "e8",
+          "kind": "data",
+          "label": "",
+          "source": "lex",
+          "target": "hops"
+        },
+        {
+          "id": "e9",
+          "kind": "flow",
+          "label": "yes",
+          "source": "hops",
+          "target": "graph"
+        },
+        {
+          "id": "e10",
+          "kind": "flow",
+          "label": "no",
+          "source": "hops",
+          "target": "result"
+        },
+        {
+          "id": "e11",
+          "kind": "data",
+          "label": "",
+          "source": "graph",
+          "target": "result"
+        },
+        {
+          "id": "e12",
+          "kind": "flow",
+          "label": "",
+          "source": "result",
+          "target": "read"
+        },
+        {
+          "id": "e13",
+          "kind": "flow",
+          "label": "",
+          "source": "read",
+          "target": "enough"
+        },
+        {
+          "id": "e14",
+          "kind": "flow",
+          "label": "next level",
+          "source": "enough",
+          "target": "read"
+        },
+        {
+          "id": "e15",
+          "kind": "flow",
+          "label": "yes",
+          "source": "enough",
+          "target": "end"
+        }
+      ],
+      "nodes": [
+        {
+          "description": "An agent or user submits a question, search mode, result limit, and hop count.",
+          "id": "start",
+          "kind": "start",
+          "label": "Invoke spec wiki query",
+          "spec_ids": [
+            "S008",
+            "S011"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Score docs/index.md lines by IDF with a title boost.",
+          "id": "index",
+          "kind": "process",
+          "label": "Rank Index Entries",
+          "spec_ids": [
+            "S011"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Hybrid and semantic modes need embeddings; lexical mode does not.",
+          "id": "mode",
+          "kind": "decision",
+          "label": "Semantic Search Requested?",
+          "spec_ids": [
+            "S009"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Check the Gemini configuration and embedding call.",
+          "id": "avail",
+          "kind": "decision",
+          "label": "Embeddings Available?",
+          "spec_ids": [
+            "S009"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Use embedding hits alone or fuse them with FTS5 through RRF (k = 60) in hybrid mode.",
+          "id": "sem",
+          "kind": "process",
+          "label": "Run Semantic Search",
+          "spec_ids": [
+            "S009"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Query FTS5 with tiered BM25; fallback results carry an explicit fallback_reason.",
+          "id": "lex",
+          "kind": "process",
+          "label": "Run Lexical Search",
+          "spec_ids": [
+            "S009",
+            "S018"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Expand only when --hops is greater than zero (maximum 2).",
+          "id": "hops",
+          "kind": "decision",
+          "label": "Expand Graph?",
+          "spec_ids": [
+            "S011"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Traverse edges in both directions from the first five node hits.",
+          "id": "graph",
+          "kind": "process",
+          "label": "Collect Graph Neighbors",
+          "spec_ids": [
+            "S011"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Return index matches, search hits, and graph neighbors as a JSON envelope.",
+          "id": "result",
+          "kind": "io",
+          "label": "Return Query Results",
+          "spec_ids": [
+            "S008",
+            "S011"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "spec wiki read returns summary, outline, or full content by path or node ID, truncated to the token budget.",
+          "id": "read",
+          "kind": "process",
+          "label": "Read Page Progressively",
+          "spec_ids": [
+            "S011"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "The reader expands summary to outline to full only when needed.",
+          "id": "enough",
+          "kind": "decision",
+          "label": "Enough Detail?",
+          "spec_ids": [
+            "S011"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "The reader has the relevant specification knowledge.",
+          "id": "end",
+          "kind": "end",
+          "label": "Context Ready",
+          "spec_ids": [
+            "S011"
+          ],
+          "symbol_refs": []
+        }
+      ],
+      "summary": "Reviewed: steps unchanged; baseline refreshed for S061 audit reminders and new theorems",
+      "tracked_roots": [
+        "DOM001"
+      ],
+      "version": 5
     }
   ]
 }

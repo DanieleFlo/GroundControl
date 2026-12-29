@@ -238,6 +238,10 @@ def test_e2e_rendered_pages_dark_mode_dom_accessibility_audit(tmp_path: Path) ->
         },
     )
     assert todo_pub["state"] == "planned"
+    eng.audits.create(
+        {"title": "Bug hunt", "prompt": "Look", "workflow_ids": ["bugfix"], "every_days": 1, "every_points": 1}
+    )
+    eng.skill_library.create("agents", "reviewer", "Review code", "Read `code`.")
     run_rec = eng.compiler.run()
     eng.wiki.compile_wiki()
     eng.rebuild_indexes(semantic=False)
@@ -248,6 +252,10 @@ def test_e2e_rendered_pages_dark_mode_dom_accessibility_audit(tmp_path: Path) ->
         f"/approvals/{apr_id}",
         "/specs/S001",
         "/flows",
+        "/audits",
+        "/audits/AUD-0001",
+        "/skills",
+        "/skills/agents/reviewer",
         "/lean/L001",
         "/bindings",
         f"/tasks/{task.id}",

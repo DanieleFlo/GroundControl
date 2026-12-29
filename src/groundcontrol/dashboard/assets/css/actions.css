@@ -1,0 +1,44 @@
+/* The only button styles of the dashboard (S064), for NiceGUI and JavaScript buttons alike.
+   Selectors of two classes outrank the older page rules such as `.td button`. */
+@layer components {
+  .gc-action.gc-action {
+    min-block-size: 2rem;
+    padding: 0.3rem 0.75rem;
+    border: 1px solid transparent;
+    border-radius: var(--gc-radius-sm);
+    font-size: 0.8rem;
+    font-weight: 600;
+    line-height: 1.3;
+    cursor: pointer;
+    transition: background-color var(--gc-transition), color var(--gc-transition);
+  }
+  .gc-action.gc-action-primary {
+    border-color: var(--gc-primary);
+    background-color: var(--gc-primary);
+    color: var(--gc-on-primary);
+  }
+  .gc-action.gc-action-secondary {
+    border-color: var(--gc-primary);
+    background-color: var(--gc-surface);
+    color: var(--gc-primary-text);
+  }
+  .gc-action.gc-action-quiet {
+    border-color: transparent;
+    background-color: transparent;
+    color: var(--gc-primary-text);
+  }
+  .gc-action.gc-action-danger {
+    border-color: var(--gc-danger);
+    background-color: var(--gc-surface);
+    color: var(--gc-danger-text);
+  }
+  .gc-action:is(.gc-action-secondary, .gc-action-quiet):hover { background-color: var(--gc-primary-soft); }
+  .gc-action.gc-action-danger:hover { background-color: var(--gc-danger-soft); }
+  .gc-action.gc-action:disabled { opacity: 0.55; cursor: default; }
+  @media (pointer: coarse) {
+    .gc-action.gc-action { min-block-size: 2.5rem; min-inline-size: 2.5rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .gc-action.gc-action { transition: none; }
+  }
+}

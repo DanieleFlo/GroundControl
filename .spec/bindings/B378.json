@@ -1,0 +1,18 @@
+{
+  "ast_hash": "2424709a9f3618eeee8e608be9660e9b1884afc4aea12f708416d09f0a38e35a",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B378",
+  "kind": "class",
+  "language": "python",
+  "line_end": 79,
+  "line_start": 53,
+  "path": "src/groundcontrol/ir/audits.py",
+  "qualified_name": "groundcontrol.ir.audits.AuditReminder",
+  "signature_hash": "9837a05fde6a4beaa953d8e0bdbea448fe4e25dcf02163e109bdb14211398e92",
+  "source_hash": "b46d0a4e64afef98196338222f5447903a9bce125e50bf349d9ff2046179c946",
+  "spec_id": "S061",
+  "status": "resolved",
+  "updated_at": "2026-12-29T09:37:57.371975Z"
+}

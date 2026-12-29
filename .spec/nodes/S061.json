@@ -1,0 +1,140 @@
+{
+  "created_at": "2026-12-29T09:28:53.905251Z",
+  "history": [],
+  "id": "S061",
+  "kind": "spec",
+  "payload": {
+    "acceptance_criteria": [],
+    "assumptions": [
+      "A change is a difference between two passing runs, not a Git commit.",
+      "When neither the dashboard nor `spec run` is active, a time limit is noticed at the next start."
+    ],
+    "constraints": [],
+    "intent": "Remind the user to repeat an audit after a chosen time or amount of change, without ever starting it.",
+    "notes": {},
+    "out_of_scope": [
+      "Starting audits automatically.",
+      "Limits restricted to some folders or specifications."
+    ],
+    "requirements": [
+      {
+        "id": "R01",
+        "pattern": "ubiquitous",
+        "statement": "Each audit reminder MUST have a unique ID (AUD-####), a nonblank title and prompt, at least one existing Agent Workflow, a revision, and at least one positive limit: days, change points, or both. An invalid reminder MUST be rejected without saving anything."
+      },
+      {
+        "id": "R02",
+        "pattern": "state_driven",
+        "statement": "WHILE at least one configured limit is reached since the last reset of a reminder and the reminder is not postponed, the reminder SHALL be due. Elapsed time and points SHALL count from its own last reset, or from its creation."
+      },
+      {
+        "id": "R03",
+        "pattern": "event_driven",
+        "statement": "WHEN a reminder is reset, the service SHALL restart its time and points from zero and clear its postponement without changing other reminders."
+      },
+      {
+        "id": "R04",
+        "pattern": "event_driven",
+        "statement": "WHEN a reminder is postponed to a future time, it SHALL NOT be due before that time while its elapsed time and points keep growing. WHEN it is edited, its last reset SHALL be kept."
+      },
+      {
+        "id": "R05",
+        "pattern": "event_driven",
+        "statement": "WHEN `spec run` passes, the service SHALL compare covered or bound source files and active specifications with the previous passing run and record one ledger entry if any changed. Each changed file SHALL be worth 1 plus its complexity score divided by the complexity limit (1 without a score), and each affected specification 1, or 2 when its effective policy is approval_required or immutable. The first recorded run SHALL add no points."
+      },
+      {
+        "id": "R06",
+        "pattern": "unwanted",
+        "statement": "IF recording changes or notifying fails, the result of `spec run` and the lockfile MUST NOT change, and the failure SHALL be reported as a warning."
+      },
+      {
+        "id": "R07",
+        "pattern": "event_driven",
+        "statement": "WHEN a reminder becomes due, the service SHALL emit exactly one notification until it is reset, postponed, or no longer due, naming the audit and the limit reached and linking to it. Resetting, postponing or deleting it SHALL mark its unread notifications as read."
+      },
+      {
+        "id": "R08",
+        "pattern": "ubiquitous",
+        "statement": "A reminder SHALL only suggest an audit. GroundControl MUST NOT start one or create an approval request for it."
+      },
+      {
+        "id": "R09",
+        "pattern": "ubiquitous",
+        "statement": "The dashboard and the CLI SHALL offer the same validated operations (create, list, show, edit, postpone, reset, delete) without an approval gate, record who made each change, and reject a stale revision. `spec bootstrap` SHALL list due reminders without writing anything."
+      },
+      {
+        "id": "R10",
+        "pattern": "ubiquitous",
+        "statement": "Reminders and the ledger SHALL be stored as local operational data. Changing them MUST NOT change the semantic snapshot, and SHALL refresh open dashboard pages. IDs of deleted reminders MUST NOT be reused."
+      },
+      {
+        "id": "R11",
+        "pattern": "ubiquitous",
+        "statement": "The `/audits` page SHALL list due reminders first and then those closest to a limit, show progress toward each limit and the changes counted, let the user copy the ID, and disable every write action in read-only mode. The navigation SHALL show the number of due reminders."
+      }
+    ],
+    "scenarios": [
+      {
+        "and_also": [],
+        "given": "a reminder every 30 days that was last reset 30 days ago",
+        "name": "Due by time",
+        "then": "it is due and one notification is emitted",
+        "when": "the reminders are evaluated"
+      },
+      {
+        "and_also": [],
+        "given": "a reminder every 60 points with 59 points since its last reset",
+        "name": "Due by changes",
+        "then": "it is due although its time limit is not reached",
+        "when": "a verified run adds 2 points"
+      },
+      {
+        "and_also": [],
+        "given": "a due reminder and another one with 10 points",
+        "name": "Reset",
+        "then": "the first restarts from zero and the second still has 10 points",
+        "when": "the first is reset"
+      },
+      {
+        "and_also": [],
+        "given": "a due reminder",
+        "name": "Postpone",
+        "then": "it is not due during that week and is notified again afterwards",
+        "when": "it is postponed by one week"
+      },
+      {
+        "and_also": [],
+        "given": "a reminder with 40 points and a limit of 60",
+        "name": "Edit",
+        "then": "it keeps its 40 points and becomes due",
+        "when": "its limit is changed to 30 points"
+      },
+      {
+        "and_also": [],
+        "given": "the reminder with the highest ID",
+        "name": "Delete",
+        "then": "the new reminder receives a different ID",
+        "when": "it is deleted and a new one is created"
+      },
+      {
+        "and_also": [],
+        "given": "a new reminder without any workflow",
+        "name": "No workflow",
+        "then": "it is rejected and nothing is saved",
+        "when": "it is submitted"
+      }
+    ],
+    "spec_schema": "sdd-v1"
+  },
+  "policy": {
+    "mode": "mutable",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "groundcontrol.audits",
+  "status": "active",
+  "title": "Audit reminders by time and weighted changes",
+  "updated_at": "2026-12-29T09:28:53.905261Z"
+}

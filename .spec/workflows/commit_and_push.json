@@ -3,7 +3,7 @@
   "id": "commit_and_push",
   "initial_stage": "preflight",
   "policy": "mutable",
-  "revision": 1,
+  "revision": 2,
   "stages": {
     "cancelled": {
       "checks": [],
@@ -36,6 +36,7 @@
       ],
       "instructions": [
         "Run the COMPLETE verification suite BEFORE committing: `pytest --cov=src/groundcontrol --cov-fail-under=100 -W error::ResourceWarning` (unit, CLI, E2E UX/UI, and EU accessibility tests).",
+        "Run every browser script `tests/live_*.py` with the command in its docstring. `pytest` does not run them, so a script that no longer matches the dashboard fails unnoticed otherwise.",
         "Run `ruff check .`, `spec coverage` (100% Spec-to-Code), `spec audit` (0 issues), `spec wiki compile`, `spec wiki lint` (0 issues), and `spec run`.",
         "Do NOT commit or push until every single check passes on the exact current snapshot."
       ],

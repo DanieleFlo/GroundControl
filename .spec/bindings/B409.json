@@ -1,0 +1,18 @@
+{
+  "ast_hash": "536e6630c1b150be0e88b4fb21e2ecf5f9da5e8f99511f77f0f29192b98b53c0",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B409",
+  "kind": "method",
+  "language": "python",
+  "line_end": 251,
+  "line_start": 203,
+  "path": "src/groundcontrol/services/specifications.py",
+  "qualified_name": "SpecificationService.create_node",
+  "signature_hash": "d868ad118af8e02a31a48e598c954396cd2449ee835aebe729a6ff41ac843a3d",
+  "source_hash": "747190564d8f65440b98920341d231a205dfc2e2e9ae3655cb4845ebdde33460",
+  "spec_id": "S066",
+  "status": "resolved",
+  "updated_at": "2026-12-29T11:27:28.051859Z"
+}

@@ -92,6 +92,71 @@
       "status": "active",
       "timestamp": "2026-12-15T09:52:47.966019Z",
       "title": "Service Layer Architecture, Encapsulation, and Zero-Leak Boundaries"
+    },
+    {
+      "approval_id": "APR-097",
+      "note": "",
+      "payload": {
+        "acceptance_criteria": [],
+        "assumptions": [
+          "`GroundControlEngine` is the single public facade shared by CLI and dashboard."
+        ],
+        "constraints": [],
+        "intent": "Enforce strict Service Layer encapsulation behind `GroundControlEngine` so CLI and NiceGUI remain thin presentation adapters obeying Single Responsibility and Law of Demeter.",
+        "notes": {
+          "legacy_invariants": [
+            "Zero direct `engine.repo.*` access from `cli/` or `dashboard/` (Law of Demeter).",
+            "Approval operations dispatch via registered executors and rejection handlers wired in `GroundControlEngine._wire_approval_handlers()`.",
+            "Resolving or marking stale an approval automatically marks its prior `approval_requested` notification as read."
+          ],
+          "legacy_module_map": {
+            "cli": "src/groundcontrol/cli/{app,runtime,output}.py and commands/{specs,workflow,approvals,wiki}.py — Typer JSON-first CLI.",
+            "dashboard": "src/groundcontrol/dashboard/{app,layout,state,styles,accessibility}.py, assets/{css,js,html}, components/diff_viewer.py, and 11 pages.",
+            "ir": "src/groundcontrol/ir/models.py — Pydantic v2 canonical models for specs, edges, bindings, approvals, workflows, runs, and config.",
+            "retrieval": "src/groundcontrol/retrieval/semantic.py — Google Gemini Embedding 2 (768d MRL + L2 norm) SQLite vector cache and RRF hybrid search.",
+            "services": "src/groundcontrol/services/{engine,specifications,instructions,approvals,binding,graph,workflows,compiler,renderer,wiki}.py — SRP domain services.",
+            "storage": "src/groundcontrol/storage/{canonical,index,repository}.py — Git-friendly JSON persistence, deterministic snapshots, and SQLite FTS5 index."
+          }
+        },
+        "out_of_scope": [
+          "Exposing an external HTTP REST microservice layer."
+        ],
+        "requirements": [
+          {
+            "id": "REQ-01",
+            "pattern": "ubiquitous",
+            "statement": "All domain validation, policy resolution, approval dispatching, and state mutations MUST reside in the shared Python Service Layer under `src/groundcontrol/services/`."
+          },
+          {
+            "id": "REQ-02",
+            "pattern": "ubiquitous",
+            "statement": "Presentation adapters under `src/groundcontrol/cli/` and `src/groundcontrol/dashboard/` MUST NOT access `engine.repo.*` directly (Law of Demeter)."
+          },
+          {
+            "id": "REQ-03",
+            "pattern": "event_driven",
+            "statement": "When an approval request is resolved or marked stale, `ApprovalService` SHALL automatically mark its prior `approval_requested` notification as read."
+          }
+        ],
+        "scenarios": [
+          {
+            "and_also": [],
+            "given": "CLI and dashboard source modules are inspected",
+            "name": "Verify presentation adapters never touch storage internals",
+            "then": "Zero direct `engine.repo` references exist in `cli/` or `dashboard/`",
+            "when": "Static architectural boundary check runs"
+          }
+        ],
+        "spec_schema": "sdd-v1"
+      },
+      "policy": {
+        "mode": "mutable",
+        "reason": ""
+      },
+      "revision": 3,
+      "status": "active",
+      "timestamp": "2026-12-29T11:19:20.499114Z",
+      "title": "Service Layer Architecture, Encapsulation, and Zero-Leak Boundaries"
     }
   ],
   "id": "S015",
@@ -136,6 +201,11 @@
         "id": "REQ-03",
         "pattern": "event_driven",
         "statement": "When an approval request is resolved or marked stale, `ApprovalService` SHALL automatically mark its prior `approval_requested` notification as read."
+      },
+      {
+        "id": "REQ-04",
+        "pattern": "ubiquitous",
+        "statement": "The CLI and the dashboard SHALL report the result of the same operation through the shared outcome table of S065. An adapter MUST NOT define its own meaning for an exit code or a notification type."
       }
     ],
     "scenarios": [
@@ -154,10 +224,10 @@
     "reason": ""
   },
   "provenance": "agent",
-  "revision": 3,
+  "revision": 4,
   "schema_version": 1,
   "scope": "groundcontrol.architecture",
   "status": "active",
   "title": "Service Layer Architecture, Encapsulation, and Zero-Leak Boundaries",
-  "updated_at": "2026-12-15T09:52:47.966030Z"
+  "updated_at": "2026-12-29T11:19:20.499127Z"
 }

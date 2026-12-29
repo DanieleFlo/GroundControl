@@ -1,0 +1,23 @@
+{
+  "created_at": "2026-12-29T11:09:34.763647Z",
+  "history": [],
+  "id": "THM084",
+  "kind": "theorem",
+  "payload": {
+    "lean_theorem": "GroundControl.Governance.commit_requires_every_browser_script",
+    "module": "GroundControl.Governance",
+    "path": "formal/GroundControl/Governance.lean",
+    "statement": "A commit is ready if and only if pytest and every browser script pass; one failing script blocks it."
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "",
+  "status": "active",
+  "title": "A commit requires every browser script to pass",
+  "updated_at": "2026-12-29T11:09:34.763657Z"
+}

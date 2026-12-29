@@ -7,7 +7,7 @@ revision: 4
 status: active
 effective_policy: approval_required
 policy_source: DOM002
-snapshot: 9e45998136c5
+snapshot: 268212501f48
 ---
 
 # S005 — Frontend Notification and Before/After Diff Approval Gate

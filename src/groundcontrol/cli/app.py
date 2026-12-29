@@ -11,6 +11,7 @@ from groundcontrol import __version__
 from groundcontrol.cli.commands.approvals import approvals_app, index_app, runs_app
 from groundcontrol.cli.commands.exclusions import ignore_app
 from groundcontrol.cli.commands.flow import flow_app
+from groundcontrol.cli.commands.reminder import reminder_app
 from groundcontrol.cli.commands.skills import skills_app
 from groundcontrol.cli.commands.specs import (
     bindings_app,
@@ -51,6 +52,7 @@ app.add_typer(ignore_app, name="ignore")
 app.add_typer(skills_app, name="skills")
 app.add_typer(todo_app, name="todo")
 app.add_typer(flow_app, name="flow")
+app.add_typer(reminder_app, name="reminder")
 
 __all__ = ["app", "main", "node_update"]
 
@@ -214,7 +216,7 @@ def schema(
     kind: str = typer.Option(
         "sdd",
         "--kind",
-        help="Schema target: sdd|spec|contract|invariant|constraint|requirement|decision|node|approval|config|todo|todo-plan|enums|commands.",
+        help="Schema target: sdd|spec|contract|invariant|constraint|requirement|decision|node|approval|config|todo|todo-plan|audit-reminder|enums|commands.",
     ),
 ) -> None:
     """Return JSON schema, canonical enum values, or machine-readable CLI command catalog."""

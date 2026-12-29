@@ -1,7 +1,7 @@
 ---
 id: overview:agent-suggestions
 category: overviews
-snapshot: 9e45998136c5
+snapshot: 268212501f48
 summary: Firsthand AI-agent friction notes and improvement proposals.
 ---
 
@@ -9,12 +9,24 @@ summary: Firsthand AI-agent friction notes and improvement proposals.
 
 # GroundControl — Agent Suggestions Report
 
-> Generated deterministically from GroundControl IR | Snapshot: `9e45998136c5`
+> Generated deterministically from GroundControl IR | Snapshot: `268212501f48`
 
 
 Firsthand AI-agent DX friction notes and improvement proposals compiled from `.spec/`.
 
-## Actionable Proposals in `/approvals` (34)
+## Actionable Proposals in `/approvals` (36)
+
+### APR-099 — [Suggestion/dx] Create nothing when spec formal create fails on a link (`approved`)
+
+- **Observed Friction:** spec formal create with --parent FM011 failed with "Source node 'FM011' not found", but it had already saved the theorem node without its links. Running it again then fails with "already exists", and the links must be added one by one with spec edge add.
+- **Proposal:** Check the parent, --formalizes and --depends-on targets before saving, so that a failed command leaves no node, as spec node create --dry-run already previews.
+- **Resolution:** `approved` (implement) — No note
+
+### APR-095 — [Suggestion/dx] Browser regression script for explorers fails on the committed version (`approved`)
+
+- **Observed Friction:** tests/live_explorers.py fails 3 of 4 checks on commit 9857952, before TD-0013: fresh_mobile_navigation finds two 'Todos' texts, consistent_previews expects 8 preview links and finds 9, continuous_task_history expects workflow tasks in the Overview feed, which now lists Todos. pytest does not run this script, so nobody is told.
+- **Proposal:** Update the three checks to the current Overview, and mention all live_*.py scripts in the commit_and_push workflow so that drift is noticed.
+- **Resolution:** `approved` (implement) — No note
 
 ### APR-093 — [Suggestion/dx] Reject unknown top-level keys in spec node update patches (`approved`)
 

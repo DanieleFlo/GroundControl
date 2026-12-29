@@ -1,0 +1,23 @@
+{
+  "created_at": "2026-12-29T09:29:09.285558Z",
+  "history": [],
+  "id": "THM075",
+  "kind": "theorem",
+  "payload": {
+    "lean_theorem": "GroundControl.Audits.due_is_monotone",
+    "module": "GroundControl.Audits",
+    "path": "formal/GroundControl/Audits.lean",
+    "statement": "Once due, a reminder stays due as time and the ledger total grow."
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "",
+  "status": "active",
+  "title": "More time or changes never make a due audit reminder not due",
+  "updated_at": "2026-12-29T09:29:09.285564Z"
+}

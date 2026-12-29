@@ -1,0 +1,18 @@
+{
+  "ast_hash": "f99b020a7a12241e5e45558732a89f6f6c6817e975ea616959174ac6364b3a3f",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B375",
+  "kind": "function",
+  "language": "python",
+  "line_end": 341,
+  "line_start": 303,
+  "path": "src/groundcontrol/dashboard/pages/audits.py",
+  "qualified_name": "groundcontrol.dashboard.pages.audits.register_audits_pages",
+  "signature_hash": "68f48f0bb5537c36767318e7329a5b3c3720a950386058c12a9d78c0593c988f",
+  "source_hash": "856c6df71d3a28dbd1301046b20f8be839a4a8696a7e4c080361fe4bf949aed7",
+  "spec_id": "S061",
+  "status": "resolved",
+  "updated_at": "2026-12-29T09:47:43.450076Z"
+}

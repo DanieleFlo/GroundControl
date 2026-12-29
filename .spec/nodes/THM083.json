@@ -1,0 +1,23 @@
+{
+  "created_at": "2026-12-29T11:04:41.234451Z",
+  "history": [],
+  "id": "THM083",
+  "kind": "theorem",
+  "payload": {
+    "lean_theorem": "GroundControl.Uniformity.adapters_report_same_outcome",
+    "module": "GroundControl.Uniformity",
+    "path": "formal/GroundControl/Uniformity.lean",
+    "statement": "Exit code and notification type agree on success and pending approval, exit codes identify outcomes, and a failure is never reported as either."
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "",
+  "status": "active",
+  "title": "The CLI and the dashboard report the same outcome",
+  "updated_at": "2026-12-29T11:04:41.234459Z"
+}

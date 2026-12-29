@@ -200,3 +200,23 @@ def test_bindings_remove_enforces_mutable_approval_required_and_immutable_polici
     assert imm_code == 2
     assert imm_payload["data"]["error_code"] == "IMMUTABLE_POLICY"
     assert eng.get_binding(b_imm.id) is not None
+
+
+@pytest.mark.parametrize("command", ["node", "formal"])
+@pytest.mark.parametrize("option", ["--parent", "--formalizes", "--depends-on", "--used-by"])
+def test_create_saves_nothing_when_a_link_target_is_missing(tmp_path: Path, command: str, option: str) -> None:
+    """S066 / THM085: a create command checks every link target before it saves the node."""
+    eng = GroundControlEngine(tmp_path)
+    eng.init_project(project_name="LinkDemo", write_docs=False, write_skills=False)
+    eng.create_node(node_id="S001", kind=NodeKind.spec, title="Spec", payload={"intent": "Demo"})
+    before = (eng.list_nodes(), eng.list_edges())
+
+    args = [command, "create", "--id", "THM001", "--kind", "theorem", "--title", "Orphan", "--formalizes", "S001"]
+    code, payload = _cli(tmp_path, [*args, option, "S404"])
+
+    assert code == 2
+    assert "Node 'S404' not found" in payload["data"]["message"]
+    assert (eng.list_nodes(), eng.list_edges()) == before
+
+    code, _ = _cli(tmp_path, args)
+    assert code == 0

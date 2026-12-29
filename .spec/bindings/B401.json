@@ -1,0 +1,18 @@
+{
+  "ast_hash": "b3a08bd525fc44e1965f62c25c8499e2676a884fdd7afd7dbe23eaccd083cf72",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B401",
+  "kind": "class",
+  "language": "python",
+  "line_end": 18,
+  "line_start": 12,
+  "path": "src/groundcontrol/config/conventions.py",
+  "qualified_name": "ActionRole",
+  "signature_hash": "c3e813e0f6b6d4cba7cec9673d58f078eeba30216911e03258d9245e0c6cb69b",
+  "source_hash": "0163e9b8f04bec457076731fd4269759d57ac6e58f6221a4461d8e4e7b1d521c",
+  "spec_id": "S064",
+  "status": "resolved",
+  "updated_at": "2026-12-29T11:04:42.235960Z"
+}

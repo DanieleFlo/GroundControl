@@ -7,7 +7,7 @@ revision: 1
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 9e45998136c5
+snapshot: 268212501f48
 ---
 
 # FM007 — GroundControl.Frontend Formal Model
@@ -58,6 +58,7 @@ Formalizes NiceGUI read-only safety, Baseline CSS token compliance, EU EN 301 54
 - [THM055 — Responsive drawer avoids asynchronous initial state request](../concepts/thm055-responsive-drawer-avoids-asynchronous-initial-state-request.md) (`depends_on`)
 - [THM056 — Continuous workflow history retains the loaded prefix](../concepts/thm056-continuous-workflow-history-retains-the-loaded-prefix.md) (`depends_on`)
 - [THM057 — Overview Todo feed grouping, Show New filter, and 45-item prefix retention](../concepts/thm057-overview-todo-feed-grouping-show-new-filter-and-45-item-prefix-r.md) (`depends_on`)
+- [FM011 — GroundControl.Uniformity Formal Model](../entities/fm011-groundcontrol-uniformity-formal-model.md) (`depends_on`)
 
 ---
 Navigation: [Wiki Index](../../index.md) | [Project Overview](../overviews/project-overview.md)

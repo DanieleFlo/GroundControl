@@ -7,7 +7,7 @@ revision: 1
 status: active
 effective_policy: mutable
 policy_source: DOM003
-snapshot: 9e45998136c5
+snapshot: 268212501f48
 ---
 
 # DOM003 — Frontend Dashboard (NiceGUI)
@@ -26,6 +26,8 @@ Frontend Dashboard (NiceGUI)
 - `parent_of` → [S021 — Persistent Frontend User Preferences Across Sessions](../entities/s021-persistent-frontend-user-preferences-across-sessions.md)
 - `parent_of` → [S044 — Multimedia Todos, plan publication and agent retrieval](../entities/s044-multimedia-todos-plan-publication-and-agent-retrieval.md) (Capture and plan multimedia feedback in the Todos workspace.)
 - `parent_of` → [S054 — Project Flows: Multi-Scale Diagrams, Live Sync Drift, Versioning, and HITL Governance](../entities/s054-project-flows-multi-scale-diagrams-live-sync-drift-versioning-an.md)
+- `parent_of` → [S061 — Audit reminders by time and weighted changes](../entities/s061-audit-reminders-by-time-and-weighted-changes.md)
+- `parent_of` → [S063 — Skill library management from the dashboard](../entities/s063-skill-library-management-from-the-dashboard.md)
 
 ## Backlinks (Referenced By)
 

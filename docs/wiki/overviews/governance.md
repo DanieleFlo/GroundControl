@@ -1,7 +1,7 @@
 ---
 id: overview:governance
 category: overviews
-snapshot: 9e45998136c5
+snapshot: 268212501f48
 summary: Protected specifications, inherited policies, and HITL approval history.
 ---
 
@@ -9,7 +9,7 @@ summary: Protected specifications, inherited policies, and HITL approval history
 
 # GroundControl — Governance Report
 
-> Generated deterministically from GroundControl IR | Snapshot: `9e45998136c5`
+> Generated deterministically from GroundControl IR | Snapshot: `268212501f48`
 
 
 ## Protected Entities
@@ -29,6 +29,8 @@ summary: Protected specifications, inherited policies, and HITL approval history
 | `FM007` | GroundControl.Frontend Formal Model | `inherit` | `approval_required` | `DOM001` |
 | `FM008` | GroundControl.Cli Formal Model | `inherit` | `approval_required` | `DOM001` |
 | `FM009` | GroundControl.Flows Formal Model | `inherit` | `approval_required` | `DOM001` |
+| `FM010` | GroundControl.Audits Formal Model | `inherit` | `approval_required` | `DOM001` |
+| `FM011` | GroundControl.Uniformity Formal Model | `inherit` | `approval_required` | `DOM001` |
 | `S001` | Strict English-Only Repository Language | `approval_required` | `approval_required` | `S001` |
 | `S002` | Unified Verification Pipeline Always Runs Application Tests | `inherit` | `approval_required` | `DOM001` |
 | `S003` | Acyclic Specification Hierarchy and Conservative Policy Inheritance | `inherit` | `approval_required` | `DOM001` |
@@ -76,6 +78,9 @@ summary: Protected specifications, inherited policies, and HITL approval history
 | `S058` | Mix soft color tokens in a hue-safe color space | `mutable` | `approval_required` | `DOM001` |
 | `S059` | Return exit code 3 from spec node update when approval is pending | `mutable` | `approval_required` | `DOM001` |
 | `S060` | Reject unknown top-level keys in spec node update patches | `mutable` | `approval_required` | `DOM001` |
+| `S062` | Browser regression script for explorers fails on the committed version | `mutable` | `approval_required` | `DOM001` |
+| `S065` | One outcome table for the CLI and the dashboard | `mutable` | `approval_required` | `DOM001` |
+| `S066` | Create nothing when spec formal create fails on a link | `mutable` | `approval_required` | `DOM001` |
 | `THM001` | English-Only All-Surfaces Theorem | `inherit` | `approval_required` | `DOM001` |
 | `THM002` | Unified Verification Always-Run Tests & Snapshot Stability Theorem | `inherit` | `approval_required` | `DOM001` |
 | `THM003` | Conservative Policy Inheritance & Acyclic Hierarchy Theorem | `inherit` | `approval_required` | `DOM001` |
@@ -148,11 +153,28 @@ summary: Protected specifications, inherited policies, and HITL approval history
 | `THM071` | Todo priority is absent from the agent view | `inherit` | `approval_required` | `DOM001` |
 | `THM072` | Todo page order and priority filter | `inherit` | `approval_required` | `DOM001` |
 | `THM073` | Node updates reject unknown keys and skip empty changes | `inherit` | `approval_required` | `DOM001` |
+| `THM074` | An audit reminder is due exactly when a limit is reached and it is not postponed | `inherit` | `approval_required` | `DOM001` |
+| `THM075` | More time or changes never make a due audit reminder not due | `inherit` | `approval_required` | `DOM001` |
+| `THM076` | Resetting an audit reminder restarts only that reminder | `inherit` | `approval_required` | `DOM001` |
+| `THM077` | Audit reminders leave the semantic snapshot unchanged | `inherit` | `approval_required` | `DOM001` |
+| `THM078` | Rejected skill writes change nothing | `inherit` | `approval_required` | `DOM001` |
+| `THM079` | A skill write leaves all other skills unchanged | `inherit` | `approval_required` | `DOM001` |
+| `THM080` | Buttons with the same function look and behave the same | `inherit` | `approval_required` | `DOM001` |
+| `THM081` | An icon identifies one action | `inherit` | `approval_required` | `DOM001` |
+| `THM082` | Legacy buttons never increase | `inherit` | `approval_required` | `DOM001` |
+| `THM083` | The CLI and the dashboard report the same outcome | `inherit` | `approval_required` | `DOM001` |
+| `THM084` | A commit requires every browser script to pass | `inherit` | `approval_required` | `DOM001` |
+| `THM085` | Create commands check their links first | `inherit` | `approval_required` | `DOM001` |
 
 ## Approval Requests History
 
 | ID | Category | Status | Title |
 |---|---|---|---|
+| `APR-099` | `agent_decision_request` | `approved` | [Suggestion/dx] Create nothing when spec formal create fails on a link |
+| `APR-098` | `spec_modification` | `approved` | Update spec S065: One outcome table for the CLI and the dashboard |
+| `APR-097` | `spec_modification` | `approved` | Update spec S015: Service Layer Architecture, Encapsulation, and Zero-Leak Boundaries |
+| `APR-096` | `spec_modification` | `approved` | Review requirement changes: spec S062: Browser regression script for explorers fails on the committed version |
+| `APR-095` | `agent_decision_request` | `approved` | [Suggestion/dx] Browser regression script for explorers fails on the committed version |
 | `APR-094` | `spec_modification` | `approved` | Review requirement changes: spec S044: Multimedia Todos, plan publication and agent retrieval |
 | `APR-093` | `agent_decision_request` | `approved` | [Suggestion/dx] Reject unknown top-level keys in spec node update patches |
 | `APR-092` | `spec_modification` | `approved` | Review requirement changes: contract S054: Project Flows: Multi-Scale Diagrams, Live Sync Drift, Versioning, and HITL Governance |

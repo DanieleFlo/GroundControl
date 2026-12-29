@@ -7,7 +7,7 @@ revision: 4
 status: active
 effective_policy: mutable
 policy_source: S008
-snapshot: 9e45998136c5
+snapshot: 268212501f48
 ---
 
 # S008 — Machine-First Typer CLI
@@ -136,6 +136,7 @@ The CLI MUST support `--dry-run`, `--wait`, `--fields` projection, `spec wiki re
 - [S023 — Hierarchical Trunk-Branch-Leaf Grounding for Specifications and Dual Lean 4 Artifacts](../concepts/s023-hierarchical-trunk-branch-leaf-grounding-for-specifications-and-.md) (`constrains`)
 - [THM008 — Machine-First CLI Envelope & Exit Code Soundness Theorem](../concepts/thm008-machine-first-cli-envelope-exit-code-soundness-theorem.md) (`formalizes`)
 - [S027 — Standardized SDD Specification Schema & CLI Enforcement](../entities/s027-standardized-sdd-specification-schema-cli-enforcement.md) (`depends_on`)
+- [S065 — One outcome table for the CLI and the dashboard](../entities/s065-one-outcome-table-for-the-cli-and-the-dashboard.md) (`refines`)
 
 ---
 Navigation: [Wiki Index](../../index.md) | [Project Overview](../overviews/project-overview.md)

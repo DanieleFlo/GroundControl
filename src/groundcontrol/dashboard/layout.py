@@ -5,11 +5,13 @@ from __future__ import annotations
 import asyncio
 import logging
 import math
+import time
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import datetime
 from functools import wraps
+from html import escape
 from inspect import isawaitable
 
 from nicegui import background_tasks, ui
@@ -18,12 +20,17 @@ from groundcontrol.config.locales.navigation import NAV_GROUPS
 from groundcontrol.dashboard.skeleton import render_skeleton
 from groundcontrol.dashboard.state import get_context
 from groundcontrol.dashboard.styles import get_dashboard_head
+from groundcontrol.ir.models import NotificationEvent
+from groundcontrol.services.engine import GroundControlEngine
+
+_AUDIT_CHECK_SECONDS = 60
 
 
 @dataclass(frozen=True)
 class _Navigation:
     header: ui.header
     approval_badge: ui.badge | None
+    audit_badge: ui.badge | None
     sync_label: ui.label
     drawer: ui.left_drawer
 
@@ -37,7 +44,7 @@ def _responsive_drawer() -> ui.left_drawer:
 def _loading_navigation(active_path: str, project_name: str, read_only: bool) -> _Navigation:
     """Create the permanent navigation before page-specific work begins."""
     # Left Sidebar
-    sidebar_approval_badge: ui.badge | None = None
+    badges: dict[str, ui.badge] = {}
     with _responsive_drawer().classes("gc-sidebar px-3 py-4 w-60") as navigation:
         for group_label, items in NAV_GROUPS:
             ui.label(group_label).classes(
@@ -52,11 +59,9 @@ def _loading_navigation(active_path: str, project_name: str, read_only: bool) ->
                     with ui.row().classes("items-center gap-2.5"):
                         ui.icon(icon, size="18px")
                         ui.label(label)
-                    if route == "/approvals":
-                        sidebar_approval_badge = ui.badge("").classes(
-                            "text-[10px] font-bold gc-badge-protected"
-                        )
-                        sidebar_approval_badge.set_visibility(False)
+                    if route in ("/approvals", "/audits"):
+                        badges[route] = ui.badge("", color=None).classes("text-[10px] font-bold gc-badge-protected")
+                        badges[route].set_visibility(False)
 
         ui.separator().classes("my-4")
         sync_label = ui.label("Loading...").classes("text-[11px] gc-text-success px-2 font-medium")
@@ -72,7 +77,7 @@ def _loading_navigation(active_path: str, project_name: str, read_only: bool) ->
             if read_only:
                 ui.badge("READ-ONLY").classes("text-[11px] font-bold gc-badge-warning")
 
-    return _Navigation(header, sidebar_approval_badge, sync_label, navigation)
+    return _Navigation(header, badges.get("/approvals"), badges.get("/audits"), sync_label, navigation)
 
 
 def loading_page(build: Callable) -> Callable:
@@ -192,6 +197,8 @@ def status_badge(status: str) -> None:
         "stale": "gc-badge-warning",
         "pending": "gc-badge-warning",
         "blocked": "gc-badge-warning",
+        "due": "gc-badge-warning",
+        "postponed": "gc-badge-info",
         "blocked_on_approval": "gc-badge-warning",
         "changes_requested": "gc-badge-warning",
         "disabled": "gc-badge-neutral",
@@ -213,6 +220,45 @@ def _render_status_badge(status: str, badge_cls: str) -> None:
     )
 
 
+def _show_count(badge: ui.badge | None, count: int) -> None:
+    if badge is not None:
+        badge.set_text(str(count))
+        badge.set_visibility(count > 0)
+
+
+def _toast(notif: NotificationEvent) -> None:
+    """Announce a new notification, with the way to act on it."""
+    if notif.approval_id:
+        ui.notify(
+            f"{notif.title} — Open /approvals/{notif.approval_id}",
+            type="warning",
+            position="top-right",
+            timeout=8000,
+            close_button="Close",
+        )
+    elif notif.kind == "audit_due":
+        link = f'<a class="gc-toast-link" href="/audits/{notif.entity_id}">Open {notif.entity_id}</a>'
+        ui.notify(
+            escape(notif.title) + link,
+            html=True,
+            type="info",
+            position="top-right",
+            timeout=8000,
+            close_button="Close",
+        )
+    else:
+        ui.notify(
+            notif.title,
+            type="negative" if notif.severity == "error" else "info",
+            position="top-right",
+            timeout=4500,
+        )
+
+
+def _due_audits(engine: GroundControlEngine) -> int:
+    return len(engine.audits.list_reminders(due_only=True))
+
+
 @contextmanager
 def app_shell(
     active_path: str,
@@ -231,51 +277,35 @@ def app_shell(
 
     ui.page_title(f"{page_title} — GroundControl")
     navigation = ui.context.client.storage["gc_navigation"]
-    sidebar_approval_badge = navigation.approval_badge
     sync_label = navigation.sync_label
-
-    if sidebar_approval_badge is not None:
-        sidebar_approval_badge.set_text(str(pending))
-        sidebar_approval_badge.set_visibility(pending > 0)
+    _show_count(navigation.approval_badge, pending)
+    _show_count(navigation.audit_badge, _due_audits(eng))
     sync_label.set_text("Sync: Live")
 
     # Live state polling timer for real-time notifications, header badges & page content updates
     live_handle = _LiveSyncHandle()
     if on_live_change is not None:
         live_handle.on_change(on_live_change)
-    poller_state = {"token": initial_token}
+    poller_state = {"token": initial_token, "audits_checked": -math.inf}
 
     def poll_updates() -> None:
         fresh_eng = ctx.engine()
+        # Passing time makes an audit due without changing the token, so check it first.
+        if not ctx.read_only and time.monotonic() - poller_state["audits_checked"] >= _AUDIT_CHECK_SECONDS:
+            poller_state["audits_checked"] = time.monotonic()
+            fresh_eng.audits.notify_due()
         new_token = fresh_eng.state_token()
         if new_token == poller_state["token"]:
             return
         poller_state["token"] = new_token
-        fresh_st = fresh_eng.status()
-        new_pending = fresh_st["pending_approvals"]
-        if sidebar_approval_badge is not None:
-            sidebar_approval_badge.set_text(str(new_pending))
-            sidebar_approval_badge.set_visibility(new_pending > 0)
+        _show_count(navigation.approval_badge, fresh_eng.status()["pending_approvals"])
+        _show_count(navigation.audit_badge, _due_audits(fresh_eng))
 
         # Pop toast for newly arrived notifications
         for notif in fresh_eng.approvals.list_notifications():
             if notif.id not in seen_notif_ids:
                 seen_notif_ids.add(notif.id)
-                if notif.approval_id:
-                    ui.notify(
-                        f"{notif.title} — Open /approvals/{notif.approval_id}",
-                        type="warning",
-                        position="top-right",
-                        timeout=8000,
-                        close_button="Close",
-                    )
-                else:
-                    ui.notify(
-                        notif.title,
-                        type="negative" if notif.severity == "error" else "info",
-                        position="top-right",
-                        timeout=4500,
-                    )
+                _toast(notif)
         sync_label.set_text(f"Sync: Live ({datetime.now().strftime('%H:%M:%S')})")
         live_handle.notify()
 

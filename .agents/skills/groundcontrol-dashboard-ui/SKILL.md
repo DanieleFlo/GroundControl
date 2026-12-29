@@ -21,13 +21,20 @@ This skill applies **only** to developing GroundControl's own NiceGUI frontend (
 - **NEVER use hardcoded static Tailwind color classes** (like `text-gray-600`, `bg-slate-100`, `text-emerald-700`) in dashboard Python files—always use semantic CSS classes backed by tokens.
 - Verify both Light and Dark themes pass EU EN 301 549 / WCAG 2.1 Level AA contrast ratios via `uv run --no-sync pytest tests/test_accessibility.py`.
 
-## 3. Bounded Viewport Layouts & Pagination (`S007`)
+## 3. Buttons: One Function, One Look (`S064`)
+
+- In Python create every button with `action_button(ActionKind.<kind>, on_click, ...)` from `dashboard/actions.py`. In JavaScript use the classes `gc-action gc-action-<role>` or `IconButton`. Never call `ui.button` in a page and never add a page-specific button style.
+- The kind says what the button does, and decides style, icon and read-only behavior. `label` only names the object, as in "Delete Flow".
+- If no kind fits, add it to `config/conventions.py` and `formal/GroundControl/Uniformity.lean` together.
+- `tests/test_uniformity.py` counts the older buttons by file. When you migrate one, lower its count; never raise it.
+
+## 4. Bounded Viewport Layouts & Pagination (`S007`)
 
 Keep long lists inside bounded viewport containers. The Overview Todos feed follows S007 REQ-26 and automatically appends batches of up to 45 records while retaining earlier records in the same scrollbar. It exposes a retry action only after a read failure. Use the existing pagination patterns for other long lists.
 - Use `.gc-master-pane`, `.gc-scroll-pane`, `.gc-scroll-pane-sm`, `.gc-lean-code`, and `.gc-pagination-bar`.
 - Reuse the shared `render_pagination_bar(...)` helper from `src/groundcontrol/dashboard/layout.py`.
 
-## 4. Non-Destructive Real-Time Live Sync
+## 5. Non-Destructive Real-Time Live Sync
 
 All dashboard routes use `app_shell(...)` which yields a `_LiveSyncHandle` polling lightweight `compute_state_token()` every `1.5s`:
 
@@ -40,7 +47,7 @@ with app_shell(engine, title="...", active_path="...") as live:
 - Refresh ONLY dynamic display containers—never reset active form inputs, search boxes, pagination cursors, selected items, or in-progress `/approvals` reviewer notes.
 - In `/approvals`, approving/rejecting a pending request MUST keep the user on the `pending` tab if other pending approvals remain.
 
-## 5. NiceGUI Testing Patterns
+## 6. NiceGUI Testing Patterns
 
 - Run NiceGUI `user_simulation()` inside `asyncio.run(...)` (do NOT use `@pytest.mark.asyncio`).
 - Call `dash_app.register_all_pages(force=True)` inside `user_simulation()`.

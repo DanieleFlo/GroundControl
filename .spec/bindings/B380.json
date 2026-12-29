@@ -1,0 +1,18 @@
+{
+  "ast_hash": "76f4545daec4cee9e0743c45dcc31fa7ec0381dc31ca57e7d2bab4c5b6090678",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B380",
+  "kind": "class",
+  "language": "python",
+  "line_end": 97,
+  "line_start": 88,
+  "path": "src/groundcontrol/ir/audits.py",
+  "qualified_name": "groundcontrol.ir.audits.ChangeEntry",
+  "signature_hash": "fd457a220ea62e4a96c6274da0da4928c4856554eead139e815fa79593a85d6a",
+  "source_hash": "fa521f29953d21d1dbd28ae44b9acb5fb90c558310e9998ad47c3e3d77d4f355",
+  "spec_id": "S061",
+  "status": "resolved",
+  "updated_at": "2026-12-29T09:37:57.422463Z"
+}

@@ -106,6 +106,36 @@ an update or a batch requires a rationale and a human decision, even on a
 mutable specification. Check the JSON status for `pending_approval` before
 assuming that any changes have been applied.
 
+## Skills
+
+Open **Skills** at `/skills` to see the agent skills of the project. Each one is a folder with a `SKILL.md` in `.agents/skills/` or `.claude/skills/`; Claude Code reads the second one. The page shows whether a skill is custom, bundled with GroundControl, or bundled and modified, and names what makes a skill invalid.
+
+- **Create** a skill from a name (lowercase letters, digits and hyphens), a description and Markdown instructions.
+- **Import** a `SKILL.md`, or a `.zip` with one skill at its root or in one top folder, of at most 10 MB and 200 files. You see its content before you confirm. Nothing is executed, but agents follow imported instructions, so import only from sources you trust.
+- **Edit** the `SKILL.md`. If the skill changed on disk after you opened it, nothing is saved.
+- **Delete** the whole folder of one copy. The dashboard cannot undo this.
+- **Install** or **restore** bundled skills. `spec skills sync --force` replaces a modified bundled skill, unless you remove its `managed-by` line.
+
+When `AGENTS.md` lists other skills than the installed ones, the page links to **Docs & Reports**, where you regenerate it. Skills reached through a link are read-only here.
+
+## Audit reminders
+
+Open **Audit Reminders** at `/audits` to be reminded of recurring checks, such as a bug hunt or a security review. A reminder has a title, a prompt for the agent, at least one Agent Workflow, and a limit in days, in change points, or both. It becomes due when the first limit is reached, and sends one notification. It never starts an audit.
+
+Change points are counted when `spec run` passes, by comparing the project with the previous passing run. Each changed source file is worth 1 plus its complexity score divided by the complexity limit (1 for files without a score, such as JS and CSS). Each affected specification adds 1, or 2 when it is protected. Tests, documentation and excluded files are not counted. The page of a reminder lists the changes counted since its last reset.
+
+Copy the ID to ask the agent for the audit, postpone the reminder, or reset its timer. The agent has the same actions:
+
+```bash
+spec reminder create --title "Bug hunt" --prompt "Look for bugs in recent changes." --workflow bugfix --every-days 30 --every-points 60
+spec reminder list --due
+spec reminder show AUD-0001
+spec reminder postpone AUD-0001 --if-revision 1 --days 7
+spec reminder reset AUD-0001 --if-revision 2 --note "No findings"
+```
+
+Reset after the last `spec run` of the audit, otherwise its fixes are counted as new changes. Reminders and the change ledger live in the local, ignored `.spec/audits/` directory.
+
 ## Multimedia Todos
 
 Open **Todos** at `/todos` in the local dashboard. Create a title, then add notes, paste an image or drop multiple files. Use the drag handle or arrow buttons to reorder blocks. Uploads are limited to 256 MiB per media file. Browser playback depends on the codec. The editor saves changes after a short pause. Check the saved indicator before closing the page.

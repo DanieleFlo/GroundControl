@@ -12,11 +12,60 @@ from urllib.request import urlopen
 
 from playwright.sync_api import expect, sync_playwright
 
-from groundcontrol.ir.models import TaskRecord
+from groundcontrol.ir.models import Lockfile, TaskRecord
 from groundcontrol.services.engine import GroundControlEngine
 
 ROOT = Path(__file__).resolve().parents[1]
 PYTHON = ROOT / (".venv/Scripts/python.exe" if sys.platform == "win32" else ".venv/bin/python")
+TASK_STATES = {
+    "proposed": "mutable", "active": "info", "blocked_on_approval": "warning",
+    "completed": "positive", "cancelled": "neutral",
+}
+TODO_STATES = {
+    "new": ("NEW", "mutable"), "pending": ("PLANNED", "info"), "in_progress": ("IN PROGRESS", "info"),
+    "blocked": ("BLOCKED", "warning"), "failed": ("FAILED", "negative"), "done": ("COMPLETED", "positive"),
+}
+
+
+def add_todo(engine, title, status):
+    """Create a Todo whose only plan task has the given status, or an unplanned one for "new"."""
+    key = engine.todos.create(title)["id"]
+    if status != "new":
+        engine.todos.change(key, "publish", 1, plan={
+            "problem": "Browser check", "outcome": "Browser check",
+            "tasks": [{
+                "id": f"{key}-T1", "title": title, "workflow_id": "feature", "status": status,
+                "approval_id": "APR-999" if status == "blocked" else None,
+                "acceptance": ["ok"], "verification": ["ok"],
+            }],
+        })
+    return key
+
+
+def mark_verified(engine):
+    """Let finished plans complete without a full verification run in the project copy."""
+    engine.repo.save_lockfile(Lockfile(
+        verified_run="R001", verified_snapshot=engine.repo.compute_snapshot(),
+        verification_digest=engine.repo.verification_digest(),
+    ))
+
+
+def assert_badge(badge, text, tone):
+    """Check the badge text and that it renders the theme tokens; return its background."""
+    expect(badge).to_have_text(text, timeout=30000)
+    rendered = badge.evaluate("""(el, tone) => {
+        const style = getComputedStyle(el);
+        const expected = document.createElement('span');
+        expected.style.backgroundColor = `var(--gc-badge-${tone}-bg)`;
+        expected.style.color = `var(--gc-badge-${tone}-fg)`;
+        el.append(expected);
+        const token = getComputedStyle(expected);
+        const result = [style.backgroundColor, style.color, token.backgroundColor, token.color];
+        expected.remove();
+        return result;
+    }""", tone)
+    assert rendered[:2] == rendered[2:], (text, rendered)
+    return rendered[0]
 
 
 
@@ -25,7 +74,7 @@ def fresh_mobile_navigation(page, base, project):
     page.goto(base + "/")
     menu = page.get_by_role("button", name="Toggle navigation")
     expect(menu).to_be_visible(timeout=30000)
-    expect(page.get_by_text("Todos", exact=True)).to_be_visible(timeout=30000)
+    expect(page.get_by_role("main").get_by_text("Todos", exact=True)).to_be_visible(timeout=30000)
     sidebar = page.locator(".gc-sidebar")
     expect(sidebar).not_to_be_in_viewport()
     menu.click()
@@ -65,46 +114,24 @@ def fresh_mobile_navigation(page, base, project):
 
 def consistent_previews(page, base, project):
     engine = GroundControlEngine(project)
-    states = {
-        "proposed": "mutable", "active": "info", "blocked_on_approval": "warning",
-        "completed": "positive", "cancelled": "neutral",
-    }
-    for i in range(65):
-        engine.repo.save_task(TaskRecord(id=f"TSK-UI-{i:03}", goal=f"Browser history {i}",
-                                         workflow_id="feature", stage="guidance",
-                                         state=list(states)[i % len(states)]))
+    for state in TASK_STATES:
+        engine.repo.save_task(TaskRecord(id=f"TSK-UI-{state}", goal=f"Browser history {state}",
+                                         workflow_id="feature", stage="guidance", state=state))
     engine.repo.rebuild_index()
+    mark_verified(engine)
+    todos = {status: add_todo(engine, f"Badge {status}", status) for status in TODO_STATES}
     headings = {
         "Spec Tree Grounding": "/specs", "Code Bindings": "/bindings", "Lean & Formal": "/lean",
         "Application Tests": "/verification", "Approvals & Notifications": "/approvals",
-        "Code Complexity": "/complexity", "Todos": "/todos", "Verification History": "/verification",
+        "Code Complexity": "/complexity", "Project Flows": "/flows", "Todos": "/todos",
+        "Verification History": "/verification",
     }
-
-    def assert_badges(container):
-        colors = []
-        for state, tone in states.items():
-            badge = container.locator(f".gc-workflow-state.gc-badge-{tone}").first
-            expect(badge).to_have_text(state.upper().replace("_", " "))
-            rendered = badge.evaluate("""(el, tone) => {
-                const style = getComputedStyle(el);
-                const expected = document.createElement('span');
-                expected.style.backgroundColor = `var(--gc-badge-${tone}-bg)`;
-                expected.style.color = `var(--gc-badge-${tone}-fg)`;
-                el.append(expected);
-                const token = getComputedStyle(expected);
-                const result = [style.backgroundColor, style.color, token.backgroundColor, token.color];
-                expected.remove();
-                return result;
-            }""", tone)
-            assert rendered[:2] == rendered[2:], (state, rendered)
-            colors.append(rendered[0])
-        assert len(set(colors)) == len(states)
 
     for dark in (False, True):
         engine.update_ui_preferences(dark_mode=dark)
         page.set_viewport_size({"width": 430 if dark else 1560, "height": 870 if dark else 970})
         page.goto(base + "/")
-        expect(page.locator(".gc-preview-link")).to_have_count(8, timeout=30000)
+        expect(page.locator(".gc-preview-link")).to_have_count(len(headings), timeout=30000)
         for title, route in headings.items():
             link = page.get_by_role("link", name=f"Open {title}", exact=True)
             expect(link).to_have_attribute("href", route)
@@ -113,7 +140,12 @@ def consistent_previews(page, base, project):
             heading = link.locator("..")
             expect(heading.locator(".gc-preview-title")).to_have_text(title)
             expect(heading.locator(".gc-preview-title")).not_to_have_attribute("href", re.compile(".*"))
-        assert_badges(page.locator(".gc-todo-feed"))
+        page.get_by_role("checkbox", name="Show New Todos").click()
+        colors = {}
+        for status, (text, tone) in TODO_STATES.items():
+            row = page.locator(".gc-todo-feed-row").filter(has=page.locator(f'a[href^="/todos/{todos[status]}"]'))
+            colors[tone] = assert_badge(row.locator(".q-badge"), text, tone)
+        assert len(set(colors.values())) == len(colors), colors
         first = page.get_by_role("link", name="Open Spec Tree Grounding", exact=True)
         first.focus()
         page.keyboard.press("Tab")
@@ -122,33 +154,33 @@ def consistent_previews(page, base, project):
         if dark:
             page.get_by_role("link", name="Open Code Complexity", exact=True).tap()
             expect(page).to_have_url(base + "/complexity")
-        page.goto(base + "/workflows")
-        expect(page.locator(".gc-workflow-state").first).to_be_visible(timeout=30000)
-        assert_badges(page)
-        page.goto(base + "/tasks/TSK-UI-064")
-        expect(page.locator(".gc-workflow-state")).to_have_text("CANCELLED", timeout=30000)
+        colors = []
+        for state, tone in TASK_STATES.items():
+            page.goto(f"{base}/tasks/TSK-UI-{state}")
+            text = state.upper().replace("_", " ")
+            colors.append(assert_badge(page.locator(".gc-workflow-state"), text, tone))
+        assert len(set(colors)) == len(colors), colors
 
 
-def continuous_task_history(page, base, project):
+def continuous_todo_feed(page, base, project):
     engine = GroundControlEngine(project)
-    for i in range(137):
-        engine.repo.save_task(TaskRecord(id=f"TSK-SCROLL-{i:03}", goal=f"Scroll regression {i}",
-                                         workflow_id="feature", stage="guidance"))
-    engine.repo.rebuild_index()
-    expected_order = [task.id for task in engine.task_feed(offset=0, limit=1000)["items"]]
+    mark_verified(engine)
+    for i in range(95):
+        add_todo(engine, f"Scroll regression {i}", ("pending", "in_progress", "done")[i % 3])
+    expected_order = [todo["id"] for todo in engine.todo_feed(limit=1000)["items"]]
     feed = page.locator(".gc-todo-feed")
-    records = feed.locator('a[href^="/tasks/"]')
+    records = feed.locator('a[href^="/todos/"]')
     viewport = feed.locator(".q-scrollarea__container")
 
     def loaded_ids():
-        return records.evaluate_all("links => links.map(link => link.getAttribute('href').split('/').pop())")
+        return records.evaluate_all("links => links.map(link => link.getAttribute('href').split('/').pop().split('#')[0])")
 
     for width in (1560, 430):
         page.set_viewport_size({"width": width, "height": 870})
         page.goto(base + "/")
         expect(records).to_have_count(45, timeout=30000)
         expect(page.get_by_role("button", name="Load more")).to_have_count(0)
-        expect(page.get_by_role("button", name="Previous tasks")).to_have_count(0)
+        expect(page.get_by_role("button", name="Previous Todos")).to_have_count(0)
 
         assert loaded_ids() == expected_order[:45]
         for count in range(45, len(expected_order), 45):
@@ -175,9 +207,8 @@ def continuous_task_history(page, base, project):
 
     # A live insertion at the bottom must not clear, reorder, or jump the loaded history.
     before = viewport.evaluate("el => el.scrollTop")
-    engine.repo.save_task(TaskRecord(id="TSK-SCROLL-NEW", goal="New task during refresh",
-                                     workflow_id="feature", stage="guidance"))
-    expect(page.get_by_text(re.compile(rf"of {len(expected_order) + 1} tasks"))).to_be_visible(timeout=10000)
+    new_id = add_todo(engine, "New Todo during refresh", "done")
+    expect(page.get_by_text(re.compile(rf"of {len(expected_order) + 1} todos"))).to_be_visible(timeout=10000)
     assert loaded_ids() == expected_order
     assert viewport.evaluate("el => el.scrollTop") == before
     feed.hover()
@@ -185,7 +216,7 @@ def continuous_task_history(page, base, project):
     expect(records.first).to_be_in_viewport()
     page.mouse.wheel(0, 100000)
     expect(records).to_have_count(len(expected_order) + 1)
-    assert loaded_ids() == expected_order + ["TSK-SCROLL-NEW"]
+    assert loaded_ids() == expected_order + [new_id]
     page.mouse.wheel(0, -100000)
     expect(records.first).to_be_in_viewport()
 
@@ -228,7 +259,7 @@ def main():
             shutil.copytree(
                 ROOT / folder,
                 project / folder,
-                ignore=shutil.ignore_patterns(".lake", "cache", "*.db*", "__pycache__"),
+                ignore=shutil.ignore_patterns(".lake", "cache", "*.db*", "__pycache__", "todos", "audits"),
             )
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
@@ -253,7 +284,7 @@ def main():
             failures = []
             with sync_playwright() as pw:
                 browser = pw.chromium.launch(channel="chrome", headless=True)
-                for test in (fresh_mobile_navigation, hierarchy, consistent_previews, continuous_task_history):
+                for test in (fresh_mobile_navigation, hierarchy, consistent_previews, continuous_todo_feed):
                     page = browser.new_page(viewport={"width": 1560, "height": 970},
                                             has_touch=test is consistent_previews)
                     page.set_default_timeout(6000)

@@ -327,33 +327,12 @@ class RenderingService:
                 "",
                 f"- **Always track work in Todos (Macro-Task -> Plan Tasks -> Subtasks):** Do NOT create legacy `TSK-###` workflow tasks for new requests. Declare a valid `workflow_id` ({wf_names}) and impacted `spec_ids` on every plan task at planning time, mark active tasks `in_progress` to satisfy `E504 UNTRACKED_CODE_OR_SPEC_CHANGE` when `require_todo_traceability` is enabled, use `blocked` (`--approval APR-###`) when waiting on HITL approval and `cancelled` for superseded tasks, and ensure `spec run` passes on the current snapshot before completing a Todo plan.",
                 "- **Suggestions are ALWAYS open (`spec suggest`):** Whenever you hit ANY friction, bug, missing flag, awkward UX, or workflow limitation while using this repository, immediately log it via `spec suggest --title \"...\" --problem \"...\" --proposal \"...\" --request-approval` so the user receives an actionable proposal in `/approvals`.",
+                "- **Audit reminders only suggest (`spec reminder`):** When `spec bootstrap` lists `due_audits`, tell the user and wait for their request. Given an `AUD-####` ID, read it with `spec reminder show`, track the audit in a Todo with its workflows, finish with a passing `spec run`, then restart the timer with `spec reminder reset`.",
                 "- **Respect HITL approval gates:** Never bypass approval gates on protected (`approval_required` / `immutable`) specifications; submit structured proposals (`spec node update`) with clear rationale and await user decision in `/approvals` (`spec dashboard`).",
                 "- **Verification & Docs:** Use `spec inspect` for fast static diagnostics during development, ALWAYS finish with `spec run` (application tests + bindings + Lean 4 + conformance), and regenerate docs & this file via `spec wiki compile` followed by `spec wiki lint`.",
                 "",
             ]
-            lines.extend(
-                [
-                    "## Agent Skills",
-                    "",
-                    "Specialized GroundControl skills live under `.agents/skills/` (and optionally `.claude/skills/`). "
-                    "Load only the skill relevant to your current phase via progressive disclosure, or run `spec skills list` / `spec skills sync`:",
-                    "",
-                ]
-            )
-            installed_skills = self.skills.discover_installed_skills(target=SkillTarget.all)
-            if installed_skills:
-                lines.extend(["| Skill | Location | When to Use |", "|---|---|---|"])
-                for sk in installed_skills:
-                    desc = str(sk["description"] or "Workspace agent skill").replace("|", "\\|")
-                    lines.append(f"| `{sk['name']}` | `{sk['path']}` | {desc} |")
-                lines.append("")
-            else:
-                lines.extend(
-                    [
-                        "_No workspace skills installed yet. Run `groundcontrol init` or `spec skills sync` to materialize the bundled GroundControl core skills into `.agents/skills/`._",
-                        "",
-                    ]
-                )
+            lines.extend(self.skills_section())
             if req_insts:
                 lines.extend(["## Mandatory Repository Instructions", ""])
                 for inst in req_insts:
@@ -362,6 +341,27 @@ class RenderingService:
             return "\n".join(lines)
 
         return header + f"_Unknown report view `{view}`._\n"
+
+    def skills_section(self) -> list[str]:
+        """List the installed skills as they appear in AGENTS.md."""
+        lines = [
+            "## Agent Skills",
+            "",
+            "Specialized GroundControl skills live under `.agents/skills/` (and optionally `.claude/skills/`). "
+            "Load only the skill relevant to your current phase via progressive disclosure, or run `spec skills list` / `spec skills sync`:",
+            "",
+        ]
+        installed_skills = self.skills.discover_installed_skills(target=SkillTarget.all)
+        if installed_skills:
+            lines.extend(["| Skill | Location | When to Use |", "|---|---|---|"])
+            for sk in installed_skills:
+                desc = str(sk["description"] or "Workspace agent skill").replace("|", "\\|")
+                lines.append(f"| `{sk['name']}` | `{sk['path']}` | {desc} |")
+        else:
+            lines.append(
+                "_No workspace skills installed yet. Run `groundcontrol init` or `spec skills sync` to materialize the bundled GroundControl core skills into `.agents/skills/`._"
+            )
+        return [*lines, ""]
 
     def render_graph_mermaid(self, *, scope: str | None = None) -> str:
         nodes = self._filtered_nodes(scope)

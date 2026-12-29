@@ -1,0 +1,23 @@
+{
+  "created_at": "2026-12-29T09:29:09.041104Z",
+  "history": [],
+  "id": "THM074",
+  "kind": "theorem",
+  "payload": {
+    "lean_theorem": "GroundControl.Audits.due_iff_limit_reached_and_not_postponed",
+    "module": "GroundControl.Audits",
+    "path": "formal/GroundControl/Audits.lean",
+    "statement": "A reminder is due if and only if its elapsed time or points reach a configured limit and any postponement has ended."
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "",
+  "status": "active",
+  "title": "An audit reminder is due exactly when a limit is reached and it is not postponed",
+  "updated_at": "2026-12-29T09:29:09.041111Z"
+}

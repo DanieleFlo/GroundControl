@@ -1,0 +1,18 @@
+{
+  "ast_hash": "b885d0311155d581b86663a1331141959fd951c685d70448aac848e3d8538dde",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B372",
+  "kind": "function",
+  "language": "python",
+  "line_end": 143,
+  "line_start": 128,
+  "path": "src/groundcontrol/cli/commands/reminder.py",
+  "qualified_name": "groundcontrol.cli.commands.reminder.postpone",
+  "signature_hash": "b483c48fb261d54ee4792a29d2443048540e72d8f78a77d20382d2ae6bcbacd9",
+  "source_hash": "620dfe997cb78f9c16ff42a8d617f2eb178b2b0387133906eac1c3eb1d7fa900",
+  "spec_id": "S061",
+  "status": "resolved",
+  "updated_at": "2026-12-29T09:37:57.151736Z"
+}
