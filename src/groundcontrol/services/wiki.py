@@ -22,6 +22,7 @@ from urllib.parse import quote
 from groundcontrol.ir.models import EdgeType, NodeKind, SpecNode
 from groundcontrol.services.graph import GraphService
 from groundcontrol.services.renderer import RenderingService
+from groundcontrol.services.wiki_pages import NodePageRenderer
 from groundcontrol.storage.repository import SpecRepository
 
 WIKI_CATEGORIES = ("overviews", "entities", "concepts", "comparisons", "summaries")
@@ -272,9 +273,13 @@ class WikiService:
 
     def _stage_pages(self, stage: Path, snap: str) -> dict[str, set[str]]:
         nodes = self.repo.list_nodes()
-        node_map = {n.id: n for n in nodes}
-        edges = self.repo.list_edges()
-        bindings = self.repo.list_bindings()
+        pages = NodePageRenderer(
+            nodes,
+            self.repo.list_edges(),
+            self.repo.list_bindings(),
+            snapshot=snap,
+            page_path=self._node_page_rel_from_wiki,
+        )
 
         # Keep raw material and ingested summaries outside the publication set.
         expected_files: dict[str, set[str]] = {
@@ -308,152 +313,8 @@ class WikiService:
             cat = self.category_for_node(node)
             fname = self.filename_for_node(node)
             expected_files[cat].add(fname)
-            pol = self.graph.resolve_effective_policy(node.id)
-            outgoing = [e for e in edges if e.source == node.id]
-            incoming = [e for e in edges if e.target == node.id]
-            node_bindings = [b for b in bindings if b.spec_id == node.id]
-            intent = str(node.payload.get("intent") or node.payload.get("rationale") or node.title)
-
-            page_lines = [
-                "---",
-                f"id: {node.id}",
-                f"kind: {node.kind.value}",
-                f"category: {cat}",
-                f"scope: {node.scope or 'global'}",
-                f"revision: {node.revision}",
-                f"status: {node.status.value}",
-                f"effective_policy: {pol.effective.value}",
-                f"policy_source: {pol.source}",
-                f"snapshot: {snap}",
-                "---",
-                "",
-                f"# {node.id} — {node.title}",
-                "",
-                intent,
-                "",
-                f"- **Kind:** `{node.kind.value}` | **Status:** `{node.status.value}` | **Revision:** `{node.revision}`",
-                f"- **Scope:** `{node.scope or '-'}` | **Effective Policy:** `{pol.effective.value}` (from `{pol.source}`)",
-                "",
-            ]
-
-            if node.payload.get("spec_schema") == "sdd-v1":
-                page_lines.append("## Purpose")
-                page_lines.append("")
-                page_lines.append(str(node.payload.get("intent", "")))
-                page_lines.append("")
-
-                for clause_key in ("property", "domain", "rule", "rationale", "context", "decision"):
-                    val = node.payload.get(clause_key)
-                    if val:
-                        page_lines.append(f"- **{clause_key.replace('_', ' ').title()}:** {val}")
-                for list_key in (
-                    "inputs",
-                    "outputs",
-                    "preconditions",
-                    "postconditions",
-                    "errors",
-                    "constraints",
-                    "acceptance_criteria",
-                    "consequences",
-                    "alternatives",
-                ):
-                    items = node.payload.get(list_key)
-                    if items:
-                        page_lines.append("")
-                        page_lines.append(f"## {list_key.replace('_', ' ').title()}")
-                        page_lines.append("")
-                        for item in items:
-                            page_lines.append(f"- {item}")
-
-                reqs = node.payload.get("requirements") or []
-                if reqs:
-                    page_lines.append("")
-                    page_lines.append("## Requirements")
-                    page_lines.append("")
-                    for req in reqs:
-                        page_lines.append(
-                            f"### Requirement: {req['id']} (`{req.get('pattern', 'ubiquitous')}`)"
-                        )
-                        page_lines.append("")
-                        page_lines.append(str(req["statement"]))
-                        page_lines.append("")
-
-                scens = node.payload.get("scenarios") or []
-                if scens:
-                    page_lines.append("## Scenarios")
-                    page_lines.append("")
-                    for sc in scens:
-                        page_lines.append(f"#### Scenario: {sc['name']}")
-                        page_lines.append(f"- **GIVEN** {sc['given']}")
-                        page_lines.append(f"- **WHEN** {sc['when']}")
-                        page_lines.append(f"- **THEN** {sc['then']}")
-                        for extra in sc.get("and_also") or []:
-                            page_lines.append(f"- **AND** {extra}")
-                        page_lines.append("")
-
-                for tail_key in ("assumptions", "out_of_scope"):
-                    items = node.payload.get(tail_key)
-                    if items:
-                        page_lines.append(f"## {tail_key.replace('_', ' ').title()}")
-                        page_lines.append("")
-                        for item in items:
-                            page_lines.append(f"- {item}")
-                        page_lines.append("")
-            elif node.payload:
-                page_lines.append("## Details")
-                page_lines.append("")
-                for k, v in node.payload.items():
-                    if k in ("intent", "rationale") and str(v) == intent:
-                        continue
-                    label = k.replace("_", " ").title()
-                    if isinstance(v, list):
-                        page_lines.append(f"### {label}")
-                        page_lines.append("")
-                        for item in v:
-                            page_lines.append(f"- {item}")
-                        page_lines.append("")
-                    else:
-                        page_lines.append(f"- **{label}:** {v}")
-                page_lines.append("")
-
-            if node_bindings:
-                page_lines.append("## Code Bindings")
-                page_lines.append("")
-                for b in node_bindings:
-                    page_lines.append(
-                        f"- `{b.id}` → `{b.qualified_name}` in `{b.path}` (`{b.status.value}`)"
-                    )
-                page_lines.append("")
-
-            if outgoing:
-                page_lines.append("## Outgoing Relations")
-                page_lines.append("")
-                for e in outgoing:
-                    target_node = node_map.get(e.target)
-                    if target_node is not None:
-                        rel_link = f"../{self._node_page_rel_from_wiki(target_node)}"
-                        page_lines.append(
-                            f"- `{e.type.value}` → [{target_node.id} — {target_node.title}]({rel_link})"
-                            + (f" ({e.reason})" if e.reason else "")
-                        )
-                page_lines.append("")
-
-            if incoming:
-                page_lines.append("## Backlinks (Referenced By)")
-                page_lines.append("")
-                for e in incoming:
-                    src_node = node_map.get(e.source)
-                    if src_node is not None:
-                        rel_link = f"../{self._node_page_rel_from_wiki(src_node)}"
-                        page_lines.append(
-                            f"- [{src_node.id} — {src_node.title}]({rel_link}) (`{e.type.value}`)"
-                        )
-                page_lines.append("")
-
-            page_lines.append("---")
-            page_lines.append("Navigation: [Wiki Index](../../index.md) | [Project Overview](../overviews/project-overview.md)")
-            page_lines.append("")
-            self._write_page(stage / cat / fname, "\n".join(page_lines))
+            policy = self.graph.resolve_effective_policy(node.id)
+            self._write_page(stage / cat / fname, pages.render(node, category=cat, policy=policy))
 
         return expected_files
 

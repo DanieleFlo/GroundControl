@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterable
 from typing import Any
 
@@ -11,6 +12,7 @@ from groundcontrol.ir.models import (
     ApprovalDiff,
     ApprovalDiffEntry,
     ApprovalImpact,
+    ApprovalRequest,
     ApprovalSource,
     ApprovalTrigger,
     EdgeType,
@@ -56,6 +58,14 @@ def _checked_patch(patch: dict[str, Any]) -> dict[str, Any]:
             f"Accepted keys: {', '.join(_PATCH_KEYS)}. Put specification fields under 'payload'."
         )
     return dict(patch)
+
+
+def _as_requirement(proposal: str) -> str:
+    """Keep a proposal that has an RFC 2119 keyword, or else turn it into a SHALL statement."""
+    if re.search(r"\b(SHALL NOT|MUST NOT|SHALL|MUST|SHOULD NOT|SHOULD|MAY)\b", proposal):
+        return proposal
+    clause = proposal[0].lower() + proposal[1:] if len(proposal) > 1 else proposal
+    return f"The system SHALL {clause}."
 
 
 class SpecificationService:
@@ -666,6 +676,78 @@ class SpecificationService:
             results.append({"id": updated.id, "revision": updated.revision})
         self.repo.rebuild_index()
         return {"operation": "batch.apply", "results": results}
+
+    def execute_agent_decision(
+        self,
+        req: ApprovalRequest,
+        selected_option: str | None,
+        note: str,
+    ) -> dict[str, Any]:
+        """Handle approved agent_decision_request: materialize an ungrounded active spec on 'implement' (S022/S023)."""
+        choice = selected_option or str(req.action.payload.get("default_option") or "implement")
+        spec_id = self._create_proposed_spec(req) if choice == "implement" else None
+        return {
+            "operation": "agent.decision",
+            "selected_option": choice,
+            "note": note,
+            "created_spec_id": spec_id,
+            "grounding": self.graph.node_grounding(spec_id) if spec_id else None,
+        }
+
+    def _create_proposed_spec(self, req: ApprovalRequest) -> str:
+        """Create an active specification from an approved proposal and return its ID."""
+        proposal_data = req.action.payload
+        title = req.title.split("] ", 1)[-1].strip() or req.title
+        category = str(proposal_data.get("category") or "dx")
+        proposal = str(proposal_data.get("proposal") or title).strip()
+        problem = str(proposal_data.get("problem") or "").strip()
+        payload = validate_node_payload(
+            NodeKind.spec,
+            {
+                "spec_schema": SPEC_SCHEMA_VERSION,
+                "intent": proposal,
+                "requirements": [
+                    {
+                        "id": "R01",
+                        "pattern": "ubiquitous",
+                        "statement": _as_requirement(proposal),
+                    }
+                ],
+                "scenarios": [
+                    {
+                        "name": f"Approved proposal: {title}",
+                        "given": problem
+                        or f"a repository governed by GroundControl requiring '{title}'",
+                        "when": f"the behavior described by '{title}' is executed",
+                        "then": proposal,
+                        "and_also": [],
+                    }
+                ],
+                "notes": {
+                    "category": category,
+                    "problem": problem,
+                    "source_approval": req.id,
+                },
+            },
+            status=NodeStatus.active,
+        )
+        created = self.create_node(
+            kind=NodeKind.spec,
+            title=title,
+            scope=f"groundcontrol.{category}",
+            status=NodeStatus.active,
+            policy=PolicyConfig(mode=PolicyMode.mutable),
+            parent_id=self._proposal_parent(req.action.target_ids),
+            payload=payload,
+            provenance=f"approval:{req.id}",
+        )
+        return created["node"]["id"]
+
+    def _proposal_parent(self, target_ids: list[str]) -> str | None:
+        """Choose the first existing target, or else the first domain or project."""
+        targets = (tid for tid in target_ids if self.get_node(tid) is not None)
+        roots = (n.id for n in self.list_nodes() if n.kind in (NodeKind.domain, NodeKind.project))
+        return next(targets, None) or next(roots, None)
 
     def add_edge(
         self,

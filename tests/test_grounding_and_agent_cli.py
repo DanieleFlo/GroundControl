@@ -107,6 +107,7 @@ def test_approve_implement_drops_grounding_coverage_and_triggers_e502(tmp_path: 
     res_unlinked = eng.approvals.approve(sug3["approval_id"], selected_option="implement")
     extra_spec_id = res_unlinked.resolution.execution_result["created_spec_id"]
     assert extra_spec_id is not None
+    assert eng.get_node(extra_spec_id).payload["requirements"][0]["statement"] == "The system SHALL Q."
 
     # Bind code to new specs -> grounding returns to 100.0% and `spec run` passes!
     eng.bindings.register_binding(new_spec_id, "pkg/mod.py", "pkg.mod.extra_fn")
@@ -115,6 +116,17 @@ def test_approve_implement_drops_grounding_coverage_and_triggers_e502(tmp_path: 
     assert cov_fixed["overall_ok"] is True
     assert cov_fixed["spec_grounding"]["grounding_pct"] == 100.0
     assert eng.compiler.run().ok is True
+
+
+def test_approved_proposal_keeps_its_own_requirement_keyword(tmp_path: Path) -> None:
+    eng = GroundControlEngine(tmp_path)
+    eng.init_project(project_name="Keyword", write_docs=False, write_skills=False)
+    suggestion = eng.submit_suggestion(
+        title="Quiet mode", problem="", proposal="The CLI MUST offer --quiet", request_approval=True
+    )
+    approved = eng.approvals.approve(suggestion["approval_id"], selected_option="implement")
+    spec = eng.get_node(approved.resolution.execution_result["created_spec_id"])
+    assert spec.payload["requirements"][0]["statement"] == "The CLI MUST offer --quiet"
 
 
 def test_agent_first_cli_grounding_tree_formal_create_and_aprs(tmp_path: Path) -> None:

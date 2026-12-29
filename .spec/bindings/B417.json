@@ -1,0 +1,18 @@
+{
+  "ast_hash": "2414a826aa381aa6988076b6cb8de5f23841f02f58b4491f8d259ad12623b1e5",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B417",
+  "kind": "class",
+  "language": "python",
+  "line_end": 276,
+  "line_start": 107,
+  "path": "src/groundcontrol/services/project_init.py",
+  "qualified_name": "groundcontrol.services.project_init.ProjectInitializer",
+  "signature_hash": "dea488408925618fe1ff0c267e0fdc5f0a558a8f41b0d9cb3577c4e0c071cc28",
+  "source_hash": "7c3515f0df9777257b2c21e8e06f83a4941bb174f22d5ab3c6cf8f6176416caa",
+  "spec_id": "S028",
+  "status": "resolved",
+  "updated_at": "2026-12-29T13:25:56.027495Z"
+}

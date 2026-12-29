@@ -289,3 +289,17 @@ def test_interrupted_publication_preserves_previous_wiki(tmp_path, monkeypatch):
     assert {p: p.read_bytes() for p in tmp_path.rglob("*.md") if p != log} == prior
     assert log.read_bytes().startswith(first_failure_log)
     assert "Phase: publish" in eng.wiki.read_log()[0]["details"]
+
+
+def test_node_pages_leave_out_sections_without_content(tmp_path: Path) -> None:
+    eng = GroundControlEngine(tmp_path)
+    eng.init_project(project_name="Pages", write_docs=False, write_skills=False)
+    eng.create_node(
+        node_id="C001",
+        kind=NodeKind.concept,
+        title="Bare Concept",
+        payload={"spec_schema": "sdd-v1", "intent": "Explain it", "assumptions": ["One user"]},
+    )
+    eng.wiki.compile_wiki()
+    page = eng.wiki.read_page_progressive("C001")["content"]
+    assert "## Purpose\n\nExplain it\n\n## Assumptions\n\n- One user\n\n---\nNavigation:" in page
