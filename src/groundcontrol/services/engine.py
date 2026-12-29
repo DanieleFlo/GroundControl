@@ -56,7 +56,7 @@ from groundcontrol.services.approvals import ApprovalService
 from groundcontrol.services.audits import AuditReminderService
 from groundcontrol.services.binding import BindingService
 from groundcontrol.services.compiler import SpecCompiler
-from groundcontrol.services.complexity import complexity_report
+from groundcontrol.services.complexity import complexity_report, set_complexity_limit
 from groundcontrol.services.exclusions import ExclusionService, parse_inline_directives
 from groundcontrol.services.flows import ProjectFlowService
 from groundcontrol.services.formal_artifacts import FormalArtifactService
@@ -424,6 +424,9 @@ class GroundControlEngine:
 
     def complexity_report(self) -> dict:
         return complexity_report(self.repo)
+
+    def set_complexity_limit(self, value: float | None) -> int:
+        return set_complexity_limit(self.repo, value)
 
     def get_task(self, task_id: str) -> TaskRecord | None:
         return self.workflows.get_task(task_id)

@@ -142,7 +142,7 @@ spec workflow defer --task TSK-001
 
 `spec inspect` lists Python files by descending complexity. Both inspection and
 `spec run` block with E504 when a score exceeds `complexity_limit` in
-`.spec/config.json` (default 85). Equality passes. E505 indicates unreadable or
+`.spec/config.json` (default 85), which you can change on the Code Complexity page. Equality passes. E505 indicates unreadable or
 invalid source. The score is logical AST statements divided by 20, plus three
 points per distinct bound specification, plus one sixth of the file's branching
 complexity. The latter starts at one and counts conditionals, loops, exception

@@ -95,7 +95,7 @@ def fresh_mobile_navigation(page, base, project):
     boxes = kpis.evaluate_all("elements => elements.map(el => el.getBoundingClientRect().top)")
     assert max(boxes) - min(boxes) < 2
     kpis.get_by_role("link", name="Open Code Complexity").click()
-    expect(page.get_by_text(re.compile(r"Threshold:"))).to_be_visible()
+    expect(page.get_by_text(re.compile(r"files? above the limit$"))).to_be_visible()
 
     # Leave each route immediately after its initial shell attaches, including
     # a mobile route while the preceding page is still loading its report.

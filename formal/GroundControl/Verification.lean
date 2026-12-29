@@ -16,7 +16,7 @@ Formal models and proofs for GroundControl's unified verification pipeline and
 
 ## Module Connections
 - Imports: `GroundControl.Core` (`FM001`)
-- Formalizes: `S002`, `S016`, `S043`, `S044`
+- Formalizes: `S002`, `S016`, `S043`, `S044`, `S067`
 - Conformance tests: `tests/test_lean_conformance.py` (`T001`)
 -/
 
@@ -191,6 +191,36 @@ theorem complexity_gate_monotone (l s c l' s' c' limit : Nat)
     (blocked : fileCost l s c > limit * 60) : fileCost l' s' c' > limit * 60 := by
   unfold fileCost at *
   omega
+
+/-- Number of files in a folder whose exact score, in sixtieths of a point, is above the limit. -/
+def filesAbove (limit : Nat) (costs : List Nat) : Nat :=
+  costs.countP (fun cost => decide (cost > limit * 60))
+
+/-- `THM086` (`S067`): the count of a folder is the sum over its parts, and a higher limit
+    never puts more files above it. -/
+theorem files_above_additive_antitone (limit limit' : Nat) (inner outer : List Nat)
+    (raised : limit ≤ limit') :
+    filesAbove limit (inner ++ outer) = filesAbove limit inner + filesAbove limit outer ∧
+    filesAbove limit' inner ≤ filesAbove limit inner := by
+  refine ⟨by simp [filesAbove, List.countP_append], ?_⟩
+  unfold filesAbove
+  apply List.countP_mono_left
+  intro cost _ above
+  simp only [decide_eq_true_eq] at above ⊢
+  omega
+
+/-- `THM087` (`S067`): the mean of a folder lies between its minimum and its maximum,
+    stated without division. -/
+theorem folder_mean_bounded (low high : Nat) (costs : List Nat)
+    (bounded : ∀ cost ∈ costs, low ≤ cost ∧ cost ≤ high) :
+    low * costs.length ≤ costs.sum ∧ costs.sum ≤ high * costs.length := by
+  induction costs with
+  | nil => simp
+  | cons head tail ih =>
+    have first := bounded head (by simp)
+    have rest := ih (fun cost member => bounded cost (by simp [member]))
+    simp only [List.length_cons, List.sum_cons, Nat.mul_add, Nat.mul_one]
+    omega
 
 /-- `THM041` (`S041`): Pytest command detection attaches JUnit XML conformance evidence
     whenever the runner and command represent pytest, never duplicates an existing

@@ -2,7 +2,9 @@
 
 import ast
 from collections import defaultdict
+from collections.abc import Iterable
 from pathlib import PurePosixPath
+from statistics import fmean, median, pstdev
 
 from groundcontrol.ir.models import Diagnostic
 from groundcontrol.services.symbol_resolvers import C_FAMILY_EXTENSIONS
@@ -18,6 +20,18 @@ _DECISIONS = (
     ast.comprehension,
     ast.match_case,
 )
+
+
+_POINT = 60
+
+
+def _units(row: dict) -> int:
+    """Exact score of one measured file, in sixtieths of a point."""
+    return (
+        3 * row["logical_lines"]
+        + 180 * row["distinct_specifications"]
+        + 10 * row["cyclomatic_complexity"]
+    )
 
 
 def measure_files(repo: SpecRepository) -> tuple[list[dict], list[Diagnostic]]:
@@ -56,17 +70,15 @@ def measure_files(repo: SpecRepository) -> tuple[list[dict], list[Diagnostic]]:
         decisions += sum(len(n.values) - 1 for n in nodes if isinstance(n, ast.BoolOp))
         complexity = 1 + decisions
         count = len(specs[path])
-        units = 3 * lines + 180 * count + 10 * complexity
         row = dict(
             path=path,
             logical_lines=lines,
             distinct_specifications=count,
             cyclomatic_complexity=complexity,
-            score=round(units / 60, 2),
-            limit=cfg.complexity_limit,
         )
+        row.update(score=round(_units(row) / _POINT, 2), limit=cfg.complexity_limit)
         rows.append(row)
-        if units > 60 * cfg.complexity_limit:
+        if files_above([row], cfg.complexity_limit):
             errors.append(
                 Diagnostic(
                     code="E504",
@@ -79,6 +91,56 @@ def measure_files(repo: SpecRepository) -> tuple[list[dict], list[Diagnostic]]:
                 )
             )
     return sorted(rows, key=lambda row: -row["score"]), errors
+
+
+def files_above(files: Iterable[dict], limit: int) -> int:
+    """Count the measured files whose exact score is above a limit (THM086)."""
+    return sum(file["score"] is not None and _units(file) > _POINT * limit for file in files)
+
+
+def _statistics(files: list[dict], limit: int) -> dict:
+    """Describe the scores of some files. Without a measured file every statistic is None."""
+    units = [_units(file) for file in files if file["score"] is not None]
+    summary = {
+        "mean": fmean,
+        "deviation": pstdev,
+        "median": median,
+        "minimum": min,
+        "maximum": max,
+    }
+    return {
+        "measured": len(units),
+        "unmeasured": len(files) - len(units),
+        "exceeded": files_above(files, limit),
+        **{key: round(of(units) / _POINT, 2) if units else None for key, of in summary.items()},
+    }
+
+
+def _folder_statistics(files: Iterable[dict], limit: int) -> dict[str, dict]:
+    """Describe each folder by all files at any depth inside it. The key "." is the whole project."""
+    contents = defaultdict(list)
+    contents["."] = []
+    for file in files:
+        for folder in PurePosixPath(file["path"]).parents:
+            contents[str(folder)].append(file)
+    return {folder: _statistics(inside, limit) for folder, inside in contents.items()}
+
+
+def limit_problem(value: float | None) -> str | None:
+    """Explain why a value cannot be the complexity limit."""
+    if value is not None and value >= 1 and value % 1 == 0:
+        return None
+    return "Enter a whole number of at least 1"
+
+
+def set_complexity_limit(repo: SpecRepository, value: float | None) -> int:
+    """Store a new limit in the project configuration, which makes a new verification necessary."""
+    if problem := limit_problem(value):
+        raise ValueError(problem)
+    config = repo.load_config()
+    config.complexity_limit = int(value)
+    repo.save_config(config)
+    return config.complexity_limit
 
 
 def complexity_report(repo: SpecRepository) -> dict:
@@ -122,4 +184,5 @@ def complexity_report(repo: SpecRepository) -> dict:
         "maximum": max((row["score"] for row in rows), default=None),
         "exceeded": len(exceeded),
         "files": [files[path] for path in sorted(files)],
+        "folders": _folder_statistics(files.values(), config.complexity_limit),
     }

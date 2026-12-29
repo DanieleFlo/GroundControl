@@ -7,7 +7,7 @@
     "spec_modification": "approval_gated",
     "workflow_human_gate": "approval_gated"
   },
-  "complexity_limit": 85,
+  "complexity_limit": 75,
   "default_policy": "mutable",
   "description": "Machine-first infrastructure for AI-assisted software development with structured specs, Lean 4 formalization, continuous verification, HITL approvals, and NiceGUI dashboard.",
   "docs_dir": "docs",

@@ -1,0 +1,18 @@
+{
+  "ast_hash": "c44f64ee3826ad86136c4a2f5418ed68b6afe2436e0a5ddf6effe815537663c2",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B413",
+  "kind": "function",
+  "language": "python",
+  "line_end": 133,
+  "line_start": 129,
+  "path": "src/groundcontrol/services/complexity.py",
+  "qualified_name": "groundcontrol.services.complexity.limit_problem",
+  "signature_hash": "20c2aaa5900ccf2693ad6ea2502a2604653d7dcd9e3b7f1159726303d0d7037b",
+  "source_hash": "8fd603957aad4d2f478b657f8e069e3f2a2339db3ed1a8ba76bbe984f509066f",
+  "spec_id": "S067",
+  "status": "resolved",
+  "updated_at": "2026-12-29T12:30:40.569603Z"
+}

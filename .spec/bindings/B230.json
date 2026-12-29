@@ -1,18 +1,18 @@
 {
-  "ast_hash": "ee7df6e1c7634a44e00bd76ca5f6a9ce60561e1c92ca73055094b35e08ba528d",
+  "ast_hash": "388f9ec1f760bce6efcef187e421d4b537754ab71ba747c34c6e077383039ced",
   "candidates": [],
   "coverage": "direct",
   "dependency_mode": "conservative",
   "id": "B230",
   "kind": "function",
   "language": "python",
-  "line_end": 81,
-  "line_start": 23,
+  "line_end": 93,
+  "line_start": 37,
   "path": "src/groundcontrol/services/complexity.py",
   "qualified_name": "groundcontrol.services.complexity.measure_files",
   "signature_hash": "4e7f8c812f9dba5cddcb6e150d9b1b5b8f46a62e7195983ea3ff839109ee0579",
-  "source_hash": "9ad63d14a86b49981368256dc2e490a5f99a7d9ee8d3520d5a70fa61f5fc3361",
+  "source_hash": "e43d3f91c267a326f401ff2ec4129c3663d9dddf7f4eadf06a33c4234a9ad6df",
   "spec_id": "S020",
   "status": "resolved",
-  "updated_at": "2026-12-17T18:40:05.134043Z"
+  "updated_at": "2026-12-29T12:30:45.058742Z"
 }

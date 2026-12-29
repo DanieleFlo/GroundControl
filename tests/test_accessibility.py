@@ -256,6 +256,7 @@ def test_e2e_rendered_pages_dark_mode_dom_accessibility_audit(tmp_path: Path) ->
         "/audits/AUD-0001",
         "/skills",
         "/skills/agents/reviewer",
+        "/complexity",
         "/lean/L001",
         "/bindings",
         f"/tasks/{task.id}",

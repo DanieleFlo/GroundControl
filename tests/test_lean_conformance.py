@@ -1003,6 +1003,28 @@ def test_thm078_thm079_skill_writes_conformance(tmp_path: Path) -> None:
         model = expected
 
 
+def test_thm086_thm087_folder_statistics_conformance() -> None:
+    """THM086, THM087: counts add up over folders, shrink with a higher limit, and bound the mean."""
+    from groundcontrol.services.complexity import _folder_statistics, files_above
+
+    def measured(path: str, lines: int, specs: int, branches: int) -> dict:
+        cost = 3 * lines + 180 * specs + 10 * branches
+        row = {"logical_lines": lines, "distinct_specifications": specs, "cyclomatic_complexity": branches}
+        return {"path": path, "score": round(cost / 60, 2), "cost": cost, **row}
+
+    shapes = list(itertools.product((0, 17, 20, 400), (0, 1), (1, 6)))
+    files = [measured(f"src/{'a' if n % 3 else 'b/c'}/f{n}.py", *shape) for n, shape in enumerate(shapes)]
+    previous = len(files)
+    for limit in range(1, 27):
+        folders = _folder_statistics(files, limit)
+        count = files_above(files, limit)
+        assert count == sum(file["cost"] > limit * 60 for file in files) <= previous
+        assert folders["src"]["exceeded"] == folders["src/a"]["exceeded"] + folders["src/b"]["exceeded"] == count
+        previous = count
+    for row in folders.values():
+        assert row["minimum"] <= row["mean"] <= row["maximum"]
+
+
 def test_commit_workflow_names_the_browser_scripts() -> None:
     """S062: this repository's commit gate asks for the live scripts, which pytest does not collect."""
     repo_root = Path(__file__).resolve().parent.parent
