@@ -1,7 +1,7 @@
 ---
 id: overview:architecture
 category: overviews
-snapshot: 3260ee4163d4
+snapshot: 462c410ed49d
 summary: Domains, modules, components, and architectural decisions.
 ---
 
@@ -9,7 +9,7 @@ summary: Domains, modules, components, and architectural decisions.
 
 # GroundControl — Architecture Report
 
-> Generated deterministically from GroundControl IR | Snapshot: `3260ee4163d4`
+> Generated deterministically from GroundControl IR | Snapshot: `462c410ed49d`
 
 
 ## Components & Decisions
@@ -122,6 +122,7 @@ flowchart TD
     S064["S064: One catalog, style and behavior for dashboard actions"]
     S065["S065: One outcome table for the CLI and the dashboard"]
     S066["S066: Create nothing when spec formal create fails on a link"]
+    S067["S067: Complexity explorer with folder statistics and an editable limit"]
     T001["T001: Python-to-Lean 4 Differential Conformance Test Suite"]
     THM001["THM001: English-Only All-Surfaces Theorem"]
     THM002["THM002: Unified Verification Always-Run Tests & Snapshot Stability Theorem"]
@@ -207,6 +208,8 @@ flowchart TD
     THM083["THM083: The CLI and the dashboard report the same outcome"]
     THM084["THM084: A commit requires every browser script to pass"]
     THM085["THM085: Create commands check their links first"]
+    THM086["THM086: A folder adds up the files above the limit of its parts, and a higher limit never adds one"]
+    THM087["THM087: The mean of a folder lies between its minimum and maximum"]
     PRJ001 -->|"parent_of"| DOM001
     PRJ001 -->|"parent_of"| DOM002
     PRJ001 -->|"parent_of"| DOM003
@@ -609,4 +612,10 @@ flowchart TD
     FM008 -->|"parent_of"| THM085
     THM085 -->|"formalizes"| S066
     THM085 -->|"depends_on"| FM008
+    DOM003 -->|"parent_of"| S067
+    S067 -->|"refines"| S007
+    THM086 -->|"formalizes"| S067
+    THM086 -->|"depends_on"| FM003
+    THM087 -->|"formalizes"| S067
+    THM087 -->|"depends_on"| FM003
 ```

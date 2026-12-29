@@ -7,7 +7,7 @@ revision: 4
 status: active
 effective_policy: mutable
 policy_source: S020
-snapshot: 3260ee4163d4
+snapshot: 462c410ed49d
 ---
 
 # S020 — Coverage Reporting, Fast Static Inspection, and Lean Formal Artifact CLI

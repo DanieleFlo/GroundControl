@@ -7,7 +7,7 @@ revision: 1
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 3260ee4163d4
+snapshot: 462c410ed49d
 ---
 
 # FM003 — GroundControl.Verification Formal Model
@@ -42,6 +42,8 @@ Formalizes unified verification pipeline guarantees, snapshot-stable lock update
 - [THM031 — Missing, skipped or failed evidence prevents conformance](../concepts/thm031-missing-skipped-or-failed-evidence-prevents-conformance.md) (`depends_on`)
 - [THM032 — Increasing file metrics preserves a refactoring requirement](../concepts/thm032-increasing-file-metrics-preserves-a-refactoring-requirement.md) (`depends_on`)
 - [THM063 — Backward-chaining traceability gate soundness (E504)](../concepts/thm063-backward-chaining-traceability-gate-soundness-e504.md) (`depends_on`)
+- [THM086 — A folder adds up the files above the limit of its parts, and a higher limit never adds one](../concepts/thm086-a-folder-adds-up-the-files-above-the-limit-of-its-parts-and-a-hi.md) (`depends_on`)
+- [THM087 — The mean of a folder lies between its minimum and maximum](../concepts/thm087-the-mean-of-a-folder-lies-between-its-minimum-and-maximum.md) (`depends_on`)
 
 ---
 Navigation: [Wiki Index](../../index.md) | [Project Overview](../overviews/project-overview.md)

@@ -7,7 +7,7 @@ revision: 20
 status: active
 effective_policy: mutable
 policy_source: S007
-snapshot: 3260ee4163d4
+snapshot: 462c410ed49d
 ---
 
 # S007 — Optional NiceGUI Frontend Dashboard
@@ -171,6 +171,7 @@ Settings (`/settings`) SHALL expose a dedicated `Todo Agent Prompts` section to 
 - [THM033 — Only pending loads past the delay show a skeleton](../concepts/thm033-only-pending-loads-past-the-delay-show-a-skeleton.md) (`formalizes`)
 - [THM056 — Continuous workflow history retains the loaded prefix](../concepts/thm056-continuous-workflow-history-retains-the-loaded-prefix.md) (`formalizes`)
 - [THM057 — Overview Todo feed grouping, Show New filter, and 45-item prefix retention](../concepts/thm057-overview-todo-feed-grouping-show-new-filter-and-45-item-prefix-r.md) (`formalizes`)
+- [S067 — Complexity explorer with folder statistics and an editable limit](../entities/s067-complexity-explorer-with-folder-statistics-and-an-editable-limit.md) (`refines`)
 
 ---
 Navigation: [Wiki Index](../../index.md) | [Project Overview](../overviews/project-overview.md)

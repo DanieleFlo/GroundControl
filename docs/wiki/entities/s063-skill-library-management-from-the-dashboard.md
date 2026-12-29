@@ -7,7 +7,7 @@ revision: 1
 status: active
 effective_policy: mutable
 policy_source: S063
-snapshot: 3260ee4163d4
+snapshot: 462c410ed49d
 ---
 
 # S063 — Skill library management from the dashboard

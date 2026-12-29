@@ -1,6 +1,6 @@
 # GroundControl — LLM Wiki Index
 
-> Content-oriented knowledge catalog compiled from GroundControl IR | Snapshot: `3260ee4163d4`
+> Content-oriented knowledge catalog compiled from GroundControl IR | Snapshot: `462c410ed49d`
 > Start here when querying repository knowledge; raw immutable sources live in `raw/`, chronological history in [log.md](log.md).
 
 ## Overviews (7)
@@ -13,7 +13,7 @@
 - [GroundControl — Verification Report](wiki/overviews/verification.md) — Latest verification run checks, diagnostics, and test results.
 - [GroundControl — Workflows Report](wiki/overviews/workflows.md) — Configurable agent workflows, state transitions, and approval gates.
 
-## Entities (Domains, Specs, Contracts, Models) (79)
+## Entities (Domains, Specs, Contracts, Models) (80)
 
 - [DOM001 — Core Knowledge & Verification Engine](wiki/entities/dom001-core-knowledge-verification-engine.md) — Core Knowledge & Verification Engine
 - [DOM002 — Governance & Human-in-the-Loop Approvals](wiki/entities/dom002-governance-human-in-the-loop-approvals.md) — Governance & Human-in-the-Loop Approvals
@@ -93,9 +93,10 @@
 - [S064 — One catalog, style and behavior for dashboard actions](wiki/entities/s064-one-catalog-style-and-behavior-for-dashboard-actions.md) — Give every dashboard action one look and one behavior, chosen by what the action does and never by the page that shows it.
 - [S065 — One outcome table for the CLI and the dashboard](wiki/entities/s065-one-outcome-table-for-the-cli-and-the-dashboard.md) — Report the same result in the same way from every command and page, so that one kind of failure never has two exit codes or two meanings.
 - [S066 — Create nothing when spec formal create fails on a link](wiki/entities/s066-create-nothing-when-spec-formal-create-fails-on-a-link.md) — Check the parent, --formalizes and --depends-on targets before saving, so that a failed command leaves no node, as spec node create…
+- [S067 — Complexity explorer with folder statistics and an editable limit](wiki/entities/s067-complexity-explorer-with-folder-statistics-and-an-editable-limit.md) — Let the user find complex code from folder statistics before opening any folder, and change the complexity limit where its effect is…
 - [T001 — Python-to-Lean 4 Differential Conformance Test Suite](wiki/entities/t001-python-to-lean-4-differential-conformance-test-suite.md) — Verify Python Service Layer behavior conforms to all kernel-checked Lean 4 models across policy inheritance, HITL gates, workflow…
 
-## Concepts (Invariants, Constraints, Theorems) (87)
+## Concepts (Invariants, Constraints, Theorems) (89)
 
 - [S001 — Strict English-Only Repository Language](wiki/concepts/s001-strict-english-only-repository-language.md) — Enforce strict English across every repository source file, CLI response, UI label, test, and specification.
 - [S003 — Acyclic Specification Hierarchy and Conservative Policy Inheritance](wiki/concepts/s003-acyclic-specification-hierarchy-and-conservative-policy-inherita.md) — Maintain a strictly acyclic `parent_of` hierarchy, enforce conservative policy inheritance, and guarantee Trunk-Branch-Leaf grounding…
@@ -184,6 +185,8 @@
 - [THM083 — The CLI and the dashboard report the same outcome](wiki/concepts/thm083-the-cli-and-the-dashboard-report-the-same-outcome.md) — The CLI and the dashboard report the same outcome
 - [THM084 — A commit requires every browser script to pass](wiki/concepts/thm084-a-commit-requires-every-browser-script-to-pass.md) — A commit requires every browser script to pass
 - [THM085 — Create commands check their links first](wiki/concepts/thm085-create-commands-check-their-links-first.md) — Create commands check their links first
+- [THM086 — A folder adds up the files above the limit of its parts, and a higher limit never adds one](wiki/concepts/thm086-a-folder-adds-up-the-files-above-the-limit-of-its-parts-and-a-hi.md) — A folder adds up the files above the limit of its parts, and a higher limit never adds one
+- [THM087 — The mean of a folder lies between its minimum and maximum](wiki/concepts/thm087-the-mean-of-a-folder-lies-between-its-minimum-and-maximum.md) — The mean of a folder lies between its minimum and maximum
 
 ## Comparisons & Decisions (3)
 

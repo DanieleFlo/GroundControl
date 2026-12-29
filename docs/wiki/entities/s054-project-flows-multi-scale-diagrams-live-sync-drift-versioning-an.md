@@ -7,7 +7,7 @@ revision: 6
 status: active
 effective_policy: mutable
 policy_source: DOM003
-snapshot: 3260ee4163d4
+snapshot: 462c410ed49d
 ---
 
 # S054 — Project Flows: Multi-Scale Diagrams, Live Sync Drift, Versioning, and HITL Governance

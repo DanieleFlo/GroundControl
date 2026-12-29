@@ -7,7 +7,7 @@ revision: 4
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 3260ee4163d4
+snapshot: 462c410ed49d
 ---
 
 # S011 — Karpathy LLM Wiki Hierarchical Documentation Architecture
@@ -89,6 +89,7 @@ When an agent queries or reads the wiki, the system SHALL rank `docs/index.md` m
 - `B186` → `groundcontrol.services.wiki.WikiService.compile_agents_md` in `src/groundcontrol/services/wiki.py` (`resolved`)
 - `B187` → `groundcontrol.services.engine.GroundControlEngine.generate_docs` in `src/groundcontrol/services/engine.py` (`resolved`)
 - `B191` → `groundcontrol.cli.commands.wiki.wiki_read` in `src/groundcontrol/cli/commands/wiki.py` (`resolved`)
+- `B418` → `groundcontrol.services.wiki_pages.NodePageRenderer` in `src/groundcontrol/services/wiki_pages.py` (`resolved`)
 
 ## Outgoing Relations
 

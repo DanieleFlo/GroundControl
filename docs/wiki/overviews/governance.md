@@ -1,7 +1,7 @@
 ---
 id: overview:governance
 category: overviews
-snapshot: 3260ee4163d4
+snapshot: 462c410ed49d
 summary: Protected specifications, inherited policies, and HITL approval history.
 ---
 
@@ -9,7 +9,7 @@ summary: Protected specifications, inherited policies, and HITL approval history
 
 # GroundControl — Governance Report
 
-> Generated deterministically from GroundControl IR | Snapshot: `3260ee4163d4`
+> Generated deterministically from GroundControl IR | Snapshot: `462c410ed49d`
 
 
 ## Protected Entities

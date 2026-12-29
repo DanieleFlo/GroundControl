@@ -7,7 +7,7 @@ revision: 3
 status: active
 effective_policy: approval_required
 policy_source: S012
-snapshot: 3260ee4163d4
+snapshot: 462c410ed49d
 ---
 
 # S012 — EU Accessibility Compliance (EN 301 549 / WCAG 2.1 AA) and Automated Contrast Auditing

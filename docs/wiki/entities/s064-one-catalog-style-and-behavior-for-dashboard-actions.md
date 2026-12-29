@@ -7,7 +7,7 @@ revision: 2
 status: active
 effective_policy: mutable
 policy_source: S064
-snapshot: 3260ee4163d4
+snapshot: 462c410ed49d
 ---
 
 # S064 — One catalog, style and behavior for dashboard actions

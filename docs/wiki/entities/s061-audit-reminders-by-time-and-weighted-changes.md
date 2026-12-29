@@ -3,18 +3,18 @@ id: S061
 kind: spec
 category: entities
 scope: groundcontrol.audits
-revision: 1
+revision: 2
 status: active
 effective_policy: mutable
 policy_source: S061
-snapshot: 3260ee4163d4
+snapshot: 462c410ed49d
 ---
 
 # S061 — Audit reminders by time and weighted changes
 
 Remind the user to repeat an audit after a chosen time or amount of change, without ever starting it.
 
-- **Kind:** `spec` | **Status:** `active` | **Revision:** `1`
+- **Kind:** `spec` | **Status:** `active` | **Revision:** `2`
 - **Scope:** `groundcontrol.audits` | **Effective Policy:** `mutable` (from `S061`)
 
 ## Purpose
@@ -68,6 +68,10 @@ Reminders and the ledger SHALL be stored as local operational data. Changing the
 
 The `/audits` page SHALL list due reminders first and then those closest to a limit, show progress toward each limit and the changes counted, let the user copy the ID, and disable every write action in read-only mode. The navigation SHALL show the number of due reminders.
 
+### Requirement: R12 (`event_driven`)
+
+WHEN the user copies the audit prompt of a reminder from the list or its page, the dashboard SHALL copy one sentence that an agent can follow without further context: it names the reminder ID and title and asks to read the reminder, track the audit in a Todo with its workflows, finish with a passing `spec run`, and then reset the timer. Copying MUST NOT change the reminder and SHALL stay available in read-only mode.
+
 ## Scenarios
 
 #### Scenario: Due by time
@@ -104,6 +108,11 @@ The `/audits` page SHALL list due reminders first and then those closest to a li
 - **GIVEN** a new reminder without any workflow
 - **WHEN** it is submitted
 - **THEN** it is rejected and nothing is saved
+
+#### Scenario: Copy the audit prompt
+- **GIVEN** a due reminder on a read-only dashboard
+- **WHEN** the user copies its audit prompt
+- **THEN** the clipboard holds the sentence with its ID and title, and the reminder is unchanged
 
 ## Assumptions
 

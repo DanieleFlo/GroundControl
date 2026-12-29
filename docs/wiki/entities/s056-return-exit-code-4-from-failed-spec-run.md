@@ -7,7 +7,7 @@ revision: 1
 status: active
 effective_policy: mutable
 policy_source: S056
-snapshot: 3260ee4163d4
+snapshot: 462c410ed49d
 ---
 
 # S056 — Return exit code 4 from failed spec run

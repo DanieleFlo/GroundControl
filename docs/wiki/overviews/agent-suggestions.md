@@ -1,7 +1,7 @@
 ---
 id: overview:agent-suggestions
 category: overviews
-snapshot: 3260ee4163d4
+snapshot: 462c410ed49d
 summary: Firsthand AI-agent friction notes and improvement proposals.
 ---
 
@@ -9,7 +9,7 @@ summary: Firsthand AI-agent friction notes and improvement proposals.
 
 # GroundControl — Agent Suggestions Report
 
-> Generated deterministically from GroundControl IR | Snapshot: `3260ee4163d4`
+> Generated deterministically from GroundControl IR | Snapshot: `462c410ed49d`
 
 
 Firsthand AI-agent DX friction notes and improvement proposals compiled from `.spec/`.

@@ -7,7 +7,7 @@ revision: 2
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 3260ee4163d4
+snapshot: 462c410ed49d
 ---
 
 # S043 — Multi-language symbol binding registry supporting C, C++, CUDA, and Metal sources
