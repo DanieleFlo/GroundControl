@@ -21,5 +21,5 @@ Machine-first infrastructure for AI-assisted software development with structure
 | Code Bindings | 490 |
 | Instructions | 17 |
 | Pending Approvals | 0 |
-| Last Run | R122 (PASSED) |
-| Last Verified Run | R122 |
+| Last Run | R125 (PASSED) |
+| Last Verified Run | R125 |

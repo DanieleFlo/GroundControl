@@ -1,6 +1,6 @@
 # GroundControl — LLM Wiki Index
 
-> Compiled from GroundControl IR | Snapshot: `31084ad4b208`
+> Compiled from GroundControl IR | Snapshot: `14ec70fb3322`
 > `L16-28 ~128 tok` gives the lines and size of a chapter. Read only those lines of the file, or run `spec wiki read <page>#<chapter>`. History is in [log.md](log.md).
 
 ## Guides
@@ -10,12 +10,13 @@
   - L26-34 ~183 tok How line ranges stay correct — Computed from the final file and checked by lint
   - L36-42 ~107 tok Why pages do not show the snapshot — Small diffs and pages that are stale only when their text is
   - L44-52 ~163 tok How search chooses chapters — Ranking, limits and measured results
-- [What goes into main](wiki/guides/what-goes-into-main.md) ~967 tok — Which parts of this repository are published on main and which stay on dev.
-  - L10-18 ~137 tok Who each branch is for — main serves other projects, dev develops GroundControl
-  - L20-39 ~355 tok What goes into main and what stays on dev — Classification of every component
-  - L41-50 ~193 tok Files with a different version on main — README and pyproject, commands, licenses
-  - L52-61 ~142 tok Why main gets a commit and not a merge — What a normal merge does to both branches
-  - L63-69 ~98 tok Keep this guide current — When to update it and who checks
+- [What goes into main](wiki/guides/what-goes-into-main.md) ~1322 tok — Which parts of this repository are published on main and which stay on dev.
+  - L19-27 ~137 tok Who each branch is for — main serves other projects, dev develops GroundControl
+  - L29-49 ~388 tok What goes into main and what stays on dev — Classification of every component
+  - L51-60 ~176 tok Files with a different version on main — README and pyproject, commands, licenses
+  - L62-70 ~202 tok The wheel on main — Version, build and size
+  - L72-81 ~142 tok Why main gets a commit and not a merge — What a normal merge does to both branches
+  - L83-89 ~98 tok Keep this guide current — When to update it and who checks
 - [Working in this repository](wiki/guides/working-in-this-repository.md) ~722 tok — Practices that hold only in this repository and that the code does not state.
   - L10-18 ~188 tok Run the checks on Windows — CLI path, encoding and the four parallel test groups
   - L20-28 ~145 tok Look at every page before calling it done — Live browser checks for dashboard work [review: S007 changed]
@@ -24,16 +25,16 @@
 
 ## Project Documents
 
-- [GroundControl](usage.md) ~3342 tok — GroundControl links project requirements to Python symbols, tests and optional Lean 4 proofs.
-  - L7-19 ~129 tok Install into a Python project — Use Python 3.12 or later and Git access to this repository. From the target
-  - L21-47 ~318 tok Initialize the target repository — Run these commands at the root of the project you want to manage.
-  - L49-93 ~423 tok Track a change — Work is tracked in Todos. A Todo has a plan with tasks, and each task names the Agent…
-  - L95-119 ~269 tok Verify and document — spec inspect provides fast diagnostics. spec run executes application tests,
-  - L121-132 ~170 tok Reviewing requirement changes — Preview a migration with spec node update S001 --file patch.json --dry-run.
-  - L134-144 ~320 tok Skills — Open Skills at /skills to see the agent skills of the project. Each one is a folder with…
-  - L146-162 ~376 tok Audit reminders — Open Audit Reminders at /audits to be reminded of recurring checks, such as a bug hunt or…
-  - L164-178 ~318 tok Settings — Open Settings in the dashboard. The left menu then shows only the settings pages. Back to…
-  - L180-214 ~942 tok Multimedia Todos — Open Todos at /todos in the local dashboard. Create a title, then add notes, paste an…
+- [GroundControl](usage.md) ~3560 tok — GroundControl links project requirements to Python symbols, tests and optional Lean 4 proofs.
+  - L7-32 ~347 tok Install into a Python project — GroundControl requires Python 3.12 or later. The easiest way is the wheel, a single file…
+  - L34-60 ~318 tok Initialize the target repository — Run these commands at the root of the project you want to manage.
+  - L62-106 ~423 tok Track a change — Work is tracked in Todos. A Todo has a plan with tasks, and each task names the Agent…
+  - L108-132 ~269 tok Verify and document — spec inspect provides fast diagnostics. spec run executes application tests,
+  - L134-145 ~170 tok Reviewing requirement changes — Preview a migration with spec node update S001 --file patch.json --dry-run.
+  - L147-157 ~320 tok Skills — Open Skills at /skills to see the agent skills of the project. Each one is a folder with…
+  - L159-175 ~376 tok Audit reminders — Open Audit Reminders at /audits to be reminded of recurring checks, such as a bug hunt or…
+  - L177-191 ~318 tok Settings — Open Settings in the dashboard. The left menu then shows only the settings pages. Back to…
+  - L193-227 ~942 tok Multimedia Todos — Open Todos at /todos in the local dashboard. Create a title, then add notes, paste an…
 
 ## Specifications and Reports
 

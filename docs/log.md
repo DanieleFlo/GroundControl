@@ -1197,3 +1197,16 @@
 - Pages changed: 195, Removed: 0
 - Queries: 2, without results: 0
 
+## [2026-12-30] write | Updated chapter: What goes into main — What goes into main and what stays on dev
+
+## [2026-12-30] write | Updated chapter: What goes into main — Files with a different version on main
+
+## [2026-12-30] write | Added chapter: What goes into main — The wheel on main
+
+## [2026-12-30] compile | Compiled LLM Wiki for snapshot 14ec70fb3322
+- Pages changed: 3, Removed: 0
+- Reads: 1, most read: wiki/guides/what-goes-into-main.md (1)
+
+## [2026-12-30] compile | Compiled LLM Wiki for snapshot 14ec70fb3322
+- Pages changed: 2, Removed: 0
+
