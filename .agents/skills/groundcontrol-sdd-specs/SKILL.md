@@ -37,6 +37,8 @@ spec node review S080 --answer "S012|distinct|S012 limits uploads, this one limi
 | `duplicate` | The other one already says it | "Refunds need a receipt", written twice | Your text is discarded: update the other one |
 | `conflict` | Both cannot hold, or nearly the same text asks for a different behavior | "Refunds need a receipt" and "Refunds are paid without a receipt" | The user decides in `/approvals`; the command ends with exit code 3 |
 
+If a neighbor changes before you answer, your other answers are kept: answer only the ones in `unanswered`. If your own text changes, `changes_since_earlier_verdicts` shows what is different and each neighbor shows your `earlier_verdict`: confirm or change every one. A neighbor that you already received has only its title: `spec node review <ID>` repeats the full texts that need an answer.
+
 If you are not sure that both can hold, read the code bound to the other one. If you are still not sure, answer `conflict`: the user decides, not you. You can also change your text, or give it up with `spec node review <ID> --discard`. After the user chooses to change an existing specification, read the selected IDs and the instruction with `spec approvals get <APR-ID>`, propose that update, then run `spec node review <ID>` again.
 
 ## 3. SDD v1 Required Structure

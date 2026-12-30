@@ -1,0 +1,18 @@
+{
+  "ast_hash": "8904d05b064232bdabf0691ca813393e23cdaab54b3fb268d82430f10b7b4d13",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B567",
+  "kind": "function",
+  "language": "python",
+  "line_end": 74,
+  "line_start": 46,
+  "path": "src/groundcontrol/dashboard/components/neighbor_texts.py",
+  "qualified_name": "render_neighbor_review",
+  "signature_hash": "ba04279178e6431ae17e9eb231f217e14f0ec4616e0fd9891ae70a3c898d74f4",
+  "source_hash": "15f081fb124e6f9daa3746e37f718fd41c42ff437b42cbf0588e685249c49c1e",
+  "spec_id": "S078",
+  "status": "resolved",
+  "updated_at": "2026-12-30T21:32:15.046362Z"
+}

@@ -376,6 +376,18 @@ def test_a_conflict_is_decided_on_its_page(bench: Any) -> None:
     assert engine.repo.get_review("S130").changing_ids == ["S001"]
 
 
+def test_the_page_of_a_specification_shows_the_verdicts_before_its_last_change(bench: Any) -> None:
+    engine, _ = bench
+    engine.update_node("S130", {"title": "Keep every export for one hour"})
+
+    async def scenario(user: Any) -> None:
+        await user.open("/specs/S130")
+        await user.should_see("No answer yet", retries=50)
+        await user.should_see("Before the last change: They disagree.")
+
+    _visit(engine, scenario)
+
+
 def test_a_conflict_can_be_refused_and_read_when_out_of_date(bench: Any) -> None:
     engine, cases = bench
     request = engine.approvals.get_request(cases["conflict"].approval_id)

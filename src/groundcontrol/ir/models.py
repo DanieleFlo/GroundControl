@@ -456,6 +456,8 @@ class NeighborAnswer(BaseModel):
     neighbor_hash: str = ""
     verdict: NeighborVerdict | None = None
     note: str = ""
+    earlier_verdict: NeighborVerdict | None = None  # About a text that has changed since then (S078).
+    earlier_note: str = ""
 
 
 class HeldChange(BaseModel):
@@ -475,6 +477,8 @@ class NeighborReview(BaseModel):
     id: str
     spec_hash: str
     answers: list[NeighborAnswer] = Field(default_factory=list)
+    text: dict[str, Any] | None = None  # What `spec_hash` stands for, until it is the saved text.
+    earlier_text: dict[str, Any] | None = None  # What the earlier verdicts were about.
     draft: bool = False
     held: HeldChange | None = None
     approval_id: str | None = None
@@ -482,6 +486,11 @@ class NeighborReview(BaseModel):
     changing_ids: list[str] = Field(default_factory=list)
     instruction: str = ""
     updated_at: str = Field(default_factory=utc_now)
+
+    @property
+    def is_answered(self) -> bool:
+        """Every neighbor has a verdict, so the verdicts were acted on or are about to be."""
+        return all(answer.verdict for answer in self.answers)
 
     @property
     def is_waiting(self) -> bool:
