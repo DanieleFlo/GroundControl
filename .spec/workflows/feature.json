@@ -128,7 +128,8 @@
       ],
       "instructions": [
         "Run `spec inspect` (and `spec coverage`) BEFORE writing production code.",
-        "Confirm that IR structure and Lean formalization are valid while specification-to-code compilation FAILS as expected (`E205` missing bound symbols / `E501` uncovered symbols) because production code has not been written yet."
+        "Confirm that IR structure and Lean formalization are valid while specification-to-code compilation FAILS as expected (`E205` missing bound symbols / `E501` uncovered symbols) because production code has not been written yet.",
+        "For a frontend-only change, a failing browser scenario is the red evidence. Record it in the notes of the Todo plan task with `spec todo plan task-status --append-note`: state that the change is frontend-only and include the scenario, the command, its nonzero exit code and the failure."
       ],
       "title": "Compile Specifications (Red Phase — Expected Failure)",
       "transitions": [

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -11,6 +12,7 @@ from typer.testing import CliRunner
 from groundcontrol.cli.app import app
 from groundcontrol.ir.models import EdgeType, NodeKind, PolicyConfig, PolicyMode
 from groundcontrol.services.engine import GroundControlEngine
+from groundcontrol.services.workflows import default_workflows
 
 runner = CliRunner()
 
@@ -239,6 +241,33 @@ def test_all_default_best_practice_workflows_and_commit_push_gates(tmp_path: Pat
     assert eng.get_task(task.id).stage == "push"
     eng.workflows.transition(task.id, to_stage="completed")
     assert eng.get_task(task.id).state == "completed"
+
+
+def test_workflow_instructions_name_only_existing_commands() -> None:
+    """Verify S071: agents never read a command or option that the CLI does not have."""
+    items = json.loads(runner.invoke(app, ["schema", "--kind", "commands"]).stdout)["data"]["items"]
+    options = {item["command"]: {opt for opts in item["options"] for opt in opts} for item in items}
+
+    def command_in(text: str) -> str:
+        words = text.split()
+        depth = next((n for n in range(len(words), 0, -1) if " ".join(words[:n]) in options), 0)
+        return " ".join(words[:depth])
+
+    checked = 0
+    for workflow in default_workflows():
+        for stage_id, stage in workflow.stages.items():
+            for instruction in stage.instructions:
+                for text in re.findall(r"`(spec [^`]+)`", instruction):
+                    # `create/update` names two commands of the same group.
+                    prefix, _, last = text.partition("/")
+                    texts = [prefix, f"{prefix.rsplit(' ', 1)[0]} {last}"] if last else [text]
+                    for candidate in texts:
+                        command = command_in(candidate)
+                        assert command, (workflow.id, stage_id, candidate)
+                        assert set(re.findall(r"--[a-z-]+", candidate)) <= options[command], (stage_id, candidate)
+                        checked += 1
+                assert "spec " not in re.sub(r"`[^`]*`", "", instruction), (workflow.id, stage_id, instruction)
+    assert checked > 40
 
 
 def test_agent_suggestions_and_fe_notifications(tmp_path: Path) -> None:

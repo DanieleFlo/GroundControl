@@ -26,9 +26,9 @@ from groundcontrol.services.approvals import ApprovalService
 from groundcontrol.storage.repository import SpecRepository
 
 BROWSER_RED_INSTRUCTION = (
-    "For a frontend-only change, record a failing browser scenario using "
-    "spec workflow next --browser-red-evidence <file.json>. Include frontend_only=true, "
-    "scenario, command, nonzero exit_code and failure."
+    "For a frontend-only change, a failing browser scenario is the red evidence. Record it in the "
+    "notes of the Todo plan task with `spec todo plan task-status --append-note`: state that the "
+    "change is frontend-only and include the scenario, the command, its nonzero exit code and the failure."
 )
 
 CLEAN_CODE_REVIEW_PROMPT = (

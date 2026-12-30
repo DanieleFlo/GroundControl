@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-30T10:36:56.669743Z",
+  "id": "E430",
+  "origin": "declared",
+  "reason": "The instruction of the feature workflow tells agents how to record the evidence of S047.",
+  "revision": 1,
+  "source": "S071",
+  "target": "S047",
+  "type": "constrains"
+}

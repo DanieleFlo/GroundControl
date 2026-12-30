@@ -14,6 +14,7 @@ from groundcontrol.ir.models import BindingStatus, EdgeType, NodeKind, PolicyCon
 from groundcontrol.services.approvals import ApprovalError
 from groundcontrol.services.engine import GroundControlEngine
 from groundcontrol.services.lean_source import lean_code, scan_lean_files
+from groundcontrol.services.workflows import BROWSER_RED_INSTRUCTION
 
 _POLICY_RANK = {
     PolicyMode.mutable: 0,
@@ -278,7 +279,7 @@ def test_dx_browser_red_evidence_is_validated_and_persisted(tmp_path) -> None:
     workflow = engine.workflows
     legacy_definition = workflow.get_workflow("feature")
     legacy_stage = legacy_definition.stages["spec_compile_red"]
-    legacy_stage.instructions = [item for item in legacy_stage.instructions if "browser-red-evidence" not in item]
+    legacy_stage.instructions = [item for item in legacy_stage.instructions if item != BROWSER_RED_INSTRUCTION]
     workflow.save_workflow(legacy_definition)
     record = workflow.start_task("feature", "Change dashboard CSS")
     evidence = {
@@ -292,10 +293,7 @@ def test_dx_browser_red_evidence_is_validated_and_persisted(tmp_path) -> None:
         workflow.transition(record.id, browser_red_evidence=evidence)
     for stage in ("specification", "formalization", "spec_compile_red"):
         workflow.transition(record.id, to_stage=stage)
-    assert any(
-        "browser-red-evidence" in instruction
-        for instruction in workflow.get_current(record.id)["instructions"]
-    )
+    assert BROWSER_RED_INSTRUCTION in workflow.get_current(record.id)["instructions"]
     for invalid in (
         {**evidence, "exit_code": 0},
         {**evidence, "frontend_only": False},
