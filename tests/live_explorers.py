@@ -214,7 +214,7 @@ def continuous_todo_feed(page, base, project):
     page.mouse.wheel(0, -100000)
     expect(records.first).to_be_in_viewport()
     # Up and down within about 50 ms, as no person scrolls, ends where it began and sends no scroll event.
-    page.wait_for_timeout(300)
+    page.wait_for_timeout(1000)
     page.mouse.wheel(0, 100000)
     expect(records).to_have_count(len(expected_order) + 1)
     assert loaded_ids() == expected_order + [new_id]

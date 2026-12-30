@@ -25,10 +25,13 @@ Formal models and proofs for Human-in-the-Loop governance and workflow safety:
 - **Neighbor Review (`THM097` -> `S075`)**:
   Proves that a specification with neighbors becomes active only with a review of its present text
   that answers every neighbor, at its present text, without a duplicate or a conflict.
+- **Repeated Neighbor Review (`THM113` -> `S078`)**:
+  Proves that a repeated review asks exactly about the neighbors without an answer on their present
+  text, and that a verdict about another text never counts.
 
 ## Module Connections
 - Imports: `GroundControl.Core` (`FM001`)
-- Formalizes: `S005`, `S006`, `S013`, `S022`, `S062`, `S074`, `S075`
+- Formalizes: `S005`, `S006`, `S013`, `S022`, `S062`, `S074`, `S075`, `S078`
 - Conformance tests: `tests/test_lean_conformance.py` (`T001`)
 -/
 
@@ -395,5 +398,54 @@ theorem no_activation_without_current_review (text : Nat) (neighbors : List Spec
     cases neighbors with
     | nil => exact absurd rfl h
     | cons n rest => simp [mayActivate, ht]
+
+/-- Repeat a review for the present texts: only answers about them are kept (`S078`). -/
+def repeated (text : Nat) (neighbors : List SpecText) (r : Review) : Review :=
+  { specText := text
+    answers := if r.specText = text then
+        r.answers.filter fun a => decide (a.neighbor ∈ neighbors)
+      else [] }
+
+/-- The neighbors that the author still has to answer. -/
+def unanswered (neighbors : List SpecText) (r : Review) : List SpecText :=
+  neighbors.filter fun n => !(r.answers.any fun a => decide (a.neighbor = n))
+
+/-- `THM113` (`S078`):
+    1. While the text is the same, a repeated review asks exactly about the neighbors that have no
+       answer at their present text;
+    2. After a change of the text it asks about every neighbor;
+    3. Every answer that it keeps was given for the present text, about a present neighbor;
+    4. The kept answers alone activate a text only if they were all given for it. -/
+theorem repeated_review_asks_only_what_changed (text : Nat) (neighbors : List SpecText)
+    (r : Review) :
+    (r.specText = text → ∀ n, n ∈ unanswered neighbors (repeated text neighbors r) ↔
+      n ∈ neighbors ∧ ∀ a ∈ r.answers, a.neighbor ≠ n) ∧
+    (r.specText ≠ text → unanswered neighbors (repeated text neighbors r) = neighbors) ∧
+    (∀ a ∈ (repeated text neighbors r).answers,
+      r.specText = text ∧ a ∈ r.answers ∧ a.neighbor ∈ neighbors) ∧
+    (neighbors ≠ [] → mayActivate text neighbors (some (repeated text neighbors r)) = true →
+      r.specText = text) := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · intro same n
+    simp only [unanswered, repeated, same, ite_true, List.mem_filter, Bool.not_eq_true',
+      List.any_eq_false, decide_eq_true_eq]
+    constructor
+    · rintro ⟨hn, h⟩
+      exact ⟨hn, fun a ha eq => h a ⟨ha, eq ▸ hn⟩ eq⟩
+    · rintro ⟨hn, h⟩
+      exact ⟨hn, fun a ha => h a ha.1⟩
+  · intro other
+    simp [unanswered, repeated, other]
+  · intro a ha
+    by_cases same : r.specText = text
+    · simp only [repeated, same, ite_true, List.mem_filter, decide_eq_true_eq] at ha
+      exact ⟨same, ha.1, ha.2⟩
+    · simp [repeated, same] at ha
+  · intro some_neighbor active
+    by_cases same : r.specText = text
+    · exact same
+    · cases neighbors with
+      | nil => exact absurd rfl some_neighbor
+      | cons n rest => simp [mayActivate, repeated, settled, same] at active
 
 end GroundControl.Governance
