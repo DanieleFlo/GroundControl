@@ -7,7 +7,7 @@ from typing import Any
 
 from nicegui import ui
 
-FORMS = {"Reject": "Reject", "Request changes": "Send to the agent"}
+FORMS = {"Reject": "Reject", "Request changes": "Send to the agent", "Reject new": "Reject new"}
 
 
 def press(user: Any, label: str) -> None:

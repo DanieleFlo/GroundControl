@@ -53,7 +53,7 @@ from groundcontrol.ir.spec_schema import (
 from groundcontrol.ir.todos import TodoPlan, TodoRecord
 from groundcontrol.retrieval.semantic import EmbeddingProvider, RAGService
 from groundcontrol.services.activity import ActivityService
-from groundcontrol.services.approvals import ApprovalService
+from groundcontrol.services.approvals import CONFLICT, ApprovalService
 from groundcontrol.services.audits import AuditReminderService
 from groundcontrol.services.binding import BindingService
 from groundcontrol.services.compiler import SpecCompiler
@@ -73,6 +73,8 @@ from groundcontrol.services.project_settings import (
     with_related_changes,
 )
 from groundcontrol.services.renderer import RenderingService
+from groundcontrol.services.review_decisions import ReviewDecisionService
+from groundcontrol.services.reviews import ReviewService
 from groundcontrol.services.skill_library import SkillLibraryService
 from groundcontrol.services.skills import (
     ConflictMode,
@@ -104,7 +106,13 @@ class GroundControlEngine:
         self.bindings = BindingService(self.repo)
         self.approvals = ApprovalService(self.repo)
         self.exclusions = ExclusionService(self.repo, self.approvals)
-        self.specs = SpecificationService(self.repo, self.graph, self.bindings, self.approvals)
+        self.rag = RAGService(self.repo, provider=embedding_provider, wait_for_model=wait_for_model)
+        self.neighbors = NeighborService(self.repo, self.rag)
+        self.reviews = ReviewService(self.repo, self.neighbors)
+        self.specs = SpecificationService(
+            self.repo, self.graph, self.bindings, self.approvals, self.reviews
+        )
+        self.review_decisions = ReviewDecisionService(self.repo, self.reviews, self.specs, self.approvals)
         self.formal_artifacts = FormalArtifactService(self.repo, self.specs, self.graph)
         self.instructions = InstructionService(self.repo, self.approvals)
         self.workflows = WorkflowService(self.repo, self.approvals)
@@ -114,8 +122,6 @@ class GroundControlEngine:
         self.activity = ActivityService(self.project_root)
         self.wiki = WikiService(self.repo, self.graph, self.renderer, self.activity)
         self.chapters = ChapterService(self.repo, self.wiki.publish_guides)
-        self.rag = RAGService(self.repo, provider=embedding_provider, wait_for_model=wait_for_model)
-        self.neighbors = NeighborService(self.repo, self.rag)
         self.wiki_queries = WikiQueryService(self.repo, self.wiki, self.search_advanced, self.rag)
         self.initializer = ProjectInitializer(
             self.repo, self.skills, self.workflows, self.wiki, self.renderer
@@ -129,9 +135,15 @@ class GroundControlEngine:
             self.approvals,
             tracked_specs_provider=self.todos.tracked_spec_ids,
             run_listener=self.audits.after_run,
+            review_diagnostics=self.reviews.diagnostics,
         )
         self.flows = ProjectFlowService(self.repo, self.graph, self.bindings, self.approvals)
         self._wire_approval_handlers()
+
+    def _after_rejected_conflict(self, request: ApprovalRequest, _decision: str, _reason: str) -> None:
+        """Release the review and the blocked tasks: the agent can go on with the decision (S005)."""
+        self.review_decisions.reject_conflict(request)
+        self.todos.unblock_for_approval(request.id)
 
     def _wire_approval_handlers(self) -> None:
         """Bind each approval operation and revision lookup to its owning domain service."""
@@ -204,6 +216,8 @@ class GroundControlEngine:
             ),
         )
         self.approvals.register_executor("agent.decision", self.specs.execute_agent_decision)
+        self.approvals.register_executor(CONFLICT, self.review_decisions.decide_conflict)
+        self.approvals.register_rejection_handler(CONFLICT, self._after_rejected_conflict)
         self.approvals.register_executor(
             "exclusion.add",
             lambda req, _opt, _note: self.exclusions.execute_add_rule(req.action.payload),
@@ -813,6 +827,7 @@ class GroundControlEngine:
         provenance: str = "agent",
         strict_schema: bool = False,
         linked_ids: Iterable[str] = (),
+        paths: Iterable[str] = (),
     ) -> dict[str, Any]:
         return self.specs.create_node(
             kind=kind,
@@ -826,6 +841,7 @@ class GroundControlEngine:
             provenance=provenance,
             strict_schema=strict_schema,
             linked_ids=linked_ids,
+            paths=paths,
         )
 
     def get_node_detail(self, node_id: str) -> dict[str, Any] | None:

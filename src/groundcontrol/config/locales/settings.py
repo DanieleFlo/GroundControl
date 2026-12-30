@@ -153,6 +153,13 @@ _VERIFICATION = (
                 SettingKind.switch, _REQUIRED, weaker="Agents will be able to change code without an open Todo.",
             ),
             ProjectSetting(
+                "require_neighbor_review", "Comparison with close specifications",
+                "A new or changed specification becomes active only after its author has compared it with the "
+                "close ones.",
+                SettingKind.switch, _REQUIRED,
+                weaker="Agents will be able to add a specification that contradicts an existing one unnoticed.",
+            ),
+            ProjectSetting(
                 "complexity_limit", "Complexity limit", "spec run fails while a file is above it.",
                 link=("Code Complexity", "/complexity"),
             ),

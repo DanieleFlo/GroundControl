@@ -308,6 +308,7 @@ class ApprovalResolution(BaseModel):
     decided_at: str = Field(default_factory=utc_now)
     note: str = ""
     selected_option: str | None = None
+    selected_ids: list[str] = Field(default_factory=list)
     execution_result: dict[str, Any] | None = None
 
 
@@ -438,6 +439,56 @@ class ExclusionRule(BaseModel):
     created_at: str = Field(default_factory=utc_now)
 
 
+class NeighborVerdict(StrEnum):
+    """What an author says about one specification that is close to theirs (S075)."""
+
+    distinct = "distinct"
+    refines = "refines"
+    depends = "depends"
+    duplicate = "duplicate"
+    conflict = "conflict"
+
+
+class NeighborAnswer(BaseModel):
+    """One neighbor, with its text at the time of the review. No verdict means no answer yet."""
+
+    neighbor_id: str
+    neighbor_hash: str = ""
+    verdict: NeighborVerdict | None = None
+    note: str = ""
+
+
+class HeldChange(BaseModel):
+    """A new text of an active specification that waits for its review."""
+
+    patch: dict[str, Any]
+    expected_revision: int
+    rationale: str = ""
+    task_id: str | None = None
+    batch: bool = False  # Applied by running the batch again, so that all of it changes at once.
+
+
+class NeighborReview(BaseModel):
+    """The answers about every neighbor of one text of a specification. Its ID is the specification's."""
+
+    schema_version: int = 1
+    id: str
+    spec_hash: str
+    answers: list[NeighborAnswer] = Field(default_factory=list)
+    draft: bool = False
+    held: HeldChange | None = None
+    approval_id: str | None = None
+    conflict_accepted: bool = False
+    changing_ids: list[str] = Field(default_factory=list)
+    instruction: str = ""
+    updated_at: str = Field(default_factory=utc_now)
+
+    @property
+    def is_waiting(self) -> bool:
+        """A new specification or a new text is held until somebody decides."""
+        return self.draft or self.held is not None
+
+
 class ProjectConfig(BaseModel):
     complexity_limit: int = Field(default=project_defaults.COMPLEXITY_LIMIT, ge=1)
     schema_version: int = 1
@@ -450,6 +501,7 @@ class ProjectConfig(BaseModel):
     require_lean: bool = False
     require_sdd_schema: bool = False
     require_todo_traceability: bool = False
+    require_neighbor_review: bool = False
     required_coverage_paths: list[str] = Field(default_factory=list)
     required_coverage_extensions: list[str] = Field(default_factory=lambda: [project_defaults.COVERAGE_EXTENSION])
     exclusions: list[ExclusionRule] = Field(default_factory=list)

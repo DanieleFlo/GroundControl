@@ -353,7 +353,7 @@ def apply_batch_cmd(
         )
         result["approval"] = resolved.model_dump(mode="json")
         result["status"] = resolved.status.value
-    emit_ok(ctx, "apply", result)
+    emit_ok(ctx, "apply", result, warnings=result.get("warnings"))
     if result.get("status") == "pending_approval":
         raise typer.Exit(code=3)
 
@@ -453,7 +453,10 @@ def bind(
         )
     if eng.get_node(spec_id) is None:
         fail_command(ctx, "bind", f"Specification '{spec_id}' not found.", code=1, error_code="NOT_FOUND")
-    record = eng.bindings.register_binding(spec_id, path, symbol, kind=kind)
+    try:
+        record = eng.bindings.register_binding(spec_id, path, symbol, kind=kind)
+    except ValueError as exc:
+        fail_command(ctx, "bind", str(exc), code=1, error_code="BIND_ERROR")
     data = record.model_dump(mode="json")
     data["grounding"] = eng.graph.node_grounding(spec_id)
     emit_ok(ctx, "bind", data)

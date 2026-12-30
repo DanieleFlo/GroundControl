@@ -1,18 +1,18 @@
 {
-  "ast_hash": "8bbea281063dd474611151297c0ba5dd9367cea861a8d1aaf5249ac40fdcea6f",
+  "ast_hash": "ed0d8a04d2f086687c62afe9cc0f443e9a9baa19c8e40a6cbc92b50454ee1321",
   "candidates": [],
   "coverage": "direct",
   "dependency_mode": "conservative",
   "id": "B536",
   "kind": "class",
   "language": "python",
-  "line_end": 167,
-  "line_start": 73,
+  "line_end": 176,
+  "line_start": 79,
   "path": "src/groundcontrol/services/neighbors.py",
   "qualified_name": "NeighborService",
   "signature_hash": "0172a249f4df81fbb58947feb6a874c596bb900cc50263d2036cb1e5d70d3eef",
-  "source_hash": "d3062f6a5e3e17c6c36920efb709e7d1276177da73da0351aa1b3a7b27dd1e05",
+  "source_hash": "473990e3378980b02d306af8689d35fd3f683db450ec7405844a2dfa381a997b",
   "spec_id": "S075",
   "status": "resolved",
-  "updated_at": "2026-12-30T16:58:18.023405Z"
+  "updated_at": "2026-12-30T17:09:10.726814Z"
 }

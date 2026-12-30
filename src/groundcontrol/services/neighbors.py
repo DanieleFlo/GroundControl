@@ -70,6 +70,12 @@ def _rank_by_words(query: str, texts: Sequence[str]) -> list[int]:
         return [position for (position,) in found]
 
 
+def specification_text(node: SpecNode) -> dict[str, Any]:
+    """Return the fields that say what a specification asks for, and what it leaves out."""
+    fields = {name: node.payload[name] for name in _TEXT_FIELDS if node.payload.get(name)}
+    return {"title": node.title, **fields}
+
+
 class NeighborService:
     """Compares one specification with all the active ones."""
 
@@ -77,13 +83,17 @@ class NeighborService:
         self.repo = repo
         self.rag = rag
 
-    def candidate(self, node: SpecNode) -> Candidate:
-        """Describe a saved specification."""
+    def candidate(
+        self, node: SpecNode, *, linked_ids: Iterable[str] = (), paths: Iterable[str] = ()
+    ) -> Candidate:
+        """Describe a specification, with the links and files that it is going to have."""
+        bound = {b.path for b in self.repo.list_bindings() if b.spec_id == node.id}
         return Candidate(
             title=node.title,
             payload=node.payload,
             id=node.id,
-            paths=frozenset(b.path for b in self.repo.list_bindings() if b.spec_id == node.id),
+            linked_ids=frozenset(linked_ids),
+            paths=frozenset(bound.union(paths)),
         )
 
     def _specifications(self) -> dict[str, SpecNode]:
@@ -155,9 +165,8 @@ class NeighborService:
             "neighbors": [
                 {
                     "id": sid,
-                    "title": nodes[sid].title,
                     "why": reasons,
-                    **{name: nodes[sid].payload[name] for name in _TEXT_FIELDS if nodes[sid].payload.get(name)},
+                    **specification_text(nodes[sid]),
                 }
                 for sid, reasons in neighbors.reasons.items()
             ],

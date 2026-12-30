@@ -52,11 +52,14 @@ def approvals_approve(
     option: str | None = typer.Option(
         None, "--option", help="Choice offered by the request, such as implement, backlog or dismiss."
     ),
+    selected: list[str] = typer.Option(
+        [], "--select", help="Specification to change, for the choice change_existing. Repeatable."
+    ),
 ) -> None:
     """Approve and execute a pending proposal."""
     try:
         req = get_runtime(ctx).engine().approvals.approve(
-            approval_id, note=note, selected_option=option
+            approval_id, note=note, selected_option=option, selected_ids=selected
         )
     except ApprovalError as exc:
         fail_command(ctx, "approvals.approve", exc.message, code=1, error_code=exc.code)

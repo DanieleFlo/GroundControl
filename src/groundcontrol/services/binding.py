@@ -268,6 +268,9 @@ class BindingService:
     ) -> BindingRecord:
         """Create or update a candidate code binding and resolve its current hashes."""
         norm_path = path.replace("\\", "/")
+        review = self.repo.get_review(spec_id)
+        if review is not None and review.is_waiting:
+            raise ValueError(f"{spec_id} waits for its neighbor review. Run `spec node review {spec_id}` first.")
         with self.repo.exclusive():
             existing = self.repo.get_binding(binding_id) if binding_id else None
             if existing is None and binding_id is None:

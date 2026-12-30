@@ -137,6 +137,7 @@ class SpecCompiler:
         *,
         tracked_specs_provider: Callable[[], set[str]] | None = None,
         run_listener: Callable[..., None] | None = None,
+        review_diagnostics: Callable[[], list[Diagnostic]] = list,
     ) -> None:
         self.repo = repo
         self.graph = graph
@@ -144,6 +145,7 @@ class SpecCompiler:
         self.approvals = approvals
         self._tracked_specs_provider = tracked_specs_provider
         self._run_listener = run_listener
+        self._review_diagnostics = review_diagnostics
 
     def _tracked_spec_ids(self) -> set[str]:
         if self._tracked_specs_provider is not None:
@@ -241,6 +243,12 @@ class SpecCompiler:
             )
         return diags
 
+    @staticmethod
+    def _review_status(cfg: ProjectConfig, problems: list[Diagnostic]) -> CheckStatus:
+        if not cfg.require_neighbor_review:
+            return CheckStatus.not_required
+        return CheckStatus.failed if problems else CheckStatus.passed
+
     def run(self, *, check_locked: bool = False) -> RunRecord:
         start_time = time.monotonic()
         cfg = self.repo.load_config()
@@ -292,6 +300,11 @@ class SpecCompiler:
             if not cfg.require_todo_traceability
             else (CheckStatus.failed if trace_diags else CheckStatus.passed)
         )
+
+        # 3c. Every new or changed specification has been compared with its neighbors (E507).
+        review_diags = self._review_diagnostics()
+        diagnostics.extend(review_diags)
+        checks["neighbor_review"] = self._review_status(cfg, review_diags)
 
         # 4. Check formal Lean models & proofs (explicitly distinguishing not_required vs failed).
         lean_build, req_proofs, axiom_policy, lean_diags = self._check_lean(cfg)
@@ -397,6 +410,8 @@ class SpecCompiler:
         diags.extend(complexity_errors)
         trace_diags = self._check_todo_traceability(cfg, invalidated)
         diags.extend(trace_diags)
+        review_diags = self._review_diagnostics()
+        diags.extend(review_diags)
 
         # Static Lean scan without invoking external `lake build`
         lean_diags = scan_lean_files(self.repo)
@@ -424,6 +439,7 @@ class SpecCompiler:
                     if not cfg.require_todo_traceability
                     else ("failed" if trace_diags else "passed")
                 ),
+                "neighbor_review": self._review_status(cfg, review_diags).value,
             },
             "coverage": self.bindings.coverage_summary(),
             "grounding": {

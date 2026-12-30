@@ -16,6 +16,7 @@ from groundcontrol.ir.models import (
     ApprovalSource,
     ApprovalTrigger,
     EdgeType,
+    HeldChange,
     NodeHistoryEntry,
     NodeKind,
     NodeStatus,
@@ -33,7 +34,7 @@ from groundcontrol.ir.spec_schema import (
 from groundcontrol.services.approvals import ApprovalService
 from groundcontrol.services.binding import BindingService
 from groundcontrol.services.graph import POLICY_RANK, GraphService
-from groundcontrol.storage.canonical import semantic_hash
+from groundcontrol.services.reviews import CONFLICT_CHANGE, ReviewService, text_hash
 from groundcontrol.storage.repository import SpecRepository
 
 _KIND_PREFIXES: dict[NodeKind, str] = {
@@ -83,16 +84,18 @@ class SpecificationService:
         graph: GraphService,
         bindings: BindingService,
         approvals: ApprovalService,
+        reviews: ReviewService,
     ) -> None:
         self.repo = repo
         self.graph = graph
         self.bindings = bindings
         self.approvals = approvals
+        self.reviews = reviews
 
     @staticmethod
     def node_semantic_hash(node: SpecNode) -> str:
         """Compute deterministic semantic hash of a specification node."""
-        return semantic_hash({"title": node.title, "payload": node.payload, "scope": node.scope})
+        return text_hash(node)
 
     @staticmethod
     def snapshot_node_fields(node: SpecNode) -> dict[str, Any]:
@@ -229,8 +232,13 @@ class SpecificationService:
         provenance: str = "agent",
         strict_schema: bool = False,
         linked_ids: Iterable[str] = (),
+        paths: Iterable[str] = (),
     ) -> dict[str, Any]:
-        """Create a node. Nothing is saved if its parent or one of `linked_ids` does not exist (S066)."""
+        """Create a node. Nothing is saved if its parent or one of `linked_ids` does not exist (S066).
+
+        With neighbors it is saved as a draft that waits for its review (S075). `paths` are the files
+        that the caller is going to bind.
+        """
         with self.repo.exclusive():
             nid = node_id or self.repo.next_node_id(_KIND_PREFIXES.get(kind, "S"))
             if self.repo.get_node(nid) is not None:
@@ -255,6 +263,7 @@ class SpecificationService:
                 policy=policy or PolicyConfig(),
                 provenance=provenance,
             )
+            warnings = self.reviews.receive(node, linked_ids=targets, paths=paths)
             self.repo.save_node(node)
             created_edge = None
             if parent_id:
@@ -264,6 +273,7 @@ class SpecificationService:
             "node": node.model_dump(mode="json"),
             "effective_policy": self.graph.resolve_effective_policy(node.id).model_dump(mode="json"),
             "parent_edge": created_edge,
+            "warnings": warnings,
         }
 
     def get_node_detail(self, node_id: str) -> dict[str, Any] | None:
@@ -286,6 +296,7 @@ class SpecificationService:
             "incoming_edges": [e.model_dump(mode="json") for e in edges if e.target == node_id],
             "bindings": [b.model_dump(mode="json") for b in bindings],
             "pending_approvals": pending_approvals,
+            "neighbor_review": self.reviews.describe(node_id),
         }
 
     def update_node(
@@ -380,7 +391,19 @@ class SpecificationService:
 
         if review:
             rationale = self._review_reason(rationale)
-        if review or (requires_approval and not bypass_approval and self.approvals.is_gated(category)):
+        waits, close = self.reviews.hold(
+            node,
+            self.apply_patch_in_memory(node.model_copy(deep=True), patch),
+            HeldChange(patch=patch, expected_revision=node.revision, rationale=rationale, task_id=task_id),
+        )
+        if waits:
+            return {"status": "review_required", "id": node.id, "revision": node.revision, "warnings": close}
+        disputed_by = self.reviews.conflict_over(node.id)
+        if (
+            review
+            or disputed_by
+            or (requires_approval and not bypass_approval and self.approvals.is_gated(category))
+        ):
             req = self.approvals.create_request(
                 category=category,
                 title=("Review requirement changes: " if review else "Update ") + f"{node.kind.value} {node.id}: {node.title}",
@@ -401,9 +424,17 @@ class SpecificationService:
                 ),
                 source=ApprovalSource(actor="agent", task_id=task_id, command="node.update"),
                 trigger=ApprovalTrigger(
-                    policy="requirement_review" if review else effective_before.effective.value,
-                    policy_source=effective_before.source,
-                    reason="Requirement changes" if review else effective_before.reason,
+                    policy=(
+                        CONFLICT_CHANGE
+                        if disputed_by
+                        else "requirement_review" if review else effective_before.effective.value
+                    ),
+                    policy_source=disputed_by or effective_before.source,
+                    reason=(
+                        f"You asked for this change to solve the conflict with {disputed_by}"
+                        if disputed_by
+                        else "Requirement changes" if review else effective_before.reason
+                    ),
                 ),
             )
             return {
@@ -419,7 +450,7 @@ class SpecificationService:
             }
 
         res = self.execute_node_update(node.id, patch, note=rationale)
-        warnings = []
+        warnings = [*close, *self.reviews.refresh(node_id)]
         if requires_approval:
             warnings.append(
                 {
@@ -542,6 +573,7 @@ class SpecificationService:
                 removed_edges.append(edge.id)
         removed_bindings = self.bindings.delete_for_spec(node_id)
         deleted = self.repo.delete_node(node_id)
+        self.repo.delete_review(node_id)
         self.repo.rebuild_index()
         return {
             "operation": "node.delete",
@@ -646,6 +678,9 @@ class SpecificationService:
 
         if review:
             rationale = self._review_reason(rationale)
+        waiting = self._hold_batch(staged, rationale)
+        if waiting:
+            return {"status": "review_required", "target_ids": target_ids, "warnings": waiting}
         if needs_approval:
             req = self.approvals.create_request(
                 category=ApprovalCategory.spec_modification,
@@ -679,6 +714,19 @@ class SpecificationService:
 
         res = self.execute_batch_apply(operations, note=rationale)
         return {"status": "applied", "results": res["results"]}
+
+    def _hold_batch(self, staged: dict[str, SpecNode], rationale: str) -> list[dict[str, Any]]:
+        """Hold every new text of a batch that has unanswered neighbors, so that nothing is applied."""
+        warnings: list[dict[str, Any]] = []
+        for nid, proposed in staged.items():
+            node = self.repo.get_node(nid)
+            patch = {**self.snapshot_node_fields(proposed), "replace_payload": True}
+            held = HeldChange(
+                patch=patch, expected_revision=node.revision, rationale=rationale, batch=True
+            )
+            waits, close = self.reviews.hold(node, proposed, held)
+            warnings += close if waits else []
+        return warnings
 
     def execute_batch_apply(
         self,

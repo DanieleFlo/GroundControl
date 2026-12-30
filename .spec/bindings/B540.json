@@ -1,0 +1,18 @@
+{
+  "ast_hash": "92f757ae14c9cb261b3f498f88fc21e8bfad1e40b0a994d7123b1c77ba9ca8c5",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B540",
+  "kind": "function",
+  "language": "python",
+  "line_end": 283,
+  "line_start": 260,
+  "path": "src/groundcontrol/cli/commands/specs.py",
+  "qualified_name": "node_review",
+  "signature_hash": "ad93b238ecd198dff18aaa7953f459cc3a3afd72d9089420c744b0291482ffc2",
+  "source_hash": "6b67da64e4ce7e6f2adc1fdd6f193e46ea1840dcb17019742e5a5714e26ad67f",
+  "spec_id": "S075",
+  "status": "resolved",
+  "updated_at": "2026-12-30T17:08:59.165809Z"
+}

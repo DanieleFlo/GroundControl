@@ -1,0 +1,18 @@
+{
+  "ast_hash": "1976e120698d6a301346e820d9cbb3c9c0e5fd7a6c45679fa2b10a349e1ebbfc",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B551",
+  "kind": "function",
+  "language": "python",
+  "line_end": 29,
+  "line_start": 27,
+  "path": "src/groundcontrol/services/reviews.py",
+  "qualified_name": "text_hash",
+  "signature_hash": "95eb2eff25bd4cd44e78a23f4f3d3bd924f361fa4c34a9520aecdd86887e5ebf",
+  "source_hash": "0f5d50bf7831dbd910b6079ff013a88edbe46c89abfeacb5102228be39094629",
+  "spec_id": "S075",
+  "status": "resolved",
+  "updated_at": "2026-12-30T17:09:05.222781Z"
+}

@@ -1,5 +1,5 @@
 {
-  "ast_hash": "2bcf3d56b64915f41d21707ef82b7e77321583ca52dd0d2b3b6d61ed49dcfc9e",
+  "ast_hash": "c61d6a96b4165765a36e086942aebf843a1aacc004b7509ed0ee2e57cba96043",
   "candidates": [],
   "coverage": "direct",
   "dependency_mode": "conservative",
@@ -11,8 +11,8 @@
   "path": "src/groundcontrol/cli/app.py",
   "qualified_name": "groundcontrol.cli.app.apply_batch_cmd",
   "signature_hash": "31efde542c18d5ad3910f762652b06abb825a140937c943f4ff728bb5ae0db1d",
-  "source_hash": "bf0d946ca8a4f3f6d398fdabf3993b93ce1166c2b11b0b322f2cafc8e21ad4a1",
+  "source_hash": "abca6bf99f660b1c532d9839097f68466ac2ea98f38b3e5cb243a24d414f9ece",
   "spec_id": "S008",
   "status": "resolved",
-  "updated_at": "2026-12-30T16:37:12.451092Z"
+  "updated_at": "2026-12-30T17:09:08.980574Z"
 }

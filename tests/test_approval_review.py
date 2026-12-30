@@ -25,6 +25,8 @@ from groundcontrol.ir.models import (
     ApprovalDiffEntry,
     ApprovalRequest,
     ApprovalStatus,
+    NeighborAnswer,
+    NodeKind,
 )
 from groundcontrol.services.approval_review import (
     ChangeKind,
@@ -332,5 +334,92 @@ def test_result_revision_and_navigation(bench: Any) -> None:
         next_button = next(b.text for b in user.find(kind=ui.button).elements if b.text.startswith("Next request"))
         press(user, next_button)
         assert tabs.value == "pending"
+
+    _visit(engine, scenario)
+
+
+def test_a_conflict_is_decided_on_its_page(bench: Any) -> None:
+    engine, cases = bench
+    request = cases["conflict"].approval_id
+    existing = engine.approvals.get_request(request).action.payload["existing_ids"]
+    assert existing == ["S001", "S002"]
+
+    async def scenario(user: Any) -> None:
+        await user.open(f"/approvals/{request}")
+        await user.should_see("Approve new", retries=50)
+        with user.client:
+            labels = [b.text for b in user.find(kind=ui.button).elements]
+        assert {"Reject new", "Change existing", "Approve new"} <= set(labels)
+        assert not {"Reject", "Request changes", "Approve and apply"} & set(labels)
+        press(user, "Change existing")
+        with user.client:
+            send = next(b for b in user.find(kind=ui.button).elements if b.text == "Send to the agent")
+            next(iter(user.find(kind=ui.textarea).elements)).set_value("Keep them for one day.")
+            assert not send.enabled
+            box = next(b for b in user.find(kind=ui.checkbox).elements if b.text.startswith("S001"))
+            box.set_value(True)
+            assert send.enabled
+            box.set_value(False)
+            assert not send.enabled
+            box.set_value(True)
+        press(user, "Send to the agent")
+        await user.should_see("Existing text must change", retries=50)
+        await user.should_see("To change: S001")
+        await user.open("/specs/S130")
+        await user.should_see("Close specifications", retries=50)
+        await user.should_see("You asked to change S001 first: Keep them for one day.")
+        change = engine.update_node("S001", {"title": "Export invoices for one day"}, rationale="As you asked.")
+        await user.open(f"/approvals/{change['approval_id']}")
+        await user.should_see("You asked for this change to solve the conflict with S130.", retries=50)
+
+    _visit(engine, scenario)
+    assert engine.repo.get_review("S130").changing_ids == ["S001"]
+
+
+def test_a_conflict_can_be_refused_and_read_when_out_of_date(bench: Any) -> None:
+    engine, cases = bench
+    request = engine.approvals.get_request(cases["conflict"].approval_id)
+    assert "spec node review S130" in revision_prompt(request, ["S001 changed."])
+
+    async def scenario(user: Any) -> None:
+        await user.open("/specs/S130")
+        await user.should_see("becomes active only after you decide about a conflict", retries=50)
+        await user.open(f"/approvals/{request.id}")
+        await decide(user, "Reject new", "Files stay for 30 days.")
+        await user.should_see("New text rejected", retries=50)
+
+    _visit(engine, scenario)
+    assert engine.approvals.get_request(request.id).status == "rejected"
+    assert engine.repo.get_review("S130") is None
+
+
+def test_the_page_of_a_specification_shows_its_review(bench: Any) -> None:
+    engine, _ = bench
+    engine.create_node(node_id="S140", kind=NodeKind.spec, title="qqq zzz", payload={"intent": "www"})
+    engine.review_decisions.start("S140")
+    engine.create_node(node_id="S141", kind=NodeKind.spec, title="qqq zzz", payload={"intent": "www"})
+    waiting = engine.review_decisions.start("S141")["warnings"][0]
+    engine.review_decisions.answer(
+        "S141", [NeighborAnswer(neighbor_id=sid, verdict="distinct", note="Other words.") for sid in waiting["unanswered"]]
+    )
+
+    async def scenario(user: Any) -> None:
+        await user.open("/specs/S141")
+        await user.should_see("Different subject", retries=50)
+        await user.should_see("Other words.")
+        await user.open("/specs/S140")
+        await user.should_see("No specification is close to this one.", retries=50)
+        # With one existing specification there is nothing to choose.
+        node = engine.get_node("S140")
+        node.title = "qqq zzz again"
+        engine.repo.save_node(node)
+        engine.review_decisions.start("S141")
+        disputed = [NeighborAnswer(neighbor_id="S140", verdict="conflict", note="Opposite.")]
+        request = engine.review_decisions.answer("S141", disputed)["approval_id"]
+        await user.open(f"/approvals/{request}")
+        await user.should_see("Change existing", retries=50)
+        press(user, "Change existing")
+        with user.client:
+            assert [box.value for box in user.find(kind=ui.checkbox).elements] == [True]
 
     _visit(engine, scenario)

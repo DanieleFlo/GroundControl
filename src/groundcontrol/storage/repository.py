@@ -23,6 +23,7 @@ from groundcontrol.ir.models import (
     BindingRecord,
     InstructionRecord,
     Lockfile,
+    NeighborReview,
     NotificationEvent,
     ProjectConfig,
     RunRecord,
@@ -60,6 +61,7 @@ class SpecRepository:
         "nodes",
         "edges",
         "bindings",
+        "reviews",
         "instructions",
         "workflows",
         "tasks",
@@ -364,6 +366,21 @@ class SpecRepository:
 
     def delete_binding(self, binding_id: str) -> bool:
         return self._delete_item("bindings", binding_id)
+
+    # --- Neighbor reviews ---
+
+    def list_reviews(self) -> list[NeighborReview]:
+        return self._list_collection("reviews", NeighborReview)
+
+    def get_review(self, spec_id: str) -> NeighborReview | None:
+        return self._load_model(self._item_path("reviews", spec_id), NeighborReview)
+
+    def save_review(self, review: NeighborReview) -> None:
+        self.ensure_dirs()
+        self._save_model(self._item_path("reviews", review.id), review)
+
+    def delete_review(self, spec_id: str) -> bool:
+        return self._delete_item("reviews", spec_id)
 
     # --- Instructions ---
 

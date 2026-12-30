@@ -6,7 +6,15 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any, NamedTuple
 
-from groundcontrol.ir.models import EdgeType, ExclusionKind, NodeKind, PolicyConfig, PolicyMode
+from groundcontrol.ir.models import (
+    EdgeType,
+    ExclusionKind,
+    NeighborAnswer,
+    NeighborVerdict,
+    NodeKind,
+    PolicyConfig,
+    PolicyMode,
+)
 from groundcontrol.services.engine import GroundControlEngine
 
 BATCH_SIZE = 22
@@ -207,6 +215,34 @@ def _delete_flow(engine: GroundControlEngine) -> dict[str, Any]:
     return {"approval_id": result["approval"]["id"]}
 
 
+def _dispute(engine: GroundControlEngine) -> dict[str, Any]:
+    """Add a specification that asks for the opposite of an existing one."""
+    payload = _contract_payload()
+    payload["requirements"][2] = _requirement("REQ-03", "The system SHALL delete exported files after one day.")
+    _require_reviews(engine, True)
+    created = engine.create_node(
+        node_id="S130", kind=NodeKind.contract, title="Export invoices for a day", scope="billing.export",
+        parent_id="PRJ001", payload=payload,
+    )
+    answers = [
+        NeighborAnswer(
+            neighbor_id=neighbor["id"],
+            verdict=NeighborVerdict.conflict if neighbor["id"] in ("S001", "S002") else NeighborVerdict.distinct,
+            note="It keeps files for 30 days, the new text for one.",
+        )
+        for neighbor in created["warnings"][0]["neighbors"]
+    ]
+    result = engine.review_decisions.answer("S130", answers)
+    _require_reviews(engine, False)
+    return result
+
+
+def _require_reviews(engine: GroundControlEngine, required: bool) -> None:
+    config = engine.repo.load_config()
+    config.require_neighbor_review = required
+    engine.repo.save_config(config)
+
+
 def _update_twice(engine: GroundControlEngine) -> dict[str, Any]:
     """Queue the second version of a proposal that came back with feedback, for a Todo."""
     first = engine.update_node("S120", {"title": "Amount column"}, rationale="Clearer name.")
@@ -230,6 +266,7 @@ _CASES: tuple[tuple[str, Callable[[GroundControlEngine], dict[str, Any]], tuple[
     ("long_spec", _update_long_spec, ("R17", "in any order")),
     ("batch", _update_batch, ("S113", "S121")),
     ("suggestion", _suggest, ("A large export blocks the queue", "Show a warning above 10,000 lines.")),
+    ("conflict", _dispute, ("S130 disagrees with", "for 30 days", "after one day", "Existing S001", "New S130", "The same in both: Intent")),
     ("theorem_deletion", lambda e: e.delete_node("THM001", rationale="Duplicate."), ("THM001",)),
     ("policy_relaxation", _relax_policy, ("approval_required", "mutable")),
     ("edge_removal", _remove_edge, ("S003", "immutable")),

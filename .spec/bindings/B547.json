@@ -1,0 +1,18 @@
+{
+  "ast_hash": "98d5ccf242beb6115726d4da7f2d24ad63e364941c5aa2103fd051f71ebe4e8c",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B547",
+  "kind": "function",
+  "language": "python",
+  "line_end": 335,
+  "line_start": 332,
+  "path": "src/groundcontrol/services/approval_review.py",
+  "qualified_name": "conflict_fields",
+  "signature_hash": "a22d586d45eabf649daae5b00a67cb05e2426d457e1a8d227eafc92dcd9330e8",
+  "source_hash": "bdcdd629522358af9017ac5e304de55b4841834c196c638488d895f09321d339",
+  "spec_id": "S005",
+  "status": "resolved",
+  "updated_at": "2026-12-30T17:13:52.151362Z"
+}

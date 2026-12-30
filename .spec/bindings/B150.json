@@ -6,13 +6,13 @@
   "id": "B150",
   "kind": "class",
   "language": "python",
-  "line_end": 384,
-  "line_start": 376,
+  "line_end": 385,
+  "line_start": 377,
   "path": "src/groundcontrol/ir/models.py",
   "qualified_name": "groundcontrol.ir.models.LockEntry",
   "signature_hash": "e8fae74e0fb4cfa155b1f573c0f34b05849526e5cf0d165a1efef10e7e890ba5",
   "source_hash": "2a378a60a56bc2209ea152046fb46f468b6fc11522df8b064e3caa0b8bb4db14",
   "spec_id": "S017",
   "status": "resolved",
-  "updated_at": "2026-12-30T10:02:43.008906Z"
+  "updated_at": "2026-12-30T17:09:09.399642Z"
 }

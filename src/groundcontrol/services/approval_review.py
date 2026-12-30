@@ -11,6 +11,8 @@ from enum import StrEnum
 from typing import Any
 
 from groundcontrol.ir.models import ApprovalDiffEntry, ApprovalRequest
+from groundcontrol.services.approvals import CONFLICT
+from groundcontrol.services.reviews import CONFLICT_CHANGE
 
 
 class ChangeKind(StrEnum):
@@ -327,6 +329,12 @@ def review_entry(entry: ApprovalDiffEntry, *, deletion: bool = False) -> ReviewE
     return ReviewEntry(entry.entity_id, entry.entity_kind, entry.entity_title, tuple(items))
 
 
+def conflict_fields(entry: ApprovalDiffEntry) -> list[tuple[str, str, str]]:
+    """Pair what an existing and a new specification say, field by field."""
+    fields = sorted(dict.fromkeys([*entry.before, *entry.after]), key=lambda field: field != "title")
+    return [(field_title(field), _text(entry.before.get(field)), _text(entry.after.get(field))) for field in fields]
+
+
 def text_parts(before: str, after: str) -> list[tuple[ChangeKind, str]]:
     """Split an edited text into kept, removed and added words. Unrelated texts are shown one after the other."""
     left, right = _WORDS.findall(before), _WORDS.findall(after)
@@ -360,6 +368,9 @@ def _question(req: ApprovalRequest, entries: tuple[ReviewEntry, ...]) -> tuple[s
     count = len(entries)
     if operation == "node.update":
         return f"Change {name}", f"Change one {kind}", f"{entry.entity_id} is updated at once. Code does not change."
+    if operation == CONFLICT:
+        new, others = payload["spec_id"], _enumerate(list(payload["existing_ids"]))
+        return f"{new} disagrees with {others}", "Decide between specifications that disagree", "Nothing changes until you decide."
     if operation == "batch.apply":
         return f"Change {count} specifications", f"Change {count} specifications in one step", "All of them are updated, or none if one has changed meanwhile."
     if operation == "node.delete":
@@ -395,8 +406,10 @@ def _warnings(req: ApprovalRequest, entries: tuple[ReviewEntry, ...]) -> tuple[s
     warnings = []
     if req.impact.policy_relaxed or req.action.operation == "edge.remove":
         warnings.append("Approval lowers the protection of a specification.")
+    if req.trigger.policy == CONFLICT_CHANGE:
+        warnings.append(f"You asked for this change to solve the conflict with {req.trigger.policy_source}.")
     lost = sum(entry.obligations for entry in entries)
-    if lost and req.action.operation != "node.delete":
+    if lost and req.action.operation not in ("node.delete", CONFLICT):
         subject = "1 existing obligation is" if lost == 1 else f"{lost} existing obligations are"
         warnings.append(f"{subject} edited or removed. Check that tests still cover the new behavior.")
     return tuple(warnings)
@@ -412,6 +425,11 @@ def revision_prompt(req: ApprovalRequest, conflicts: Iterable[str] = ()) -> str:
     reasons = " ".join(conflicts)
     if not reasons and req.resolution is not None:
         reasons = f"Feedback: {req.resolution.note}"
+    if req.action.operation == CONFLICT:
+        return (
+            f"The conflict of GroundControl request {req.id} ({req.title}) is out of date. {reasons} Run "
+            f"`spec node review {req.action.payload['spec_id']}` to compare the present texts again."
+        )
     return (
         f"Revise the GroundControl approval request {req.id} ({req.title}): read it with "
         f"`spec approvals get {req.id}`. {reasons} Read the current revision of each target, update the "
@@ -444,7 +462,7 @@ def review_request(req: ApprovalRequest) -> ApprovalReview:
     entries = tuple(review_entry(entry, deletion=deletion) for entry in req.diff.entries)
     headline, question, effect = _question(req, entries)
     created = not any(entry.before for entry in req.diff.entries)
-    summary = "" if deletion or created or req.action.operation == "agent.decision" else summarize(
+    summary = "" if deletion or created or req.action.operation in ("agent.decision", CONFLICT) else summarize(
         item for entry in entries for item in entry.changes
     )
     return ApprovalReview(

@@ -10,6 +10,7 @@ from nicegui import ui
 
 from groundcontrol.config.conventions import ActionKind
 from groundcontrol.dashboard.actions import action_button
+from groundcontrol.dashboard.components.neighbor_texts import render_neighbor_review
 from groundcontrol.dashboard.layout import (
     ShownParts,
     app_shell,
@@ -312,6 +313,9 @@ def _render_spec_detail(
                         ).classes("w-full text-xs")
                     else:
                         ui.label(str(value)).classes("text-sm gc-heading")
+
+        if detail["neighbor_review"]:
+            render_neighbor_review(detail["neighbor_review"])
 
         # Traceability Tabs
         with ui.card().classes("gc-card p-4 w-full"):

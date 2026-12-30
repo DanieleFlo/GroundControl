@@ -34,7 +34,8 @@ inductive Setting where
   | todoPromptCreate | todoPromptModify | todoPromptImplement
   | flowPromptSync | flowPromptCreate | flowPromptModify
   | projectName | description | docsDir | formalDir | manageAgentsMd | schemaVersion
-  | requireLean | requireSddSchema | requireTodoTraceability | complexityLimit | testing
+  | requireLean | requireSddSchema | requireTodoTraceability | requireNeighborReview
+  | complexityLimit | testing
   | requiredCoveragePaths | requiredCoverageExtensions
   | defaultPolicy | approvalModes | exclusions
   | embedding
@@ -47,8 +48,8 @@ def Page.settings : Page → List Setting
   | .prompts => [.todoPromptCreate, .todoPromptModify, .todoPromptImplement,
                  .flowPromptSync, .flowPromptCreate, .flowPromptModify]
   | .general => [.projectName, .description, .docsDir, .formalDir, .manageAgentsMd, .schemaVersion]
-  | .verification => [.requireLean, .requireSddSchema, .requireTodoTraceability, .complexityLimit,
-                      .testing, .requiredCoveragePaths, .requiredCoverageExtensions]
+  | .verification => [.requireLean, .requireSddSchema, .requireTodoTraceability, .requireNeighborReview,
+                      .complexityLimit, .testing, .requiredCoveragePaths, .requiredCoverageExtensions]
   | .governance => [.defaultPolicy, .approvalModes, .exclusions]
   | .semantic => [.embedding]
 
@@ -64,7 +65,8 @@ def Setting.page : Setting → Page
   | .todoPromptCreate | .todoPromptModify | .todoPromptImplement => .prompts
   | .flowPromptSync | .flowPromptCreate | .flowPromptModify => .prompts
   | .projectName | .description | .docsDir | .formalDir | .manageAgentsMd | .schemaVersion => .general
-  | .requireLean | .requireSddSchema | .requireTodoTraceability | .complexityLimit => .verification
+  | .requireLean | .requireSddSchema | .requireTodoTraceability | .requireNeighborReview
+  | .complexityLimit => .verification
   | .testing | .requiredCoveragePaths | .requiredCoverageExtensions => .verification
   | .defaultPolicy | .approvalModes | .exclusions => .governance
   | .embedding => .semantic

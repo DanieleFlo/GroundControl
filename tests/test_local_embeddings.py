@@ -383,10 +383,11 @@ def test_bootstrap_starts_the_download_only_when_something_is_missing(
     write_weights()
     GroundControlEngine(tmp_path, embedding_provider=local()).update_vectors()
     engine.rag.start()
-    assert len(started_processes) == 1
+    downloads = [start for start in started_processes if start]
+    assert len(downloads) == 1
     engine.create_node(node_id="S003", kind=NodeKind.spec, title="More")
     engine.rag.start()
-    assert len(started_processes) == 2
+    assert len([start for start in started_processes if start]) == 2
 
 
 def test_every_search_finds_a_text_by_its_meaning(ready, tmp_path):

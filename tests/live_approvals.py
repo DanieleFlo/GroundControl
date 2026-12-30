@@ -115,6 +115,29 @@ def check_decisions(page, base, cases, engine, shots):
     page.go_back()
     agree(page, cases["contract"].approval_id)
 
+    # A conflict has three decisions. Changing existing texts needs a selection and an instruction.
+    page.set_viewport_size({"width": 390, "height": 844})
+    open_request(page, base, cases["conflict"].approval_id)
+    button(page, "Change existing").click()
+    page.get_by_label("What must change in them?").fill("Keep them for one day.")
+    expect(button(page, "Send to the agent")).to_be_disabled()
+    page.get_by_role("checkbox", name=re.compile("^S001")).click()
+    expect(button(page, "Send to the agent")).to_be_enabled()
+    if shots:
+        page.screenshot(path=shots / "conflict-form-390.png")
+    decision_in_view(page)
+    page.set_viewport_size({"width": 1440, "height": 900})
+    if shots:
+        page.screenshot(path=shots / "conflict-form-1440.png")
+    button(page, "Send to the agent").click()
+    expect(bar).to_contain_text("Existing text must change")
+    expect(bar).to_contain_text("To change: S001")
+    page.goto(base + "/specs/S130")
+    expect(page.get_by_text("Close specifications")).to_be_visible()
+    if shots:
+        page.get_by_text("Close specifications").scroll_into_view_if_needed()
+        page.screenshot(path=shots / "spec-review-1440.png")
+
     # Approval applies the change and shows it here.
     open_request(page, base, cases["long_spec"].approval_id)
     button(page, "Approve and apply").click()

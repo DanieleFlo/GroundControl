@@ -1,0 +1,18 @@
+{
+  "ast_hash": "57c60214e7b0dd0494920d0356fcbc29e64d7dd5b8bf874cb45954226a7f7c62",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B541",
+  "kind": "function",
+  "language": "python",
+  "line_end": 43,
+  "line_start": 23,
+  "path": "src/groundcontrol/dashboard/components/neighbor_texts.py",
+  "qualified_name": "render_conflict",
+  "signature_hash": "25dcd107ca18799755ce1d013616d57be0a597cd92c50ceb623a1695a90e950e",
+  "source_hash": "c5793ca519bbe8a1cab3eb05026e711d6725f841f56bc17b3890d0b8a35aa10c",
+  "spec_id": "S005",
+  "status": "resolved",
+  "updated_at": "2026-12-30T17:13:52.126690Z"
+}
