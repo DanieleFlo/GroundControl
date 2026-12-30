@@ -10,8 +10,9 @@ from nicegui.testing import user_simulation
 
 from groundcontrol.dashboard import app as dash_app
 from groundcontrol.dashboard.state import configure_context
-from groundcontrol.ir.models import EdgeType, NodeKind
+from groundcontrol.ir.models import EdgeType, NodeKind, PolicyConfig
 from groundcontrol.services.engine import GroundControlEngine
+from groundcontrol.services.graph import GraphService
 
 
 def test_get_formal_artifact_extracts_live_lean_source_and_connections() -> None:
@@ -256,5 +257,45 @@ def test_workflows_docs_verification_and_instructions_avoid_infinite_scroll(tmp_
             # /verification renders cleanly
             await user.open("/verification")
             await user.should_see("Verification & Runs")
+
+    asyncio.run(_run())
+
+
+def test_instructions_page_reads_the_graph_once_per_redraw(tmp_path: Path, monkeypatch) -> None:
+    """More specifications must not mean more reads: each read opens every file of the graph (S033)."""
+    eng = GroundControlEngine(tmp_path)
+    eng.init_project(project_name="PolicyBatch", write_docs=False, write_skills=False)
+    eng.create_node(node_id="PRJ001", kind=NodeKind.project, title="Root")
+    for number in range(1, 13):
+        eng.create_node(
+            node_id=f"S{number:03d}",
+            kind=NodeKind.contract,
+            title=f"Protected {number}",
+            parent_id="PRJ001",
+            policy=PolicyConfig(mode="approval_required" if number % 2 else "mutable"),
+        )
+    configure_context(tmp_path, read_only=False)
+    reads: list[int] = []
+    index_graph = GraphService._index_graph
+    monkeypatch.setattr(
+        GraphService, "_index_graph", lambda self: (reads.append(1), index_graph(self))[1]
+    )
+
+    async def _run() -> None:
+        async with user_simulation() as user:
+            dash_app.register_all_pages(force=True)
+            await user.open("/instructions")
+            await user.should_see("Instructions & Governance")
+            with user.client:
+                protected = _find_input_by_placeholder(user, "Filter protected entities")
+                reads.clear()
+                protected.set_value("Protected")
+            assert len(reads) == 1
+            shown = {link.text for link in user.find(ui.link).elements if "Protected" in link.text}
+            assert shown == {f"S{number:03d} — Protected {number}" for number in range(1, 13, 2)}
+            with user.client:
+                protected.set_value("s003")
+            shown = {link.text for link in user.find(ui.link).elements if "Protected" in link.text}
+            assert shown == {"S003 — Protected 3"}
 
     asyncio.run(_run())
