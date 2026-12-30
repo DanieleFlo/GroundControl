@@ -11,7 +11,7 @@ import time
 from collections.abc import Callable, Sequence
 from pathlib import Path
 from tempfile import TemporaryDirectory, TemporaryFile
-from typing import Any
+from typing import IO, Any
 
 from groundcontrol.ir.models import (
     BindingStatus,
@@ -106,23 +106,31 @@ def _stop_tree(proc: subprocess.Popen) -> None:
     proc.kill()
 
 
+def _read_output(file: IO[bytes]) -> str:
+    file.seek(0)
+    return file.read().decode("utf-8", errors="replace").replace("\r\n", "\n")
+
+
+def _join_output(stdout: str | None, stderr: str | None) -> str:
+    return (stdout or "") + ("\n" + stderr if stderr else "")
+
+
 def _run_captured(cmd: Sequence[str], *, cwd: str, timeout: float) -> subprocess.CompletedProcess[str]:
     """Run a command and return its output as UTF-8 text, whatever the console code page is.
 
     Files collect the output because a pipe stays open until every grandchild has exited.
+    When the time is over, the raised error carries what was printed until then.
     """
     with TemporaryFile() as out, TemporaryFile() as err:
         with subprocess.Popen(cmd, cwd=cwd, stdout=out, stderr=err, start_new_session=True) as proc:
             try:
                 code = proc.wait(timeout)
-            except BaseException:
+            except BaseException as exc:
                 _stop_tree(proc)
+                if isinstance(exc, subprocess.TimeoutExpired):
+                    exc.stdout, exc.stderr = _read_output(out), _read_output(err)
                 raise
-        texts = []
-        for file in (out, err):
-            file.seek(0)
-            texts.append(file.read().decode("utf-8", errors="replace").replace("\r\n", "\n"))
-    return subprocess.CompletedProcess(cmd, code, *texts)
+        return subprocess.CompletedProcess(cmd, code, _read_output(out), _read_output(err))
 
 
 class SpecCompiler:
@@ -508,7 +516,8 @@ class SpecCompiler:
                     suggested_action="Optimize slow tests or increase `testing.timeout_seconds`.",
                 )
             )
-            return CheckStatus.error, {}, cmd, str(exc), diags
+            output = _join_output(exc.stdout, exc.stderr) or str(exc)
+            return CheckStatus.error, {}, cmd, output, diags
         except OSError as exc:
             diags.append(
                 Diagnostic(
@@ -521,7 +530,7 @@ class SpecCompiler:
             )
             return CheckStatus.error, {}, cmd, str(exc), diags
 
-        combined = (proc.stdout or "") + ("\n" + proc.stderr if proc.stderr else "")
+        combined = _join_output(proc.stdout, proc.stderr)
         summary = _parse_pytest_summary(combined)
 
         # Only pytest uses exit code 5 for "no tests collected"

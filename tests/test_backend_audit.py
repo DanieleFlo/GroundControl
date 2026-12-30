@@ -144,9 +144,31 @@ def test_timeout_stops_the_whole_process_tree(engine) -> None:
     started = time.monotonic()
     run = engine.compiler.run()
     assert [d.reason for d in run.diagnostics if d.severity == "error"] == ["RUNNER_ERROR_OR_TIMEOUT"]
-    assert time.monotonic() - started < 4
+    assert time.monotonic() - started < 20  # The command alone would take 30.
     time.sleep(4)
     assert not (root / "survived").exists()
+
+
+def test_timeout_keeps_the_output_printed_until_then(engine) -> None:
+    code = "import sys, time; print('4 done', flush=True); print('late', file=sys.stderr, flush=True); time.sleep(30)"
+    configure(engine, "python", "-c", code, runner="custom", timeout_seconds=3)
+    run = engine.compiler.run()
+    assert run.test_output == "4 done\n\nlate\n" and not run.lock_updated
+
+
+def test_parallel_tests_give_the_same_evidence_and_report_a_dead_process(engine) -> None:
+    configure(engine, "pytest", "-n", "2")
+    tests = engine.repo.project_root / "tests"
+    (tests / "test_diff.py").write_text("def test_same(): pass\n", encoding="utf-8")
+    engine.create_node(
+        node_id="T1", kind=NodeKind.test, title="Diff",
+        payload={"method": "differential", "path": "tests/test_diff.py"},
+    )
+    run = engine.compiler.run()
+    assert run.ok and run.checks["conformance"] == "passed" and run.test_summary["passed"] == 2
+    (tests / "test_ok.py").write_text("import os\ndef test_dies(): os._exit(0)\n", encoding="utf-8")
+    run = engine.compiler.run()
+    assert run.checks["application_tests"] == "failed" and run.test_summary["failed"] == 1
 
 
 @pytest.mark.parametrize("posix", [True, False])

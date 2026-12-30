@@ -563,7 +563,7 @@ def test_dashboard_rich_interactions_all_pages(tmp_path: Path, monkeypatch: pyte
                 b for b in user.find(ui.button).elements if b.text == "Run Verification (`spec run`)"
             )
             user.find("Run Verification (`spec run`)").click()
-            for _ in range(100):
+            for _ in range(600):
                 await asyncio.sleep(0.05)
                 if run_btn.enabled:
                     break
@@ -590,7 +590,7 @@ def test_dashboard_rich_interactions_all_pages(tmp_path: Path, monkeypatch: pyte
                         sel.set_value("approval_required")
                         sel.set_value("all")
             user.find("Rebuild RAG Index").click()
-            await asyncio.sleep(0.2)
+            await user.should_see("FTS5 rebuilt; semantic skipped")
 
             # Cover positive semantic rebuild toast branch
             from groundcontrol.retrieval.semantic import RAGService
@@ -606,7 +606,7 @@ def test_dashboard_rich_interactions_all_pages(tmp_path: Path, monkeypatch: pyte
                 },
             )
             user.find("Rebuild RAG Index").click()
-            await asyncio.sleep(0.2)
+            await user.should_see("RAG index updated: 3 embedded")
 
             # 11. Documentation & LLM Wiki Explorer + Report Generator
             await user.open("/docs")

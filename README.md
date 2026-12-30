@@ -209,8 +209,8 @@ uv run --no-project --with playwright python tests/live_explorers.py
 # Generate the local wiki once in a new clone: Git ignores it and one test reads it
 uv run spec wiki compile
 
-# Full test suite at 100% statement coverage with strict ResourceWarning checks
-uv run pytest --cov=src/groundcontrol --cov-fail-under=100 -W error::ResourceWarning
+# Full test suite in parallel, at 100% statement coverage with strict ResourceWarning checks
+uv run pytest -n auto --maxprocesses 12 --cov=src/groundcontrol --cov-fail-under=100 -W error::ResourceWarning
 
 # Full GroundControl verification
 uv run spec run

@@ -2,9 +2,9 @@
   "chapters": [
     {
       "about": {},
-      "body": "The `spec` command is not on PATH in tool shells. Run `.venv/Scripts/spec.exe` from the repository root and set `PYTHONIOENCODING=utf-8` in Git Bash.\n\nThe whole test suite takes several minutes in one process and about one minute in four. Split the files of `tests/` in four groups and start one `pytest` for each, with its own `--basetemp` and with `-p no:cacheprovider --no-cov -W error::ResourceWarning`. Measure the 100% coverage separately: parallel processes would overwrite the same coverage file.\n\n`spec run` checks the whole working tree. When another task is changing the same tree, agree on the order first, because its unfinished work fails your run too.",
+      "body": "The `spec` command is not on PATH in tool shells. Run `.venv/Scripts/spec.exe` from the repository root and set `PYTHONIOENCODING=utf-8` in Git Bash.\n\n`spec run` starts the tests in up to 12 processes, as set in `testing.command`. This needs `pytest-xdist` from the development dependencies: when pytest does not know the option `-n`, run `uv sync`. For all tests with coverage use:\n\n`pytest -n auto --maxprocesses 12 --cov=src/groundcontrol --cov-fail-under=100 -W error::ResourceWarning`\n\nThe coverage of all processes is joined by itself. On the computer with 24 cores 12 processes were the fastest choice: 44 seconds instead of 242. For a single file leave out `-n`, because starting the processes takes a few seconds.\n\nTwo suites at the same time on one computer slow each other down. Give each its own `--basetemp`, and its own `COVERAGE_FILE` when it measures coverage.\n\n`spec run` checks the whole working tree. When another task is changing the same tree, agree on the order first, because its unfinished work fails your run too.",
       "id": "run-the-checks-on-windows",
-      "subtitle": "CLI path, encoding and the four parallel test groups",
+      "subtitle": "CLI path, encoding and parallel tests",
       "title": "Run the checks on Windows"
     },
     {

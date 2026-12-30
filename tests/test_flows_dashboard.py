@@ -183,7 +183,10 @@ def test_flows_page_refreshes_when_the_project_changes(tmp_path: Path, monkeypat
             with user.client:
                 for timer in list(user.find(ui.timer).elements):
                     timer.callback()
-            await asyncio.sleep(0.1)
+            for _ in range(100):
+                await asyncio.sleep(0.1)
+                if any("gc-flows-refresh" in script for script in scripts):
+                    break
 
     asyncio.run(scenario())
     assert any("gc-flows-refresh" in script for script in scripts)

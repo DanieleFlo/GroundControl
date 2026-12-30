@@ -51,7 +51,11 @@
   "schema_version": 1,
   "testing": {
     "command": [
-      "pytest"
+      "pytest",
+      "-n",
+      "auto",
+      "--maxprocesses",
+      "12"
     ],
     "cwd": ".",
     "require_nonempty_suite": true,

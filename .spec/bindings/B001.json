@@ -6,13 +6,13 @@
   "id": "B001",
   "kind": "method",
   "language": "python",
-  "line_end": 398,
-  "line_start": 252,
+  "line_end": 406,
+  "line_start": 260,
   "path": "src/groundcontrol/services/compiler.py",
   "qualified_name": "groundcontrol.services.compiler.SpecCompiler.run",
   "signature_hash": "f8474377cac97fa7a70740a7de786c484c3ca3b06392ca2dc0cc6f78f16e859e",
   "source_hash": "1fad5465c8fa58f6f2aa947d1ae9221d8d86b240acbc86af8d91c8b18db7517f",
   "spec_id": "S002",
   "status": "resolved",
-  "updated_at": "2026-12-30T17:09:08.840522Z"
+  "updated_at": "2026-12-30T18:31:30.532378Z"
 }

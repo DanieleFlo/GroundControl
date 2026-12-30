@@ -27,6 +27,57 @@
       "status": "active",
       "timestamp": "2026-12-15T08:45:51.696412Z",
       "title": "End-to-End Verification, 100% Coverage, and Clean Resource Hygiene"
+    },
+    {
+      "approval_id": null,
+      "note": "Parallel tests and a visible result when the time limit is reached",
+      "payload": {
+        "acceptance_criteria": [],
+        "assumptions": [
+          "Use `uv run --no-sync` on Windows when `spec dashboard` is running to avoid executable lock errors."
+        ],
+        "constraints": [],
+        "intent": "Enforce automated 100.00% statement coverage, zero warnings, zero lint errors, E2E multi-step workflows, and EU accessibility quality gates across the repository.",
+        "notes": {},
+        "out_of_scope": [
+          "Performance load-testing against multi-million-file monorepos."
+        ],
+        "requirements": [
+          {
+            "id": "REQ-01",
+            "pattern": "ubiquitous",
+            "statement": "The test suite MUST achieve 100.00% pytest statement coverage across `src/groundcontrol/` with `-W error::ResourceWarning`."
+          },
+          {
+            "id": "REQ-02",
+            "pattern": "ubiquitous",
+            "statement": "All SQLite connections MUST be closed deterministically via `contextlib.closing`."
+          },
+          {
+            "id": "REQ-03",
+            "pattern": "ubiquitous",
+            "statement": "Before completing any task or commit, `ruff check .`, `spec coverage`, `spec audit`, `spec wiki lint`, and `spec run` MUST all pass with zero errors."
+          }
+        ],
+        "scenarios": [
+          {
+            "and_also": [],
+            "given": "Code and specification changes are ready for verification",
+            "name": "Enforce full quality gate before release",
+            "then": "All tests pass at 100.00% coverage with zero ResourceWarnings, zero Ruff issues, and zero audit errors",
+            "when": "The verification suite (`pytest --cov-fail-under=100 -W error::ResourceWarning`, `ruff check .`, `spec audit`, `spec run`) executes"
+          }
+        ],
+        "spec_schema": "sdd-v1"
+      },
+      "policy": {
+        "mode": "mutable",
+        "reason": ""
+      },
+      "revision": 2,
+      "status": "active",
+      "timestamp": "2026-12-30T18:13:34.938433Z",
+      "title": "End-to-End Verification, 100% Coverage, and Clean Resource Hygiene"
     }
   ],
   "id": "S016",
@@ -57,6 +108,11 @@
         "id": "REQ-03",
         "pattern": "ubiquitous",
         "statement": "Before completing any task or commit, `ruff check .`, `spec coverage`, `spec audit`, `spec wiki lint`, and `spec run` MUST all pass with zero errors."
+      },
+      {
+        "id": "REQ-04",
+        "pattern": "ubiquitous",
+        "statement": "Every test SHALL give the same result in any order, in any process and next to any other test, so that the suite of this repository can run in parallel processes."
       }
     ],
     "scenarios": [
@@ -66,6 +122,13 @@
         "name": "Enforce full quality gate before release",
         "then": "All tests pass at 100.00% coverage with zero ResourceWarnings, zero Ruff issues, and zero audit errors",
         "when": "The verification suite (`pytest --cov-fail-under=100 -W error::ResourceWarning`, `ruff check .`, `spec audit`, `spec run`) executes"
+      },
+      {
+        "and_also": [],
+        "given": "The verified snapshot of this repository",
+        "name": "Run the suite in parallel",
+        "then": "Both runs report the same tests, the same results and the same statement coverage",
+        "when": "The suite runs once in one process and once in several processes"
       }
     ],
     "spec_schema": "sdd-v1"
@@ -75,10 +138,10 @@
     "reason": ""
   },
   "provenance": "agent",
-  "revision": 2,
+  "revision": 3,
   "schema_version": 1,
   "scope": "groundcontrol.quality",
   "status": "active",
   "title": "End-to-End Verification, 100% Coverage, and Clean Resource Hygiene",
-  "updated_at": "2026-12-15T08:45:51.696424Z"
+  "updated_at": "2026-12-30T18:13:34.938448Z"
 }

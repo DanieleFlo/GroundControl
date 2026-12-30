@@ -1,5 +1,5 @@
 {
-  "ast_hash": "c197b727fb9599409591b7e144518941f0bccdd0bae5745cccdfbdf548497f9f",
+  "ast_hash": "80f604b739e835a85eef5e85270d62129254973d7d905875db2a27fd91ed1fca",
   "candidates": [],
   "coverage": "direct",
   "dependency_mode": "conservative",
@@ -11,8 +11,8 @@
   "path": "src/groundcontrol/services/wiki.py",
   "qualified_name": "groundcontrol.services.wiki.WikiService",
   "signature_hash": "4cc776bfe57d9b0e0267e2781429d7c8af321d78687665a7c895ad4a52ea9dd6",
-  "source_hash": "f96ecc61162f623a62364ddf664e72458ed2f5c0f0777207ad3ec5245c7fde04",
+  "source_hash": "2eb4caf63a4f9af5f13b21f86afb914dc0ba3fa3d63b46ce81ec6e15ee0c4b93",
   "spec_id": "S011",
   "status": "resolved",
-  "updated_at": "2026-12-30T08:32:46.430362Z"
+  "updated_at": "2026-12-30T18:31:31.151032Z"
 }

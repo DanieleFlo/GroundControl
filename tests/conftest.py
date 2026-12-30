@@ -16,6 +16,26 @@ os.environ["HF_HUB_OFFLINE"] = "1"
 
 
 @pytest.fixture(autouse=True)
+def patient_user(monkeypatch):
+    """Let a simulated user wait for a busy computer. A test that finds its text at once is not slower."""
+    from nicegui.testing import User
+
+    see, not_see = User.should_see, User.should_not_see
+
+    async def should_see(self, *args, retries=0, **filters):
+        try:
+            await see(self, *args, retries=max(retries, 150), **filters)
+        except AssertionError as error:
+            raise AssertionError(f"{error}\nNotifications: {self.notify.messages}") from None
+
+    async def should_not_see(self, *args, retries=0, **filters):
+        await not_see(self, *args, retries=max(retries, 300), **filters)
+
+    monkeypatch.setattr(User, "should_see", should_see)
+    monkeypatch.setattr(User, "should_not_see", should_not_see)
+
+
+@pytest.fixture(autouse=True)
 def started_processes(monkeypatch, tmp_path_factory):
     """Record the starts of the embedding process instead of performing them."""
     from groundcontrol.retrieval.local import process, weights
