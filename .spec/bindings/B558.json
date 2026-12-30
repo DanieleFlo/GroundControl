@@ -1,0 +1,18 @@
+{
+  "ast_hash": "cdf97bfd488ff53f3bba9a771f8f0ab6835085f373333c34609652a84a1d1512",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B558",
+  "kind": "function",
+  "language": "python",
+  "line_end": 56,
+  "line_start": 29,
+  "path": "src/groundcontrol/services/todo_inbox.py",
+  "qualified_name": "inbox_sections",
+  "signature_hash": "fd35cd02aa9d2e2e14d7ebb138cb66277a3b330f3610c41d6b4e5baaf6ef2798",
+  "source_hash": "e967e2c27262c130fbae5c3f25d0cc8fe51905dba28459b7a64f8200e3010177",
+  "spec_id": "S044",
+  "status": "resolved",
+  "updated_at": "2026-12-30T18:52:50.772298Z"
+}

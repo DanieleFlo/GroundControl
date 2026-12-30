@@ -284,4 +284,40 @@ theorem inbox_order_and_filter_sound (levels : List Priority) (items : List Inbo
     have shown := (List.mem_filter.mp (perm.mem_iff.mp member)).2
     simpa [inboxShows, state, chosen] using shown
 
+/-- Rows of one state on the page after `shown` of them were requested. -/
+def inboxSection (levels : List Priority) (items : List InboxItem) (state : State) (shown : Nat) :
+    List InboxItem :=
+  ((inbox levels items).filter fun item => decide (item.state = state)).take shown
+
+/-- `THM110` (`S044`): loading more of a section keeps the rows already shown as its beginning, adds
+at most 45, never mixes states, and reaches every shown Todo of that state.
+
+[S044 R30] «SHALL append up to 45 further rows of that state without a click, a repeated row or a
+change of the scroll position»
+
+Not modelled: the scroll position and the retry after a failed load. -/
+theorem inbox_section_loading_sound (levels : List Priority) (items : List InboxItem)
+    (state : State) (shown : Nat) :
+    (inboxSection levels items state (shown + 45)).take shown = inboxSection levels items state shown ∧
+    (inboxSection levels items state (shown + 45)).length ≤
+      (inboxSection levels items state shown).length + 45 ∧
+    (∀ item ∈ inboxSection levels items state shown, item.state = state) ∧
+    (items.length ≤ shown → ∀ item ∈ items, item.state = state → inboxShows levels item = true →
+      item ∈ inboxSection levels items state shown) := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · simp [inboxSection, List.take_take]
+  · simp only [inboxSection, List.length_take]
+    omega
+  · intro item member
+    simpa using (List.mem_filter.mp (List.mem_of_mem_take member)).2
+  · intro enough item member same visible
+    have perm : (inbox levels items).Perm (items.filter (inboxShows levels)) :=
+      List.mergeSort_perm _ _
+    have short : ((inbox levels items).filter fun item => decide (item.state = state)).length ≤ shown :=
+      Nat.le_trans (List.length_filter_le _ _)
+        (Nat.le_trans (Nat.le_of_eq perm.length_eq) (Nat.le_trans (List.length_filter_le _ _) enough))
+    rw [inboxSection, List.take_of_length_le short]
+    exact List.mem_filter.mpr
+      ⟨perm.mem_iff.mpr (List.mem_filter.mpr ⟨member, visible⟩), by simpa using same⟩
+
 end GroundControl.Todos

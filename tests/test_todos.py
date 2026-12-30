@@ -1063,8 +1063,12 @@ def _stored_body(engine, key):
         return db.execute("SELECT body FROM records WHERE id=?", (key,)).fetchone()[0]
 
 
+def _inbox_rows(engine, *args, **kwargs):
+    return [row for section in engine.todos.inbox(*args, **kwargs)["sections"] for row in section["items"]]
+
+
 def _inbox_levels(engine, **kwargs):
-    return [(r["id"], r.get("priority")) for r in engine.todos.inbox(**kwargs)["items"]]
+    return [(r["id"], r.get("priority")) for r in _inbox_rows(engine, **kwargs)]
 
 
 def test_priority_is_stored_apart_from_the_record(engine):
@@ -1114,26 +1118,46 @@ def test_priority_in_existing_database(engine):
     assert _inbox_levels(engine, priorities=["normal"]) == [(key, "normal")]
 
 
-def test_inbox_order_filter_and_paging(engine):
-    """TD-0032: Low closes the new group; filter and order apply before the page is cut."""
+def test_inbox_order_filter_and_sections(engine):
+    """Low closes the New section; filter and order apply before a section is cut."""
     todos = engine.todos
-    assert todos.inbox()["count"] == 0
+    empty = todos.inbox()
+    assert empty["count"] == 0
+    assert [s["state"] for s in empty["sections"]] == ["new", "planned", "failed", "completed"]
     keys = [todos.create(f"Note {i}")["id"] for i in range(51)]
     planned = todos.create("Note planned")["id"]
     todos.change(planned, "publish", 1, plan=PLAN)
     recent = keys[50]
     todos.set_priority(recent, "low")
 
-    first, second = todos.inbox(), todos.inbox(offset=50)
-    assert first["count"] == second["count"] == 52
-    assert [r["id"] for r in first["items"]] == keys[49::-1]
-    assert [r["id"] for r in second["items"]] == [recent, planned]
+    found = todos.inbox()
+    new, plans = found["sections"][:2]
+    assert found["count"] == 52
+    assert (new["count"], new["low_count"], len(new["items"])) == (51, 1, 45)
+    assert (plans["count"], plans["low_count"]) == (1, 0)
+    assert [r["id"] for r in plans["items"]] == [planned]
+    whole = todos.inbox(limits={"new": 90})["sections"][0]["items"]
+    assert [r["id"] for r in whole] == [*keys[49::-1], recent]
+    assert new["items"] == whole[:45]
+
+    # A Todo that leaves the state between two loads makes no other one repeat or disappear.
+    todos.change(keys[49], "publish", 1, plan=PLAN)
+    after = todos.inbox(limits={"new": 90})["sections"]
+    assert [r["id"] for r in after[0]["items"]] == [*keys[48::-1], recent]
+    assert {r["id"] for r in after[1]["items"]} == {keys[49], planned}
 
     assert _inbox_levels(engine, priorities=["low"], states=["new"]) == [(recent, "low")]
     assert todos.inbox(priorities=["normal"])["count"] == 51
-    found = todos.inbox("Note 50", mode="lexical", priorities=["low"], states=["new"])
-    assert [r["id"] for r in found["items"]] == [recent]
-    for invalid in ({"priorities": ["urgent"]}, {"limit": 0}, {"offset": -1}, {"states": ["x"]}):
+    rows = _inbox_rows(engine, "Note 50", mode="lexical", priorities=["low"], states=["new"])
+    assert [r["id"] for r in rows] == [recent]
+    for invalid in (
+        {"priorities": ["urgent"]},
+        {"limits": {"new": 0}},
+        {"limits": {"new": "9"}},
+        {"limits": {"new": True}},
+        {"limits": {"x": 9}},
+        {"states": ["x"]},
+    ):
         with pytest.raises(ValueError, match="Invalid"):
             todos.inbox(**invalid)
 
@@ -1178,7 +1202,7 @@ def test_priority_dashboard_transport(engine):
         return api._request(dict(action=action, **data), token)
 
     assert run("priority", id=key, priority="low") == {"id": key, "priority": "low"}
-    assert run("list")["items"][0]["priority"] == "low"
+    assert run("list")["sections"][0]["items"][0]["priority"] == "low"
     assert run("list", priorities=["normal"])["count"] == 0
     for payload, status in (
         ({"id": key, "priority": "urgent"}, 422),
@@ -1192,4 +1216,4 @@ def test_priority_dashboard_transport(engine):
     with pytest.raises(api.HTTPException) as exc:
         run("priority", id=key, priority="normal")
     assert exc.value.status_code == 403
-    assert run("list")["items"][0]["priority"] == "low"
+    assert run("list")["sections"][0]["items"][0]["priority"] == "low"

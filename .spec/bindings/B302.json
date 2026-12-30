@@ -6,13 +6,13 @@
   "id": "B302",
   "kind": "function",
   "language": "python",
-  "line_end": 44,
-  "line_start": 25,
+  "line_end": 45,
+  "line_start": 26,
   "path": "src/groundcontrol/services/todos.py",
   "qualified_name": "groundcontrol.services.todos.task_progress",
   "signature_hash": "0811102ef1b6246141291e0363315530d31de81280d29cb8746ab252abdb6646",
   "source_hash": "c6cf1d007d2c0364808b5b0ac9ac6501b67e55ab486fa79e84ffdd6c625eedaa",
   "spec_id": "S044",
   "status": "resolved",
-  "updated_at": "2026-12-30T17:31:09.866010Z"
+  "updated_at": "2026-12-30T18:57:43.352076Z"
 }

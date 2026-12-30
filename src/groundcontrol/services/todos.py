@@ -10,6 +10,7 @@ from groundcontrol.ir.spec_schema import SPEC_STRICT_KINDS
 from groundcontrol.ir.todos import Priorities, TaskStatuses, TodoBlock, TodoPlan, TodoRecord
 from groundcontrol.retrieval.todos import find_todos, todo_texts, todo_vectors_path
 from groundcontrol.services.approvals import CONFLICT
+from groundcontrol.services.todo_inbox import inbox_sections
 from groundcontrol.services.todo_media import resolve_asset, store_upload
 from groundcontrol.storage.todos import TodoStore
 
@@ -386,14 +387,6 @@ def _overview_sort_entries(entries: list[dict]) -> list[dict]:
     return ordered
 
 
-_INBOX_STATE_RANK = {"new": 0, "planned": 2, "failed": 3, "completed": 4}
-
-
-def _inbox_rank(row: dict) -> int:
-    """Order page blocks: new, new with low priority, planned, failed, completed."""
-    return _INBOX_STATE_RANK[row["state"]] + (row.get("priority") == "low")
-
-
 class TodoService:
     def __init__(self, repo, rag):
         self.repo = repo
@@ -420,28 +413,16 @@ class TodoService:
     def search(self, *args, **kwargs):
         return find_todos(self.store, self.rag, *args, **kwargs)
 
-    def inbox(
-        self, query="", states=None, mode="hybrid", limit=50, offset=0, *, priorities=None
-    ) -> dict:
-        """Search for the Todo page: new Todos carry the user's priority and can be filtered by it.
+    def inbox(self, query="", states=None, mode="hybrid", *, limits=None, priorities=None) -> dict:
+        """Search for the Todo page, by section: new Todos carry the user's priority.
 
         Agents use `search`, which never returns priorities.
         """
-        wanted = set(priorities or Priorities)
-        if wanted - set(Priorities) or limit < 1 or offset < 0:
-            raise ValueError("Invalid priority or pagination")
         found = self.search(query, states, mode, limit=sys.maxsize)
         with self.store.session() as db:
             levels = self.store.priorities(db)
-        rows = []
-        for row in found["items"]:
-            if row["state"] == "new":
-                row["priority"] = "low" if levels.get(row["id"]) == "low" else "normal"
-                if row["priority"] not in wanted:
-                    continue
-            rows.append(row)
-        rows.sort(key=_inbox_rank)
-        return {**found, "count": len(rows), "items": rows[offset : offset + limit]}
+        sections = inbox_sections(found.pop("items"), levels, limits=limits, priorities=priorities)
+        return {**found, **sections}
 
     def set_priority(self, key: str, level: str) -> dict:
         """Store the user's priority for a new Todo without creating a revision."""

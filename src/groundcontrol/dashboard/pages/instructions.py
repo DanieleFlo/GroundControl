@@ -108,11 +108,13 @@ def register_instructions_page() -> None:
                         def redraw_protected() -> None:
                             prot_col.clear()
                             fresh_eng = ctx.engine()
-                            protected_rows = []
-                            for n in fresh_eng.list_nodes():
-                                pol = fresh_eng.graph.resolve_effective_policy(n.id)
-                                if pol.effective in (PolicyMode.approval_required, PolicyMode.immutable):
-                                    protected_rows.append((n, pol))
+                            policies = fresh_eng.graph.effective_policies()
+                            protected_rows = [
+                                (n, policies[n.id])
+                                for n in fresh_eng.list_nodes()
+                                if n.id in policies  # A node may be created between the two reads.
+                                and policies[n.id].effective in (PolicyMode.approval_required, PolicyMode.immutable)
+                            ]
                             q = (prot_search.value or "").strip().lower()
                             shown = [
                                 (n, pol)

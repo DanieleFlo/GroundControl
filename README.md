@@ -206,6 +206,9 @@ uv run ruff check .
 # Live explorer regressions (Chrome, installed project in .venv, isolated local copy)
 uv run --no-project --with playwright python tests/live_explorers.py
 
+# Speed of services, commands and pages on a generated project; --json and --compare show a change
+uv run --no-sync --with playwright python tests/measure_speed.py
+
 # Generate the local wiki once in a new clone: Git ignores it and one test reads it
 uv run spec wiki compile
 
