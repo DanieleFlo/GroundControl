@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "groundcontrol"
-version = "0.1.0"
+version = "0.2.0"
 description = "Machine-first infrastructure for AI-driven software development with structured specs, Lean 4 formalization, continuous verification, and advisory governance."
 readme = "README.md"
 license = "MIT AND EPL-2.0"

@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import json
+import re
 import tomllib
 from pathlib import Path
 
 import pytest
 from typer.testing import CliRunner
 
+from groundcontrol import __version__
 from groundcontrol.cli.app import app
 from groundcontrol.services.engine import GroundControlEngine
 from groundcontrol.services.skills import (
@@ -34,6 +36,16 @@ def test_pyproject_exposes_groundcontrol_and_spec_entrypoints() -> None:
     scripts = data["project"]["scripts"]
     assert scripts["spec"] == "groundcontrol.cli.app:main"
     assert scripts["groundcontrol"] == "groundcontrol.cli.app:main"
+
+
+def test_every_file_states_the_same_version() -> None:
+    """The wheel, the CLI, the citation and the download instructions name one version."""
+    root = Path(__file__).resolve().parents[1]
+    package = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    assert package["version"] == __version__
+    assert f"\nversion: {__version__}\n" in (root / "CITATION.cff").read_text(encoding="utf-8")
+    wheels = re.findall(r"groundcontrol-(\d[\w.]*)-py3", (root / "docs/usage.md").read_text(encoding="utf-8"))
+    assert wheels and set(wheels) == {__version__}
 
 
 def test_bundled_skills_catalog_and_frontmatter() -> None:

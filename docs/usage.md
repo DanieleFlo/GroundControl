@@ -6,17 +6,30 @@ reviewers inspect the graph, read specifications and resolve approval requests.
 
 ## Install into a Python project
 
-Use Python 3.12 or later and Git access to this repository. From the target
-project's activated virtual environment, install the CLI and dashboard.
+GroundControl requires Python 3.12 or later. The easiest way is the wheel, a single file with the whole package. You do not need Git or a copy of this repository. From the target project's activated virtual environment, run:
 
 ```bash
-python -m pip install "groundcontrol[ui] @ git+https://github.com/DanieleFlo/GroundControl.git@main"
+python -m pip install "groundcontrol[ui] @ https://github.com/DanieleFlo/GroundControl/raw/main/dist/groundcontrol-0.2.0-py3-none-any.whl"
 spec version
 ```
 
-Omit `[ui]` for CLI only. Use `[all]` to include the optional Google embedding
-provider. Keep its credentials outside version control. For reproducible deployments
-replace `main` with a reviewed commit SHA.
+You can also download [`groundcontrol-0.2.0-py3-none-any.whl`](https://github.com/DanieleFlo/GroundControl/raw/main/dist/groundcontrol-0.2.0-py3-none-any.whl) and install it from the folder where you saved it:
+
+```bash
+python -m pip install "./groundcontrol-0.2.0-py3-none-any.whl[ui]"
+```
+
+- Omit `[ui]` for the CLI only.
+- Use `[rag]` to include the optional Google Gemini Embedding 2 provider (requires `GEMINI_API_KEY`; keep credentials outside version control).
+- Use `[all]` to install both the dashboard and RAG extras.
+- `pip` downloads the dependencies, so the installation needs an internet connection.
+- `dist/` on `main` has only the latest version, and its file name changes with each release. For a reproducible installation, replace `main` in the address with a reviewed commit SHA.
+
+To install from the source code instead, with Git:
+
+```bash
+python -m pip install "groundcontrol[ui] @ git+https://github.com/DanieleFlo/GroundControl.git@main"
+```
 
 ## Initialize the target repository
 
