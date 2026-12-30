@@ -21,6 +21,7 @@ from groundcontrol.config.conventions import ActionKind
 from groundcontrol.config.locales.navigation import NAV_GROUPS
 from groundcontrol.config.locales.settings import SETTINGS_GROUPS, SETTINGS_ROOT
 from groundcontrol.dashboard.actions import action_button
+from groundcontrol.dashboard.assets.loader import LOGO_URL
 from groundcontrol.dashboard.skeleton import render_skeleton
 from groundcontrol.dashboard.state import get_context
 from groundcontrol.dashboard.styles import get_dashboard_head
@@ -109,7 +110,8 @@ def _loading_navigation(active_path: str, project_name: str, read_only: bool) ->
             ui.button(icon="menu", on_click=navigation.toggle).props(
                 'flat round dense color=white aria-label="Toggle navigation"'
             ).classes("gc-navigation-toggle")
-            ui.icon("radar", size="24px").classes("gc-header-accent")
+            # The product name follows, so the logo is decorative for screen readers.
+            ui.element("img").props(f'src="{LOGO_URL}" alt="" width="36" height="36"').classes("gc-header-logo")
             ui.link("GroundControl", "/").classes("text-base font-bold gc-header-title no-underline")
             ui.label(f"|  {project_name}").classes("text-sm gc-header-muted font-medium")
             if read_only:

@@ -12,6 +12,7 @@ from nicegui.testing.user_simulation import user_simulation
 
 from groundcontrol.dashboard import app as dash_app
 from groundcontrol.dashboard.assets.loader import (
+    LOGO_URL,
     load_dashboard_head_html,
     load_script,
 )
@@ -238,8 +239,22 @@ def test_dashboard_assets_helpers_and_runner(tmp_path: Path, monkeypatch: pytest
     monkeypatch.setattr(ui, "run", lambda **kw: calls.append(kw))
     dash_app.run_dashboard(project_root=tmp_path, port=8123, read_only=True, show=False)
     assert calls and calls[0]["port"] == 8123
+    assert calls[0]["favicon"].read_bytes().startswith(b"\x89PNG")
     # Calling register_all_pages again without force hits early-return branch
     dash_app.register_all_pages(force=False)
+
+
+def test_header_logo_is_served_and_decorative(tmp_path: Path) -> None:
+    async def scenario():
+        async with user_simulation() as user:
+            configure_context(tmp_path, read_only=True)
+            dash_app.register_all_pages(force=True)
+            page = (await user.http_client.get("/specs")).text
+            logo = await user.http_client.get(LOGO_URL)
+            assert LOGO_URL in page and "gc-header-logo" in page
+            assert logo.status_code == 200 and logo.headers["content-type"] == "image/png"
+
+    asyncio.run(scenario())
 
 
 def test_skeletons_match_route_before_handshake(tmp_path: Path) -> None:
