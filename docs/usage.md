@@ -48,15 +48,34 @@ project with Lake available on PATH.
 
 ## Track a change
 
-```bash
-spec workflow start feature --task "Record submitted orders"
-spec workflow tasks --state active
-spec workflow current --task TSK-001
+Work is tracked in Todos. A Todo has a plan with tasks, and each task names the Agent Workflow to follow, such as `feature` or `bugfix`. Save this plan as `plan.json`:
+
+```json
+{
+  "problem": "Submitted orders are not recorded.",
+  "outcome": "Every accepted order gets an ID.",
+  "tasks": [
+    {
+      "id": "TD-0001-T1",
+      "title": "Record submitted orders",
+      "workflow_id": "feature",
+      "acceptance": ["A valid order returns an ID."],
+      "verification": ["Run spec run."],
+      "subtasks": [{ "id": "TD-0001-T1-S1", "title": "Write the failing test" }]
+    }
+  ]
+}
 ```
 
-Use the ID returned by the first command. Follow the stage instructions and use
-`spec workflow next` to advance. To discuss an idea first, add `--proposed`
-to the start command and use `spec workflow activate --task TSK-001` when ready.
+Use the Todo ID and the revision that each command returns:
+
+```bash
+spec todo create --title "Record submitted orders"
+spec workflow show feature
+spec todo plan publish TD-0001 --file plan.json --if-revision 1
+spec todo plan task-status TD-0001 TD-0001-T1 --status in_progress --if-revision 2
+spec todo plan next TD-0001
+```
 
 For example, adapt the following contract and binding to a real function in
 your project. Choose an unused ID and check the suggested symbol names.
@@ -172,20 +191,8 @@ spec todo complete TD-0001 --if-revision 2
 spec todo reopen TD-0001 --if-revision 3
 ```
 
-Use the actual ID and most recent revision from the CLI. A conflict requires rereading and merging local changes. Use `spec todo plan save` for a partial draft. Publishing requires nonblank problem and outcome text plus nonempty lists of steps, acceptance criteria and verification checks. For example, save this as `plan.json`.
-
-```json
-{
-  "problem": "The keyboard hides Save.",
-  "outcome": "Save stays reachable.",
-  "steps": ["Adjust the mobile footer."],
-  "acceptance": ["Save is visible when the final field has focus."],
-  "verification": ["Submit the form at 390 px width."]
-}
-```
+Use the actual ID and most recent revision from the CLI. A conflict requires rereading and merging local changes. Use `spec todo plan save` for a partial draft. Publishing requires a problem, an outcome and at least one task with a workflow, acceptance criteria and verification checks. [Track a change](#track-a-change) shows a complete plan.
 
 Use **Cite in plan** or include an optional `evidence` array with objects containing a managed `path`, optional `caption`, `step`, `pin` and `seconds`. `spec todo attach TD-0001 --file photo.png --if-revision 1` copies a media file and returns its relative path. `spec todo edit` accepts a JSON object containing a title, the full ordered blocks array or both. Preserve block IDs. `spec todo plan withdraw` archives the publication and returns a planned item to new. Link work with repeatable `--task` and `--spec` flags at completion or via `spec todo link` and `spec todo unlink`. Links never advance task gates.
 
 Records and media live in the local, ignored `.spec/todos/` directory. Back up the entire directory while idle. No Todo content is included in the compiled wiki or verification snapshot. Search uses SQLite FTS5 locally. To allow transmission of eligible Todo text and queries to the configured embedding provider, explicitly set `GROUNDCONTROL_TODO_EMBEDDINGS=1` in the calling environment and configure the RAG extra. No binary media is embedded. Without opt-in or an available provider, the result reports lexical fallback. Use the Todos scope of Unified Search or repeat `--state` on the CLI to narrow retrieval.
-
-For a browser smoke test, initialize an empty disposable project, run its local dashboard and use `node tests/todo_browser.cjs http://127.0.0.1:8080` with Playwright available. Set `CHROME_BIN` to use an installed Chrome. The test creates a Todo and uses a synthetic capture stream.

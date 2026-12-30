@@ -1,5 +1,5 @@
 [build-system]
-requires = ["hatchling"]
+requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [project]
@@ -7,11 +7,21 @@ name = "groundcontrol"
 version = "0.1.0"
 description = "Machine-first infrastructure for AI-driven software development with structured specs, Lean 4 formalization, continuous verification, and advisory governance."
 readme = "README.md"
+license = "MIT AND EPL-2.0"
+license-files = [
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md",
+    "src/groundcontrol/dashboard/assets/js/vendor/ELKJS_LICENSE.txt",
+]
+authors = [{ name = "DanieleFlo" }]
 requires-python = ">=3.12"
 dependencies = [
     "pydantic>=2.10,<3",
     "typer>=0.15,<1",
 ]
+
+[project.urls]
+Repository = "https://github.com/DanieleFlo/GroundControl"
 
 [project.optional-dependencies]
 ui = [

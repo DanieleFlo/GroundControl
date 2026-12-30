@@ -13,7 +13,7 @@ Literature foundations (avoiding ad-hoc reinvention):
   Software System Structures", ICSM.
   Defines Modularization Quality (MQ) balancing cohesion against inter-cluster coupling.
 - Sugiyama, Tagawa & Toda (1981) and Schulze, Spönemann & von Hanxleden (2014),
-  "Drawing Layered Graphs with Port Constraints", J. Graph Algorithms & Applications (ELK Layered).
+  "Drawing Layered Graphs with Port Constraints", JVLC 25(2) (ELK Layered).
 - Misue, Eades, Lai & Sugiyama (1995), "Layout Adjustment and the Mental Map", JVLC 6(2).
   Motivates strict determinism so clusters do not jump unpredictably across zoom or sync updates.
 """
