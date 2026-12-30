@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-30T17:30:57.552629Z",
+  "id": "E468",
+  "origin": "declared",
+  "reason": "Says exactly which axioms and sorry S014 refuses.",
+  "revision": 1,
+  "source": "S068",
+  "target": "S014",
+  "type": "refines"
+}

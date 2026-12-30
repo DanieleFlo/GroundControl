@@ -1,0 +1,62 @@
+{
+  "answers": [
+    {
+      "neighbor_hash": "97a2bac1413454fd482c3d19f770d39fc98308061614c6645a94caabb513a0ab",
+      "neighbor_id": "S005",
+      "note": "A reminder is personal data and never opens a request, so the gate of S005 does not apply.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "b3dccb3fd3a9290f66a3f7e4869f8ac80116968d407adcf3d8bea46c7786b108",
+      "neighbor_id": "S044",
+      "note": "S061 rules reminders to repeat an audit; S044 rules Todos, their plans, media and pages. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "23b4f6ee0ae8553daa05f6acd24c2d1a65968292fa02a584893864a881b82b00",
+      "neighbor_id": "S072",
+      "note": "S061 rules reminders to repeat an audit; S072 rules the settings pages. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "cc929dd131f690ef77862180cc0a9eef7f785b04cb618a99fba742204cc7262b",
+      "neighbor_id": "S075",
+      "note": "S061 rules reminders to repeat an audit; S075 rules the comparison with close specifications. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "4b6efcdf06eb97be2a77a5b8890d27954b9266c3f2ff7d4e71b5c0a005bec864",
+      "neighbor_id": "S063",
+      "note": "S061 rules reminders to repeat an audit; S063 rules managing the skills of a project. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "e2ada8fb17e0402adc7ae2f4de3cb7a2eb40b8cdba078c2bbaca2b7fab1bc569",
+      "neighbor_id": "S007",
+      "note": "S061 rules reminders to repeat an audit; S007 rules what the dashboard shows and how it stays live. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "362de3519a4b2e630a1d57a15f8e513375def077109191eacf01b4fbd0174e84",
+      "neighbor_id": "S022",
+      "note": "S061 rules reminders to repeat an audit; S022 rules how an agent sends a suggestion and what its approval creates. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "a1653e3a30a4ed647375ab1e0faa1164a3b42ece2c297fb4a852972128ec0888",
+      "neighbor_id": "S067",
+      "note": "S061 rules reminders to repeat an audit; S067 rules folder statistics and the complexity limit. No requirement of one changes the other.",
+      "verdict": "distinct"
+    }
+  ],
+  "approval_id": null,
+  "changing_ids": [],
+  "conflict_accepted": false,
+  "draft": false,
+  "held": null,
+  "id": "S061",
+  "instruction": "",
+  "schema_version": 1,
+  "spec_hash": "c78336754526c9335a5fef15ac930478b32c9084593eb2fa07760f7cb5108921",
+  "updated_at": "2026-12-30T17:30:51.930373Z"
+}

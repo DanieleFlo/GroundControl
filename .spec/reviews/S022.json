@@ -1,0 +1,98 @@
+{
+  "answers": [
+    {
+      "neighbor_hash": "97a2bac1413454fd482c3d19f770d39fc98308061614c6645a94caabb513a0ab",
+      "neighbor_id": "S005",
+      "note": "The decision on a suggestion goes through S005.",
+      "verdict": "depends"
+    },
+    {
+      "neighbor_hash": "edc0430bd21e6b1fda5b6311f7839112bb8397b70b4b92d33c11656f319e8910",
+      "neighbor_id": "S006",
+      "note": "A suggestion is the agent decision category.",
+      "verdict": "refines"
+    },
+    {
+      "neighbor_hash": "7351c1a2b89ad8425b5517b3ea1f705c9a8512e8c654709c0ab9a8b181ec3c52",
+      "neighbor_id": "S011",
+      "note": "The wiki report lists the suggestions.",
+      "verdict": "depends"
+    },
+    {
+      "neighbor_hash": "370b9816df06a4b24ececb4950bc6729764b9f58dc0f2e006388d8b579a28681",
+      "neighbor_id": "S008",
+      "note": "S022 rules how an agent sends a suggestion and what its approval creates; S008 rules the envelope, options and exit codes of the CLI. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "1cad35de3b0af5957c80d501b459f808c47f7c6ec2a1de4247e3f68d638802c4",
+      "neighbor_id": "S020",
+      "note": "S022 rules how an agent sends a suggestion and what its approval creates; S020 rules what the inspection and coverage commands report. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "d5f14b20153daa030d976694b9a3aad4cb260614a107602d92288f0b10c68464",
+      "neighbor_id": "S042",
+      "note": "S022 rules how an agent sends a suggestion and what its approval creates; S042 rules custom folders and the protection of AGENTS.md. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "83be55e6369491beb792096d683a0210e035eb3ad753d4d57b1aabdcc975050a",
+      "neighbor_id": "S055",
+      "note": "S022 rules how an agent sends a suggestion and what its approval creates; S055 rules patterns that Windows must not expand. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "1230f032e43fecbb0a87b7569a6ebb670df457c545e46dc0fd8312c508760a29",
+      "neighbor_id": "S056",
+      "note": "S022 rules how an agent sends a suggestion and what its approval creates; S056 rules the exit code of a failed run. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "b607afee3aeb4bcb95ede95029943fff973efbf86b80b0065f9b05d35b6f0577",
+      "neighbor_id": "S057",
+      "note": "S022 rules how an agent sends a suggestion and what its approval creates; S057 rules the entry point of the console scripts. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "b3dccb3fd3a9290f66a3f7e4869f8ac80116968d407adcf3d8bea46c7786b108",
+      "neighbor_id": "S044",
+      "note": "S022 rules how an agent sends a suggestion and what its approval creates; S044 rules Todos, their plans, media and pages. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "e92ac91b371229abf859f314575b67a5a1fa8688aaab9cd968fc773174d2c452",
+      "neighbor_id": "S013",
+      "note": "S022 rules how an agent sends a suggestion and what its approval creates; S013 rules the gates of historical workflow tasks. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "cc929dd131f690ef77862180cc0a9eef7f785b04cb618a99fba742204cc7262b",
+      "neighbor_id": "S075",
+      "note": "An approved proposal is active because the user decided; S075 then asks for the comparison before the next run passes.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "88c23c75e0f3fde4f021ccef690bd23c97f9af4b91901ca794ecddf1258b4dd7",
+      "neighbor_id": "S023",
+      "note": "The new specification counts as ungrounded until it has code, which is what S023 reports.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "e2ada8fb17e0402adc7ae2f4de3cb7a2eb40b8cdba078c2bbaca2b7fab1bc569",
+      "neighbor_id": "S007",
+      "note": "S022 rules how an agent sends a suggestion and what its approval creates; S007 rules what the dashboard shows and how it stays live. No requirement of one changes the other.",
+      "verdict": "distinct"
+    }
+  ],
+  "approval_id": null,
+  "changing_ids": [],
+  "conflict_accepted": false,
+  "draft": false,
+  "held": null,
+  "id": "S022",
+  "instruction": "",
+  "schema_version": 1,
+  "spec_hash": "362de3519a4b2e630a1d57a15f8e513375def077109191eacf01b4fbd0174e84",
+  "updated_at": "2026-12-30T17:30:25.335171Z"
+}

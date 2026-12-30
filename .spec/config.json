@@ -36,6 +36,7 @@
   "manage_agents_md": true,
   "project_name": "GroundControl",
   "require_lean": true,
+  "require_neighbor_review": true,
   "require_sdd_schema": true,
   "require_todo_traceability": true,
   "required_coverage_extensions": [

@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-30T17:30:49.588973Z",
+  "id": "E466",
+  "origin": "declared",
+  "reason": "The option set in S055 works only if the scripts start through that function.",
+  "revision": 1,
+  "source": "S057",
+  "target": "S055",
+  "type": "depends_on"
+}

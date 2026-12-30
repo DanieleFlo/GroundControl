@@ -1,0 +1,80 @@
+{
+  "answers": [
+    {
+      "neighbor_hash": "94f004de55a9b309a6e4084f6595cb77cf0e918edf68843c15ac1d38be78fafd",
+      "neighbor_id": "S002",
+      "note": "Proof checks are steps of the run in S002.",
+      "verdict": "depends"
+    },
+    {
+      "neighbor_hash": "1cad35de3b0af5957c80d501b459f808c47f7c6ec2a1de4247e3f68d638802c4",
+      "neighbor_id": "S020",
+      "note": "S020 builds on this one. Formal coverage follows the alignment of S014.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "88c23c75e0f3fde4f021ccef690bd23c97f9af4b91901ca794ecddf1258b4dd7",
+      "neighbor_id": "S023",
+      "note": "The rule on Lean islands is written in both with the same meaning.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "b7509307ec39c459ba2d944f88aa0fc2788830c68a0d88fe0312871d8178600c",
+      "neighbor_id": "S068",
+      "note": "S068 builds on this one. Says exactly which axioms and sorry S014 refuses.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "d305c2ce24422d98c0b34d983be657367aa65968f2e604f7eed0dc0fd6ed24bb",
+      "neighbor_id": "S036",
+      "note": "S014 rules how Lean proofs are tracked apart from code conformance; S036 rules retries when Windows locks a file. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "2a8752d636907421d62f4c66a89ea14b1b82fc095e0680718af0c30b2b39b12a",
+      "neighbor_id": "S041",
+      "note": "S014 rules how Lean proofs are tracked apart from code conformance; S041 rules recognizing a pytest command. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "aa7501d8653481d3cb1a4fa006568ec5c6b27eeb96c9ed0448b5f411266bdcdd",
+      "neighbor_id": "S070",
+      "note": "S014 rules how Lean proofs are tracked apart from code conformance; S070 rules separate codes for complexity and traceability. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "db03bdcc677b3f1d475765b8b9f1068bd4bd21477efd3a80c519ae47a4ad1306",
+      "neighbor_id": "S029",
+      "note": "S014 rules how Lean proofs are tracked apart from code conformance; S029 rules the checks when a proof is created or a binding removed. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "59d8ed4e6a1f616bbcaf4512a55807ff3c1cc472fc264ee7ab6dc8572871fb99",
+      "neighbor_id": "S030",
+      "note": "S014 rules how Lean proofs are tracked apart from code conformance; S030 rules the digest of the test inputs. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "3fd0b0717e25f38463acc883680f6212fb4e4a8074c6d9b7cca159475e79e901",
+      "neighbor_id": "S074",
+      "note": "S014 rules how Lean proofs are tracked apart from code conformance; S074 rules IDs of proofs and deleting a new node. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "3a6a4fd8708ab228eff9567ea7af334ce5555bffd5676132b9b74ef73b4a47d8",
+      "neighbor_id": "S031",
+      "note": "S014 rules how Lean proofs are tracked apart from code conformance; S031 rules the evidence that a linked test was really executed. No requirement of one changes the other.",
+      "verdict": "distinct"
+    }
+  ],
+  "approval_id": null,
+  "changing_ids": [],
+  "conflict_accepted": false,
+  "draft": false,
+  "held": null,
+  "id": "S014",
+  "instruction": "",
+  "schema_version": 1,
+  "spec_hash": "cebd332566b666923f3925add4ca8d1c693af1ffb75b29a7aa36644bd1e0c19e",
+  "updated_at": "2026-12-30T17:30:19.772390Z"
+}

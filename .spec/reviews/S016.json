@@ -1,0 +1,68 @@
+{
+  "answers": [
+    {
+      "neighbor_hash": "94f004de55a9b309a6e4084f6595cb77cf0e918edf68843c15ac1d38be78fafd",
+      "neighbor_id": "S002",
+      "note": "Uses the run of S002 as its last check.",
+      "verdict": "depends"
+    },
+    {
+      "neighbor_hash": "da9a519ed59180562ed08ff1fd21a2a4e3f0548a16880cc53d1f1b59fbec4c2b",
+      "neighbor_id": "S018",
+      "note": "S016 rules the quality checks of this repository; S018 rules atomic files, snapshots and the search index. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "d5d5cf396e0fc44ff4265ac12e955aaed41ba4de1be59e5e91b4daa41ca40ba4",
+      "neighbor_id": "S012",
+      "note": "S016 rules the quality checks of this repository; S012 rules the contrast that colors must reach. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "211048f318cf094a7d3903920042733f1bd5e3959ab51f3764ea9c5c9e5f678e",
+      "neighbor_id": "S062",
+      "note": "S016 rules the quality checks of this repository; S062 rules keeping the browser scripts aligned. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "2a8752d636907421d62f4c66a89ea14b1b82fc095e0680718af0c30b2b39b12a",
+      "neighbor_id": "S041",
+      "note": "S016 rules the quality checks of this repository; S041 rules recognizing a pytest command. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "da1aa3d750e8eb64f65d076ca1ca04a41863c76c34926bd6a763328b4942b780",
+      "neighbor_id": "S001",
+      "note": "S016 rules the quality checks of this repository; S001 rules the language of the repository. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "370b9816df06a4b24ececb4950bc6729764b9f58dc0f2e006388d8b579a28681",
+      "neighbor_id": "S008",
+      "note": "S016 rules the quality checks of this repository; S008 rules the envelope, options and exit codes of the CLI. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "b044fbe456bab726816e504b45ec7284c8ee4828ad3709af1eabc41a9340d836",
+      "neighbor_id": "S015",
+      "note": "S016 rules the quality checks of this repository; S015 rules which layer may hold rules and storage access. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "cebd332566b666923f3925add4ca8d1c693af1ffb75b29a7aa36644bd1e0c19e",
+      "neighbor_id": "S014",
+      "note": "S016 rules the quality checks of this repository; S014 rules how Lean proofs are tracked apart from code conformance. No requirement of one changes the other.",
+      "verdict": "distinct"
+    }
+  ],
+  "approval_id": null,
+  "changing_ids": [],
+  "conflict_accepted": false,
+  "draft": false,
+  "held": null,
+  "id": "S016",
+  "instruction": "",
+  "schema_version": 1,
+  "spec_hash": "d04e51f667ddbeb74e7deed02b3f6fd852221287f6c666cba3e5096684545107",
+  "updated_at": "2026-12-30T17:30:21.093973Z"
+}

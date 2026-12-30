@@ -1,0 +1,68 @@
+{
+  "answers": [
+    {
+      "neighbor_hash": "94f004de55a9b309a6e4084f6595cb77cf0e918edf68843c15ac1d38be78fafd",
+      "neighbor_id": "S002",
+      "note": "S002 builds on this one. A run fails when a binding of S004 is missing or ambiguous.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "1cad35de3b0af5957c80d501b459f808c47f7c6ec2a1de4247e3f68d638802c4",
+      "neighbor_id": "S020",
+      "note": "S020 builds on this one. Inspection reports the binding states of S004.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "88c23c75e0f3fde4f021ccef690bd23c97f9af4b91901ca794ecddf1258b4dd7",
+      "neighbor_id": "S023",
+      "note": "S004 rules how a binding finds a symbol and previews its source; S023 rules which specifications and proofs count as grounded. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "5324d2a34f458ec9a7e2ec3f575438c8686bef19e43279536833f5b9011fa4c4",
+      "neighbor_id": "S026",
+      "note": "S026 builds on this one. Exclusions apply to the symbols that S004 finds.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "6d1d8096fb3044f057f0086cd212c192e8b7eed0fddaf2330a4efd936ba08833",
+      "neighbor_id": "S043",
+      "note": "S004 delegates web assets to the resolver that S043 describes, with the same path limits.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "b044fbe456bab726816e504b45ec7284c8ee4828ad3709af1eabc41a9340d836",
+      "neighbor_id": "S015",
+      "note": "S004 rules how a binding finds a symbol and previews its source; S015 rules which layer may hold rules and storage access. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "db03bdcc677b3f1d475765b8b9f1068bd4bd21477efd3a80c519ae47a4ad1306",
+      "neighbor_id": "S029",
+      "note": "S004 rules how a binding finds a symbol and previews its source; S029 rules the checks when a proof is created or a binding removed. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "6649857defcb414addac140eb54bac2dd928fc69ddd5f43a6b36d5624ac5acb7",
+      "neighbor_id": "S047",
+      "note": "S004 rules how a binding finds a symbol and previews its source; S047 rules browser evidence of a failing scenario. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "370b9816df06a4b24ececb4950bc6729764b9f58dc0f2e006388d8b579a28681",
+      "neighbor_id": "S008",
+      "note": "S004 rules how a binding finds a symbol and previews its source; S008 rules the envelope, options and exit codes of the CLI. No requirement of one changes the other.",
+      "verdict": "distinct"
+    }
+  ],
+  "approval_id": null,
+  "changing_ids": [],
+  "conflict_accepted": false,
+  "draft": false,
+  "held": null,
+  "id": "S004",
+  "instruction": "",
+  "schema_version": 1,
+  "spec_hash": "b15dfd67ced6c3a8a3af4873139779172d690c8734f1d237158ab93aaa567ee7",
+  "updated_at": "2026-12-30T17:30:11.779543Z"
+}

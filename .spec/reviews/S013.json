@@ -1,0 +1,104 @@
+{
+  "answers": [
+    {
+      "neighbor_hash": "97a2bac1413454fd482c3d19f770d39fc98308061614c6645a94caabb513a0ab",
+      "neighbor_id": "S005",
+      "note": "A rejected transition reopens the task after the decision that S005 records.",
+      "verdict": "depends"
+    },
+    {
+      "neighbor_hash": "edc0430bd21e6b1fda5b6311f7839112bb8397b70b4b92d33c11656f319e8910",
+      "neighbor_id": "S006",
+      "note": "The human gate of a task is one of the shared categories.",
+      "verdict": "refines"
+    },
+    {
+      "neighbor_hash": "94f004de55a9b309a6e4084f6595cb77cf0e918edf68843c15ac1d38be78fafd",
+      "neighbor_id": "S002",
+      "note": "The verified gate needs a run that S002 accepts.",
+      "verdict": "depends"
+    },
+    {
+      "neighbor_hash": "2e5fc0149e33e94dbdc5cb54ca8d3b18abed594c6f7b3938fe3e23c7d2a65f34",
+      "neighbor_id": "S025",
+      "note": "Both retire the task commands and keep the listing.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "211048f318cf094a7d3903920042733f1bd5e3959ab51f3764ea9c5c9e5f678e",
+      "neighbor_id": "S062",
+      "note": "S013 rules the gates of historical workflow tasks; S062 rules keeping the browser scripts aligned. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "1cad35de3b0af5957c80d501b459f808c47f7c6ec2a1de4247e3f68d638802c4",
+      "neighbor_id": "S020",
+      "note": "S013 rules the gates of historical workflow tasks; S020 rules what the inspection and coverage commands report. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "364f53e94ac90d7c6ea77733818b4ef1a6a2dc578bbcb664d8a8e8b381b23dcf",
+      "neighbor_id": "S034",
+      "note": "S013 rules the gates of historical workflow tasks; S034 rules recording a requirement that changes during the work. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "bfb31dc600b4c32d962b530fc8e567c2621690931a6283e4d4ef747273488bba",
+      "neighbor_id": "S035",
+      "note": "S035 asks to propose and activate tasks from the CLI and the dashboard. S013 retired those commands in favor of Todos, and no page or command offers them now.",
+      "verdict": "conflict"
+    },
+    {
+      "neighbor_hash": "6649857defcb414addac140eb54bac2dd928fc69ddd5f43a6b36d5624ac5acb7",
+      "neighbor_id": "S047",
+      "note": "S013 rules the gates of historical workflow tasks; S047 rules browser evidence of a failing scenario. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "e2ada8fb17e0402adc7ae2f4de3cb7a2eb40b8cdba078c2bbaca2b7fab1bc569",
+      "neighbor_id": "S007",
+      "note": "S013 rules the gates of historical workflow tasks; S007 rules what the dashboard shows and how it stays live. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "370b9816df06a4b24ececb4950bc6729764b9f58dc0f2e006388d8b579a28681",
+      "neighbor_id": "S008",
+      "note": "S013 rules the gates of historical workflow tasks; S008 rules the envelope, options and exit codes of the CLI. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "b3dccb3fd3a9290f66a3f7e4869f8ac80116968d407adcf3d8bea46c7786b108",
+      "neighbor_id": "S044",
+      "note": "Execution moved to Todos in S044, and S013 keeps the old tasks readable with their gates.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "362de3519a4b2e630a1d57a15f8e513375def077109191eacf01b4fbd0174e84",
+      "neighbor_id": "S022",
+      "note": "S013 rules the gates of historical workflow tasks; S022 rules how an agent sends a suggestion and what its approval creates. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "a406a8f4f41b4622052cc73b6a15fc24f96f966cb49ab50be6b100eb98677767",
+      "neighbor_id": "S054",
+      "note": "S013 rules the gates of historical workflow tasks; S054 rules flow diagrams, their versions and drift. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "09c2a218f40e338e6e3f0c12f426398d84adc6063a9423d593794f7ae3c899b9",
+      "neighbor_id": "S027",
+      "note": "S013 rules the gates of historical workflow tasks; S027 rules the fields that a specification must have. No requirement of one changes the other.",
+      "verdict": "distinct"
+    }
+  ],
+  "approval_id": null,
+  "changing_ids": [],
+  "conflict_accepted": true,
+  "draft": false,
+  "held": null,
+  "id": "S013",
+  "instruction": "",
+  "schema_version": 1,
+  "spec_hash": "e92ac91b371229abf859f314575b67a5a1fa8688aaab9cd968fc773174d2c452",
+  "updated_at": "2026-12-30T17:31:05.562899Z"
+}

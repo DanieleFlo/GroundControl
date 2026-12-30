@@ -1,0 +1,68 @@
+{
+  "answers": [
+    {
+      "neighbor_hash": "370b9816df06a4b24ececb4950bc6729764b9f58dc0f2e006388d8b579a28681",
+      "neighbor_id": "S008",
+      "note": "Refused input uses the validation exit code of S008.",
+      "verdict": "depends"
+    },
+    {
+      "neighbor_hash": "af523f1e927658ea5c337ab4edc3333069a14523e9b60877ba9ee74d6b2b4b72",
+      "neighbor_id": "S017",
+      "note": "The payload rules extend the models of S017.",
+      "verdict": "depends"
+    },
+    {
+      "neighbor_hash": "cc929dd131f690ef77862180cc0a9eef7f785b04cb618a99fba742204cc7262b",
+      "neighbor_id": "S075",
+      "note": "S075 builds on this one. Compares the normative fields that S027 defines.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "1cad35de3b0af5957c80d501b459f808c47f7c6ec2a1de4247e3f68d638802c4",
+      "neighbor_id": "S020",
+      "note": "S027 rules the fields that a specification must have; S020 rules what the inspection and coverage commands report. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "c46b23b48a37f41cbd77a05322ead1752c5c14a9810cddfe299905156e6b9fb9",
+      "neighbor_id": "S053",
+      "note": "S027 rules the fields that a specification must have; S053 rules wrapping a replacement payload. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "db03bdcc677b3f1d475765b8b9f1068bd4bd21477efd3a80c519ae47a4ad1306",
+      "neighbor_id": "S029",
+      "note": "S027 rules the fields that a specification must have; S029 rules the checks when a proof is created or a binding removed. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "1e24239c97213bb12d4c9af2601925d853f685bc871d8f163216808f5c094692",
+      "neighbor_id": "S019",
+      "note": "S027 rules the fields that a specification must have; S019 rules revisions, instructions and rendered documents. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "88c23c75e0f3fde4f021ccef690bd23c97f9af4b91901ca794ecddf1258b4dd7",
+      "neighbor_id": "S023",
+      "note": "S027 rules the fields that a specification must have; S023 rules which specifications and proofs count as grounded. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "97a2bac1413454fd482c3d19f770d39fc98308061614c6645a94caabb513a0ab",
+      "neighbor_id": "S005",
+      "note": "S027 rules the fields that a specification must have; S005 rules how the user decides about a request. No requirement of one changes the other.",
+      "verdict": "distinct"
+    }
+  ],
+  "approval_id": null,
+  "changing_ids": [],
+  "conflict_accepted": false,
+  "draft": false,
+  "held": null,
+  "id": "S027",
+  "instruction": "",
+  "schema_version": 1,
+  "spec_hash": "09c2a218f40e338e6e3f0c12f426398d84adc6063a9423d593794f7ae3c899b9",
+  "updated_at": "2026-12-30T17:30:29.103156Z"
+}

@@ -1,0 +1,68 @@
+{
+  "answers": [
+    {
+      "neighbor_hash": "e92ac91b371229abf859f314575b67a5a1fa8688aaab9cd968fc773174d2c452",
+      "neighbor_id": "S013",
+      "note": "S062 rules keeping the browser scripts aligned; S013 rules the gates of historical workflow tasks. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "3a6a4fd8708ab228eff9567ea7af334ce5555bffd5676132b9b74ef73b4a47d8",
+      "neighbor_id": "S031",
+      "note": "S062 rules keeping the browser scripts aligned; S031 rules the evidence that a linked test was really executed. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "fa132a70340015efa880ea0d6a463718356e256ebf8b0e1b0380bde09a402d8c",
+      "neighbor_id": "S033",
+      "note": "S062 rules keeping the browser scripts aligned; S033 rules keeping slow reads away from the event loop. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "48eb50fb2001ad7e3a5532cd79e0e399863e58a1c68df5dec784fb25925c3dcc",
+      "neighbor_id": "S071",
+      "note": "S062 rules keeping the browser scripts aligned; S071 rules the wording of the feature workflow. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "d04e51f667ddbeb74e7deed02b3f6fd852221287f6c666cba3e5096684545107",
+      "neighbor_id": "S016",
+      "note": "S062 rules keeping the browser scripts aligned; S016 rules the quality checks of this repository. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "2a8752d636907421d62f4c66a89ea14b1b82fc095e0680718af0c30b2b39b12a",
+      "neighbor_id": "S041",
+      "note": "S062 rules keeping the browser scripts aligned; S041 rules recognizing a pytest command. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "aa7501d8653481d3cb1a4fa006568ec5c6b27eeb96c9ed0448b5f411266bdcdd",
+      "neighbor_id": "S070",
+      "note": "S062 rules keeping the browser scripts aligned; S070 rules separate codes for complexity and traceability. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "94f004de55a9b309a6e4084f6595cb77cf0e918edf68843c15ac1d38be78fafd",
+      "neighbor_id": "S002",
+      "note": "S062 rules keeping the browser scripts aligned; S002 rules when a verification run passes and updates the lockfile. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "e2ada8fb17e0402adc7ae2f4de3cb7a2eb40b8cdba078c2bbaca2b7fab1bc569",
+      "neighbor_id": "S007",
+      "note": "S062 rules keeping the browser scripts aligned; S007 rules what the dashboard shows and how it stays live. No requirement of one changes the other.",
+      "verdict": "distinct"
+    }
+  ],
+  "approval_id": null,
+  "changing_ids": [],
+  "conflict_accepted": false,
+  "draft": false,
+  "held": null,
+  "id": "S062",
+  "instruction": "",
+  "schema_version": 1,
+  "spec_hash": "211048f318cf094a7d3903920042733f1bd5e3959ab51f3764ea9c5c9e5f678e",
+  "updated_at": "2026-12-30T17:30:52.572491Z"
+}

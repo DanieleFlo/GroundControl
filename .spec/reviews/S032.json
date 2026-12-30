@@ -1,0 +1,62 @@
+{
+  "answers": [
+    {
+      "neighbor_hash": "e2ada8fb17e0402adc7ae2f4de3cb7a2eb40b8cdba078c2bbaca2b7fab1bc569",
+      "neighbor_id": "S007",
+      "note": "S032 rules the placeholders while a page loads; S007 rules what the dashboard shows and how it stays live. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "ffbd9b01d11e45a0322eafc31bb2523b706714a5390dd86a32c2a938f65c8469",
+      "neighbor_id": "S048",
+      "note": "S032 rules the placeholders while a page loads; S048 rules the internal structure of the navigation shell. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "1d0105db93b326f3dffd118e285ceb06192f111d87b3143efde10e53655b3304",
+      "neighbor_id": "S049",
+      "note": "S032 rules the placeholders while a page loads; S049 rules the drawer on narrow screens. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "2f606a1c1a10e68717fe479efe8c140718d1ddf8402d1b59ca70bbcc579e8eb5",
+      "neighbor_id": "S051",
+      "note": "S032 rules the placeholders while a page loads; S051 rules the same look for the same interaction. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "a6c8c2f240ee8a763656d3cda3bd8e0adbe6330c160edec73a92fcd023a18263",
+      "neighbor_id": "S052",
+      "note": "S032 rules the placeholders while a page loads; S052 rules drawer calls when a client has left. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "fa132a70340015efa880ea0d6a463718356e256ebf8b0e1b0380bde09a402d8c",
+      "neighbor_id": "S033",
+      "note": "S032 rules the placeholders while a page loads; S033 rules keeping slow reads away from the event loop. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "a406a8f4f41b4622052cc73b6a15fc24f96f966cb49ab50be6b100eb98677767",
+      "neighbor_id": "S054",
+      "note": "S032 rules the placeholders while a page loads; S054 rules flow diagrams, their versions and drift. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "211048f318cf094a7d3903920042733f1bd5e3959ab51f3764ea9c5c9e5f678e",
+      "neighbor_id": "S062",
+      "note": "S032 rules the placeholders while a page loads; S062 rules keeping the browser scripts aligned. No requirement of one changes the other.",
+      "verdict": "distinct"
+    }
+  ],
+  "approval_id": null,
+  "changing_ids": [],
+  "conflict_accepted": false,
+  "draft": false,
+  "held": null,
+  "id": "S032",
+  "instruction": "",
+  "schema_version": 1,
+  "spec_hash": "201f7d66b402482f38ee55d83a2db4465f9be1fd35d0efb50bd573534fd4605f",
+  "updated_at": "2026-12-30T17:30:32.455670Z"
+}

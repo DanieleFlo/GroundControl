@@ -1,0 +1,68 @@
+{
+  "answers": [
+    {
+      "neighbor_hash": "5331f683d896e491b85186cb6085b1e4d03d214793516c9d5957e29c25f0d61f",
+      "neighbor_id": "S028",
+      "note": "S050 rules running the checks without the uv cache; S028 rules what the first setup writes and never overwrites. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "8b58257a90fd6fd80c90193f0f0ff71d67963c7c002283fc1056f8b0d09c8b5c",
+      "neighbor_id": "S045",
+      "note": "S050 rules running the checks without the uv cache; S045 rules UTF-8 output on Windows. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "143120349f0bde180699b325ec20191c4f9c9ea12371b8b0af5cefbe81fc435c",
+      "neighbor_id": "S040",
+      "note": "S050 rules running the checks without the uv cache; S040 rules publishing wiki pages only when all are ready. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "d305c2ce24422d98c0b34d983be657367aa65968f2e604f7eed0dc0fd6ed24bb",
+      "neighbor_id": "S036",
+      "note": "S050 rules running the checks without the uv cache; S036 rules retries when Windows locks a file. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "405df747241ec60e21a32e34781d30a739eee91b00f68ce58923493d67226f6c",
+      "neighbor_id": "S059",
+      "note": "S050 rules running the checks without the uv cache; S059 rules the exit code of an update that waits for approval. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "1230f032e43fecbb0a87b7569a6ebb670df457c545e46dc0fd8312c508760a29",
+      "neighbor_id": "S056",
+      "note": "S050 rules running the checks without the uv cache; S056 rules the exit code of a failed run. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "2a8752d636907421d62f4c66a89ea14b1b82fc095e0680718af0c30b2b39b12a",
+      "neighbor_id": "S041",
+      "note": "S050 rules running the checks without the uv cache; S041 rules recognizing a pytest command. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "b607afee3aeb4bcb95ede95029943fff973efbf86b80b0065f9b05d35b6f0577",
+      "neighbor_id": "S057",
+      "note": "S050 rules running the checks without the uv cache; S057 rules the entry point of the console scripts. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "59d8ed4e6a1f616bbcaf4512a55807ff3c1cc472fc264ee7ab6dc8572871fb99",
+      "neighbor_id": "S030",
+      "note": "S050 rules running the checks without the uv cache; S030 rules the digest of the test inputs. No requirement of one changes the other.",
+      "verdict": "distinct"
+    }
+  ],
+  "approval_id": null,
+  "changing_ids": [],
+  "conflict_accepted": false,
+  "draft": false,
+  "held": null,
+  "id": "S050",
+  "instruction": "",
+  "schema_version": 1,
+  "spec_hash": "beccb7199107570f717072e215303080941735cc98ee90963a6a3a9a92247146",
+  "updated_at": "2026-12-30T17:30:44.127432Z"
+}

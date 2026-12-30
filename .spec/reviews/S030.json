@@ -1,0 +1,86 @@
+{
+  "answers": [
+    {
+      "neighbor_hash": "da9a519ed59180562ed08ff1fd21a2a4e3f0548a16880cc53d1f1b59fbec4c2b",
+      "neighbor_id": "S018",
+      "note": "S030 rules the digest of the test inputs; S018 rules atomic files, snapshots and the search index. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "e1af07da1f01c3cef37855b0c5d7eef2b2d52795b98a1ec057cf2b20d2193af5",
+      "neighbor_id": "S024",
+      "note": "S030 rules the digest of the test inputs; S024 rules the prefix of task IDs. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "d305c2ce24422d98c0b34d983be657367aa65968f2e604f7eed0dc0fd6ed24bb",
+      "neighbor_id": "S036",
+      "note": "S030 rules the digest of the test inputs; S036 rules retries when Windows locks a file. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "5b85dd258b1d77a6692aec6b6e8fbcea36689feab99e53c3362b62a5ec466732",
+      "neighbor_id": "S037",
+      "note": "S030 rules the digest of the test inputs; S037 rules hashes that ignore line endings. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "d5f14b20153daa030d976694b9a3aad4cb260614a107602d92288f0b10c68464",
+      "neighbor_id": "S042",
+      "note": "S030 rules the digest of the test inputs; S042 rules custom folders and the protection of AGENTS.md. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "94f004de55a9b309a6e4084f6595cb77cf0e918edf68843c15ac1d38be78fafd",
+      "neighbor_id": "S002",
+      "note": "S030 rules the digest of the test inputs; S002 rules when a verification run passes and updates the lockfile. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "364f53e94ac90d7c6ea77733818b4ef1a6a2dc578bbcb664d8a8e8b381b23dcf",
+      "neighbor_id": "S034",
+      "note": "S030 rules the digest of the test inputs; S034 rules recording a requirement that changes during the work. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "cebd332566b666923f3925add4ca8d1c693af1ffb75b29a7aa36644bd1e0c19e",
+      "neighbor_id": "S014",
+      "note": "S030 rules the digest of the test inputs; S014 rules how Lean proofs are tracked apart from code conformance. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "10e5d5b6ce859071dadec4e2701033fb214ee5f96f52eff1f53209a8bbf991fb",
+      "neighbor_id": "S046",
+      "note": "S030 rules the digest of the test inputs; S046 rules the record of a failed wiki compilation. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "aa7501d8653481d3cb1a4fa006568ec5c6b27eeb96c9ed0448b5f411266bdcdd",
+      "neighbor_id": "S070",
+      "note": "S030 rules the digest of the test inputs; S070 rules separate codes for complexity and traceability. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "1cad35de3b0af5957c80d501b459f808c47f7c6ec2a1de4247e3f68d638802c4",
+      "neighbor_id": "S020",
+      "note": "S030 rules the digest of the test inputs; S020 rules what the inspection and coverage commands report. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "23b4f6ee0ae8553daa05f6acd24c2d1a65968292fa02a584893864a881b82b00",
+      "neighbor_id": "S072",
+      "note": "S030 rules the digest of the test inputs; S072 rules the settings pages. No requirement of one changes the other.",
+      "verdict": "distinct"
+    }
+  ],
+  "approval_id": null,
+  "changing_ids": [],
+  "conflict_accepted": false,
+  "draft": false,
+  "held": null,
+  "id": "S030",
+  "instruction": "",
+  "schema_version": 1,
+  "spec_hash": "59d8ed4e6a1f616bbcaf4512a55807ff3c1cc472fc264ee7ab6dc8572871fb99",
+  "updated_at": "2026-12-30T17:30:31.262051Z"
+}

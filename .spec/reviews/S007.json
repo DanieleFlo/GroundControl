@@ -1,0 +1,170 @@
+{
+  "answers": [
+    {
+      "neighbor_hash": "97a2bac1413454fd482c3d19f770d39fc98308061614c6645a94caabb513a0ab",
+      "neighbor_id": "S005",
+      "note": "S005 builds on this one. The approval page is one of the dashboard pages.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "7f0273bab6861c0a3fced8ec2a00373e051082ab5cf64639afbc9040fee1b1bc",
+      "neighbor_id": "S009",
+      "note": "S009 builds on this one. The search page of the dashboard shows these results.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "234b9fcf9b96d086817bef419bc1d2b300c5e894be210d968a3f2209b5e65208",
+      "neighbor_id": "S010",
+      "note": "S010 builds on this one. Says how the pages of S007 are styled.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "7351c1a2b89ad8425b5517b3ea1f705c9a8512e8c654709c0ab9a8b181ec3c52",
+      "neighbor_id": "S011",
+      "note": "S011 builds on this one. The documents page shows the compiled wiki.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "d5d5cf396e0fc44ff4265ac12e955aaed41ba4de1be59e5e91b4daa41ca40ba4",
+      "neighbor_id": "S012",
+      "note": "S007 rules what the dashboard shows and how it stays live; S012 rules the contrast that colors must reach. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "b044fbe456bab726816e504b45ec7284c8ee4828ad3709af1eabc41a9340d836",
+      "neighbor_id": "S015",
+      "note": "S007 rules what the dashboard shows and how it stays live; S015 rules which layer may hold rules and storage access. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "075e7dd0a24c398de234ad84a55b11b36db22fd20ac275cb5a1ec96b5183ee81",
+      "neighbor_id": "S021",
+      "note": "S007 rules what the dashboard shows and how it stays live; S021 rules where personal preferences are kept. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "88c23c75e0f3fde4f021ccef690bd23c97f9af4b91901ca794ecddf1258b4dd7",
+      "neighbor_id": "S023",
+      "note": "S007 rules what the dashboard shows and how it stays live; S023 rules which specifications and proofs count as grounded. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "5324d2a34f458ec9a7e2ec3f575438c8686bef19e43279536833f5b9011fa4c4",
+      "neighbor_id": "S026",
+      "note": "S026 builds on this one. The exclusions page belongs to the dashboard.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "201f7d66b402482f38ee55d83a2db4465f9be1fd35d0efb50bd573534fd4605f",
+      "neighbor_id": "S032",
+      "note": "S007 rules what the dashboard shows and how it stays live; S032 rules the placeholders while a page loads. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "2f606a1c1a10e68717fe479efe8c140718d1ddf8402d1b59ca70bbcc579e8eb5",
+      "neighbor_id": "S051",
+      "note": "S007 rules what the dashboard shows and how it stays live; S051 rules the same look for the same interaction. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "a1653e3a30a4ed647375ab1e0faa1164a3b42ece2c297fb4a852972128ec0888",
+      "neighbor_id": "S067",
+      "note": "S067 builds on this one. Details the complexity page that S007 names.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "23b4f6ee0ae8553daa05f6acd24c2d1a65968292fa02a584893864a881b82b00",
+      "neighbor_id": "S072",
+      "note": "S072 builds on this one. Details the settings pages that S007 names.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "ffbd9b01d11e45a0322eafc31bb2523b706714a5390dd86a32c2a938f65c8469",
+      "neighbor_id": "S048",
+      "note": "S007 rules what the dashboard shows and how it stays live; S048 rules the internal structure of the navigation shell. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "1d0105db93b326f3dffd118e285ceb06192f111d87b3143efde10e53655b3304",
+      "neighbor_id": "S049",
+      "note": "S007 rules what the dashboard shows and how it stays live; S049 rules the drawer on narrow screens. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "a6c8c2f240ee8a763656d3cda3bd8e0adbe6330c160edec73a92fcd023a18263",
+      "neighbor_id": "S052",
+      "note": "S007 rules what the dashboard shows and how it stays live; S052 rules drawer calls when a client has left. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "1cad35de3b0af5957c80d501b459f808c47f7c6ec2a1de4247e3f68d638802c4",
+      "neighbor_id": "S020",
+      "note": "S007 rules what the dashboard shows and how it stays live; S020 rules what the inspection and coverage commands report. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "aa7501d8653481d3cb1a4fa006568ec5c6b27eeb96c9ed0448b5f411266bdcdd",
+      "neighbor_id": "S070",
+      "note": "S007 rules what the dashboard shows and how it stays live; S070 rules separate codes for complexity and traceability. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "e92ac91b371229abf859f314575b67a5a1fa8688aaab9cd968fc773174d2c452",
+      "neighbor_id": "S013",
+      "note": "S007 rules what the dashboard shows and how it stays live; S013 rules the gates of historical workflow tasks. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "364f53e94ac90d7c6ea77733818b4ef1a6a2dc578bbcb664d8a8e8b381b23dcf",
+      "neighbor_id": "S034",
+      "note": "S007 rules what the dashboard shows and how it stays live; S034 rules recording a requirement that changes during the work. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "bfb31dc600b4c32d962b530fc8e567c2621690931a6283e4d4ef747273488bba",
+      "neighbor_id": "S035",
+      "note": "S007 rules what the dashboard shows and how it stays live; S035 rules proposing and activating a task. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "6649857defcb414addac140eb54bac2dd928fc69ddd5f43a6b36d5624ac5acb7",
+      "neighbor_id": "S047",
+      "note": "S007 rules what the dashboard shows and how it stays live; S047 rules browser evidence of a failing scenario. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "2e5fc0149e33e94dbdc5cb54ca8d3b18abed594c6f7b3938fe3e23c7d2a65f34",
+      "neighbor_id": "S025",
+      "note": "S007 rules what the dashboard shows and how it stays live; S025 rules the listing of historical tasks. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "b3dccb3fd3a9290f66a3f7e4869f8ac80116968d407adcf3d8bea46c7786b108",
+      "neighbor_id": "S044",
+      "note": "Both describe the Todos feed of Overview, with the same order and the same Show New switch.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "a406a8f4f41b4622052cc73b6a15fc24f96f966cb49ab50be6b100eb98677767",
+      "neighbor_id": "S054",
+      "note": "The Overview table of flows is only in S054; S007 does not limit it.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "4b6efcdf06eb97be2a77a5b8890d27954b9266c3f2ff7d4e71b5c0a005bec864",
+      "neighbor_id": "S063",
+      "note": "S007 rules what the dashboard shows and how it stays live; S063 rules managing the skills of a project. No requirement of one changes the other.",
+      "verdict": "distinct"
+    }
+  ],
+  "approval_id": null,
+  "changing_ids": [],
+  "conflict_accepted": false,
+  "draft": false,
+  "held": null,
+  "id": "S007",
+  "instruction": "",
+  "schema_version": 1,
+  "spec_hash": "e2ada8fb17e0402adc7ae2f4de3cb7a2eb40b8cdba078c2bbaca2b7fab1bc569",
+  "updated_at": "2026-12-30T17:30:15.338086Z"
+}

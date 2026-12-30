@@ -1,0 +1,68 @@
+{
+  "answers": [
+    {
+      "neighbor_hash": "e2ada8fb17e0402adc7ae2f4de3cb7a2eb40b8cdba078c2bbaca2b7fab1bc569",
+      "neighbor_id": "S007",
+      "note": "Details the complexity page that S007 names.",
+      "verdict": "refines"
+    },
+    {
+      "neighbor_hash": "1cad35de3b0af5957c80d501b459f808c47f7c6ec2a1de4247e3f68d638802c4",
+      "neighbor_id": "S020",
+      "note": "S067 rules folder statistics and the complexity limit; S020 rules what the inspection and coverage commands report. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "aa7501d8653481d3cb1a4fa006568ec5c6b27eeb96c9ed0448b5f411266bdcdd",
+      "neighbor_id": "S070",
+      "note": "S067 rules folder statistics and the complexity limit; S070 rules separate codes for complexity and traceability. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "23b4f6ee0ae8553daa05f6acd24c2d1a65968292fa02a584893864a881b82b00",
+      "neighbor_id": "S072",
+      "note": "The limit changes only on its own page, as S072 says, and the dialog shows the effect before saving.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "4b6efcdf06eb97be2a77a5b8890d27954b9266c3f2ff7d4e71b5c0a005bec864",
+      "neighbor_id": "S063",
+      "note": "S067 rules folder statistics and the complexity limit; S063 rules managing the skills of a project. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "5324d2a34f458ec9a7e2ec3f575438c8686bef19e43279536833f5b9011fa4c4",
+      "neighbor_id": "S026",
+      "note": "S067 rules folder statistics and the complexity limit; S026 rules what can be left out of coverage and why. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "72feaf2782ef719b56dc695d22ce64686053ba8d33a6519a5ec80817a8cfb66b",
+      "neighbor_id": "S065",
+      "note": "S067 rules folder statistics and the complexity limit; S065 rules the table of outcomes. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "201f7d66b402482f38ee55d83a2db4465f9be1fd35d0efb50bd573534fd4605f",
+      "neighbor_id": "S032",
+      "note": "S067 rules folder statistics and the complexity limit; S032 rules the placeholders while a page loads. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "223b96e84b6a7a374cccc18441f54105187821b381d66bdedf3f63353cca3c82",
+      "neighbor_id": "S064",
+      "note": "S067 rules folder statistics and the complexity limit; S064 rules the catalog of button actions. No requirement of one changes the other.",
+      "verdict": "distinct"
+    }
+  ],
+  "approval_id": null,
+  "changing_ids": [],
+  "conflict_accepted": false,
+  "draft": false,
+  "held": null,
+  "id": "S067",
+  "instruction": "",
+  "schema_version": 1,
+  "spec_hash": "a1653e3a30a4ed647375ab1e0faa1164a3b42ece2c297fb4a852972128ec0888",
+  "updated_at": "2026-12-30T17:30:56.746188Z"
+}

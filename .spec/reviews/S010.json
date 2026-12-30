@@ -1,0 +1,62 @@
+{
+  "answers": [
+    {
+      "neighbor_hash": "e2ada8fb17e0402adc7ae2f4de3cb7a2eb40b8cdba078c2bbaca2b7fab1bc569",
+      "neighbor_id": "S007",
+      "note": "Says how the pages of S007 are styled.",
+      "verdict": "refines"
+    },
+    {
+      "neighbor_hash": "d5d5cf396e0fc44ff4265ac12e955aaed41ba4de1be59e5e91b4daa41ca40ba4",
+      "neighbor_id": "S012",
+      "note": "S012 builds on this one. Measures the tokens that S010 declares.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "2f606a1c1a10e68717fe479efe8c140718d1ddf8402d1b59ca70bbcc579e8eb5",
+      "neighbor_id": "S051",
+      "note": "S051 builds on this one. Adds shared interaction rules to the styles of S010.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "bcb8f8a247c8cef380e8afb601f3852d82a64821139e9e61316bf4238dcec303",
+      "neighbor_id": "S058",
+      "note": "S058 builds on this one. Chooses the color space of the mixed tokens that S010 asks for.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "b044fbe456bab726816e504b45ec7284c8ee4828ad3709af1eabc41a9340d836",
+      "neighbor_id": "S015",
+      "note": "S010 rules the structure of the stylesheets; S015 rules which layer may hold rules and storage access. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "075e7dd0a24c398de234ad84a55b11b36db22fd20ac275cb5a1ec96b5183ee81",
+      "neighbor_id": "S021",
+      "note": "S010 rules the structure of the stylesheets; S021 rules where personal preferences are kept. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "6649857defcb414addac140eb54bac2dd928fc69ddd5f43a6b36d5624ac5acb7",
+      "neighbor_id": "S047",
+      "note": "S010 rules the structure of the stylesheets; S047 rules browser evidence of a failing scenario. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "223b96e84b6a7a374cccc18441f54105187821b381d66bdedf3f63353cca3c82",
+      "neighbor_id": "S064",
+      "note": "S010 rules the structure of the stylesheets; S064 rules the catalog of button actions. No requirement of one changes the other.",
+      "verdict": "distinct"
+    }
+  ],
+  "approval_id": null,
+  "changing_ids": [],
+  "conflict_accepted": false,
+  "draft": false,
+  "held": null,
+  "id": "S010",
+  "instruction": "",
+  "schema_version": 1,
+  "spec_hash": "234b9fcf9b96d086817bef419bc1d2b300c5e894be210d968a3f2209b5e65208",
+  "updated_at": "2026-12-30T17:30:17.485916Z"
+}

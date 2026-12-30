@@ -1,0 +1,74 @@
+{
+  "answers": [
+    {
+      "neighbor_hash": "370b9816df06a4b24ececb4950bc6729764b9f58dc0f2e006388d8b579a28681",
+      "neighbor_id": "S008",
+      "note": "Applies exit code 3 of S008 to one command.",
+      "verdict": "refines"
+    },
+    {
+      "neighbor_hash": "1cad35de3b0af5957c80d501b459f808c47f7c6ec2a1de4247e3f68d638802c4",
+      "neighbor_id": "S020",
+      "note": "S059 rules the exit code of an update that waits for approval; S020 rules what the inspection and coverage commands report. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "db03bdcc677b3f1d475765b8b9f1068bd4bd21477efd3a80c519ae47a4ad1306",
+      "neighbor_id": "S029",
+      "note": "S059 rules the exit code of an update that waits for approval; S029 rules the checks when a proof is created or a binding removed. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "c46b23b48a37f41cbd77a05322ead1752c5c14a9810cddfe299905156e6b9fb9",
+      "neighbor_id": "S053",
+      "note": "S053 says that an update waiting for approval keeps exit code 0. S059 asks for exit code 3, and so do S008 and the code.",
+      "verdict": "conflict"
+    },
+    {
+      "neighbor_hash": "cc929dd131f690ef77862180cc0a9eef7f785b04cb618a99fba742204cc7262b",
+      "neighbor_id": "S075",
+      "note": "S059 rules the exit code of an update that waits for approval; S075 rules the comparison with close specifications. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "1230f032e43fecbb0a87b7569a6ebb670df457c545e46dc0fd8312c508760a29",
+      "neighbor_id": "S056",
+      "note": "S059 rules the exit code of an update that waits for approval; S056 rules the exit code of a failed run. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "48eb50fb2001ad7e3a5532cd79e0e399863e58a1c68df5dec784fb25925c3dcc",
+      "neighbor_id": "S071",
+      "note": "S059 rules the exit code of an update that waits for approval; S071 rules the wording of the feature workflow. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "c50f5847913a52268aa4496c018173b370cbdc4978ed2f95e828e3ed39540a9c",
+      "neighbor_id": "S069",
+      "note": "S059 rules the exit code of an update that waits for approval; S069 rules removing a parent link that protects others. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "97a2bac1413454fd482c3d19f770d39fc98308061614c6645a94caabb513a0ab",
+      "neighbor_id": "S005",
+      "note": "S059 rules the exit code of an update that waits for approval; S005 rules how the user decides about a request. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "c0422224ba4b4f761038e12bac8fcbe99e092d8dae8cb43ca8765382bf07edbb",
+      "neighbor_id": "S060",
+      "note": "S059 rules the exit code of an update that waits for approval; S060 rules patches with unknown keys or no difference. No requirement of one changes the other.",
+      "verdict": "distinct"
+    }
+  ],
+  "approval_id": null,
+  "changing_ids": [],
+  "conflict_accepted": true,
+  "draft": false,
+  "held": null,
+  "id": "S059",
+  "instruction": "",
+  "schema_version": 1,
+  "spec_hash": "405df747241ec60e21a32e34781d30a739eee91b00f68ce58923493d67226f6c",
+  "updated_at": "2026-12-30T17:31:04.802246Z"
+}

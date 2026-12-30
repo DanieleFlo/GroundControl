@@ -1,0 +1,74 @@
+{
+  "answers": [
+    {
+      "neighbor_hash": "97a2bac1413454fd482c3d19f770d39fc98308061614c6645a94caabb513a0ab",
+      "neighbor_id": "S005",
+      "note": "Applies the one approval path of S005 to every category.",
+      "verdict": "refines"
+    },
+    {
+      "neighbor_hash": "e92ac91b371229abf859f314575b67a5a1fa8688aaab9cd968fc773174d2c452",
+      "neighbor_id": "S013",
+      "note": "S013 builds on this one. The human gate of a task is one of the shared categories.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "362de3519a4b2e630a1d57a15f8e513375def077109191eacf01b4fbd0174e84",
+      "neighbor_id": "S022",
+      "note": "S022 builds on this one. A suggestion is the agent decision category.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "1cad35de3b0af5957c80d501b459f808c47f7c6ec2a1de4247e3f68d638802c4",
+      "neighbor_id": "S020",
+      "note": "S006 rules which categories of change share the approval path; S020 rules what the inspection and coverage commands report. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "370b9816df06a4b24ececb4950bc6729764b9f58dc0f2e006388d8b579a28681",
+      "neighbor_id": "S008",
+      "note": "S006 rules which categories of change share the approval path; S008 rules the envelope, options and exit codes of the CLI. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "a406a8f4f41b4622052cc73b6a15fc24f96f966cb49ab50be6b100eb98677767",
+      "neighbor_id": "S054",
+      "note": "S006 rules which categories of change share the approval path; S054 rules flow diagrams, their versions and drift. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "23b4f6ee0ae8553daa05f6acd24c2d1a65968292fa02a584893864a881b82b00",
+      "neighbor_id": "S072",
+      "note": "S006 rules which categories of change share the approval path; S072 rules the settings pages. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "b3dccb3fd3a9290f66a3f7e4869f8ac80116968d407adcf3d8bea46c7786b108",
+      "neighbor_id": "S044",
+      "note": "S006 rules which categories of change share the approval path; S044 rules Todos, their plans, media and pages. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "1e24239c97213bb12d4c9af2601925d853f685bc871d8f163216808f5c094692",
+      "neighbor_id": "S019",
+      "note": "S006 rules which categories of change share the approval path; S019 rules revisions, instructions and rendered documents. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "c50f5847913a52268aa4496c018173b370cbdc4978ed2f95e828e3ed39540a9c",
+      "neighbor_id": "S069",
+      "note": "S006 rules which categories of change share the approval path; S069 rules removing a parent link that protects others. No requirement of one changes the other.",
+      "verdict": "distinct"
+    }
+  ],
+  "approval_id": null,
+  "changing_ids": [],
+  "conflict_accepted": false,
+  "draft": false,
+  "held": null,
+  "id": "S006",
+  "instruction": "",
+  "schema_version": 1,
+  "spec_hash": "edc0430bd21e6b1fda5b6311f7839112bb8397b70b4b92d33c11656f319e8910",
+  "updated_at": "2026-12-30T17:30:13.698259Z"
+}

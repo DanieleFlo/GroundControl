@@ -1,0 +1,62 @@
+{
+  "answers": [
+    {
+      "neighbor_hash": "7f0273bab6861c0a3fced8ec2a00373e051082ab5cf64639afbc9040fee1b1bc",
+      "neighbor_id": "S009",
+      "note": "S009 builds on this one. The default provider named here is the local model of S073.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "da9a519ed59180562ed08ff1fd21a2a4e3f0548a16880cc53d1f1b59fbec4c2b",
+      "neighbor_id": "S018",
+      "note": "S073 rules the local embedding model; S018 rules atomic files, snapshots and the search index. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "7351c1a2b89ad8425b5517b3ea1f705c9a8512e8c654709c0ab9a8b181ec3c52",
+      "neighbor_id": "S011",
+      "note": "S073 rules the local embedding model; S011 rules how the wiki is written, compiled and read. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "370b9816df06a4b24ececb4950bc6729764b9f58dc0f2e006388d8b579a28681",
+      "neighbor_id": "S008",
+      "note": "S073 rules the local embedding model; S008 rules the envelope, options and exit codes of the CLI. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "cc929dd131f690ef77862180cc0a9eef7f785b04cb618a99fba742204cc7262b",
+      "neighbor_id": "S075",
+      "note": "S073 rules the local embedding model; S075 rules the comparison with close specifications. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "1e24239c97213bb12d4c9af2601925d853f685bc871d8f163216808f5c094692",
+      "neighbor_id": "S019",
+      "note": "S073 rules the local embedding model; S019 rules revisions, instructions and rendered documents. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "201f7d66b402482f38ee55d83a2db4465f9be1fd35d0efb50bd573534fd4605f",
+      "neighbor_id": "S032",
+      "note": "S073 rules the local embedding model; S032 rules the placeholders while a page loads. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "362de3519a4b2e630a1d57a15f8e513375def077109191eacf01b4fbd0174e84",
+      "neighbor_id": "S022",
+      "note": "S073 rules the local embedding model; S022 rules how an agent sends a suggestion and what its approval creates. No requirement of one changes the other.",
+      "verdict": "distinct"
+    }
+  ],
+  "approval_id": null,
+  "changing_ids": [],
+  "conflict_accepted": false,
+  "draft": false,
+  "held": null,
+  "id": "S073",
+  "instruction": "",
+  "schema_version": 1,
+  "spec_hash": "57664edb9151a66371dfda3c80001d489a99e7a88663ad3db8130bdda66844b7",
+  "updated_at": "2026-12-30T17:31:01.645969Z"
+}

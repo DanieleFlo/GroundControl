@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-30T17:30:48.912724Z",
+  "id": "E465",
+  "origin": "declared",
+  "reason": "Applies exit code 4 of S008 to one command.",
+  "revision": 1,
+  "source": "S056",
+  "target": "S008",
+  "type": "refines"
+}

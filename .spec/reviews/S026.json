@@ -1,0 +1,86 @@
+{
+  "answers": [
+    {
+      "neighbor_hash": "b15dfd67ced6c3a8a3af4873139779172d690c8734f1d237158ab93aaa567ee7",
+      "neighbor_id": "S004",
+      "note": "Exclusions apply to the symbols that S004 finds.",
+      "verdict": "depends"
+    },
+    {
+      "neighbor_hash": "e2ada8fb17e0402adc7ae2f4de3cb7a2eb40b8cdba078c2bbaca2b7fab1bc569",
+      "neighbor_id": "S007",
+      "note": "The exclusions page belongs to the dashboard.",
+      "verdict": "depends"
+    },
+    {
+      "neighbor_hash": "af523f1e927658ea5c337ab4edc3333069a14523e9b60877ba9ee74d6b2b4b72",
+      "neighbor_id": "S017",
+      "note": "S026 rules what can be left out of coverage and why; S017 rules the validated models and their stable JSON. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "075e7dd0a24c398de234ad84a55b11b36db22fd20ac275cb5a1ec96b5183ee81",
+      "neighbor_id": "S021",
+      "note": "S026 rules what can be left out of coverage and why; S021 rules where personal preferences are kept. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "6649857defcb414addac140eb54bac2dd928fc69ddd5f43a6b36d5624ac5acb7",
+      "neighbor_id": "S047",
+      "note": "S026 rules what can be left out of coverage and why; S047 rules browser evidence of a failing scenario. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "cc929dd131f690ef77862180cc0a9eef7f785b04cb618a99fba742204cc7262b",
+      "neighbor_id": "S075",
+      "note": "S026 rules what can be left out of coverage and why; S075 rules the comparison with close specifications. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "370b9816df06a4b24ececb4950bc6729764b9f58dc0f2e006388d8b579a28681",
+      "neighbor_id": "S008",
+      "note": "S026 rules what can be left out of coverage and why; S008 rules the envelope, options and exit codes of the CLI. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "6d1d8096fb3044f057f0086cd212c192e8b7eed0fddaf2330a4efd936ba08833",
+      "neighbor_id": "S043",
+      "note": "S026 rules what can be left out of coverage and why; S043 rules symbols of languages other than Python. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "b044fbe456bab726816e504b45ec7284c8ee4828ad3709af1eabc41a9340d836",
+      "neighbor_id": "S015",
+      "note": "S026 rules what can be left out of coverage and why; S015 rules which layer may hold rules and storage access. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "1cad35de3b0af5957c80d501b459f808c47f7c6ec2a1de4247e3f68d638802c4",
+      "neighbor_id": "S020",
+      "note": "S026 rules what can be left out of coverage and why; S020 rules what the inspection and coverage commands report. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "d5f14b20153daa030d976694b9a3aad4cb260614a107602d92288f0b10c68464",
+      "neighbor_id": "S042",
+      "note": "S026 rules what can be left out of coverage and why; S042 rules custom folders and the protection of AGENTS.md. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "a406a8f4f41b4622052cc73b6a15fc24f96f966cb49ab50be6b100eb98677767",
+      "neighbor_id": "S054",
+      "note": "S026 rules what can be left out of coverage and why; S054 rules flow diagrams, their versions and drift. No requirement of one changes the other.",
+      "verdict": "distinct"
+    }
+  ],
+  "approval_id": null,
+  "changing_ids": [],
+  "conflict_accepted": false,
+  "draft": false,
+  "held": null,
+  "id": "S026",
+  "instruction": "",
+  "schema_version": 1,
+  "spec_hash": "5324d2a34f458ec9a7e2ec3f575438c8686bef19e43279536833f5b9011fa4c4",
+  "updated_at": "2026-12-30T17:30:28.146582Z"
+}

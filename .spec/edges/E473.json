@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-30T17:35:06.808213Z",
+  "id": "E473",
+  "origin": "declared",
+  "reason": "S035 asks to propose and activate tasks from the CLI and the dashboard. S013 retired those commands in favor of Todos, and no page or command offers them now.",
+  "revision": 1,
+  "source": "S013",
+  "target": "S035",
+  "type": "supersedes"
+}

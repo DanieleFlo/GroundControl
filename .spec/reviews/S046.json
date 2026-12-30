@@ -1,0 +1,68 @@
+{
+  "answers": [
+    {
+      "neighbor_hash": "7351c1a2b89ad8425b5517b3ea1f705c9a8512e8c654709c0ab9a8b181ec3c52",
+      "neighbor_id": "S011",
+      "note": "S046 rules the record of a failed wiki compilation; S011 rules how the wiki is written, compiled and read. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "143120349f0bde180699b325ec20191c4f9c9ea12371b8b0af5cefbe81fc435c",
+      "neighbor_id": "S040",
+      "note": "S046 rules the record of a failed wiki compilation; S040 rules publishing wiki pages only when all are ready. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "d305c2ce24422d98c0b34d983be657367aa65968f2e604f7eed0dc0fd6ed24bb",
+      "neighbor_id": "S036",
+      "note": "S046 rules the record of a failed wiki compilation; S036 rules retries when Windows locks a file. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "6649857defcb414addac140eb54bac2dd928fc69ddd5f43a6b36d5624ac5acb7",
+      "neighbor_id": "S047",
+      "note": "S046 rules the record of a failed wiki compilation; S047 rules browser evidence of a failing scenario. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "5b85dd258b1d77a6692aec6b6e8fbcea36689feab99e53c3362b62a5ec466732",
+      "neighbor_id": "S037",
+      "note": "S046 rules the record of a failed wiki compilation; S037 rules hashes that ignore line endings. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "59d8ed4e6a1f616bbcaf4512a55807ff3c1cc472fc264ee7ab6dc8572871fb99",
+      "neighbor_id": "S030",
+      "note": "S046 rules the record of a failed wiki compilation; S030 rules the digest of the test inputs. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "da9a519ed59180562ed08ff1fd21a2a4e3f0548a16880cc53d1f1b59fbec4c2b",
+      "neighbor_id": "S018",
+      "note": "S046 rules the record of a failed wiki compilation; S018 rules atomic files, snapshots and the search index. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "72feaf2782ef719b56dc695d22ce64686053ba8d33a6519a5ec80817a8cfb66b",
+      "neighbor_id": "S065",
+      "note": "S046 rules the record of a failed wiki compilation; S065 rules the table of outcomes. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "ffbd9b01d11e45a0322eafc31bb2523b706714a5390dd86a32c2a938f65c8469",
+      "neighbor_id": "S048",
+      "note": "S046 rules the record of a failed wiki compilation; S048 rules the internal structure of the navigation shell. No requirement of one changes the other.",
+      "verdict": "distinct"
+    }
+  ],
+  "approval_id": null,
+  "changing_ids": [],
+  "conflict_accepted": false,
+  "draft": false,
+  "held": null,
+  "id": "S046",
+  "instruction": "",
+  "schema_version": 1,
+  "spec_hash": "10e5d5b6ce859071dadec4e2701033fb214ee5f96f52eff1f53209a8bbf991fb",
+  "updated_at": "2026-12-30T17:30:41.823223Z"
+}

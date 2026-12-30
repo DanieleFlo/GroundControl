@@ -1,0 +1,62 @@
+{
+  "answers": [
+    {
+      "neighbor_hash": "cebd332566b666923f3925add4ca8d1c693af1ffb75b29a7aa36644bd1e0c19e",
+      "neighbor_id": "S014",
+      "note": "Says exactly which axioms and sorry S014 refuses.",
+      "verdict": "refines"
+    },
+    {
+      "neighbor_hash": "db03bdcc677b3f1d475765b8b9f1068bd4bd21477efd3a80c519ae47a4ad1306",
+      "neighbor_id": "S029",
+      "note": "S068 rules axioms and incomplete proofs in Lean files; S029 rules the checks when a proof is created or a binding removed. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "1cad35de3b0af5957c80d501b459f808c47f7c6ec2a1de4247e3f68d638802c4",
+      "neighbor_id": "S020",
+      "note": "S068 rules axioms and incomplete proofs in Lean files; S020 rules what the inspection and coverage commands report. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "88c23c75e0f3fde4f021ccef690bd23c97f9af4b91901ca794ecddf1258b4dd7",
+      "neighbor_id": "S023",
+      "note": "S068 rules axioms and incomplete proofs in Lean files; S023 rules which specifications and proofs count as grounded. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "94f004de55a9b309a6e4084f6595cb77cf0e918edf68843c15ac1d38be78fafd",
+      "neighbor_id": "S002",
+      "note": "S068 rules axioms and incomplete proofs in Lean files; S002 rules when a verification run passes and updates the lockfile. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "5324d2a34f458ec9a7e2ec3f575438c8686bef19e43279536833f5b9011fa4c4",
+      "neighbor_id": "S026",
+      "note": "S068 rules axioms and incomplete proofs in Lean files; S026 rules what can be left out of coverage and why. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "3a6a4fd8708ab228eff9567ea7af334ce5555bffd5676132b9b74ef73b4a47d8",
+      "neighbor_id": "S031",
+      "note": "S068 rules axioms and incomplete proofs in Lean files; S031 rules the evidence that a linked test was really executed. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "3fd0b0717e25f38463acc883680f6212fb4e4a8074c6d9b7cca159475e79e901",
+      "neighbor_id": "S074",
+      "note": "S068 rules axioms and incomplete proofs in Lean files; S074 rules IDs of proofs and deleting a new node. No requirement of one changes the other.",
+      "verdict": "distinct"
+    }
+  ],
+  "approval_id": null,
+  "changing_ids": [],
+  "conflict_accepted": false,
+  "draft": false,
+  "held": null,
+  "id": "S068",
+  "instruction": "",
+  "schema_version": 1,
+  "spec_hash": "b7509307ec39c459ba2d944f88aa0fc2788830c68a0d88fe0312871d8178600c",
+  "updated_at": "2026-12-30T17:30:57.368667Z"
+}

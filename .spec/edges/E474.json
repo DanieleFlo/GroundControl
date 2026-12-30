@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-30T17:35:06.911110Z",
+  "id": "E474",
+  "origin": "declared",
+  "reason": "S053 says that an update waiting for approval keeps exit code 0. S059 asks for exit code 3, and so do S008 and the code.",
+  "revision": 1,
+  "source": "S059",
+  "target": "S053",
+  "type": "supersedes"
+}

@@ -1,0 +1,62 @@
+{
+  "answers": [
+    {
+      "neighbor_hash": "b044fbe456bab726816e504b45ec7284c8ee4828ad3709af1eabc41a9340d836",
+      "neighbor_id": "S015",
+      "note": "S065 rules the table of outcomes; S015 rules which layer may hold rules and storage access. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "370b9816df06a4b24ececb4950bc6729764b9f58dc0f2e006388d8b579a28681",
+      "neighbor_id": "S008",
+      "note": "Turns the exit codes of S008 into one table for CLI and dashboard.",
+      "verdict": "refines"
+    },
+    {
+      "neighbor_hash": "223b96e84b6a7a374cccc18441f54105187821b381d66bdedf3f63353cca3c82",
+      "neighbor_id": "S064",
+      "note": "S065 rules the table of outcomes; S064 rules the catalog of button actions. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "ffbd9b01d11e45a0322eafc31bb2523b706714a5390dd86a32c2a938f65c8469",
+      "neighbor_id": "S048",
+      "note": "S065 rules the table of outcomes; S048 rules the internal structure of the navigation shell. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "1230f032e43fecbb0a87b7569a6ebb670df457c545e46dc0fd8312c508760a29",
+      "neighbor_id": "S056",
+      "note": "The code 4 of a failed run is the verification outcome of the table.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "09c2a218f40e338e6e3f0c12f426398d84adc6063a9423d593794f7ae3c899b9",
+      "neighbor_id": "S027",
+      "note": "S065 rules the table of outcomes; S027 rules the fields that a specification must have. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "2f606a1c1a10e68717fe479efe8c140718d1ddf8402d1b59ca70bbcc579e8eb5",
+      "neighbor_id": "S051",
+      "note": "S065 rules the table of outcomes; S051 rules the same look for the same interaction. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "1cad35de3b0af5957c80d501b459f808c47f7c6ec2a1de4247e3f68d638802c4",
+      "neighbor_id": "S020",
+      "note": "S065 rules the table of outcomes; S020 rules what the inspection and coverage commands report. No requirement of one changes the other.",
+      "verdict": "distinct"
+    }
+  ],
+  "approval_id": null,
+  "changing_ids": [],
+  "conflict_accepted": false,
+  "draft": false,
+  "held": null,
+  "id": "S065",
+  "instruction": "",
+  "schema_version": 1,
+  "spec_hash": "72feaf2782ef719b56dc695d22ce64686053ba8d33a6519a5ec80817a8cfb66b",
+  "updated_at": "2026-12-30T17:30:55.190151Z"
+}

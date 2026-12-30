@@ -1,0 +1,62 @@
+{
+  "answers": [
+    {
+      "neighbor_hash": "6649857defcb414addac140eb54bac2dd928fc69ddd5f43a6b36d5624ac5acb7",
+      "neighbor_id": "S047",
+      "note": "S071 says where the evidence of S047 is written now, in the Todo plan.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "405df747241ec60e21a32e34781d30a739eee91b00f68ce58923493d67226f6c",
+      "neighbor_id": "S059",
+      "note": "S071 rules the wording of the feature workflow; S059 rules the exit code of an update that waits for approval. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "e92ac91b371229abf859f314575b67a5a1fa8688aaab9cd968fc773174d2c452",
+      "neighbor_id": "S013",
+      "note": "S071 rules the wording of the feature workflow; S013 rules the gates of historical workflow tasks. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "2e5fc0149e33e94dbdc5cb54ca8d3b18abed594c6f7b3938fe3e23c7d2a65f34",
+      "neighbor_id": "S025",
+      "note": "S071 rules the wording of the feature workflow; S025 rules the listing of historical tasks. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "211048f318cf094a7d3903920042733f1bd5e3959ab51f3764ea9c5c9e5f678e",
+      "neighbor_id": "S062",
+      "note": "S071 rules the wording of the feature workflow; S062 rules keeping the browser scripts aligned. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "b3dccb3fd3a9290f66a3f7e4869f8ac80116968d407adcf3d8bea46c7786b108",
+      "neighbor_id": "S044",
+      "note": "S071 rules the wording of the feature workflow; S044 rules Todos, their plans, media and pages. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "362de3519a4b2e630a1d57a15f8e513375def077109191eacf01b4fbd0174e84",
+      "neighbor_id": "S022",
+      "note": "S071 rules the wording of the feature workflow; S022 rules how an agent sends a suggestion and what its approval creates. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "1230f032e43fecbb0a87b7569a6ebb670df457c545e46dc0fd8312c508760a29",
+      "neighbor_id": "S056",
+      "note": "S071 rules the wording of the feature workflow; S056 rules the exit code of a failed run. No requirement of one changes the other.",
+      "verdict": "distinct"
+    }
+  ],
+  "approval_id": null,
+  "changing_ids": [],
+  "conflict_accepted": false,
+  "draft": false,
+  "held": null,
+  "id": "S071",
+  "instruction": "",
+  "schema_version": 1,
+  "spec_hash": "48eb50fb2001ad7e3a5532cd79e0e399863e58a1c68df5dec784fb25925c3dcc",
+  "updated_at": "2026-12-30T17:30:59.405460Z"
+}

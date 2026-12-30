@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-30T17:30:16.977900Z",
+  "id": "E463",
+  "origin": "declared",
+  "reason": "The default provider named here is the local model of S073.",
+  "revision": 1,
+  "source": "S009",
+  "target": "S073",
+  "type": "depends_on"
+}

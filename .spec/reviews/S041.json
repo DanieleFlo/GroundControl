@@ -1,0 +1,74 @@
+{
+  "answers": [
+    {
+      "neighbor_hash": "94f004de55a9b309a6e4084f6595cb77cf0e918edf68843c15ac1d38be78fafd",
+      "neighbor_id": "S002",
+      "note": "S041 rules recognizing a pytest command; S002 rules when a verification run passes and updates the lockfile. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "cebd332566b666923f3925add4ca8d1c693af1ffb75b29a7aa36644bd1e0c19e",
+      "neighbor_id": "S014",
+      "note": "S041 rules recognizing a pytest command; S014 rules how Lean proofs are tracked apart from code conformance. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "d305c2ce24422d98c0b34d983be657367aa65968f2e604f7eed0dc0fd6ed24bb",
+      "neighbor_id": "S036",
+      "note": "S041 rules recognizing a pytest command; S036 rules retries when Windows locks a file. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "aa7501d8653481d3cb1a4fa006568ec5c6b27eeb96c9ed0448b5f411266bdcdd",
+      "neighbor_id": "S070",
+      "note": "S041 rules recognizing a pytest command; S070 rules separate codes for complexity and traceability. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "3a6a4fd8708ab228eff9567ea7af334ce5555bffd5676132b9b74ef73b4a47d8",
+      "neighbor_id": "S031",
+      "note": "S041 makes the evidence available and S031 judges it.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "1cad35de3b0af5957c80d501b459f808c47f7c6ec2a1de4247e3f68d638802c4",
+      "neighbor_id": "S020",
+      "note": "S041 rules recognizing a pytest command; S020 rules what the inspection and coverage commands report. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "d04e51f667ddbeb74e7deed02b3f6fd852221287f6c666cba3e5096684545107",
+      "neighbor_id": "S016",
+      "note": "S041 rules recognizing a pytest command; S016 rules the quality checks of this repository. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "39bd13254c8de5a159412ee4d18d536d4ffc97b90112b0dd9a88501214f284d0",
+      "neighbor_id": "S038",
+      "note": "S041 rules recognizing a pytest command; S038 rules clauses lost while a specification is migrated. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "09c2a218f40e338e6e3f0c12f426398d84adc6063a9423d593794f7ae3c899b9",
+      "neighbor_id": "S027",
+      "note": "S041 rules recognizing a pytest command; S027 rules the fields that a specification must have. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "88c23c75e0f3fde4f021ccef690bd23c97f9af4b91901ca794ecddf1258b4dd7",
+      "neighbor_id": "S023",
+      "note": "S041 rules recognizing a pytest command; S023 rules which specifications and proofs count as grounded. No requirement of one changes the other.",
+      "verdict": "distinct"
+    }
+  ],
+  "approval_id": null,
+  "changing_ids": [],
+  "conflict_accepted": false,
+  "draft": false,
+  "held": null,
+  "id": "S041",
+  "instruction": "",
+  "schema_version": 1,
+  "spec_hash": "2a8752d636907421d62f4c66a89ea14b1b82fc095e0680718af0c30b2b39b12a",
+  "updated_at": "2026-12-30T17:30:36.712661Z"
+}

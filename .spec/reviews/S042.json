@@ -1,0 +1,116 @@
+{
+  "answers": [
+    {
+      "neighbor_hash": "370b9816df06a4b24ececb4950bc6729764b9f58dc0f2e006388d8b579a28681",
+      "neighbor_id": "S008",
+      "note": "S042 rules custom folders and the protection of AGENTS.md; S008 rules the envelope, options and exit codes of the CLI. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "1cad35de3b0af5957c80d501b459f808c47f7c6ec2a1de4247e3f68d638802c4",
+      "neighbor_id": "S020",
+      "note": "S042 rules custom folders and the protection of AGENTS.md; S020 rules what the inspection and coverage commands report. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "362de3519a4b2e630a1d57a15f8e513375def077109191eacf01b4fbd0174e84",
+      "neighbor_id": "S022",
+      "note": "S042 rules custom folders and the protection of AGENTS.md; S022 rules how an agent sends a suggestion and what its approval creates. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "83be55e6369491beb792096d683a0210e035eb3ad753d4d57b1aabdcc975050a",
+      "neighbor_id": "S055",
+      "note": "S042 rules custom folders and the protection of AGENTS.md; S055 rules patterns that Windows must not expand. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "1230f032e43fecbb0a87b7569a6ebb670df457c545e46dc0fd8312c508760a29",
+      "neighbor_id": "S056",
+      "note": "S042 rules custom folders and the protection of AGENTS.md; S056 rules the exit code of a failed run. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "b607afee3aeb4bcb95ede95029943fff973efbf86b80b0065f9b05d35b6f0577",
+      "neighbor_id": "S057",
+      "note": "S042 rules custom folders and the protection of AGENTS.md; S057 rules the entry point of the console scripts. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "da9a519ed59180562ed08ff1fd21a2a4e3f0548a16880cc53d1f1b59fbec4c2b",
+      "neighbor_id": "S018",
+      "note": "S042 rules custom folders and the protection of AGENTS.md; S018 rules atomic files, snapshots and the search index. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "e1af07da1f01c3cef37855b0c5d7eef2b2d52795b98a1ec057cf2b20d2193af5",
+      "neighbor_id": "S024",
+      "note": "S042 rules custom folders and the protection of AGENTS.md; S024 rules the prefix of task IDs. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "59d8ed4e6a1f616bbcaf4512a55807ff3c1cc472fc264ee7ab6dc8572871fb99",
+      "neighbor_id": "S030",
+      "note": "S042 rules custom folders and the protection of AGENTS.md; S030 rules the digest of the test inputs. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "d305c2ce24422d98c0b34d983be657367aa65968f2e604f7eed0dc0fd6ed24bb",
+      "neighbor_id": "S036",
+      "note": "S042 rules custom folders and the protection of AGENTS.md; S036 rules retries when Windows locks a file. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "5b85dd258b1d77a6692aec6b6e8fbcea36689feab99e53c3362b62a5ec466732",
+      "neighbor_id": "S037",
+      "note": "S042 rules custom folders and the protection of AGENTS.md; S037 rules hashes that ignore line endings. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "5331f683d896e491b85186cb6085b1e4d03d214793516c9d5957e29c25f0d61f",
+      "neighbor_id": "S028",
+      "note": "Adds custom folders and the opt-out for AGENTS.md to the setup of S028.",
+      "verdict": "refines"
+    },
+    {
+      "neighbor_hash": "7351c1a2b89ad8425b5517b3ea1f705c9a8512e8c654709c0ab9a8b181ec3c52",
+      "neighbor_id": "S011",
+      "note": "Compilation updates AGENTS.md unless the project keeps it by hand, the exception that S042 adds.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "5324d2a34f458ec9a7e2ec3f575438c8686bef19e43279536833f5b9011fa4c4",
+      "neighbor_id": "S026",
+      "note": "S042 rules custom folders and the protection of AGENTS.md; S026 rules what can be left out of coverage and why. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "4b6efcdf06eb97be2a77a5b8890d27954b9266c3f2ff7d4e71b5c0a005bec864",
+      "neighbor_id": "S063",
+      "note": "S042 rules custom folders and the protection of AGENTS.md; S063 rules managing the skills of a project. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "da1aa3d750e8eb64f65d076ca1ca04a41863c76c34926bd6a763328b4942b780",
+      "neighbor_id": "S001",
+      "note": "S042 rules custom folders and the protection of AGENTS.md; S001 rules the language of the repository. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "2e5fc0149e33e94dbdc5cb54ca8d3b18abed594c6f7b3938fe3e23c7d2a65f34",
+      "neighbor_id": "S025",
+      "note": "S042 rules custom folders and the protection of AGENTS.md; S025 rules the listing of historical tasks. No requirement of one changes the other.",
+      "verdict": "distinct"
+    }
+  ],
+  "approval_id": null,
+  "changing_ids": [],
+  "conflict_accepted": false,
+  "draft": false,
+  "held": null,
+  "id": "S042",
+  "instruction": "",
+  "schema_version": 1,
+  "spec_hash": "d5f14b20153daa030d976694b9a3aad4cb260614a107602d92288f0b10c68464",
+  "updated_at": "2026-12-30T17:30:37.323947Z"
+}

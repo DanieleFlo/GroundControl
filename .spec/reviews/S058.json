@@ -1,0 +1,62 @@
+{
+  "answers": [
+    {
+      "neighbor_hash": "234b9fcf9b96d086817bef419bc1d2b300c5e894be210d968a3f2209b5e65208",
+      "neighbor_id": "S010",
+      "note": "Chooses the color space of the mixed tokens that S010 asks for.",
+      "verdict": "refines"
+    },
+    {
+      "neighbor_hash": "d5d5cf396e0fc44ff4265ac12e955aaed41ba4de1be59e5e91b4daa41ca40ba4",
+      "neighbor_id": "S012",
+      "note": "The audit mixes colors in the space that the stylesheet declares.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "6649857defcb414addac140eb54bac2dd928fc69ddd5f43a6b36d5624ac5acb7",
+      "neighbor_id": "S047",
+      "note": "S058 rules the color space of the mixed tokens; S047 rules browser evidence of a failing scenario. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "10e5d5b6ce859071dadec4e2701033fb214ee5f96f52eff1f53209a8bbf991fb",
+      "neighbor_id": "S046",
+      "note": "S058 rules the color space of the mixed tokens; S046 rules the record of a failed wiki compilation. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "8b58257a90fd6fd80c90193f0f0ff71d67963c7c002283fc1056f8b0d09c8b5c",
+      "neighbor_id": "S045",
+      "note": "S058 rules the color space of the mixed tokens; S045 rules UTF-8 output on Windows. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "ffbd9b01d11e45a0322eafc31bb2523b706714a5390dd86a32c2a938f65c8469",
+      "neighbor_id": "S048",
+      "note": "S058 rules the color space of the mixed tokens; S048 rules the internal structure of the navigation shell. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "5b85dd258b1d77a6692aec6b6e8fbcea36689feab99e53c3362b62a5ec466732",
+      "neighbor_id": "S037",
+      "note": "S058 rules the color space of the mixed tokens; S037 rules hashes that ignore line endings. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "211048f318cf094a7d3903920042733f1bd5e3959ab51f3764ea9c5c9e5f678e",
+      "neighbor_id": "S062",
+      "note": "S058 rules the color space of the mixed tokens; S062 rules keeping the browser scripts aligned. No requirement of one changes the other.",
+      "verdict": "distinct"
+    }
+  ],
+  "approval_id": null,
+  "changing_ids": [],
+  "conflict_accepted": false,
+  "draft": false,
+  "held": null,
+  "id": "S058",
+  "instruction": "",
+  "schema_version": 1,
+  "spec_hash": "bcb8f8a247c8cef380e8afb601f3852d82a64821139e9e61316bf4238dcec303",
+  "updated_at": "2026-12-30T17:30:50.102300Z"
+}

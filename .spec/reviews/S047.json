@@ -1,0 +1,110 @@
+{
+  "answers": [
+    {
+      "neighbor_hash": "48eb50fb2001ad7e3a5532cd79e0e399863e58a1c68df5dec784fb25925c3dcc",
+      "neighbor_id": "S071",
+      "note": "S071 says where the evidence of S047 is written now, in the Todo plan.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "af523f1e927658ea5c337ab4edc3333069a14523e9b60877ba9ee74d6b2b4b72",
+      "neighbor_id": "S017",
+      "note": "S047 rules browser evidence of a failing scenario; S017 rules the validated models and their stable JSON. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "075e7dd0a24c398de234ad84a55b11b36db22fd20ac275cb5a1ec96b5183ee81",
+      "neighbor_id": "S021",
+      "note": "S047 rules browser evidence of a failing scenario; S021 rules where personal preferences are kept. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "5324d2a34f458ec9a7e2ec3f575438c8686bef19e43279536833f5b9011fa4c4",
+      "neighbor_id": "S026",
+      "note": "S047 rules browser evidence of a failing scenario; S026 rules what can be left out of coverage and why. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "cc929dd131f690ef77862180cc0a9eef7f785b04cb618a99fba742204cc7262b",
+      "neighbor_id": "S075",
+      "note": "S047 rules browser evidence of a failing scenario; S075 rules the comparison with close specifications. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "e92ac91b371229abf859f314575b67a5a1fa8688aaab9cd968fc773174d2c452",
+      "neighbor_id": "S013",
+      "note": "S047 rules browser evidence of a failing scenario; S013 rules the gates of historical workflow tasks. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "364f53e94ac90d7c6ea77733818b4ef1a6a2dc578bbcb664d8a8e8b381b23dcf",
+      "neighbor_id": "S034",
+      "note": "S047 rules browser evidence of a failing scenario; S034 rules recording a requirement that changes during the work. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "bfb31dc600b4c32d962b530fc8e567c2621690931a6283e4d4ef747273488bba",
+      "neighbor_id": "S035",
+      "note": "S047 rules browser evidence of a failing scenario; S035 rules proposing and activating a task. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "e2ada8fb17e0402adc7ae2f4de3cb7a2eb40b8cdba078c2bbaca2b7fab1bc569",
+      "neighbor_id": "S007",
+      "note": "S047 rules browser evidence of a failing scenario; S007 rules what the dashboard shows and how it stays live. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "2e5fc0149e33e94dbdc5cb54ca8d3b18abed594c6f7b3938fe3e23c7d2a65f34",
+      "neighbor_id": "S025",
+      "note": "S047 rules browser evidence of a failing scenario; S025 rules the listing of historical tasks. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "10e5d5b6ce859071dadec4e2701033fb214ee5f96f52eff1f53209a8bbf991fb",
+      "neighbor_id": "S046",
+      "note": "S047 rules browser evidence of a failing scenario; S046 rules the record of a failed wiki compilation. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "3a6a4fd8708ab228eff9567ea7af334ce5555bffd5676132b9b74ef73b4a47d8",
+      "neighbor_id": "S031",
+      "note": "S047 rules browser evidence of a failing scenario; S031 rules the evidence that a linked test was really executed. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "234b9fcf9b96d086817bef419bc1d2b300c5e894be210d968a3f2209b5e65208",
+      "neighbor_id": "S010",
+      "note": "S047 rules browser evidence of a failing scenario; S010 rules the structure of the stylesheets. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "1cad35de3b0af5957c80d501b459f808c47f7c6ec2a1de4247e3f68d638802c4",
+      "neighbor_id": "S020",
+      "note": "S047 rules browser evidence of a failing scenario; S020 rules what the inspection and coverage commands report. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "362de3519a4b2e630a1d57a15f8e513375def077109191eacf01b4fbd0174e84",
+      "neighbor_id": "S022",
+      "note": "S047 rules browser evidence of a failing scenario; S022 rules how an agent sends a suggestion and what its approval creates. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "b15dfd67ced6c3a8a3af4873139779172d690c8734f1d237158ab93aaa567ee7",
+      "neighbor_id": "S004",
+      "note": "S047 rules browser evidence of a failing scenario; S004 rules how a binding finds a symbol and previews its source. No requirement of one changes the other.",
+      "verdict": "distinct"
+    }
+  ],
+  "approval_id": null,
+  "changing_ids": [],
+  "conflict_accepted": false,
+  "draft": false,
+  "held": null,
+  "id": "S047",
+  "instruction": "",
+  "schema_version": 1,
+  "spec_hash": "6649857defcb414addac140eb54bac2dd928fc69ddd5f43a6b36d5624ac5acb7",
+  "updated_at": "2026-12-30T17:30:42.382076Z"
+}

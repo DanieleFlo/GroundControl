@@ -1,0 +1,68 @@
+{
+  "answers": [
+    {
+      "neighbor_hash": "beccb7199107570f717072e215303080941735cc98ee90963a6a3a9a92247146",
+      "neighbor_id": "S050",
+      "note": "S028 rules what the first setup writes and never overwrites; S050 rules running the checks without the uv cache. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "4b6efcdf06eb97be2a77a5b8890d27954b9266c3f2ff7d4e71b5c0a005bec864",
+      "neighbor_id": "S063",
+      "note": "S028 rules what the first setup writes and never overwrites; S063 rules managing the skills of a project. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "d5f14b20153daa030d976694b9a3aad4cb260614a107602d92288f0b10c68464",
+      "neighbor_id": "S042",
+      "note": "S042 builds on this one. Adds custom folders and the opt-out for AGENTS.md to the setup of S028.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "370b9816df06a4b24ececb4950bc6729764b9f58dc0f2e006388d8b579a28681",
+      "neighbor_id": "S008",
+      "note": "S028 rules what the first setup writes and never overwrites; S008 rules the envelope, options and exit codes of the CLI. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "5324d2a34f458ec9a7e2ec3f575438c8686bef19e43279536833f5b9011fa4c4",
+      "neighbor_id": "S026",
+      "note": "S028 rules what the first setup writes and never overwrites; S026 rules what can be left out of coverage and why. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "09c2a218f40e338e6e3f0c12f426398d84adc6063a9423d593794f7ae3c899b9",
+      "neighbor_id": "S027",
+      "note": "S028 rules what the first setup writes and never overwrites; S027 rules the fields that a specification must have. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "da9a519ed59180562ed08ff1fd21a2a4e3f0548a16880cc53d1f1b59fbec4c2b",
+      "neighbor_id": "S018",
+      "note": "S028 rules what the first setup writes and never overwrites; S018 rules atomic files, snapshots and the search index. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "362de3519a4b2e630a1d57a15f8e513375def077109191eacf01b4fbd0174e84",
+      "neighbor_id": "S022",
+      "note": "S028 rules what the first setup writes and never overwrites; S022 rules how an agent sends a suggestion and what its approval creates. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "e2ada8fb17e0402adc7ae2f4de3cb7a2eb40b8cdba078c2bbaca2b7fab1bc569",
+      "neighbor_id": "S007",
+      "note": "S028 rules what the first setup writes and never overwrites; S007 rules what the dashboard shows and how it stays live. No requirement of one changes the other.",
+      "verdict": "distinct"
+    }
+  ],
+  "approval_id": null,
+  "changing_ids": [],
+  "conflict_accepted": false,
+  "draft": false,
+  "held": null,
+  "id": "S028",
+  "instruction": "",
+  "schema_version": 1,
+  "spec_hash": "5331f683d896e491b85186cb6085b1e4d03d214793516c9d5957e29c25f0d61f",
+  "updated_at": "2026-12-30T17:30:29.968290Z"
+}

@@ -1,0 +1,62 @@
+{
+  "answers": [
+    {
+      "neighbor_hash": "d04e51f667ddbeb74e7deed02b3f6fd852221287f6c666cba3e5096684545107",
+      "neighbor_id": "S016",
+      "note": "S001 rules the language of the repository; S016 rules the quality checks of this repository. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "d5f14b20153daa030d976694b9a3aad4cb260614a107602d92288f0b10c68464",
+      "neighbor_id": "S042",
+      "note": "S001 rules the language of the repository; S042 rules custom folders and the protection of AGENTS.md. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "b044fbe456bab726816e504b45ec7284c8ee4828ad3709af1eabc41a9340d836",
+      "neighbor_id": "S015",
+      "note": "S001 rules the language of the repository; S015 rules which layer may hold rules and storage access. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "1cad35de3b0af5957c80d501b459f808c47f7c6ec2a1de4247e3f68d638802c4",
+      "neighbor_id": "S020",
+      "note": "S001 rules the language of the repository; S020 rules what the inspection and coverage commands report. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "09c2a218f40e338e6e3f0c12f426398d84adc6063a9423d593794f7ae3c899b9",
+      "neighbor_id": "S027",
+      "note": "S001 rules the language of the repository; S027 rules the fields that a specification must have. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "7351c1a2b89ad8425b5517b3ea1f705c9a8512e8c654709c0ab9a8b181ec3c52",
+      "neighbor_id": "S011",
+      "note": "S001 rules the language of the repository; S011 rules how the wiki is written, compiled and read. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "370b9816df06a4b24ececb4950bc6729764b9f58dc0f2e006388d8b579a28681",
+      "neighbor_id": "S008",
+      "note": "S001 rules the language of the repository; S008 rules the envelope, options and exit codes of the CLI. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "cebd332566b666923f3925add4ca8d1c693af1ffb75b29a7aa36644bd1e0c19e",
+      "neighbor_id": "S014",
+      "note": "S001 rules the language of the repository; S014 rules how Lean proofs are tracked apart from code conformance. No requirement of one changes the other.",
+      "verdict": "distinct"
+    }
+  ],
+  "approval_id": null,
+  "changing_ids": [],
+  "conflict_accepted": false,
+  "draft": false,
+  "held": null,
+  "id": "S001",
+  "instruction": "",
+  "schema_version": 1,
+  "spec_hash": "da1aa3d750e8eb64f65d076ca1ca04a41863c76c34926bd6a763328b4942b780",
+  "updated_at": "2026-12-30T17:30:09.522105Z"
+}

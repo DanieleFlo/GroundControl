@@ -1,0 +1,74 @@
+{
+  "answers": [
+    {
+      "neighbor_hash": "94f004de55a9b309a6e4084f6595cb77cf0e918edf68843c15ac1d38be78fafd",
+      "neighbor_id": "S002",
+      "note": "S002 builds on this one. A run fails when the hierarchy of S003 is broken.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "88c23c75e0f3fde4f021ccef690bd23c97f9af4b91901ca794ecddf1258b4dd7",
+      "neighbor_id": "S023",
+      "note": "Both ask every specification to reach code; S023 adds drafts, levels and Lean. Same behavior, no contradiction.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "c50f5847913a52268aa4496c018173b370cbdc4978ed2f95e828e3ed39540a9c",
+      "neighbor_id": "S069",
+      "note": "S003 rules the shape of the hierarchy and the inheritance of policies; S069 rules removing a parent link that protects others. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "fa132a70340015efa880ea0d6a463718356e256ebf8b0e1b0380bde09a402d8c",
+      "neighbor_id": "S033",
+      "note": "S003 rules the shape of the hierarchy and the inheritance of policies; S033 rules keeping slow reads away from the event loop. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "db03bdcc677b3f1d475765b8b9f1068bd4bd21477efd3a80c519ae47a4ad1306",
+      "neighbor_id": "S029",
+      "note": "S003 rules the shape of the hierarchy and the inheritance of policies; S029 rules the checks when a proof is created or a binding removed. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "b044fbe456bab726816e504b45ec7284c8ee4828ad3709af1eabc41a9340d836",
+      "neighbor_id": "S015",
+      "note": "S003 rules the shape of the hierarchy and the inheritance of policies; S015 rules which layer may hold rules and storage access. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "cebd332566b666923f3925add4ca8d1c693af1ffb75b29a7aa36644bd1e0c19e",
+      "neighbor_id": "S014",
+      "note": "S003 rules the shape of the hierarchy and the inheritance of policies; S014 rules how Lean proofs are tracked apart from code conformance. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "362de3519a4b2e630a1d57a15f8e513375def077109191eacf01b4fbd0174e84",
+      "neighbor_id": "S022",
+      "note": "S003 rules the shape of the hierarchy and the inheritance of policies; S022 rules how an agent sends a suggestion and what its approval creates. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "fdd2d5f69b583a6efa52e5d0701b7ea2ccdf496b12154d099c55d806bf95d085",
+      "neighbor_id": "S066",
+      "note": "S003 rules the shape of the hierarchy and the inheritance of policies; S066 rules link checks before a proof is saved. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "97a2bac1413454fd482c3d19f770d39fc98308061614c6645a94caabb513a0ab",
+      "neighbor_id": "S005",
+      "note": "S003 rules the shape of the hierarchy and the inheritance of policies; S005 rules how the user decides about a request. No requirement of one changes the other.",
+      "verdict": "distinct"
+    }
+  ],
+  "approval_id": null,
+  "changing_ids": [],
+  "conflict_accepted": false,
+  "draft": false,
+  "held": null,
+  "id": "S003",
+  "instruction": "",
+  "schema_version": 1,
+  "spec_hash": "4fd031739e14785b81bbb0a45a28f0bd7edc3d9de77e0c986a391bc0bb539fe9",
+  "updated_at": "2026-12-30T17:30:11.020839Z"
+}

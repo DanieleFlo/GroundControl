@@ -1,0 +1,62 @@
+{
+  "answers": [
+    {
+      "neighbor_hash": "e2ada8fb17e0402adc7ae2f4de3cb7a2eb40b8cdba078c2bbaca2b7fab1bc569",
+      "neighbor_id": "S007",
+      "note": "Details the settings pages that S007 names.",
+      "verdict": "refines"
+    },
+    {
+      "neighbor_hash": "075e7dd0a24c398de234ad84a55b11b36db22fd20ac275cb5a1ec96b5183ee81",
+      "neighbor_id": "S021",
+      "note": "S021 stores the preferences and S072 shows them; both keep them usable in read-only mode.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "a406a8f4f41b4622052cc73b6a15fc24f96f966cb49ab50be6b100eb98677767",
+      "neighbor_id": "S054",
+      "note": "The flow prompts are on the prompts page, and favorites are the exception that S072 names.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "97a2bac1413454fd482c3d19f770d39fc98308061614c6645a94caabb513a0ab",
+      "neighbor_id": "S005",
+      "note": "S072 rules the settings pages; S005 rules how the user decides about a request. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "b3dccb3fd3a9290f66a3f7e4869f8ac80116968d407adcf3d8bea46c7786b108",
+      "neighbor_id": "S044",
+      "note": "The prompts named by S044 are edited on the page that S072 defines.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "223b96e84b6a7a374cccc18441f54105187821b381d66bdedf3f63353cca3c82",
+      "neighbor_id": "S064",
+      "note": "S072 rules the settings pages; S064 rules the catalog of button actions. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "a1653e3a30a4ed647375ab1e0faa1164a3b42ece2c297fb4a852972128ec0888",
+      "neighbor_id": "S067",
+      "note": "The limit changes only on its own page, as S072 says, and the dialog shows the effect before saving.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "cc929dd131f690ef77862180cc0a9eef7f785b04cb618a99fba742204cc7262b",
+      "neighbor_id": "S075",
+      "note": "S072 rules the settings pages; S075 rules the comparison with close specifications. No requirement of one changes the other.",
+      "verdict": "distinct"
+    }
+  ],
+  "approval_id": null,
+  "changing_ids": [],
+  "conflict_accepted": false,
+  "draft": false,
+  "held": null,
+  "id": "S072",
+  "instruction": "",
+  "schema_version": 1,
+  "spec_hash": "23b4f6ee0ae8553daa05f6acd24c2d1a65968292fa02a584893864a881b82b00",
+  "updated_at": "2026-12-30T17:31:00.869926Z"
+}

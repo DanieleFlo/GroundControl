@@ -1,0 +1,92 @@
+{
+  "answers": [
+    {
+      "neighbor_hash": "1e24239c97213bb12d4c9af2601925d853f685bc871d8f163216808f5c094692",
+      "neighbor_id": "S019",
+      "note": "S019 builds on this one. Revisions and renderings use the models of S017.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "09c2a218f40e338e6e3f0c12f426398d84adc6063a9423d593794f7ae3c899b9",
+      "neighbor_id": "S027",
+      "note": "S027 builds on this one. The payload rules extend the models of S017.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "075e7dd0a24c398de234ad84a55b11b36db22fd20ac275cb5a1ec96b5183ee81",
+      "neighbor_id": "S021",
+      "note": "S017 rules the validated models and their stable JSON; S021 rules where personal preferences are kept. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "5324d2a34f458ec9a7e2ec3f575438c8686bef19e43279536833f5b9011fa4c4",
+      "neighbor_id": "S026",
+      "note": "S017 rules the validated models and their stable JSON; S026 rules what can be left out of coverage and why. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "6649857defcb414addac140eb54bac2dd928fc69ddd5f43a6b36d5624ac5acb7",
+      "neighbor_id": "S047",
+      "note": "S017 rules the validated models and their stable JSON; S047 rules browser evidence of a failing scenario. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "cc929dd131f690ef77862180cc0a9eef7f785b04cb618a99fba742204cc7262b",
+      "neighbor_id": "S075",
+      "note": "S017 rules the validated models and their stable JSON; S075 rules the comparison with close specifications. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "da9a519ed59180562ed08ff1fd21a2a4e3f0548a16880cc53d1f1b59fbec4c2b",
+      "neighbor_id": "S018",
+      "note": "S017 rules the validated models and their stable JSON; S018 rules atomic files, snapshots and the search index. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "370b9816df06a4b24ececb4950bc6729764b9f58dc0f2e006388d8b579a28681",
+      "neighbor_id": "S008",
+      "note": "S017 rules the validated models and their stable JSON; S008 rules the envelope, options and exit codes of the CLI. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "72feaf2782ef719b56dc695d22ce64686053ba8d33a6519a5ec80817a8cfb66b",
+      "neighbor_id": "S065",
+      "note": "S017 rules the validated models and their stable JSON; S065 rules the table of outcomes. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "c46b23b48a37f41cbd77a05322ead1752c5c14a9810cddfe299905156e6b9fb9",
+      "neighbor_id": "S053",
+      "note": "S017 rules the validated models and their stable JSON; S053 rules wrapping a replacement payload. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "cebd332566b666923f3925add4ca8d1c693af1ffb75b29a7aa36644bd1e0c19e",
+      "neighbor_id": "S014",
+      "note": "S017 rules the validated models and their stable JSON; S014 rules how Lean proofs are tracked apart from code conformance. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "5b85dd258b1d77a6692aec6b6e8fbcea36689feab99e53c3362b62a5ec466732",
+      "neighbor_id": "S037",
+      "note": "S017 rules the validated models and their stable JSON; S037 rules hashes that ignore line endings. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "da1aa3d750e8eb64f65d076ca1ca04a41863c76c34926bd6a763328b4942b780",
+      "neighbor_id": "S001",
+      "note": "S017 rules the validated models and their stable JSON; S001 rules the language of the repository. No requirement of one changes the other.",
+      "verdict": "distinct"
+    }
+  ],
+  "approval_id": null,
+  "changing_ids": [],
+  "conflict_accepted": false,
+  "draft": false,
+  "held": null,
+  "id": "S017",
+  "instruction": "",
+  "schema_version": 1,
+  "spec_hash": "af523f1e927658ea5c337ab4edc3333069a14523e9b60877ba9ee74d6b2b4b72",
+  "updated_at": "2026-12-30T17:30:21.682634Z"
+}

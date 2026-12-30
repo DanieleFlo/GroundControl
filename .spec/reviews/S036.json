@@ -1,0 +1,98 @@
+{
+  "answers": [
+    {
+      "neighbor_hash": "94f004de55a9b309a6e4084f6595cb77cf0e918edf68843c15ac1d38be78fafd",
+      "neighbor_id": "S002",
+      "note": "S036 rules retries when Windows locks a file; S002 rules when a verification run passes and updates the lockfile. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "cebd332566b666923f3925add4ca8d1c693af1ffb75b29a7aa36644bd1e0c19e",
+      "neighbor_id": "S014",
+      "note": "S036 rules retries when Windows locks a file; S014 rules how Lean proofs are tracked apart from code conformance. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "2a8752d636907421d62f4c66a89ea14b1b82fc095e0680718af0c30b2b39b12a",
+      "neighbor_id": "S041",
+      "note": "S036 rules retries when Windows locks a file; S041 rules recognizing a pytest command. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "aa7501d8653481d3cb1a4fa006568ec5c6b27eeb96c9ed0448b5f411266bdcdd",
+      "neighbor_id": "S070",
+      "note": "S036 rules retries when Windows locks a file; S070 rules separate codes for complexity and traceability. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "da9a519ed59180562ed08ff1fd21a2a4e3f0548a16880cc53d1f1b59fbec4c2b",
+      "neighbor_id": "S018",
+      "note": "S036 rules retries when Windows locks a file; S018 rules atomic files, snapshots and the search index. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "e1af07da1f01c3cef37855b0c5d7eef2b2d52795b98a1ec057cf2b20d2193af5",
+      "neighbor_id": "S024",
+      "note": "S036 rules retries when Windows locks a file; S024 rules the prefix of task IDs. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "59d8ed4e6a1f616bbcaf4512a55807ff3c1cc472fc264ee7ab6dc8572871fb99",
+      "neighbor_id": "S030",
+      "note": "S036 rules retries when Windows locks a file; S030 rules the digest of the test inputs. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "5b85dd258b1d77a6692aec6b6e8fbcea36689feab99e53c3362b62a5ec466732",
+      "neighbor_id": "S037",
+      "note": "S036 rules retries when Windows locks a file; S037 rules hashes that ignore line endings. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "d5f14b20153daa030d976694b9a3aad4cb260614a107602d92288f0b10c68464",
+      "neighbor_id": "S042",
+      "note": "S036 rules retries when Windows locks a file; S042 rules custom folders and the protection of AGENTS.md. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "10e5d5b6ce859071dadec4e2701033fb214ee5f96f52eff1f53209a8bbf991fb",
+      "neighbor_id": "S046",
+      "note": "S036 rules retries when Windows locks a file; S046 rules the record of a failed wiki compilation. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "143120349f0bde180699b325ec20191c4f9c9ea12371b8b0af5cefbe81fc435c",
+      "neighbor_id": "S040",
+      "note": "S036 rules retries when Windows locks a file; S040 rules publishing wiki pages only when all are ready. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "8b58257a90fd6fd80c90193f0f0ff71d67963c7c002283fc1056f8b0d09c8b5c",
+      "neighbor_id": "S045",
+      "note": "S036 rules retries when Windows locks a file; S045 rules UTF-8 output on Windows. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "1cad35de3b0af5957c80d501b459f808c47f7c6ec2a1de4247e3f68d638802c4",
+      "neighbor_id": "S020",
+      "note": "S036 rules retries when Windows locks a file; S020 rules what the inspection and coverage commands report. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "3a6a4fd8708ab228eff9567ea7af334ce5555bffd5676132b9b74ef73b4a47d8",
+      "neighbor_id": "S031",
+      "note": "S036 rules retries when Windows locks a file; S031 rules the evidence that a linked test was really executed. No requirement of one changes the other.",
+      "verdict": "distinct"
+    }
+  ],
+  "approval_id": null,
+  "changing_ids": [],
+  "conflict_accepted": false,
+  "draft": false,
+  "held": null,
+  "id": "S036",
+  "instruction": "",
+  "schema_version": 1,
+  "spec_hash": "d305c2ce24422d98c0b34d983be657367aa65968f2e604f7eed0dc0fd6ed24bb",
+  "updated_at": "2026-12-30T17:30:34.281068Z"
+}

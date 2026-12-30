@@ -1,0 +1,134 @@
+{
+  "answers": [
+    {
+      "neighbor_hash": "97a2bac1413454fd482c3d19f770d39fc98308061614c6645a94caabb513a0ab",
+      "neighbor_id": "S005",
+      "note": "Exit code 3 stands for a request that waits in S005.",
+      "verdict": "depends"
+    },
+    {
+      "neighbor_hash": "b044fbe456bab726816e504b45ec7284c8ee4828ad3709af1eabc41a9340d836",
+      "neighbor_id": "S015",
+      "note": "S008 rules the envelope, options and exit codes of the CLI; S015 rules which layer may hold rules and storage access. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "88c23c75e0f3fde4f021ccef690bd23c97f9af4b91901ca794ecddf1258b4dd7",
+      "neighbor_id": "S023",
+      "note": "S008 rules the envelope, options and exit codes of the CLI; S023 rules which specifications and proofs count as grounded. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "09c2a218f40e338e6e3f0c12f426398d84adc6063a9423d593794f7ae3c899b9",
+      "neighbor_id": "S027",
+      "note": "S027 builds on this one. Refused input uses the validation exit code of S008.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "1230f032e43fecbb0a87b7569a6ebb670df457c545e46dc0fd8312c508760a29",
+      "neighbor_id": "S056",
+      "note": "S056 builds on this one. Applies exit code 4 of S008 to one command.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "405df747241ec60e21a32e34781d30a739eee91b00f68ce58923493d67226f6c",
+      "neighbor_id": "S059",
+      "note": "S059 builds on this one. Applies exit code 3 of S008 to one command.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "72feaf2782ef719b56dc695d22ce64686053ba8d33a6519a5ec80817a8cfb66b",
+      "neighbor_id": "S065",
+      "note": "S065 builds on this one. Turns the exit codes of S008 into one table for CLI and dashboard.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "1cad35de3b0af5957c80d501b459f808c47f7c6ec2a1de4247e3f68d638802c4",
+      "neighbor_id": "S020",
+      "note": "S008 rules the envelope, options and exit codes of the CLI; S020 rules what the inspection and coverage commands report. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "362de3519a4b2e630a1d57a15f8e513375def077109191eacf01b4fbd0174e84",
+      "neighbor_id": "S022",
+      "note": "S008 rules the envelope, options and exit codes of the CLI; S022 rules how an agent sends a suggestion and what its approval creates. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "d5f14b20153daa030d976694b9a3aad4cb260614a107602d92288f0b10c68464",
+      "neighbor_id": "S042",
+      "note": "S008 rules the envelope, options and exit codes of the CLI; S042 rules custom folders and the protection of AGENTS.md. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "83be55e6369491beb792096d683a0210e035eb3ad753d4d57b1aabdcc975050a",
+      "neighbor_id": "S055",
+      "note": "S008 rules the envelope, options and exit codes of the CLI; S055 rules patterns that Windows must not expand. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "b607afee3aeb4bcb95ede95029943fff973efbf86b80b0065f9b05d35b6f0577",
+      "neighbor_id": "S057",
+      "note": "S008 rules the envelope, options and exit codes of the CLI; S057 rules the entry point of the console scripts. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "db03bdcc677b3f1d475765b8b9f1068bd4bd21477efd3a80c519ae47a4ad1306",
+      "neighbor_id": "S029",
+      "note": "S008 rules the envelope, options and exit codes of the CLI; S029 rules the checks when a proof is created or a binding removed. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "c46b23b48a37f41cbd77a05322ead1752c5c14a9810cddfe299905156e6b9fb9",
+      "neighbor_id": "S053",
+      "note": "One wraps input and the other defines the envelope; the old sentence on exit codes is judged with S059.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "cc929dd131f690ef77862180cc0a9eef7f785b04cb618a99fba742204cc7262b",
+      "neighbor_id": "S075",
+      "note": "S008 rules the envelope, options and exit codes of the CLI; S075 rules the comparison with close specifications. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "8b58257a90fd6fd80c90193f0f0ff71d67963c7c002283fc1056f8b0d09c8b5c",
+      "neighbor_id": "S045",
+      "note": "S008 rules the envelope, options and exit codes of the CLI; S045 rules UTF-8 output on Windows. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "edc0430bd21e6b1fda5b6311f7839112bb8397b70b4b92d33c11656f319e8910",
+      "neighbor_id": "S006",
+      "note": "S008 rules the envelope, options and exit codes of the CLI; S006 rules which categories of change share the approval path. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "5331f683d896e491b85186cb6085b1e4d03d214793516c9d5957e29c25f0d61f",
+      "neighbor_id": "S028",
+      "note": "S008 rules the envelope, options and exit codes of the CLI; S028 rules what the first setup writes and never overwrites. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "e92ac91b371229abf859f314575b67a5a1fa8688aaab9cd968fc773174d2c452",
+      "neighbor_id": "S013",
+      "note": "S008 rules the envelope, options and exit codes of the CLI; S013 rules the gates of historical workflow tasks. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "5324d2a34f458ec9a7e2ec3f575438c8686bef19e43279536833f5b9011fa4c4",
+      "neighbor_id": "S026",
+      "note": "S008 rules the envelope, options and exit codes of the CLI; S026 rules what can be left out of coverage and why. No requirement of one changes the other.",
+      "verdict": "distinct"
+    }
+  ],
+  "approval_id": null,
+  "changing_ids": [],
+  "conflict_accepted": false,
+  "draft": false,
+  "held": null,
+  "id": "S008",
+  "instruction": "",
+  "schema_version": 1,
+  "spec_hash": "370b9816df06a4b24ececb4950bc6729764b9f58dc0f2e006388d8b579a28681",
+  "updated_at": "2026-12-30T17:30:16.100453Z"
+}

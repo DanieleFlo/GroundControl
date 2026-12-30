@@ -1,0 +1,80 @@
+{
+  "answers": [
+    {
+      "neighbor_hash": "370b9816df06a4b24ececb4950bc6729764b9f58dc0f2e006388d8b579a28681",
+      "neighbor_id": "S008",
+      "note": "Applies exit code 4 of S008 to one command.",
+      "verdict": "refines"
+    },
+    {
+      "neighbor_hash": "1cad35de3b0af5957c80d501b459f808c47f7c6ec2a1de4247e3f68d638802c4",
+      "neighbor_id": "S020",
+      "note": "S056 rules the exit code of a failed run; S020 rules what the inspection and coverage commands report. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "362de3519a4b2e630a1d57a15f8e513375def077109191eacf01b4fbd0174e84",
+      "neighbor_id": "S022",
+      "note": "S056 rules the exit code of a failed run; S022 rules how an agent sends a suggestion and what its approval creates. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "d5f14b20153daa030d976694b9a3aad4cb260614a107602d92288f0b10c68464",
+      "neighbor_id": "S042",
+      "note": "S056 rules the exit code of a failed run; S042 rules custom folders and the protection of AGENTS.md. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "83be55e6369491beb792096d683a0210e035eb3ad753d4d57b1aabdcc975050a",
+      "neighbor_id": "S055",
+      "note": "S056 rules the exit code of a failed run; S055 rules patterns that Windows must not expand. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "b607afee3aeb4bcb95ede95029943fff973efbf86b80b0065f9b05d35b6f0577",
+      "neighbor_id": "S057",
+      "note": "S056 rules the exit code of a failed run; S057 rules the entry point of the console scripts. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "72feaf2782ef719b56dc695d22ce64686053ba8d33a6519a5ec80817a8cfb66b",
+      "neighbor_id": "S065",
+      "note": "The code 4 of a failed run is the verification outcome of the table.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "405df747241ec60e21a32e34781d30a739eee91b00f68ce58923493d67226f6c",
+      "neighbor_id": "S059",
+      "note": "S056 rules the exit code of a failed run; S059 rules the exit code of an update that waits for approval. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "c0422224ba4b4f761038e12bac8fcbe99e092d8dae8cb43ca8765382bf07edbb",
+      "neighbor_id": "S060",
+      "note": "S056 rules the exit code of a failed run; S060 rules patches with unknown keys or no difference. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "94f004de55a9b309a6e4084f6595cb77cf0e918edf68843c15ac1d38be78fafd",
+      "neighbor_id": "S002",
+      "note": "S056 rules the exit code of a failed run; S002 rules when a verification run passes and updates the lockfile. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "48eb50fb2001ad7e3a5532cd79e0e399863e58a1c68df5dec784fb25925c3dcc",
+      "neighbor_id": "S071",
+      "note": "S056 rules the exit code of a failed run; S071 rules the wording of the feature workflow. No requirement of one changes the other.",
+      "verdict": "distinct"
+    }
+  ],
+  "approval_id": null,
+  "changing_ids": [],
+  "conflict_accepted": false,
+  "draft": false,
+  "held": null,
+  "id": "S056",
+  "instruction": "",
+  "schema_version": 1,
+  "spec_hash": "1230f032e43fecbb0a87b7569a6ebb670df457c545e46dc0fd8312c508760a29",
+  "updated_at": "2026-12-30T17:30:48.753102Z"
+}

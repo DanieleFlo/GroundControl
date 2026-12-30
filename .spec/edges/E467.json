@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-30T17:30:50.280600Z",
+  "id": "E467",
+  "origin": "declared",
+  "reason": "Chooses the color space of the mixed tokens that S010 asks for.",
+  "revision": 1,
+  "source": "S058",
+  "target": "S010",
+  "type": "refines"
+}

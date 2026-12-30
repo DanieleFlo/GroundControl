@@ -1,0 +1,86 @@
+{
+  "answers": [
+    {
+      "neighbor_hash": "1e24239c97213bb12d4c9af2601925d853f685bc871d8f163216808f5c094692",
+      "neighbor_id": "S019",
+      "note": "S038 rules clauses lost while a specification is migrated; S019 rules revisions, instructions and rendered documents. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "c0422224ba4b4f761038e12bac8fcbe99e092d8dae8cb43ca8765382bf07edbb",
+      "neighbor_id": "S060",
+      "note": "S038 rules clauses lost while a specification is migrated; S060 rules patches with unknown keys or no difference. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "fdd2d5f69b583a6efa52e5d0701b7ea2ccdf496b12154d099c55d806bf95d085",
+      "neighbor_id": "S066",
+      "note": "S038 rules clauses lost while a specification is migrated; S066 rules link checks before a proof is saved. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "c50f5847913a52268aa4496c018173b370cbdc4978ed2f95e828e3ed39540a9c",
+      "neighbor_id": "S069",
+      "note": "S038 rules clauses lost while a specification is migrated; S069 rules removing a parent link that protects others. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "3fd0b0717e25f38463acc883680f6212fb4e4a8074c6d9b7cca159475e79e901",
+      "neighbor_id": "S074",
+      "note": "S038 rules clauses lost while a specification is migrated; S074 rules IDs of proofs and deleting a new node. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "364f53e94ac90d7c6ea77733818b4ef1a6a2dc578bbcb664d8a8e8b381b23dcf",
+      "neighbor_id": "S034",
+      "note": "S038 rules clauses lost while a specification is migrated; S034 rules recording a requirement that changes during the work. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "09c2a218f40e338e6e3f0c12f426398d84adc6063a9423d593794f7ae3c899b9",
+      "neighbor_id": "S027",
+      "note": "S038 rules clauses lost while a specification is migrated; S027 rules the fields that a specification must have. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "3a6a4fd8708ab228eff9567ea7af334ce5555bffd5676132b9b74ef73b4a47d8",
+      "neighbor_id": "S031",
+      "note": "S038 rules clauses lost while a specification is migrated; S031 rules the evidence that a linked test was really executed. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "88c23c75e0f3fde4f021ccef690bd23c97f9af4b91901ca794ecddf1258b4dd7",
+      "neighbor_id": "S023",
+      "note": "S038 rules clauses lost while a specification is migrated; S023 rules which specifications and proofs count as grounded. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "1cad35de3b0af5957c80d501b459f808c47f7c6ec2a1de4247e3f68d638802c4",
+      "neighbor_id": "S020",
+      "note": "S038 rules clauses lost while a specification is migrated; S020 rules what the inspection and coverage commands report. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "2a8752d636907421d62f4c66a89ea14b1b82fc095e0680718af0c30b2b39b12a",
+      "neighbor_id": "S041",
+      "note": "S038 rules clauses lost while a specification is migrated; S041 rules recognizing a pytest command. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "c46b23b48a37f41cbd77a05322ead1752c5c14a9810cddfe299905156e6b9fb9",
+      "neighbor_id": "S053",
+      "note": "S038 rules clauses lost while a specification is migrated; S053 rules wrapping a replacement payload. No requirement of one changes the other.",
+      "verdict": "distinct"
+    }
+  ],
+  "approval_id": null,
+  "changing_ids": [],
+  "conflict_accepted": false,
+  "draft": false,
+  "held": null,
+  "id": "S038",
+  "instruction": "",
+  "schema_version": 1,
+  "spec_hash": "39bd13254c8de5a159412ee4d18d536d4ffc97b90112b0dd9a88501214f284d0",
+  "updated_at": "2026-12-30T17:30:35.448983Z"
+}

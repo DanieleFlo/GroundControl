@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-30T17:30:58.307768Z",
+  "id": "E469",
+  "origin": "declared",
+  "reason": "Extends the approval gate to a removal that would relax a policy.",
+  "revision": 1,
+  "source": "S069",
+  "target": "S005",
+  "type": "refines"
+}

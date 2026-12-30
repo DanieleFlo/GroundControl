@@ -1,0 +1,68 @@
+{
+  "answers": [
+    {
+      "neighbor_hash": "234b9fcf9b96d086817bef419bc1d2b300c5e894be210d968a3f2209b5e65208",
+      "neighbor_id": "S010",
+      "note": "Measures the tokens that S010 declares.",
+      "verdict": "depends"
+    },
+    {
+      "neighbor_hash": "e2ada8fb17e0402adc7ae2f4de3cb7a2eb40b8cdba078c2bbaca2b7fab1bc569",
+      "neighbor_id": "S007",
+      "note": "S012 rules the contrast that colors must reach; S007 rules what the dashboard shows and how it stays live. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "075e7dd0a24c398de234ad84a55b11b36db22fd20ac275cb5a1ec96b5183ee81",
+      "neighbor_id": "S021",
+      "note": "S021 builds on this one. Both themes stored here must reach the contrast of S012.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "bcb8f8a247c8cef380e8afb601f3852d82a64821139e9e61316bf4238dcec303",
+      "neighbor_id": "S058",
+      "note": "The audit mixes colors in the space that the stylesheet declares.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "2f606a1c1a10e68717fe479efe8c140718d1ddf8402d1b59ca70bbcc579e8eb5",
+      "neighbor_id": "S051",
+      "note": "S012 rules the contrast that colors must reach; S051 rules the same look for the same interaction. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "d04e51f667ddbeb74e7deed02b3f6fd852221287f6c666cba3e5096684545107",
+      "neighbor_id": "S016",
+      "note": "S012 rules the contrast that colors must reach; S016 rules the quality checks of this repository. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "da1aa3d750e8eb64f65d076ca1ca04a41863c76c34926bd6a763328b4942b780",
+      "neighbor_id": "S001",
+      "note": "S012 rules the contrast that colors must reach; S001 rules the language of the repository. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "b044fbe456bab726816e504b45ec7284c8ee4828ad3709af1eabc41a9340d836",
+      "neighbor_id": "S015",
+      "note": "S012 rules the contrast that colors must reach; S015 rules which layer may hold rules and storage access. No requirement of one changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "cebd332566b666923f3925add4ca8d1c693af1ffb75b29a7aa36644bd1e0c19e",
+      "neighbor_id": "S014",
+      "note": "S012 rules the contrast that colors must reach; S014 rules how Lean proofs are tracked apart from code conformance. No requirement of one changes the other.",
+      "verdict": "distinct"
+    }
+  ],
+  "approval_id": null,
+  "changing_ids": [],
+  "conflict_accepted": false,
+  "draft": false,
+  "held": null,
+  "id": "S012",
+  "instruction": "",
+  "schema_version": 1,
+  "spec_hash": "d5d5cf396e0fc44ff4265ac12e955aaed41ba4de1be59e5e91b4daa41ca40ba4",
+  "updated_at": "2026-12-30T17:30:19.134732Z"
+}
