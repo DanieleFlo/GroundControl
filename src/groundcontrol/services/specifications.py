@@ -42,8 +42,8 @@ _KIND_PREFIXES: dict[NodeKind, str] = {
     NodeKind.module: "MOD",
     NodeKind.component: "CMP",
     NodeKind.decision: "DEC",
-    NodeKind.formal_model: "L",
-    NodeKind.theorem: "P",
+    NodeKind.formal_model: "FM",
+    NodeKind.theorem: "THM",
     NodeKind.test: "TST",
 }
 _PATCH_KEYS = ("title", "status", "scope", "policy", "payload", "replace_payload")
@@ -473,7 +473,7 @@ class SpecificationService:
         needs_gate = (
             effective.effective in (PolicyMode.approval_required, PolicyMode.immutable)
             or has_dependents
-        )
+        ) and not self._is_own_draft(node)
         category = (
             ApprovalCategory.spec_modification
             if effective.effective in (PolicyMode.approval_required, PolicyMode.immutable)
@@ -519,6 +519,19 @@ class SpecificationService:
 
         result = self.execute_node_delete(node_id)
         return {"status": "deleted", **result}
+
+    def _is_own_draft(self, node: SpecNode) -> bool:
+        """Tell whether an agent created the node after the last verified run and nothing relies on it (S074)."""
+        verified = max((run.timestamp for run in self.repo.list_runs() if run.ok), default=None)
+        protects_others = node.policy.mode in (PolicyMode.approval_required, PolicyMode.immutable) or any(
+            edge.source == node.id and edge.type == EdgeType.parent_of for edge in self.repo.list_edges()
+        )
+        return (
+            verified is not None
+            and node.created_at > verified
+            and node.provenance == "agent"
+            and not protects_others
+        )
 
     def execute_node_delete(self, node_id: str) -> dict[str, Any]:
         """Delete a node together with its incident edges and attached code bindings."""

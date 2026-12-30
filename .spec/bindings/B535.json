@@ -1,0 +1,18 @@
+{
+  "ast_hash": "849fd752c6fdd3443cb60c270edecb7dbee3f97cf624266395ae1d9af363b648",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B535",
+  "kind": "method",
+  "language": "python",
+  "line_end": 521,
+  "line_start": 459,
+  "path": "src/groundcontrol/services/specifications.py",
+  "qualified_name": "groundcontrol.services.specifications.SpecificationService.delete_node",
+  "signature_hash": "e8f648c199b506a14eec58eea988faf046a1c5b5688bc225c574e351ffb8a50e",
+  "source_hash": "5228dc824375ae709f2b8bb6c5a1f2fd2a33ed50be5a872f1c8aa6dc2f102178",
+  "spec_id": "S074",
+  "status": "resolved",
+  "updated_at": "2026-12-30T16:42:40.165926Z"
+}

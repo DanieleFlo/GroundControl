@@ -20,10 +20,12 @@ Formal models and proofs for Human-in-the-Loop governance and workflow safety:
 - **Complete Review of a Change (`THM092` -> `S005`)**:
   Proves that the review of a list shows every old and every new entry exactly once, whatever rule
   pairs them, so no difference is hidden and none is invented.
+- **Deletion of a New Node (`THM096` -> `S074`)**:
+  Proves that a protected node, a parent and an approved proposal are never deleted unasked.
 
 ## Module Connections
 - Imports: `GroundControl.Core` (`FM001`)
-- Formalizes: `S005`, `S006`, `S013`, `S022`, `S062`
+- Formalizes: `S005`, `S006`, `S013`, `S022`, `S062`, `S074`
 - Conformance tests: `tests/test_lean_conformance.py` (`T001`)
 -/
 
@@ -282,5 +284,39 @@ theorem review_shows_every_entry_once {α : Type} [DecidableEq α] (pick : α �
         simpa using ((ih (new.erase n)).2.cons n).trans (List.perm_cons_erase free).symm
       · exact ⟨by simp [(ih new).1], by simpa using (ih new).2⟩
     · exact ⟨by simp [(ih new).1], by simpa using (ih new).2⟩
+
+/-- What decides whether an agent may delete a node without asking. -/
+structure DeletedNode where
+  gated : Bool
+  created : Nat
+  byAgent : Bool
+  isProtected : Bool
+  hasChildren : Bool
+  deriving DecidableEq, Repr
+
+/-- `verified` is the time of the last verified run, if there is one. -/
+def deletionAsks (verified : Option Nat) (n : DeletedNode) : Bool :=
+  n.gated && !(match verified with
+    | none => false
+    | some time => decide (time < n.created) && n.byAgent && !n.isProtected && !n.hasChildren)
+
+/-- `THM096` (`S074`):
+    1. A gated deletion is unasked only for a node that an agent created after the last verified
+       run, that is not protected and has no children;
+    2. Before the first verified run every gated deletion asks;
+    3. A deletion that needed no approval still needs none. -/
+theorem only_new_unprotecting_nodes_are_deleted_unasked (verified : Option Nat) (n : DeletedNode) :
+    (n.gated = true → deletionAsks verified n = false →
+      (∃ time, verified = some time ∧ time < n.created) ∧
+      n.byAgent = true ∧ n.isProtected = false ∧ n.hasChildren = false) ∧
+    deletionAsks none n = n.gated ∧
+    (n.gated = false → deletionAsks verified n = false) := by
+  refine ⟨?_, by simp [deletionAsks], fun h => by simp [deletionAsks, h]⟩
+  intro gated unasked
+  cases verified with
+  | none => simp [deletionAsks, gated] at unasked
+  | some time =>
+    simp [deletionAsks, gated] at unasked
+    exact ⟨⟨time, rfl, unasked.1.1.1⟩, unasked.1.1.2, unasked.1.2, unasked.2⟩
 
 end GroundControl.Governance

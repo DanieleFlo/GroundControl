@@ -1,0 +1,23 @@
+{
+  "created_at": "2026-12-30T16:42:55.331314Z",
+  "history": [],
+  "id": "THM096",
+  "kind": "theorem",
+  "payload": {
+    "lean_theorem": "GroundControl.Governance.only_new_unprotecting_nodes_are_deleted_unasked",
+    "module": "GroundControl.Governance",
+    "path": "formal/GroundControl/Governance.lean",
+    "statement": "A gated deletion happens without an approval only for a node that an agent created after the last verified run, that is not protected and has no children."
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "",
+  "status": "active",
+  "title": "Only new nodes that protect nothing are deleted unasked",
+  "updated_at": "2026-12-30T16:42:55.331330Z"
+}

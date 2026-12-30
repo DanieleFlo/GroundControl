@@ -13,7 +13,14 @@ from typer.testing import CliRunner
 from groundcontrol.cli.app import app as cli_app
 from groundcontrol.dashboard import app as dash_app
 from groundcontrol.dashboard.state import configure_context
-from groundcontrol.ir.models import NodeKind, NodeStatus, PolicyConfig, PolicyMode
+from groundcontrol.ir.models import (
+    EdgeType,
+    NodeKind,
+    NodeStatus,
+    PolicyConfig,
+    PolicyMode,
+    RunRecord,
+)
 from groundcontrol.ir.spec_schema import (
     SPEC_SCHEMA_VERSION,
     audit_node_payload,
@@ -624,3 +631,35 @@ def test_node_update_rejects_unknown_keys_and_skips_empty_changes(tmp_path: Path
     assert eng.repo.get_node("S001") == before
     assert eng.approvals.list_requests(entity_id="S001") == []
     assert update("--title", "Renamed").exit_code == 3
+
+
+def test_formal_artifacts_get_their_own_ids(tmp_path):
+    engine = GroundControlEngine(tmp_path)
+    engine.init_project(project_name="Shop")
+    kinds = (NodeKind.formal_model, NodeKind.theorem)
+    ids = [engine.create_node(kind=kind, title="New", status=NodeStatus.draft)["node"]["id"] for kind in kinds]
+    assert ids == ["FM001", "THM001"]
+
+
+def test_an_agent_deletes_only_its_new_and_unprotecting_nodes(tmp_path):
+    """S074: everything else still waits for the user."""
+    engine = GroundControlEngine(tmp_path)
+    engine.init_project(project_name="Shop")
+
+    def deleted(node_id, **node):
+        engine.create_node(node_id=node_id, kind=NodeKind.spec, title=node_id, **node)
+        engine.create_node(node_id=f"{node_id}9", kind=NodeKind.spec, title="Depends on it")
+        engine.add_edge(source=f"{node_id}9", target=node_id, edge_type=EdgeType.depends_on)
+        if node_id == "S004":
+            engine.create_node(node_id="S0041", kind=NodeKind.spec, title="Child", parent_id=node_id)
+        return engine.delete_node(node_id)["status"] == "deleted"
+
+    assert not deleted("S001")  # Nothing is verified yet.
+    engine.repo.save_run(RunRecord(id="R001", snapshot="a", ok=True))
+    assert deleted("S002")
+    assert not deleted("S003", policy=PolicyConfig(mode=PolicyMode.approval_required))
+    assert not deleted("S004")
+    assert not deleted("S005", provenance="approval:APR-001")
+    engine.repo.save_run(RunRecord(id="R002", snapshot="b", ok=False))
+    assert deleted("S006")
+    assert engine.delete_node("S001")["status"] == "pending_approval"
