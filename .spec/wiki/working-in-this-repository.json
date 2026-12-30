@@ -1,0 +1,40 @@
+{
+  "chapters": [
+    {
+      "about": {},
+      "body": "The `spec` command is not on PATH in tool shells. Run `.venv/Scripts/spec.exe` from the repository root and set `PYTHONIOENCODING=utf-8` in Git Bash.\n\nThe whole test suite takes several minutes in one process and about one minute in four. Split the files of `tests/` in four groups and start one `pytest` for each, with its own `--basetemp` and with `-p no:cacheprovider --no-cov -W error::ResourceWarning`. Measure the 100% coverage separately: parallel processes would overwrite the same coverage file.\n\n`spec run` checks the whole working tree. When another task is changing the same tree, agree on the order first, because its unfinished work fails your run too.",
+      "id": "run-the-checks-on-windows",
+      "subtitle": "CLI path, encoding and the four parallel test groups",
+      "title": "Run the checks on Windows"
+    },
+    {
+      "about": {
+        "S007": 21
+      },
+      "body": "A change under `src/groundcontrol/dashboard/` is finished only after somebody has looked at the live page and used its controls: light and dark theme, phone width, main actions. Automated tests passed on a page whose design was not good enough.\n\nThe scripts `tests/live_*.py` open the installed Chrome. Start one with `uv run --no-sync --with playwright==1.63.0 python tests/live_skills.py <screenshot-folder>`.\n\nNew buttons use the shared catalog in `src/groundcontrol/config/conventions.py`.",
+      "id": "look-at-every-page-before-calling-it-done",
+      "subtitle": "Live browser checks for dashboard work",
+      "title": "Look at every page before calling it done"
+    },
+    {
+      "about": {},
+      "body": "Records of use, such as Todos, audit reminders and activity, are not specifications: they stay outside Git and outside the snapshot.\n\n1. Create the store in `src/groundcontrol/storage/` as a subclass of `LocalDatabase`. It creates the folder under `.spec/` with its own `.gitignore`, closes the connection and starts write transactions immediately.\n2. Put the logic in a service. The CLI and the dashboard call the service and never the store.\n3. Use SQLite even for a simple list of events. In a test with 8 processes a JSON Lines file kept 2,126 of 2,400 events, SQLite kept all of them.",
+      "id": "store-local-records",
+      "subtitle": "One pattern for data that stays out of Git",
+      "title": "Store local records"
+    },
+    {
+      "about": {
+        "S008": 6,
+        "S019": 2
+      },
+      "body": "- Every public class and function under `src/groundcontrol/` needs a binding: `spec bind S011 --module src/groundcontrol/services/wiki_index.py` binds all the new ones of a file.\n- Moving a bound symbol leaves the old binding behind and `E205` stops the verification. Remove it with `spec bindings remove`; for a protected specification this waits for the user.\n- An error code used by a command belongs in `ERROR_OUTCOMES` in `src/groundcontrol/config/conventions.py`, which gives each outcome one exit code.\n- A file may not go over the complexity limit shown in `/complexity`. Split it by responsibility before it gets there.",
+      "id": "add-a-public-symbol-command-or-error-code",
+      "subtitle": "What the checks expect besides the code",
+      "title": "Add a public symbol, command or error code"
+    }
+  ],
+  "id": "working-in-this-repository",
+  "summary": "Practices that hold only in this repository and that the code does not state.",
+  "title": "Working in this repository"
+}

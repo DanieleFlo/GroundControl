@@ -41,6 +41,16 @@ def _project_fields(data: Any, fields: tuple[str, ...]) -> Any:
     return {k: data[k] for k in fields if k in data}
 
 
+def _record_activity(ctx: typer.Context, rt: CliRuntime, command: str, data: Any, *, ok: bool) -> None:
+    """Record the command that is ending, with its first argument and number of results."""
+    if not rt.engine().repo.is_initialized:
+        return
+    names = [param.name for param in ctx.command.params if param.param_type_name == "argument"]
+    target = ctx.params.get(names[0]) if names else None
+    results = data.get("count") if isinstance(data, dict) else None
+    rt.engine().activity.record(command, str(target or ""), ok=ok, results=results)
+
+
 def emit_ok(
     ctx: typer.Context,
     command: str,
@@ -52,6 +62,7 @@ def emit_ok(
     pretty: bool | None = None,
 ) -> None:
     rt = get_runtime(ctx)
+    _record_activity(ctx, rt, command, data, ok=ok)
     use_pretty = rt.pretty if pretty is None else pretty
     projected = _project_fields(data, rt.fields) if ok else data
     emit_json(
@@ -74,6 +85,16 @@ def fail_command(
         err_data["suggestion"] = suggestion
     emit_ok(ctx, command, err_data, ok=False)
     raise typer.Exit(code=code)
+
+
+def read_text_input(file_path: Path | None) -> str:
+    """Read UTF-8 text from a file, or from stdin on every platform."""
+    try:
+        if file_path is not None:
+            return file_path.read_text(encoding="utf-8")
+        return "" if sys.stdin.isatty() else sys.stdin.buffer.read().decode("utf-8-sig")
+    except (OSError, UnicodeDecodeError) as exc:
+        raise ValueError(f"Failed to read text: {exc}") from exc
 
 
 def read_json_input(file_path: Path | None, inline_json: str | None = None) -> Any:

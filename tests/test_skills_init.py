@@ -421,7 +421,7 @@ def test_skills_and_init_edge_cases_for_full_coverage(tmp_path: Path) -> None:
         project_name="EmptyDocsUI", write_docs=False, write_agents_md=False
     )
     assert ui_eng.wiki.stale_pages_count() == 0
-    assert ui_eng.wiki.rank_index_matches("anything") == []
+    assert ui_eng.wiki.index.rank("anything") == []
 
     async def _run() -> None:
         async with user_simulation() as user:

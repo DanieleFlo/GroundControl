@@ -9,9 +9,12 @@ Formal models and proofs for GroundControl's retrieval engine and documentation 
   automatic graceful degradation to lexical FTS5 when semantic embeddings are unavailable.
 - **Three-Layer Karpathy LLM Wiki & Progressive Disclosure (`THM011` -> `S011`)**:
   Proves by induction over an ARBITRARY sequence of `spec wiki compile` runs that Layer 1
-  (`docs/raw/` and `docs/wiki/summaries/`) is strictly immutable, proves the full 5-counter
+  (`docs/raw/` and `docs/wiki/summaries/`) is strictly immutable, proves the full 6-counter
   `spec wiki lint` soundness biconditional, and proves monotonic progressive disclosure token
   budgets (`summary ≤ outline ≤ full ≤ maxTokens`).
+- **Chapter ranges (`THM090` -> `S011`)**:
+  Proves that chapters laid out one after the other have valid, ordered and disjoint line
+  ranges, and that a chapter list of known length moves all of them by that length.
 
 ## Module Connections
 - Imports: `GroundControl.Core` (`FM001`)
@@ -100,17 +103,19 @@ theorem compileWikiSeq_preserves_raw_layer (w : WikiState) (batches : List (List
     simp only [compileWikiSeq]
     exact ih (compileWiki w hd)
 
-/-- Five independent health issue counters checked by `spec wiki lint`. -/
+/-- Six independent health issue counters checked by `spec wiki lint`. -/
 structure WikiLintReport where
   brokenLinks : Nat
   unindexedPages : Nat
   missingRawSummaries : Nat
   stalePages : Nat
+  wrongRanges : Nat
   contradictions : Nat
   deriving DecidableEq, Repr
 
 def WikiLintReport.issuesCount (r : WikiLintReport) : Nat :=
-  r.brokenLinks + r.unindexedPages + r.missingRawSummaries + r.stalePages + r.contradictions
+  r.brokenLinks + r.unindexedPages + r.missingRawSummaries + r.stalePages +
+    r.wrongRanges + r.contradictions
 
 def WikiLintReport.isOk (r : WikiLintReport) : Bool :=
   r.issuesCount == 0
@@ -126,7 +131,7 @@ def progressiveTokenBound (maxTokens summaryLen outlineLen fullLen : Nat) :
 /-- `THM011` (`S011`):
     1. Any finite sequence of `spec wiki compile` operations leaves `docs/raw/` and
        `docs/wiki/summaries/` strictly unmodified;
-    2. `spec wiki lint` passes if and only if all 5 health counters equal zero;
+    2. `spec wiki lint` passes if and only if all 6 health counters equal zero;
     3. Progressive disclosure (`spec wiki read --level summary|outline|full`) obeys
        monotonic token bounds (`summary ≤ outline ≤ full ≤ maxTokens`). -/
 theorem wiki_raw_immutable_and_lint_sound (w : WikiState) (batches : List (List String))
@@ -138,6 +143,7 @@ theorem wiki_raw_immutable_and_lint_sound (w : WikiState) (batches : List (List 
       r.unindexedPages = 0 ∧
       r.missingRawSummaries = 0 ∧
       r.stalePages = 0 ∧
+      r.wrongRanges = 0 ∧
       r.contradictions = 0) ∧
     (let p := progressiveTokenBound maxTok sLen oLen fLen
      p.1 ≤ p.2.1 ∧ p.2.1 ≤ p.2.2 ∧ p.2.2 ≤ maxTok) := by
@@ -147,10 +153,53 @@ theorem wiki_raw_immutable_and_lint_sound (w : WikiState) (batches : List (List 
     simp only [beq_iff_eq]
     constructor
     · intro h; omega
-    · intro ⟨h1, h2, h3, h4, h5⟩; omega
+    · intro ⟨h1, h2, h3, h4, h5, h6⟩; omega
   · unfold progressiveTokenBound
     dsimp only
     omega
+
+/-- First and last line of each chapter, given the number of lines after each heading. -/
+def chapterRanges (start : Nat) : List Nat → List (Nat × Nat)
+  | [] => []
+  | body :: rest => (start, start + body) :: chapterRanges (start + body + 1) rest
+
+theorem chapterRanges_bounds (start : Nat) (bodies : List Nat) :
+    ∀ r ∈ chapterRanges start bodies, start ≤ r.1 ∧ r.1 ≤ r.2 := by
+  induction bodies generalizing start with
+  | nil => simp [chapterRanges]
+  | cons body rest ih =>
+    intro r hr
+    simp only [chapterRanges, List.mem_cons] at hr
+    rcases hr with rfl | hr
+    · exact ⟨Nat.le_refl _, Nat.le_add_right _ _⟩
+    · have := ih (start + body + 1) r hr
+      omega
+
+/-- `THM090` (`S011`):
+    1. Every range starts inside the page and ends at or after its heading;
+    2. A chapter ends before every following chapter starts;
+    3. Inserting `added` lines before the chapters moves every range by `added`, so the chapter
+       list of a page can be written with the final line numbers. -/
+theorem chapter_ranges_ordered_and_shifted (start added : Nat) (bodies : List Nat) :
+    (∀ r ∈ chapterRanges start bodies, start ≤ r.1 ∧ r.1 ≤ r.2) ∧
+    (chapterRanges start bodies).Pairwise (fun a b => a.2 < b.1) ∧
+    chapterRanges (start + added) bodies =
+      (chapterRanges start bodies).map (fun r => (r.1 + added, r.2 + added)) := by
+  refine ⟨chapterRanges_bounds start bodies, ?_, ?_⟩
+  · induction bodies generalizing start with
+    | nil => simp [chapterRanges]
+    | cons body rest ih =>
+      simp only [chapterRanges, List.pairwise_cons]
+      refine ⟨fun b hb => ?_, ih (start + body + 1)⟩
+      have := chapterRanges_bounds (start + body + 1) rest b hb
+      omega
+  · induction bodies generalizing start with
+    | nil => rfl
+    | cons body rest ih =>
+      have h := ih (start + body + 1)
+      simp only [chapterRanges, List.map_cons]
+      rw [← h]
+      congr 2 <;> omega
 
 /-- A failed publication retains the previous collection. -/
 def publishPages (previous staged : List String) (success : Bool) :=

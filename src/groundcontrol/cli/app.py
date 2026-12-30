@@ -346,6 +346,8 @@ def apply_batch_cmd(
         result["approval"] = resolved.model_dump(mode="json")
         result["status"] = resolved.status.value
     emit_ok(ctx, "apply", result)
+    if result.get("status") == "pending_approval":
+        raise typer.Exit(code=3)
 
 
 @app.command()
@@ -466,7 +468,7 @@ def coverage(
 
 @app.command()
 def inspect(ctx: typer.Context) -> None:
-    """Run fast static diagnostics (structure, bindings, coverage, Lean sorry scan) without replacing `spec run`."""
+    """Run fast static diagnostics (structure, bindings, coverage, Lean scan) without replacing `spec run`."""
     rep = get_runtime(ctx).engine().inspect()
     emit_ok(ctx, "inspect", rep, ok=rep["ok"])
     if not rep["ok"]:

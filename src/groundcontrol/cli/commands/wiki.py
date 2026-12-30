@@ -1,12 +1,15 @@
-"""CLI subcommands for Karpathy LLM Wiki operations (`compile`, `ingest`, `query`, `lint`, `index`, `log`)."""
+"""CLI subcommands for Karpathy LLM Wiki operations (compile, ingest, chapters, query, read, lint, index and log)."""
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 import typer
 
-from groundcontrol.cli.runtime import emit_ok, fail_command, get_runtime
+from groundcontrol.cli.runtime import emit_ok, fail_command, get_runtime, read_text_input
+from groundcontrol.services.wiki_chapters import ChapterService
 
 wiki_app = typer.Typer(
     help="Compile, ingest, query, and lint the hierarchical LLM Wiki documentation (`docs/`)."
@@ -48,18 +51,75 @@ def wiki_ingest(
     emit_ok(ctx, "wiki.ingest", data)
 
 
+@wiki_app.command("write")
+def wiki_write(
+    ctx: typer.Context,
+    page: str = typer.Argument(..., help="Guide name. A new name creates the guide."),
+    title: str = typer.Argument(..., help="Chapter title. An existing title replaces that chapter."),
+    file: Path | None = typer.Option(None, "--file", help="Chapter text in Markdown (or stdin)."),
+    subtitle: str = typer.Option("", "--subtitle", help="Optional line that explains the chapter in the index."),
+    about: list[str] = typer.Option([], "--about", help="Specification the text depends on. Repeatable."),
+    after: str | None = typer.Option(None, "--after", help="Chapter ID to place this one after ('' for first)."),
+    page_summary: str | None = typer.Option(None, "--page-summary", help="One line about the whole guide."),
+) -> None:
+    """Write one chapter of a guide. Files, line ranges, indexes and log are updated for you."""
+    _change_chapter(
+        ctx,
+        lambda chapters: chapters.write(
+            page,
+            title,
+            read_text_input(file),
+            subtitle=subtitle,
+            about=about,
+            after=after,
+            page_summary=page_summary,
+        ),
+    )
+
+
+@wiki_app.command("move")
+def wiki_move(
+    ctx: typer.Context,
+    page: str = typer.Argument(..., help="Guide name."),
+    chapter: str = typer.Argument(..., help="Chapter ID."),
+    after: str = typer.Option(..., "--after", help="Chapter ID to place it after ('' for first)."),
+) -> None:
+    """Change the position of a chapter."""
+    _change_chapter(ctx, lambda chapters: chapters.move(page, chapter, after=after))
+
+
+@wiki_app.command("remove")
+def wiki_remove(
+    ctx: typer.Context,
+    page: str = typer.Argument(..., help="Guide name."),
+    chapter: str = typer.Argument(..., help="Chapter ID."),
+) -> None:
+    """Remove a chapter. The last one removes the guide."""
+    _change_chapter(ctx, lambda chapters: chapters.remove(page, chapter))
+
+
+def _change_chapter(ctx: typer.Context, change: Callable[[ChapterService], dict[str, Any]]) -> None:
+    command = f"wiki.{ctx.info_name}"
+    try:
+        data = change(get_runtime(ctx).engine().chapters)
+    except ValueError as exc:
+        fail_command(ctx, command, str(exc), error_code="VALIDATION_ERROR")
+    except OSError as exc:
+        fail_command(ctx, command, str(exc), code=1, error_code="WIKI_WRITE_FAILED")
+    emit_ok(ctx, command, data)
+
+
 @wiki_app.command("query")
 def wiki_query(
     ctx: typer.Context,
-    question: str = typer.Argument(..., help="Question or topic to query against index and wiki."),
+    question: str = typer.Argument(..., help="Question or topic to find in the wiki."),
     mode: str = typer.Option("hybrid", "--mode", help="Search mode: hybrid|semantic|lexical."),
-    log_query: bool = typer.Option(False, "--log", help="Append this query to `docs/log.md`."),
-    limit: int = typer.Option(10, "--limit", "-k", help="Maximum results."),
+    limit: int = typer.Option(5, "--limit", "-k", help="Maximum chapters (1-5)."),
     hops: int = typer.Option(0, "--hops", help="Optional Knowledge Graph expansion hops (0-2)."),
 ) -> None:
-    """Query the LLM Wiki starting from `docs/index.md` combined with hybrid search and optional graph hops."""
-    data = get_runtime(ctx).engine().query_wiki(
-        question, mode=mode, log_query=log_query, limit=limit, hops=max(0, min(2, hops))
+    """Find the chapters that answer a question, with their lines, size and gist."""
+    data = get_runtime(ctx).engine().wiki_queries.query(
+        question, mode=mode, limit=limit, hops=max(0, min(2, hops))
     )
     emit_ok(ctx, "wiki.query", data)
 
@@ -67,14 +127,19 @@ def wiki_query(
 @wiki_app.command("read")
 def wiki_read(
     ctx: typer.Context,
-    target: str = typer.Argument(..., help="Wiki relative path (e.g. `index.md`) or IR node ID (e.g. `S001`)."),
+    target: str = typer.Argument(
+        ..., help="Page path, IR node ID or guide name. Add `#<chapter>` to read one chapter."
+    ),
     level: str = typer.Option("full", "--level", help="Progressive disclosure level: summary|outline|full."),
-    max_tokens: int = typer.Option(2000, "--max-tokens", help="Estimated token budget cap."),
+    max_tokens: int = typer.Option(
+        2000, "--max-tokens", help="Token budget. A longer page returns its chapter list."
+    ),
+    lines: str | None = typer.Option(None, "--lines", help="Read only these lines, e.g. 16-28."),
 ) -> None:
-    """Read a wiki page with progressive disclosure (`summary`, `outline`, or `full`) within a token budget."""
+    """Read a wiki page, one chapter or a line range."""
     try:
         res = get_runtime(ctx).engine().wiki.read_page_progressive(
-            target, level=level, max_tokens=max_tokens
+            target, level=level, max_tokens=max_tokens, lines=lines
         )
     except ValueError as exc:
         fail_command(ctx, "wiki.read", str(exc))

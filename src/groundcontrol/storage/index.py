@@ -17,8 +17,8 @@ from groundcontrol.ir.models import (
     WorkflowDefinition,
 )
 
-_WORD_RE = re.compile(r"[a-zA-Z0-9_]+")
-_STOPWORDS: frozenset[str] = frozenset(
+_WORD_RE = re.compile(r"\w+")
+STOPWORDS: frozenset[str] = frozenset(
     {
         "a", "an", "and", "are", "as", "at", "be", "but", "by", "can", "could",
         "did", "do", "does", "for", "from", "had", "has", "have", "how", "if",
@@ -30,10 +30,10 @@ _STOPWORDS: frozenset[str] = frozenset(
 )
 
 
-def _extract_query_terms(query: str) -> list[str]:
+def extract_query_terms(query: str) -> list[str]:
     """Tokenize a natural-language query into deduplicated content terms (stopword & punctuation safe)."""
     raw = [w.lower() for w in _WORD_RE.findall(query)]
-    content = [w for w in raw if len(w) >= 2 and w not in _STOPWORDS]
+    content = [w for w in raw if len(w) >= 2 and w not in STOPWORDS]
     chosen = content if content else [w for w in raw if w]
     seen: set[str] = set()
     result: list[str] = []
@@ -360,7 +360,7 @@ class SearchIndex:
                 self._format_hit(row, engine="exact", score=100.0) for row in exact_rows
             ]
 
-            terms = _extract_query_terms(cleaned)
+            terms = extract_query_terms(cleaned)
             if terms:
                 fts_expr = (
                     f'"{terms[0]}"*'

@@ -1,16 +1,16 @@
-"""Karpathy LLM Wiki hierarchical documentation compiler, ingester, index, log, and linter.
+"""Karpathy LLM Wiki hierarchical documentation compiler, ingester, log, and linter.
 
 Implements the three-layer LLM Wiki architecture:
 - Layer 1 (`docs/raw/`): Immutable raw sources (agents read, never overwrite).
 - Layer 2 (`docs/wiki/`): Interconnected compiled Markdown encyclopedia split into
-  `overviews/`, `entities/`, `concepts/`, `comparisons/`, and `summaries/`.
-- Navigation & audit files: `docs/index.md` (compact content-oriented routing table)
-  and `docs/log.md` (append-only chronological trail with grep-friendly headers).
+  `overviews/`, `entities/`, `concepts/`, `comparisons/`, and `summaries/`, with the
+  `guides/` that agents write chapter by chapter.
+- Navigation & audit files: `docs/index.md` with one chapter index per category in
+  `docs/index/`, and `docs/log.md` (append-only chronological trail with grep-friendly headers).
 """
 
 from __future__ import annotations
 
-import math
 import re
 import shutil
 import tempfile
@@ -20,14 +20,19 @@ from typing import Any
 from urllib.parse import quote
 
 from groundcontrol.ir.models import EdgeType, NodeKind, SpecNode
+from groundcontrol.services.activity import ActivityService
 from groundcontrol.services.graph import GraphService
 from groundcontrol.services.renderer import RenderingService
-from groundcontrol.services.wiki_pages import NodePageRenderer
+from groundcontrol.services.wiki_chapters import outdated_chapters
+from groundcontrol.services.wiki_index import WikiIndex
+from groundcontrol.services.wiki_layout import GENERATED_CATEGORIES, WIKI_CATEGORIES, WikiLayout
+from groundcontrol.services.wiki_pages import NodePageRenderer, render_guide
+from groundcontrol.services.wiki_reading import read_chapter, read_level, read_lines
+from groundcontrol.services.wiki_sections import add_chapter_list, slugify
 from groundcontrol.storage.repository import SpecRepository
 
-WIKI_CATEGORIES = ("overviews", "entities", "concepts", "comparisons", "summaries")
 OVERVIEW_VIEWS = (
-    ("project-overview", "overview", "Project Overview", "High-level project summary, metrics, and architecture diagram."),
+    ("project-overview", "overview", "Project Overview", "High-level project summary and metrics."),
     ("architecture", "architecture", "Architecture Overview", "Domains, modules, components, and architectural decisions."),
     ("traceability", "traceability", "Traceability Matrix", "End-to-end links from specifications to code bindings and formal artifacts."),
     ("governance", "governance", "Governance & Approvals", "Protected specifications, inherited policies, and HITL approval history."),
@@ -36,6 +41,7 @@ OVERVIEW_VIEWS = (
     ("agent-suggestions", "agent_suggestions", "Agent DX Notes & Suggestions", "Firsthand AI-agent friction notes and improvement proposals."),
 )
 _CONCEPT_KINDS = {NodeKind.concept, NodeKind.invariant, NodeKind.constraint, NodeKind.theorem}
+_FRONTMATTER_RE = re.compile(r"\A---\n.*?\n---\n", re.DOTALL)
 _FENCED_CODE_RE = re.compile(r"```.*?```", re.DOTALL)
 _LINK_RE = re.compile(r"\[[^\]]+\]\(([^)#]+)(?:#[^)]+)?\)")
 _MD_LINK_FULL_RE = re.compile(r"(\[[^\]]+\]\()([^)#]+)(#[^)]+)?(\))")
@@ -43,30 +49,13 @@ _DANGEROUS_HTML_RE = re.compile(
     r"<\s*/?\s*(script|iframe|object|embed|style)\b[^>]*>", re.IGNORECASE
 )
 _LOG_HEADER_RE = re.compile(r"^## \[(\d{4}-\d{2}-\d{2})\]\s+(\w+)\s+\|\s+(.+)$")
-_TOKEN_RE = re.compile(r"[a-zA-Z0-9_]+")
-_INDEX_STOPWORDS: frozenset[str] = frozenset(
-    {
-        "a", "an", "and", "are", "as", "at", "be", "but", "by", "can", "could",
-        "did", "do", "does", "for", "from", "had", "has", "have", "how", "if",
-        "in", "into", "is", "it", "its", "may", "not", "of", "on", "or", "our",
-        "should", "so", "such", "than", "that", "the", "their", "them", "then",
-        "there", "these", "they", "this", "to", "was", "we", "were", "what",
-        "when", "where", "which", "who", "why", "will", "with", "would",
-    }
-)
-
-
-def slugify(text: str) -> str:
-    """Create a deterministic filesystem-safe lowercase slug."""
-    cleaned = re.sub(r"[^a-zA-Z0-9]+", "-", text.strip().lower()).strip("-")
-    return cleaned[:64] or "untitled"
 
 
 def _utc_date() -> str:
     return datetime.now(UTC).strftime("%Y-%m-%d")
 
 
-class WikiService:
+class WikiService(WikiLayout):
     """Manages Karpathy-style LLM Wiki compilation, raw source ingestion, indexing, logging, and linting."""
 
     def __init__(
@@ -74,30 +63,13 @@ class WikiService:
         repo: SpecRepository,
         graph: GraphService,
         renderer: RenderingService,
+        activity: ActivityService,
     ) -> None:
-        self.repo = repo
+        super().__init__(repo)
         self.graph = graph
         self.renderer = renderer
-
-    def docs_root(self) -> Path:
-        cfg = self.repo.load_config()
-        resolved = self.repo.resolve_project_path(cfg.docs_dir)
-        return resolved if resolved is not None else (self.repo.project_root / "docs").resolve()
-
-    def raw_dir(self) -> Path:
-        return self.docs_root() / "raw"
-
-    def wiki_dir(self) -> Path:
-        return self.docs_root() / "wiki"
-
-    def index_path(self) -> Path:
-        return self.docs_root() / "index.md"
-
-    def log_path(self) -> Path:
-        return self.docs_root() / "log.md"
-
-    def agents_md_path(self) -> Path:
-        return self.repo.project_root / "AGENTS.md"
+        self.activity = activity
+        self.index = WikiIndex(self)
 
     def agents_skills_outdated(self) -> bool:
         """Tell whether a managed AGENTS.md lists other skills than the installed ones."""
@@ -116,12 +88,6 @@ class WikiService:
             "bytes": len(rendered.encode("utf-8")),
         }
 
-    def ensure_structure(self) -> None:
-        """Create the canonical three-layer LLM Wiki directory layout."""
-        (self.raw_dir() / "assets").mkdir(parents=True, exist_ok=True)
-        for cat in WIKI_CATEGORIES:
-            (self.wiki_dir() / cat).mkdir(parents=True, exist_ok=True)
-
     @staticmethod
     def category_for_node(node: SpecNode) -> str:
         if node.kind == NodeKind.decision:
@@ -134,7 +100,8 @@ class WikiService:
     def filename_for_node(cls, node: SpecNode) -> str:
         return f"{node.id.lower()}-{slugify(node.title)}.md"
 
-    def _node_page_rel_from_wiki(self, node: SpecNode) -> str:
+    def page_of_node(self, node: SpecNode) -> str:
+        """Return the page of a node, relative to `docs/wiki/`."""
         return f"{self.category_for_node(node)}/{self.filename_for_node(node)}"
 
     def append_log(self, action: str, title: str, details: list[str] | None = None) -> None:
@@ -154,7 +121,7 @@ class WikiService:
         with log_file.open("a", encoding="utf-8", newline="\n") as fh:
             fh.write("\n".join(lines) + "\n")
 
-    def read_log(self, *, limit: int = 50) -> list[dict[str, Any]]:
+    def read_log(self, *, limit: int | None = 50) -> list[dict[str, Any]]:
         """Parse chronological entries from `docs/log.md` (newest first)."""
         log_file = self.log_path()
         if not log_file.is_file():
@@ -179,89 +146,24 @@ class WikiService:
         entries.reverse()
         return entries[:limit]
 
-    def _one_line_summary(self, md_path: Path) -> tuple[str, str]:
-        """Extract title and a concise one-line summary from YAML frontmatter or body."""
-        text = md_path.read_text(encoding="utf-8", errors="replace")
-        lines = text.splitlines()
-        idx = 0
-        fm_summary = ""
-        if lines and lines[0].strip() == "---":
-            idx = 1
-            while idx < len(lines) and lines[idx].strip() != "---":
-                if lines[idx].startswith("summary:"):
-                    fm_summary = lines[idx].split(":", 1)[1].strip()
-                idx += 1
-            idx += 1
-        title = md_path.stem.replace("-", " ").title()
-        summary = fm_summary
-        for line in lines[idx:]:
-            stripped = line.strip()
-            if not stripped:
-                continue
-            if stripped.startswith("# "):
-                title = stripped[2:].strip()
-                continue
-            if summary or stripped.startswith((">", "#", "---", "|", "```", "- **", "[Back to")):
-                continue
-            cleaned_line = re.sub(r"\s+", " ", stripped.lstrip("-* "))
-            if len(cleaned_line) <= 140:
-                summary = cleaned_line
-            else:
-                cut = cleaned_line[:140].rsplit(" ", 1)[0].rstrip(" ,;:-")
-                summary = f"{cut or cleaned_line[:140]}…"
-            break
-        return title, summary or "Compiled wiki page."
+    def rebuild_index_md(
+        self, *, snapshot: str | None = None, _stage: Path | None = None
+    ) -> dict[str, Any]:
+        """Write `docs/index.md` and the chapter index of each category.
 
-    def rebuild_index_md(self, *, _stage: Path | None = None) -> dict[str, Any]:
-        """Compile `docs/index.md` as a compact content-oriented routing table for LLMs and humans."""
+        Only a compile passes a snapshot: other changes keep the one of the last compile.
+        """
         self.ensure_structure()
-        cfg = self.repo.load_config()
-        snap = self.repo.compute_snapshot()
-        lines = [
-            f"# {cfg.project_name} — LLM Wiki Index",
-            "",
-            f"> Content-oriented knowledge catalog compiled from GroundControl IR | Snapshot: `{snap}`",
-            "> Start here when querying repository knowledge; raw immutable sources live in `raw/`, chronological history in [log.md](log.md).",
-            "",
-        ]
-        counts: dict[str, int] = {}
-        section_titles = {
-            "overviews": "Overviews",
-            "entities": "Entities (Domains, Specs, Contracts, Models)",
-            "concepts": "Concepts (Invariants, Constraints, Theorems)",
-            "comparisons": "Comparisons & Decisions",
-            "summaries": "Raw Source Summaries",
-        }
-        for cat in WIKI_CATEGORIES:
-            folder = (_stage if _stage and cat != "summaries" else self.wiki_dir()) / cat
-            pages = sorted(folder.glob("*.md"))
-            counts[cat] = len(pages)
-            lines.append(f"## {section_titles[cat]} ({len(pages)})")
-            lines.append("")
-            if not pages:
-                lines.append("_No pages in this category yet._")
-                lines.append("")
-                continue
-            for page in pages:
-                title, summary = self._one_line_summary(page)
-                rel = f"wiki/{cat}/{page.name}"
-                lines.append(f"- [{title}]({rel}) — {summary}")
-            lines.append("")
-
-        raw_files = sorted(
-            p for p in self.raw_dir().iterdir() if p.is_file() and not p.name.startswith(".")
+        files, counts = self.index.render(
+            self.repo.load_config().project_name,
+            snapshot or self.index.snapshot(),
+            stage=_stage,
+            reviews=outdated_chapters(self.repo),
         )
-        counts["raw"] = len(raw_files)
-        lines.append(f"## Raw Sources — Immutable ({len(raw_files)})")
-        lines.append("")
-        if not raw_files:
-            lines.append("_No raw sources ingested yet. Use `spec wiki ingest <file>` to add immutable sources._")
-        else:
-            for rf in raw_files:
-                lines.append(f"- [{rf.name}](raw/{rf.name}) _(immutable raw source)_")
-        lines.append("")
-
-        self._write_page((_stage / "index.md") if _stage else self.index_path(), "\n".join(lines))
+        root = _stage or self.docs_root()
+        (root / "index").mkdir(exist_ok=True)
+        for name, text in files.items():
+            self._write_page(root / name, text)
         return {"index_path": self.repo.relative_posix(self.index_path()), "counts": counts}
 
     @staticmethod
@@ -271,55 +173,56 @@ class WikiService:
         except OSError as exc:
             raise OSError(f"Cannot write wiki page {path.name}: {exc}") from exc
 
-    def _stage_pages(self, stage: Path, snap: str) -> dict[str, set[str]]:
-        nodes = self.repo.list_nodes()
-        pages = NodePageRenderer(
-            nodes,
-            self.repo.list_edges(),
-            self.repo.list_bindings(),
-            snapshot=snap,
-            page_path=self._node_page_rel_from_wiki,
-        )
-
-        # Keep raw material and ingested summaries outside the publication set.
-        expected_files: dict[str, set[str]] = {
-            "overviews": set(),
-            "entities": set(),
-            "concepts": set(),
-            "comparisons": set(),
-        }
-
-        for cat in expected_files:
-            (stage / cat).mkdir()
-
-        # 1. Compile Overviews with cross-links to index and node pages
+    def _overview_pages(self) -> dict[str, str]:
+        pages: dict[str, str] = {}
         for slug, view_name, _title, desc in OVERVIEW_VIEWS:
-            fname = f"{slug}.md"
-            expected_files["overviews"].add(fname)
-            body = self.renderer.render(view=view_name, fmt="markdown")
             frontmatter = (
                 "---\n"
                 f"id: overview:{slug}\n"
                 "category: overviews\n"
-                f"snapshot: {snap}\n"
                 f"summary: {desc}\n"
                 "---\n\n"
                 "[Back to Wiki Index](../../index.md)\n\n"
             )
-            self._write_page(stage / "overviews" / fname, frontmatter + body)
+            body = self.renderer.render(view=view_name, fmt="markdown", stamp=False)
+            pages[f"overviews/{slug}.md"] = add_chapter_list(frontmatter + body, generated=True)
+        return pages
 
-        # 2. Compile each IR node into entities/, concepts/, or comparisons/ with bi-directional links
-        for node in nodes:
-            cat = self.category_for_node(node)
-            fname = self.filename_for_node(node)
-            expected_files[cat].add(fname)
-            policy = self.graph.resolve_effective_policy(node.id)
-            self._write_page(stage / cat / fname, pages.render(node, category=cat, policy=policy))
+    def _node_pages(self) -> dict[str, str]:
+        """Render each IR node into entities/, concepts/, or comparisons/ with bi-directional links."""
+        nodes = self.repo.list_nodes()
+        renderer = NodePageRenderer(
+            nodes, self.repo.list_edges(), self.repo.list_bindings(), page_path=self.page_of_node
+        )
+        policies = self.graph.effective_policies()
+        return {
+            self.page_of_node(node): renderer.render(
+                node, category=self.category_for_node(node), policy=policies[node.id]
+            )
+            for node in nodes
+        }
 
-        return expected_files
+    def _guide_pages(self) -> dict[str, str]:
+        return {f"guides/{guide.id}.md": render_guide(guide) for guide in self.repo.list_guides()}
 
-    def _publish_pages(self, stage: Path, expected: dict[str, set[str]], agents: bool) -> int:
-        """Replace staged pages atomically per file and undo earlier changes on failure."""
+    def _stage_files(self, stage: Path, pages: dict[str, str], categories: tuple[str, ...]) -> dict[str, set[str]]:
+        """Write pages into the stage and return the expected file names of each category."""
+        expected: dict[str, set[str]] = {category: set() for category in categories}
+        for category in categories:
+            (stage / category).mkdir()
+        for path, text in pages.items():
+            category, _, name = path.partition("/")
+            expected[category].add(name)
+            self._write_page(stage / path, text)
+        return expected
+
+    def _stage_pages(self, stage: Path) -> dict[str, set[str]]:
+        # Raw material and ingested summaries stay outside the publication set.
+        pages = {**self._overview_pages(), **self._node_pages(), **self._guide_pages()}
+        return self._stage_files(stage, pages, ("guides", *GENERATED_CATEGORIES))
+
+    def _publish_pages(self, stage: Path, expected: dict[str, set[str]], agents: bool) -> dict[str, int]:
+        """Replace changed pages atomically per file and undo earlier changes on failure."""
         updates: dict[Path, Path | None] = {}
         for category, names in expected.items():
             folder = self.wiki_dir() / category
@@ -328,11 +231,19 @@ class WikiService:
             for old in folder.glob("*.md"):
                 if old.name not in names:
                     updates[old] = None
+        pages = len(updates)
         if agents:
             updates[self.agents_md_path()] = stage / "AGENTS.md"
+        for staged in sorted((stage / "index").glob("*.md")):
+            updates[self.category_index_dir() / staged.name] = staged
         updates[self.index_path()] = stage / "index.md"
+        changes = [
+            (position < pages, target, source)
+            for position, (target, source) in enumerate(updates.items())
+            if source is None or not target.is_file() or target.read_bytes() != source.read_bytes()
+        ]
         published: dict[Path, Path | None] = {}
-        for target, source in updates.items():
+        for _is_page, target, source in changes:
             try:
                 backup = stage / f"previous-{len(published)}" if target.exists() else None
                 if backup:
@@ -349,7 +260,20 @@ class WikiService:
                     else:
                         previous.replace(page)
                 raise OSError(f"Cannot publish wiki page {target.name}: {exc}") from exc
-        return sum(source is None for source in updates.values())
+        pruned = sum(source is None for _, _, source in changes)
+        return {"changed": sum(is_page for is_page, _, _ in changes) - pruned, "pruned": pruned}
+
+    def publish_guides(self, guide_id: str, event: str) -> dict[str, Any]:
+        """Publish the guides and the indexes without compiling the other pages."""
+        self.ensure_structure()
+        with tempfile.TemporaryDirectory(dir=self.docs_root(), prefix=".wiki-") as directory:
+            stage = Path(directory)
+            expected = self._stage_files(stage, self._guide_pages(), ("guides",))
+            self.rebuild_index_md(_stage=stage)
+            self._publish_pages(stage, expected, agents=False)
+        self.append_log("write", event)
+        page = self.wiki_dir() / "guides" / f"{guide_id}.md"
+        return {"path": self.repo.relative_posix(page) if page.is_file() else None}
 
     def record_compile_failure(self, snapshot: str, phase: str, cause: Exception) -> None:
         """Append failure evidence independently of subsequent compile attempts."""
@@ -370,35 +294,28 @@ class WikiService:
             with tempfile.TemporaryDirectory(dir=self.docs_root(), prefix=".wiki-") as directory:
                 stage = Path(directory)
                 phase = "stage_pages"
-                expected = self._stage_pages(stage, snap)
+                expected = self._stage_pages(stage)
                 phase = "index"
-                idx_info = self.rebuild_index_md(_stage=stage)
+                idx_info = self.rebuild_index_md(snapshot=snap, _stage=stage)
                 phase = "agents"
                 agents_info = self.compile_agents_md(_stage=stage) if include_agents_md else None
                 phase = "publish"
-                pruned = self._publish_pages(stage, expected, include_agents_md)
+                published = self._publish_pages(stage, expected, include_agents_md)
         except Exception as exc:
             self.record_compile_failure(snap, phase, exc)
             raise
         if log_event:
-            details = [
-                f"Overviews: {idx_info['counts']['overviews']}, Entities: {idx_info['counts']['entities']}, "
-                f"Concepts: {idx_info['counts']['concepts']}, Comparisons: {idx_info['counts']['comparisons']}",
-                f"Summaries preserved: {idx_info['counts']['summaries']}, Pruned stale pages: {pruned}",
-            ]
-            if agents_info is not None:
-                details.append(f"Generated {agents_info['path']} ({agents_info['bytes']} bytes)")
-            self.append_log(
-                "compile",
-                f"Compiled LLM Wiki for snapshot {snap}",
-                details,
-            )
+            details = self.activity.take_usage()
+            if any(published.values()):
+                details.insert(0, f"Pages changed: {published['changed']}, Removed: {published['pruned']}")
+            if details:
+                self.append_log("compile", f"Compiled LLM Wiki for snapshot {snap}", details)
         return {
             "snapshot": snap,
             "index_path": idx_info["index_path"],
             "agents_md": agents_info,
             "counts": idx_info["counts"],
-            "pruned": pruned,
+            **published,
         }
 
     def ingest_raw(
@@ -418,10 +335,13 @@ class WikiService:
         date_prefix = _utc_date()
         base_slug = f"{date_prefix}-{slugify(effective_title)}"
         raw_dest = self.raw_dir() / f"{base_slug}{src.suffix or '.md'}"
+        summary_file = self.wiki_dir() / "summaries" / f"{base_slug}.md"
         if raw_dest.exists():
             raise ValueError(
                 f"Raw source '{raw_dest.name}' already exists; Layer 1 (`raw/`) is immutable."
             )
+        if summary_file.exists():
+            raise ValueError(f"Summary '{summary_file.name}' already exists; choose another title.")
         shutil.copy2(src, raw_dest)
 
         # Generate bridge summary in Layer 2 (`wiki/summaries/`)
@@ -434,7 +354,6 @@ class WikiService:
             if raw_excerpt
             else f"Summary of raw source {raw_dest.name}."
         )
-        summary_file = self.wiki_dir() / "summaries" / f"{base_slug}.md"
         node_map = {n.id: n for n in self.repo.list_nodes()}
         lines = [
             "---",
@@ -458,7 +377,7 @@ class WikiService:
                 node = node_map.get(rid)
                 if node is not None:
                     lines.append(
-                        f"- [{node.id} — {node.title}](../{self._node_page_rel_from_wiki(node)})"
+                        f"- [{node.id} — {node.title}](../{self.page_of_node(node)})"
                     )
             lines.append("")
         if raw_excerpt:
@@ -483,35 +402,46 @@ class WikiService:
             "related_ids": related_ids or [],
         }
 
+    def stale_pages(self) -> list[str]:
+        """Return the compiled pages whose text would change, and the extra ones."""
+        fresh = {**self._node_pages(), **self._guide_pages()}
+        folders = {category: self.wiki_dir() / category for category in ("guides", *GENERATED_CATEGORIES)}
+        overviews = {f"overviews/{slug}.md" for slug, *_ in OVERVIEW_VIEWS}
+        published = {
+            f"{category}/{page.name}": page
+            for category, folder in folders.items()
+            for page in sorted(folder.glob("*.md"))
+        }
+        # Reports also show runs and approvals, so only a new snapshot makes them stale.
+        outdated = overviews if self.index.snapshot() != self.repo.compute_snapshot() else set()
+        return [
+            self.repo.relative_posix(self.wiki_dir() / path)
+            for path in sorted({*published, *fresh})
+            if path in outdated
+            or path not in overviews
+            and (path not in published or published[path].read_text(encoding="utf-8") != fresh.get(path))
+        ]
+
     def stale_pages_count(self) -> int:
-        """Return count of compiled wiki pages whose declared snapshot differs from current workspace snapshot."""
-        if not self.wiki_dir().is_dir():
+        """Count the stale pages, without rendering them while the last compile is still current."""
+        compiled = self.index.snapshot()
+        if compiled is None or compiled == self.repo.compute_snapshot():
             return 0
-        current_snap = self.repo.compute_snapshot()
-        stale = 0
-        for page in self.wiki_dir().rglob("*.md"):
-            content = page.read_text(encoding="utf-8", errors="replace")
-            match = re.search(r"^snapshot:\s*(\S+)$", content, re.MULTILINE)
-            if match and match.group(1) != current_snap:
-                stale += 1
-        return stale
+        return len(self.stale_pages())
 
     def lint_wiki(self, *, log_event: bool = True) -> dict[str, Any]:
         """Health-check the LLM Wiki for broken links, orphans, unindexed pages, missing raw summaries, staleness, and contradictions."""
         self.ensure_structure()
         docs_root = self.docs_root()
         wiki_pages = sorted(self.wiki_dir().rglob("*.md"))
-        index_text = self.index_path().read_text(encoding="utf-8") if self.index_path().is_file() else ""
-        current_snap = self.repo.compute_snapshot()
+        index_text = self.index.text()
+        index_files = self.index_files()
 
         broken_links: list[dict[str, str]] = []
         inbound_counts: dict[Path, int] = {p.resolve(): 0 for p in wiki_pages}
         unindexed_pages: list[str] = []
-        stale_pages: list[str] = []
 
-        # Scan links in index.md and all wiki pages
-        scan_files = [p for p in [self.index_path(), *wiki_pages] if p.is_file()]
-        for page in scan_files:
+        for page in [*index_files, *wiki_pages]:
             content = page.read_text(encoding="utf-8", errors="replace")
             scannable = _FENCED_CODE_RE.sub("", content)
             for target_raw in _LINK_RE.findall(scannable):
@@ -525,14 +455,8 @@ class WikiService:
                             "target": target_raw,
                         }
                     )
-                elif resolved_target in inbound_counts and page != self.index_path():
+                elif resolved_target in inbound_counts and page not in index_files:
                     inbound_counts[resolved_target] += 1
-
-            # Check snapshot freshness on wiki pages that declare a snapshot
-            if page != self.index_path():
-                snap_match = re.search(r"^snapshot:\s*(\S+)$", content, re.MULTILINE)
-                if snap_match and snap_match.group(1) != current_snap:
-                    stale_pages.append(self.repo.relative_posix(page))
 
         for page in wiki_pages:
             rel_from_docs = page.relative_to(docs_root).as_posix()
@@ -543,12 +467,12 @@ class WikiService:
         orphan_pages = [
             self.repo.relative_posix(p)
             for p, count in sorted(inbound_counts.items())
-            if count == 0 and p.parent.name not in ("overviews", "summaries")
+            if count == 0 and p.parent.name not in ("overviews", "summaries", "guides")
         ]
 
         # Raw sources without a matching summary in `wiki/summaries/`
         missing_raw_summaries: list[str] = []
-        for rf in sorted(p for p in self.raw_dir().iterdir() if p.is_file() and not p.name.startswith(".")):
+        for rf in self.raw_sources():
             expected_summary = self.wiki_dir() / "summaries" / f"{rf.stem}.md"
             if not expected_summary.is_file():
                 missing_raw_summaries.append(self.repo.relative_posix(rf))
@@ -560,11 +484,15 @@ class WikiService:
             if e.type == EdgeType.contradicts
         ]
 
+        stale_pages = self.stale_pages()
+        wrong_ranges = self.index.wrong_ranges()
+
         issues_count = (
             len(broken_links)
             + len(unindexed_pages)
             + len(missing_raw_summaries)
             + len(stale_pages)
+            + len(wrong_ranges)
             + len(contradictions)
         )
         result = {
@@ -576,19 +504,24 @@ class WikiService:
             "unindexed_pages": unindexed_pages,
             "missing_raw_summaries": missing_raw_summaries,
             "stale_pages": stale_pages,
+            "wrong_ranges": wrong_ranges,
             "contradictions": contradictions,
         }
         if log_event:
-            self.append_log(
-                "lint",
+            self._log_lint(
                 f"Wiki lint {'PASSED' if result['ok'] else f'FOUND {issues_count} ISSUE(S)'}",
-                [
-                    f"Pages checked: {len(wiki_pages)}, Broken links: {len(broken_links)}, "
-                    f"Stale: {len(stale_pages)}, Unindexed: {len(unindexed_pages)}, "
-                    f"Orphans (advisory): {len(orphan_pages)}, Contradictions: {len(contradictions)}",
-                ],
+                f"Pages checked: {len(wiki_pages)}, Broken links: {len(broken_links)}, "
+                f"Stale: {len(stale_pages)}, Unindexed: {len(unindexed_pages)}, "
+                f"Wrong ranges: {len(wrong_ranges)}, Orphans (advisory): {len(orphan_pages)}, "
+                f"Contradictions: {len(contradictions)}",
             )
         return result
+
+    def _log_lint(self, title: str, details: str) -> None:
+        """Log a lint only when its result differs from the last one."""
+        last = next((entry["title"] for entry in self.read_log(limit=None) if entry["action"] == "lint"), "")
+        if title != last:
+            self.append_log("lint", title, [details])
 
     def list_pages(self) -> dict[str, list[dict[str, str]]]:
         """List all LLM Wiki pages grouped by Karpathy layer/category for UI and CLI."""
@@ -614,81 +547,37 @@ class WikiService:
                     "summary": "Generated root agent bootstrap protocol",
                 }
             )
+        for file in self.index_files()[1:]:
+            groups["navigation"].append(
+                {
+                    "rel_path": file.relative_to(self.docs_root()).as_posix(),
+                    "title": f"{file.stem.title()} Index",
+                    "summary": "Chapters with their lines and size",
+                }
+            )
         for cat in WIKI_CATEGORIES:
-            folder = self.wiki_dir() / cat
-            if not folder.is_dir():
-                continue
-            for page in sorted(folder.glob("*.md")):
-                title, summary = self._one_line_summary(page)
-                groups[cat].append(
-                    {
-                        "rel_path": page.relative_to(self.docs_root()).as_posix(),
-                        "title": title,
-                        "summary": summary,
-                    }
-                )
-        if self.raw_dir().is_dir():
-            for rf in sorted(p for p in self.raw_dir().iterdir() if p.is_file() and not p.name.startswith(".")):
-                groups["raw"].append(
-                    {
-                        "rel_path": rf.relative_to(self.docs_root()).as_posix(),
-                        "title": rf.name,
-                        "summary": "Immutable raw source",
-                    }
-                )
+            groups[cat] = [
+                {"rel_path": page.path, "title": page.title, "summary": page.summary}
+                for page in self.index.pages(cat)
+            ]
+        groups["raw"] = [
+            {
+                "rel_path": source.relative_to(self.docs_root()).as_posix(),
+                "title": source.name,
+                "summary": "Immutable raw source",
+            }
+            for source in self.raw_sources()
+        ]
         return groups
 
-    def rank_index_matches(self, question: str, *, limit: int = 10) -> list[str]:
-        """Rank `docs/index.md` routing lines via stopword-filtered IDF + title boost (T001)."""
-        index_res = self.read_page("index.md")
-        if not index_res["ok"]:
-            return []
-        raw_q = [w.lower() for w in _TOKEN_RE.findall(question)]
-        q_terms = [w for w in raw_q if len(w) >= 2 and w not in _INDEX_STOPWORDS]
-        if not q_terms:
-            q_terms = [w for w in raw_q if w]
-        if not q_terms:
-            return []
-
-        entries: list[tuple[str, set[str], set[str]]] = []
-        df: dict[str, int] = {}
-        for line in index_res["content"].splitlines():
-            if not line.startswith("- ["):
-                continue
-            title_part = line.split("](", 1)[0][3:] if "](" in line else line
-            title_toks = {
-                w.lower()
-                for w in _TOKEN_RE.findall(title_part)
-                if len(w) >= 2 and w.lower() not in _INDEX_STOPWORDS
-            }
-            all_toks = {
-                w.lower()
-                for w in _TOKEN_RE.findall(line)
-                if len(w) >= 2 and w.lower() not in _INDEX_STOPWORDS
-            }
-            for tok in all_toks:
-                df[tok] = df.get(tok, 0) + 1
-            entries.append((line, title_toks, all_toks))
-
-        n_docs = len(entries)
-        scored: list[tuple[float, str]] = []
-        for line, title_toks, all_toks in entries:
-            score = 0.0
-            for qtok in q_terms:
-                # Match exact token or simple morphological stem prefix (len >= 4)
-                in_title = qtok in title_toks or (
-                    len(qtok) >= 4 and any(t.startswith(qtok[:4]) or qtok.startswith(t[:4]) for t in title_toks if len(t) >= 4)
-                )
-                in_line = in_title or qtok in all_toks or (
-                    len(qtok) >= 4 and any(t.startswith(qtok[:4]) or qtok.startswith(t[:4]) for t in all_toks if len(t) >= 4)
-                )
-                if in_line:
-                    idf = math.log((n_docs + 1) / (df.get(qtok, 1) + 1)) + 1.0
-                    score += idf * (2.5 if in_title else 1.0)
-            if score > 0.0:
-                scored.append((score, line))
-        scored.sort(key=lambda item: (-item[0], item[1]))
-        return [line for _, line in scored[:limit]]
+    def _resolve_page(self, name: str) -> str:
+        """Return the path of a page given its path, IR node ID or guide name."""
+        node = self.repo.get_node(name)
+        if node is not None:
+            return f"wiki/{self.page_of_node(node)}"
+        if "/" not in name and self.repo.get_guide(name) is not None:
+            return f"wiki/guides/{name}.md"
+        return name
 
     def read_page_progressive(
         self,
@@ -696,82 +585,23 @@ class WikiService:
         *,
         level: str = "full",
         max_tokens: int = 2000,
+        lines: str | None = None,
     ) -> dict[str, Any]:
-        """Read a wiki page (by relative path or IR node ID) with L0/L1/L2 progressive disclosure."""
-        if level not in ("summary", "outline", "full"):
-            raise ValueError(f"Invalid level '{level}'. Expected summary|outline|full.")
-        target = page_or_id.strip()
-        node = self.repo.get_node(target)
-        if node is not None:
-            rel_path = f"wiki/{self._node_page_rel_from_wiki(node)}"
+        """Read a page, one of its chapters (`page#chapter`) or some of its lines."""
+        name, _, chapter = page_or_id.strip().partition("#")
+        page = self.read_page(self._resolve_page(name))
+        if not page["ok"]:
+            return page
+        text = str(page["content"])
+        path = str(page["rel_path"])
+        if chapter:
+            content = read_chapter(text, chapter)
+        elif lines:
+            content = read_lines(text, lines)
         else:
-            rel_path = target
-        res = self.read_page(rel_path)
-        if not res["ok"]:
-            return res
-
-        full_text = str(res["content"])
-        lines = full_text.splitlines()
-        if level == "summary":
-            out_lines: list[str] = []
-            in_fm = False
-            saw_heading = False
-            saw_body = False
-            for idx, line in enumerate(lines):
-                if idx == 0 and line.strip() == "---":
-                    in_fm = True
-                    out_lines.append(line)
-                    continue
-                if in_fm:
-                    out_lines.append(line)
-                    if line.strip() == "---":
-                        in_fm = False
-                    continue
-                if line.startswith("# "):
-                    saw_heading = True
-                    out_lines.append(line)
-                elif saw_heading and line.strip():
-                    out_lines.append(line)
-                    saw_body = True
-                    break
-            rendered = "\n".join(out_lines) if saw_body else "\n".join(lines[:12])
-        elif level == "outline":
-            out_lines = []
-            in_fm = False
-            for idx, line in enumerate(lines):
-                if idx == 0 and line.strip() == "---":
-                    in_fm = True
-                    out_lines.append(line)
-                    continue
-                if in_fm:
-                    out_lines.append(line)
-                    if line.strip() == "---":
-                        in_fm = False
-                    continue
-                stripped = line.strip()
-                if (
-                    stripped.startswith(("# ", "## ", "### ", "- **"))
-                    or "](.." in stripped
-                    or "→" in stripped
-                ):
-                    out_lines.append(line)
-            rendered = "\n".join(out_lines)
-        else:
-            rendered = full_text
-
-        char_budget = max(40, max_tokens * 4)
-        truncated = len(rendered) > char_budget
-        if truncated:
-            rendered = rendered[:char_budget].rstrip() + "\n..."
-        return {
-            "ok": True,
-            "rel_path": res["rel_path"],
-            "level": level,
-            "max_tokens": max_tokens,
-            "estimated_tokens": max(1, len(rendered) // 4),
-            "truncated": truncated,
-            "content": rendered,
-        }
+            generated = path.startswith(tuple(f"wiki/{category}/" for category in GENERATED_CATEGORIES))
+            content = read_level(text, level, max_tokens, generated=generated)
+        return {"ok": True, "rel_path": path, **content}
 
     def read_page(self, rel_path: str) -> dict[str, Any]:
         """Safely read a Markdown/text file strictly inside `docs/` (or generated root `AGENTS.md`)."""
@@ -801,6 +631,8 @@ class WikiService:
 
     def rewrite_links_for_ui(self, rel_path: str, content: str) -> str:
         """Rewrite relative Markdown links to `/docs?page=...` and strip dangerous raw HTML tags."""
+        # Markdown would show the frontmatter as a heading.
+        content = _FRONTMATTER_RE.sub("", content)
         docs_root = self.docs_root()
         normalized = rel_path.replace("\\", "/").lstrip("/")
         page_dir = (docs_root / normalized).resolve().parent

@@ -2,16 +2,24 @@
 
 from __future__ import annotations
 
+from nicegui import run as ng_run
 from nicegui import ui
 
 from groundcontrol.config.conventions import ActionKind
 from groundcontrol.config.locales.preferences import REPORT_FORMATS, REPORT_VIEWS
 from groundcontrol.dashboard.actions import action_button
-from groundcontrol.dashboard.layout import app_shell, loading_page, status_badge
+from groundcontrol.dashboard.layout import (
+    ShownParts,
+    app_shell,
+    list_item,
+    loading_page,
+    status_badge,
+)
 from groundcontrol.dashboard.state import get_context
 
 WIKI_GROUP_LABELS: dict[str, str] = {
     "navigation": "Navigation (Index & Log)",
+    "guides": "Guides",
     "overviews": "Overviews",
     "entities": "Entities (Domains, Specs, Contracts)",
     "concepts": "Concepts (Invariants, Constraints)",
@@ -42,12 +50,21 @@ def register_docs_page() -> None:
                 with ui.row().classes("items-center gap-2"):
                     cfg = ctx.engine().get_config()
 
-                    def do_compile() -> None:
+                    async def do_compile() -> None:
                         if ctx.read_only:
                             ui.notify("Documentation generation is disabled in --read-only mode.", type="warning")
                             return
                         current_cfg = ctx.engine().get_config()
-                        res = ctx.engine().generate_docs(include_agents_md=None)
+                        compile_btn.disable()
+                        try:
+                            res = await ng_run.io_bound(
+                                lambda: ctx.engine().generate_docs(include_agents_md=None)
+                            )
+                        except Exception as exc:
+                            ui.notify(f"Documentation could not be generated: {exc}", type="negative")
+                            return
+                        finally:
+                            compile_btn.enable()
                         total_pages = sum(v for k, v in res["counts"].items() if k != "raw")
                         docs_label = current_cfg.docs_dir.rstrip("/") or "docs"
                         if res.get("agents_md"):
@@ -78,10 +95,11 @@ def register_docs_page() -> None:
                         render_lint_summary(rep)
                         redraw_wiki()
 
-                    action_button(
+                    compile_label = "Generate Docs & AGENTS.md" if cfg.manage_agents_md else "Generate Docs"
+                    compile_btn = action_button(
                         ActionKind.run,
                         do_compile,
-                        label="Generate Docs & AGENTS.md" if cfg.manage_agents_md else "Generate Docs",
+                        label=compile_label,
                         read_only=ctx.read_only,
                     )
                     action_button(ActionKind.check, do_lint, label="Lint Wiki", read_only=ctx.read_only)
@@ -99,6 +117,7 @@ def register_docs_page() -> None:
                                 f"Checked {rep['total_wiki_pages']} wiki page(s) • "
                                 f"Broken links: {len(rep['broken_links'])} • "
                                 f"Stale: {len(rep['stale_pages'])} • "
+                                f"Wrong ranges: {len(rep['wrong_ranges'])} • "
                                 f"Unindexed: {len(rep['unindexed_pages'])} • "
                                 f"Orphans: {len(rep['orphan_pages'])}"
                             ).classes("text-xs font-mono")
@@ -158,20 +177,28 @@ def register_docs_page() -> None:
 
                     preview_card = ui.card().classes("gc-card p-5 w-full")
 
+            shown = ShownParts()
+
             def redraw_wiki(sel_path: str | None = None) -> None:
                 if sel_path is not None:
                     wiki_state["selected"] = sel_path
                 eng = ctx.engine()
                 groups = eng.wiki.list_pages()
                 q = (wiki_state["search"] or "").strip().lower()
+                if shown.changed("nav", (groups, wiki_state["selected"], q)):
+                    render_nav(groups, q)
+                doc = eng.wiki.read_page(wiki_state["selected"])
+                if shown.changed("page", doc):
+                    render_page(doc)
 
+            def render_nav(groups: dict[str, list[dict]], q: str) -> None:
                 wiki_nav.clear()
                 with wiki_nav:
                     total = sum(len(items) for items in groups.values())
                     if total == 0:
                         with ui.card().classes("gc-card p-4 w-full"):
                             ui.label("LLM Wiki not compiled yet.").classes("text-xs font-semibold")
-                            ui.label("Click 'Compile Wiki' or run `spec wiki compile`.").classes(
+                            ui.label(f"Click '{compile_label}' or run `spec wiki compile`.").classes(
                                 "text-xs gc-muted mt-1"
                             )
                     else:
@@ -198,11 +225,12 @@ def register_docs_page() -> None:
                                 for item in filtered_items:
                                     rel = item["rel_path"]
                                     is_sel = rel == wiki_state["selected"]
-                                    cls = "gc-nav-link cursor-pointer" + (
-                                        " gc-nav-active" if is_sel else ""
-                                    )
-                                    with ui.row().classes(cls).on(
-                                        "click", lambda _, p=rel: redraw_wiki(p)
+                                    with list_item(
+                                        rel,
+                                        redraw_wiki,
+                                        selected=is_sel,
+                                        classes="gc-nav-link items-start",
+                                        tones=("", "gc-nav-active"),
                                     ):
                                         ui.label(item["title"]).classes("text-xs truncate")
                         if matched_groups == 0:
@@ -210,9 +238,10 @@ def register_docs_page() -> None:
                                 "text-xs gc-muted italic p-2"
                             )
 
+            def render_page(doc: dict) -> None:
+                eng = ctx.engine()
                 wiki_content.clear()
                 with wiki_content:
-                    doc = eng.wiki.read_page(wiki_state["selected"])
                     if not doc["ok"]:
                         ui.label(doc["error"]).classes("text-sm gc-muted italic")
                     else:
@@ -223,13 +252,15 @@ def register_docs_page() -> None:
                         ).classes("w-full")
 
             def redraw_report() -> None:
-                preview_card.clear()
                 eng = ctx.engine()
                 rendered = eng.renderer.render(
                     view=view_sel.value,
                     fmt=fmt_sel.value,
                     scope=(scope_in.value or "").strip() or None,
                 )
+                if not shown.changed("report", (fmt_sel.value, rendered)):
+                    return
+                preview_card.clear()
                 with preview_card:
                     if fmt_sel.value == "markdown":
                         safe_report = eng.wiki.rewrite_links_for_ui("index.md", rendered)

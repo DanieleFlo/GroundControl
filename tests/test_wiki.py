@@ -113,11 +113,11 @@ def test_wiki_compile_ingest_query_lint_and_edge_cases(tmp_path: Path) -> None:
     ing_bin = eng.wiki.ingest_raw(raw_bin, title="Diagram Asset")
     assert ing_bin["raw_path"].endswith(".png")
 
-    # Query wiki (index-first + search + log_query=True)
-    q_res = eng.query_wiki("Core Contract", mode="lexical", log_query=True)
+    # Query wiki (index-first + chapters)
+    q_res = eng.wiki_queries.query("Core Contract", mode="lexical")
     assert q_res["index_present"] is True
     assert q_res["index_matches"]
-    assert any(e["action"] == "query" for e in eng.wiki.read_log())
+    assert any("s001-core-contract" in chapter["read"] for chapter in q_res["chapters"])
 
     # List & read pages
     pages = eng.wiki.list_pages()
@@ -178,7 +178,7 @@ def test_wiki_cli_commands(tmp_path: Path) -> None:
     assert runner.invoke(app, ["-p", p, "wiki", "ingest", str(raw_src), "--related", "S001"]).exit_code == 0
     assert runner.invoke(app, ["-p", p, "wiki", "ingest", str(tmp_path / "missing.md")]).exit_code == 1
 
-    res_q = runner.invoke(app, ["-p", p, "wiki", "query", "Alpha", "--mode", "lexical", "--log"])
+    res_q = runner.invoke(app, ["-p", p, "wiki", "query", "Alpha", "--mode", "lexical"])
     assert res_q.exit_code == 0
     assert json.loads(res_q.stdout)["data"]["index_present"] is True
 
@@ -207,7 +207,6 @@ def test_full_docs_and_agents_md_generation_from_ir(tmp_path: Path) -> None:
         proposal="Polish label",
         category="ui",
         request_approval=False,
-        log_to_wiki=False,
     )
     apr_res = eng.submit_suggestion(
         title="Actionable CLI Improvement",
@@ -215,7 +214,6 @@ def test_full_docs_and_agents_md_generation_from_ir(tmp_path: Path) -> None:
         proposal="Add --patch option",
         category="cli",
         request_approval=True,
-        log_to_wiki=False,
     )
     eng.approvals.approve(apr_res["approval_id"], selected_option="implement", note="Approved")
 
@@ -302,4 +300,20 @@ def test_node_pages_leave_out_sections_without_content(tmp_path: Path) -> None:
     )
     eng.wiki.compile_wiki()
     page = eng.wiki.read_page_progressive("C001")["content"]
-    assert "## Purpose\n\nExplain it\n\n## Assumptions\n\n- One user\n\n---\nNavigation:" in page
+    assert page.count("Explain it") == 1
+    assert "## Purpose" not in page
+    assert "\n\n## Assumptions\n\n- One user\n\n---\nNavigation:" in page
+
+
+def test_compile_reads_the_graph_a_fixed_number_of_times(tmp_path, monkeypatch):
+    def reads_for(count: int) -> int:
+        engine = GroundControlEngine(tmp_path / str(count))
+        engine.init_project(project_name="Reads", write_agents_md=False, write_docs=False)
+        for number in range(count):
+            engine.create_node(node_id=f"S{number:03}", kind=NodeKind.spec, title=f"Spec {number}")
+        list_nodes, calls = engine.repo.list_nodes, []
+        monkeypatch.setattr(engine.repo, "list_nodes", lambda: calls.append(1) or list_nodes())
+        engine.wiki.compile_wiki(log_event=False)
+        return len(calls)
+
+    assert reads_for(2) == reads_for(12)

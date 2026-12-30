@@ -1,46 +1,62 @@
 ---
 name: groundcontrol-llm-wiki
-description: Working with GroundControl's Karpathy 3-Layer LLM Wiki (`docs/raw/`, `docs/wiki/`, `docs/index.md`, `docs/log.md`), token-efficient progressive retrieval (`spec wiki query`, `spec wiki read`), deterministic compilation (`spec wiki compile`), and health linting (`spec wiki lint`). Activate before reading large docs or after modifying specs/code.
+description: Working with GroundControl's Karpathy 3-Layer LLM Wiki (`docs/raw/`, `docs/wiki/`, `docs/index.md`, `docs/log.md`), choosing chapters by lines and size (`spec wiki query`, `spec wiki read`), writing chapters (`spec wiki write`), deterministic compilation (`spec wiki compile`), and health linting (`spec wiki lint`). Activate before reading large docs, when knowledge is worth keeping, or after modifying specs/code.
 managed-by: groundcontrol
 ---
 
-# Karpathy 3-Layer LLM Wiki & Progressive Retrieval
+# LLM Wiki: find, read and write chapters
 
-GroundControl organizes repository knowledge into Karpathy's three-layer LLM Wiki architecture to minimize token burn and prevent documentation drift.
+You choose and write texts. The system composes the files, computes line ranges, builds the indexes and writes the log.
 
-## 1. Three-Layer Rules
-
-1. **`docs/raw/` (Immutable Source Layer):** Primary design notes, external references, and requirements. **NEVER edit or delete files in `docs/raw/`.**
-2. **`docs/wiki/` (Compiled Synthesis Layer):** Deterministically compiled Markdown pages (`overviews/`, `entities/`, `concepts/`, `comparisons/`) generated from `.spec/` IR. Never hand-edit compiled pages—update the IR instead and recompile.
-3. **`docs/index.md` & `docs/log.md` (Navigation & Audit Layer):**
-   - `docs/index.md` is the master table of contents and routing hub.
-   - `docs/log.md` is an append-only chronological log of wiki operations (`compile`, `ingest`, `lint`).
-
-## 2. Token-Efficient Progressive Retrieval
-
-Prefer progressive disclosure over reading raw files blindly:
+## 1. Find and read only what you need
 
 ```bash
-# Step 1: Ranked hybrid search + 1-hop graph expansion (BM25 + RRF + wiki links)
-spec wiki query "how does HITL approval freshness work?" --hops 1
-
-# Step 2: Progressive read — start small, expand only what you need
-spec wiki read S001 --level summary
-spec wiki read S001 --level outline
-spec wiki read S001 --level full
+spec wiki query "how does approval freshness work?"          # At most 5 chapters: name, lines, tokens, gist
+spec wiki read "wiki/entities/s001-orders.md#requirements"   # One chapter, by the name in `read`
+spec wiki read S001 --level outline                          # Chapter list of a page
+spec wiki read S001 --lines 16-28                            # Some lines
 ```
 
-Use `--level summary` first to confirm relevance, then `--level outline` for headings/requirements, and `--level full` only for the exact pages you will modify.
+1. Read the gist and the tokens of each chapter, then open the one that answers the question.
+2. A page over `--max-tokens` returns its chapter list instead of cut text. Open a chapter from there.
+3. To browse, open `docs/index.md`. It links one chapter index per category in `docs/index/`. An entry such as
+   `L16-28 ~128 tok Title — gist` also works with any tool that reads a line range.
+4. Add `--hops 1` for the specifications related to the matching ones.
+5. Prefer `page#chapter` over lines after an edit: names stay, lines move.
 
-## 3. Compiling, Regenerating `AGENTS.md`, and Linting
+## 2. Write what the code cannot tell
 
-Whenever you add or modify specs, bindings, workflows, Lean 4 theorems, instructions, or agent skills:
+Write a chapter for practices, reasons and discoveries that a later agent would have to find again. Requirements
+belong in specifications, not here.
 
 ```bash
-spec wiki compile
-spec wiki lint
+spec wiki write working-here "Run the tests in parallel" --subtitle "Commands and time" --about S019 --file text.md
+spec wiki move working-here run-the-tests-in-parallel --after ''   # First chapter
+spec wiki remove working-here run-the-tests-in-parallel
 ```
 
-- `spec wiki compile` regenerates all compiled wiki pages, updates `docs/index.md`, appends to `docs/log.md`, AND deterministically regenerates root `AGENTS.md` (including the live `## Agent Skills` discovery table).
-- `spec wiki lint` checks for broken links, orphan pages, stale snapshots, and missing index entries (`issues_count` MUST be `0`).
-- To check or sync workspace skills separately, use `spec skills list` and `spec skills sync`.
+- Give a guide name, a chapter title and the text (`--file` or stdin). The same title replaces the chapter.
+- `--subtitle` is optional and appears in the index. Without it the index shows the first sentence.
+- `--about` names the specifications the text depends on. When one changes, the index shows `[review: S019 changed]`.
+  Check the text and write the chapter again to clear the mark.
+- One subject per chapter. Do not write line numbers, chapter lists or index entries.
+- `wiki_unanswered_questions` in `spec bootstrap` lists questions without results: good subjects for a chapter.
+
+## 3. Folders
+
+- `docs/raw/`: immutable sources. **Never edit or delete them.** Add one with `spec wiki ingest`.
+- `docs/wiki/`: generated pages. **Never edit them by hand.** `guides/` comes from `.spec/wiki/`, `summaries/` from
+  ingested sources, the other folders from the specifications.
+- `docs/index.md`, `docs/index/`, `docs/log.md`: written by the system.
+
+## 4. Compile and lint
+
+After changing specs, bindings, workflows, Lean 4 theorems, instructions or skills:
+
+```bash
+spec wiki compile   # Rewrites only the pages that changed, the indexes and AGENTS.md
+spec wiki lint      # issues_count MUST be 0
+```
+
+Writing a chapter publishes it at once and needs no compile. Lint checks links, indexes, stale pages, summaries,
+contradictions and every listed line range. To sync skills separately, use `spec skills list` and `spec skills sync`.

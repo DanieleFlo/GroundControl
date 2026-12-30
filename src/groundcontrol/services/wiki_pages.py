@@ -7,6 +7,8 @@ from collections.abc import Callable, Iterable
 from typing import Any
 
 from groundcontrol.ir.models import BindingRecord, EffectivePolicy, SpecEdge, SpecNode
+from groundcontrol.ir.wiki import Guide
+from groundcontrol.services.wiki_sections import RELATION_TITLES, add_chapter_list
 
 _CLAUSES = ("property", "domain", "rule", "rationale", "context", "decision")
 _LISTS = (
@@ -63,8 +65,7 @@ def _scenario_lines(scenarios: list[dict[str, Any]]) -> list[str]:
 
 def _sdd_lines(payload: dict[str, Any]) -> list[str]:
     """Render a payload that follows the SDD v1 schema."""
-    lines = _section("Purpose", [str(payload.get("intent", ""))])
-    lines += [f"- **{_label(key)}:** {payload[key]}" for key in _CLAUSES if payload.get(key)]
+    lines = [f"- **{_label(key)}:** {payload[key]}" for key in _CLAUSES if payload.get(key)]
     for key in _LISTS:
         if items := payload.get(key):
             lines += ["", f"## {_label(key)}", "", *_bullets(items)]
@@ -89,6 +90,17 @@ def _generic_lines(payload: dict[str, Any], intent: str) -> list[str]:
     return _section("Details", lines)
 
 
+def render_guide(guide: Guide) -> str:
+    """Compose the page of a guide from its chapters."""
+    lines = ["---", f"id: guide:{guide.id}", "category: guides", "---", "", f"# {guide.title}", ""]
+    if guide.summary:
+        lines += [guide.summary, ""]
+    for chapter in guide.chapters:
+        subtitle = [f"> {chapter.subtitle}", ""] if chapter.subtitle else []
+        lines += [f"## {chapter.title}", "", *subtitle, chapter.body, ""]
+    return add_chapter_list("\n".join(lines), generated=False)
+
+
 class NodePageRenderer:
     """Renders one page per node, with its code bindings, relations and backlinks."""
 
@@ -98,10 +110,8 @@ class NodePageRenderer:
         edges: Iterable[SpecEdge],
         bindings: Iterable[BindingRecord],
         *,
-        snapshot: str,
         page_path: Callable[[SpecNode], str],
     ) -> None:
-        self.snapshot = snapshot
         self.page_path = page_path
         self.nodes = {node.id: node for node in nodes}
         self.outgoing: dict[str, list[SpecEdge]] = defaultdict(list)
@@ -127,7 +137,6 @@ class NodePageRenderer:
             f"status: {node.status.value}",
             f"effective_policy: {policy.effective.value}",
             f"policy_source: {policy.source}",
-            f"snapshot: {self.snapshot}",
             "---",
             "",
             f"# {node.id} — {node.title}",
@@ -148,7 +157,7 @@ class NodePageRenderer:
             "Navigation: [Wiki Index](../../index.md) | [Project Overview](../overviews/project-overview.md)",
             "",
         ]
-        return "\n".join(lines)
+        return add_chapter_list("\n".join(lines), generated=True)
 
     def _link(self, node: SpecNode) -> str:
         return f"[{node.id} — {node.title}](../{self.page_path(node)})"
@@ -156,9 +165,10 @@ class NodePageRenderer:
     def _relation_lines(self, node_id: str) -> list[str]:
         """Render the bindings and edges of a node. Edges to unknown nodes are left out."""
         lines: list[str] = []
+        code_title, outgoing_title, incoming_title = RELATION_TITLES
         if bindings := self.bindings.get(node_id):
             lines += _section(
-                "Code Bindings",
+                code_title,
                 (
                     f"- `{b.id}` → `{b.qualified_name}` in `{b.path}` (`{b.status.value}`)"
                     for b in bindings
@@ -166,7 +176,7 @@ class NodePageRenderer:
             )
         if outgoing := self.outgoing.get(node_id):
             lines += _section(
-                "Outgoing Relations",
+                outgoing_title,
                 (
                     f"- `{e.type.value}` → {self._link(self.nodes[e.target])}"
                     + (f" ({e.reason})" if e.reason else "")
@@ -176,7 +186,7 @@ class NodePageRenderer:
             )
         if incoming := self.incoming.get(node_id):
             lines += _section(
-                "Backlinks (Referenced By)",
+                incoming_title,
                 (
                     f"- {self._link(self.nodes[e.source])} (`{e.type.value}`)"
                     for e in incoming

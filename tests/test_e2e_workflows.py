@@ -483,6 +483,10 @@ def test_e2e_wiki_link_rewriting_search_graph_specs_xss_and_readonly(tmp_path: P
             # 1. /docs renders rewritten wiki links and strips raw <script> tags
             await user.open("/docs?page=index.md")
             md_elems = list(user.find(ui.markdown).elements)
+            assert any("/docs?page=index/overviews.md" in m.content for m in md_elems)
+
+            await user.open("/docs?page=index/overviews.md")
+            md_elems = list(user.find(ui.markdown).elements)
             assert any("/docs?page=wiki/overviews/project-overview.md" in m.content for m in md_elems)
 
             await user.open("/docs?page=wiki/concepts/s003-security-invariant.md")

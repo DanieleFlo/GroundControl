@@ -52,6 +52,7 @@ from groundcontrol.ir.spec_schema import (
 )
 from groundcontrol.ir.todos import TodoPlan, TodoRecord
 from groundcontrol.retrieval.semantic import EmbeddingProvider, RAGService
+from groundcontrol.services.activity import ActivityService
 from groundcontrol.services.approvals import ApprovalService
 from groundcontrol.services.audits import AuditReminderService
 from groundcontrol.services.binding import BindingService
@@ -73,6 +74,8 @@ from groundcontrol.services.skills import (
 from groundcontrol.services.specifications import SpecificationService
 from groundcontrol.services.todos import TodoService
 from groundcontrol.services.wiki import WikiService
+from groundcontrol.services.wiki_chapters import ChapterService
+from groundcontrol.services.wiki_query import WikiQueryService
 from groundcontrol.services.workflows import WorkflowService
 from groundcontrol.storage.repository import SpecRepository
 
@@ -99,7 +102,10 @@ class GroundControlEngine:
         self.skills = SkillService(self.project_root)
         self.skill_library = SkillLibraryService(self.skills)
         self.renderer = RenderingService(self.repo, self.graph, self.workflows, skills=self.skills)
-        self.wiki = WikiService(self.repo, self.graph, self.renderer)
+        self.activity = ActivityService(self.project_root)
+        self.wiki = WikiService(self.repo, self.graph, self.renderer, self.activity)
+        self.chapters = ChapterService(self.repo, self.wiki.publish_guides)
+        self.wiki_queries = WikiQueryService(self.repo, self.wiki, self.search_advanced)
         self.initializer = ProjectInitializer(
             self.repo, self.skills, self.workflows, self.wiki, self.renderer
         )
@@ -148,6 +154,12 @@ class GroundControlEngine:
         self.approvals.register_executor(
             "node.delete",
             lambda req, _opt, _note: self.specs.execute_node_delete(req.action.target_ids[0]),
+        )
+        self.approvals.register_executor(
+            "edge.remove",
+            lambda req, _opt, _note: self.specs.execute_edge_remove(
+                str(req.action.payload["edge_id"])
+            ),
         )
         self.approvals.register_executor(
             "batch.apply",
@@ -675,6 +687,8 @@ class GroundControlEngine:
                 "verify": "spec run",
                 "wiki_compile": "spec wiki compile",
                 "wiki_query": "spec wiki query",
+                "wiki_read": "spec wiki read <page>#<chapter>",
+                "wiki_write": "spec wiki write <page> '<title>' --file chapter.md",
                 "wiki_lint": "spec wiki lint",
                 "skills_list": "spec skills list",
                 "skills_sync": "spec skills sync",
@@ -848,8 +862,10 @@ class GroundControlEngine:
             source=source, target=target, edge_type=edge_type, reason=reason, origin=origin
         )
 
-    def remove_edge(self, edge_id: str) -> bool:
-        return self.specs.remove_edge(edge_id)
+    def remove_edge(
+        self, edge_id: str, *, rationale: str = "", task_id: str | None = None
+    ) -> dict[str, Any]:
+        return self.specs.remove_edge(edge_id, rationale=rationale, task_id=task_id)
 
     def create_instruction(
         self,
@@ -1081,17 +1097,20 @@ class GroundControlEngine:
                 new_bindings.append(bid)
                 continue
             resolved = self.bindings.resolve_binding(b)
-            if prev.ast_hash and prev.ast_hash != resolved.ast_hash:
+            body_changed = prev.ast_hash and prev.ast_hash != resolved.ast_hash
+            if body_changed or (prev.signature_hash and prev.signature_hash != resolved.signature_hash):
                 changed_bindings.append(
                     {
                         "binding_id": bid,
                         "spec_id": b.spec_id,
                         "qualified_name": b.qualified_name,
-                        "reason": "ast_changed",
+                        "reason": "ast_changed" if body_changed else "signature_changed",
                     }
                 )
-            node = nodes.get(b.spec_id)
-            if node is not None and prev.spec_hash != self.specs.node_semantic_hash(node):
+        verified = {entry.spec_id: entry.spec_hash for entry in lock.entries.values()} | lock.spec_hashes
+        for spec_id, spec_hash in sorted(verified.items()):
+            node = nodes.get(spec_id)
+            if node is not None and spec_hash != self.specs.node_semantic_hash(node):
                 changed_specs.append({"spec_id": node.id, "title": node.title})
 
         for bid in lock.entries:
@@ -1524,6 +1543,7 @@ class GroundControlEngine:
             "is_verified": st["is_verified"],
             "pending_approvals": st["pending_approvals"],
             "wiki_stale_pages": st["wiki_stale_pages"],
+            "wiki_unanswered_questions": self.activity.unanswered_questions(),
             "active_todos": g["active_todos"],
             "active_tasks": g["active_tasks"],
             "due_audits": due_audits,
@@ -1559,10 +1579,9 @@ class GroundControlEngine:
         entity_id: str | None = None,
         task_id: str | None = None,
         request_approval: bool = False,
-        log_to_wiki: bool = True,
     ) -> dict[str, Any]:
-        """Submit an agent DX friction note / improvement proposal to the frontend and wiki log."""
-        res = self.approvals.submit_suggestion(
+        """Submit an agent DX friction note / improvement proposal to the frontend. The next compile lists it."""
+        return self.approvals.submit_suggestion(
             title=title,
             problem=problem,
             proposal=proposal,
@@ -1571,17 +1590,6 @@ class GroundControlEngine:
             task_id=task_id,
             request_approval=request_approval,
         )
-        if log_to_wiki:
-            self.wiki.append_log(
-                "suggest",
-                f"[{category}] {title}",
-                [
-                    f"Problem: {problem}",
-                    f"Proposal: {proposal}",
-                    f"Delivery: {res['status']} ({res.get('approval_id') or res.get('notification_id')})",
-                ],
-            )
-        return res
 
     def schema_for(self, kind: str) -> dict[str, Any]:
         """Return JSON schema, SDD v1 specification templates, or canonical enum catalog (APR-004/S027)."""
@@ -1629,68 +1637,3 @@ class GroundControlEngine:
         result = self.wiki.compile_wiki(log_event=True, include_agents_md=should_write_agents)
         result["fts5_indexed"] = self.repo.rebuild_index()
         return result
-
-    def query_wiki(
-        self,
-        question: str,
-        *,
-        mode: str = "hybrid",
-        log_query: bool = False,
-        limit: int = 10,
-        hops: int = 0,
-    ) -> dict[str, Any]:
-        """Index-first Karpathy LLM Wiki query with IDF routing, hybrid search, and optional graph expansion."""
-        index_present = self.wiki.index_path().is_file()
-        matched_index_lines = self.wiki.rank_index_matches(question, limit=limit)
-
-        search_res = self.search_advanced(question, mode=mode, limit=limit)
-        graph_neighbors: list[dict[str, str]] = []
-        if hops > 0:
-            seed_ids = [
-                str(item["id"])
-                for item in search_res["items"]
-                if item.get("entity_type") == "node"
-            ][:5]
-            nodes_map = {n.id: n for n in self.list_nodes()}
-            edges = self.list_edges()
-            seen = set(seed_ids)
-            frontier = list(seed_ids)
-            for _ in range(hops):
-                next_frontier: list[str] = []
-                for nid in frontier:
-                    for edge in edges:
-                        nb_id = (
-                            edge.target
-                            if edge.source == nid
-                            else (edge.source if edge.target == nid else None)
-                        )
-                        if nb_id and nb_id not in seen and nb_id in nodes_map:
-                            seen.add(nb_id)
-                            nb = nodes_map[nb_id]
-                            graph_neighbors.append(
-                                {
-                                    "id": nb.id,
-                                    "title": nb.title,
-                                    "kind": nb.kind.value,
-                                    "via_edge": edge.type.value,
-                                    "from_id": nid,
-                                }
-                            )
-                            next_frontier.append(nb_id)
-                frontier = next_frontier
-
-        if log_query:
-            self.wiki.append_log(
-                "query",
-                question[:100],
-                [
-                    f"Index matches: {len(matched_index_lines)}, Search hits: {search_res['count']} (mode={search_res['mode']})"
-                ],
-            )
-        return {
-            "question": question,
-            "index_present": index_present,
-            "index_matches": matched_index_lines[:limit],
-            "search": search_res,
-            "graph_neighbors": graph_neighbors[: limit * 2],
-        }

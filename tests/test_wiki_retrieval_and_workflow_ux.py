@@ -55,8 +55,8 @@ def test_composite_pk_and_natural_language_fts5_wiki_retrieval(tmp_path: Path) -
     eng.repo.save_task(TaskRecord(id="T001", goal="Legacy task", workflow_id="feature", stage="guidance"))
     assert eng.repo.rebuild_index() > 0
 
-    # Exercise `rank_index_matches` edge cases (before index.md exists, stopwords-only, punctuation-only)
-    assert eng.wiki.rank_index_matches("anything") == []
+    # Exercise `index.rank` edge cases (before index.md exists, stopwords-only, punctuation-only)
+    assert eng.wiki.index.rank("anything") == []
 
     # 2. Populate realistic specifications & decisions with multi-paragraph bodies
     eng.create_node(
@@ -109,9 +109,9 @@ def test_composite_pk_and_natural_language_fts5_wiki_retrieval(tmp_path: Path) -
         ("How does dark mode contrast work for European accessibility?", "S012"),
     ]
     for question, expected_id in checks:
-        res = eng.query_wiki(question, mode="lexical", limit=5, hops=1)
-        hit_ids = [h["id"] for h in res["search"]["items"]]
-        assert expected_id in hit_ids[:3], f"Expected {expected_id} in top-3 for '{question}', got {hit_ids}"
+        res = eng.wiki_queries.query(question, mode="lexical", limit=5, hops=1)
+        found = [chapter["read"] for chapter in res["chapters"][:3]]
+        assert any(f"/{expected_id.lower()}-" in read for read in found), f"'{question}' returned {found}"
         assert any(expected_id.lower() in line.lower() for line in res["index_matches"][:3]), (
             f"Expected {expected_id} in top-3 index_matches for '{question}', got {res['index_matches'][:3]}"
         )
@@ -127,12 +127,12 @@ def test_composite_pk_and_natural_language_fts5_wiki_retrieval(tmp_path: Path) -
     assert "body" not in compact_hits[0]
     assert "snippet" in compact_hits[0] and len(compact_hits[0]["snippet"]) <= 360
 
-    # Edge cases on `rank_index_matches` after index.md exists (stopwords-only & punctuation-only)
-    assert isinstance(eng.wiki.rank_index_matches("the of in"), list)
-    assert eng.wiki.rank_index_matches("!!!") == []
+    # Edge cases on `index.rank` after index.md exists (stopwords-only & punctuation-only)
+    assert isinstance(eng.wiki.index.rank("the of in"), list)
+    assert eng.wiki.index.rank("!!!") == []
 
     # Multi-hop graph expansion (`--hops 1`) surfaces neighbor `S012` when querying `S005`
-    hop_res = eng.query_wiki("protected approval diff gate", mode="lexical", limit=3, hops=1)
+    hop_res = eng.wiki_queries.query("protected approval diff gate", mode="lexical", limit=3, hops=1)
     assert any(n["id"] == "S012" for n in hop_res.get("graph_neighbors", []))
 
 
@@ -164,7 +164,7 @@ def test_wiki_progressive_read_cli_and_multihop(tmp_path: Path) -> None:
     d_out = json.loads(r_out.stdout)["data"]
     d_full = json.loads(r_full.stdout)["data"]
     assert d_sum["estimated_tokens"] <= d_out["estimated_tokens"] <= d_full["estimated_tokens"]
-    assert "## Details" in d_out["content"]
+    assert "tok Details" in d_out["content"]
 
     # Budget truncation respected
     r_tiny = runner.invoke(app, ["-p", p, "wiki", "read", "S001", "--level", "full", "--max-tokens", "30"])

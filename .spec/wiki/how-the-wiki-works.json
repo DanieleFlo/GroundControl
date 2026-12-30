@@ -1,0 +1,44 @@
+{
+  "chapters": [
+    {
+      "about": {
+        "S011": 5
+      },
+      "body": "Agents give a page name, a chapter title and a text. `ChapterService` stores them in `.spec/wiki/`, one JSON file for each guide, and publishes the page at once.\n\nPages, order, line ranges, chapter lists, indexes and log are derived. Nobody edits them, so they cannot disagree with the text. The guides are outside the snapshot: a new chapter does not ask for a new verification.\n\n| Module in `src/groundcontrol/services/` | Responsibility |\n|---|---|\n| `wiki_chapters.py` | Chapters written by agents |\n| `wiki_sections.py` | Line ranges, gist and size of the chapters of a page |\n| `wiki_index.py` | Indexes and check of the listed ranges |\n| `wiki_query.py`, `wiki_reading.py` | Search and reading by chapter |\n| `wiki.py` | Compile, ingest, lint and log |",
+      "id": "what-agents-write-and-what-the-system-writes",
+      "subtitle": "Texts come from agents, everything else is derived",
+      "title": "What agents write and what the system writes"
+    },
+    {
+      "about": {
+        "S011": 5
+      },
+      "body": "`scan_sections` reads the finished text and ignores headings inside code blocks and frontmatter. A chapter starts at its heading and ends at the last line of text before the next heading of the same level.\n\nA long page starts with its own chapter list. The list has one line for each chapter, so its length is known before it is written and all ranges move by that number. Theorem `THM090` proves that the ranges stay ordered and disjoint.\n\n`spec wiki lint` compares every listed range with the file. The name of a chapter is safer than its lines after an edit: in a test the old range pointed to another chapter, the name still opened the right one.",
+      "id": "how-line-ranges-stay-correct",
+      "subtitle": "Computed from the final file and checked by lint",
+      "title": "How line ranges stay correct"
+    },
+    {
+      "about": {
+        "S011": 5,
+        "S018": 5
+      },
+      "body": "Only `docs/index.md` holds the snapshot of the last compile. When every page had it, changing one specification rewrote 183 files.\n\nA page of a specification or a guide is stale when its text differs from a fresh one. The reports in `overviews/` also show runs and approvals, so they are stale only when the snapshot changed.",
+      "id": "why-pages-do-not-show-the-snapshot",
+      "subtitle": "Small diffs and pages that are stale only when their text is",
+      "title": "Why pages do not show the snapshot"
+    },
+    {
+      "about": {
+        "S018": 5
+      },
+      "body": "`spec wiki query` ranks chapters with FTS5 in a separate database, `.spec/cache/chapters.db`, that rebuilds itself when a wiki file changes. A chapter gains rank when the search on specifications also finds its page.\n\nIt returns at most 5 chapters with a gist and a size, never their text: the agent decides what to open.\n\nOn 24 questions with a scripted reader, the answer was among the first three chapters 19 times, with about 800 tokens for each question. The search by page found 21 and used about 3,200 tokens. When a question fails, use other words or open the category index.",
+      "id": "how-search-chooses-chapters",
+      "subtitle": "Ranking, limits and measured results",
+      "title": "How search chooses chapters"
+    }
+  ],
+  "id": "how-the-wiki-works",
+  "summary": "Where the parts of the wiki are and why they are built this way.",
+  "title": "How the wiki works"
+}

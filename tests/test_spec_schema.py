@@ -404,7 +404,7 @@ def test_cli_enforces_sdd_schema_on_create_update_and_exposes_spec_schema(tmp_pa
     eng.generate_docs(include_agents_md=False)
     wiki_file = next((tmp_path / "docs" / "wiki" / "entities").glob("s010*.md"))
     wiki_doc = wiki_file.read_text(encoding="utf-8")
-    assert "## Purpose" in wiki_doc
+    assert "## Purpose" not in wiki_doc  # The introduction already states the intent.
     assert "### Requirement: REQ-01" in wiki_doc
     assert "#### Scenario: Reject overdraft" in wiki_doc
     assert "**GIVEN**" in wiki_doc and "**WHEN**" in wiki_doc and "**THEN**" in wiki_doc

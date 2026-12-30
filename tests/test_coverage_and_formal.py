@@ -242,12 +242,12 @@ def test_all_default_best_practice_workflows_and_commit_push_gates(tmp_path: Pat
 
 
 def test_agent_suggestions_and_fe_notifications(tmp_path: Path) -> None:
-    """Verify S022: `spec suggest` delivers live FE notifications, optional HITL decision requests, and wiki log entries."""
+    """Verify S022: `spec suggest` delivers live FE notifications, and optional HITL decision requests."""
     p = str(tmp_path)
     eng = GroundControlEngine(tmp_path)
     eng.init_project(project_name="SuggestDemo")
 
-    # 1. Info notification via CLI (logs to docs/log.md and emits NotificationEvent)
+    # 1. Info notification via CLI (emits NotificationEvent, leaves docs/log.md to the wiki)
     res_info = runner.invoke(
         app,
         [
@@ -268,7 +268,7 @@ def test_agent_suggestions_and_fe_notifications(tmp_path: Path) -> None:
     info_data = json.loads(res_info.stdout)["data"]
     assert info_data["status"] == "notified"
     assert any(n.kind == "agent_suggestion" for n in eng.approvals.list_notifications())
-    assert any(e["action"] == "suggest" for e in eng.wiki.read_log())
+    assert not any(e["action"] == "suggest" for e in eng.wiki.read_log())
 
     # 2. Actionable approval-gated suggestion via CLI (`--request-approval`)
     res_apr = runner.invoke(
@@ -302,13 +302,9 @@ def test_agent_suggestions_and_fe_notifications(tmp_path: Path) -> None:
     assert resolved.resolution is not None
     assert resolved.resolution.execution_result["selected_option"] == "implement"
 
-    # 3. Direct engine call with log_to_wiki=False
-    quiet = eng.submit_suggestion(
-        title="Quiet note",
-        problem="Minor friction",
-        proposal="Tiny tweak",
-        log_to_wiki=False,
-    )
-    assert quiet["status"] == "notified"
+    # 3. The next compile lists both suggestions
+    eng.wiki.compile_wiki()
+    report = eng.wiki.read_page("wiki/overviews/agent-suggestions.md")["content"]
+    assert "Add inline --patch flag" in report and "Hot-reload dashboard CSS assets" in report
 
 
