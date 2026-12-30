@@ -3,19 +3,21 @@
   "id": "release_to_main",
   "initial_stage": "classify",
   "policy": "mutable",
-  "revision": 1,
+  "revision": 2,
   "stages": {
     "assemble": {
       "checks": [],
       "context": [],
       "expected_outputs": [
         "release_worktree",
-        "main_file_list"
+        "main_file_list",
+        "wheel"
       ],
       "instructions": [
         "Fetch `origin/main` and create a separate worktree on a new `release/` branch that starts from it. Never switch the `dev` working tree to `main`.",
         "In that worktree remove all tracked files, then restore from the recorded `dev` commit only the paths that the guide sends to `main`. Do NOT run `git merge dev`: it brings in every self-hosted file.",
-        "Write the `main` versions of the files that differ between the branches, as the guide describes. Check every command in the user documentation against the current `spec --help`."
+        "Write the `main` versions of the files that differ between the branches, as the guide describes. Check every command in the user documentation against the current `spec --help`.",
+        "Build the wheel from the assembled tree with `uv build --wheel` and leave in `dist/` only the new file. Add it with `git add -f`, because `.gitignore` excludes `dist/`."
       ],
       "title": "Assemble the Main Tree",
       "transitions": [
@@ -94,7 +96,7 @@
         "public_install_evidence"
       ],
       "instructions": [
-        "Install from the public `main` URL in a new environment and repeat `spec init` and `spec bootstrap`.",
+        "Install the wheel from its public address on `main` in a new environment and repeat `spec init` and `spec bootstrap`.",
         "Remove the temporary worktree. Never merge `main` into `dev`: port a fix made on `main` by hand.",
         "Correct the guide if this release showed something missing."
       ],
@@ -140,7 +142,7 @@
       ],
       "instructions": [
         "Confirm that the file list matches the guide, that `src/` is identical to the recorded `dev` commit, and that no secret, personal path or local record is present.",
-        "Install the assembled tree with the `ui` extra in a new virtual environment. In an empty Git repository run `spec init`, `spec bootstrap`, `spec audit`, `spec wiki lint` and, with one passing test, `spec run`.",
+        "Build the wheel again and compare the checksums. It must contain the licenses and every file of `src/groundcontrol/`. Install it with the `ui` extra in a new virtual environment. In an empty Git repository run `spec init`, `spec bootstrap`, `spec audit`, `spec wiki lint` and, with one passing test, `spec run`.",
         "Follow the README from start to end in that project and open the dashboard. The project must contain no specification, Todo, flow or proof of GroundControl."
       ],
       "title": "Verify as a New User",
@@ -170,6 +172,7 @@
         "verified_spec_run"
       ],
       "instructions": [
+        "Raise the version (SemVer) in `pyproject.toml`, `src/groundcontrol/__init__.py`, `CITATION.cff`, `uv.lock` and the wheel links of `docs/usage.md`. Without a new version, `pip` may keep the installed one.",
         "Finish the `commit_and_push` workflow on `dev`. The working tree must be clean and `dev` must match `origin/dev`.",
         "Run the full test suite, `ruff check .`, `spec coverage`, `spec audit`, `spec wiki lint` and `spec run`. Record the commit SHA: the release is built from this commit only."
       ],

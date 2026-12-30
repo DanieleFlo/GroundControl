@@ -7,6 +7,15 @@ category: guides
 
 Which parts of this repository are published on main and which stay on dev.
 
+**Chapters**
+
+- L19-27 ~137 tok Who each branch is for — main serves other projects, dev develops GroundControl
+- L29-49 ~388 tok What goes into main and what stays on dev — Classification of every component
+- L51-60 ~176 tok Files with a different version on main — README and pyproject, commands, licenses
+- L62-70 ~202 tok The wheel on main — Version, build and size
+- L72-81 ~142 tok Why main gets a commit and not a merge — What a normal merge does to both branches
+- L83-89 ~98 tok Keep this guide current — When to update it and who checks
+
 ## Who each branch is for
 
 > main serves other projects, dev develops GroundControl
@@ -33,6 +42,7 @@ Everything that is not in the column for `main` stays on `dev`.
 | Lean | the feature | `formal/` |
 | Specifications, edges, code bindings, instructions | the features | `.spec/nodes/`, `.spec/edges/`, `.spec/bindings/`, `.spec/instructions/`, `.spec/config.json`, `.spec/spec.lock` |
 | Todos, approvals, runs, audits, activity | the features | local records, ignored by Git on every branch |
+| Wheel | `dist/`, only the file of the current version, built from the content of `main` | nothing: `.gitignore` excludes `dist/` |
 | Tests | | `tests/`, because many read our `.spec/` and `formal/` |
 | Root files | `.gitignore`, `README.md`, `pyproject.toml`, `LICENSE`, `THIRD_PARTY_NOTICES.md`, `CREDITS.md`, `CITATION.cff` | `AGENTS.md`, `uv.lock`, `spec-engine-specifica-tecnica.md` |
 
@@ -47,7 +57,17 @@ Something useful to every project belongs in the package, so that `spec init` in
 
 Before a release, run every command of the `main` README and of `docs/usage.md` in a new project. Until 2026-12-30 both described `spec workflow start`, which no longer existed.
 
-When a bundled library changes, update its version and license in `THIRD_PARTY_NOTICES.md` and in the `license` field of `pyproject.toml`. When the version of the package changes, update `CITATION.cff` too.
+When a bundled library changes, update its version and license in `THIRD_PARTY_NOTICES.md` and in the `license` field of `pyproject.toml`.
+
+## The wheel on main
+
+> Version, build and size
+
+Many users download only the wheel and install it in their repository, so it must contain everything: code, dashboard files, bundled skills and the licenses.
+
+- Raise the version for each release. `pip` may keep the installed copy when the number is the same. A test checks that `pyproject.toml`, `__init__.py`, `CITATION.cff` and `docs/usage.md` agree; the README of `main` needs the same links.
+- Build it from the assembled tree with `uv build --wheel`, delete the old wheel and add the new one with `git add -f`. Two builds of the same files give the same checksum.
+- Each wheel adds about 1 MB to the history of `main`. If that becomes a problem, attach the wheel to a GitHub Release instead: it needs a tag and either an automation or an upload by hand.
 
 ## Why main gets a commit and not a merge
 
