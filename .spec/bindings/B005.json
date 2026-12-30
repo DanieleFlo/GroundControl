@@ -1,18 +1,18 @@
 {
-  "ast_hash": "d622b54be063907782860a9a56480f5670dbef995cae7a891d57dc81105ebab7",
+  "ast_hash": "856802b869e1d0d6e43e080b1bca58839f34b17eb499f957303c75d79e93b6bc",
   "candidates": [],
   "coverage": "direct",
   "dependency_mode": "conservative",
   "id": "B005",
   "kind": "function",
   "language": "python",
-  "line_end": 56,
-  "line_start": 34,
+  "line_end": 58,
+  "line_start": 35,
   "path": "src/groundcontrol/dashboard/app.py",
   "qualified_name": "groundcontrol.dashboard.app.register_all_pages",
   "signature_hash": "a2def015053b8c4c9379595bd60679413ad38f691514b5907605b04c5090dd24",
-  "source_hash": "4ae5392838854492a0e82420e5e22dbff5cfacfc8f463671564cda63898cc850",
+  "source_hash": "378c444e30febeb6164992c665f08f86e80c7318b8728bc56bf21441b424e86c",
   "spec_id": "S007",
   "status": "resolved",
-  "updated_at": "2026-12-29T11:05:03.331571Z"
+  "updated_at": "2026-12-30T17:07:28.407898Z"
 }

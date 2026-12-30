@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="src/groundcontrol/dashboard/assets/img/logo-dark.png">
+    <img src="src/groundcontrol/dashboard/assets/img/logo.png" alt="GroundControl logo" width="160" height="160">
+  </picture>
+</p>
+
 # GroundControl
 
 **Machine-first governance, specification grounding, Lean 4 formalization, and LLM Wiki infrastructure for high-level agentic software development.**

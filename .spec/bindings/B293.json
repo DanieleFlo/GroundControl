@@ -6,13 +6,13 @@
   "id": "B293",
   "kind": "function",
   "language": "python",
-  "line_end": 45,
-  "line_start": 42,
+  "line_end": 46,
+  "line_start": 43,
   "path": "src/groundcontrol/dashboard/layout.py",
   "qualified_name": "groundcontrol.dashboard.layout._responsive_drawer",
   "signature_hash": "27ea579b854db3ad6ca2bc7f2d963213f8ae0cf6e7509c5ccf4075f1913f4dcd",
   "source_hash": "d2d7b9ff2ae393fb0467a829a4f65025a08a96e81156dade7f2439d9e240697d",
   "spec_id": "S052",
   "status": "resolved",
-  "updated_at": "2026-12-30T11:38:23.245347Z"
+  "updated_at": "2026-12-30T17:07:29.469182Z"
 }

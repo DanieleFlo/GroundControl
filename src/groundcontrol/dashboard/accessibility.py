@@ -418,7 +418,6 @@ CONTRAST_REQUIREMENTS: list[tuple[str, str, str, float, str]] = [
     # Header bar
     ("Header text on header bg", "--gc-header-fg", "--gc-header-bg", WCAG_AA_NORMAL_TEXT, "EN 301 549 / WCAG 2.1 AA (1.4.3)"),
     ("Header muted text on header bg", "--gc-header-muted", "--gc-header-bg", WCAG_AA_NORMAL_TEXT, "EN 301 549 / WCAG 2.1 AA (1.4.3)"),
-    ("Header icon accent on header bg", "--gc-header-accent", "--gc-header-bg", WCAG_AA_UI_COMPONENT, "EN 301 549 / WCAG 2.1 AA (1.4.11)"),
     # Filled buttons & status badges (WCAG 2.1 SC 1.4.3 — Normal Text >= 4.5:1)
     ("Primary button text on primary bg", "--gc-on-primary", "--gc-primary", WCAG_AA_NORMAL_TEXT, "EN 301 549 / WCAG 2.1 AA (1.4.3)"),
     ("Badge positive text on bg", "--gc-badge-positive-fg", "--gc-badge-positive-bg", WCAG_AA_NORMAL_TEXT, "EN 301 549 / WCAG 2.1 AA (1.4.3)"),

@@ -281,16 +281,18 @@
     color: var(--gc-danger-text) !important;
   }
 
+  .gc-header-logo {
+    flex: none;
+    inline-size: 2.25rem;
+    block-size: 2.25rem;
+  }
+
   .gc-header-title {
     color: var(--gc-header-fg) !important;
   }
 
   .gc-header-muted {
     color: var(--gc-header-muted) !important;
-  }
-
-  .gc-header-accent {
-    color: var(--gc-header-accent) !important;
   }
 
   .gc-nav-link {
