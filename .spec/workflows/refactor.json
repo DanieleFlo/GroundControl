@@ -3,7 +3,7 @@
   "id": "refactor",
   "initial_stage": "guidance",
   "policy": "mutable",
-  "revision": 1,
+  "revision": 2,
   "stages": {
     "baseline_green": {
       "checks": [
@@ -90,7 +90,8 @@
       ],
       "instructions": [
         "Apply small, behavior-preserving refactorings (assign each method to its owning class, enforce public interfaces only, separate assets cleanly).",
-        "Update AST bindings (`spec bind`) whenever symbols are renamed or moved so Spec-to-Code coverage stays at 100%."
+        "Update AST bindings (`spec bind`) whenever symbols are renamed or moved so Spec-to-Code coverage stays at 100%.",
+        "When a specification changes too, read its neighbors and answer every one with `spec node review`: same subject with different behavior is a conflict."
       ],
       "title": "Apply Incremental Refactoring",
       "transitions": [

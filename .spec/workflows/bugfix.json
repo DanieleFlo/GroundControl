@@ -3,7 +3,7 @@
   "id": "bugfix",
   "initial_stage": "guidance",
   "policy": "mutable",
-  "revision": 1,
+  "revision": 2,
   "stages": {
     "cancelled": {
       "checks": [],
@@ -42,7 +42,8 @@
       "context": [],
       "expected_outputs": [],
       "instructions": [
-        "Fix the implementation without weakening protected specifications."
+        "Fix the implementation without weakening protected specifications.",
+        "When a specification changes too, read its neighbors and answer every one with `spec node review`: same subject with different behavior is a conflict."
       ],
       "title": "Fix & Regression Test",
       "transitions": [

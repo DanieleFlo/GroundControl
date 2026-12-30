@@ -3,7 +3,7 @@
   "id": "feature",
   "initial_stage": "guidance",
   "policy": "mutable",
-  "revision": 2,
+  "revision": 3,
   "stages": {
     "cancelled": {
       "checks": [],
@@ -153,11 +153,13 @@
       ],
       "expected_outputs": [
         "updated_specs",
+        "neighbor_reviews",
         "planned_bindings"
       ],
       "instructions": [
         "Create or update structured specifications, contracts, invariants, and typed graph edges (`spec node create/update`, `spec edge add`).",
-        "Register candidate code bindings (`spec bind`) for the planned public symbols.",
+        "Read the full text of the neighbors (`spec node neighbors`) and compare: the same subject with different behavior is a conflict, and a near copy is an update of the existing specification. Answer every neighbor with `spec node review`.",
+        "Register candidate code bindings (`spec bind`) for the planned public symbols, after the review.",
         "Submit approval proposals for any protected (`approval_required`) specifications and await frontend consent."
       ],
       "title": "Insert New Specifications",
