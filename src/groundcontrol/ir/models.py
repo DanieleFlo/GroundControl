@@ -6,7 +6,7 @@ from datetime import UTC, datetime
 from enum import StrEnum
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, ValidationInfo, field_validator
 
 from groundcontrol.config.project import defaults as project_defaults
 from groundcontrol.config.project import embedding as embedding_defaults
@@ -475,3 +475,9 @@ class UiPreferences(BaseModel):
     flow_prompt_sync: str = ui_defaults.FLOW_PROMPT_SYNC
     flow_prompt_create: str = ui_defaults.FLOW_PROMPT_CREATE
     flow_prompt_modify: str = ui_defaults.FLOW_PROMPT_MODIFY
+
+    @field_validator(*ui_defaults.PROMPT_DEFAULTS)
+    @classmethod
+    def _never_empty(cls, text: str, info: ValidationInfo) -> str:
+        """Read the default in place of an empty prompt, which earlier versions could store (S021)."""
+        return text if text.strip() else ui_defaults.PROMPT_DEFAULTS[info.field_name]

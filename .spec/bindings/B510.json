@@ -1,0 +1,18 @@
+{
+  "ast_hash": "c413f4017d3a1edeb349d8f3aa19da39043956ffe82a7a225c0524d6fba6eac0",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B510",
+  "kind": "asset",
+  "language": "css",
+  "line_end": 78,
+  "line_start": 1,
+  "path": "src/groundcontrol/dashboard/assets/css/settings.css",
+  "qualified_name": "src/groundcontrol/dashboard/assets/css/settings.css",
+  "signature_hash": "a7ff65b5fc430a68609fa22e35eed5311cf7566481850b3c5e39128b779b42cf",
+  "source_hash": "7f0c3d78ff72e9add817a956c9eb84c021510ab0aecb3189259f9c83b30c2b1d",
+  "spec_id": "S072",
+  "status": "resolved",
+  "updated_at": "2026-12-30T11:38:45.926504Z"
+}

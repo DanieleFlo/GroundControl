@@ -254,7 +254,8 @@ def test_skeletons_match_route_before_handshake(tmp_path: Path) -> None:
             dash_app.register_all_pages(force=True)
             layouts = {
                 "/": ["gc-overview-kpis", "gc-placeholder-tasks", "gc-placeholder-chart", "gc-placeholder-activity"],
-                "/settings": ["gc-fields-form", "gc-placeholder-records"],
+                "/settings/appearance": ["gc-placeholder-records"],
+                "/settings/verification": ["gc-placeholder-records"],
                 "/complexity": ["gc-placeholder-records"],
                 "/approvals/A1": ["gc-master-pane", "gc-placeholder-approval", "gc-placeholder-detail"],
                 "/specs": ["gc-fields-filters", "gc-master-pane", "gc-placeholder-specification"],
@@ -675,8 +676,8 @@ def test_knowledge_graph_page_removed(tmp_path: Path) -> None:
                 link.props.get("href") != "/graph" for link in user.find(ui.link).elements
             )
 
-            await user.open("/settings")
-            await user.should_see("Settings", retries=50)
+            await user.open("/settings/views")
+            await user.should_see("Show edits", retries=50)
             await user.should_not_see("Graph layout")
             await user.should_not_see("Graph depth")
 

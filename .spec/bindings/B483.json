@@ -1,0 +1,18 @@
+{
+  "ast_hash": "71faa734c3c7eda0e2ba643487bd5efc45616cbdb1d264a10f278434121a0ada",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B483",
+  "kind": "function",
+  "language": "python",
+  "line_end": 38,
+  "line_start": 30,
+  "path": "src/groundcontrol/dashboard/pages/settings.py",
+  "qualified_name": "register_settings_page",
+  "signature_hash": "65cd22f64a085ec30088dea6fb9682a0b9ebe64d89b342b4b9826612b5c1c0c8",
+  "source_hash": "30c981450d059240445145e3740498a98c45df0fffddef33dc3d7c4b2ec8e036",
+  "spec_id": "S072",
+  "status": "resolved",
+  "updated_at": "2026-12-30T11:38:23.807987Z"
+}

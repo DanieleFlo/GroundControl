@@ -1,0 +1,23 @@
+{
+  "created_at": "2026-12-30T11:25:19.355638Z",
+  "history": [],
+  "id": "THM094",
+  "kind": "theorem",
+  "payload": {
+    "lean_theorem": "GroundControl.Settings.changes_respect_the_project",
+    "module": "GroundControl.Settings",
+    "path": "formal/GroundControl/Settings.lean",
+    "statement": "Over any sequence of changes, personal changes and a read-only dashboard leave the project configuration unchanged, and without a confirmation no protection becomes weaker."
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "",
+  "status": "active",
+  "title": "Setting changes respect the project",
+  "updated_at": "2026-12-30T11:25:19.355648Z"
+}

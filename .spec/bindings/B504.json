@@ -1,0 +1,18 @@
+{
+  "ast_hash": "dd1f56575a3acbdf2963115e6e648ebd2975ca61ab8b82832d7f7ef96a16e747",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B504",
+  "kind": "class",
+  "language": "python",
+  "line_end": 42,
+  "line_start": 37,
+  "path": "src/groundcontrol/services/project_settings.py",
+  "qualified_name": "groundcontrol.services.project_settings.SettingChange",
+  "signature_hash": "8981c87042ba1b495816741e872f41a8884717e2edc2679d7199b827abdc326d",
+  "source_hash": "e72b4b45f54add51106b8bf732a8e787f56d92f79f3a6c0b904c62e836047785",
+  "spec_id": "S072",
+  "status": "resolved",
+  "updated_at": "2026-12-30T11:38:45.249903Z"
+}

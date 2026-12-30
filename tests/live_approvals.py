@@ -154,8 +154,8 @@ def check_decisions(page, base, cases, engine, shots):
 
 def check_toast(page, base, engine):
     """A new request can be opened from its announcement."""
-    page.goto(base + "/settings")
-    expect(page.get_by_text("Viewing preferences")).to_be_visible()
+    page.goto(base + "/settings/views")
+    expect(page.get_by_text("Show edits")).to_be_visible()
     page.wait_for_timeout(1800)
     result = engine.update_node("S118", {"title": "Total <b>column</b>"}, rationale="Clearer.")
     page.locator(".gc-toast-link").click()

@@ -134,7 +134,7 @@ def read_only_approval_writes_nothing(page, _base, read_only, engine):
 
 
 def expansions_survive_live_refresh(page, base, _ro, engine):
-    for route in ("/docs", "/workflows", "/settings"):
+    for route in ("/docs", "/workflows", "/settings/prompts"):
         page.goto(base + route)
         panel = page.locator(".q-page .q-expansion-item").last
         header = panel.locator(".q-item").first

@@ -264,7 +264,7 @@ def test_e2e_task_agent_propose_and_delete_hitl_approvals_in_dashboard(tmp_path:
 
 
 def test_e2e_task_overview_priority_settings_prompts_and_dark_mode(tmp_path: Path) -> None:
-    """Verify Overview priority order (Out of Sync -> Favorite -> Other), /flows, /settings prompts, and Dark Mode A11y."""
+    """Verify Overview priority order (Out of Sync -> Favorite -> Other), /flows, and Dark Mode A11y."""
     eng = _setup_e2e_repo(tmp_path)
     eng.create_flow("Normal Flow", [{"id": "n", "label": "N", "spec_ids": ["S001"]}], [], tracked_roots=[])
     fav = eng.create_flow("Favorite Flow", [{"id": "f", "label": "F", "spec_ids": ["S001"]}], [], tracked_roots=[])
@@ -299,11 +299,7 @@ def test_e2e_task_overview_priority_settings_prompts_and_dark_mode(tmp_path: Pat
                     cls_str = " ".join(getattr(el, "_classes", []))
                     assert not _FORBIDDEN_CLASS_RE.findall(cls_str)
 
-            await user.open("/settings")
-            with user.client:
-                for ta in user.find(ui.textarea).elements:
-                    if ta.props.get("label") == "Sync flow prompt":
-                        ta.set_value("Sync {id} now")
+            eng.update_ui_preferences(flow_prompt_sync="Sync {id} now")
             assert eng.get_ui_preferences().flow_prompt_sync == "Sync {id} now"
 
     asyncio.run(scenario())

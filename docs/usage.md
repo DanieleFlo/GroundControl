@@ -161,6 +161,22 @@ spec reminder reset AUD-0001 --if-revision 2 --note "No findings"
 
 Reset after the last `spec run` of the audit, otherwise its fixes are counted as new changes. Reminders and the change ledger live in the local, ignored `.spec/audits/` directory.
 
+## Settings
+
+Open **Settings** in the dashboard. The left menu then shows only the settings pages. **Back to dashboard** returns to the page you came from, and the number next to it opens the pending approvals.
+
+- **Personal** settings are saved on this computer and never change the project:
+  - **Appearance**: light or dark theme.
+  - **Default views**: how Approvals, Unified Search and Docs & Reports open.
+  - **Agent prompts**: the texts of the copy buttons. **What you copy** shows the result. Save, cancel or reset each prompt alone.
+- **Project** settings are stored in `.spec/config.json` and shared through Git. A change makes a new `spec run` necessary:
+  - **General**: name, description and folders.
+  - **Verification & coverage**: tests, required checks and covered code.
+  - **Governance**: what agents may change alone.
+  - **Semantic search**: whether search by meaning is available, its model and what is indexed.
+
+To change a project setting, use its switch, or the pencil at the end of its row. Enter saves and Escape cancels. A choice that makes a check or an approval rule weaker asks for a confirmation first. **Undo changes** restores the values from before you opened the page. With `spec dashboard --read-only`, project settings can only be read.
+
 ## Multimedia Todos
 
 Open **Todos** at `/todos` in the local dashboard. Create a title, then add notes, paste an image or drop multiple files. Use the drag handle or arrow buttons to reorder blocks. Uploads are limited to 256 MiB per media file. Browser playback depends on the codec. The editor saves changes after a short pause. Check the saved indicator before closing the page.

@@ -2,6 +2,8 @@
 
 from nicegui import ui
 
+from groundcontrol.config.locales.settings import SETTINGS_PAGES
+
 # Route key, heading and ordered content regions. Detail routes share their parent layout.
 _LAYOUTS = {
     "/": ("Project Overview", "overview-kpis tasks chart activity"),
@@ -19,9 +21,13 @@ _LAYOUTS = {
     "/exclusions": ("Exclusions & Ignore Rules", "kpis rule tabs records"),
     "/verification": ("Verification & Runs", "chart run"),
     "/search": ("Unified Search & Documentation RAG", "search"),
-    "/settings": ("Settings", "form records"),
     "/complexity": ("Code Complexity", "records"),
     "/docs": ("LLM Wiki & Documentation", "tabs document"),
+    # One card for each section of a settings page.
+    **{
+        page.route: (page.title, " ".join(["records"] * (len(page.sections) or cards)))
+        for page, cards in zip(SETTINGS_PAGES.values(), (1, 3, 2, 0, 0, 0, 0), strict=True)
+    },
 }
 
 

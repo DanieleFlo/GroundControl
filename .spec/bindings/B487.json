@@ -1,0 +1,18 @@
+{
+  "ast_hash": "2850b3ff4ce2563a4aeb41e57f12928f0b46c4a847f88fe19f484d813c0b5f84",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B487",
+  "kind": "class",
+  "language": "python",
+  "line_end": 66,
+  "line_start": 51,
+  "path": "src/groundcontrol/config/locales/settings.py",
+  "qualified_name": "groundcontrol.config.locales.settings.SettingsPage",
+  "signature_hash": "15de5d8f6e5061e395feebb8221df7dd703054824cdd86deab773bc34e91fdb3",
+  "source_hash": "9618eaa94a860b8feffb20888db750668b0f1ec72c5872faabd07b1912f278de",
+  "spec_id": "S072",
+  "status": "resolved",
+  "updated_at": "2026-12-30T11:38:41.537674Z"
+}

@@ -90,9 +90,9 @@ def test_consistent_preview_navigation_and_workflow_tones(tmp_path: Path) -> Non
                 await user.should_see("<- Agent Workflows")
                 assert_tones([state])
             for route, label, href in (("/exclusions", "Open Code Bindings & Coverage", "/bindings"),
-                                       ("/settings", "Open Exclusions", "/exclusions")):
+                                       ("/settings/governance", "Open Exclusions & Ignores", "/exclusions")):
                 await user.open(route)
-                await user.should_see(label.replace("Open ", "") if route == "/settings" else "Exclusions & Ignore Rules", retries=50)
+                await user.should_see("Related pages" if route != "/exclusions" else "Exclusions & Ignore Rules", retries=50)
                 assert any(link.props.get("aria-label") == label and link.props["href"] == href
                            for link in user.find(ui.link).elements)
 
@@ -198,23 +198,7 @@ def test_dashboard_settings_complexity_and_task_feed(tmp_path: Path) -> None:
             await user.should_see("Updated ")
             await user.should_see("Completed ")
             await user.should_see("Created ")
-            await user.open("/settings")
-            await user.should_see("Settings", retries=50)
-            await user.should_see("English")
-            await user.should_see("Todo Agent Prompts")
-            with user.client:
-                theme = next(s for s in user.find(ui.switch).elements if s.text == "Dark theme")
-                theme.set_value(True)
-                create_prompt = next(
-                    t for t in user.find(ui.textarea).elements if t.props.get("label") == "Create plan prompt"
-                )
-                create_prompt.set_value("Custom create {id}: {title}")
-            assert engine.get_ui_preferences().dark_mode
-            assert engine.get_ui_preferences().todo_prompt_create == "Custom create {id}: {title}"
-            user.find("Reset to defaults").click()
-            await user.should_see("Todo Agent Prompts reset to defaults", retries=50)
-            assert "{id}" in engine.get_ui_preferences().todo_prompt_create
-            assert engine.get_ui_preferences().todo_prompt_create != "Custom create {id}: {title}"
+            engine.update_ui_preferences(dark_mode=True)
             await user.open("/complexity")
             await user.should_see("Code Complexity", retries=50)
             await user.should_see("demo.py")

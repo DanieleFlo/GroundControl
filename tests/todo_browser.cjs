@@ -1109,9 +1109,8 @@ async function smoke() {
     await page.getByText("The plan will keep its reference to the file.").waitFor();
     await click("Cancel");
     const todoUrl = page.url().split("#")[0];
-    await page.goto(url.origin + "/settings");
-    await page.getByText("Todo Agent Prompts", { exact: true }).waitFor();
-    await page.getByRole("switch", { name: "Dark theme" }).click();
+    await page.goto(url.origin + "/settings/appearance");
+    await page.getByRole("button", { name: "Dark", exact: true }).click();
     await page.locator("body.body--dark").waitFor();
     await page.goto(todoUrl);
     await page.locator("body.body--dark").waitFor();

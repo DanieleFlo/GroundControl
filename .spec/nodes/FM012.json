@@ -1,0 +1,22 @@
+{
+  "created_at": "2026-12-30T11:25:16.225968Z",
+  "history": [],
+  "id": "FM012",
+  "kind": "formal_model",
+  "payload": {
+    "module": "GroundControl.Settings",
+    "path": "formal/GroundControl/Settings.lean",
+    "statement": "Settings pages, the settings on each, and the changes that the dashboard accepts."
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "",
+  "status": "active",
+  "title": "GroundControl.Settings Formal Model",
+  "updated_at": "2026-12-30T11:25:16.225982Z"
+}

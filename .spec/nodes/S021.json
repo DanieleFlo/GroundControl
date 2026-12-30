@@ -424,6 +424,94 @@
       "status": "active",
       "timestamp": "2026-12-28T18:45:19.977128Z",
       "title": "Persistent Frontend User Preferences Across Sessions"
+    },
+    {
+      "approval_id": "APR-117",
+      "note": "",
+      "payload": {
+        "acceptance_criteria": [],
+        "assumptions": [
+          "Preferences are local per-machine view settings excluded from Git."
+        ],
+        "constraints": [],
+        "errors": [
+          "Corrupt or missing `ui_preferences.json` gracefully falls back to safe defaults"
+        ],
+        "inputs": [
+          "Partial preference updates: dark_mode, diff_mode, diff_show_unchanged, search_mode, report_view, report_format, todo_prompt_create, todo_prompt_modify, todo_prompt_implement"
+        ],
+        "intent": "Persist user-configured frontend viewing preferences (dark mode, diff viewer mode, search mode, report defaults, and editable Todo Agent Prompt templates) permanently across sessions without altering workspace snapshots.",
+        "notes": {
+          "legacy_persisted_settings": [
+            "dark_mode (bool)",
+            "diff_mode (side_by_side | unified | raw)",
+            "diff_show_unchanged (bool)",
+            "search_mode (hybrid | semantic | lexical)",
+            "report_view (str)",
+            "report_format (markdown | html | mermaid | dot)"
+          ]
+        },
+        "out_of_scope": [
+          "Syncing UI preferences across remote users."
+        ],
+        "outputs": [
+          "Persisted `UiPreferences` saved atomically to `.spec/cache/ui_preferences.json`"
+        ],
+        "postconditions": [
+          "Preferences survive browser close/reopen, route changes, and server restarts.",
+          "`compute_snapshot()` and `spec.lock` remain strictly invariant after any sequence of preference updates."
+        ],
+        "preconditions": [
+          "`.spec/cache/` is writable locally."
+        ],
+        "requirements": [
+          {
+            "id": "REQ-01",
+            "pattern": "ubiquitous",
+            "statement": "Frontend preferences MUST persist atomically in `.spec/cache/ui_preferences.json` and MUST NOT mutate the authoritative workspace snapshot."
+          },
+          {
+            "id": "REQ-02",
+            "pattern": "event_driven",
+            "statement": "When any dashboard page renders, `dark_mode` SHALL be applied server-side on initial render (`ui.dark_mode(value=prefs.dark_mode)`) to avoid theme flicker."
+          },
+          {
+            "id": "REQ-03",
+            "pattern": "state_driven",
+            "statement": "While the dashboard runs in `--read-only` mode, viewing preferences SHALL remain usable."
+          },
+          {
+            "id": "REQ-04",
+            "pattern": "ubiquitous",
+            "statement": "Frontend preferences SHALL persist three editable English Todo Agent Prompt templates (`todo_prompt_create`, `todo_prompt_modify`, `todo_prompt_implement`) with safe defaults and reset-to-defaults support, without mutating the authoritative workspace snapshot."
+          }
+        ],
+        "scenarios": [
+          {
+            "and_also": [],
+            "given": "Workspace snapshot is verified",
+            "name": "Toggle dark mode without invalidating snapshot",
+            "then": "Preferences persist across reload and `compute_snapshot()` returns the exact same digest",
+            "when": "User toggles dark mode and switches search mode to `lexical`"
+          },
+          {
+            "and_also": [],
+            "given": "The user opens `/settings` on a verified workspace",
+            "name": "Customize and reset Todo Agent Prompt templates",
+            "then": "The customized or reset prompt templates persist in `.spec/cache/ui_preferences.json`, are used by `/todos/{id}`, and `compute_snapshot()` remains identical",
+            "when": "The user edits the Todo Agent Prompt templates and later clicks Reset to defaults"
+          }
+        ],
+        "spec_schema": "sdd-v1"
+      },
+      "policy": {
+        "mode": "approval_required",
+        "reason": "Baseline UX contract for frontend state persistence"
+      },
+      "revision": 7,
+      "status": "active",
+      "timestamp": "2026-12-30T11:26:27.795615Z",
+      "title": "Persistent Frontend User Preferences Across Sessions"
     }
   ],
   "id": "S021",
@@ -435,12 +523,13 @@
     ],
     "constraints": [],
     "errors": [
-      "Corrupt or missing `ui_preferences.json` gracefully falls back to safe defaults"
+      "Corrupt or missing `ui_preferences.json` gracefully falls back to safe defaults",
+      "An empty prompt template is rejected and nothing is stored"
     ],
     "inputs": [
-      "Partial preference updates: dark_mode, diff_mode, diff_show_unchanged, search_mode, report_view, report_format, todo_prompt_create, todo_prompt_modify, todo_prompt_implement"
+      "Partial preference updates: dark_mode, diff_mode, diff_show_unchanged, search_mode, report_view, report_format, todo_prompt_create, todo_prompt_modify, todo_prompt_implement, flow_prompt_sync, flow_prompt_create, flow_prompt_modify"
     ],
-    "intent": "Persist user-configured frontend viewing preferences (dark mode, diff viewer mode, search mode, report defaults, and editable Todo Agent Prompt templates) permanently across sessions without altering workspace snapshots.",
+    "intent": "Persist user-configured frontend viewing preferences (dark mode, diff viewer mode, search mode, report defaults, and editable Todo and Project Flow prompt templates) permanently across sessions without altering workspace snapshots.",
     "notes": {
       "legacy_persisted_settings": [
         "dark_mode (bool)",
@@ -483,7 +572,17 @@
       {
         "id": "REQ-04",
         "pattern": "ubiquitous",
-        "statement": "Frontend preferences SHALL persist three editable English Todo Agent Prompt templates (`todo_prompt_create`, `todo_prompt_modify`, `todo_prompt_implement`) with safe defaults and reset-to-defaults support, without mutating the authoritative workspace snapshot."
+        "statement": "Frontend preferences SHALL persist three editable English Todo Agent Prompt templates (`todo_prompt_create`, `todo_prompt_modify`, `todo_prompt_implement`) and three Project Flow prompt templates (`flow_prompt_sync`, `flow_prompt_create`, `flow_prompt_modify`) with safe defaults and reset-to-defaults support for each template alone, without mutating the authoritative workspace snapshot."
+      },
+      {
+        "id": "REQ-05",
+        "pattern": "unwanted",
+        "statement": "IF a prompt template is empty or contains only spaces, THEN the service MUST reject it and keep the stored template."
+      },
+      {
+        "id": "REQ-06",
+        "pattern": "unwanted",
+        "statement": "IF an empty prompt template was stored by an earlier version, THEN every page SHALL show and copy the default of that same template."
       }
     ],
     "scenarios": [
@@ -496,10 +595,17 @@
       },
       {
         "and_also": [],
-        "given": "The user opens `/settings` on a verified workspace",
+        "given": "The user opens `/settings/prompts` on a verified workspace",
         "name": "Customize and reset Todo Agent Prompt templates",
-        "then": "The customized or reset prompt templates persist in `.spec/cache/ui_preferences.json`, are used by `/todos/{id}`, and `compute_snapshot()` remains identical",
-        "when": "The user edits the Todo Agent Prompt templates and later clicks Reset to defaults"
+        "then": "The customized templates and the one that was reset persist in `.spec/cache/ui_preferences.json`, are used by `/todos/{id}`, and `compute_snapshot()` remains identical",
+        "when": "The user edits and saves the Todo Agent Prompt templates and later resets one of them"
+      },
+      {
+        "and_also": [],
+        "given": "a customized Modify flow prompt",
+        "name": "Refuse an empty prompt",
+        "then": "the update is rejected and the customized prompt is still stored and copied",
+        "when": "an empty text is submitted for it"
       }
     ],
     "spec_schema": "sdd-v1"
@@ -509,10 +615,10 @@
     "reason": "Baseline UX contract for frontend state persistence"
   },
   "provenance": "agent",
-  "revision": 7,
+  "revision": 8,
   "schema_version": 1,
   "scope": "groundcontrol.dashboard.preferences",
   "status": "active",
   "title": "Persistent Frontend User Preferences Across Sessions",
-  "updated_at": "2026-12-28T18:45:19.977141Z"
+  "updated_at": "2026-12-30T11:26:27.795638Z"
 }

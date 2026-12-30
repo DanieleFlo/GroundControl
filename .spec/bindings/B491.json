@@ -1,0 +1,18 @@
+{
+  "ast_hash": "e15a6c278989992b04111f463bdc487f893b59aa806dc413365ea602eb639128",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B491",
+  "kind": "function",
+  "language": "python",
+  "line_end": 45,
+  "line_start": 42,
+  "path": "src/groundcontrol/dashboard/components/setting_rows.py",
+  "qualified_name": "groundcontrol.dashboard.components.setting_rows.link_icon",
+  "signature_hash": "524795acf1754d58bcd9fa3e82c862325118aeb43744fd5634befabf2baab3e2",
+  "source_hash": "7f5528999bcf62bc8cc50159b744933bc58045caad78fa2471cfa51637b3c905",
+  "spec_id": "S072",
+  "status": "resolved",
+  "updated_at": "2026-12-30T11:38:42.194777Z"
+}

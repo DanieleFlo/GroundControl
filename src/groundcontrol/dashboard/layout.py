@@ -19,6 +19,7 @@ from nicegui import background_tasks, ui
 
 from groundcontrol.config.conventions import ActionKind
 from groundcontrol.config.locales.navigation import NAV_GROUPS
+from groundcontrol.config.locales.settings import SETTINGS_GROUPS, SETTINGS_ROOT
 from groundcontrol.dashboard.actions import action_button
 from groundcontrol.dashboard.skeleton import render_skeleton
 from groundcontrol.dashboard.state import get_context
@@ -44,28 +45,62 @@ def _responsive_drawer() -> ui.left_drawer:
     return ui.left_drawer(value=False).props("show-if-above")
 
 
+def _nav_group(title: str) -> None:
+    ui.label(title).classes("text-[11px] font-bold uppercase tracking-wider gc-muted px-2 mt-3 mb-1")
+
+
+def _nav_link(label: str, route: str, icon: str, *, active: bool = False) -> ui.link:
+    link = ui.link(target=route).classes("gc-nav-link" + (" gc-nav-active" if active else ""))
+    if active:
+        link.props('aria-current="page"')
+    with link, ui.row().classes("items-center gap-2.5 flex-nowrap"):
+        ui.icon(icon, size="18px").props('aria-hidden="true"')
+        ui.label(label)
+    return link
+
+
+def _nav_badge() -> ui.badge:
+    badge = ui.badge("", color=None).classes("text-[10px] font-bold gc-badge-protected")
+    badge.set_visibility(False)
+    return badge
+
+
+def _dashboard_menu(active_path: str) -> dict[str, ui.badge]:
+    badges: dict[str, ui.badge] = {}
+    for group_label, items in NAV_GROUPS:
+        _nav_group(group_label)
+        for label, route, icon in items:
+            active = active_path == route or (route != "/" and active_path.startswith(route))
+            with _nav_link(label, route, icon, active=active):
+                if route in ("/approvals", "/audits"):
+                    badges[route] = _nav_badge()
+    return badges
+
+
+def _settings_menu(active_path: str) -> dict[str, ui.badge]:
+    """Show the settings pages in place of the dashboard pages, with the way back (S072)."""
+    with ui.row().classes("w-full items-center flex-nowrap gap-1"):
+        # shortcuts.js replaces the target with the page the user came from.
+        _nav_link("Back to dashboard", "/", "arrow_back").classes("gc-settings-back flex-1")
+        with ui.link(target="/approvals").props('aria-label="Pending approvals"') as pending:
+            badge = _nav_badge()
+            ui.tooltip("Pending approvals")
+        pending.bind_visibility_from(badge)
+    for title, hint, pages in SETTINGS_GROUPS:
+        with ui.element("div").classes("w-full"):
+            _nav_group(title)
+            ui.label(hint).classes("text-xs gc-muted px-2")
+        for page in pages:
+            _nav_link(page.title, page.route, page.icon, active=page.route == active_path)
+    return {"/approvals": badge}
+
+
 def _loading_navigation(active_path: str, project_name: str, read_only: bool) -> _Navigation:
     """Create the permanent navigation before page-specific work begins."""
     # Left Sidebar
-    badges: dict[str, ui.badge] = {}
+    menu = _settings_menu if active_path.startswith(SETTINGS_ROOT) else _dashboard_menu
     with _responsive_drawer().classes("gc-sidebar px-3 py-4 w-60") as navigation:
-        for group_label, items in NAV_GROUPS:
-            ui.label(group_label).classes(
-                "text-[11px] font-bold uppercase tracking-wider gc-muted px-2 mt-3 mb-1"
-            )
-            for label, route, icon in items:
-                is_active = active_path == route or (
-                    route != "/" and active_path.startswith(route)
-                )
-                row_cls = "gc-nav-link" + (" gc-nav-active" if is_active else "")
-                with ui.link(target=route).classes(row_cls):
-                    with ui.row().classes("items-center gap-2.5"):
-                        ui.icon(icon, size="18px")
-                        ui.label(label)
-                    if route in ("/approvals", "/audits"):
-                        badges[route] = ui.badge("", color=None).classes("text-[10px] font-bold gc-badge-protected")
-                        badges[route].set_visibility(False)
-
+        badges = menu(active_path)
         ui.separator().classes("my-4")
         sync_label = ui.label("Loading...").classes("text-[11px] gc-text-success px-2 font-medium")
 
@@ -93,6 +128,8 @@ def loading_page(build: Callable) -> Callable:
         engine = context.engine()
         client.storage["gc_theme"] = ui.dark_mode(value=engine.get_ui_preferences().dark_mode)
         path = "/" + client.page.path.strip("/").split("/")[0]
+        if path == SETTINGS_ROOT:
+            path = client.page.path  # Every settings page has its own menu entry and skeleton.
         active = {"/tasks": "/workflows", "/runs": "/verification"}.get(path, path)
         client.storage["gc_navigation"] = _loading_navigation(active, engine.get_config().project_name, context.read_only)
         overlay = render_skeleton(active if path == "/runs" else path)

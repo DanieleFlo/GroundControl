@@ -1,0 +1,78 @@
+/* Settings pages: one row for each setting, edited where it is read (S072). */
+@layer components {
+  .gc-settings { display: grid; gap: 1rem; inline-size: 100%; max-inline-size: 58rem; }
+  .gc-settings-lead { max-inline-size: 68ch; color: var(--gc-fg-muted); }
+  .gc-settings-shared { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; color: var(--gc-fg-muted); font-size: 0.875rem; }
+  .gc-settings-card { inline-size: 100%; padding: 0.5rem 1.25rem; }
+  .gc-settings-card > .gc-heading { padding-block: 0.6rem 0.4rem; font-size: 1.05rem; font-weight: 700; }
+  .gc-settings-card > .gc-preview-heading { padding-block-start: 0.4rem; }
+  .gc-settings-need {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--gc-warning-border);
+    border-radius: var(--gc-radius-sm);
+    background-color: var(--gc-warning-soft);
+    color: var(--gc-fg);
+  }
+
+  .gc-setting {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 21rem) 2.75rem;
+    align-items: center;
+    gap: 0.15rem 1rem;
+    inline-size: 100%;
+    min-block-size: 3.5rem;
+    padding-block: 0.6rem;
+    overflow-wrap: anywhere;
+  }
+  .gc-setting + .gc-setting { border-block-start: 1px solid var(--gc-border); }
+  .gc-setting-name { font-weight: 600; }
+  .gc-setting-hint, .gc-setting-key { color: var(--gc-fg-muted); font-size: 0.875rem; }
+  .gc-setting-key { display: none; font-family: ui-monospace, monospace; font-size: 0.8rem; }
+  .gc-settings-keys .gc-setting-key { display: block; }
+  .gc-setting-value { color: var(--gc-fg-muted); text-align: end; }
+  .gc-setting-action { display: grid; place-items: center; }
+  .gc-setting-field { grid-column: 2 / -1; min-inline-size: 0; }
+  .gc-setting-form { display: flex; flex-wrap: nowrap; align-items: start; gap: 0.25rem; }
+  .gc-setting-form > .q-field { flex: 1; min-inline-size: 0; padding-block-end: 0; }
+  /* Quasar reserves one line for an error; a longer one would cover the note below the field. */
+  .gc-setting-form .q-field__bottom { position: static; transform: none; }
+
+  .gc-theme-choice { display: flex; flex-wrap: wrap; gap: 1rem; padding-block: 0.25rem 0.75rem; }
+  .gc-theme-card {
+    display: grid;
+    gap: 0.5rem;
+    inline-size: 11.5rem;
+    padding: 0.6rem;
+    border: 2px solid var(--gc-border-strong);
+    border-radius: var(--gc-radius-md);
+    background-color: var(--gc-surface);
+    color: var(--gc-fg);
+    font-weight: 600;
+    text-align: start;
+    cursor: pointer;
+  }
+  .gc-theme-card[aria-pressed="true"] { border-color: var(--gc-primary); background-color: var(--gc-primary-soft); }
+  .gc-theme-sample { block-size: 4.5rem; border: 1px solid var(--gc-border-strong); border-radius: 5px; }
+  .gc-theme-light { background: linear-gradient(oklch(18% 0.024 262) 22%, oklch(97.5% 0.005 255) 22%); }
+  .gc-theme-dark { background: linear-gradient(oklch(11.5% 0.018 262) 22%, oklch(19% 0.018 262) 22%); }
+
+  .gc-prompt { inline-size: 100%; }
+  .gc-prompt + .gc-prompt { border-block-start: 1px solid var(--gc-border); }
+  .gc-prompt-head { display: flex; flex: 1; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.1rem 1rem; min-inline-size: 0; }
+  .gc-prompt-text { flex: 1 1 16rem; min-inline-size: 0; }
+  .gc-prompt-preview { inline-size: 100%; padding: 0.65rem 0.8rem; border-radius: var(--gc-radius-sm); background-color: var(--gc-surface-subtle); font-size: 0.875rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .gc-prompt :is(.q-item, .nicegui-expansion-content) { padding-inline: 0; }
+  .gc-prompt .nicegui-expansion-content { gap: 0.6rem; padding-block: 0.25rem 0.9rem; }
+
+  @container main (max-width: 700px) {
+    .gc-setting { grid-template-columns: minmax(0, 1fr) 2.75rem; }
+    .gc-setting-value { grid-row: 2; text-align: start; }
+    .gc-setting-action { grid-row: 1 / 3; grid-column: 2; }
+    .gc-setting-field { grid-column: 1 / -1; }
+  }
+}

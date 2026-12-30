@@ -2433,6 +2433,177 @@
       "status": "active",
       "timestamp": "2026-12-29T15:40:37.186023Z",
       "title": "Optional NiceGUI Frontend Dashboard"
+    },
+    {
+      "approval_id": "APR-118",
+      "note": "",
+      "payload": {
+        "acceptance_criteria": [],
+        "assumptions": [
+          "Dashboard operates locally against the workspace `.spec/` directory."
+        ],
+        "constraints": [
+          "Maintain EN 301 549 / WCAG 2.1 AA contrast in Light and Dark themes using semantic `gc-*` tokens only.",
+          "Keep CSS, JS, and HTML in dedicated asset files under `src/groundcontrol/dashboard/assets/`.",
+          "Never access `engine.repo.*` from dashboard pages (Law of Demeter)."
+        ],
+        "intent": "Provide a local-first NiceGUI human supervision dashboard with bounded navigation, compact Overview, Settings and Complexity explorers, live source inspection, exclusions management and non-destructive real-time live sync.",
+        "notes": {
+          "pages": [
+            "Overview (/)",
+            "Approvals & Notifications (/approvals)",
+            "Specifications Explorer (/specs)",
+            "Lean & Formal (/lean)",
+            "Code Bindings (/bindings)",
+            "Agent Workflows (/workflows, /tasks/{id})",
+            "Instructions & Governance (/instructions)",
+            "Exclusions & Ignores (/exclusions)",
+            "Verification & Runs (/verification, /runs/{id})",
+            "Unified Search (/search)",
+            "Documentation & Reports (/docs)",
+            "Todos (/todos)",
+            "Settings (/settings)",
+            "Code Complexity (/complexity)"
+          ]
+        },
+        "out_of_scope": [
+          "Multi-tenant cloud hosting or remote internet exposure without reverse-proxy auth."
+        ],
+        "requirements": [
+          {
+            "id": "REQ-01",
+            "pattern": "ubiquitous",
+            "statement": "The dashboard SHALL be installable as optional extra `groundcontrol[ui]`, bind to `127.0.0.1` by default, escape untrusted text against XSS, and strictly disable mutating controls in `--read-only` mode."
+          },
+          {
+            "id": "REQ-02",
+            "pattern": "ubiquitous",
+            "statement": "Dashboard pages MUST keep long lists inside bounded viewport containers using search, collapsible grouping, pagination, a single-workflow selector, or scroll-triggered batched loading. The Overview Todos feed uses continuous scrolling through retained loaded batches as specified in REQ-26."
+          },
+          {
+            "id": "REQ-03",
+            "pattern": "ubiquitous",
+            "statement": "Lean & Formal Explorer (`/lean`) SHALL group artifacts under collapsible Lean module accordions and render live-extracted formatted Lean 4 source code, docstrings, line numbers, clickable Imports/Used-By links, formalized specs, and conformance test links."
+          },
+          {
+            "id": "REQ-04",
+            "pattern": "ubiquitous",
+            "statement": "Exclusions & Ignores (`/exclusions`) SHALL provide 4 live KPIs, an Add Rule form with live impact preview and mandatory reason, a filterable paginated Configured Rules tab, a Live Excluded Preview tab, and an Inline Directives Guide & scanner."
+          },
+          {
+            "id": "REQ-05",
+            "pattern": "event_driven",
+            "statement": "When `.spec/`, `formal/**/*.lean`, `docs/**/*.md`, search indexes, or required Python files change on disk, all dashboard routes SHALL update live without manual browser reloads while preserving active form inputs, search filters, pagination pages, selections, and in-progress approval notes."
+          },
+          {
+            "id": "REQ-06",
+            "pattern": "ubiquitous",
+            "statement": "Overview (`/`), Specifications (`/specs`), and Agent Workflows (`/workflows`) SHALL visualize the Trunk-Branch-Leaf tree, reusable Agent Workflow blueprints and stage gates (linking to `/todos` for execution tracking), and separate 3-dimension coverage KPIs."
+          },
+          {
+            "id": "R8",
+            "pattern": "event_driven",
+            "statement": "WHEN a route loads, the dashboard SHALL show a delayed accessible skeleton before slow work, honor reduced motion and clear on success or error without masking live updates."
+          },
+          {
+            "id": "REQ-20",
+            "pattern": "event_driven",
+            "statement": "WHEN selecting or opening a specification, the hierarchy SHALL reveal and mark its path, preserve expanded branches across filtering and live refresh, and avoid rebuilding the tree on selection."
+          },
+          {
+            "id": "REQ-24",
+            "pattern": "ubiquitous",
+            "statement": "The shared header SHALL show the brand and navigation controls, with Settings containing the persisted theme and viewing preferences, and centralized English language resources and configuration defaults organized by responsibility. Search and notifications SHALL remain accessible."
+          },
+          {
+            "id": "REQ-25",
+            "pattern": "ubiquitous",
+            "statement": "Overview SHALL show six compact responsive KPI cards, including approvals and maximum measured file complexity with the configured threshold. The Complexity explorer SHALL display project-relative source paths as an expandable tree with exact verification scores, unavailable reasons and copy-path controls."
+          },
+          {
+            "id": "REQ-26",
+            "pattern": "event_driven",
+            "statement": "WHEN viewing Overview, the full-width `Todos` feed SHALL initially load up to 45 grouped records, displaying active (`planned`/`failed`) Todos above a horizontal divider, `completed` Todos below, and an unchecked-by-default `Show New` checkbox at top-right that prepends `new` Todos above a top horizontal divider. When the user scrolls near the end, the feed SHALL automatically append up to 45 previously unseen records without removing earlier records, resetting the scroll position, or exposing manual Load more or Previous buttons. The feed SHALL preserve visible history on live refresh, avoid duplicates, expose accessible status/empty/error feedback and allow retry after a read failure. The Verification History panel SHALL show its chart above latest run diagnostics."
+          },
+          {
+            "id": "REQ-27",
+            "pattern": "ubiquitous",
+            "statement": "Settings (`/settings`) SHALL expose a dedicated `Todo Agent Prompts` section to edit, persist, and reset the three English Todo Agent Prompt templates (`todo_prompt_create`, `todo_prompt_modify`, `todo_prompt_implement`) with `{id}` and `{title}` placeholder hints; Overview (`/`) Todos feed rows SHALL display state-appropriate dates (completion date for `completed` Todos; creation/last-modified date for `new`, `planned`, `in_progress`, and `failed` Todos)."
+          },
+          {
+            "id": "REQ-28",
+            "pattern": "state_driven",
+            "statement": "WHILE the viewport is too narrow for two panes, `/approvals` SHALL show either the queue or one request, with a way back to the queue."
+          }
+        ],
+        "scenarios": [
+          {
+            "and_also": [],
+            "given": "A project has more than 15 registered Python code bindings",
+            "name": "Paginate large code bindings list",
+            "then": "The left pane renders at most 15 items per page with Previous/Next pagination controls and search/status filters",
+            "when": "A supervisor opens `/bindings`"
+          },
+          {
+            "and_also": [],
+            "given": "A supervisor is typing feedback in `/approvals` or drafting an exclusion rule in `/exclusions`",
+            "name": "Non-destructive live refresh preserves user work",
+            "then": "The page updates its live list/KPIs automatically while preserving the supervisor's unsaved text input",
+            "when": "An agent creates a new approval or updates a backend file"
+          },
+          {
+            "and_also": [],
+            "given": "The dashboard is started with `--read-only`",
+            "name": "Enforce read-only mode across mutating pages",
+            "then": "All mutating buttons are disabled and state mutations are rejected",
+            "when": "A user visits `/approvals`, `/workflows`, `/exclusions`, or `/docs`"
+          },
+          {
+            "and_also": [],
+            "given": "a slow dashboard route",
+            "name": "TSK-008",
+            "then": "a busy placeholder appears and clears when the route settles",
+            "when": "the user navigates"
+          },
+          {
+            "and_also": [],
+            "given": "two expanded branches",
+            "name": "Retain the selected path",
+            "then": "the selected leaf remains visible and the other branch stays open",
+            "when": "the user selects a nested leaf and clears a filter"
+          },
+          {
+            "and_also": [],
+            "given": "A project with configured preferences and measured sources",
+            "name": "Browse settings and complexity",
+            "then": "The theme is persisted and the explorer displays exact scores and relative paths",
+            "when": "The user opens Settings and Complexity"
+          },
+          {
+            "and_also": [],
+            "given": "A project has more than 90 Todos including completed Todos and the first 45 are loaded",
+            "name": "Load Todos history",
+            "then": "Each next batch of up to 45 is appended below the loaded records; earlier records remain reachable by scrolling up, every Todo appears at most once, and no paging buttons are needed",
+            "when": "The user scrolls near the bottom of the Todos feed pane multiple times"
+          },
+          {
+            "and_also": [],
+            "given": "A project with new, planned, and completed Todos",
+            "name": "Configure Todo Agent Prompts and inspect Overview Todo dates",
+            "then": "Prompt edits persist across reloads without mutating the snapshot and Overview rows display completion dates for completed Todos and creation/modification dates for active or new Todos",
+            "when": "The user updates prompt templates in `/settings` and inspects the Overview `/` Todos feed"
+          }
+        ],
+        "spec_schema": "sdd-v1"
+      },
+      "policy": {
+        "mode": "mutable",
+        "reason": ""
+      },
+      "revision": 21,
+      "status": "active",
+      "timestamp": "2026-12-30T11:26:18.791784Z",
+      "title": "Optional NiceGUI Frontend Dashboard"
     }
   ],
   "id": "S007",
@@ -2462,7 +2633,7 @@
         "Unified Search (/search)",
         "Documentation & Reports (/docs)",
         "Todos (/todos)",
-        "Settings (/settings)",
+        "Settings (/settings/{page})",
         "Code Complexity (/complexity)"
       ]
     },
@@ -2513,7 +2684,7 @@
       {
         "id": "REQ-24",
         "pattern": "ubiquitous",
-        "statement": "The shared header SHALL show the brand and navigation controls, with Settings containing the persisted theme and viewing preferences, and centralized English language resources and configuration defaults organized by responsibility. Search and notifications SHALL remain accessible."
+        "statement": "The shared header SHALL show the brand and navigation controls, with the persisted theme and viewing preferences on the settings pages (S072), and centralized English language resources and configuration defaults organized by responsibility. Search and notifications SHALL remain accessible."
       },
       {
         "id": "REQ-25",
@@ -2528,7 +2699,7 @@
       {
         "id": "REQ-27",
         "pattern": "ubiquitous",
-        "statement": "Settings (`/settings`) SHALL expose a dedicated `Todo Agent Prompts` section to edit, persist, and reset the three English Todo Agent Prompt templates (`todo_prompt_create`, `todo_prompt_modify`, `todo_prompt_implement`) with `{id}` and `{title}` placeholder hints; Overview (`/`) Todos feed rows SHALL display state-appropriate dates (completion date for `completed` Todos; creation/last-modified date for `new`, `planned`, `in_progress`, and `failed` Todos)."
+        "statement": "Agent prompts (`/settings/prompts`) SHALL let the user edit, persist, and reset the three English Todo Agent Prompt templates (`todo_prompt_create`, `todo_prompt_modify`, `todo_prompt_implement`) with `{id}` and `{title}` placeholder hints; Overview (`/`) Todos feed rows SHALL display state-appropriate dates (completion date for `completed` Todos; creation/last-modified date for `new`, `planned`, `in_progress`, and `failed` Todos)."
       },
       {
         "id": "REQ-28",
@@ -2591,7 +2762,7 @@
         "given": "A project with new, planned, and completed Todos",
         "name": "Configure Todo Agent Prompts and inspect Overview Todo dates",
         "then": "Prompt edits persist across reloads without mutating the snapshot and Overview rows display completion dates for completed Todos and creation/modification dates for active or new Todos",
-        "when": "The user updates prompt templates in `/settings` and inspects the Overview `/` Todos feed"
+        "when": "The user updates prompt templates in `/settings/prompts` and inspects the Overview `/` Todos feed"
       }
     ],
     "spec_schema": "sdd-v1"
@@ -2601,10 +2772,10 @@
     "reason": ""
   },
   "provenance": "agent",
-  "revision": 21,
+  "revision": 22,
   "schema_version": 1,
   "scope": "groundcontrol.dashboard",
   "status": "active",
   "title": "Optional NiceGUI Frontend Dashboard",
-  "updated_at": "2026-12-29T15:40:37.186053Z"
+  "updated_at": "2026-12-30T11:26:18.791813Z"
 }

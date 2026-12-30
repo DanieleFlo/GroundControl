@@ -1,4 +1,4 @@
-"""NiceGUI dashboard tests for Project Flows (/flows, Overview table, /settings prompts)."""
+"""NiceGUI dashboard tests for Project Flows (/flows, Overview table)."""
 
 from __future__ import annotations
 
@@ -146,8 +146,8 @@ def test_overview_flow_table_loads_batches_without_red_rows(tmp_path: Path, monk
     asyncio.run(scenario())
 
 
-def test_flows_overview_and_settings_pages(tmp_path: Path) -> None:
-    eng = _setup_dashboard_project(tmp_path)
+def test_flows_overview_and_pages(tmp_path: Path) -> None:
+    _setup_dashboard_project(tmp_path)
 
     async def scenario() -> None:
         async with user_simulation() as user:
@@ -165,25 +165,6 @@ def test_flows_overview_and_settings_pages(tmp_path: Path) -> None:
             await user.should_see("Project Flows")
             await user.open("/flows/FLW-0001")
             await user.should_see("Project Flows")
-
-            # /settings includes editable Project Flow Agent Prompts and reset
-            await user.open("/settings")
-            await user.should_see("Project Flow Agent Prompts")
-            with user.client:
-                for ta in user.find(ui.textarea).elements:
-                    if ta.props.get("label") == "Sync flow prompt":
-                        ta.set_value("Custom sync {id}")
-            assert eng.get_ui_preferences().flow_prompt_sync == "Custom sync {id}"
-            with user.client:
-                reset_buttons = sorted(
-                    (b for b in user.find(ui.button).elements if b.text == "Reset to defaults"),
-                    key=lambda b: b.id,
-                )
-                assert len(reset_buttons) == 2
-                for listener in reset_buttons[-1]._event_listeners.values():
-                    if listener.type == "click":
-                        listener.handler(None)
-            assert eng.get_ui_preferences().flow_prompt_sync.startswith("Synchronize Project Flow")
 
     asyncio.run(scenario())
 

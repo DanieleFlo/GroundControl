@@ -1,0 +1,18 @@
+{
+  "ast_hash": "7db9cb0df4bbe5026f374eef2d3565068a26ab74e820ee167acc4bb09797e95f",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B505",
+  "kind": "function",
+  "language": "python",
+  "line_end": 60,
+  "line_start": 57,
+  "path": "src/groundcontrol/services/project_settings.py",
+  "qualified_name": "groundcontrol.services.project_settings.setting_value",
+  "signature_hash": "da7e1a262afd28edeed8b401a3d1ae3cca4c1890393361f2f56f1990a5269109",
+  "source_hash": "82f1e3daafe7071fa65a3f0790f3c0ae1cccd87d906467015318e3af43e9a3db",
+  "spec_id": "S072",
+  "status": "resolved",
+  "updated_at": "2026-12-30T11:38:45.286090Z"
+}

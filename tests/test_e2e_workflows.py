@@ -10,6 +10,7 @@ from typing import Any
 import pytest
 from nicegui import events as ng_events
 from nicegui import ui
+from nicegui.testing.user_interaction import UserInteraction
 from nicegui.testing.user_simulation import user_simulation
 from typer.testing import CliRunner
 
@@ -517,6 +518,12 @@ def test_e2e_wiki_link_rewriting_search_graph_specs_xss_and_readonly(tmp_path: P
     asyncio.run(scenario())
 
 
+async def _choose_theme(user: Any, name: str) -> None:
+    cards = {e for e in user.client.elements.values() if "gc-theme-card" in e.classes}
+    chosen = {card for card in cards if any(getattr(e, "text", "") == name for e in card.descendants())}
+    UserInteraction(user, chosen, None).trigger("click")
+
+
 def test_e2e_persistent_frontend_preferences_across_sessions(tmp_path: Path) -> None:
     """Verify S021: theme, diff viewer, search, and report preferences persist across browser/server restarts without invalidating snapshots."""
     eng = _setup_workspace(tmp_path)
@@ -539,9 +546,8 @@ def test_e2e_persistent_frontend_preferences_across_sessions(tmp_path: Path) -> 
             dm = next(iter(user.find(ui.dark_mode).elements))
             assert dm.value is False
 
-            await user.open("/settings")
-            with user.client:
-                next(s for s in user.find(ui.switch).elements if s.text == "Dark theme").set_value(True)
+            await user.open("/settings/appearance")
+            await _choose_theme(user, "Dark")
             assert next(iter(user.find(ui.dark_mode).elements)).value is True
 
             # Persist diff viewer preferences
@@ -549,9 +555,9 @@ def test_e2e_persistent_frontend_preferences_across_sessions(tmp_path: Path) -> 
             with user.client:
                 diff_tg = next(t for t in user.find(ui.toggle).elements if "unified" in t.options)
                 diff_tg.set_value("side_by_side")
-            await user.open("/settings")
+            await user.open("/settings/views")
             with user.client:
-                next(s for s in user.find(ui.switch).elements if s.text == "Open unchanged values").set_value(True)
+                next(iter(user.find(ui.switch).elements)).set_value(True)
 
             # Persist search mode
             await user.open("/search")
@@ -607,9 +613,8 @@ def test_e2e_persistent_frontend_preferences_across_sessions(tmp_path: Path) -> 
             assert fmt_sel.value == "mermaid"
 
             # Local viewing preferences remain usable in read-only mode.
-            await user.open("/settings")
-            with user.client:
-                next(s for s in user.find(ui.switch).elements if s.text == "Dark theme").set_value(False)
+            await user.open("/settings/appearance")
+            await _choose_theme(user, "Light")
             assert eng.get_ui_preferences().dark_mode is False
 
     asyncio.run(session_two())

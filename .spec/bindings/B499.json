@@ -1,0 +1,18 @@
+{
+  "ast_hash": "748ca22f5f164c6e05e10606091372dad3485e05bc78ef35a21a4b1a8bb16534",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B499",
+  "kind": "function",
+  "language": "python",
+  "line_end": 27,
+  "line_start": 17,
+  "path": "src/groundcontrol/services/preferences.py",
+  "qualified_name": "groundcontrol.services.preferences.prompt_warnings",
+  "signature_hash": "328223f9e1b5913b32d5d72f739e1f7179e6bb2ac5beb45cf48dd057ad22af18",
+  "source_hash": "bf9d1c555cc6d7b466f9611df8c2861394edbb562a1776622ae307cb2aae21b0",
+  "spec_id": "S072",
+  "status": "resolved",
+  "updated_at": "2026-12-30T11:38:44.549704Z"
+}

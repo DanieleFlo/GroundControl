@@ -167,7 +167,7 @@ def test_live_refresh_keeps_expansions_and_the_selected_wiki_page(engine: Ground
     engine.generate_docs(include_agents_md=False)
 
     async def scenario(user: Any) -> None:
-        for route in ("/settings", "/docs"):
+        for route in ("/settings/prompts", "/docs"):
             await user.open(route)
             await user.should_see(kind=ui.expansion)
             if route == "/docs":

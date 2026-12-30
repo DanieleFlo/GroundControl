@@ -1,0 +1,23 @@
+{
+  "created_at": "2026-12-30T11:25:17.836785Z",
+  "history": [],
+  "id": "THM093",
+  "kind": "theorem",
+  "payload": {
+    "lean_theorem": "GroundControl.Settings.setting_has_exactly_one_page",
+    "module": "GroundControl.Settings",
+    "path": "formal/GroundControl/Settings.lean",
+    "statement": "Every setting is shown on exactly one settings page, once, and no page is empty."
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "",
+  "status": "active",
+  "title": "Every setting is on exactly one page",
+  "updated_at": "2026-12-30T11:25:17.836799Z"
+}

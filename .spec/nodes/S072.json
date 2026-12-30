@@ -1,0 +1,172 @@
+{
+  "created_at": "2026-12-30T11:25:13.759807Z",
+  "history": [],
+  "id": "S072",
+  "kind": "spec",
+  "payload": {
+    "acceptance_criteria": [],
+    "assumptions": [
+      "The person who changes a project setting in the dashboard is the person who decides about it, as for the complexity limit and exclusion rules."
+    ],
+    "constraints": [
+      "Pages call only public service methods; validation and storage are in the service layer."
+    ],
+    "intent": "Give the settings an own menu and one page for each area, so that the user always knows what a setting affects, whether it is personal or belongs to the project, and whether it was saved.",
+    "notes": {},
+    "out_of_scope": [
+      "A CLI command for these settings, which would give agents a way to relax their own checks.",
+      "Moving existing files when a folder setting changes.",
+      "Languages other than English."
+    ],
+    "requirements": [
+      {
+        "id": "R01",
+        "pattern": "state_driven",
+        "statement": "WHILE a settings page is open, the left menu SHALL show the settings pages in place of the dashboard pages, in a personal group (saved on this computer) and a project group (shared through Git), with the current page marked. No other route SHALL change the menu."
+      },
+      {
+        "id": "R02",
+        "pattern": "ubiquitous",
+        "statement": "The settings menu SHALL offer a way back to the page the user came from, or to Overview, and SHALL show the number of pending approvals."
+      },
+      {
+        "id": "R03",
+        "pattern": "ubiquitous",
+        "statement": "The settings SHALL be divided into Appearance (`/settings/appearance`), Default views (`/settings/views`), Agent prompts (`/settings/prompts`), General (`/settings/general`), Verification & coverage (`/settings/verification`), Governance (`/settings/governance`) and Semantic search (`/settings/search`). Each address SHALL work after a reload and with the browser history, and `/settings` SHALL open Appearance."
+      },
+      {
+        "id": "R04",
+        "pattern": "ubiquitous",
+        "statement": "Every preference and every key of the project configuration MUST be on exactly one settings page, except the favorite flows, which are chosen on `/flows`. IF a new one has no page, THEN the application tests SHALL fail and name it."
+      },
+      {
+        "id": "R05",
+        "pattern": "state_driven",
+        "statement": "WHILE the viewport is too narrow for the menu, the name of the current page SHALL be visible and the navigation toggle SHALL open the settings menu."
+      },
+      {
+        "id": "R06",
+        "pattern": "ubiquitous",
+        "statement": "Default views SHALL group each choice under the page it affects, with a link to that page, SHALL show an example of how edits appear in approvals, and SHALL say when a search mode needs a key that is not set."
+      },
+      {
+        "id": "R07",
+        "pattern": "event_driven",
+        "statement": "WHEN the user changes a personal choice, the page SHALL store it and confirm it. IF storing fails, THEN the control SHALL return to the stored value and the page SHALL say why."
+      },
+      {
+        "id": "R08",
+        "pattern": "ubiquitous",
+        "statement": "Agent prompts SHALL keep an edited prompt as a draft until the user saves or cancels it, SHALL show the text that the copy button will give, SHALL mark a prompt that differs from its default, and SHALL reset each prompt alone."
+      },
+      {
+        "id": "R09",
+        "pattern": "unwanted",
+        "statement": "IF a prompt lacks a placeholder of its default or contains an unknown one, THEN the page SHALL name it and still allow saving. IF the user leaves with an unsaved draft, THEN the page SHALL ask first."
+      },
+      {
+        "id": "R10",
+        "pattern": "ubiquitous",
+        "statement": "Project pages SHALL show each value in words, with its effect and one place where it is changed, and MUST NOT require raw JSON or internal names to understand it. The names used in the configuration file SHALL be shown on request."
+      },
+      {
+        "id": "R11",
+        "pattern": "event_driven",
+        "statement": "WHEN the user changes a project setting in its row, the service SHALL validate and store it, and the page SHALL say that `spec run` is needed again and offer to undo the changes made since the page was opened. A setting with two values SHALL be a switch; any other SHALL open its field in place, where Enter saves and Escape cancels."
+      },
+      {
+        "id": "R12",
+        "pattern": "unwanted",
+        "statement": "IF a change makes a check or an approval rule weaker, THEN the page SHALL say what will no longer be checked or asked, and the service MUST NOT store it without a confirmation."
+      },
+      {
+        "id": "R13",
+        "pattern": "unwanted",
+        "statement": "IF a new value is invalid, or the stored value changed after the user started to edit it, THEN nothing SHALL be stored and the page SHALL say why."
+      },
+      {
+        "id": "R14",
+        "pattern": "state_driven",
+        "statement": "WHILE the dashboard is read-only, project settings SHALL be readable and their controls disabled, and personal settings SHALL stay usable."
+      },
+      {
+        "id": "R15",
+        "pattern": "ubiquitous",
+        "statement": "The format version SHALL be read-only. The complexity limit SHALL be changed only on `/complexity` and exclusions only on `/exclusions`; the settings pages SHALL link to them."
+      },
+      {
+        "id": "R16",
+        "pattern": "ubiquitous",
+        "statement": "Semantic search SHALL say whether search by meaning is available and, if not, why. It MUST NOT show the key."
+      },
+      {
+        "id": "R17",
+        "pattern": "event_driven",
+        "statement": "WHEN preferences or the project configuration change elsewhere, the open settings page SHALL show the new values without a reload and MUST NOT change a draft, an open field or the scroll position."
+      }
+    ],
+    "scenarios": [
+      {
+        "and_also": [],
+        "given": "the user is reading a Todo",
+        "name": "Enter and leave Settings",
+        "then": "the left menu shows only settings pages while Settings is open, and the way back returns to the Todo",
+        "when": "the user opens Settings and then goes back"
+      },
+      {
+        "and_also": [],
+        "given": "an approval request with an edited requirement",
+        "name": "Choose how edits are shown",
+        "then": "the example changes at once and the request opens with both versions side by side",
+        "when": "the user chooses Before and after in Default views"
+      },
+      {
+        "and_also": [],
+        "given": "a Todo without a plan",
+        "name": "Edit an agent prompt",
+        "then": "the copied text equals the one shown on the settings page",
+        "when": "the user edits the Create plan prompt, saves it and copies it from the Todo"
+      },
+      {
+        "and_also": [],
+        "given": "a test time limit of 300 seconds",
+        "name": "Edit a value in its row",
+        "then": "600 seconds is stored and the page says that spec run is needed again",
+        "when": "the user opens the field, enters 600 and presses Enter"
+      },
+      {
+        "and_also": [],
+        "given": "Lean proofs are required",
+        "name": "Make a check weaker",
+        "then": "the page explained the effect and the configuration is unchanged",
+        "when": "the user turns the switch off and then keeps the check"
+      },
+      {
+        "and_also": [],
+        "given": "the user is editing the test command",
+        "name": "Someone else changed the value",
+        "then": "nothing is overwritten and the page shows the current value",
+        "when": "an agent changes it in the configuration file and the user saves"
+      },
+      {
+        "and_also": [],
+        "given": "no embedding key is set",
+        "name": "Find why semantic search is off",
+        "then": "the page names the missing key and never shows a key",
+        "when": "the user opens Semantic search"
+      }
+    ],
+    "spec_schema": "sdd-v1"
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "groundcontrol.dashboard.settings",
+  "status": "active",
+  "title": "Settings area with its own menu and one page per area",
+  "updated_at": "2026-12-30T11:25:13.759824Z"
+}

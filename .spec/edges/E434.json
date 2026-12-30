@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-30T11:25:15.365911Z",
+  "id": "E434",
+  "origin": "declared",
+  "reason": "Personal settings follow the preference contract",
+  "revision": 1,
+  "source": "S021",
+  "target": "S072",
+  "type": "constrains"
+}

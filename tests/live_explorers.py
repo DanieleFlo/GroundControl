@@ -80,8 +80,7 @@ def fresh_mobile_navigation(page, base, project):
     menu.click()
     expect(sidebar).to_be_in_viewport()
     sidebar.get_by_text("Settings", exact=True).click()
-    expect(page.get_by_text("Appearance & language")).to_be_visible()
-    expect(page.get_by_text("Language: English")).to_be_visible()
+    expect(page.get_by_text("The interface is in English.")).to_be_visible()
     expect(sidebar).not_to_be_in_viewport()
     page.set_viewport_size({"width": 1560, "height": 970})
     page.goto(base + "/")
@@ -103,7 +102,7 @@ def fresh_mobile_navigation(page, base, project):
         page.set_viewport_size({"width": width, "height": 870})
         page.goto(base + "/", wait_until="domcontentloaded")
         page.goto(base + "/settings", wait_until="domcontentloaded")
-        expect(page.get_by_text("Appearance & language")).to_be_visible(timeout=30000)
+        expect(page.get_by_text("The interface is in English.")).to_be_visible(timeout=30000)
         if width == 430:
             expect(page.locator(".gc-sidebar")).not_to_be_in_viewport()
             page.get_by_role("button", name="Toggle navigation").click()

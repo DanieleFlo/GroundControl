@@ -46,7 +46,7 @@ def _render_words(item: ReviewItem) -> None:
     ui.html("".join(parts), sanitize=False).classes("gc-review-text")
 
 
-def _render_item(item: ReviewItem, view: str) -> None:
+def render_item(item: ReviewItem, view: str) -> None:
     with ui.element("div").classes(f"gc-review-item gc-review-{item.kind.value}"):
         with ui.element("div").classes("gc-review-item-head"):
             ui.label(_TAGS[item.kind]).classes("gc-review-tag")
@@ -73,7 +73,7 @@ def _render_items(items: list[ReviewItem], view: str) -> None:
                 if not group[0].single:
                     ui.label(str(len(group))).classes("gc-muted")
             for item in group:
-                _render_item(item, view)
+                render_item(item, view)
 
 
 def render_entry(entry: ReviewEntry, view: str) -> None:

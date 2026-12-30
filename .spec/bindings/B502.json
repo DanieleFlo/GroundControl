@@ -1,0 +1,18 @@
+{
+  "ast_hash": "01f14fc8768733765b5913cdadd3ffbdabb0703451f43f24d0a22baf65408d8a",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B502",
+  "kind": "class",
+  "language": "python",
+  "line_end": 30,
+  "line_start": 29,
+  "path": "src/groundcontrol/services/project_settings.py",
+  "qualified_name": "groundcontrol.services.project_settings.StaleSettingError",
+  "signature_hash": "3226d04aa11ec72c2de672c99254aee8cf49dca9c7a0b6cc584eee4663cccc1e",
+  "source_hash": "1c203d601538075269988ecde8394bff5191b034c6dba4d84ab246e3f5ce122d",
+  "spec_id": "S072",
+  "status": "resolved",
+  "updated_at": "2026-12-30T11:38:45.180161Z"
+}

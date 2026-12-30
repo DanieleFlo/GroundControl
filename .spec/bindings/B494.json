@@ -1,0 +1,18 @@
+{
+  "ast_hash": "a2540ec21a58425106a2435145f3ecd5f7a5018c1a03a0025c7aa0cc0f92719b",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B494",
+  "kind": "function",
+  "language": "python",
+  "line_end": 77,
+  "line_start": 54,
+  "path": "src/groundcontrol/dashboard/pages/settings_personal.py",
+  "qualified_name": "groundcontrol.dashboard.pages.settings_personal.render_appearance",
+  "signature_hash": "b6a7fd35934cd3e65f00338f2d992b6a4ee45fb5719bc853ca5117418c8a853e",
+  "source_hash": "caec09a5bc27f0dc7aba89e2a175dea8e1aa08432b88a50be979933f921b8e98",
+  "spec_id": "S072",
+  "status": "resolved",
+  "updated_at": "2026-12-30T11:38:42.823285Z"
+}

@@ -5,13 +5,15 @@ PROJECT_NAME = "groundcontrol-project"
 DOCS_DIR = "docs"
 FORMAL_DIR = "formal"
 COVERAGE_EXTENSION = ".py"
+APPROVAL_GATED = "approval_gated"
+APPROVAL_NOT_GATED = "automatic"
 APPROVAL_MODES = {
-    "spec_modification": "approval_gated",
-    "formal_modification": "approval_gated",
-    "process_modification": "approval_gated",
-    "workflow_human_gate": "approval_gated",
-    "high_impact_action": "approval_gated",
-    "agent_decision_request": "approval_gated",
+    "spec_modification": APPROVAL_GATED,
+    "formal_modification": APPROVAL_GATED,
+    "process_modification": APPROVAL_GATED,
+    "workflow_human_gate": APPROVAL_GATED,
+    "high_impact_action": APPROVAL_GATED,
+    "agent_decision_request": APPROVAL_GATED,
 }
 TEST_COMMAND = ("pytest",)
 TEST_TIMEOUT = 300

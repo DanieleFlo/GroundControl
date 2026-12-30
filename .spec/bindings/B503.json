@@ -1,0 +1,18 @@
+{
+  "ast_hash": "cf6419ed836a25ea974feb7180019bdb51c26754fd574aecb30763240ae4b2fe",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B503",
+  "kind": "class",
+  "language": "python",
+  "line_end": 34,
+  "line_start": 33,
+  "path": "src/groundcontrol/services/project_settings.py",
+  "qualified_name": "groundcontrol.services.project_settings.WeakerSettingError",
+  "signature_hash": "f79d38c8be38fe3a41128764953e96faf6be0a0bb134bdf372f9b22f4ab75f2f",
+  "source_hash": "d551062fea8f6479d3e21f9127f9970cb1f70830cb05c20eaf4154e1c09f6c3d",
+  "spec_id": "S072",
+  "status": "resolved",
+  "updated_at": "2026-12-30T11:38:45.215534Z"
+}
