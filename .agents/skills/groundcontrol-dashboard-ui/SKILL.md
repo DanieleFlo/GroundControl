@@ -30,7 +30,7 @@ This skill applies **only** to developing GroundControl's own NiceGUI frontend (
 
 ## 4. Bounded Viewport Layouts & Pagination (`S007`)
 
-Keep long lists inside bounded viewport containers. The Overview Todos feed follows S007 REQ-26 and automatically appends batches of up to 45 records while retaining earlier records in the same scrollbar. It exposes a retry action only after a read failure. Use the existing pagination patterns for other long lists.
+Keep long lists inside bounded viewport containers. The Overview Todos feed follows S007 REQ-26 and automatically appends batches of up to 45 records while retaining earlier records in the same scrollbar. It exposes a retry action only after a read failure. Each section of `/todos` does the same (S044 R30) through `todo_section.js`; in JavaScript use `nearEnd` from `near_end.js` to decide when to load. Use the existing pagination patterns for other long lists.
 - Use `.gc-master-pane`, `.gc-scroll-pane`, `.gc-scroll-pane-sm`, `.gc-lean-code`, and `.gc-pagination-bar`.
 - Reuse the shared `render_pagination_bar(...)` helper from `src/groundcontrol/dashboard/layout.py`.
 

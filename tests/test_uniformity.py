@@ -31,12 +31,13 @@ LEAN = (ROOT / "formal/GroundControl/Uniformity.lean").read_text(encoding="utf-8
 LEAN_CLI = (ROOT / "formal/GroundControl/Cli.lean").read_text(encoding="utf-8")
 
 # Controls that S064 excludes by name, because they are not actions of the catalog: selectable rows and
-# cards, favorites, tabs, the diagram viewport, drop zone, pins, search results and drawing handles.
+# cards, favorites, tabs, plan dots, the diagram viewport, drop zone, pins, search results and drawing handles.
 STRUCTURAL_CLASSES = {
     "gc-flow-btn",
     "gc-flow-card",
     "gc-flow-row-open",
     "gc-flow-star",
+    "td-dot-link",
     "td-dropzone",
     "td-flow-step",
     "td-handle",

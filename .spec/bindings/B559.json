@@ -1,0 +1,18 @@
+{
+  "ast_hash": "00e4cb9899ed1e2e8abf0da114864d274711c88ae2f86f7df2938c13a231b5d3",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B559",
+  "kind": "asset",
+  "language": "javascript",
+  "line_end": 4,
+  "line_start": 1,
+  "path": "src/groundcontrol/dashboard/assets/js/near_end.js",
+  "qualified_name": "src/groundcontrol/dashboard/assets/js/near_end.js",
+  "signature_hash": "3a99e76a950dbaa6d31b725fb3e8d854cc425d1419041e6a21b9f0159f4f5e4e",
+  "source_hash": "091aeb7a7a64863a5d5537ac3f4253514a2c2614bd7b8c173923c1c5bdb383e5",
+  "spec_id": "S051",
+  "status": "resolved",
+  "updated_at": "2026-12-30T18:57:33.299330Z"
+}

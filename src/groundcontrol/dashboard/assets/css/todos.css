@@ -585,6 +585,79 @@
   .td-plan-task.is-pending {
     border-left: 4px solid var(--gc-border-strong);
   }
+  .td-plan-task.is-found {
+    animation: td-found 2s ease-out;
+  }
+  @keyframes td-found {
+    from,
+    40% {
+      outline: 3px solid var(--gc-focus-ring);
+      outline-offset: 3px;
+    }
+    to {
+      outline: 3px solid transparent;
+      outline-offset: 6px;
+    }
+  }
+  /* The dots live in the body, beside the cards and below the header and the drawer. */
+  .td-dots {
+    position: fixed;
+    z-index: 900;
+    transform: translate(-50%, -50%);
+  }
+  .td-dots-column {
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  .td-dot-link {
+    display: grid;
+    place-items: center;
+    inline-size: 1.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  .td-dot-link:focus-visible {
+    outline-offset: -2px;
+  }
+  .td-dot-link span {
+    --td-scale: calc(1 + 1.25 * var(--td-fill));
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    border-radius: 50%;
+    background: var(--gc-border-strong);
+    transform: scale(var(--td-scale));
+    transition:
+      transform 0.18s ease-out,
+      background-color 0.18s ease-out,
+      box-shadow 0.18s ease-out;
+  }
+  .td-dot-link.is-current span {
+    --td-scale: calc(1.4 + 0.85 * var(--td-fill));
+    background: var(--gc-primary);
+    box-shadow:
+      0 0 0 1px var(--gc-bg),
+      0 0 0 2px var(--gc-primary);
+  }
+  .td-dot-link:is(:hover, :focus-visible) span {
+    background: var(--gc-primary);
+    transform: scale(max(1.8, var(--td-scale)));
+  }
+  .td-dots-hint {
+    position: absolute;
+    inset-inline-end: calc(100% + 0.35rem);
+    transform: translateY(-50%);
+    inline-size: max-content;
+    max-inline-size: min(22rem, 60vw);
+    padding: 0.4rem 0.65rem;
+    border: 1px solid var(--gc-border-strong);
+    border-radius: var(--gc-radius-sm);
+    background: var(--gc-surface);
+    color: var(--gc-fg);
+    font-size: 0.8125rem;
+    pointer-events: none;
+  }
   .td-wf-chip {
     display: inline-flex;
     align-items: center;
@@ -838,6 +911,18 @@
     display: block;
     padding: 0;
     overflow: hidden;
+  }
+  /* The same height as the Todos feed of Overview. */
+  .td-group-rows {
+    max-block-size: clamp(14rem, 42dvh, 30rem);
+    overflow-y: auto;
+  }
+  .td-group-rows:focus-visible {
+    outline-offset: -2px;
+  }
+  .td .td-group-more {
+    padding: 0.75rem 1.25rem;
+    border-top: 1px solid var(--gc-border);
   }
   .td-group summary,
   .td .td-item-link {
