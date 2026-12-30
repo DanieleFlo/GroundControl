@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 
 from groundcontrol.ir.models import NodeKind
+from groundcontrol.services.approval_review import review_request
 from groundcontrol.services.engine import GroundControlEngine
 
 
@@ -28,7 +29,8 @@ def test_replay_dashboard_migration(tmp_path):
     assert proposal["status"] == "pending_approval"
     assert engine.get_node("S007").revision == 1
     request = engine.repo.get_approval(proposal["approval_id"])
-    assert "boundary" in request.rationale.lower()
+    assert request.rationale == "Review missing behavior"
+    assert "tests still cover" in " ".join(review_request(request).warnings)
     engine.approvals.approve(request.id, decided_by="human")
     assert engine.get_node("S007").revision == 2
 

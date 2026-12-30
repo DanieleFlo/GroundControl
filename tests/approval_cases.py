@@ -207,6 +207,21 @@ def _delete_flow(engine: GroundControlEngine) -> dict[str, Any]:
     return {"approval_id": result["approval"]["id"]}
 
 
+def _update_twice(engine: GroundControlEngine) -> dict[str, Any]:
+    """Queue the second version of a proposal that came back with feedback, for a Todo."""
+    first = engine.update_node("S120", {"title": "Amount column"}, rationale="Clearer name.")
+    engine.approvals.request_changes(first["approval_id"], feedback="Name the currency too.")
+    todo = engine.todos.create("Clear report names")
+    with engine.approvals.linked(revises=first["approval_id"], todo_id=todo["id"]):
+        return engine.update_node("S120", {"title": "Amount column in euro"}, rationale="Names the currency.")
+
+
+def _update_for_the_same_todo(engine: GroundControlEngine) -> dict[str, Any]:
+    todo_id = next(r.source.todo_id for r in engine.approvals.list_requests() if r.source.todo_id)
+    with engine.approvals.linked(todo_id=todo_id):
+        return engine.update_node("S119", {"title": "Date column"}, rationale="Clearer name.")
+
+
 # Name, how the agent queues the request, and what the reader must find on the page.
 _CASES: tuple[tuple[str, Callable[[GroundControlEngine], dict[str, Any]], tuple[str, ...]], ...] = (
     # First: it raises the revision of a specification that the batch also changes.
@@ -226,6 +241,8 @@ _CASES: tuple[tuple[str, Callable[[GroundControlEngine], dict[str, Any]], tuple[
     ("exclusion_removal", _remove_exclusion, ("cache/**",)),
     ("flow_proposal", _propose_flow, ("Export journey",)),
     ("flow_deletion", _delete_flow, ("Old journey",)),
+    ("revision", _update_twice, ("Name the currency too.", "in euro", "New version of")),
+    ("same_todo", _update_for_the_same_todo, ("Date",)),
 )
 
 

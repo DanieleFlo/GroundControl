@@ -1,0 +1,18 @@
+{
+  "ast_hash": "29b146b81f5e4d2a061c4b6f7d2df1677fdaa0609a30ec67091fa9f3da337a1c",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B465",
+  "kind": "function",
+  "language": "python",
+  "line_end": 142,
+  "line_start": 138,
+  "path": "src/groundcontrol/services/approval_review.py",
+  "qualified_name": "groundcontrol.services.approval_review.is_obligation_field",
+  "signature_hash": "0c989a916638f123567d973d8dd4fd79a1e4e177ab139ee91517c051ccb62e0c",
+  "source_hash": "0a521b2fbb6f541a56c0b95e1cb52db6ca6f0ad3bdcc0d02308f996bf5a94245",
+  "spec_id": "S005",
+  "status": "resolved",
+  "updated_at": "2026-12-30T10:03:18.581054Z"
+}

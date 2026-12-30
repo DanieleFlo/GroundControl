@@ -7,7 +7,15 @@ from typing import Any
 
 import typer
 
-from groundcontrol.cli.runtime import emit_ok, fail_command, get_runtime, read_json_input
+from groundcontrol.cli.runtime import (
+    REVISES_OPTION,
+    TODO_OPTION,
+    approval_links,
+    emit_ok,
+    fail_command,
+    get_runtime,
+    read_json_input,
+)
 
 flow_app = typer.Typer(
     name="flow",
@@ -118,6 +126,8 @@ def flow_propose(
     ctx: typer.Context,
     file: Path = typer.Option(..., "--file", help="JSON file defining the proposed Project Flow."),
     rationale: str = typer.Option(..., "--rationale", help="Reason for proposing this flow."),
+    revises: str | None = REVISES_OPTION,
+    todo_id: str | None = TODO_OPTION,
     flow_id: str | None = typer.Option(None, "--id", help="Existing FLW-#### ID if proposing an update."),
     title: str | None = typer.Option(None, "--title", help="Override proposed flow title."),
 ) -> None:
@@ -126,16 +136,17 @@ def flow_propose(
     try:
         payload = _load_flow_payload(file)
         flow_title = title or str(payload.get("title", "")).strip()
-        req = rt.engine().propose_flow(
-            flow_title,
-            list(payload.get("nodes", [])),
-            list(payload.get("edges", [])),
-            flow_id=flow_id or payload.get("id"),
-            description=str(payload.get("description", "")),
-            tracked_roots=payload.get("tracked_roots"),
-            rationale=rationale,
-            actor="agent",
-        )
+        with approval_links(ctx, "flow.propose", revises, todo_id):
+            req = rt.engine().propose_flow(
+                flow_title,
+                list(payload.get("nodes", [])),
+                list(payload.get("edges", [])),
+                flow_id=flow_id or payload.get("id"),
+                description=str(payload.get("description", "")),
+                tracked_roots=payload.get("tracked_roots"),
+                rationale=rationale,
+                actor="agent",
+            )
     except (ValueError, KeyError, TypeError, OSError) as exc:
         fail_command(ctx, "flow.propose", str(exc), code=2, error_code="INVALID_FLOW")
     emit_ok(
@@ -151,11 +162,14 @@ def flow_delete(
     ctx: typer.Context,
     flow_id: str = typer.Argument(..., help="Project Flow ID requested for deletion."),
     rationale: str = typer.Option(..., "--rationale", help="Reason for requesting deletion."),
+    revises: str | None = REVISES_OPTION,
+    todo_id: str | None = TODO_OPTION,
 ) -> None:
     """Request deletion of a Project Flow (agent deletions ALWAYS require HITL approval, exit code 3)."""
     rt = get_runtime(ctx)
     try:
-        result = rt.engine().delete_flow(flow_id, actor="agent", rationale=rationale)
+        with approval_links(ctx, "flow.delete", revises, todo_id):
+            result = rt.engine().delete_flow(flow_id, actor="agent", rationale=rationale)
     except ValueError as exc:
         fail_command(ctx, "flow.delete", str(exc), code=2, error_code="NOT_FOUND")
     emit_ok(ctx, "flow.delete", result)

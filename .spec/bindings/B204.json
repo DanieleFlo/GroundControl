@@ -6,13 +6,13 @@
   "id": "B204",
   "kind": "class",
   "language": "python",
-  "line_end": 436,
-  "line_start": 426,
+  "line_end": 438,
+  "line_start": 428,
   "path": "src/groundcontrol/ir/models.py",
   "qualified_name": "groundcontrol.ir.models.ExclusionRule",
   "signature_hash": "89d6e32496500824874ad4e53bb91a12c9ecbe5a8e73bd58f55a451023c71614",
   "source_hash": "9ad549e01a79e923fbed8655edb97c98c39221cff51f53763b201f2458060ca5",
   "spec_id": "S026",
   "status": "resolved",
-  "updated_at": "2026-12-28T17:36:21.466864Z"
+  "updated_at": "2026-12-30T10:02:43.330460Z"
 }

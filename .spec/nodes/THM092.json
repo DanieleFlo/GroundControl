@@ -1,0 +1,23 @@
+{
+  "created_at": "2026-12-30T10:03:40.820879Z",
+  "history": [],
+  "id": "THM092",
+  "kind": "theorem",
+  "payload": {
+    "lean_theorem": "GroundControl.Governance.review_shows_every_entry_once",
+    "module": "GroundControl.Governance",
+    "path": "formal/GroundControl/Governance.lean",
+    "statement": "For any pairing rule, the review of a list shows every old entry once and in order, and every new entry once, so no difference is lost or invented."
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "",
+  "status": "active",
+  "title": "The review of a change shows every entry exactly once",
+  "updated_at": "2026-12-30T10:03:40.820887Z"
+}

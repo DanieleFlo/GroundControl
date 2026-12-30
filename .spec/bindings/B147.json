@@ -6,13 +6,13 @@
   "id": "B147",
   "kind": "class",
   "language": "python",
-  "line_end": 340,
-  "line_start": 330,
+  "line_end": 342,
+  "line_start": 332,
   "path": "src/groundcontrol/ir/models.py",
   "qualified_name": "groundcontrol.ir.models.NotificationEvent",
   "signature_hash": "84568ca537ddc254ba3ab0945c59af39a49405888857443d3b081b2d689c0fca",
   "source_hash": "7f7666216e897d34ee15522c316ef13effae18fd27bed3563ba2a897b1f450a6",
   "spec_id": "S017",
   "status": "resolved",
-  "updated_at": "2026-12-29T09:47:42.446451Z"
+  "updated_at": "2026-12-30T10:02:42.995824Z"
 }

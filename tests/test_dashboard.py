@@ -14,9 +14,7 @@ from groundcontrol.dashboard import app as dash_app
 from groundcontrol.dashboard.assets.loader import (
     load_dashboard_head_html,
     load_script,
-    render_html_template,
 )
-from groundcontrol.dashboard.components.diff_viewer import _pretty_value
 from groundcontrol.dashboard.pages.search import _route_for_result
 from groundcontrol.dashboard.state import configure_context
 from groundcontrol.dashboard.styles import get_dashboard_css, get_dashboard_head
@@ -35,6 +33,7 @@ from groundcontrol.ir.models import (
     RunRecord,
 )
 from groundcontrol.services.engine import GroundControlEngine
+from tests.approval_ui import decide
 
 
 def _seed_rich_project(tmp_path: Path) -> dict[str, Any]:
@@ -226,12 +225,7 @@ def test_dashboard_assets_helpers_and_runner(tmp_path: Path, monkeypatch: pytest
     assert "@layer" in get_dashboard_css()
     assert "<script>" in get_dashboard_head()
     assert "shortcuts" in load_script("shortcuts.js").lower()
-    assert "gc-udiff-container" in render_html_template("unified_diff.html", rows="ok")
     assert "<style>" in load_dashboard_head_html()
-    assert _pretty_value(None) == "null"
-    assert _pretty_value({"a": 1}).startswith("{")
-    assert _pretty_value("hi") == "hi"
-
     assert _route_for_result({"entity_type": "node", "id": "L1", "kind": "formal_model"}) == "/lean/L1"
     assert _route_for_result({"entity_type": "node", "id": "S1", "kind": "spec"}) == "/specs/S1"
     assert _route_for_result({"entity_type": "instruction", "id": "I1"}) == "/instructions"
@@ -262,7 +256,7 @@ def test_skeletons_match_route_before_handshake(tmp_path: Path) -> None:
                 "/": ["gc-overview-kpis", "gc-placeholder-tasks", "gc-placeholder-chart", "gc-placeholder-activity"],
                 "/settings": ["gc-fields-form", "gc-placeholder-records"],
                 "/complexity": ["gc-placeholder-records"],
-                "/approvals/A1": ["gc-master-pane", "gc-placeholder-approval", "gc-diff-grid"],
+                "/approvals/A1": ["gc-master-pane", "gc-placeholder-approval", "gc-placeholder-detail"],
                 "/specs": ["gc-fields-filters", "gc-master-pane", "gc-placeholder-specification"],
                 "/bindings/B1": ["gc-kpi-grid", "w-96", "gc-placeholder-binding"],
                 "/lean": ["gc-kpi-grid", "gc-fields-filters", "gc-placeholder-source"],
@@ -390,34 +384,31 @@ def test_dashboard_rich_interactions_all_pages(tmp_path: Path, monkeypatch: pyte
 
             # Request Changes & Reject flows BEFORE approving S001 (so S001 stays at revision 2)
             await user.open(f"/approvals/{ids['apr_changes']}")
-            click_button("Request Changes")
+            await decide(user, "Request changes", "Name the field.")
             await user.open(f"/approvals/{ids['apr_reject']}")
-            click_button("Reject")
+            await decide(user, "Reject", "Not needed.")
 
-            # 2. Approvals page: switch diff modes, show unchanged, then Approve & Apply
+            # 2. Approvals page: read edits in both views, then approve
             await user.open(f"/approvals/{ids['apr_approve']}")
-            await user.should_see("Deterministic Before / After Comparison")
+            await user.should_see("What changes")
+            await user.should_see("Approval lowers the protection of a specification.")
             with user.client:
-                for sw in list(user.find(ui.switch).elements):
-                    sw.set_value(True)
-                    sw.set_value(False)
                 for tg in list(user.find(ui.toggle).elements):
                     if "unified" in tg.options:
-                        tg.set_value("unified")
-                        tg.set_value("raw")
                         tg.set_value("side_by_side")
-            user.find("Approve & Apply").click()
+                        tg.set_value("unified")
+            await decide(user, "Approve and apply")
 
-            # Open stale approval (no field changes + stale conflict banner)
+            # Open stale approval (no visible change + reason)
             await user.open(f"/approvals/{ids['apr_stale']}")
-            await user.should_see("Revision Conflict")
+            await user.should_see("This request is out of date")
+            await user.should_see("No visible change.")
 
-            # Open decision approval (options radio + empty diff entries)
+            # One button for each option
             await user.open(f"/approvals/{ids['apr_decision']}")
-            with user.client:
-                for rad in list(user.find(ui.radio).elements):
-                    rad.set_value("opt2")
-            user.find("Approve & Apply").click()
+            await user.should_see("Local-first cache")
+            await decide(user, "Memory only")
+            assert eng.approvals.get_request(ids["apr_decision"]).resolution.selected_option == "opt2"
 
             # Switch tabs on /approvals (History, All Notifications, Category filter)
             await user.open("/approvals")
@@ -433,23 +424,24 @@ def test_dashboard_rich_interactions_all_pages(tmp_path: Path, monkeypatch: pyte
 
             # Also open resolved approval directly (auto-switches tab to history)
             await user.open(f"/approvals/{ids['apr_approve']}")
-            await user.should_see("Resolution Recorded")
+            await user.should_see("By you,")
 
             # Trigger ApprovalError branches in UI (resolve behind the UI's back then click)
             apr_err_1 = eng.update_node("S003", {"title": "Err1"}, rationale="r1")["approval_id"]
             await user.open(f"/approvals/{apr_err_1}")
             eng.approvals.reject(apr_err_1, reason="Resolved externally")
-            user.find("Approve & Apply").click()
+            await decide(user, "Approve and apply")
+            await user.should_see("Resolved externally")
 
             apr_err_2 = eng.update_node("S003", {"title": "Err2"}, rationale="r2")["approval_id"]
             await user.open(f"/approvals/{apr_err_2}")
             eng.approvals.reject(apr_err_2, reason="Resolved externally")
-            user.find("Request Changes").click()
+            await decide(user, "Request changes", "Too late")
 
             apr_err_3 = eng.update_node("S003", {"title": "Err3"}, rationale="r3")["approval_id"]
             await user.open(f"/approvals/{apr_err_3}")
             eng.approvals.reject(apr_err_3, reason="Resolved externally")
-            click_button("Reject")
+            await decide(user, "Reject", "Too late")
 
             # 3. Specifications Explorer: tree, detail, isolated spec (no edges/bindings), filters
             await user.open("/specs/S001")
@@ -640,9 +632,10 @@ def test_dashboard_read_only_approval_and_verification_guards(tmp_path: Path) ->
             dash_app.register_all_pages(force=True)
 
             await user.open(f"/approvals/{ids['apr_approve']}")
-            user.find("Approve & Apply").trigger("click")
-            user.find("Request Changes").trigger("click")
-            user.find("Reject").trigger("click")
+            await user.should_see("Approve and apply")
+            with user.client:
+                decisions = [b for b in user.find(ui.button).elements if b.text in ("Reject", "Request changes", "Approve and apply")]
+                assert len(decisions) == 3 and not any(b.enabled for b in decisions)
 
             await user.open("/verification")
             user.find("Run Verification (`spec run`)").trigger("click")

@@ -33,6 +33,19 @@
     // Wait until Vue has replaced the list.
     setTimeout(() => document.querySelector(`[data-gc-item="${CSS.escape(key)}"]`)?.focus());
 
+  // Scroll a list, never the page, to its selected entry, or to its beginning.
+  window.gcRevealSelected = (selector) =>
+    setTimeout(() => {
+      const list = document.querySelector(selector);
+      const entry = list?.querySelector('[aria-current="true"]');
+      if (!entry) {
+        if (list) list.scrollTop = 0;
+        return;
+      }
+      const offset = entry.getBoundingClientRect().top - list.getBoundingClientRect().top;
+      if (offset < 0 || offset + entry.offsetHeight > list.clientHeight) list.scrollTop += offset - 8;
+    });
+
   document.addEventListener("keydown", function (event) {
     const isSearchCombo = (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k";
     if (!isSearchCombo) {

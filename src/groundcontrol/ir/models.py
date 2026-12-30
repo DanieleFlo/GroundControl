@@ -263,6 +263,7 @@ class ApprovalSource(BaseModel):
     actor: str = "agent"
     task_id: str | None = None
     workflow_stage: str | None = None
+    todo_id: str | None = None
     command: str = ""
 
 
@@ -318,6 +319,7 @@ class ApprovalRequest(BaseModel):
     title: str
     created_at: str = Field(default_factory=utc_now)
     expires_at: str | None = None
+    revises: str | None = None
     source: ApprovalSource = Field(default_factory=ApprovalSource)
     trigger: ApprovalTrigger = Field(default_factory=ApprovalTrigger)
     rationale: str = ""

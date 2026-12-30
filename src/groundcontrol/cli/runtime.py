@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 import sys
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -11,7 +13,13 @@ from typing import Any
 import typer
 
 from groundcontrol.cli.output import emit_json, make_envelope
+from groundcontrol.config.conventions import ERROR_OUTCOMES, EXIT_CODES
+from groundcontrol.services.approvals import ApprovalError
 from groundcontrol.services.engine import GroundControlEngine
+
+# Options of every command that can queue an approval request (S006).
+REVISES_OPTION = typer.Option(None, "--revises", help="Earlier APR-### that this proposal revises.")
+TODO_OPTION = typer.Option(None, "--todo", help="TD-#### that this proposal serves.")
 
 
 @dataclass(frozen=True)
@@ -85,6 +93,26 @@ def fail_command(
         err_data["suggestion"] = suggestion
     emit_ok(ctx, command, err_data, ok=False)
     raise typer.Exit(code=code)
+
+
+@contextmanager
+def approval_links(
+    ctx: typer.Context, command: str, revises: str | None, todo_id: str | None
+) -> Iterator[None]:
+    """Refer the request that this command may queue to an earlier request and to a Todo."""
+    engine = get_runtime(ctx).engine()
+    try:
+        if todo_id:
+            engine.todos.show(todo_id)
+    except (KeyError, ValueError) as exc:
+        fail_command(ctx, command, f"Todo '{todo_id}' cannot be read: {exc}", code=1, error_code="NOT_FOUND")
+    try:
+        with engine.approvals.linked(revises=revises, todo_id=todo_id):
+            yield
+    except ApprovalError as exc:
+        fail_command(
+            ctx, command, exc.message, code=EXIT_CODES[ERROR_OUTCOMES[exc.code]], error_code=exc.code
+        )
 
 
 def read_text_input(file_path: Path | None) -> str:

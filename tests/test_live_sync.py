@@ -18,6 +18,7 @@ from groundcontrol.ir.models import (
     PolicyMode,
 )
 from groundcontrol.services.engine import GroundControlEngine
+from tests.approval_ui import press
 
 
 def _trigger_live_poll(user) -> None:
@@ -240,6 +241,7 @@ def test_realtime_live_sync_updates_all_pages_non_destructively(tmp_path: Path) 
             eng.update_node("S001", {"title": "First Proposal"}, rationale="First change")
             await user.open("/approvals")
             await user.should_see("APR-001")
+            press(user, "Reject")
             with user.client:
                 note_box = next(iter(user.find(ui.textarea).elements))
                 note_box.set_value("My in-progress review note")

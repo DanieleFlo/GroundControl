@@ -103,8 +103,8 @@ def flow_selection_survives_refresh(page, base, _ro, _engine):
 def approval_selection_and_note_stay(page, base, _ro, engine):
     first, second = request_approval(engine, "First choice"), request_approval(engine, "Second choice")
     page.goto(f"{base}/approvals/APR-999")
-    expect(page.get_by_text("Approval request 'APR-999' not found.")).to_be_visible(timeout=20000)
-    expect(page.get_by_role("button", name="Approve & Apply")).to_have_count(0)
+    expect(page.get_by_text("APR-999 does not exist.")).to_be_visible(timeout=20000)
+    expect(page.get_by_role("button", name="Approve and apply")).to_have_count(0)
 
     page.goto(base + "/approvals")
     entry = page.locator(f'[data-gc-item="{first}"]')
@@ -112,13 +112,14 @@ def approval_selection_and_note_stay(page, base, _ro, engine):
     page.keyboard.press("Enter")
     expect(entry).to_have_attribute("aria-current", "true")
     expect(entry).to_be_focused()
-    page.locator("textarea").fill("my review note")
+    page.get_by_role("button", name="Reject", exact=True).click()
+    page.locator("textarea").first.fill("my review note")
     engine.approvals.reject(second, reason="Decided elsewhere")
     expect(page.locator(f'[data-gc-item="{second}"]')).to_have_count(0, timeout=10000)
-    expect(page.locator("textarea")).to_have_value("my review note")
+    expect(page.locator("textarea").first).to_have_value("my review note")
     engine.approvals.reject(first, reason="Decided elsewhere")
-    expect(page.get_by_text("Resolution Recorded")).to_be_visible(timeout=10000)
-    expect(page.locator(".gc-split-view")).to_contain_text("First choice")
+    expect(page.get_by_text("By you,")).to_be_visible(timeout=10000)
+    expect(page.locator(".gc-review")).to_contain_text("First choice")
 
 
 def read_only_approval_writes_nothing(page, _base, read_only, engine):
@@ -126,7 +127,7 @@ def read_only_approval_writes_nothing(page, _base, read_only, engine):
     path = engine.repo.spec_dir / "approvals" / f"{key}.json"
     before = path.read_bytes()
     page.goto(f"{read_only}/approvals/{key}")
-    expect(page.locator(".gc-split-view")).to_contain_text("Stale choice", timeout=20000)
+    expect(page.locator(".gc-review")).to_contain_text("Stale choice", timeout=20000)
     page.wait_for_timeout(500)
     assert path.read_bytes() == before
     assert engine.approvals.get_request(key).status == ApprovalStatus.pending

@@ -97,7 +97,7 @@ def test_protected_spec_update_gated_approved_and_rejected(tmp_path: Path) -> No
         "Allow active admin",
     ]
 
-    # Approve via service (same path as frontend "Approve & Apply")
+    # Approve via service (same path as frontend "Approve and apply")
     approved = eng.approvals.approve(apr_id, note="Looks good")
     assert approved.status == ApprovalStatus.approved
     node_after = eng.repo.get_node("S001")

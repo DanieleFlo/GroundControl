@@ -4,7 +4,14 @@ from __future__ import annotations
 
 import typer
 
-from groundcontrol.cli.runtime import emit_ok, fail_command, get_runtime
+from groundcontrol.cli.runtime import (
+    REVISES_OPTION,
+    TODO_OPTION,
+    approval_links,
+    emit_ok,
+    fail_command,
+    get_runtime,
+)
 from groundcontrol.ir.models import InstructionPriority, PolicyMode
 
 instructions_app = typer.Typer(help="Manage and query persistent agent instructions.")
@@ -71,6 +78,8 @@ def instructions_update(
     category: str | None = typer.Option(None, "--category", help="Updated category."),
     reason: str | None = typer.Option(None, "--reason", help="Updated rationale/reason."),
     rationale: str = typer.Option("", "--rationale", help="Explanation shown in approval diff."),
+    revises: str | None = REVISES_OPTION,
+    todo_id: str | None = TODO_OPTION,
     wait: bool = typer.Option(
         False, "--wait", help="Wait for frontend approval if the instruction is protected."
     ),
@@ -90,7 +99,8 @@ def instructions_update(
         )
     eng = get_runtime(ctx).engine()
     try:
-        result = eng.instructions.update_instruction(inst_id, patch, rationale=rationale)
+        with approval_links(ctx, "instructions.update", revises, todo_id):
+            result = eng.instructions.update_instruction(inst_id, patch, rationale=rationale)
     except ValueError as exc:
         fail_command(ctx, "instructions.update", str(exc), code=1, error_code="NOT_FOUND")
     if wait and result.get("status") == "pending_approval":

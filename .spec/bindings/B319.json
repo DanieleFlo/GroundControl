@@ -6,13 +6,13 @@
   "id": "B319",
   "kind": "function",
   "language": "python",
-  "line_end": 176,
-  "line_start": 166,
+  "line_end": 190,
+  "line_start": 180,
   "path": "src/groundcontrol/cli/commands/flow.py",
   "qualified_name": "groundcontrol.cli.commands.flow.flow_benchmark",
   "signature_hash": "bc558ec15f954f907e0cd388d5453a9f060a8575314d9b61da25c231f1a61b98",
   "source_hash": "ee00025359938077367ea21da964a8bc8c36436a755cfbdb9d2dd24873703ad8",
   "spec_id": "S054",
   "status": "resolved",
-  "updated_at": "2026-12-28T16:56:40.231790Z"
+  "updated_at": "2026-12-30T10:02:43.743496Z"
 }

@@ -1,0 +1,18 @@
+{
+  "ast_hash": "172bfa872f2b9e874d89dea4946ee1f0640903ba2ad8ff579a783be7cd0e559f",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B480",
+  "kind": "function",
+  "language": "python",
+  "line_end": 297,
+  "line_start": 278,
+  "path": "src/groundcontrol/dashboard/components/approval_detail.py",
+  "qualified_name": "groundcontrol.dashboard.components.approval_detail.render_approval_detail",
+  "signature_hash": "f59a8d8026323ec7d1ffeb83b482dd3e934a5358d74b71aed31c6e55d0558fdc",
+  "source_hash": "df1d2732e6c0dc2213a578f14056f3212a260f8170461d8275483dccef24a134",
+  "spec_id": "S005",
+  "status": "resolved",
+  "updated_at": "2026-12-30T10:03:20.104395Z"
+}

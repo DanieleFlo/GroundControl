@@ -1,7 +1,7 @@
 """English viewing preference labels and their supported choices."""
 
 LANGUAGE = "English"
-DIFF_MODES = {"side_by_side": "Side by side", "unified": "Unified", "raw": "Raw JSON"}
+DIFF_MODES = {"unified": "In the text", "side_by_side": "Before and after"}
 SEARCH_MODES = {
     "hybrid": "Hybrid (FTS5 + Gemini Embedding 2)",
     "semantic": "Semantic RAG (Gemini Embedding 2)",

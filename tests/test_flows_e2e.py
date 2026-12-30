@@ -19,6 +19,7 @@ from groundcontrol.dashboard.state import configure_context
 from groundcontrol.ir.flows import FlowDiffStatus
 from groundcontrol.ir.models import NodeKind, PolicyConfig, PolicyMode
 from groundcontrol.services.engine import GroundControlEngine
+from tests.approval_ui import decide
 
 runner = CliRunner()
 
@@ -231,9 +232,7 @@ def test_e2e_task_agent_propose_and_delete_hitl_approvals_in_dashboard(tmp_path:
             configure_context(tmp_path, read_only=False)
             dash_app.register_all_pages(force=True)
             await user.open(f"/approvals/{apr_id}")
-            await user.should_see("Approve & Apply", retries=30)
-            user.find("Approve & Apply").click()
-            await asyncio.sleep(0.1)
+            await decide(user, "Approve and apply")
 
     asyncio.run(approve_in_ui(apr_prop_id))
     assert len(eng.list_flows()) == 1

@@ -6,13 +6,13 @@
   "id": "B195",
   "kind": "function",
   "language": "python",
-  "line_end": 407,
-  "line_start": 376,
+  "line_end": 402,
+  "line_start": 371,
   "path": "src/groundcontrol/dashboard/layout.py",
   "qualified_name": "groundcontrol.dashboard.layout.render_pagination_bar",
   "signature_hash": "cb73608b95227a3b7cc853fc4ed33907a40a45cb83363df7f080faea2d333e55",
   "source_hash": "c2480bd6b50b37644347d5a09f4e415001adac81e5786eae385371c4b438f8e0",
   "spec_id": "S007",
   "status": "resolved",
-  "updated_at": "2026-12-29T14:42:50.713575Z"
+  "updated_at": "2026-12-30T10:02:43.305588Z"
 }

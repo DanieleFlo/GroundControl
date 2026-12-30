@@ -6,13 +6,13 @@
   "id": "B140",
   "kind": "class",
   "language": "python",
-  "line_end": 272,
-  "line_start": 269,
+  "line_end": 273,
+  "line_start": 270,
   "path": "src/groundcontrol/ir/models.py",
   "qualified_name": "groundcontrol.ir.models.ApprovalTrigger",
   "signature_hash": "6edfdbe4a5a1ab2ee27ffb5051598751e3629b18b76f81e95f2f386a7d597652",
   "source_hash": "52ec98328079854a482783f6bd054f044839120fe79963beb1ac30a7eab48f9e",
   "spec_id": "S017",
   "status": "resolved",
-  "updated_at": "2026-12-19T10:23:35.596742Z"
+  "updated_at": "2026-12-30T10:02:42.966212Z"
 }

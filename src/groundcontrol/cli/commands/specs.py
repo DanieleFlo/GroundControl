@@ -6,7 +6,15 @@ from pathlib import Path
 
 import typer
 
-from groundcontrol.cli.runtime import emit_ok, fail_command, get_runtime, read_json_input
+from groundcontrol.cli.runtime import (
+    REVISES_OPTION,
+    TODO_OPTION,
+    approval_links,
+    emit_ok,
+    fail_command,
+    get_runtime,
+    read_json_input,
+)
 from groundcontrol.ir.models import EdgeType, NodeKind, NodeStatus, PolicyConfig, PolicyMode
 from groundcontrol.ir.spec_schema import parse_cli_requirement, parse_cli_scenario
 
@@ -201,6 +209,8 @@ def node_update(
         None, "--expected-revision", help="Optimistic concurrency revision check."
     ),
     task_id: str | None = typer.Option(None, "--task", help="Associated workflow task ID."),
+    revises: str | None = REVISES_OPTION,
+    todo_id: str | None = TODO_OPTION,
     dry_run: bool = typer.Option(False, "--dry-run", help="Preview diff, policy, and impact."),
     wait: bool = typer.Option(
         False, "--wait", help="Wait for frontend approval when the change is gated."
@@ -228,15 +238,16 @@ def node_update(
         )
     eng = get_runtime(ctx).engine()
     try:
-        result = eng.update_node(
-            node_id,
-            patch,
-            expected_revision=expected_revision,
-            rationale=rationale,
-            task_id=task_id,
-            dry_run=dry_run,
-            strict_schema=True,
-        )
+        with approval_links(ctx, "node.update", revises, todo_id):
+            result = eng.update_node(
+                node_id,
+                patch,
+                expected_revision=expected_revision,
+                rationale=rationale,
+                task_id=task_id,
+                dry_run=dry_run,
+                strict_schema=True,
+            )
     except ValueError as exc:
         if "INVALID_SCHEMA" in str(exc):
             fail_command(ctx, "node.update", str(exc), code=2, error_code="INVALID_SCHEMA")
@@ -260,12 +271,15 @@ def node_delete(
     node_id: str,
     rationale: str = typer.Option("", "--rationale", help="Explanation for deletion."),
     task_id: str | None = typer.Option(None, "--task", help="Associated task ID."),
+    revises: str | None = REVISES_OPTION,
+    todo_id: str | None = TODO_OPTION,
 ) -> None:
     """Delete a node (gated through frontend approval if protected or referenced)."""
     try:
-        result = get_runtime(ctx).engine().delete_node(
-            node_id, rationale=rationale, task_id=task_id
-        )
+        with approval_links(ctx, "node.delete", revises, todo_id):
+            result = get_runtime(ctx).engine().delete_node(
+                node_id, rationale=rationale, task_id=task_id
+            )
     except ValueError as exc:
         fail_command(ctx, "node.delete", str(exc), code=1, error_code="NOT_FOUND")
     emit_ok(ctx, "node.delete", result)
@@ -297,10 +311,13 @@ def edge_remove(
     edge_id: str,
     rationale: str = typer.Option("", "--rationale", help="Explanation for the removal."),
     task_id: str | None = typer.Option(None, "--task", help="Associated task ID."),
+    revises: str | None = REVISES_OPTION,
+    todo_id: str | None = TODO_OPTION,
 ) -> None:
     """Remove an edge (gated through frontend approval if a policy would be relaxed)."""
     try:
-        result = get_runtime(ctx).engine().remove_edge(edge_id, rationale=rationale, task_id=task_id)
+        with approval_links(ctx, "edge.remove", revises, todo_id):
+            result = get_runtime(ctx).engine().remove_edge(edge_id, rationale=rationale, task_id=task_id)
     except KeyError as exc:
         fail_command(ctx, "edge.remove", str(exc.args[0]), code=1, error_code="NOT_FOUND")
     emit_ok(ctx, "edge.remove", result)
@@ -358,11 +375,14 @@ def bindings_remove(
     binding_id: str,
     reason: str = typer.Option("", "--reason", help="Rationale for removing this binding."),
     task_id: str | None = typer.Option(None, "--task", help="Optional active workflow task ID."),
+    revises: str | None = REVISES_OPTION,
+    todo_id: str | None = TODO_OPTION,
 ) -> None:
     """Remove a code binding while enforcing the bound specification's governance policy (S029)."""
     eng = get_runtime(ctx).engine()
     try:
-        res = eng.remove_binding(binding_id, reason=reason, task_id=task_id)
+        with approval_links(ctx, "bindings.remove", revises, todo_id):
+            res = eng.remove_binding(binding_id, reason=reason, task_id=task_id)
     except KeyError as exc:
         fail_command(ctx, "bindings.remove", str(exc.args[0]), code=1, error_code="NOT_FOUND")
     except PermissionError as exc:

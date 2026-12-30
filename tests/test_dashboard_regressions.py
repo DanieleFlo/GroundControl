@@ -24,6 +24,7 @@ from groundcontrol.ir.models import (
 )
 from groundcontrol.services.compiler import SpecCompiler
 from groundcontrol.services.engine import GroundControlEngine
+from tests.approval_ui import decide
 
 
 @pytest.fixture
@@ -94,8 +95,8 @@ def test_unknown_approval_shows_no_other_request(engine: GroundControlEngine) ->
 
     async def scenario(user: Any) -> None:
         await user.open("/approvals/APR-999")
-        await user.should_see("Approval request 'APR-999' not found.")
-        await user.should_not_see("Approve & Apply")
+        await user.should_see("APR-999 does not exist.")
+        await user.should_not_see("Approve and apply")
 
     _visit(engine, scenario)
 
@@ -106,11 +107,11 @@ def test_failed_decision_stays_on_the_same_request(engine: GroundControlEngine) 
 
     async def scenario(user: Any) -> None:
         await user.open(f"/approvals/{key}")
-        await user.should_see("Approve & Apply")
+        await user.should_see("Approve and apply")
         engine.approvals.reject(key, reason="Decided in another tab")
-        user.find("Approve & Apply").click()
-        await user.should_see(f"{key} was not changed")
-        await user.should_see("Resolution Recorded")
+        await decide(user, "Approve and apply")
+        await user.should_see("Decided elsewhere")
+        await user.should_see("Decided in another tab")
 
     _visit(engine, scenario)
 

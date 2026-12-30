@@ -31,7 +31,7 @@ def register_settings_page() -> None:
             with ui.card().classes("gc-card p-4 w-full"):
                 ui.label("Viewing preferences").classes("text-base font-bold gc-heading")
                 choices = {
-                    "diff_mode": ("Diff mode", labels.DIFF_MODES),
+                    "diff_mode": ("Edits in approvals", labels.DIFF_MODES),
                     "search_mode": ("Search mode", labels.SEARCH_MODES),
                     "report_view": ("Report view", labels.REPORT_VIEWS),
                     "report_format": ("Report format", labels.REPORT_FORMATS),
@@ -49,7 +49,7 @@ def register_settings_page() -> None:
                             ),
                         ).classes("w-full")
                     ui.switch(
-                        "Show unchanged diff lines",
+                        "Open unchanged values",
                         value=prefs.diff_show_unchanged,
                         on_change=lambda e: ctx.engine().update_ui_preferences(
                             diff_show_unchanged=e.value

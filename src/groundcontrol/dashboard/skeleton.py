@@ -37,11 +37,10 @@ def _card(kind: str, rows: int = 3) -> None:
 
 
 def _region(kind: str) -> None:
-    if kind in {"kpis", "pair", "overview-kpis"}:
-        grid = {"kpis": "gc-kpi-grid", "overview-kpis": "gc-overview-kpis", "pair": "gc-diff-grid"}[kind]
-        with ui.element("div").classes(grid):
-            for _ in range(6 if kind == "overview-kpis" else 4 if kind == "kpis" else 2):
-                _card(kind, 2 if kind != "pair" else 6)
+    if kind in {"kpis", "overview-kpis"}:
+        with ui.element("div").classes({"kpis": "gc-kpi-grid", "overview-kpis": "gc-overview-kpis"}[kind]):
+            for _ in range(6 if kind == "overview-kpis" else 4):
+                _card(kind, 2)
     elif kind in {"filters", "tabs", "search", "form", "rule"}:
         with ui.element("div").classes(f"gc-loading-fields gc-fields-{kind}"):
             for _ in range({"tabs": 3, "rule": 6, "form": 3}.get(kind, 4)):
@@ -54,10 +53,7 @@ def _region(kind: str) -> None:
                     _card("item", 1 if kind == "document" else 2)
             with ui.column().classes("flex-1 min-w-0 w-full gap-3"):
                 _card(kind, 4)
-                if kind == "approval":
-                    _region("pair")
-                else:
-                    _card("detail", 6)
+                _card("detail", 6)
     elif kind == "tasks":
         with ui.element("div").classes("gc-card gc-placeholder gc-placeholder-tasks"):
             _bar("gc-loading-caption")

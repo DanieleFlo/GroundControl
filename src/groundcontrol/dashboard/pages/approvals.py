@@ -1,416 +1,261 @@
-"""Approvals & Notifications page (`/approvals`, `/approvals/{id}`): HITL Diff & Consent Queue."""
+"""Approvals & Notifications page (`/approvals`, `/approvals/{id}`): one queue and one request."""
 
 from __future__ import annotations
 
-import json
-from collections.abc import Callable
-from typing import Any
+from collections import Counter
 
 from nicegui import ui
 
 from groundcontrol.config.conventions import ActionKind
 from groundcontrol.dashboard.actions import action_button
-from groundcontrol.dashboard.components.diff_viewer import render_approval_diff
+from groundcontrol.dashboard.components.approval_detail import (
+    DetailActions,
+    render_approval_detail,
+    status_words,
+)
 from groundcontrol.dashboard.layout import (
     ShownParts,
     app_shell,
     list_item,
     loading_page,
+    local_time,
     render_pagination_bar,
-    status_badge,
 )
 from groundcontrol.dashboard.state import get_context
-from groundcontrol.ir.models import ApprovalCategory, ApprovalRequest, ApprovalStatus
-from groundcontrol.services.approvals import ApprovalError
+from groundcontrol.ir.models import (
+    ApprovalCategory,
+    ApprovalRequest,
+    ApprovalStatus,
+    NotificationEvent,
+)
+from groundcontrol.services.approval_review import review_request
 
-_APPROVALS_PAGE_SIZE = 15
+_PAGE_SIZE = 15
+_TABS = {"pending": "Pending", "history": "History", "notifications": "All Notifications"}
 
 
-def _render_approval_detail(
-    req: ApprovalRequest,
-    *,
-    read_only: bool,
-    on_resolved: Callable[[str], None],
-    on_failed: Callable[[], None],
-) -> None:
-    ctx = get_context()
-    eng = ctx.engine()
-    freshness = (
-        eng.approvals.check_freshness(req.id, record=not read_only)
-        if req.status == ApprovalStatus.pending
-        else {"fresh": True, "conflicts": []}
-    )
-    # Reload in case check_freshness marked it stale
-    req = eng.approvals.get_request(req.id) or req
+def _render_notification(notif: NotificationEvent) -> None:
+    links = {
+        "run": (notif.run_id, f"/runs/{notif.run_id}"),
+        "audit": (notif.entity_id if notif.kind == "audit_due" else None, f"/audits/{notif.entity_id}"),
+        "approval": (notif.approval_id, f"/approvals/{notif.approval_id}"),
+    }
+    with ui.element("div").classes("gc-card gc-notification"):
+        state = "" if notif.read else " · New"
+        ui.label(f"{local_time(notif.created_at)}{state}").classes("gc-muted text-xs")
+        ui.label(notif.title).classes("text-sm font-bold gc-heading")
+        ui.label(notif.message).classes("text-sm gc-review-clamp")
+        for key, target in links.values():
+            if key:
+                ui.link(f"Open {key}", target).classes("gc-link text-sm")
 
-    with ui.column().classes("w-full gap-4"):
-        # Header card
-        with ui.card().classes("gc-card p-4 w-full"):
-            with ui.row().classes("items-start justify-between w-full gap-3"):
-                with ui.column().classes("gap-1"):
-                    with ui.row().classes("items-center gap-2"):
-                        ui.badge(req.id, color="indigo").classes("font-mono text-xs")
-                        ui.badge(req.category.value, color="slate").props("outline").classes("text-xs")
-                        status_badge(req.status.value)
-                    ui.label(req.title).classes("text-lg font-bold gc-heading")
-                    ui.label(
-                        f"Created: {req.created_at[:19].replace('T', ' ')} UTC • "
-                        f"Command: {req.source.command or req.action.operation} • "
-                        f"Policy trigger: {req.trigger.policy} ({req.trigger.policy_source or 'default'})"
-                    ).classes("text-xs gc-muted font-mono")
-                if req.source.task_id:
-                    ui.link(f"Task {req.source.task_id} ->", f"/tasks/{req.source.task_id}").classes(
-                        "text-xs font-semibold gc-link"
-                    )
 
-        # Alerts: Policy Relaxation & Staleness Conflict
-        if req.impact.policy_relaxed:
-            with ui.row().classes("w-full items-center gap-3 p-3 gc-alert-danger"):
-                ui.icon("gpp_maybe", size="24px").classes("gc-text-danger")
-                ui.label(
-                    "Policy Relaxation Detected: this proposal reduces governance protection on a specification."
-                ).classes("text-xs font-semibold gc-heading")
+def _by_todo(requests: list[ApprovalRequest]) -> list[tuple[str | None, ApprovalRequest]]:
+    """Put pending requests of the same Todo next to each other, at the place of the first one (S006)."""
+    pending = (r.source.todo_id for r in requests if r.status == ApprovalStatus.pending)
+    shared = {todo for todo, count in Counter(pending).items() if todo and count > 1}
+    keyed = [(r.source.todo_id if r.source.todo_id in shared else None, r) for r in requests]
+    first: dict[str, int] = {}
+    for index, (todo, _) in enumerate(keyed):
+        if todo:
+            first.setdefault(todo, index)
+    order = sorted(range(len(keyed)), key=lambda i: (first.get(keyed[i][0] or "", i), i))
+    return [keyed[i] for i in order]
 
-        if req.status == ApprovalStatus.stale or not freshness.get("fresh", True):
-            with ui.row().classes("w-full items-center gap-3 p-3 gc-alert-danger"):
-                ui.icon("sync_problem", size="24px").classes("gc-text-danger")
-                ui.label(
-                    "Revision Conflict (Stale): target entities changed since this proposal was created. "
-                    + "; ".join(freshness.get("conflicts", []))
-                ).classes("text-xs font-semibold gc-heading")
 
-        # Separate untrusted agent narrative from deterministic diff
-        with ui.card().classes("w-full gc-card-subtle shadow-none p-3"):
-            with ui.row().classes("items-center gap-2 mb-1"):
-                ui.icon("smart_toy", size="16px").classes("gc-muted")
-                ui.label("Agent Rationale (Narrative Context)").classes(
-                    "text-xs font-bold uppercase tracking-wide gc-muted"
-                )
-            ui.label(req.rationale or "No rationale supplied.").classes(
-                "text-sm gc-heading whitespace-pre-wrap"
+class _ApprovalsPage:
+    """Keep the address, the selected row and the shown request in agreement."""
+
+    def __init__(self, selected: str | None) -> None:
+        self.ctx = get_context()
+        self.selected = selected
+        self.category = "all"
+        self.page = 1
+        self.shown = ShownParts()
+        request = self.ctx.engine().approvals.get_request(selected) if selected else None
+        self.tab = "history" if request and request.status != ApprovalStatus.pending else "pending"
+        with app_shell("/approvals", "Approvals & Notifications", on_live_change=self.refresh):
+            self._build(opened=selected is not None)
+
+    def _build(self, *, opened: bool) -> None:
+        with ui.element("div").classes("gc-review-page" + (" gc-review-open" if opened else "")) as self.root:
+            with ui.element("div").classes("gc-review-header"):
+                with ui.element("h1").classes("text-2xl font-bold gc-heading"):
+                    ui.label("Approvals & Notifications")
+                categories = {"all": "All categories"} | {c.value: c.value.replace("_", " ") for c in ApprovalCategory}
+                ui.select(categories, value="all", on_change=lambda e: self._filter(category=e.value)).props(
+                    'dense outlined aria-label="Category"'
+                ).classes("w-48")
+                self.tabs = ui.toggle(_TABS, value=self.tab, on_change=lambda e: self._filter(tab=e.value)).props(
+                    "dense no-caps unelevated"
+                ).classes("gc-review-views")
+            with ui.element("div").classes("gc-review-split"):
+                self.queue = ui.element("div").classes("gc-review-queue").props('role="region" aria-label="Requests"')
+                with ui.element("div").classes("gc-review-detail"):
+                    with ui.element("div").classes("gc-review-back"):
+                        action_button(ActionKind.previous, self.show_queue, label="All requests")
+                    self.detail = ui.element("div")
+        # The address changes without a page load, so Back and Forward load the page of their address.
+        ui.run_javascript("window.addEventListener('popstate', () => location.reload())")
+        self.refresh(first=True)
+
+    # --- Data ---
+
+    def _in_category(self) -> list[ApprovalRequest]:
+        requests = self.ctx.engine().approvals.list_requests()
+        return [r for r in requests if self.category in ("all", r.category.value)]
+
+    def _pending(self) -> list[ApprovalRequest]:
+        return [r for _, r in _by_todo([r for r in self._in_category() if r.status == ApprovalStatus.pending])]
+
+    def _rows(self) -> list[tuple[str | None, ApprovalRequest]]:
+        """List the requests of the tab. A request decided while it is open keeps its row."""
+        pending = self.tab == "pending"
+        return _by_todo(
+            [
+                r
+                for r in self._in_category()
+                if (r.status == ApprovalStatus.pending) == pending or r.id == self.selected
+            ]
+        )
+
+    # --- Actions ---
+
+    def _filter(self, **changes: str) -> None:
+        vars(self).update(changes)
+        self.page = 1
+        requests = [r for r in self._in_category() if (r.status == ApprovalStatus.pending) == (self.tab == "pending")]
+        if self.tab != "notifications" and self.selected not in {r.id for r in requests}:
+            self.selected = None
+        self.refresh(first=True)
+
+    def _address(self, *, push: bool) -> None:
+        history = ui.navigate.history
+        (history.push if push else history.replace)(f"/approvals/{self.selected}" if self.selected else "/approvals")
+
+    def select(self, approval_id: str) -> None:
+        """Open one request from its beginning, at its own address."""
+        self.selected = approval_id
+        self.root.classes(add="gc-review-open")
+        self._address(push=True)
+        ui.run_javascript("window.scrollTo(0, 0)")
+        self.refresh()
+
+    def show_queue(self) -> None:
+        """Return from a request to the queue on a narrow screen."""
+        self.root.classes(remove="gc-review-open")
+        ui.navigate.history.push("/approvals")
+        ui.run_javascript("window.scrollTo(0, 0)")
+
+    def show_next(self) -> None:
+        pending = self._pending()
+        if pending:
+            self.tabs.set_value("pending")
+            self.page = [r.id for _, r in self._rows()].index(pending[0].id) // _PAGE_SIZE + 1
+            self.select(pending[0].id)
+
+    def _turn_page(self, page: int) -> None:
+        self.page = page
+        self.refresh()
+
+    # --- Rendering ---
+
+    def refresh(self, *, first: bool = False) -> None:
+        """Render what changed. Never move the reader to another request."""
+        if self.tab == "notifications":
+            self._show_notifications()
+            return
+        rows = self._rows()
+        if first and self.selected is None and rows:
+            self.selected = rows[0][1].id
+        if first:
+            ids = [r.id for _, r in rows]
+            self.page = ids.index(self.selected) // _PAGE_SIZE + 1 if self.selected in ids else 1
+            self._address(push=False)
+        state = [(todo, r.id, r.status, r.resolution, r.title) for todo, r in rows]
+        if self.shown.changed("queue", (self.tab, self.page, self.selected, state)):
+            self.queue.clear()
+            with self.queue:
+                self._render_rows(rows)
+            ui.run_javascript("gcRevealSelected('.gc-review-queue')")
+        self._show_detail()
+
+    def _render_rows(self, rows: list[tuple[str | None, ApprovalRequest]]) -> None:
+        if not rows:
+            ui.label("No request is waiting for you." if self.tab == "pending" else "No request here.").classes(
+                "gc-muted text-sm"
+            )
+            return
+        page_rows, self.page, _ = render_pagination_bar(
+            rows, page=self.page, page_size=_PAGE_SIZE, on_page_change=self._turn_page, item_label="requests"
+        )
+        group = None
+        for todo, req in page_rows:
+            if todo and todo != group:
+                count = sum(1 for key, _ in rows if key == todo)
+                ui.label(f"{todo} {self._todo_title(todo)} ({count})").classes("gc-review-group")
+            group = todo
+            review = review_request(req)
+            tones = ("gc-review-row", "gc-review-row gc-list-item-active")
+            with list_item(req.id, self.select, selected=req.id == self.selected, classes="", tones=tones):
+                state = local_time(req.created_at) if req.status == ApprovalStatus.pending else status_words(req)
+                ui.label(f"{req.id} · {state}").classes("gc-muted text-xs")
+                ui.label(review.headline).classes("gc-review-row-title")
+                ui.label(review.summary or review.question).classes("gc-muted text-xs gc-review-clamp")
+
+    def _todo_title(self, todo_id: str) -> str:
+        """Read a Todo title. Todos are local, so another computer may not have it."""
+        try:
+            return self.ctx.engine().todos.show(todo_id)["title"]
+        except (KeyError, ValueError):
+            return ""
+
+    def _show_detail(self) -> None:
+        req = self.ctx.engine().approvals.get_request(self.selected) if self.selected else None
+        # Typed feedback and open sections stay while the request is unchanged.
+        if not self.shown.changed("detail", (self.selected, req and req.status, req and req.resolution)):
+            return
+        self.detail.clear()
+        with self.detail:
+            if req is None:
+                text = f"{self.selected} does not exist." if self.selected else "Nothing to review."
+                ui.label(text).classes("gc-muted")
+                return
+            render_approval_detail(
+                req, DetailActions(self.refresh, self.show_next, lambda: len(self._pending()))
             )
 
-        # Decision options (for agent_decision_request)
-        selected_option_state = {"value": None}
-        if req.diff.options:
-            with ui.card().classes("gc-card p-4 w-full"):
-                ui.label("Proposed Options").classes("text-sm font-bold gc-heading mb-2")
-                opt_map = {
-                    str(opt.get("id", idx)): f"{opt.get('label', opt.get('id'))} — {opt.get('description', '')}"
-                    for idx, opt in enumerate(req.diff.options)
-                }
-                radio = ui.radio(opt_map, value=next(iter(opt_map))).classes("text-sm")
-                selected_option_state["value"] = radio.value
-                radio.on_value_change(lambda e: selected_option_state.__setitem__("value", e.value))
-
-        # Deterministic Before / After Diff Viewer
-        with ui.card().classes("gc-card p-4 w-full"):
-            render_approval_diff(req)
-
-        # Impact Analysis Panel
-        with ui.card().classes("gc-card p-4 w-full"):
-            with ui.row().classes("items-center justify-between w-full mb-2"):
-                ui.label("Impact Analysis").classes("text-sm font-bold gc-heading")
-            with ui.element("div").classes("gc-panel-grid"):
-                with ui.column().classes("gap-1"):
-                    ui.label("Direct Impact").classes("text-[11px] font-bold uppercase gc-muted")
-                    ui.label(", ".join(req.impact.direct) or "None").classes("text-xs font-mono gc-heading")
-                with ui.column().classes("gap-1"):
-                    ui.label("Transitive Impact").classes("text-[11px] font-bold uppercase gc-muted")
-                    ui.label(", ".join(req.impact.transitive) or "None").classes("text-xs font-mono gc-heading")
-                with ui.column().classes("gap-1"):
-                    ui.label("Invalidated Evidence").classes("text-[11px] font-bold uppercase gc-muted")
-                    ui.label(", ".join(req.impact.invalidated_evidence) or "None").classes(
-                        "text-xs font-mono gc-text-warning"
-                    )
-
-        # Transparent Command Payload Inspector
-        with ui.expansion("Command Payload to Execute on Approval", icon="terminal").classes(
-            "w-full gc-expansion"
-        ):
-            ui.code(
-                json.dumps(req.action.model_dump(mode="json"), indent=2, sort_keys=True, ensure_ascii=False),
-                language="json",
-            ).classes("w-full text-xs")
-
-        # Resolution summary or Action Bar
-        if req.resolution is not None:
-            with ui.card().classes("gc-card-subtle shadow-none p-4 w-full"):
-                ui.label("Resolution Recorded").classes("text-sm font-bold gc-heading mb-1")
-                ui.label(
-                    f"Decision: {req.resolution.decision.value.upper()} by {req.resolution.decided_by} "
-                    f"at {req.resolution.decided_at[:19].replace('T', ' ')} UTC"
-                ).classes("text-xs font-mono gc-muted")
-                if req.resolution.note:
-                    ui.label(f"Note: {req.resolution.note}").classes("text-sm gc-heading mt-1")
-                if req.resolution.execution_result:
-                    ui.code(
-                        json.dumps(req.resolution.execution_result, indent=2, ensure_ascii=False),
-                        language="json",
-                    ).classes("w-full text-xs mt-2")
-        elif req.status == ApprovalStatus.pending:
-            with ui.card().classes("gc-card p-4 w-full"):
-                ui.label("Decision").classes("text-sm font-bold gc-heading mb-2")
-                note_input = ui.textarea(
-                    label="Note / Feedback (optional for approval, recommended for rejection or change requests)",
-                    placeholder="Provide context or guidance for the agent...",
-                ).props("outlined dense rows=2").classes("w-full")
-
-                def decide(change: Callable[[], object], done: str, tone: str) -> None:
-                    if read_only:
-                        ui.notify("Dashboard is in read-only mode.", type="warning")
-                        return
-                    try:
-                        change()
-                    except ApprovalError as exc:
-                        ui.notify(f"{req.id} was not changed ({exc.code}): {exc.message}", type="negative")
-                        # Stay on this request, so that the reason and the note remain in view.
-                        on_failed()
-                        return
-                    ui.notify(done, type=tone)
-                    on_resolved(req.id)
-
-                def do_approve() -> None:
-                    decide(
-                        lambda: ctx.engine().approvals.approve(
-                            req.id,
-                            note=note_input.value or "",
-                            selected_option=selected_option_state["value"],
-                        ),
-                        f"Approved and applied {req.id}.",
-                        "positive",
-                    )
-
-                def do_request_changes() -> None:
-                    decide(
-                        lambda: ctx.engine().approvals.request_changes(
-                            req.id, feedback=note_input.value or "Please revise the proposal."
-                        ),
-                        f"Requested changes on {req.id}.",
-                        "info",
-                    )
-
-                def do_reject() -> None:
-                    decide(
-                        lambda: ctx.engine().approvals.reject(
-                            req.id, reason=note_input.value or "Rejected by user."
-                        ),
-                        f"Rejected {req.id}.",
-                        "warning",
-                    )
-
-                with ui.row().classes("items-center justify-end gap-2 w-full mt-3"):
-                    for kind, label, on_click in (
-                        (ActionKind.reject, "Reject", do_reject),
-                        (ActionKind.revise, "Request Changes", do_request_changes),
-                        (ActionKind.approve, "Approve & Apply", do_approve),
-                    ):
-                        action_button(kind, on_click, label=label, read_only=read_only)
-
-
-def _approvals_view(selected_id: str | None = None) -> None:
-    ctx = get_context()
-    state: dict[str, Any] = {
-        "tab": "pending",
-        "category": "all",
-        "selected": selected_id,
-        "page": 1,
-    }
-    shown = ShownParts()
-
-    list_container: ui.column | None = None
-    detail_container: ui.column | None = None
-    tabs: ui.toggle | None = None
-
-    def handle_resolved(aid: str) -> None:
-        all_pending = ctx.engine().approvals.list_requests(status=ApprovalStatus.pending)
-        remaining = [
-            r
-            for r in all_pending
-            if state["category"] == "all" or r.category.value == state["category"]
-        ]
-        if remaining:
-            state["tab"] = "pending"
-            if tabs is not None:
-                tabs.set_value("pending")
-            refresh_all(remaining[0].id)
+    def _show_notifications(self) -> None:
+        notifs = self.ctx.engine().approvals.list_notifications()
+        if not self.shown.changed("queue", (self.tab, self.page, [(n.id, n.read) for n in notifs])):
             return
-        state["tab"] = "history"
-        if tabs is not None:
-            tabs.set_value("history")
-        refresh_all(aid)
-
-    def refresh_all(select_id: str | None = None, *, live_sync: bool = False) -> None:
-        if select_id is not None:
-            state["selected"] = select_id
-        eng = ctx.engine()
-        all_reqs = eng.approvals.list_requests()
-        if state["tab"] == "pending":
-            filtered = [r for r in all_reqs if r.status == ApprovalStatus.pending]
-        elif state["tab"] == "history":
-            filtered = [r for r in all_reqs if r.status != ApprovalStatus.pending]
-        else:
-            filtered = all_reqs
-
-        if state["category"] != "all":
-            filtered = [r for r in filtered if r.category.value == state["category"]]
-
-        filtered_ids = {r.id for r in filtered}
-        if state["tab"] != "notifications":
-            # A live refresh never moves the reader to another request, which could be approved by mistake.
-            keep = select_id is not None or (live_sync and state["selected"] is not None)
-            if not keep and state["selected"] not in filtered_ids:
-                state["selected"] = filtered[0].id if filtered else None
-
-        if list_container is not None:
-            list_container.clear()
-            with list_container:
-                if state["tab"] == "notifications":
-                    def mark_all() -> None:
-                        if ctx.read_only:
-                            ui.notify("Disabled in --read-only mode.", type="warning")
-                            return
-                        ctx.engine().approvals.mark_all_notifications_read()
-                        refresh_all()
-
-                    action_button(
-                        ActionKind.complete, mark_all, label="Mark all read", read_only=ctx.read_only
-                    )
-                    notifs = eng.approvals.list_notifications()
-                    if not notifs:
-                        ui.label("No notifications recorded.").classes("text-xs gc-muted italic p-3")
-                    else:
-                        page_notifs, cur_p, _ = render_pagination_bar(
-                            notifs,
-                            page=int(state["page"]),
-                            page_size=_APPROVALS_PAGE_SIZE,
-                            on_page_change=lambda p: (state.__setitem__("page", p), refresh_all()),
-                            item_label="notification(s)",
-                        )
-                        state["page"] = cur_p
-                        for n in page_notifs:
-                            with ui.card().classes("gc-card w-full p-3 shadow-none"):
-                                with ui.row().classes("items-center justify-between w-full"):
-                                    ui.label(n.title).classes("text-xs font-bold gc-heading")
-                                    ui.badge(n.severity.upper(), color="indigo").classes("text-[9px]")
-                                ui.label(n.message).classes("text-xs gc-muted mt-1")
-                                if not n.read:
-                                    ui.label("New").classes("text-xs gc-text-primary")
-                                if n.run_id:
-                                    ui.link(f"View run {n.run_id}", f"/runs/{n.run_id}").classes("gc-link text-xs")
-                                if n.kind == "audit_due":
-                                    ui.link(f"Open {n.entity_id}", f"/audits/{n.entity_id}").classes(
-                                        "gc-link text-xs"
-                                    )
-                                if n.approval_id:
-                                    ui.link(f"Open {n.approval_id} ->", f"/approvals/{n.approval_id}").classes(
-                                        "text-xs gc-link font-semibold mt-1"
-                                    )
-                elif not filtered:
-                    ui.label("No approval requests in this view.").classes(
-                        "text-xs gc-muted italic p-3"
-                    )
-                else:
-                    page_items, cur_p, _ = render_pagination_bar(
-                        filtered,
-                        page=int(state["page"]),
-                        page_size=_APPROVALS_PAGE_SIZE,
-                        on_page_change=lambda p: (state.__setitem__("page", p), refresh_all()),
-                        item_label="request(s)",
-                    )
-                    state["page"] = cur_p
-                    for item in page_items:
-                        selected = item.id == state["selected"]
-                        with list_item(item.id, refresh_all, selected=selected, classes="p-3"):
-                            with ui.row().classes("items-center justify-between w-full"):
-                                ui.label(item.id).classes("text-xs font-mono font-bold gc-text-primary")
-                                status_badge(item.status.value)
-                            ui.label(item.title).classes("text-xs font-semibold gc-heading mt-1")
-                            with ui.row().classes("items-center justify-between w-full mt-1"):
-                                ui.label(item.category.value).classes("text-[10px] gc-muted")
-                                ui.label(f"{item.created_at[:16].replace('T', ' ')} UTC").classes(
-                                    "text-[10px] font-mono gc-muted"
-                                )
-
-        if detail_container is not None:
-            target_req = eng.approvals.get_request(state["selected"]) if state["selected"] else None
-            # Preserve active review notes while the selected request is unchanged.
-            if not shown.changed(
-                "detail",
-                (
-                    state["selected"],
-                    target_req and target_req.status,
-                    target_req and target_req.resolution,
-                ),
-            ):
+        self.queue.clear()
+        with self.queue:
+            action_button(
+                ActionKind.complete, self._read_all, label="Mark all read", read_only=self.ctx.read_only
+            )
+            if not notifs:
+                ui.label("No notifications.").classes("gc-muted text-sm")
                 return
-            detail_container.clear()
-            with detail_container:
-                if target_req is None and state["selected"]:
-                    ui.label(f"Approval request '{state['selected']}' not found.").classes(
-                        "text-sm gc-text-danger font-semibold"
-                    )
-                elif target_req is None:
-                    with ui.card().classes("gc-card p-8 w-full items-center text-center"):
-                        ui.icon("verified_user", size="42px").classes("gc-muted")
-                        ui.label("Select an approval request to inspect its Before/After diff.").classes(
-                            "text-sm gc-muted mt-2"
-                        )
-                else:
-                    _render_approval_detail(
-                        target_req,
-                        read_only=ctx.read_only,
-                        on_resolved=handle_resolved,
-                        on_failed=lambda: refresh_all(live_sync=True),
-                    )
+            page_notifs, self.page, _ = render_pagination_bar(
+                notifs, page=self.page, page_size=_PAGE_SIZE, on_page_change=self._turn_page, item_label="notifications"
+            )
+            for notif in page_notifs:
+                _render_notification(notif)
+        ui.run_javascript("gcRevealSelected('.gc-review-queue')")
 
-    with app_shell(
-        "/approvals",
-        "Approvals & Notifications",
-        on_live_change=lambda: refresh_all(live_sync=True),
-    ):
-        with ui.row().classes("items-center justify-between w-full flex-wrap gap-2"):
-            with ui.column().classes("gap-0"):
-                ui.label("Approvals & Notifications").classes("text-2xl font-bold gc-heading")
-                ui.label(
-                    "Review comparative Before/After diffs and approve or reject gated agent operations."
-                ).classes("text-xs gc-muted")
-            with ui.row().classes("items-center gap-2"):
-                cat_options = {"all": "All categories"} | {
-                    c.value: c.value.replace("_", " ") for c in ApprovalCategory
-                }
-                cat_sel = ui.select(cat_options, value="all").props("dense outlined").classes("w-48 text-xs")
-                cat_sel.on_value_change(
-                    lambda e: (state.__setitem__("category", e.value), state.__setitem__("page", 1), refresh_all())
-                )
-                tabs = ui.toggle(
-                    {"pending": "Pending", "history": "History", "notifications": "All Notifications"},
-                    value="pending",
-                ).props("dense no-caps unelevated toggle-color=indigo")
-                tabs.on_value_change(
-                    lambda e: (state.__setitem__("tab", e.value), state.__setitem__("page", 1), refresh_all())
-                )
-
-        with ui.element("div").classes("gc-split-view"):
-            list_container = ui.column().classes("w-80 shrink-0 gap-2 gc-master-pane")
-            detail_container = ui.column().classes("flex-1 min-w-0 gap-3")
-
-        # If opened directly with a resolved ID, switch tab so it appears in the left list
-        if selected_id:
-            direct = ctx.engine().approvals.get_request(selected_id)
-            if direct and direct.status != ApprovalStatus.pending:
-                state["tab"] = "history"
-                tabs.set_value("history")
-        refresh_all(selected_id)
+    def _read_all(self) -> None:
+        self.ctx.engine().approvals.mark_all_notifications_read()
+        self.refresh()
 
 
 def register_approvals_pages() -> None:
     @ui.page("/approvals")
     @loading_page
     def approvals_list_page() -> None:
-        _approvals_view(None)
+        _ApprovalsPage(None)
 
     @ui.page("/approvals/{approval_id}")
     @loading_page
     def approval_detail_page(approval_id: str) -> None:
-        _approvals_view(approval_id)
+        _ApprovalsPage(approval_id)

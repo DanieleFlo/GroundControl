@@ -163,12 +163,11 @@ class SpecificationService:
 
     @staticmethod
     def _review_reason(rationale: str) -> str:
+        """Require the agent's own words. The page adds the warning about lost obligations itself (S005)."""
         if not rationale.strip():
             raise ValueError("Provide a rationale for removed or changed requirements. "
                              "Use --dry-run to review the affected clauses.")
-        return ("Requirement review: verify each removed or edited clause and its destination. "
-                "Boundary test coverage is unverified. Check regression evidence before approval. "
-                + rationale.strip())
+        return rationale.strip()
 
     @staticmethod
     def apply_patch_in_memory(

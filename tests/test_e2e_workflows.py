@@ -19,6 +19,7 @@ from groundcontrol.dashboard.pages.search import _route_for_result
 from groundcontrol.dashboard.state import configure_context
 from groundcontrol.ir.models import ApprovalStatus, EdgeType, NodeKind, PolicyConfig, PolicyMode
 from groundcontrol.services.engine import GroundControlEngine
+from tests.approval_ui import decide, press
 
 runner = CliRunner()
 
@@ -163,26 +164,22 @@ def test_e2e_protected_spec_approval_revision_and_live_verification_journey(tmp_
 
             # Step 3: User inspects proposal in /approvals/{apr1}, switches diff modes, and requests changes
             await user.open(f"/approvals/{apr1}")
-            await user.should_see("Authorization Contract v2")
+            await user.should_see("Authorization Contract")
+            await user.should_see("<ins> v2</ins>")
             await user.should_see("Add MFA requirement")
 
-            # Switch diff viewer modes (Unified -> Raw JSON -> Side-by-Side)
+            # Read the edits in both views
             with user.client:
                 toggles = list(user.find(ui.toggle).elements)
                 diff_toggle = next(t for t in toggles if "side_by_side" in t.options)
-                diff_toggle.set_value("unified")
-                diff_toggle.set_value("raw")
                 diff_toggle.set_value("side_by_side")
+            await decide(user, "Request changes", "Please also include a rate-limit rule.")
 
-                note_box = next(iter(user.find(ui.textarea).elements))
-                note_box.set_value("Please also include a rate-limit rule.")
-            _click_button(user, "Request Changes")
-
-            # Verify resolution moved UI to History tab and cleared original unread request alert
-            await user.should_see("Resolution Recorded")
+            # The page stays on the decided request, and its unread alert is cleared
+            await user.should_see("Changes requested")
             await user.should_see("Please also include a rate-limit rule.")
             tab_toggle = next(t for t in toggles if "pending" in t.options)
-            assert tab_toggle.value == "history"
+            assert tab_toggle.value == "pending"
 
             req1_after = eng.approvals.get_request(apr1)
             assert req1_after is not None and req1_after.status == ApprovalStatus.changes_requested
@@ -237,17 +234,12 @@ def test_e2e_protected_spec_approval_revision_and_live_verification_journey(tmp_
 
             # Live poller detects new proposal and updates badges & lists
             _trigger_live_pollers(user)
-            with user.client:
-                tab_toggle.set_value("pending")
-            await user.should_see("Authorization Contract v2 (Rate-Limited)")
+            await user.should_see("Please also include a rate-limit rule.")
+            await user.open(f"/approvals/{apr2}")
+            await user.should_see("(Rate-Limited)")
             await user.should_see("Incorporated user feedback with rate limits")
-
-            with user.client:
-                note_box2 = next(iter(user.find(ui.textarea).elements))
-                note_box2.set_value("Looks complete, approved.")
-            _click_button(user, "Approve & Apply")
-
-            assert tab_toggle.value == "history"
+            await decide(user, "Approve and apply")
+            await user.should_see("No more requests.")
             assert eng.get_node("S001").revision == 2
             assert eng.get_node("S001").title == "Authorization Contract v2 (Rate-Limited)"
 
@@ -286,31 +278,29 @@ def test_e2e_concurrent_proposal_staleness_and_tab_sync(tmp_path: Path) -> None:
 
             # Approve A via UI
             await user.open(f"/approvals/{apr_a}")
-            _click_button(user, "Approve & Apply")
+            await decide(user, "Approve and apply")
             assert eng.get_node("S001").title == "Proposal A Title"
 
             # Open B -> must detect revision conflict (stale) and hide Approve button
             await user.open(f"/approvals/{apr_b}")
-            await user.should_see("Revision Conflict (Stale)")
+            await user.should_see("expected revision 1, current is 2")
             approve_btns = [
-                b for b in user.find(ui.button).elements if getattr(b, "text", None) == "Approve & Apply"
+                b for b in user.find(ui.button).elements if getattr(b, "text", None) == "Approve and apply"
             ]
             assert not approve_btns
             assert eng.approvals.get_request(apr_b).status == ApprovalStatus.stale
             assert eng.get_node("S001").title == "Proposal A Title"
 
-            # Switch tab to Pending (now empty!) -> detail pane must clear instead of keeping History item
-            with user.client:
-                toggles = list(user.find(ui.toggle).elements)
-                tab_toggle = next(t for t in toggles if "pending" in t.options)
-                tab_toggle.set_value("pending")
-            await user.should_see("No approval requests in this view.")
-            await user.should_see("Select an approval request to inspect its Before/After diff.")
+            # The pending queue is empty now, so nothing is shown in its place
+            await user.open("/approvals")
+            await user.should_see("No request is waiting for you.")
+            await user.should_see("Nothing to review.")
 
             # Switch back to History -> automatically selects first history item (newest: APR-002 stale)
             with user.client:
+                tab_toggle = next(t for t in user.find(ui.toggle).elements if "pending" in t.options)
                 tab_toggle.set_value("history")
-            await user.should_see("Revision Conflict (Stale)")
+            await user.should_see("expected revision 1, current is 2")
             await user.should_see(apr_a)
 
     asyncio.run(scenario())
@@ -350,10 +340,7 @@ def test_e2e_workflow_human_gate_reject_revise_approve_and_verified_gate(tmp_pat
 
             # Reject gate1 in UI -> task MUST automatically unblock back to `active` in `specification` (BUG #15)
             await user.open(f"/approvals/{apr1}")
-            with user.client:
-                note_box = next(iter(user.find(ui.textarea).elements))
-                note_box.set_value("Specify PKCE code verifier entropy first.")
-            _click_button(user, "Reject")
+            await decide(user, "Reject", "Specify PKCE code verifier entropy first.")
 
             unblocked = eng.get_task(task.id)
             assert unblocked is not None
@@ -368,7 +355,7 @@ def test_e2e_workflow_human_gate_reject_revise_approve_and_verified_gate(tmp_pat
             )
             apr2 = gate2["approval_id"]
             await user.open(f"/approvals/{apr2}")
-            _click_button(user, "Request Changes")
+            await decide(user, "Request changes", "Add the entropy.")
             unblocked2 = eng.get_task(task.id)
             assert unblocked2 is not None and unblocked2.state == "active"
             assert unblocked2.history[-1].outcome == "changes_requested"
@@ -387,7 +374,7 @@ def test_e2e_workflow_human_gate_reject_revise_approve_and_verified_gate(tmp_pat
             )
             apr3 = gate3["approval_id"]
             await user.open(f"/approvals/{apr3}")
-            _click_button(user, "Approve & Apply")
+            await decide(user, "Approve and apply")
 
             active_formal = eng.get_task(task.id)
             assert active_formal is not None
@@ -561,9 +548,10 @@ def test_e2e_persistent_frontend_preferences_across_sessions(tmp_path: Path) -> 
             await user.open(f"/approvals/{apr_id}")
             with user.client:
                 diff_tg = next(t for t in user.find(ui.toggle).elements if "unified" in t.options)
-                diff_tg.set_value("unified")
-                sw = next(iter(user.find(ui.switch).elements))
-                sw.set_value(True)
+                diff_tg.set_value("side_by_side")
+            await user.open("/settings")
+            with user.client:
+                next(s for s in user.find(ui.switch).elements if s.text == "Open unchanged values").set_value(True)
 
             # Persist search mode
             await user.open("/search")
@@ -602,8 +590,8 @@ def test_e2e_persistent_frontend_preferences_across_sessions(tmp_path: Path) -> 
             await user.open(f"/approvals/{apr_id}")
             assert next(iter(user.find(ui.dark_mode).elements)).value is True
             diff_tg = next(t for t in user.find(ui.toggle).elements if "unified" in t.options)
-            assert diff_tg.value == "unified"
-            assert next(iter(user.find(ui.switch).elements)).value is True
+            assert diff_tg.value == "side_by_side"
+            assert next(e for e in user.find(ui.expansion).elements if "Unchanged" in e.text).value is True
 
             await user.open("/search")
             mode_sel = next(
@@ -630,11 +618,11 @@ def test_e2e_persistent_frontend_preferences_across_sessions(tmp_path: Path) -> 
     eng.repo.ui_preferences_path.write_text("{corrupt json", encoding="utf-8")
     fallback = eng.get_ui_preferences()
     assert fallback.dark_mode is False
-    assert fallback.diff_mode == "side_by_side"
+    assert fallback.diff_mode == "unified"
 
 
-def test_e2e_approvals_stay_on_pending_when_more_pending_remain(tmp_path: Path) -> None:
-    """Verify resolving an approval keeps the UI on Pending and advances to the next pending request until the queue is empty."""
+def test_e2e_each_decision_stays_until_the_reader_asks_for_the_next(tmp_path: Path) -> None:
+    """A decision keeps its request in view with the result; only the Next button moves on (S005 REQ-09)."""
     eng = _setup_workspace(tmp_path)
     apr1 = eng.submit_suggestion(
         title="Pending Suggestion One",
@@ -671,24 +659,22 @@ def test_e2e_approvals_stay_on_pending_when_more_pending_remain(tmp_path: Path) 
             )
             assert tabs_tg.value == "pending"
 
-            # 1. Approve first pending item -> stays on `pending` tab and shows next pending item
-            _click_button(user, "Approve & Apply")
-            assert tabs_tg.value == "pending"
-            assert len(eng.approvals.list_requests(status=ApprovalStatus.pending)) == 2
-            await user.should_see(apr2)
+            def shown() -> str:
+                return next(e.props["data-gc-item"] for e in user.find(ui.column).elements if "aria-current" in e.props)
 
-            # 2. Reject second pending item -> still stays on `pending` tab and shows third item
-            _click_button(user, "Reject")
-            assert tabs_tg.value == "pending"
-            assert len(eng.approvals.list_requests(status=ApprovalStatus.pending)) == 1
-            await user.should_see(apr1)
-            assert eng.approvals.get_request(apr3).status == ApprovalStatus.approved
-
-            # 3. Request Changes on last remaining pending item -> queue now empty, switches cleanly to `history`
-            _click_button(user, "Request Changes")
-            assert tabs_tg.value == "history"
-            assert len(eng.approvals.list_requests(status=ApprovalStatus.pending)) == 0
-            await user.should_see("Resolution Recorded")
+            nodes = len(eng.list_nodes())
+            steps = ((apr3, "Implement", "Next request (2)"), (apr2, "Dismiss", "Next request (1)"), (apr1, "Defer", None))
+            for key, choice, following in steps:
+                assert shown() == key
+                await decide(user, choice)
+                assert shown() == key and tabs_tg.value == "pending"
+                if following:
+                    press(user, following)
+            await user.should_see("No more requests.")
+            assert [eng.approvals.get_request(key).status.value for key in (apr3, apr2, apr1)] == [
+                "approved", "rejected", "approved",
+            ]
+            assert len(eng.list_nodes()) == nodes + 1
 
     asyncio.run(scenario())
 
@@ -743,8 +729,7 @@ def test_e2e_approval_auto_unblocks_plan_task_from_cli_and_dashboard(tmp_path: P
             configure_context(tmp_path, read_only=False)
             dash_app.register_all_pages(force=True)
             await user.open(f"/approvals/{ui_apr}")
-            await user.should_see("Approve & Apply", retries=30)
-            _click_button(user, "Approve & Apply")
+            await decide(user, "Approve and apply")
 
     asyncio.run(approve_in_dashboard())
     assert task_states() == [("in_progress", None), ("in_progress", None)]

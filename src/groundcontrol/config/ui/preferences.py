@@ -1,7 +1,7 @@
 """Defaults for local dashboard viewing preferences."""
 
 DARK_MODE = False
-DIFF_MODE = "side_by_side"
+DIFF_MODE = "unified"
 DIFF_SHOW_UNCHANGED = False
 SEARCH_MODE = "hybrid"
 REPORT_VIEW = "overview"

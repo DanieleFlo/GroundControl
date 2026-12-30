@@ -1,18 +1,18 @@
 {
-  "ast_hash": "b5baa5c8d6ce3b770f83a14b92fe7c7286980d798b614e9acb2c3350064391bf",
+  "ast_hash": "5af155df995ec769fc71aeded0069ad6ac6d5de5492e9515991fc2fe066bfe2a",
   "candidates": [],
   "coverage": "direct",
   "dependency_mode": "conservative",
   "id": "B318",
   "kind": "function",
   "language": "python",
-  "line_end": 162,
-  "line_start": 150,
+  "line_end": 176,
+  "line_start": 161,
   "path": "src/groundcontrol/cli/commands/flow.py",
   "qualified_name": "groundcontrol.cli.commands.flow.flow_delete",
-  "signature_hash": "4e6704c8cb49cc9e5acc01a20e9233477fbfe5b2c4e81c598bbba9eb2abb01ca",
-  "source_hash": "b25be269b1569fadb5d3d9f35d4e14e14f9265edb2a0d82c78845766bc70c7a1",
+  "signature_hash": "9314d55f2409fa4ff469eea04859b2bfdc26ecd759ea551615859c5b8e40a28a",
+  "source_hash": "2d69d370c68338a225c961795b4f2c730f501d81f1c45c52e23925ad59eef7ea",
   "spec_id": "S054",
   "status": "resolved",
-  "updated_at": "2026-12-28T16:56:39.867775Z"
+  "updated_at": "2026-12-30T10:02:43.740334Z"
 }

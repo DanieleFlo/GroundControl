@@ -6,13 +6,13 @@
   "id": "B151",
   "kind": "class",
   "language": "python",
-  "line_end": 393,
-  "line_start": 385,
+  "line_end": 395,
+  "line_start": 387,
   "path": "src/groundcontrol/ir/models.py",
   "qualified_name": "groundcontrol.ir.models.Lockfile",
   "signature_hash": "79b8cd1efd51d96f019d413f447ddf498b77ffe1b9e89c3348ec44220f137fd1",
   "source_hash": "8ef913caa01396205d105693828c73f7a381dbdd7f75a7f7666719170c18daf1",
   "spec_id": "S017",
   "status": "resolved",
-  "updated_at": "2026-12-28T17:36:21.066827Z"
+  "updated_at": "2026-12-30T10:02:43.013260Z"
 }

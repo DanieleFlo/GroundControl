@@ -392,9 +392,9 @@ def test_cli_enforces_sdd_schema_on_create_update_and_exposes_spec_schema(tmp_pa
         async with user_simulation() as user:
             dash_app.register_all_pages(force=True)
             await user.open(f"/approvals/{proposal['approval_id']}")
-            await user.should_see("Changed or removed clauses")
-            await user.should_see("Verify boundary tests")
-            await user.should_see("requirements[0] -> REQ-01")
+            await user.should_see("existing obligation")
+            await user.should_see("Check that tests still cover the new behavior.")
+            await user.should_see("REQ-01")
 
     asyncio.run(review_migration())
     eng.approvals.approve(proposal["approval_id"], decided_by="human")

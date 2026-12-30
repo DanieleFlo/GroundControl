@@ -31,6 +31,9 @@ Specifications and configuration rules may carry `approval_required` or `immutab
 - **Never bypass approval gates.** Do not manually edit `.spec/nodes/*.json` or `.spec/approvals/*.json`.
 - Submit proposals through the CLI (`spec node update ... --rationale "..."` or `spec ignore add ...`).
 - When a command returns **exit code `3` (`approval_pending`)**, mark the affected Todo plan task `blocked` with `--approval APR-###`, inform the user of the approval ID, and direct them to review and approve/reject it in `/approvals` (`spec dashboard`).
+- Add `--todo TD-####` to a proposal that serves a Todo, so that its requests stand together in `/approvals`.
+- When the user requests changes, rejects a proposal, or it goes stale, read the feedback with `spec approvals get APR-###`, update the proposal, and submit it again with `--revises APR-###`. The new request must share a target with the earlier one, and shows the earlier feedback beside the new version.
+- Write the rationale for the person who decides: say what they gain or lose. The page already lists every changed clause and the impact.
 - If multiple protected nodes need coordinated updates, submit a clean atomic batch or clearly documented proposals with full rationale and diff preview (`--dry-run` first when unsure).
 
 ## 3. Audit Reminders

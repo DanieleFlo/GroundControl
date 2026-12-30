@@ -45,7 +45,8 @@ with app_shell(engine, title="...", active_path="...") as live:
 ```
 
 - Refresh ONLY dynamic display containers—never reset active form inputs, search boxes, pagination cursors, selected items, or in-progress `/approvals` reviewer notes.
-- In `/approvals`, approving/rejecting a pending request MUST keep the user on the `pending` tab if other pending approvals remain.
+- In `/approvals`, a decision MUST keep the decided request in view with its result. Only the reader moves on, with "Next request". The address, the selected row and the shown request always agree (S005).
+- Describe changes with `services/approval_review.py`, never with serialized data. Decision buttons stay in the sticky bar.
 
 ## 6. NiceGUI Testing Patterns
 

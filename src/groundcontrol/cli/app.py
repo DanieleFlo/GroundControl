@@ -24,7 +24,10 @@ from groundcontrol.cli.commands.todo import todo_app
 from groundcontrol.cli.commands.wiki import wiki_app
 from groundcontrol.cli.commands.workflow import instructions_app, workflow_app
 from groundcontrol.cli.runtime import (
+    REVISES_OPTION,
+    TODO_OPTION,
     CliRuntime,
+    approval_links,
     emit_ok,
     fail_command,
     get_runtime,
@@ -322,6 +325,8 @@ def apply_batch_cmd(
     ops_json: str | None = typer.Option(None, "--ops", help="Inline JSON list of batch operations."),
     rationale: str = typer.Option("", "--rationale", help="Explanation shown if approval is required."),
     task_id: str | None = typer.Option(None, "--task", help="Associated workflow task ID."),
+    revises: str | None = REVISES_OPTION,
+    todo_id: str | None = TODO_OPTION,
     dry_run: bool = typer.Option(False, "--dry-run", help="Preview batch diff and approval requirements."),
     wait: bool = typer.Option(False, "--wait", help="Wait for frontend approval if gated."),
     timeout: float = typer.Option(300.0, "--timeout", help="Wait timeout in seconds."),
@@ -336,7 +341,8 @@ def apply_batch_cmd(
         fail_command(ctx, "apply", "Batch input must be a JSON list of operations or {'operations': [...]}.")
     eng = get_runtime(ctx).engine()
     try:
-        result = eng.apply_batch(ops, rationale=rationale, task_id=task_id, dry_run=dry_run)
+        with approval_links(ctx, "apply", revises, todo_id):
+            result = eng.apply_batch(ops, rationale=rationale, task_id=task_id, dry_run=dry_run)
     except ValueError as exc:
         fail_command(ctx, "apply", str(exc), code=1, error_code="BATCH_ERROR")
     if wait and result.get("status") == "pending_approval":
@@ -484,6 +490,8 @@ def suggest(
     category: str = typer.Option("dx", "--category", help="Category: dx|cli|ui|workflow|docs|testing."),
     entity_id: str | None = typer.Option(None, "--entity", help="Optional related spec or entity ID."),
     task_id: str | None = typer.Option(None, "--task", help="Optional workflow task ID."),
+    revises: str | None = REVISES_OPTION,
+    todo_id: str | None = TODO_OPTION,
     request_approval: bool = typer.Option(
         False,
         "--request-approval",
@@ -491,15 +499,16 @@ def suggest(
     ),
 ) -> None:
     """Record an agent friction note / improvement proposal and notify the frontend dashboard."""
-    res = get_runtime(ctx).engine().submit_suggestion(
-        title=title,
-        problem=problem,
-        proposal=proposal,
-        category=category,
-        entity_id=entity_id,
-        task_id=task_id,
-        request_approval=request_approval,
-    )
+    with approval_links(ctx, "suggest", revises, todo_id):
+        res = get_runtime(ctx).engine().submit_suggestion(
+            title=title,
+            problem=problem,
+            proposal=proposal,
+            category=category,
+            entity_id=entity_id,
+            task_id=task_id,
+            request_approval=request_approval,
+        )
     emit_ok(ctx, "suggest", res)
 
 

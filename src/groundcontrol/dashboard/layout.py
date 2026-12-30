@@ -285,20 +285,13 @@ def _show_count(badge: ui.badge | None, count: int) -> None:
 
 def _toast(notif: NotificationEvent) -> None:
     """Announce a new notification, with the way to act on it."""
-    if notif.approval_id:
-        ui.notify(
-            f"{notif.title} — Open /approvals/{notif.approval_id}",
-            type="warning",
-            position="top-right",
-            timeout=8000,
-            close_button="Close",
-        )
-    elif notif.kind == "audit_due":
-        link = f'<a class="gc-toast-link" href="/audits/{notif.entity_id}">Open {notif.entity_id}</a>'
+    if notif.approval_id or notif.kind == "audit_due":
+        page, key = ("approvals", notif.approval_id) if notif.approval_id else ("audits", notif.entity_id)
+        link = f'<a class="gc-toast-link" href="/{page}/{escape(str(key))}">Open {escape(str(key))}</a>'
         ui.notify(
             escape(notif.title) + link,
             html=True,
-            type="info",
+            type="warning" if notif.approval_id else "info",
             position="top-right",
             timeout=8000,
             close_button="Close",
@@ -361,7 +354,9 @@ def app_shell(
         for notif in fresh_eng.approvals.list_notifications():
             if notif.id not in seen_notif_ids:
                 seen_notif_ids.add(notif.id)
-                _toast(notif)
+                # The approvals page shows each decision where it is taken.
+                if active_path != "/approvals" or notif.kind != "approval_resolved":
+                    _toast(notif)
         sync_label.set_text(f"Sync: Live ({datetime.now().strftime('%H:%M:%S')})")
         live_handle.notify()
         # Only now: a failed read above is tried again at the next tick.

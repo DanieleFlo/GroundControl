@@ -17,6 +17,9 @@ Formal models and proofs for Human-in-the-Loop governance and workflow safety:
   Models repository grounding counts (`totalSpecs`, `groundedSpecs`) and proves that every
   `spec suggest` reaches the frontend AND that approving with `"implement"` strictly increases
   ungrounded specifications by 1 until code bindings are registered.
+- **Complete Review of a Change (`THM092` -> `S005`)**:
+  Proves that the review of a list shows every old and every new entry exactly once, whatever rule
+  pairs them, so no difference is hidden and none is invented.
 
 ## Module Connections
 - Imports: `GroundControl.Core` (`FM001`)
@@ -246,5 +249,38 @@ theorem commit_requires_every_browser_script (pytestPassed : Bool) (browserScrip
   · simp [readyToCommit]
   · intro h
     cases pytestPassed <;> simp [readyToCommit, h]
+
+/-! ## Reviewing a change item by item (`S005`) -/
+
+/-- The review of one list: each old entry is paired with at most one new entry that is still free,
+    whatever rule picks it (same ID, same name or similar text). What stays free is added. -/
+def reviewItems {α : Type} [DecidableEq α] (pick : α → List α → Option α) :
+    List α → List α → List (Option α × Option α)
+  | [], new => new.map fun n => (none, some n)
+  | o :: old, new =>
+    match pick o new with
+    | some n =>
+      if n ∈ new then (some o, some n) :: reviewItems pick old (new.erase n)
+      else (some o, none) :: reviewItems pick old new
+    | none => (some o, none) :: reviewItems pick old new
+
+/-- `THM092` (`S005`): the review shows every old entry once, in order, and every new entry once,
+    so no difference can be missing from the page and none can be invented, whatever `pick` does. -/
+theorem review_shows_every_entry_once {α : Type} [DecidableEq α] (pick : α → List α → Option α)
+    (old new : List α) :
+    (reviewItems pick old new).filterMap Prod.fst = old ∧
+    ((reviewItems pick old new).filterMap Prod.snd).Perm new := by
+  induction old generalizing new with
+  | nil => constructor <;> simp [reviewItems, List.filterMap_map, Function.comp_def]
+  | cons o old ih =>
+    unfold reviewItems
+    split
+    · next n _ =>
+      split
+      · next free =>
+        refine ⟨by simp [(ih (new.erase n)).1], ?_⟩
+        simpa using ((ih (new.erase n)).2.cons n).trans (List.perm_cons_erase free).symm
+      · exact ⟨by simp [(ih new).1], by simpa using (ih new).2⟩
+    · exact ⟨by simp [(ih new).1], by simpa using (ih new).2⟩
 
 end GroundControl.Governance
