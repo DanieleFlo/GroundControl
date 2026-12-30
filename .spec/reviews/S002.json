@@ -3,73 +3,73 @@
     {
       "neighbor_hash": "4fd031739e14785b81bbb0a45a28f0bd7edc3d9de77e0c986a391bc0bb539fe9",
       "neighbor_id": "S003",
-      "note": "A run fails when the hierarchy of S003 is broken.",
+      "note": "S003 defines the hierarchy that the run checks. The time limit of the tests does not touch it.",
       "verdict": "depends"
     },
     {
       "neighbor_hash": "b15dfd67ced6c3a8a3af4873139779172d690c8734f1d237158ab93aaa567ee7",
       "neighbor_id": "S004",
-      "note": "A run fails when a binding of S004 is missing or ambiguous.",
+      "note": "S004 resolves the bindings that the run checks. The time limit of the tests does not touch it.",
       "verdict": "depends"
     },
     {
       "neighbor_hash": "e92ac91b371229abf859f314575b67a5a1fa8688aaab9cd968fc773174d2c452",
       "neighbor_id": "S013",
-      "note": "S013 builds on this one. The verified gate needs a run that S002 accepts.",
+      "note": "The verified gate needs a passing run. A run stopped by the time limit still fails, so the gate stays closed.",
       "verdict": "distinct"
     },
     {
       "neighbor_hash": "cebd332566b666923f3925add4ca8d1c693af1ffb75b29a7aa36644bd1e0c19e",
       "neighbor_id": "S014",
-      "note": "S014 builds on this one. Proof checks are steps of the run in S002.",
+      "note": "S014 keeps Lean results separate from the tests. Only the record of the tests gains text.",
       "verdict": "distinct"
     },
     {
-      "neighbor_hash": "d04e51f667ddbeb74e7deed02b3f6fd852221287f6c666cba3e5096684545107",
+      "neighbor_hash": "3c9457aa0fc6197d90724e202e336d46020626790be0d119a4bfa1b06994bf08",
       "neighbor_id": "S016",
-      "note": "S016 builds on this one. Uses the run of S002 as its last check.",
+      "note": "S016 states what the suite of this repository must guarantee. The new requirement covers the record of any stopped test command.",
       "verdict": "distinct"
     },
     {
       "neighbor_hash": "d305c2ce24422d98c0b34d983be657367aa65968f2e604f7eed0dc0fd6ed24bb",
       "neighbor_id": "S036",
-      "note": "S002 rules when a verification run passes and updates the lockfile; S036 rules retries when Windows locks a file. No requirement of one changes the other.",
+      "note": "S036 retries file access during inspection. It has no limit on the duration of tests.",
       "verdict": "distinct"
     },
     {
       "neighbor_hash": "2a8752d636907421d62f4c66a89ea14b1b82fc095e0680718af0c30b2b39b12a",
       "neighbor_id": "S041",
-      "note": "S002 rules when a verification run passes and updates the lockfile; S041 rules recognizing a pytest command. No requirement of one changes the other.",
+      "note": "S041 covers the evidence file of pytest. A stopped run has no complete evidence and still fails.",
       "verdict": "distinct"
     },
     {
       "neighbor_hash": "aa7501d8653481d3cb1a4fa006568ec5c6b27eeb96c9ed0448b5f411266bdcdd",
       "neighbor_id": "S070",
-      "note": "E504 means traceability in both.",
+      "note": "S070 separates the codes E504 and E506. The timeout keeps its own code E703.",
       "verdict": "distinct"
     },
     {
       "neighbor_hash": "1cad35de3b0af5957c80d501b459f808c47f7c6ec2a1de4247e3f68d638802c4",
       "neighbor_id": "S020",
-      "note": "S002 rules when a verification run passes and updates the lockfile; S020 rules what the inspection and coverage commands report. No requirement of one changes the other.",
+      "note": "S020 covers static inspection, which runs no tests.",
       "verdict": "distinct"
     },
     {
       "neighbor_hash": "59d8ed4e6a1f616bbcaf4512a55807ff3c1cc472fc264ee7ab6dc8572871fb99",
       "neighbor_id": "S030",
-      "note": "S002 rules when a verification run passes and updates the lockfile; S030 rules the digest of the test inputs. No requirement of one changes the other.",
+      "note": "S030 fingerprints the test inputs. The output kept in the record is not an input.",
       "verdict": "distinct"
     },
     {
       "neighbor_hash": "b7509307ec39c459ba2d944f88aa0fc2788830c68a0d88fe0312871d8178600c",
       "neighbor_id": "S068",
-      "note": "S002 rules when a verification run passes and updates the lockfile; S068 rules axioms and incomplete proofs in Lean files. No requirement of one changes the other.",
+      "note": "S068 decides which Lean axioms are accepted and does not concern the tests.",
       "verdict": "distinct"
     },
     {
       "neighbor_hash": "97a2bac1413454fd482c3d19f770d39fc98308061614c6645a94caabb513a0ab",
       "neighbor_id": "S005",
-      "note": "S002 rules when a verification run passes and updates the lockfile; S005 rules how the user decides about a request. No requirement of one changes the other.",
+      "note": "S005 describes approvals. The new requirement creates none.",
       "verdict": "distinct"
     }
   ],
@@ -81,6 +81,6 @@
   "id": "S002",
   "instruction": "",
   "schema_version": 1,
-  "spec_hash": "94f004de55a9b309a6e4084f6595cb77cf0e918edf68843c15ac1d38be78fafd",
-  "updated_at": "2026-12-30T17:30:10.357266Z"
+  "spec_hash": "17cd65901871ebf6952308e320f3e09cf5fc4018fa4a158481fd402ff6ed52ed",
+  "updated_at": "2026-12-30T18:13:43.423065Z"
 }

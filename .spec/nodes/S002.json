@@ -203,6 +203,109 @@
       "status": "active",
       "timestamp": "2026-12-28T17:31:07.160838Z",
       "title": "Unified Verification Pipeline Always Runs Application Tests"
+    },
+    {
+      "approval_id": "APR-134",
+      "note": "",
+      "payload": {
+        "acceptance_criteria": [],
+        "assumptions": [
+          "Configured pytest command is executable inside the workspace virtual environment."
+        ],
+        "constraints": [],
+        "errors": [
+          "E102: Structural IR reference error",
+          "E103: Hierarchy cycle detected",
+          "E205: Missing or ambiguous code binding",
+          "E301: Lean build or proof verification failure",
+          "E401: Application test suite failed",
+          "E501: Uncovered required Python symbols",
+          "E702: Workspace snapshot drifted during verification run",
+          "E703: Lockfile or verification execution error",
+          "E504: Untracked code, asset, or specification change lacking an active Todo plan task"
+        ],
+        "inputs": [
+          "Configured project workspace, IR nodes/edges, AST bindings, Lean project, and TestingConfig command"
+        ],
+        "intent": "Execute the full unified verification pipeline (`spec run`) without silently skipping application tests and update `spec.lock` atomically only on a clean, unchanged snapshot.",
+        "notes": {
+          "legacy_behavior": [
+            "Always attempt to execute the configured application test suite even when IR, binding, or Lean checks fail.",
+            "Check snapshot immutability before and after execution (E702 on drift).",
+            "Update .spec/spec.lock atomically only when all required checks pass on an unchanged snapshot."
+          ]
+        },
+        "out_of_scope": [
+          "Remote CI orchestration beyond local deterministic `spec run` execution."
+        ],
+        "outputs": [
+          "Persisted RunRecord (R###) with independent check statuses, diagnostics, test summary, and conditional spec.lock update"
+        ],
+        "postconditions": [
+          "Application tests are executed regardless of earlier static/IR/Lean failures.",
+          "`spec.lock` is updated atomically if and only if all required checks pass and snapshotBefore == snapshotAfter.",
+          "When require_todo_traceability is true and a verified spec.lock baseline exists, spec.lock MUST NOT update while E504 diagnostics are present."
+        ],
+        "preconditions": [
+          "Workspace is initialized under `.spec/` with valid `config.json`."
+        ],
+        "requirements": [
+          {
+            "id": "REQ-01",
+            "pattern": "ubiquitous",
+            "statement": "The verification pipeline SHALL always attempt to execute the configured application test suite even when IR, binding, or Lean checks fail."
+          },
+          {
+            "id": "REQ-02",
+            "pattern": "event_driven",
+            "statement": "When the workspace snapshot changes between run start and run completion, the compiler SHALL emit E702 and MUST NOT update `.spec/spec.lock`."
+          },
+          {
+            "id": "REQ-03",
+            "pattern": "state_driven",
+            "statement": "While `require_lean` is true, `spec run` SHALL require `lean_build`, `required_proofs`, and `axiom_policy` to pass before updating `.spec/spec.lock`."
+          },
+          {
+            "id": "REQ-04",
+            "pattern": "state_driven",
+            "statement": "While require_todo_traceability is true and a verified spec.lock baseline exists, both spec inspect and spec run SHALL compare current code/asset bindings and specification revisions/digests against the verified lockfile baseline and SHALL emit blocking error E504 UNTRACKED_CODE_OR_SPEC_CHANGE for every impacted specification not declared in spec_ids of at least one in_progress or done PlanTask within an open (planned or failed) Todo."
+          }
+        ],
+        "scenarios": [
+          {
+            "and_also": [],
+            "given": "All application tests, bindings, structure, and required Lean checks pass",
+            "name": "Update lockfile only on passing stable snapshot",
+            "then": "`.spec/spec.lock` is atomically updated to the verified snapshot and `lock_updated` is true",
+            "when": "`spec run` completes with snapshotBefore == snapshotAfter"
+          },
+          {
+            "and_also": [],
+            "given": "A previous verified `spec.lock` exists and either a test fails or a file changes mid-run",
+            "name": "Preserve prior lockfile on failure or drift",
+            "then": "`RunRecord.ok` is false, `lock_updated` is false, and the previous `spec.lock` remains untouched",
+            "when": "`spec run` finishes"
+          },
+          {
+            "and_also": [
+              "When require_todo_traceability is false or no verified spec.lock baseline exists yet, E504 is not emitted."
+            ],
+            "given": "require_todo_traceability is true and spec.lock holds a verified run baseline",
+            "name": "Block untracked code or spec changes via E504",
+            "then": "both spec inspect and spec run emit blocking error E504 UNTRACKED_CODE_OR_SPEC_CHANGE naming the impacted specification and spec.lock is not updated",
+            "when": "a bound source/asset file or a specification changes without an in_progress or done PlanTask in an open Todo listing that specification in spec_ids"
+          }
+        ],
+        "spec_schema": "sdd-v1"
+      },
+      "policy": {
+        "mode": "inherit",
+        "reason": ""
+      },
+      "revision": 4,
+      "status": "active",
+      "timestamp": "2026-12-30T21:24:01.039985Z",
+      "title": "Unified Verification Pipeline Always Runs Application Tests"
     }
   ],
   "id": "S002",
@@ -269,6 +372,11 @@
         "id": "REQ-04",
         "pattern": "state_driven",
         "statement": "While require_todo_traceability is true and a verified spec.lock baseline exists, both spec inspect and spec run SHALL compare current code/asset bindings and specification revisions/digests against the verified lockfile baseline and SHALL emit blocking error E504 UNTRACKED_CODE_OR_SPEC_CHANGE for every impacted specification not declared in spec_ids of at least one in_progress or done PlanTask within an open (planned or failed) Todo."
+      },
+      {
+        "id": "REQ-05",
+        "pattern": "event_driven",
+        "statement": "When the application tests exceed their time limit, the system SHALL stop all their processes, report E703 and keep in the run record the output printed until then."
       }
     ],
     "scenarios": [
@@ -294,6 +402,15 @@
         "name": "Block untracked code or spec changes via E504",
         "then": "both spec inspect and spec run emit blocking error E504 UNTRACKED_CODE_OR_SPEC_CHANGE naming the impacted specification and spec.lock is not updated",
         "when": "a bound source/asset file or a specification changes without an in_progress or done PlanTask in an open Todo listing that specification in spec_ids"
+      },
+      {
+        "and_also": [
+          "`spec.lock` is not updated."
+        ],
+        "given": "A test command that prints progress and runs longer than testing.timeout_seconds",
+        "name": "Show how far stopped tests got",
+        "then": "The run fails with E703 and its record contains the printed progress",
+        "when": "`spec run` stops it"
       }
     ],
     "spec_schema": "sdd-v1"
@@ -303,10 +420,10 @@
     "reason": ""
   },
   "provenance": "agent",
-  "revision": 4,
+  "revision": 5,
   "schema_version": 1,
   "scope": "groundcontrol.compiler",
   "status": "active",
   "title": "Unified Verification Pipeline Always Runs Application Tests",
-  "updated_at": "2026-12-28T17:31:07.160852Z"
+  "updated_at": "2026-12-30T21:24:01.040005Z"
 }
