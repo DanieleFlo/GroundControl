@@ -335,6 +335,8 @@ class ProjectFlowService:
                 FlowSyncStatus.out_of_sync.value if has_drift else FlowSyncStatus.in_sync.value
             )
 
+        # Includes specifications that a node referenced before they existed.
+        added_specs = sorted(k for k, v in spec_diffs.items() if v == FlowDiffStatus.added.value)
         modified_ids = sorted(k for k, v in spec_diffs.items() if v == FlowDiffStatus.modified.value)
         removed_ids = sorted(k for k, v in spec_diffs.items() if v == FlowDiffStatus.removed.value)
         is_out = bool(modified_ids or removed_ids or added_specs)
@@ -387,32 +389,33 @@ class ProjectFlowService:
         if not title.strip():
             raise ValueError("Project Flow title must be non-empty.")
         parsed_nodes, parsed_edges = self._parse_nodes_edges(nodes, edges)
-        target_id = flow_id or self.repo.next_flow_id()
-        if self.repo.get_flow(target_id) is not None:
-            raise ValueError(f"Project Flow '{target_id}' already exists.")
-        now = utc_now()
-        baseline = self._capture_baseline(parsed_nodes, tracked_roots)
-        v1 = FlowVersion(
-            version=1,
-            created_at=now,
-            actor=actor,
-            summary=summary,
-            nodes=parsed_nodes,
-            edges=parsed_edges,
-            tracked_roots=baseline.tracked_roots,
-            baseline=baseline,
-        )
-        record = ProjectFlowRecord(
-            id=target_id,
-            title=title.strip(),
-            description=description.strip(),
-            revision=1,
-            current_version=1,
-            created_at=now,
-            updated_at=now,
-            versions=[v1],
-        )
-        self.repo.save_flow(record)
+        with self.repo.exclusive():
+            target_id = flow_id or self.repo.next_flow_id()
+            if self.repo.get_flow(target_id) is not None:
+                raise ValueError(f"Project Flow '{target_id}' already exists.")
+            now = utc_now()
+            baseline = self._capture_baseline(parsed_nodes, tracked_roots)
+            v1 = FlowVersion(
+                version=1,
+                created_at=now,
+                actor=actor,
+                summary=summary,
+                nodes=parsed_nodes,
+                edges=parsed_edges,
+                tracked_roots=baseline.tracked_roots,
+                baseline=baseline,
+            )
+            record = ProjectFlowRecord(
+                id=target_id,
+                title=title.strip(),
+                description=description.strip(),
+                revision=1,
+                current_version=1,
+                created_at=now,
+                updated_at=now,
+                versions=[v1],
+            )
+            self.repo.save_flow(record)
         return record
 
     def sync_flow(

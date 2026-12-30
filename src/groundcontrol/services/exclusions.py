@@ -16,6 +16,7 @@ from groundcontrol.ir.models import (
     ApprovalDiff,
     ApprovalDiffEntry,
     ApprovalSource,
+    ApprovalStatus,
     ApprovalTrigger,
     ExclusionKind,
     ExclusionRule,
@@ -184,11 +185,14 @@ class ExclusionService:
         return None
 
     def next_rule_id(self) -> str:
-        existing = self.list_rules()
+        existing = [rule.id for rule in self.list_rules()]
+        for req in self.repo.list_approvals():
+            if req.status == ApprovalStatus.pending and req.action.operation == "exclusion.add":
+                existing.extend(req.action.target_ids)
         max_num = 0
-        for rule in existing:
-            if rule.id.startswith("EXC-"):
-                suffix = rule.id[4:]
+        for rule_id in existing:
+            if rule_id.startswith("EXC-"):
+                suffix = rule_id[4:]
                 if suffix.isdigit():
                     max_num = max(max_num, int(suffix))
         return f"EXC-{max_num + 1:03d}"
@@ -374,8 +378,11 @@ class ExclusionService:
         clean_pattern, clean_reason = self.validate_rule_inputs(
             kind, str(payload["pattern"]), str(payload["reason"])
         )
+        rule_id = str(payload.get("id") or "")
+        if not rule_id or any(rule.id == rule_id for rule in cfg.exclusions):
+            rule_id = self.next_rule_id()
         rule = ExclusionRule(
-            id=str(payload.get("id") or self.next_rule_id()),
+            id=rule_id,
             kind=kind,
             pattern=clean_pattern,
             applies_to=scope,
@@ -526,7 +533,7 @@ class ExclusionService:
                 if py_file.name.startswith("_"):
                     continue
                 rel = self.repo.relative_posix(py_file)
-                source = py_file.read_text(encoding="utf-8", errors="replace")
+                source = py_file.read_text(encoding="utf-8-sig", errors="replace")
                 inline_info = parse_inline_directives(rel, source)
                 inline_directives.extend(inline_info["directives"])
 

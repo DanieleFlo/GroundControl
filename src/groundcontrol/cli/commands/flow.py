@@ -79,7 +79,7 @@ def flow_create(
             actor="agent",
             summary=summary,
         )
-    except (ValueError, KeyError, OSError) as exc:
+    except (ValueError, KeyError, TypeError, OSError) as exc:
         fail_command(ctx, "flow.create", str(exc), code=2, error_code="INVALID_FLOW")
     emit_ok(ctx, "flow.create", record.model_dump(mode="json"))
 
@@ -108,7 +108,7 @@ def flow_sync(
             actor="agent",
             summary=summary,
         )
-    except (ValueError, KeyError, OSError) as exc:
+    except (ValueError, KeyError, TypeError, OSError) as exc:
         fail_command(ctx, "flow.sync", str(exc), code=2, error_code="INVALID_FLOW")
     emit_ok(ctx, "flow.sync", record.model_dump(mode="json"))
 
@@ -136,7 +136,7 @@ def flow_propose(
             rationale=rationale,
             actor="agent",
         )
-    except (ValueError, KeyError, OSError) as exc:
+    except (ValueError, KeyError, TypeError, OSError) as exc:
         fail_command(ctx, "flow.propose", str(exc), code=2, error_code="INVALID_FLOW")
     emit_ok(
         ctx,

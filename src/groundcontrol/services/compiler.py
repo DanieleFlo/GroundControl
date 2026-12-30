@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import re
 import shutil
 import subprocess
@@ -9,7 +10,7 @@ import sys
 import time
 from collections.abc import Callable, Sequence
 from pathlib import Path
-from tempfile import TemporaryDirectory
+from tempfile import TemporaryDirectory, TemporaryFile
 from typing import Any
 
 from groundcontrol.ir.models import (
@@ -34,6 +35,7 @@ from groundcontrol.services.binding import BindingService
 from groundcontrol.services.complexity import measure_files
 from groundcontrol.services.evidence import conformance_evidence
 from groundcontrol.services.graph import GraphService
+from groundcontrol.services.lean_source import scan_lean_files
 from groundcontrol.services.specifications import SpecificationService
 from groundcontrol.storage.repository import SpecRepository
 from groundcontrol.storage.todos import TodoStore
@@ -93,6 +95,34 @@ def _parse_pytest_summary(output: str) -> dict[str, int]:
         if matches:
             summary[key] = int(matches[-1])
     return summary
+
+
+def _stop_tree(proc: subprocess.Popen) -> None:
+    """Stop a process and its children, such as the pytest that `uv run` started."""
+    if hasattr(os, "killpg"):
+        os.killpg(proc.pid, 9)
+    else:
+        subprocess.run(["taskkill", "/F", "/T", "/PID", str(proc.pid)], capture_output=True, check=False)
+    proc.kill()
+
+
+def _run_captured(cmd: Sequence[str], *, cwd: str, timeout: float) -> subprocess.CompletedProcess[str]:
+    """Run a command and return its output as UTF-8 text, whatever the console code page is.
+
+    Files collect the output because a pipe stays open until every grandchild has exited.
+    """
+    with TemporaryFile() as out, TemporaryFile() as err:
+        with subprocess.Popen(cmd, cwd=cwd, stdout=out, stderr=err, start_new_session=True) as proc:
+            try:
+                code = proc.wait(timeout)
+            except BaseException:
+                _stop_tree(proc)
+                raise
+        texts = []
+        for file in (out, err):
+            file.seek(0)
+            texts.append(file.read().decode("utf-8", errors="replace").replace("\r\n", "\n"))
+    return subprocess.CompletedProcess(cmd, code, *texts)
 
 
 class SpecCompiler:
@@ -214,7 +244,6 @@ class SpecCompiler:
     def run(self, *, check_locked: bool = False) -> RunRecord:
         start_time = time.monotonic()
         cfg = self.repo.load_config()
-        run_id = self.repo.next_run_id()
         snapshot_before = self.repo.compute_snapshot()
         digest = self.repo.verification_digest()
         diagnostics: list[Diagnostic] = []
@@ -318,43 +347,45 @@ class SpecCompiler:
         checks_ok = all(checks.get(k) not in failing_states for k in required_check_keys)
         overall_ok = checks_ok and not has_error_diag and snapshot_stable
 
-        lock_updated = False
-        if overall_ok:
-            self._update_lockfile(run_id, snapshot_before, digest)
-            lock_updated = True
-        diagnostics.extend(self._notify_run_listener(run_id, overall_ok, invalidated, metrics))
-
         duration = round(time.monotonic() - start_time, 3)
-        record = RunRecord(
-            verification_digest=digest,
-            id=run_id,
-            duration_seconds=duration,
-            snapshot=snapshot_before,
-            snapshot_after=snapshot_after,
-            ok=overall_ok,
-            checks=checks,
-            diagnostics=diagnostics,
-            test_summary=test_summary,
-            test_command=test_cmd,
-            test_output=test_output[-8000:],
-            invalidated=sorted(set(invalidated)),
-            lock_updated=lock_updated,
-        )
-        self.repo.save_run(record)
+        # The ID is taken only now: a run that finished meanwhile must keep its record.
+        with self.repo.exclusive():
+            run_id = self.repo.next_run_id()
+            if overall_ok:
+                self._update_lockfile(run_id, snapshot_before, digest)
+            record = RunRecord(
+                verification_digest=digest,
+                id=run_id,
+                duration_seconds=duration,
+                snapshot=snapshot_before,
+                snapshot_after=snapshot_after,
+                ok=overall_ok,
+                checks=checks,
+                diagnostics=diagnostics,
+                test_summary=test_summary,
+                test_command=test_cmd,
+                test_output=test_output[-8000:],
+                invalidated=sorted(set(invalidated)),
+                lock_updated=overall_ok,
+            )
+            self.repo.save_run(record)
+        if problems := self._notify_run_listener(run_id, overall_ok, invalidated, metrics):
+            record.diagnostics.extend(problems)
+            self.repo.save_run(record)
         self.approvals.emit_notification(
             kind="run_finished",
             severity="info" if overall_ok else "error",
             title=f"Verification {run_id}: {'PASSED' if overall_ok else 'FAILED'}",
             message=(
                 f"Snapshot {snapshot_before} | Tests: {test_summary.get('passed', 0)} passed, "
-                f"{test_summary.get('failed', 0)} failed | Diagnostics: {len(diagnostics)}"
+                f"{test_summary.get('failed', 0)} failed | Diagnostics: {len(record.diagnostics)}"
             ),
             run_id=run_id,
         )
         return record
 
     def inspect(self) -> dict[str, Any]:
-        """Run fast static diagnostics (structure, bindings, coverage, Lean sorry scan) without running tests or updating spec.lock."""
+        """Run fast static diagnostics (structure, bindings, coverage, Lean scan) without running tests or updating spec.lock."""
         snapshot = self.repo.compute_snapshot()
         cfg = self.repo.load_config()
         struct_status, struct_diags = self._check_structure()
@@ -367,27 +398,13 @@ class SpecCompiler:
         trace_diags = self._check_todo_traceability(cfg, invalidated)
         diags.extend(trace_diags)
 
-        # Static Lean sorry check without invoking external `lake build`
-        lean_files = self.repo.list_formal_files()
-        sorry_found = False
-        for lean_file in lean_files:
-            content = lean_file.read_text(encoding="utf-8", errors="replace")
-            if re.search(r"\bsorry\b", content):
-                sorry_found = True
-                rel = self.repo.relative_posix(lean_file)
-                diags.append(
-                    Diagnostic(
-                        code="E302",
-                        severity="error",
-                        reason="REQUIRED_PROOF_MISSING_OR_INCOMPLETE",
-                        message=f"Incomplete proof (`sorry`) detected in '{rel}'.",
-                        location=rel,
-                    )
-                )
+        # Static Lean scan without invoking external `lake build`
+        lean_diags = scan_lean_files(self.repo)
+        diags.extend(lean_diags)
         lean_static = (
             CheckStatus.not_required
-            if not lean_files
-            else (CheckStatus.failed if sorry_found else CheckStatus.passed)
+            if not self.repo.list_formal_files()
+            else (CheckStatus.failed if lean_diags else CheckStatus.passed)
         )
         ok = not any(d.severity == "error" for d in diags)
         grounding = self.graph.compute_grounding_report()
@@ -464,14 +481,7 @@ class SpecCompiler:
                     )
                 )
         try:
-            proc = subprocess.run(
-                cmd,
-                cwd=str(cwd),
-                capture_output=True,
-                text=True,
-                timeout=cfg.testing.timeout_seconds,
-                check=False,
-            )
+            proc = _run_captured(cmd, cwd=str(cwd), timeout=cfg.testing.timeout_seconds)
         except subprocess.TimeoutExpired as exc:
             diags.append(
                 Diagnostic(
@@ -498,8 +508,8 @@ class SpecCompiler:
         combined = (proc.stdout or "") + ("\n" + proc.stderr if proc.stderr else "")
         summary = _parse_pytest_summary(combined)
 
-        # pytest exit code 5 means no tests collected
-        if proc.returncode == 5:
+        # Only pytest uses exit code 5 for "no tests collected"
+        if proc.returncode == 5 and is_pytest_command(cmd, cfg.testing.runner):
             if cfg.testing.require_nonempty_suite:
                 diags.append(
                     Diagnostic(
@@ -686,6 +696,21 @@ class SpecCompiler:
                 invalidated.append(resolved.spec_id)
                 continue
 
+            if resolved.status == BindingStatus.error:
+                diags.append(
+                    Diagnostic(
+                        code="E205",
+                        severity="error",
+                        reason="SOURCE_UNREADABLE",
+                        message=f"'{resolved.path}' cannot be read or parsed, so its symbols were not checked.",
+                        entity_refs=[resolved.id, resolved.spec_id],
+                        location=resolved.path,
+                        suggested_action="Restore readable, valid source encoded as UTF-8.",
+                    )
+                )
+                invalidated.append(resolved.spec_id)
+                continue
+
             # Compare with verified lockfile entry
             spec_node = nodes[resolved.spec_id]
             current_spec_hash = SpecificationService.node_semantic_hash(spec_node)
@@ -702,8 +727,13 @@ class SpecCompiler:
                             entity_refs=[resolved.spec_id, resolved.id],
                         )
                     )
-                symbol_changed = (prev.ast_hash and prev.ast_hash != resolved.ast_hash) or (
-                    prev.symbol_hash and prev.symbol_hash != resolved.source_hash
+                symbol_changed = any(
+                    old and old != new
+                    for old, new in (
+                        (prev.ast_hash, resolved.ast_hash),
+                        (prev.symbol_hash, resolved.source_hash),
+                        (prev.signature_hash, resolved.signature_hash),
+                    )
                 )
                 if symbol_changed:
                     invalidated.append(resolved.spec_id)
@@ -800,14 +830,7 @@ class SpecCompiler:
             return state, CheckStatus.blocked, CheckStatus.blocked, diags
 
         try:
-            proc = subprocess.run(
-                [lake_bin, "build"],
-                cwd=str(formal_root),
-                capture_output=True,
-                text=True,
-                timeout=300,
-                check=False,
-            )
+            proc = _run_captured([lake_bin, "build"], cwd=str(formal_root), timeout=300)
         except (OSError, subprocess.TimeoutExpired) as exc:
             diags.append(
                 Diagnostic(
@@ -830,25 +853,16 @@ class SpecCompiler:
             )
             return CheckStatus.failed, CheckStatus.blocked, CheckStatus.blocked, diags
 
-        # Check for incomplete `sorry` proofs across formal Lean files
-        axiom_ok = True
-        for lean_file in self.repo.list_formal_files():
-            content = lean_file.read_text(encoding="utf-8", errors="replace")
-            if re.search(r"\bsorry\b", content):
-                axiom_ok = False
-                rel = self.repo.relative_posix(lean_file)
-                diags.append(
-                    Diagnostic(
-                        code="E302",
-                        severity="error",
-                        reason="REQUIRED_PROOF_MISSING_OR_INCOMPLETE",
-                        message=f"Incomplete proof (`sorry`) detected in '{rel}'.",
-                        location=rel,
-                    )
-                )
-
-        proof_status = CheckStatus.passed if axiom_ok else CheckStatus.failed
-        return CheckStatus.passed, proof_status, proof_status, diags
+        found = scan_lean_files(self.repo)
+        diags.extend(found)
+        incomplete = any(d.code == "E302" for d in found)
+        # An incomplete proof rests on the axiom `sorryAx`, so it fails both checks.
+        return (
+            CheckStatus.passed,
+            CheckStatus.failed if incomplete else CheckStatus.passed,
+            CheckStatus.failed if found else CheckStatus.passed,
+            diags,
+        )
 
     def _update_lockfile(self, run_id: str, snapshot: str, digest: str = "") -> None:
         nodes = {n.id: n for n in self.repo.list_nodes()}

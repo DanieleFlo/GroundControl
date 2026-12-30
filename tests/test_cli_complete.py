@@ -175,7 +175,8 @@ def test_cli_all_top_level_and_subcommands(tmp_path: Path, monkeypatch: pytest.M
     edge_id = json.loads(res_edge.stdout)["data"]["id"]
     assert runner.invoke(app, ["-p", p, "edge", "add", "--from", "NOPE", "--to", "S003", "--type", "depends_on"]).exit_code == 1
     assert runner.invoke(app, ["-p", p, "edge", "list"]).exit_code == 0
-    assert runner.invoke(app, ["-p", p, "edge", "remove", edge_id]).exit_code == 0
+    # S001 protects S003 through this edge, so its removal waits for approval (S069).
+    assert runner.invoke(app, ["-p", p, "edge", "remove", edge_id]).exit_code == 3
     assert runner.invoke(app, ["-p", p, "edge", "remove", "NOPE"]).exit_code == 1
 
     # Instructions

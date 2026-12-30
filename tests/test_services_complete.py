@@ -28,6 +28,7 @@ from groundcontrol.ir.models import (
     WorkflowStage,
     WorkflowTransition,
 )
+from groundcontrol.services import compiler
 from groundcontrol.services.approvals import ApprovalError
 from groundcontrol.services.binding import signature_fingerprint
 from groundcontrol.services.engine import GroundControlEngine
@@ -438,21 +439,22 @@ def test_compiler_all_check_paths(tmp_path: Path, monkeypatch: pytest.MonkeyPatc
     def raise_timeout(*_a, **_kw):
         raise subprocess.TimeoutExpired(cmd="pytest", timeout=1)
 
-    monkeypatch.setattr(subprocess, "run", raise_timeout)
+    monkeypatch.setattr(compiler, "_run_captured", raise_timeout)
     assert eng.compiler.run().checks["application_tests"] == CheckStatus.error
 
     def raise_oserror(*_a, **_kw):
         raise OSError("missing binary")
 
-    monkeypatch.setattr(subprocess, "run", raise_oserror)
+    monkeypatch.setattr(compiler, "_run_captured", raise_oserror)
     assert eng.compiler.run().checks["application_tests"] == CheckStatus.error
 
     # 3. Empty pytest suite (returncode 5) with require_nonempty_suite False vs True, and failing suite (returncode 1)
     monkeypatch.setattr(
-        subprocess,
-        "run",
+        compiler,
+        "_run_captured",
         lambda *_a, **_kw: SimpleNamespace(returncode=5, stdout="no tests ran", stderr=""),
     )
+    cfg.testing.command = ["python", "-m", "pytest"]
     cfg.testing.require_nonempty_suite = False
     eng.repo.save_config(cfg)
     assert eng.compiler.run().checks["application_tests"] == CheckStatus.passed
@@ -462,16 +464,16 @@ def test_compiler_all_check_paths(tmp_path: Path, monkeypatch: pytest.MonkeyPatc
     assert eng.compiler.run().checks["application_tests"] == CheckStatus.failed
 
     monkeypatch.setattr(
-        subprocess,
-        "run",
+        compiler,
+        "_run_captured",
         lambda *_a, **_kw: SimpleNamespace(returncode=1, stdout="1 failed", stderr="err"),
     )
     assert eng.compiler.run().checks["application_tests"] == CheckStatus.failed
 
     # 4. Structure cycle, binding to missing spec, missing/ambiguous symbols, W201/W202, E501, conformance
     monkeypatch.setattr(
-        subprocess,
-        "run",
+        compiler,
+        "_run_captured",
         lambda *_a, **_kw: SimpleNamespace(returncode=0, stdout="1 passed", stderr=""),
     )
     src = tmp_path / "code.py"
@@ -537,7 +539,7 @@ def test_compiler_all_check_paths(tmp_path: Path, monkeypatch: pytest.MonkeyPatc
             raise OSError("lake crashed")
         return SimpleNamespace(returncode=0, stdout="1 passed", stderr="")
 
-    monkeypatch.setattr(subprocess, "run", fake_run_lean)
+    monkeypatch.setattr(compiler, "_run_captured", fake_run_lean)
     assert eng.compiler.run().checks["lean_build"] == CheckStatus.error
 
     def fake_run_lean_fail(cmd, **_kw):
@@ -545,13 +547,13 @@ def test_compiler_all_check_paths(tmp_path: Path, monkeypatch: pytest.MonkeyPatc
             return SimpleNamespace(returncode=1, stdout="", stderr="type mismatch")
         return SimpleNamespace(returncode=0, stdout="1 passed", stderr="")
 
-    monkeypatch.setattr(subprocess, "run", fake_run_lean_fail)
+    monkeypatch.setattr(compiler, "_run_captured", fake_run_lean_fail)
     assert eng.compiler.run().checks["lean_build"] == CheckStatus.failed
 
     def fake_run_lean_ok(cmd, **_kw):
         return SimpleNamespace(returncode=0, stdout="1 passed", stderr="")
 
-    monkeypatch.setattr(subprocess, "run", fake_run_lean_ok)
+    monkeypatch.setattr(compiler, "_run_captured", fake_run_lean_ok)
     r_sorry = eng.compiler.run()
     assert r_sorry.checks["required_proofs"] == CheckStatus.failed
 

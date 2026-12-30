@@ -16,7 +16,7 @@ Formal models and proofs for the GroundControl specification graph:
 
 ## Module Connections
 - Imports: `GroundControl.Core` (`FM001`)
-- Formalizes: `S003`, `S004`, `S014`, `S023`
+- Formalizes: `S003`, `S004`, `S014`, `S023`, `S069`
 - Conformance tests: `tests/test_lean_conformance.py` (`T001`)
 -/
 
@@ -97,6 +97,30 @@ theorem policy_inheritance_never_weakens
     exact foldl_maxPolicy_ge_mem declared ancestors anc hanc
   · intro bound hdecl hall
     exact foldl_maxPolicy_le_bound declared ancestors bound hdecl hall
+
+/-- Removing an edge takes `lost` out of the ancestors of a node and leaves `kept`. The removal
+    relaxes the node when its effective policy loses rank (`S069`). -/
+def removalRelaxes (declared : PolicyMode) (kept lost : List PolicyMode) : Bool :=
+  decide (policyRank (resolveEffectivePolicy declared kept) <
+    policyRank (resolveEffectivePolicy declared (kept ++ lost)))
+
+/-- An edge is removed at once unless that relaxes a policy and nobody has approved it. -/
+def edgeRemoved (declared : PolicyMode) (kept lost : List PolicyMode) (approved : Bool) : Bool :=
+  !removalRelaxes declared kept lost || approved
+
+/-- `THM088` (`S069`): without approval an edge is removed exactly when the protection of the
+    node stays the same, and an approved removal always applies. -/
+theorem edge_removal_keeps_protection (declared : PolicyMode) (kept lost : List PolicyMode) :
+    (edgeRemoved declared kept lost false = true ↔
+      policyRank (resolveEffectivePolicy declared kept) =
+        policyRank (resolveEffectivePolicy declared (kept ++ lost))) ∧
+    edgeRemoved declared kept lost true = true := by
+  have h := resolveEffectivePolicy_append_monotone declared kept lost
+  constructor
+  · simp only [edgeRemoved, removalRelaxes, Bool.or_false, Bool.not_eq_true',
+      decide_eq_false_iff_not]
+    omega
+  · simp [edgeRemoved]
 
 /-- Transitive closure of a directed graph edge relation `r`. -/
 inductive TransReach {α : Type} (r : α → α → Prop) : α → α → Prop where

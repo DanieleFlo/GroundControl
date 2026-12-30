@@ -66,15 +66,24 @@ def node_create(
         inline_payload = read_json_input(None, inline_json=payload_json) if payload_json else None
     except ValueError as exc:
         fail_command(ctx, "node.create", str(exc))
+    if not isinstance(body, dict):
+        fail_command(ctx, "node.create", "The JSON file must contain an object.")
     effective_title = title or body.get("title", "")
     if not effective_title:
         fail_command(ctx, "node.create", "A node title is required via --title or JSON file.")
-    effective_kind = NodeKind(body["kind"]) if "kind" in body else kind
-    effective_status = NodeStatus(body["status"]) if "status" in body else status
-    effective_payload = dict(
-        inline_payload if isinstance(inline_payload, dict) else body.get("payload", {})
-    )
+    policy_raw = body.get("policy")
     try:
+        effective_kind = NodeKind(body["kind"]) if "kind" in body else kind
+        effective_status = NodeStatus(body["status"]) if "status" in body else status
+        pol = (
+            PolicyConfig.model_validate(policy_raw)
+            if isinstance(policy_raw, dict)
+            else PolicyConfig(mode=policy_mode, reason=policy_reason)
+        )
+        raw_payload = body.get("payload", {}) if inline_payload is None else inline_payload
+        if not isinstance(raw_payload, dict):
+            raise ValueError("The payload must be a JSON object.")
+        effective_payload = dict(raw_payload)
         if intent is not None:
             effective_payload["intent"] = intent
         if reqs:
@@ -102,12 +111,6 @@ def node_create(
             effective_payload["rationale"] = constraint_rationale
     except ValueError as exc:
         fail_command(ctx, "node.create", str(exc), code=2, error_code="INVALID_SCHEMA")
-    policy_raw = body.get("policy")
-    pol = (
-        PolicyConfig.model_validate(policy_raw)
-        if isinstance(policy_raw, dict)
-        else PolicyConfig(mode=policy_mode, reason=policy_reason)
-    )
     if dry_run:
         emit_ok(
             ctx,
@@ -266,6 +269,8 @@ def node_delete(
     except ValueError as exc:
         fail_command(ctx, "node.delete", str(exc), code=1, error_code="NOT_FOUND")
     emit_ok(ctx, "node.delete", result)
+    if result.get("status") == "pending_approval":
+        raise typer.Exit(code=3)
 
 
 @edge_app.command("add")
@@ -287,11 +292,20 @@ def edge_add(
 
 
 @edge_app.command("remove")
-def edge_remove(ctx: typer.Context, edge_id: str) -> None:
-    """Remove an edge by ID."""
-    if not get_runtime(ctx).engine().remove_edge(edge_id):
-        fail_command(ctx, "edge.remove", f"Edge '{edge_id}' not found.", code=1, error_code="NOT_FOUND")
-    emit_ok(ctx, "edge.remove", {"id": edge_id, "deleted": True})
+def edge_remove(
+    ctx: typer.Context,
+    edge_id: str,
+    rationale: str = typer.Option("", "--rationale", help="Explanation for the removal."),
+    task_id: str | None = typer.Option(None, "--task", help="Associated task ID."),
+) -> None:
+    """Remove an edge (gated through frontend approval if a policy would be relaxed)."""
+    try:
+        result = get_runtime(ctx).engine().remove_edge(edge_id, rationale=rationale, task_id=task_id)
+    except KeyError as exc:
+        fail_command(ctx, "edge.remove", str(exc.args[0]), code=1, error_code="NOT_FOUND")
+    emit_ok(ctx, "edge.remove", result)
+    if result["status"] == "pending_approval":
+        raise typer.Exit(code=3)
 
 
 @edge_app.command("list")

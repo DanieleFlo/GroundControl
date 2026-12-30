@@ -238,7 +238,7 @@ class AuditReminderService:
             if not dry_run:
                 self.store.save(db, reminder)
         if not still_due and not dry_run:
-            self.approvals.mark_entity_notifications_read(NOTIFICATION_KIND, key)
+            self.approvals.mark_entity_notifications_read(NOTIFICATION_KIND, reminder.id)
         return self._view(reminder, now, total)
 
     def _current(self, db, key: str, revision: int) -> AuditReminder:
@@ -273,7 +273,7 @@ class AuditReminderService:
     def delete(self, key: str, revision: int) -> dict:
         """Remove a reminder without ever reusing its ID."""
         with self.store.session(write=True) as db:
-            self._current(db, key, revision)
+            reminder = self._current(db, key, revision)
             self.store.delete(db, key)
-        self.approvals.mark_entity_notifications_read(NOTIFICATION_KIND, key)
-        return {"id": key, "deleted": True}
+        self.approvals.mark_entity_notifications_read(NOTIFICATION_KIND, reminder.id)
+        return {"id": reminder.id, "deleted": True}

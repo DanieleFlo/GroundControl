@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import bisect
 import hashlib
+import posixpath
 import re
 from pathlib import Path
 from typing import Any, Protocol
@@ -338,7 +339,7 @@ class WebAssetSymbolResolver:
     """File-level static resolver and fingerprinter for web frontend assets (.js, .css, .html)."""
 
     def discover(self, source: str, rel_path: str) -> list[dict[str, Any]]:
-        norm = rel_path.replace("\\", "/").lstrip("./")
+        norm = posixpath.normpath(rel_path.replace("\\", "/")).lstrip("/")
         language = _WEB_LANGUAGE_BY_EXT.get(Path(norm).suffix.lower(), "text")
         end_lineno = max(1, len(source.splitlines()))
         return [

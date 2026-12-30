@@ -100,6 +100,8 @@ def instructions_update(
         result["approval"] = resolved.model_dump(mode="json")
         result["status"] = resolved.status.value
     emit_ok(ctx, "instructions.update", result)
+    if result.get("status") == "pending_approval":
+        raise typer.Exit(code=3)
 
 
 @workflow_app.command("list")

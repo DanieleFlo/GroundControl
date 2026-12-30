@@ -794,18 +794,19 @@ class WorkflowService:
         wf = self.repo.get_workflow(workflow_id)
         if wf is None:
             raise ValueError(f"Workflow '{workflow_id}' not found.")
-        task = TaskRecord(
-            id=self.repo.next_task_id(),
-            goal=goal,
-            workflow_id=wf.id,
-            workflow_revision=wf.revision,
-            stage=wf.initial_stage,
-            state="proposed" if proposed else "active",
-            visited_stages=[wf.initial_stage],
-            affected_specs=affected_specs or [],
-            checkpoint=1,
-        )
-        self.repo.save_task(task)
+        with self.repo.exclusive():
+            task = TaskRecord(
+                id=self.repo.next_task_id(),
+                goal=goal,
+                workflow_id=wf.id,
+                workflow_revision=wf.revision,
+                stage=wf.initial_stage,
+                state="proposed" if proposed else "active",
+                visited_stages=[wf.initial_stage],
+                affected_specs=affected_specs or [],
+                checkpoint=1,
+            )
+            self.repo.save_task(task)
         self.repo.rebuild_index()
         return task
 
@@ -1078,6 +1079,11 @@ class WorkflowService:
         wf = self.repo.get_workflow(task.workflow_id)
         if wf is None or to_stage not in wf.stages:
             raise ValueError(f"Target stage '{to_stage}' does not exist in workflow '{task.workflow_id}'.")
+        visited = task.visited_stages
+        if to_stage not in visited or (
+            task.stage in visited and visited.index(to_stage) > visited.index(task.stage)
+        ):
+            raise ValueError(f"Stage '{to_stage}' does not come before '{task.stage}' in this task.")
         from_stage = task.stage
         task.stage = to_stage
         task.state = "active"

@@ -161,7 +161,7 @@ def test_doctor_diff_audit_batch_apply_and_workflow_rollback(tmp_path: Path) -> 
     res_apply = runner.invoke(
         app, ["-p", p, "apply", "--file", str(batch_file), "--rationale", "Coordinated update"]
     )
-    assert res_apply.exit_code == 0
+    assert res_apply.exit_code == 3
     apply_data = json.loads(res_apply.stdout)["data"]
     assert apply_data["status"] == "pending_approval"
     apr_id = apply_data["approval_id"]

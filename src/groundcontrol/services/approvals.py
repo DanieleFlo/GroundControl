@@ -80,17 +80,18 @@ class ApprovalService:
         entity_id: str | None = None,
         run_id: str | None = None,
     ) -> NotificationEvent:
-        notif = NotificationEvent(
-            id=self.repo.next_notification_id(),
-            kind=kind,
-            severity=severity,
-            title=title,
-            message=message,
-            approval_id=approval_id,
-            entity_id=entity_id,
-            run_id=run_id,
-        )
-        self.repo.save_notification(notif)
+        with self.repo.exclusive():
+            notif = NotificationEvent(
+                id=self.repo.next_notification_id(),
+                kind=kind,
+                severity=severity,
+                title=title,
+                message=message,
+                approval_id=approval_id,
+                entity_id=entity_id,
+                run_id=run_id,
+            )
+            self.repo.save_notification(notif)
         return notif
 
     def list_notifications(self, *, unread_only: bool = False) -> list[NotificationEvent]:
@@ -142,19 +143,20 @@ class ApprovalService:
         source: ApprovalSource | None = None,
         trigger: ApprovalTrigger | None = None,
     ) -> ApprovalRequest:
-        req = ApprovalRequest(
-            id=self.repo.next_approval_id(),
-            category=category,
-            status=ApprovalStatus.pending,
-            title=title,
-            rationale=rationale,
-            action=action,
-            diff=diff,
-            impact=impact or ApprovalImpact(),
-            source=source or ApprovalSource(),
-            trigger=trigger or ApprovalTrigger(),
-        )
-        self.repo.save_approval(req)
+        with self.repo.exclusive():
+            req = ApprovalRequest(
+                id=self.repo.next_approval_id(),
+                category=category,
+                status=ApprovalStatus.pending,
+                title=title,
+                rationale=rationale,
+                action=action,
+                diff=diff,
+                impact=impact or ApprovalImpact(),
+                source=source or ApprovalSource(),
+                trigger=trigger or ApprovalTrigger(),
+            )
+            self.repo.save_approval(req)
         self.emit_notification(
             kind="approval_requested",
             severity="action_required",
@@ -284,8 +286,11 @@ class ApprovalService:
                 return rev
         return None
 
-    def check_freshness(self, approval_id: str) -> dict[str, Any]:
-        """Verify all expected revisions against current entity revisions via registered resolvers."""
+    def check_freshness(self, approval_id: str, *, record: bool = True) -> dict[str, Any]:
+        """Verify all expected revisions against current entity revisions via registered resolvers.
+
+        A pending request with a conflict is marked stale, unless `record` is false.
+        """
         req = self.repo.get_approval(approval_id)
         if req is None:
             return {"fresh": False, "conflicts": [f"Approval {approval_id} not found."]}
@@ -301,7 +306,7 @@ class ApprovalService:
                 )
 
         fresh = len(conflicts) == 0
-        if not fresh and req.status == ApprovalStatus.pending:
+        if record and not fresh and req.status == ApprovalStatus.pending:
             req.status = ApprovalStatus.stale
             self.repo.save_approval(req)
             self._mark_request_notifications_read(req.id)
@@ -327,24 +332,25 @@ class ApprovalService:
         decided_by: str = "user",
     ) -> ApprovalRequest:
         """Approve a pending request, verify freshness, and delegate execution to its owner."""
-        req = self._require_pending(approval_id, "approve")
-        freshness = self.check_freshness(approval_id)
-        if not freshness["fresh"]:
-            raise ApprovalError(
-                "REVISION_CONFLICT",
-                "Proposal is stale: " + "; ".join(freshness["conflicts"]),
-            )
+        with self.repo.exclusive():
+            req = self._require_pending(approval_id, "approve")
+            freshness = self.check_freshness(approval_id)
+            if not freshness["fresh"]:
+                raise ApprovalError(
+                    "REVISION_CONFLICT",
+                    "Proposal is stale: " + "; ".join(freshness["conflicts"]),
+                )
 
-        exec_result = self._dispatch(req, selected_option=selected_option, note=note)
-        req.status = ApprovalStatus.approved
-        req.resolution = ApprovalResolution(
-            decision=ApprovalStatus.approved,
-            decided_by=decided_by,
-            note=note,
-            selected_option=selected_option,
-            execution_result=exec_result,
-        )
-        self.repo.save_approval(req)
+            exec_result = self._dispatch(req, selected_option=selected_option, note=note)
+            req.status = ApprovalStatus.approved
+            req.resolution = ApprovalResolution(
+                decision=ApprovalStatus.approved,
+                decided_by=decided_by,
+                note=note,
+                selected_option=selected_option,
+                execution_result=exec_result,
+            )
+            self.repo.save_approval(req)
         self._mark_request_notifications_read(req.id)
         self.emit_notification(
             kind="approval_resolved",
@@ -365,14 +371,15 @@ class ApprovalService:
         reason: str,
         decided_by: str = "user",
     ) -> ApprovalRequest:
-        req = self._require_pending(approval_id, "reject")
-        req.status = ApprovalStatus.rejected
-        req.resolution = ApprovalResolution(
-            decision=ApprovalStatus.rejected,
-            decided_by=decided_by,
-            note=reason,
-        )
-        self.repo.save_approval(req)
+        with self.repo.exclusive():
+            req = self._require_pending(approval_id, "reject")
+            req.status = ApprovalStatus.rejected
+            req.resolution = ApprovalResolution(
+                decision=ApprovalStatus.rejected,
+                decided_by=decided_by,
+                note=reason,
+            )
+            self.repo.save_approval(req)
         self._mark_request_notifications_read(req.id)
         handler = self._rejection_handlers.get(req.action.operation)
         if handler is not None:
@@ -394,14 +401,15 @@ class ApprovalService:
         feedback: str,
         decided_by: str = "user",
     ) -> ApprovalRequest:
-        req = self._require_pending(approval_id, "request changes")
-        req.status = ApprovalStatus.changes_requested
-        req.resolution = ApprovalResolution(
-            decision=ApprovalStatus.changes_requested,
-            decided_by=decided_by,
-            note=feedback,
-        )
-        self.repo.save_approval(req)
+        with self.repo.exclusive():
+            req = self._require_pending(approval_id, "request changes")
+            req.status = ApprovalStatus.changes_requested
+            req.resolution = ApprovalResolution(
+                decision=ApprovalStatus.changes_requested,
+                decided_by=decided_by,
+                note=feedback,
+            )
+            self.repo.save_approval(req)
         self._mark_request_notifications_read(req.id)
         handler = self._rejection_handlers.get(req.action.operation)
         if handler is not None:
@@ -446,4 +454,6 @@ class ApprovalService:
                 return handler(req, selected_option, note)
             except KeyError as exc:
                 raise ApprovalError("NOT_FOUND", str(exc)) from exc
+            except ValueError as exc:
+                raise ApprovalError("INVALID_STATE", f"The change cannot be applied: {exc}") from exc
         return {"operation": req.action.operation, "applied": True, "payload": req.action.payload}

@@ -25,7 +25,11 @@ def _stop(key):
     proc = _owned.pop(key, None)
     if proc and proc.poll() is None:
         proc.terminate()
-        proc.wait(timeout=5)
+        try:
+            proc.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            proc.wait()
 
 
 @atexit.register

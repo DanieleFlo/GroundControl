@@ -58,7 +58,7 @@ class GraphService:
         ]
 
     def ancestors(self, node_id: str) -> list[str]:
-        """Return ordered ancestor IDs from nearest parent to root (cycle-safe)."""
+        """Return the ancestor IDs through every parent, nearest first (cycle-safe)."""
         _, _, _, incoming = self._index_graph()
         return self._ancestor_ids(node_id, incoming)
 
@@ -66,19 +66,13 @@ class GraphService:
     def _ancestor_ids(node_id: str, incoming: dict[str, list[SpecEdge]]) -> list[str]:
         seen: set[str] = {node_id}
         result: list[str] = []
-        current = node_id
-        while True:
-            parent_edges = [
-                e for e in incoming.get(current, []) if e.type == EdgeType.parent_of
-            ]
-            if not parent_edges:
-                break
-            parent_id = parent_edges[0].source
-            if parent_id in seen:
-                break
-            seen.add(parent_id)
-            result.append(parent_id)
-            current = parent_id
+        queue: deque[str] = deque([node_id])
+        while queue:
+            for edge in incoming.get(queue.popleft(), []):
+                if edge.type == EdgeType.parent_of and edge.source not in seen:
+                    seen.add(edge.source)
+                    result.append(edge.source)
+                    queue.append(edge.source)
         return result
 
     def descendants(self, node_id: str) -> list[str]:
@@ -142,9 +136,12 @@ class GraphService:
         nodes, _, _, incoming = self._index_graph()
         return self._policy(node_id, nodes, incoming, self.repo.load_config().default_policy)
 
-    def effective_policies(self) -> dict[str, EffectivePolicy]:
-        """Resolve the whole graph from a single read of nodes, edges and configuration."""
-        nodes, _, _, incoming = self._index_graph()
+    def effective_policies(self, *, without_edge: str | None = None) -> dict[str, EffectivePolicy]:
+        """Resolve the whole graph from a single read, optionally as if one edge were removed."""
+        nodes, edges, _, incoming = self._index_graph()
+        for edge in edges:
+            if edge.id == without_edge:
+                incoming[edge.target].remove(edge)
         default = self.repo.load_config().default_policy
         return {key: self._policy(key, nodes, incoming, default) for key in nodes}
 

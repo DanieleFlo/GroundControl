@@ -30,7 +30,7 @@ class AuditStore(LocalDatabase):
     @staticmethod
     def _number(key: str) -> int:
         prefix, _, digits = key.partition("-")
-        return int(digits) if prefix == "AUD" and digits.isdecimal() else 0
+        return int(digits) if prefix == "AUD" and digits.isdecimal() and len(digits) < 19 else 0
 
     @classmethod
     def read(cls, db, key: str) -> AuditReminder:
