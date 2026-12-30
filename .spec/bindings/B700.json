@@ -1,0 +1,18 @@
+{
+  "ast_hash": "6bdf2c19f4d930e93f518859a4e594a6058df1f172cfc13a2781b382152d6006",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B700",
+  "kind": "values",
+  "language": "python",
+  "line_end": 60,
+  "line_start": 32,
+  "path": "src/groundcontrol/services/flow_clustering.py",
+  "qualified_name": "groundcontrol.services.flow_clustering:values",
+  "signature_hash": "a3280a0237fcf9287bc6d89bc465345f6759a5039b235c4578ed06d87c588c8c",
+  "source_hash": "2a54bee7dd0c3d91b9d56166baabad4af05c2c91ec28603a0d7c1729b1e91b77",
+  "spec_id": "S054",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:20:19.507074Z"
+}

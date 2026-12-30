@@ -151,7 +151,7 @@ def _render_formal_detail(detail: dict[str, Any], *, on_select: Any) -> None:
                                 ).classes("text-xs font-semibold gc-link")
                                 status_badge(spec["role"])
                             code_note = (
-                                f"{spec['binding_count']} direct Python binding(s)"
+                                f"{spec['binding_count']} direct binding(s)"
                                 if spec["binding_count"]
                                 else f"Leaves: {', '.join(spec['nearest_code_leaves']) or 'none'}"
                             )

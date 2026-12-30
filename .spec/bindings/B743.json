@@ -1,0 +1,18 @@
+{
+  "ast_hash": "8b36b3f990292cc331a40126eef01fb1b76549b58d72d09458e79cd4994828a2",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B743",
+  "kind": "section",
+  "language": "toml",
+  "line_end": 46,
+  "line_start": 44,
+  "path": "pyproject.toml",
+  "qualified_name": "project.scripts",
+  "signature_hash": "29b839d1cbfcaac6bac52fe296b5a2e59f649d3d6251ea9d2baef41e239df439",
+  "source_hash": "303924e087072b6607f1627f1d7dc9a4f91408f741b13a534172ace10fbe90a7",
+  "spec_id": "S057",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:20:18.835307Z"
+}

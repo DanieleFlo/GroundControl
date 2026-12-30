@@ -1,0 +1,18 @@
+{
+  "ast_hash": "1d1170f3e6814d0249d35de4fc329855c278ee32888d136c5d006b5191184f45",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B719",
+  "kind": "value",
+  "language": "python",
+  "line_end": 50,
+  "line_start": 50,
+  "path": "src/groundcontrol/services/specifications.py",
+  "qualified_name": "groundcontrol.services.specifications._PATCH_KEYS",
+  "signature_hash": "a0dcd9960f436b6b3b7ff63b9608788140e369aa135d3e7ad3890682ab320cc8",
+  "source_hash": "83cebec27caa05314d877419e663fdbcac73f51f316ddab842a7e7a2be705165",
+  "spec_id": "S060",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:20:19.669320Z"
+}

@@ -1,0 +1,18 @@
+{
+  "ast_hash": "e911a48ffa5c45574b4d54b7fbfc79e74593e79db71efc16a4523d3e0d474566",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B686",
+  "kind": "values",
+  "language": "python",
+  "line_end": 14,
+  "line_start": 14,
+  "path": "src/groundcontrol/retrieval/text_vectors.py",
+  "qualified_name": "groundcontrol.retrieval.text_vectors:values",
+  "signature_hash": "b5295c1a964c4aea0f189bf54ec290b16c2b0e8096320626162a6f21c01a98d3",
+  "source_hash": "d548bdea723d2c1687f1133cad92f3aecff8c62920cc21d341f8d9c0e1659296",
+  "spec_id": "S009",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:20:19.333116Z"
+}

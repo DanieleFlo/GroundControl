@@ -1,0 +1,18 @@
+{
+  "ast_hash": "3b0c046aa29ab84d2dadd8c40c0685846df9db7d820553f4c723085b83f8654a",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B638",
+  "kind": "value",
+  "language": "python",
+  "line_end": 12,
+  "line_start": 12,
+  "path": "src/groundcontrol/config/project/embedding.py",
+  "qualified_name": "groundcontrol.config.project.embedding.PROVIDER",
+  "signature_hash": "fb3000a346e343b9094ea4d404b9f9ec1df5c202b4a5fa5920d4a9491e9a1bfb",
+  "source_hash": "6d6adfcfba346b1048192c556ecdd5a327108c533bce6bf3476a0d120bed98e7",
+  "spec_id": "S073",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:20:19.027968Z"
+}

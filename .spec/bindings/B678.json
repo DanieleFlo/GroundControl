@@ -1,0 +1,18 @@
+{
+  "ast_hash": "3c1ae1e1b98ddb6b889771e19eff97ae5747da081634665635272ad2d93bae2c",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B678",
+  "kind": "values",
+  "language": "python",
+  "line_end": 173,
+  "line_start": 13,
+  "path": "src/groundcontrol/ir/spec_schema.py",
+  "qualified_name": "groundcontrol.ir.spec_schema:values",
+  "signature_hash": "fb316169d7455b7faa15dfb3ce182e2425dc9fed58df9c44847f1363d5e8774d",
+  "source_hash": "bb1138eb8fc523cdc2a8bb8d3ab4b2b472fe396f8d9f001139d821a33044a3b1",
+  "spec_id": "S027",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:20:19.285205Z"
+}

@@ -1,0 +1,18 @@
+{
+  "ast_hash": "8f6589eb6110cf07afda6ab00d454fb76a4b67bd84292e9d6ecac5f2eee8666b",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B694",
+  "kind": "values",
+  "language": "python",
+  "line_end": 13,
+  "line_start": 10,
+  "path": "src/groundcontrol/services/change_points.py",
+  "qualified_name": "groundcontrol.services.change_points:values",
+  "signature_hash": "a70968843e195b275824f5e9e2f8aa7d8b1a0c6abd1f6c16b82a7742de93a5ac",
+  "source_hash": "7c37ecd9824b244c3705802036a13075876a308950d3abab8f30ff4cca925c3f",
+  "spec_id": "S061",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:20:19.402553Z"
+}

@@ -26,6 +26,7 @@ from groundcontrol.ir.models import (
     PolicyMode,
 )
 from groundcontrol.ir.spec_schema import parse_cli_requirement, parse_cli_scenario
+from groundcontrol.services.config_files import place_of
 from groundcontrol.services.neighbors import Candidate
 
 node_app = typer.Typer(help="Create, inspect, update, and delete specification nodes.")
@@ -174,7 +175,7 @@ def node_create(
             parent_id=parent or body.get("parent"),
             strict_schema=True,
             linked_ids=[*refines, *constrains, *applies_to, *formalizes, *depends_on, *used_by],
-            paths=[path for path, _ in parsed_binds],
+            paths=[place_of(path, symbol) for path, symbol in parsed_binds],
         )
         new_id = result["node"]["id"]
         extra_edges: list[dict[str, object]] = []
@@ -217,7 +218,10 @@ def _candidate(body: object) -> Candidate:
         title=str(body.get("title") or ""),
         payload=body["payload"],
         linked_ids=frozenset(str(target) for target in linked if target),
-        paths=frozenset(str(ref).split(":", 1)[0] for ref in body.get("bind") or []),
+        paths=frozenset(
+            place_of(path, symbol or path)
+            for path, _, symbol in (str(ref).partition(":") for ref in body.get("bind") or [])
+        ),
     )
 
 
@@ -453,9 +457,7 @@ def bindings_get(
         "verified_lock": lock_entry.model_dump(mode="json") if lock_entry else None,
     }
     if preview:
-        data["source_preview"] = eng.bindings.read_source_preview(
-            binding.path, binding.line_start, binding.line_end
-        )
+        data["source_preview"] = eng.bindings.read_binding_preview(binding)
     emit_ok(ctx, "bindings.get", data)
 
 

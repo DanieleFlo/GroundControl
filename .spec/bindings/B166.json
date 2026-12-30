@@ -6,13 +6,13 @@
   "id": "B166",
   "kind": "function",
   "language": "python",
-  "line_end": 62,
-  "line_start": 43,
+  "line_end": 74,
+  "line_start": 55,
   "path": "src/groundcontrol/services/binding.py",
   "qualified_name": "groundcontrol.services.binding.signature_fingerprint",
   "signature_hash": "8dccbc618db960ea7afc330a286b94313978f795250afc5db1ea9b8d0aac8de9",
   "source_hash": "d78f5f300558b03f15c6c819094b9f8b640f1ab2f288cd51a73e6ccdee9c6a6d",
   "spec_id": "S004",
   "status": "resolved",
-  "updated_at": "2026-12-29T13:58:36.226543Z"
+  "updated_at": "2026-12-30T18:59:43.110631Z"
 }

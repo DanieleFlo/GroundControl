@@ -1,0 +1,18 @@
+{
+  "ast_hash": "8b26cbeb642ba9eaaadec9c055d5d7b504334cbe115aa42a59a2e7c157e67d1a",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B762",
+  "kind": "method",
+  "language": "python",
+  "line_end": 163,
+  "line_start": 138,
+  "path": "src/groundcontrol/services/config_files.py",
+  "qualified_name": "groundcontrol.services.config_files.SectionResolver.discover",
+  "signature_hash": "70e208abd4af8ec39e23042ee577148caf3b37d10d9e422639bde343ca9767c1",
+  "source_hash": "baf9fb347f80119eba7e2887d7f0396012055db340f316ad0627d1b980d1484a",
+  "spec_id": "S076",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:05:29.708482Z"
+}

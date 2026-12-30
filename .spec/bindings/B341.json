@@ -1,5 +1,5 @@
 {
-  "ast_hash": "c630847cd130d74753ee38a02bc60ef92f9ba5745e67a48ec46b70188f05c06d",
+  "ast_hash": "7c377826441d8979a6ead050aed1da52e37b719d788f754b85dc2b6e4ecab843",
   "candidates": [],
   "coverage": "direct",
   "dependency_mode": "conservative",
@@ -11,8 +11,8 @@
   "path": "src/groundcontrol/services/symbol_resolvers.py",
   "qualified_name": "groundcontrol.services.symbol_resolvers.WebAssetSymbolResolver",
   "signature_hash": "51fecf579bd8cf21e16cfd808dcf4ed2fac684c678eb64926dee2ad7403caa0c",
-  "source_hash": "e61e508098f1e810222e79441428706787f8904464e78ca006315fcedfe997f3",
+  "source_hash": "a20b1d7046ef64d42dd8492788b1f0409e7e79ddc9a4daf20fb1d70f28194375",
   "spec_id": "S043",
   "status": "resolved",
-  "updated_at": "2026-12-29T13:58:37.042014Z"
+  "updated_at": "2026-12-30T19:13:24.675996Z"
 }

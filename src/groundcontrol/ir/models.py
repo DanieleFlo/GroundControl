@@ -502,6 +502,7 @@ class ProjectConfig(BaseModel):
     require_sdd_schema: bool = False
     require_todo_traceability: bool = False
     require_neighbor_review: bool = False
+    require_behavior_coverage: bool = False
     required_coverage_paths: list[str] = Field(default_factory=list)
     required_coverage_extensions: list[str] = Field(default_factory=lambda: [project_defaults.COVERAGE_EXTENSION])
     exclusions: list[ExclusionRule] = Field(default_factory=list)

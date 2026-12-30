@@ -1,0 +1,18 @@
+{
+  "ast_hash": "0d11bfb7d0c072de1eeae198bb48251f1d2813ba2952744f01124b16544bc6df",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B650",
+  "kind": "values",
+  "language": "python",
+  "line_end": 14,
+  "line_start": 10,
+  "path": "src/groundcontrol/dashboard/assets/loader.py",
+  "qualified_name": "groundcontrol.dashboard.assets.loader:values",
+  "signature_hash": "a2959c1e8f32871c3798bec394ecef4e7072711c6c47ea3b31b45e525c708191",
+  "source_hash": "b3a02e27e763c7a6da2b3cfc8e0c231ee6a2f06a2dd2572ae7498db26ba247a8",
+  "spec_id": "S010",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:20:19.078372Z"
+}

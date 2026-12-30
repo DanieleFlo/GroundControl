@@ -1,0 +1,18 @@
+{
+  "ast_hash": "d43b2e89ee8677159e7aef467e8a22f5fb395694799ff3023a02948de611e5b4",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B604",
+  "kind": "values",
+  "language": "python",
+  "line_end": 24,
+  "line_start": 20,
+  "path": "src/groundcontrol/cli/commands/flow.py",
+  "qualified_name": "groundcontrol.cli.commands.flow:values",
+  "signature_hash": "3472e3d725e5719761c751607f75b308be294e4ad77a0e7ef948f8df35025d6c",
+  "source_hash": "e66b4c4057828d531d6245b16138d7b9670737c6c3dd7ee5f5dd9497f1351dc9",
+  "spec_id": "S054",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:20:18.905813Z"
+}

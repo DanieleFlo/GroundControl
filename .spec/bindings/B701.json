@@ -1,0 +1,18 @@
+{
+  "ast_hash": "5c4b801a08743da517c750b9d8be1e8c205ce0ac414ca17283a277145f4a1a8e",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B701",
+  "kind": "values",
+  "language": "python",
+  "line_end": 22,
+  "line_start": 13,
+  "path": "src/groundcontrol/services/flow_comparison.py",
+  "qualified_name": "groundcontrol.services.flow_comparison:values",
+  "signature_hash": "eaaa966c9c1b3db1a79bff4505857be437e32e559bea3e42a07dca64e8cc2f5e",
+  "source_hash": "23c4f9b02f55903b2a88607a19bf7761b2d4bb16ce53d9a5dc422ef8886613b6",
+  "spec_id": "S054",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:20:19.521012Z"
+}

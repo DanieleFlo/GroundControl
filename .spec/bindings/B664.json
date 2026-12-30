@@ -1,0 +1,18 @@
+{
+  "ast_hash": "ace5ce3adb4e1995269b009a4b6b751c188ec4a15342703c1c828a1600725638",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B664",
+  "kind": "values",
+  "language": "python",
+  "line_end": 41,
+  "line_start": 22,
+  "path": "src/groundcontrol/dashboard/pages/exclusions.py",
+  "qualified_name": "groundcontrol.dashboard.pages.exclusions:values",
+  "signature_hash": "71fbd32f7f7c7ecc80f68df45ce97db54ab40a9d07697b786877a08ca1cd0e53",
+  "source_hash": "aa684e561fa91377010d0076e821229d8ff467977cfdfa819e97fa6bfeefb521",
+  "spec_id": "S026",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:20:19.161687Z"
+}

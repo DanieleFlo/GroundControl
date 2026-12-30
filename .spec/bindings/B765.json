@@ -1,0 +1,18 @@
+{
+  "ast_hash": "fceacba412e7573acf81432ff67fb49e0bddabd8cde6c5afa0b3bb9a822d8e7d",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B765",
+  "kind": "method",
+  "language": "python",
+  "line_end": 178,
+  "line_start": 177,
+  "path": "src/groundcontrol/services/config_files.py",
+  "qualified_name": "groundcontrol.services.config_files.TextFileResolver.discover",
+  "signature_hash": "70e208abd4af8ec39e23042ee577148caf3b37d10d9e422639bde343ca9767c1",
+  "source_hash": "fcd176490b0a62753bcdf411da24b33a828c9a18f7cc31d4df2a215dacfcf151",
+  "spec_id": "S076",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:05:29.716823Z"
+}

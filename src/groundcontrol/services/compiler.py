@@ -146,6 +146,7 @@ class SpecCompiler:
         tracked_specs_provider: Callable[[], set[str]] | None = None,
         run_listener: Callable[..., None] | None = None,
         review_diagnostics: Callable[[], list[Diagnostic]] = list,
+        behavior_diagnostics: Callable[[], list[Diagnostic]] = list,
     ) -> None:
         self.repo = repo
         self.graph = graph
@@ -154,6 +155,7 @@ class SpecCompiler:
         self._tracked_specs_provider = tracked_specs_provider
         self._run_listener = run_listener
         self._review_diagnostics = review_diagnostics
+        self._behavior_diagnostics = behavior_diagnostics
 
     def _tracked_spec_ids(self) -> set[str]:
         if self._tracked_specs_provider is not None:
@@ -681,7 +683,8 @@ class SpecCompiler:
         nodes = {n.id: n for n in self.repo.list_nodes()}
         lock = self.repo.load_lockfile()
 
-        for binding in self.repo.list_bindings():
+        # Bindings of the same file follow each other, so that each file is parsed once.
+        for binding in sorted(self.repo.list_bindings(), key=lambda b: (b.path, b.id)):
             if binding.spec_id not in nodes:
                 diags.append(
                     Diagnostic(
@@ -710,7 +713,10 @@ class SpecCompiler:
                         ),
                         entity_refs=[resolved.id, resolved.spec_id],
                         location=resolved.path,
-                        suggested_action="Update candidate binding with `spec bind` or restore symbol.",
+                        suggested_action=(
+                            "Update candidate binding with `spec bind` or restore symbol. "
+                            f"Closest: {', '.join(resolved.candidates) or 'none'}."
+                        ),
                     )
                 )
                 invalidated.append(resolved.spec_id)
@@ -803,6 +809,7 @@ class SpecCompiler:
                 )
             )
 
+        diags.extend(self._behavior_diagnostics())
         status = CheckStatus.failed if any(d.severity == "error" for d in diags) else CheckStatus.passed
         return status, invalidated, diags
 

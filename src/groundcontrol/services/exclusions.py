@@ -24,6 +24,7 @@ from groundcontrol.ir.models import (
     utc_now,
 )
 from groundcontrol.services.approvals import ApprovalService
+from groundcontrol.storage.project_files import list_project_files
 from groundcontrol.storage.repository import SpecRepository
 
 _REGION_RE = re.compile(r"^(.+):(\d+)-(\d+)$")
@@ -527,7 +528,7 @@ class ExclusionService:
             folder = self.repo.resolve_project_path(rel_dir)
             if folder is None or not folder.exists():
                 continue
-            py_files = [folder] if folder.is_file() else sorted(folder.rglob("*.py"))
+            py_files = sorted(folder.rglob("*.py")) if folder.is_dir() else [folder] * (folder.suffix == ".py")
             for py_file in py_files:
                 if py_file.name.startswith("_"):
                     continue
@@ -585,7 +586,23 @@ class ExclusionService:
                             }
                         )
 
-        # 2. Scan Markdown docs for search-scoped path_glob exclusions
+        # 2. Files that are not Python: a rule can say that they do not change behavior (S076).
+        for rel in list_project_files(self.repo.project_root):
+            matched = self.matches_path(rel, scope=ExclusionScope.coverage, rules=rules)
+            if matched is not None and rel not in seen_files and not rel.endswith((".py", ".md")):
+                seen_files.add(rel)
+                rule_counts[matched.id]["files"] += 1
+                excluded_files.append(
+                    {
+                        "path": rel,
+                        "source": "rule",
+                        "rule_id": matched.id,
+                        "reason": matched.reason,
+                        "scope": matched.applies_to.value,
+                    }
+                )
+
+        # 3. Scan Markdown docs for search-scoped path_glob exclusions
         raw_md_files: list[Path] = list(sorted(self.repo.project_root.glob("*.md")))
         docs_dir = self.repo.project_root / cfg.docs_dir
         if docs_dir.is_dir():

@@ -1,0 +1,18 @@
+{
+  "ast_hash": "7733968478a7c83917c409f3b4c616b7d865a3b99e81a73bb2fc5b1346b8f403",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B654",
+  "kind": "values",
+  "language": "python",
+  "line_end": 20,
+  "line_start": 13,
+  "path": "src/groundcontrol/dashboard/components/neighbor_texts.py",
+  "qualified_name": "groundcontrol.dashboard.components.neighbor_texts:values",
+  "signature_hash": "104d449acbccfd92e150534c01a702756677d285c5f769d9308070100296f275",
+  "source_hash": "99523d47f940e8caf7c9218ca5aa25c353bbebe61b51d70c1a048df2cd5f189a",
+  "spec_id": "S075",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:20:19.098104Z"
+}

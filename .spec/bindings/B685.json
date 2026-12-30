@@ -1,0 +1,18 @@
+{
+  "ast_hash": "5acbe21317cb5565840e2c216ab8f33c883aa53a253f4f8a1aea545170c125ea",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B685",
+  "kind": "values",
+  "language": "python",
+  "line_end": 61,
+  "line_start": 60,
+  "path": "src/groundcontrol/retrieval/semantic.py",
+  "qualified_name": "groundcontrol.retrieval.semantic:values",
+  "signature_hash": "9067bb5998392c6749ab68338abca19764f311a2f2d90142aa1063d4d73c68b2",
+  "source_hash": "c6429119fc5e8b8f60f210c8c4b634ee503116e32675a4361bb9058dd7d16739",
+  "spec_id": "S009",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:20:19.328989Z"
+}

@@ -1,0 +1,18 @@
+{
+  "ast_hash": "759183de97a149ec8278bed7f0d84d085ef923d0c08bbd3d428ae96026d79fe1",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B717",
+  "kind": "values",
+  "language": "python",
+  "line_end": 28,
+  "line_start": 14,
+  "path": "src/groundcontrol/services/skills.py",
+  "qualified_name": "groundcontrol.services.skills:values",
+  "signature_hash": "9695c9bb9558554a5e37d0324ee17b25e707988d2d80711dbbe911fa82c9682e",
+  "source_hash": "e18c0207e16b7a2f6a1a414affb62f2c14202cd417e34484489aac56e372fcc8",
+  "spec_id": "S028",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:20:19.643365Z"
+}

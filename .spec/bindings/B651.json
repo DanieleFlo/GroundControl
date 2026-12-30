@@ -1,0 +1,18 @@
+{
+  "ast_hash": "75b518c5fc1611447a3a7c2f6412de11ce71335fde30fc02cbf608bccbd82a39",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B651",
+  "kind": "values",
+  "language": "python",
+  "line_end": 27,
+  "line_start": 21,
+  "path": "src/groundcontrol/dashboard/components/approval_changes.py",
+  "qualified_name": "groundcontrol.dashboard.components.approval_changes:values",
+  "signature_hash": "647fcb7cbd50c053d3e1ec91394263316df8aa708a5c984304357769d1a87d74",
+  "source_hash": "4222f02370e1d235a4a906f81676fdaf8fc3a907aa4b7b5db079c4306f299505",
+  "spec_id": "S005",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:20:19.084388Z"
+}

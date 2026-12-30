@@ -1,0 +1,18 @@
+{
+  "ast_hash": "54a178ae12de3501665f70c67c2b718a8c3e4454958f0dcb3a18ccca3900e333",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B749",
+  "kind": "section",
+  "language": "toml",
+  "line_end": 29,
+  "line_start": 27,
+  "path": "pyproject.toml",
+  "qualified_name": "project.optional-dependencies.ui",
+  "signature_hash": "d31bc9b6509471c76804376bb2f93c2adebec045e364c77759a32c9eadc1a1de",
+  "source_hash": "84f5190562ba56934a9312b9d2454a5778847465849c362e36165aa402f1bbf4",
+  "spec_id": "S007",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:20:18.846487Z"
+}

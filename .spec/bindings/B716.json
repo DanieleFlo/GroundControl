@@ -1,0 +1,18 @@
+{
+  "ast_hash": "2f5e1281a881911d43767380a5c1e964d05f1403c096d8f0f0038ac31fa99161",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B716",
+  "kind": "values",
+  "language": "python",
+  "line_end": 22,
+  "line_start": 19,
+  "path": "src/groundcontrol/services/skill_library.py",
+  "qualified_name": "groundcontrol.services.skill_library:values",
+  "signature_hash": "f3c4e07178cbaa2ce69905e8f6e24367aa1395af01b9a709888ffbc3a9774e1d",
+  "source_hash": "53f40138fb30d13689d2975de145abcad3d1d7505fad92a964c2ebae51722a74",
+  "spec_id": "S063",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:20:19.634786Z"
+}

@@ -1,0 +1,18 @@
+{
+  "ast_hash": "db823b7ba8f48ff0242380deebe3584718421eca0bf7673934da1cc096f15a5a",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B643",
+  "kind": "value",
+  "language": "python",
+  "line_end": 15,
+  "line_start": 15,
+  "path": "src/groundcontrol/config/project/embedding.py",
+  "qualified_name": "groundcontrol.config.project.embedding.CHUNK_SIZE",
+  "signature_hash": "c97a20ce058b999394b5fd76bc2f070d54a9a917ee02c17696a379ddf2f7e681",
+  "source_hash": "ced1840b6d3b633780555d81d3df060c643291b1a4dfcb998847e65924aab5aa",
+  "spec_id": "S009",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:20:19.036867Z"
+}

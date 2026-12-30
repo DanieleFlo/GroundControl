@@ -1,0 +1,18 @@
+{
+  "ast_hash": "b22ecf6c95bf98d33ee4156200df0b86aaf13b7664677cc72d078f0700b39482",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B649",
+  "kind": "values",
+  "language": "python",
+  "line_end": 32,
+  "line_start": 32,
+  "path": "src/groundcontrol/dashboard/app.py",
+  "qualified_name": "groundcontrol.dashboard.app:values",
+  "signature_hash": "dd1f56e24da01ceda07bcea006a8f5b359bdc4c0b99bdab91f3ebeb1f56b8a45",
+  "source_hash": "3834a9153bcaed6170211b8f9bc0e5642b220111c05e22bd75946129cadec9f7",
+  "spec_id": "S007",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:20:19.064972Z"
+}

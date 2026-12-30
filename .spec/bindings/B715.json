@@ -1,0 +1,18 @@
+{
+  "ast_hash": "f0d1257b8210b07dd772a86431dbb7ea796be90e5de376a6a1ee407f7c01678b",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B715",
+  "kind": "values",
+  "language": "python",
+  "line_end": 21,
+  "line_start": 14,
+  "path": "src/groundcontrol/services/skill_import.py",
+  "qualified_name": "groundcontrol.services.skill_import:values",
+  "signature_hash": "588dc072275bb6fe87e51b007f8cede1b37ae0889fab211157adaf2483406f8d",
+  "source_hash": "b1c99d770f31d307d411f35614170978861aa3ae5ba4f0d17419a94b2003b2df",
+  "spec_id": "S063",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:20:19.625955Z"
+}

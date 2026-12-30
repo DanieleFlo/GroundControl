@@ -1,0 +1,18 @@
+{
+  "ast_hash": "f2445245bad88c6a8a18128d37a9696a0804b2a10ccd9771b97c44bc467f91f3",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B602",
+  "kind": "values",
+  "language": "python",
+  "line_end": 13,
+  "line_start": 11,
+  "path": "src/groundcontrol/cli/commands/approvals.py",
+  "qualified_name": "groundcontrol.cli.commands.approvals:values",
+  "signature_hash": "f16370dadcdd3d20cdffad456e8271f69cb74198c26d8aae6135b848ec438010",
+  "source_hash": "9218a0b7cf45f8fcf67746006c7143f458cd31f7790909cb0c1057b893a399bf",
+  "spec_id": "S006",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:20:18.892760Z"
+}

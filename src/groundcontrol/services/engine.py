@@ -55,6 +55,7 @@ from groundcontrol.retrieval.semantic import EmbeddingProvider, RAGService
 from groundcontrol.services.activity import ActivityService
 from groundcontrol.services.approvals import CONFLICT, ApprovalService
 from groundcontrol.services.audits import AuditReminderService
+from groundcontrol.services.behavior import BehaviorService
 from groundcontrol.services.binding import BindingService
 from groundcontrol.services.compiler import SpecCompiler
 from groundcontrol.services.complexity import complexity_report, set_complexity_limit
@@ -106,6 +107,7 @@ class GroundControlEngine:
         self.bindings = BindingService(self.repo)
         self.approvals = ApprovalService(self.repo)
         self.exclusions = ExclusionService(self.repo, self.approvals)
+        self.behavior = BehaviorService(self.repo, self.bindings, self.exclusions)
         self.rag = RAGService(self.repo, provider=embedding_provider, wait_for_model=wait_for_model)
         self.neighbors = NeighborService(self.repo, self.rag)
         self.reviews = ReviewService(self.repo, self.neighbors)
@@ -136,6 +138,7 @@ class GroundControlEngine:
             tracked_specs_provider=self.todos.tracked_spec_ids,
             run_listener=self.audits.after_run,
             review_diagnostics=self.reviews.diagnostics,
+            behavior_diagnostics=self.behavior.diagnostics,
         )
         self.flows = ProjectFlowService(self.repo, self.graph, self.bindings, self.approvals)
         self._wire_approval_handlers()
@@ -1290,6 +1293,7 @@ class GroundControlEngine:
     def _coverage_report(self, st: dict[str, Any]) -> dict[str, Any]:
         cfg = self.get_config()
         code_cov = self.bindings.coverage_summary()
+        behavior = self.behavior.summary()
         nodes = self.list_nodes()
         edges = self.list_edges()
 
@@ -1320,12 +1324,14 @@ class GroundControlEngine:
             and code_cov["missing_bindings"] == 0
             and not spec_g["ungrounded_specs"]
             and not formal_g["ungrounded_formal"]
+            and not (behavior["required"] and (behavior["missing"] or behavior["undecided"]))
         )
         return {
             "snapshot": st["current_snapshot"],
             "is_verified": st["is_verified"],
             "overall_ok": overall_ok,
             "code": code_cov,
+            "behavior": behavior,
             "spec_grounding": spec_g,
             "formal": {
                 "lean_configured": self.repo.has_lakefile(),
@@ -1355,10 +1361,10 @@ class GroundControlEngine:
                 ),
             }
             for sym in cov["uncovered_symbols"]
-        ]
+        ] + self.behavior.summary()["missing_links"]
 
     def bind_module(self, spec_id: str, rel_path: str) -> list[BindingRecord]:
-        """Bulk-bind all uncovered public Python symbols in `rel_path` to `spec_id` (APR-003)."""
+        """Bulk-bind the uncovered public Python symbols and the values in `rel_path` to `spec_id` (APR-003)."""
         if self.get_node(spec_id) is None:
             raise ValueError(f"Specification '{spec_id}' not found.")
         target = self.repo.resolve_project_path(rel_path)
@@ -1375,7 +1381,7 @@ class GroundControlEngine:
         inline_info = parse_inline_directives(norm_rel, source)
         rules = self.exclusions.list_rules()
         for sym in self.bindings.discover_file_symbols(norm_rel):
-            if sym["name"].startswith("_") or sym["kind"] not in ("function", "class"):
+            if sym["name"].startswith("_") or sym["kind"] not in ("function", "class", "values"):
                 continue
             if (
                 self.exclusions.match_symbol_exclusion(

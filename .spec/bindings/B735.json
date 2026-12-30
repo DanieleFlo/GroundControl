@@ -1,0 +1,18 @@
+{
+  "ast_hash": "aeed30e914626af46baf9f852dfcee23daab2bf2b1fcb294761da9a947ee7d20",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B735",
+  "kind": "file",
+  "language": "md",
+  "line_end": 56,
+  "line_start": 1,
+  "path": "src/groundcontrol/services/templates/skills/groundcontrol-architecture/SKILL.md",
+  "qualified_name": "src/groundcontrol/services/templates/skills/groundcontrol-architecture/SKILL.md",
+  "signature_hash": "999134f47eac045eb41eb8615feb7de0cc908550cea111fec71e5d6e047b07da",
+  "source_hash": "5169d8b30502315694c44a4f000880bb3a1196a2e967dcc1215e41b84eac7747",
+  "spec_id": "S028",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:20:19.679930Z"
+}

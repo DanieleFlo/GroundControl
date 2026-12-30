@@ -36,7 +36,7 @@ inductive Setting where
   | projectName | description | docsDir | formalDir | manageAgentsMd | schemaVersion
   | requireLean | requireSddSchema | requireTodoTraceability | requireNeighborReview
   | complexityLimit | testing
-  | requiredCoveragePaths | requiredCoverageExtensions
+  | requiredCoveragePaths | requiredCoverageExtensions | requireBehaviorCoverage
   | defaultPolicy | approvalModes | exclusions
   | embedding
   deriving DecidableEq, Repr
@@ -49,7 +49,8 @@ def Page.settings : Page → List Setting
                  .flowPromptSync, .flowPromptCreate, .flowPromptModify]
   | .general => [.projectName, .description, .docsDir, .formalDir, .manageAgentsMd, .schemaVersion]
   | .verification => [.requireLean, .requireSddSchema, .requireTodoTraceability, .requireNeighborReview,
-                      .complexityLimit, .testing, .requiredCoveragePaths, .requiredCoverageExtensions]
+                      .complexityLimit, .testing, .requiredCoveragePaths, .requiredCoverageExtensions,
+                      .requireBehaviorCoverage]
   | .governance => [.defaultPolicy, .approvalModes, .exclusions]
   | .semantic => [.embedding]
 
@@ -67,7 +68,8 @@ def Setting.page : Setting → Page
   | .projectName | .description | .docsDir | .formalDir | .manageAgentsMd | .schemaVersion => .general
   | .requireLean | .requireSddSchema | .requireTodoTraceability | .requireNeighborReview
   | .complexityLimit => .verification
-  | .testing | .requiredCoveragePaths | .requiredCoverageExtensions => .verification
+  | .testing | .requiredCoveragePaths | .requiredCoverageExtensions
+  | .requireBehaviorCoverage => .verification
   | .defaultPolicy | .approvalModes | .exclusions => .governance
   | .embedding => .semantic
 

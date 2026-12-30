@@ -24,7 +24,7 @@ _PREVIEW_PAGE_SIZE = 15
 
 _KIND_OPTIONS = {
     ExclusionKind.path_glob.value: "File / Directory Glob (path_glob)",
-    ExclusionKind.symbol_pattern.value: "Python Symbol Wildcard (symbol_pattern)",
+    ExclusionKind.symbol_pattern.value: "Symbol, Value or Section Wildcard (symbol_pattern)",
     ExclusionKind.code_region.value: "Line Range (code_region)",
 }
 
@@ -60,7 +60,7 @@ def register_exclusions_page() -> None:
                 with ui.column().classes("gap-0"):
                     ui.label("Exclusions & Ignore Rules").classes("text-2xl font-bold gc-heading")
                     ui.label(
-                        "Manage ignored files, Python symbols, line regions, and inline `# groundcontrol: ignore` directives."
+                        "Manage ignored files, symbols, values, line regions, and inline `# groundcontrol: ignore` directives."
                     ).classes("text-xs gc-muted")
             preview_heading("Coverage overview", "/bindings", destination="Code Bindings & Coverage")
             kpi_box = ui.element("div").classes("gc-kpi-grid")

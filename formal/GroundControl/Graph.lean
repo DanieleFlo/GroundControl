@@ -16,7 +16,7 @@ Formal models and proofs for the GroundControl specification graph:
 
 ## Module Connections
 - Imports: `GroundControl.Core` (`FM001`)
-- Formalizes: `S003`, `S004`, `S014`, `S023`, `S069`
+- Formalizes: `S003`, `S004`, `S014`, `S023`, `S069`, `S076`
 - Conformance tests: `tests/test_lean_conformance.py` (`T001`)
 -/
 
@@ -348,5 +348,68 @@ theorem multilang_binding_grounding_and_optin_sound
     simp [bindingLockValid, hNe]
   · simp [extensionRequiresCoverage]
   · simp [extensionRequiresCoverage]
+
+/-! ## Behavior Inputs Beyond Code (`S076`) -/
+
+/-- The one answer that each project file gets. -/
+inductive FileAnswer where
+  | linked
+  | notBehavior
+  | missing
+  | undecided
+  deriving DecidableEq, Repr
+
+/-- What is known about a file: a reason to leave it out, a complete link, a known kind of input. -/
+structure FileFacts where
+  leftOut : Bool
+  isLinked : Bool
+  knownInput : Bool
+
+/-- A reason to leave a file out comes first, then its link, then the known kinds. -/
+def answerFile (f : FileFacts) : FileAnswer :=
+  if f.leftOut then .notBehavior
+  else if f.isLinked then .linked
+  else if f.knownInput then .missing
+  else .undecided
+
+def countAnswer (a : FileAnswer) (files : List FileFacts) : Nat :=
+  (files.filter (fun f => decide (answerFile f = a))).length
+
+/-- A behavior check passes when it is off, or when no file is missing or undecided. -/
+def behaviorCheckPasses (required : Bool) (files : List FileFacts) : Bool :=
+  !required || (countAnswer .missing files == 0 && countAnswer .undecided files == 0)
+
+theorem countAnswer_cons (a : FileAnswer) (f : FileFacts) (fs : List FileFacts) :
+    countAnswer a (f :: fs) = (if answerFile f = a then 1 else 0) + countAnswer a fs := by
+  unfold countAnswer
+  by_cases h : answerFile f = a
+  · simp [h]; omega
+  · simp [h]
+
+theorem answers_sum (files : List FileFacts) :
+    countAnswer .linked files + countAnswer .notBehavior files +
+      countAnswer .missing files + countAnswer .undecided files = files.length := by
+  induction files with
+  | nil => rfl
+  | cons f fs ih =>
+    simp only [countAnswer_cons, List.length_cons]
+    cases h : answerFile f <;> simp <;> omega
+
+/-- `THM111` (`S076`): every file has one answer, the four counts add up to the files found,
+    a file without a link or a reason never counts as linked, and a project that does not
+    ask for the check never fails it. -/
+theorem behavior_files_fully_accounted (files : List FileFacts) (f : FileFacts) :
+    (countAnswer .linked files + countAnswer .notBehavior files +
+      countAnswer .missing files + countAnswer .undecided files = files.length) ∧
+    (answerFile f = .linked → f.isLinked = true ∧ f.leftOut = false) ∧
+    (f.leftOut = false → f.isLinked = false → f.knownInput = false →
+      answerFile f = .undecided) ∧
+    behaviorCheckPasses false files = true := by
+  refine ⟨answers_sum files, ?_, ?_, ?_⟩
+  · cases f with
+    | mk l i k => cases l <;> cases i <;> cases k <;> simp [answerFile]
+  · intro h1 h2 h3
+    simp [answerFile, h1, h2, h3]
+  · simp [behaviorCheckPasses]
 
 end GroundControl.Graph

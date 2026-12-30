@@ -14,6 +14,7 @@ from groundcontrol.ir.models import EdgeType, NodeStatus, SpecNode
 from groundcontrol.ir.spec_schema import SPEC_STRICT_KINDS
 from groundcontrol.retrieval.semantic import RAGService
 from groundcontrol.retrieval.text_vectors import TextVectors
+from groundcontrol.services.config_files import place_of, share_place
 from groundcontrol.storage.repository import SpecRepository
 
 _LINKS = (EdgeType.parent_of, EdgeType.refines, EdgeType.constrains, EdgeType.depends_on)
@@ -29,6 +30,7 @@ class Candidate:
     payload: dict[str, Any]
     id: str | None = None
     linked_ids: frozenset[str] = field(default_factory=frozenset)
+    # Files, or sections of TOML and JSON files, as `place_of` names them.
     paths: frozenset[str] = field(default_factory=frozenset)
 
 
@@ -87,7 +89,7 @@ class NeighborService:
         self, node: SpecNode, *, linked_ids: Iterable[str] = (), paths: Iterable[str] = ()
     ) -> Candidate:
         """Describe a specification, with the links and files that it is going to have."""
-        bound = {b.path for b in self.repo.list_bindings() if b.spec_id == node.id}
+        bound = {place_of(b.path, b.qualified_name) for b in self.repo.list_bindings() if b.spec_id == node.id}
         return Candidate(
             title=node.title,
             payload=node.payload,
@@ -121,8 +123,10 @@ class NeighborService:
     def _sharing_code(self, candidate: Candidate) -> dict[str, str]:
         found: dict[str, str] = {}
         for binding in sorted(self.repo.list_bindings(), key=lambda binding: binding.path):
-            if binding.path in candidate.paths:
-                found.setdefault(binding.spec_id, f"bound to the same file, {binding.path}")
+            place = place_of(binding.path, binding.qualified_name)
+            if any(share_place(place, path) for path in candidate.paths):
+                what = "section" if "#" in place else "file"
+                found.setdefault(binding.spec_id, f"bound to the same {what}, {place}")
         return found
 
     def find(self, candidate: Candidate, *, by_meaning: bool = True, limit: int | None = None) -> Neighbors:

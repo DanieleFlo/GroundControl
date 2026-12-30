@@ -1,0 +1,18 @@
+{
+  "ast_hash": "94f304112a89b6c9a045405f88c1ae5348388a658162f1a79b121470d17e3f08",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B706",
+  "kind": "values",
+  "language": "python",
+  "line_end": 12,
+  "line_start": 11,
+  "path": "src/groundcontrol/services/levels.py",
+  "qualified_name": "groundcontrol.services.levels:values",
+  "signature_hash": "9b5156cd87ce357e2c048ab7bf686b3e8f63e53a3dc5bd8668f0dd1ec6a24f45",
+  "source_hash": "b7ff6f7d104fe1143489864d1ca4e9bc0d8120b7dbf24eabb690468f05a35078",
+  "spec_id": "S023",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:20:19.566114Z"
+}

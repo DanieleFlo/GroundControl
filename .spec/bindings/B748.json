@@ -1,0 +1,18 @@
+{
+  "ast_hash": "c0347fba5c6077c9e4eca1cbc6c5a8d5fc47956c90ae517aabafca0c430d3f7b",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B748",
+  "kind": "section",
+  "language": "toml",
+  "line_end": 3,
+  "line_start": 1,
+  "path": "pyproject.toml",
+  "qualified_name": "build-system",
+  "signature_hash": "3fe5f9fc825691e4b5ec10fb907532948f79de08346484fc5e696ede8393fdc8",
+  "source_hash": "83a9452a2c7c4c1c1d5338aa1a7fee8df8b861325f30acdaed914a08fc6b226e",
+  "spec_id": "S028",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:20:18.844773Z"
+}

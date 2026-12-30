@@ -1,0 +1,18 @@
+{
+  "ast_hash": "5b24d1a4e9fc07a95d7d2c280c49514e0bd4069bbb2753429eccd497770c27ba",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B675",
+  "kind": "values",
+  "language": "python",
+  "line_end": 31,
+  "line_start": 8,
+  "path": "src/groundcontrol/dashboard/skeleton.py",
+  "qualified_name": "groundcontrol.dashboard.skeleton:values",
+  "signature_hash": "ac4802236edc23c42078b9975013c1af85c6f13faab4f88e5a811a70524633d3",
+  "source_hash": "be2a5a5e12e01b03ecd7cd0e1fad7f83922011686193b45b4bcf8f1900e7d12a",
+  "spec_id": "S032",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:20:19.236957Z"
+}

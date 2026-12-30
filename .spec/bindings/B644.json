@@ -1,0 +1,18 @@
+{
+  "ast_hash": "1c1389fa0cc1f2d6e370ec76940cae7ed042c2d73be04df8997e94046ea55049",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B644",
+  "kind": "value",
+  "language": "python",
+  "line_end": 16,
+  "line_start": 16,
+  "path": "src/groundcontrol/config/project/embedding.py",
+  "qualified_name": "groundcontrol.config.project.embedding.CHUNK_OVERLAP",
+  "signature_hash": "f2808d987dafef14010233bad39579c43026fc54c30a73ab21cd078eefe2e2d0",
+  "source_hash": "848467f2964b558fb72a55892628cc0fab2fb02f00b92ce36fe8358f9af4d52c",
+  "spec_id": "S009",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:20:19.038662Z"
+}

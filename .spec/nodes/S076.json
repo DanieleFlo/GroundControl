@@ -1,0 +1,133 @@
+{
+  "created_at": "2026-12-30T18:53:03.928093Z",
+  "history": [],
+  "id": "S076",
+  "kind": "contract",
+  "payload": {
+    "acceptance_criteria": [],
+    "assumptions": [],
+    "constraints": [
+      "No file of the project is executed or imported to find or read its behavior inputs."
+    ],
+    "errors": [
+      "E501: behavior input without a link",
+      "E510: file without an answer",
+      "E205: value or section not found, or file that cannot be parsed"
+    ],
+    "inputs": [],
+    "intent": "Link to specifications everything in the repository that can change what the software does, not only its functions and classes, and show the files that nobody has linked yet.",
+    "notes": {},
+    "out_of_scope": [
+      "Values that live outside the repository, such as the environment of a server.",
+      "Sections of YAML and of other formats, which are linked as whole files.",
+      "The records in `.spec/`, which are already part of every verified snapshot.",
+      "Asking for tests to run again, which S030 already does for test settings and locks."
+    ],
+    "outputs": [],
+    "postconditions": [],
+    "preconditions": [],
+    "requirements": [
+      {
+        "id": "REQ-01",
+        "pattern": "ubiquitous",
+        "statement": "A behavior input SHALL be a file of the project, or a part of it, whose change can alter what the software does even if no function or class changes: values and statements that run when a Python module loads, package and build settings, dependency locks, container files, database migrations, and text or data files that the program loads or installs."
+      },
+      {
+        "id": "REQ-02",
+        "pattern": "event_driven",
+        "statement": "WHEN `spec bind` targets a Python module, the system SHALL also resolve one unit named `<module>:values`, with every statement that runs when the module loads except imports, definitions, docstrings and `__all__`, and each single named value as `<module>.<NAME>`. Bindings to functions, methods and classes SHALL keep their fingerprints and MUST win over a value with the same name."
+      },
+      {
+        "id": "REQ-03",
+        "pattern": "event_driven",
+        "statement": "WHEN `spec bind` targets a TOML or JSON file, the system SHALL resolve the whole file or one section by its dotted key, and SHALL compute every fingerprint from the parsed values, so that comments, spaces and the order of keys change nothing."
+      },
+      {
+        "id": "REQ-04",
+        "pattern": "event_driven",
+        "statement": "WHEN `spec bind` targets any other text file without a reader of its own, the system SHALL resolve it as a whole file."
+      },
+      {
+        "id": "REQ-05",
+        "pattern": "unwanted",
+        "statement": "IF a file holds secrets, such as `.env` or a private key, THEN the system MUST NOT bind, hash, preview or read it, and SHALL say to link the example file or the code that reads the variable."
+      },
+      {
+        "id": "REQ-06",
+        "pattern": "ubiquitous",
+        "statement": "The system SHALL give every project file outside `.spec/` exactly one answer: linked, not behavior with a reason, missing a link, or undecided. The four counts SHALL add up to the files found, and a missing or undecided file MUST NOT count as linked."
+      },
+      {
+        "id": "REQ-07",
+        "pattern": "ubiquitous",
+        "statement": "Documentation, licenses, images, tests, formal proofs and installed agent skills SHALL be not behavior without a rule. An exclusion rule of S026 SHALL make a file, a value or a section not behavior with its reason. A file that matches no known case SHALL be undecided."
+      },
+      {
+        "id": "REQ-08",
+        "pattern": "ubiquitous",
+        "statement": "A module SHALL be linked when its unit is bound or when each of its values is bound. A TOML or JSON file SHALL be linked when the whole file is bound or when each of its sections is, directly or through its own sections."
+      },
+      {
+        "id": "REQ-09",
+        "pattern": "state_driven",
+        "statement": "WHILE the project setting `require_behavior_coverage` is on, `spec inspect` and `spec run` SHALL fail with E501 for a behavior input without a link and with E510 for an undecided file. WHILE it is off, the same list SHALL only be reported. It SHALL be off in a project that has never set it."
+      },
+      {
+        "id": "REQ-10",
+        "pattern": "ubiquitous",
+        "statement": "`spec coverage` SHALL report behavior inputs apart from the other dimensions, with a ready `spec bind` command for each missing link."
+      }
+    ],
+    "scenarios": [
+      {
+        "and_also": [],
+        "given": "a verified project where `defaults.py` holds only `LIMIT = 5`, linked to a specification",
+        "name": "Limit in a module with only constants",
+        "then": "the verification is out of date and that specification is reported as changed",
+        "when": "the limit becomes 500"
+      },
+      {
+        "and_also": [
+          "a new comment in the file reports neither"
+        ],
+        "given": "two specifications linked to `project.scripts` and to `tool.shop` in `pyproject.toml`",
+        "name": "One section of a shared file",
+        "then": "only the second specification is reported",
+        "when": "a value under `tool.shop` changes"
+      },
+      {
+        "and_also": [],
+        "given": "a verified project with the setting on",
+        "name": "File that nobody thought of",
+        "then": "`spec run` fails with E510 and offers to link it or to exclude it with a reason",
+        "when": "a file `rules.dat` of an unknown kind is added"
+      },
+      {
+        "and_also": [],
+        "given": "a project with a `.env` file",
+        "name": "Secrets",
+        "then": "the command refuses without reading the file",
+        "when": "somebody tries to bind it"
+      },
+      {
+        "and_also": [],
+        "given": "a project of an earlier version with constants and a `pyproject.toml`",
+        "name": "Existing project",
+        "then": "no new error appears",
+        "when": "it is opened and verified"
+      }
+    ],
+    "spec_schema": "sdd-v1"
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "groundcontrol.behavior",
+  "status": "active",
+  "title": "Behavior Inputs Beyond Code",
+  "updated_at": "2026-12-30T18:53:03.928102Z"
+}

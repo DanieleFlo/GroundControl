@@ -12,11 +12,13 @@ import threading
 import time
 from collections.abc import Iterator
 from contextlib import closing, contextmanager
+from functools import lru_cache
 from pathlib import Path
 from typing import Any, TypeVar
 
 from pydantic import BaseModel
 
+from groundcontrol.config.project.behavior import holds_secrets
 from groundcontrol.ir.flows import ProjectFlowRecord
 from groundcontrol.ir.models import (
     ApprovalRequest,
@@ -52,6 +54,13 @@ _BINDING_OBSERVED_FIELDS = (
     "line_end",
     "candidates",
 )
+
+
+@lru_cache(maxsize=8)
+def _bound_files(folder: Path, _state: str) -> tuple[str, ...]:
+    """Read which files the bindings name, only when a binding has changed."""
+    found = {json.loads(path.read_text(encoding="utf-8")).get("path", "") for path in folder.glob("*.json")}
+    return tuple(sorted(path for path in found if path and not holds_secrets(path)))
 
 
 class SpecRepository:
@@ -637,6 +646,8 @@ class SpecRepository:
         seen_paths: set[Path] = set()
         for binding in self.list_bindings():
             target = self.resolve_project_path(binding.path)
+            if holds_secrets(binding.path):
+                continue
             if target is not None and target.is_file() and target not in seen_paths:
                 seen_paths.add(target)
                 hasher.update(f"src:{binding.path}:".encode())
@@ -648,18 +659,33 @@ class SpecRepository:
 
         return hasher.hexdigest()[:12]
 
+    def _source_files(self, bindings_state: str) -> list[Path]:
+        """List the files under the required folders, and those that a binding names elsewhere."""
+        found: set[Path] = set()
+        for name in self.load_config().required_coverage_paths:
+            folder = self.resolve_project_path(name)
+            if folder is not None and folder.exists():
+                files = [folder] if folder.is_file() else folder.rglob("*")
+                found.update(f for f in files if f.suffix != ".pyc" and f.is_file())
+        targets = map(self.resolve_project_path, _bound_files(self.spec_dir / "bindings", bindings_state))
+        found.update(target for target in targets if target and target.is_file())
+        return sorted(found)
+
     def compute_state_token(self) -> str:
         """Lightweight stat-only change token for UI live-sync (.spec/, Lean, docs, source, index)."""
         hasher = hashlib.sha256()
         if not self.spec_dir.is_dir():
             return "uninitialized"
+        bindings_state = ""
         for col in self.COLLECTIONS:
             folder = self.spec_dir / col
             if not folder.is_dir():
                 continue
-            for path in sorted(folder.glob("*.json")):
-                st = path.stat()
-                hasher.update(f"{col}/{path.name}:{st.st_mtime_ns}:{st.st_size};".encode())
+            stats = ((path.name, path.stat()) for path in sorted(folder.glob("*.json")))
+            state = "".join(f"{col}/{name}:{st.st_mtime_ns}:{st.st_size};" for name, st in stats)
+            hasher.update(state.encode())
+            if col == "bindings":
+                bindings_state = state
         for fname in ("config.json", "spec.lock"):
             f = self.spec_dir / fname
             if f.is_file():
@@ -671,7 +697,7 @@ class SpecRepository:
                 st = cf.stat()
                 hasher.update(f"cache/{cache_name}:{st.st_mtime_ns}:{st.st_size};".encode())
 
-        # Track Lean 4 sources, docs/wiki markdown, and Python files under required_coverage_paths
+        # Track Lean 4 sources, docs/wiki markdown, bound files, and sources under required_coverage_paths
         for lean_file in self.list_formal_files():
             st = lean_file.stat()
             hasher.update(
@@ -687,16 +713,9 @@ class SpecRepository:
                 hasher.update(
                     f"doc:{self.relative_posix(md_file)}:{st.st_mtime_ns}:{st.st_size};".encode()
                 )
-        for rel_dir in self.load_config().required_coverage_paths:
-            folder = self.resolve_project_path(rel_dir)
-            if folder is None or not folder.exists():
-                continue
-            py_files = [folder] if folder.is_file() else sorted(folder.rglob("*.py"))
-            for py_file in py_files:
-                st = py_file.stat()
-                hasher.update(
-                    f"py:{self.relative_posix(py_file)}:{st.st_mtime_ns}:{st.st_size};".encode()
-                )
+        for source in self._source_files(bindings_state):
+            st = source.stat()
+            hasher.update(f"src:{self.relative_posix(source)}:{st.st_mtime_ns}:{st.st_size};".encode())
         for local_db in ("todos/todos.sqlite3", "todos/todos.sqlite3-wal", "audits/audits.sqlite3"):
             db_file = self.spec_dir / local_db
             if db_file.is_file():

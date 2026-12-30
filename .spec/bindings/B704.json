@@ -1,0 +1,18 @@
+{
+  "ast_hash": "77b6140c8d7cd776e4ba8636765cc82f1349894e94395c80487a0e9c5abc5fa0",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B704",
+  "kind": "values",
+  "language": "python",
+  "line_end": 27,
+  "line_start": 23,
+  "path": "src/groundcontrol/services/instructions.py",
+  "qualified_name": "groundcontrol.services.instructions:values",
+  "signature_hash": "9310bfc90f4e4e0862a1e40c24a4cdb735bbc16c4f277014fb3440b1a7e43851",
+  "source_hash": "fb41f801ce2992b5f1f0623013baec9046dcd467911f8d5e53e4e7d4c65f6d93",
+  "spec_id": "S019",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:20:19.558470Z"
+}

@@ -1,0 +1,18 @@
+{
+  "ast_hash": "c8dafba7bed157b563de6673169cecc7f1bb93c3971ea14b9d221cbdea81ab1a",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B626",
+  "kind": "value",
+  "language": "python",
+  "line_end": 7,
+  "line_start": 7,
+  "path": "src/groundcontrol/config/project/defaults.py",
+  "qualified_name": "groundcontrol.config.project.defaults.COVERAGE_EXTENSION",
+  "signature_hash": "52e58cbca1f8dc2ec4c52fee23b0cf6e8d3fa1763e0135b30cd5a2b2142409de",
+  "source_hash": "86a230a4189099e5a2a31800ab238e440576543e194ab5d7777910a2ec656925",
+  "spec_id": "S020",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:20:19.006950Z"
+}

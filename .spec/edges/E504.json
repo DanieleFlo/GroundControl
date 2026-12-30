@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-30T18:53:42.729604Z",
+  "id": "E504",
+  "origin": "declared",
+  "reason": "S076 introduces links to sections of TOML and JSON files. This change makes the comparison use the same sections.",
+  "revision": 1,
+  "source": "S075",
+  "target": "S076",
+  "type": "depends_on"
+}
