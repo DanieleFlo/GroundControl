@@ -1,0 +1,80 @@
+{
+  "answers": [
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "cc929dd131f690ef77862180cc0a9eef7f785b04cb618a99fba742204cc7262b",
+      "neighbor_id": "S075",
+      "note": "Says how a review of S075 is repeated. The first delivery in full, the verdicts and the rule that only present texts count stay as S075 defines.",
+      "verdict": "refines"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "97a2bac1413454fd482c3d19f770d39fc98308061614c6645a94caabb513a0ab",
+      "neighbor_id": "S005",
+      "note": "S005 is about the request that the user decides. A conflict kept from a partial answer still reaches it with all the verdicts.",
+      "verdict": "distinct"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "edc0430bd21e6b1fda5b6311f7839112bb8397b70b4b92d33c11656f319e8910",
+      "neighbor_id": "S006",
+      "note": "The shared approval queue. Repeating a comparison creates no request by itself.",
+      "verdict": "distinct"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "23b4f6ee0ae8553daa05f6acd24c2d1a65968292fa02a584893864a881b82b00",
+      "neighbor_id": "S072",
+      "note": "Pages of the settings. No setting is added here.",
+      "verdict": "distinct"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "1e24239c97213bb12d4c9af2601925d853f685bc871d8f163216808f5c094692",
+      "neighbor_id": "S019",
+      "note": "Storage and history of specifications. This one changes only what the author reads again.",
+      "verdict": "distinct"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "1cad35de3b0af5957c80d501b459f808c47f7c6ec2a1de4247e3f68d638802c4",
+      "neighbor_id": "S020",
+      "note": "The E507 of S020 now names the changed neighbors. The fields that S020 asks for are unchanged.",
+      "verdict": "depends"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "7351c1a2b89ad8425b5517b3ea1f705c9a8512e8c654709c0ab9a8b181ec3c52",
+      "neighbor_id": "S011",
+      "note": "Wiki pages. It also returns short lists before full texts, but for chapters and not for reviews.",
+      "verdict": "distinct"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "364f53e94ac90d7c6ea77733818b4ef1a6a2dc578bbcb664d8a8e8b381b23dcf",
+      "neighbor_id": "S034",
+      "note": "A checkpoint of the workflow for a new requirement, not the comparison with close texts.",
+      "verdict": "distinct"
+    }
+  ],
+  "approval_id": null,
+  "changing_ids": [],
+  "conflict_accepted": false,
+  "draft": false,
+  "earlier_text": null,
+  "held": null,
+  "id": "S078",
+  "instruction": "",
+  "schema_version": 1,
+  "spec_hash": "f71fa4a337a90e8d540b067f082631620e342e598988a55707c92de63a8c6787",
+  "text": null,
+  "updated_at": "2026-12-30T21:30:58.098858Z"
+}

@@ -169,13 +169,13 @@ def test_a_changed_neighbor_makes_the_review_out_of_date(shop):
     node = shop.get_node("S001")
     node.title = "Refunds SHALL need two receipts"
     shop.repo.save_node(node)
-    with pytest.raises(ValueError, match="have changed"):
-        decide(shop, "S002", S001="distinct")
-    assert shop.review_decisions.start("S002")["warnings"][0]["unanswered"] == ["S001"]
+    again = decide(shop, "S002", S001="distinct")
+    assert again["status"] == "review_required" and status(shop, "S002") == NodeStatus.draft
+    assert again["warnings"][0]["unanswered"] == again["warnings"][0]["changed_neighbors"] == ["S001"]
     decide(shop, "S002", S001="distinct")
     node.title = NEEDS
     shop.repo.save_node(node)
-    assert "changed after the review" in problems(shop)["S002"]
+    assert "neighbors that changed after the review: S001" in problems(shop)["S002"]
     assert shop.review_decisions.start("S002")["status"] == "review_required"
     decide(shop, "S002", S001="distinct")
     assert "S002" not in problems(shop) and shop.review_decisions.start("S002")["status"] == "reviewed"
@@ -283,6 +283,129 @@ def test_nothing_else_can_be_reviewed(shop):
             shop.review_decisions.start(sid)
     with pytest.raises(ValueError, match="not found"):
         shop.review_decisions.start("S099")
+
+
+# --- Only what changed is asked again (S078) ---
+
+
+@pytest.fixture
+def three(shop):
+    """S003 waits as a draft, with the neighbors S001 and S002."""
+    create(shop, "S002", "Refunds SHALL be fast")
+    decide(shop, "S002", S001="distinct")
+    create(shop, "S003", FREE)
+    return shop
+
+
+def retitle(engine, sid, title):
+    """Change a specification in a way that does not pass through a review."""
+    node = engine.get_node(sid)
+    node.title = title
+    engine.repo.save_node(node)
+
+
+def neighbors_in(warning):
+    return {neighbor["id"]: neighbor for neighbor in warning["neighbors"]}
+
+
+def test_answers_about_unchanged_neighbors_are_kept(three):
+    retitle(three, "S002", "Refunds SHALL be very fast")
+    warning = decide(three, "S003", S001="distinct", S002="depends")["warnings"][0]
+    assert warning["unanswered"] == warning["changed_neighbors"] == ["S002"]
+    shown = neighbors_in(warning)
+    assert shown["S002"]["title"] == "Refunds SHALL be very fast" and shown["S002"]["requirements"]
+    assert (shown["S002"]["earlier_verdict"], shown["S002"]["earlier_note"]) == ("depends", "Compared.")
+    assert shown["S001"]["verdict"] == "distinct" and "requirements" not in shown["S001"]
+    assert shown["S001"]["full_text"] == "spec get S001"
+    assert "changes_since_earlier_verdicts" not in warning
+    assert decide(three, "S003", S002="distinct")["status"] == "active"
+    review = three.repo.get_review("S003")
+    assert review.text is None and all(answer.earlier_verdict is None for answer in review.answers)
+
+
+def test_a_wrong_answer_records_nothing_when_a_neighbor_changed(three):
+    retitle(three, "S002", "Refunds SHALL be very fast")
+    with pytest.raises(ValueError, match="S009 is not a neighbor"):
+        decide(three, "S003", S001="distinct", S009="distinct")
+    assert not any(answer.verdict for answer in three.repo.get_review("S003").answers)
+
+
+def test_a_conflict_with_an_unchanged_neighbor_waits_for_the_other_answers(three):
+    retitle(three, "S002", "Refunds SHALL be very fast")
+    assert decide(three, "S003", S001="conflict")["status"] == "review_required"
+    assert not three.approvals.list_requests()
+    assert three.review_decisions.start("S003")["warnings"][0]["unanswered"] == ["S002"]
+    assert decide(three, "S003", S002="distinct")["status"] == "pending_approval"
+
+
+def test_a_changed_neighbor_that_is_no_longer_close_needs_no_answer(three):
+    node = three.get_node("S002")
+    node.title, node.payload = "zzz", {"intent": "qqq"}
+    three.repo.save_node(node)
+    assert decide(three, "S003", S001="distinct")["status"] == "active"
+
+
+def test_a_changed_text_shows_the_earlier_verdicts_and_needs_new_ones(shop):
+    create(shop, "S002", FREE)
+    decide(shop, "S002", S001="distinct")
+    warning = restate(shop, "S002", "Refunds SHALL be free")["warnings"][0]
+    shown = neighbors_in(warning)["S001"]
+    assert warning["unanswered"] == ["S001"] and shown["earlier_verdict"] == "distinct"
+    assert shown["requirements"]  # The earlier review is over, so the whole text is delivered again.
+    changes = warning["changes_since_earlier_verdicts"]
+    assert changes["title"] == {"before": FREE, "after": "Refunds SHALL be free"}
+    assert [item["statement"] for item in changes["requirements"]["before"]] == [FREE]
+    # A second edit is still compared with the text that the verdicts were about.
+    warning = restate(shop, "S002", "Refunds SHALL cost nothing")["warnings"][0]
+    assert warning["changes_since_earlier_verdicts"]["title"]["before"] == FREE
+    assert neighbors_in(warning)["S001"]["earlier_verdict"] == "distinct"
+    with pytest.raises(ValueError, match="No answer about S001"):
+        shop.review_decisions.answer("S002", [])
+    assert decide(shop, "S002", S001="distinct")["status"] == "pending_approval"
+
+
+def test_a_held_text_that_is_applied_leaves_no_copy_in_its_review(shop):
+    create(shop, "S002", FREE)
+    decide(shop, "S002", S001="distinct")
+    shop.update_node("S002", {"title": "Free refunds"})
+    assert decide(shop, "S002", S001="distinct")["status"] == "applied"
+    review = shop.repo.get_review("S002")
+    assert review.text is None and review.earlier_text is None
+
+
+def test_an_edit_between_two_partial_answers_keeps_the_first_comparison(three):
+    decide(three, "S003", S001="distinct", S002="distinct")
+    three.update_node("S003", {"title": "Free refunds"})
+    retitle(three, "S002", "Refunds SHALL be very fast")
+    decide(three, "S003", S001="distinct")
+    warning = three.update_node("S003", {"title": "Refunds for nothing"})["warnings"][0]
+    assert warning["unanswered"] == ["S001", "S002"]
+    assert warning["changes_since_earlier_verdicts"]["title"] == {"before": FREE, "after": "Refunds for nothing"}
+
+
+def test_a_text_is_delivered_once_unless_the_author_asks_for_it(shop):
+    assert neighbors_in(create(shop, "S002", FREE)["warnings"][0])["S001"]["requirements"]
+    warning = restate(shop, "S002", "Refunds SHALL be free")["warnings"][0]
+    assert neighbors_in(warning)["S001"] == {
+        "id": "S001", "why": ["similar text"], "title": NEEDS, "full_text": "spec get S001",
+    }
+    assert cli(shop, "get", "S001")[0] == 0
+    assert "changes_since_earlier_verdicts" not in warning  # Nobody had answered about the first text.
+    assert neighbors_in(shop.review_decisions.start("S002")["warnings"][0])["S001"]["requirements"]
+
+
+def test_answers_for_an_earlier_text_say_which_one_changed(shop):
+    shop.repo.delete_review("S001")
+    with pytest.raises(ValueError, match="S001 were never delivered"):
+        decide(shop, "S001", S002="distinct")
+    create(shop, "S002", FREE)
+    retitle(shop, "S002", "Free refunds")
+    with pytest.raises(ValueError, match="S002 were delivered for an earlier text"):
+        decide(shop, "S002", S001="distinct")
+    shop.review_decisions.start("S002")
+    decide(shop, "S002", S001="distinct")
+    retitle(shop, "S002", FREE)
+    assert problems(shop)["S002"].endswith("S002 changed after the review.")
 
 
 # --- Conflicts, decided by the user ---

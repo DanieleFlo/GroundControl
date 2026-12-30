@@ -1,4 +1,4 @@
-"""Shows what an author and the user read about close specifications (S005, S075)."""
+"""Shows what an author and the user read about close specifications (S005, S075, S078)."""
 
 from __future__ import annotations
 
@@ -67,3 +67,8 @@ def render_neighbor_review(review: dict[str, Any]) -> None:
                     ui.label(_VERDICTS[answer["verdict"]]).classes("text-sm")
                 if answer["note"]:
                     render_text(answer["note"])
+                if answer["earlier_verdict"] and not answer["verdict"]:
+                    earlier = _VERDICTS[answer["earlier_verdict"]]
+                    ui.label(f"Before the last change: {earlier}. {answer['earlier_note']}").classes(
+                        "text-sm gc-muted"
+                    )

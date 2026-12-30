@@ -1,4 +1,4 @@
-"""Carries out what the author and the user decide about close specifications (S075, S005)."""
+"""Carries out what the author and the user decide about close specifications (S075, S078, S005)."""
 
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ from groundcontrol.ir.models import (
 )
 from groundcontrol.services.approvals import CONFLICT, ApprovalService
 from groundcontrol.services.neighbors import specification_text
-from groundcontrol.services.reviews import ReviewService, review_command
+from groundcontrol.services.reviews import ReviewService, review_command, text_hash
 from groundcontrol.services.specifications import SpecificationService
 from groundcontrol.storage.repository import SpecRepository
 
@@ -76,26 +76,46 @@ class ReviewDecisionService:
             return {"status": "reviewed", "id": spec_id}
         text = self._reviewed_text(review, node)
         found = self.reviews.neighbors.find(self.reviews.neighbors.candidate(text))
-        review = self.reviews.open(
-            text, found, draft=waiting and review.draft, held=review.held if waiting else None
+        review, warning = self.reviews.ask(
+            text,
+            found,
+            draft=waiting and review.draft,
+            held=review.held if waiting else None,
+            in_full=True,
         )
-        if self.reviews.is_settled(review):
-            return self._finish(review)
-        return {
-            "status": "review_required",
-            "id": spec_id,
-            "warnings": [self.reviews.warning(review, found)],
-        }
+        return self._go_on(review, node, warning)
+
+    def _go_on(self, review: NeighborReview, node: SpecNode, warning: dict[str, Any]) -> dict[str, Any]:
+        """Ask for the verdicts that are missing, or do what they say when there are all."""
+        if not review.is_answered:
+            return {"status": "review_required", "id": review.id, "warnings": [warning]}
+        return self._act_on(review, node)
 
     def answer(self, spec_id: str, answers: Iterable[NeighborAnswer]) -> dict[str, Any]:
         """Record the verdicts and do what they ask for."""
         node, review = self._node(spec_id), self.repo.get_review(spec_id)
         self._refuse_while_the_user_decides(review)
-        if review is None or not self.reviews.is_about(review, self._reviewed_text(review, node)):
-            raise ValueError(
-                f"The texts have changed or were never delivered. Run `spec node review {spec_id}` first."
-            )
-        review = self.reviews.answer(review, answers)
+        text = self._reviewed_text(review, node)
+        if review is None or review.spec_hash != text_hash(text):
+            problem = "were never delivered" if review is None else "were delivered for an earlier text"
+            raise ValueError(f"The neighbors of {spec_id} {problem}. Run `spec node review {spec_id}` first.")
+        if self.reviews.changed_neighbors(review):
+            return self._keep_the_valid_answers(review, node, text, list(answers))
+        return self._act_on(self.reviews.answer(review, answers), node)
+
+    def _keep_the_valid_answers(
+        self, review: NeighborReview, node: SpecNode, text: SpecNode, answers: list[NeighborAnswer]
+    ) -> dict[str, Any]:
+        """Record what was said about unchanged texts, and ask only about the others (S078)."""
+        self.reviews.record(review, answers)
+        self.repo.save_review(review)
+        found = self.reviews.neighbors.find(self.reviews.neighbors.candidate(text))
+        fresh = {answer.neighbor_id for answer in answers}
+        review, warning = self.reviews.ask(text, found, draft=review.draft, held=review.held, fresh=fresh)
+        return self._go_on(review, node, warning)
+
+    def _act_on(self, review: NeighborReview, node: SpecNode) -> dict[str, Any]:
+        """Do what a complete set of verdicts asks for."""
         if disputed := [a for a in review.answers if a.verdict == NeighborVerdict.conflict]:
             return self._ask_the_user(review, node, disputed)
         if copies := [a.neighbor_id for a in review.answers if a.verdict == NeighborVerdict.duplicate]:
@@ -132,6 +152,9 @@ class ReviewDecisionService:
         self._link(review)
         held, draft = review.held, review.draft
         review.held, review.draft, review.changing_ids, review.approval_id = None, False, [], None
+        review.earlier_text = None
+        if held is None:
+            review.text = None  # It is the saved text now.
         self.repo.save_review(review)
         if draft:
             node = self._node(review.id)
@@ -143,13 +166,17 @@ class ReviewDecisionService:
             return {"status": "reviewed", "id": review.id}
         if held.batch:
             return {"status": "reviewed", "id": review.id, "next": "Run the same `spec apply` again."}
-        return self.specs.update_node(
+        result = self.specs.update_node(
             review.id,
             held.patch,
             expected_revision=held.expected_revision,
             rationale=held.rationale,
             task_id=held.task_id,
         )
+        if result["status"] == "applied":
+            review.text = None
+            self.repo.save_review(review)
+        return result
 
     def _link(self, review: NeighborReview) -> None:
         """Add the relations that the verdicts name, unless the two are already linked that way."""
