@@ -10,7 +10,7 @@ from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
-from groundcontrol.config.ui.preferences import TASK_BATCH_SIZE
+from groundcontrol.config.ui.preferences import PROMPT_DEFAULTS, TASK_BATCH_SIZE
 from groundcontrol.ir.audits import AuditReminder
 from groundcontrol.ir.flows import FlowEdge, FlowNode, ProjectFlowRecord, get_flow_schema_info
 from groundcontrol.ir.models import (
@@ -63,7 +63,13 @@ from groundcontrol.services.flows import ProjectFlowService
 from groundcontrol.services.formal_artifacts import FormalArtifactService
 from groundcontrol.services.graph import GraphService
 from groundcontrol.services.instructions import InstructionService
+from groundcontrol.services.preferences import prompt_problem
 from groundcontrol.services.project_init import ProjectInitializer
+from groundcontrol.services.project_settings import (
+    SettingChange,
+    change_project_settings,
+    parse_setting,
+)
 from groundcontrol.services.renderer import RenderingService
 from groundcontrol.services.skill_library import SkillLibraryService
 from groundcontrol.services.skills import (
@@ -244,6 +250,9 @@ class GroundControlEngine:
 
     def update_ui_preferences(self, **changes: Any) -> UiPreferences:
         """Merge and persist local dashboard user preferences without mutating repository snapshots."""
+        for name in PROMPT_DEFAULTS.keys() & changes.keys():
+            if changes[name] is not None and (problem := prompt_problem(changes[name])):
+                raise ValueError(problem)
         current = self.repo.load_ui_preferences().model_dump(mode="json")
         current.update({k: v for k, v in changes.items() if v is not None})
         if "favorite_flow_ids" in current:
@@ -439,6 +448,12 @@ class GroundControlEngine:
 
     def set_complexity_limit(self, value: float | None) -> int:
         return set_complexity_limit(self.repo, value)
+
+    def parse_setting(self, key: str, entered: Any) -> Any:
+        return parse_setting(self.repo, key, entered)
+
+    def change_project_settings(self, changes: Iterable[SettingChange], *, confirmed: bool = False) -> None:
+        change_project_settings(self.repo, changes, confirmed=confirmed)
 
     def get_task(self, task_id: str) -> TaskRecord | None:
         return self.workflows.get_task(task_id)

@@ -4,9 +4,17 @@ from __future__ import annotations
 
 from nicegui import ui
 
-from groundcontrol.dashboard.layout import app_shell, loading_page, status_badge
+from groundcontrol.config.locales.settings import APPROVAL_CATEGORIES, APPROVAL_WORDS
+from groundcontrol.config.project.defaults import APPROVAL_GATED
+from groundcontrol.dashboard.layout import (
+    app_shell,
+    loading_page,
+    preview_heading,
+    status_badge,
+)
 from groundcontrol.dashboard.state import get_context
 from groundcontrol.ir.models import PolicyMode
+from groundcontrol.services.project_settings import setting_value
 
 
 def register_instructions_page() -> None:
@@ -139,23 +147,25 @@ def register_instructions_page() -> None:
                             "text-sm font-bold gc-heading mb-2"
                         )
                         ui.label(
-                            "Categories set to `approval_gated` pause agent mutations and send a Before/After diff notification to /approvals."
-                        ).classes("text-xs gc-muted mb-3")
+                            "An action that needs your approval waits in Approvals & Notifications, with what it changes."
+                        ).classes("text-xs gc-muted")
+                        preview_heading("Change these rules", "/settings/governance", destination="Governance settings")
                         hitl_col = ui.column().classes("w-full")
 
                         def redraw_hitl() -> None:
                             hitl_col.clear()
                             fresh_cfg = ctx.engine().get_config()
                             with hitl_col:
-                                for cat_name, mode in fresh_cfg.approval_modes.items():
+                                for category, (name, _) in APPROVAL_CATEGORIES.items():
+                                    gated = setting_value(fresh_cfg, f"approval_modes.{category}") == APPROVAL_GATED
                                     with ui.row().classes(
                                         "items-center justify-between w-full py-2 gc-row-divider"
                                     ):
-                                        ui.label(cat_name).classes("text-xs font-mono font-bold gc-heading")
-                                        ui.badge(
-                                            mode.upper(),
-                                            color="deep-orange" if mode == "approval_gated" else "teal",
-                                        ).classes("text-[10px] font-semibold")
+                                        ui.label(name).classes("text-sm font-semibold gc-heading")
+                                        ui.badge(APPROVAL_WORDS[not gated], color=None).classes(
+                                            "text-[11px] font-semibold "
+                                            + ("gc-badge-protected" if gated else "gc-badge-mutable")
+                                        )
 
                         redraw_hitl()
 

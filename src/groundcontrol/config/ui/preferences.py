@@ -29,3 +29,11 @@ FLOW_PROMPT_CREATE = (
 FLOW_PROMPT_MODIFY = (
     "Modify Project Flow {id} ({title}) with the following changes: "
 )
+PROMPT_DEFAULTS = {
+    "todo_prompt_create": TODO_PROMPT_CREATE,
+    "todo_prompt_modify": TODO_PROMPT_MODIFY,
+    "todo_prompt_implement": TODO_PROMPT_IMPLEMENT,
+    "flow_prompt_sync": FLOW_PROMPT_SYNC,
+    "flow_prompt_create": FLOW_PROMPT_CREATE,
+    "flow_prompt_modify": FLOW_PROMPT_MODIFY,
+}

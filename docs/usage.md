@@ -6,17 +6,30 @@ reviewers inspect the graph, read specifications and resolve approval requests.
 
 ## Install into a Python project
 
-Use Python 3.12 or later and Git access to this repository. From the target
-project's activated virtual environment, install the CLI and dashboard.
+GroundControl requires Python 3.12 or later. The easiest way is the wheel, a single file with the whole package. You do not need Git or a copy of this repository. From the target project's activated virtual environment, run:
 
 ```bash
-python -m pip install "groundcontrol[ui] @ git+https://github.com/DanieleFlo/GroundControl.git@main"
+python -m pip install "groundcontrol[ui] @ https://github.com/DanieleFlo/GroundControl/raw/main/dist/groundcontrol-0.2.0-py3-none-any.whl"
 spec version
 ```
 
-Omit `[ui]` for CLI only. Use `[all]` to include the optional Google embedding
-provider. Keep its credentials outside version control. For reproducible deployments
-replace `main` with a reviewed commit SHA.
+You can also download [`groundcontrol-0.2.0-py3-none-any.whl`](https://github.com/DanieleFlo/GroundControl/raw/main/dist/groundcontrol-0.2.0-py3-none-any.whl) and install it from the folder where you saved it:
+
+```bash
+python -m pip install "./groundcontrol-0.2.0-py3-none-any.whl[ui]"
+```
+
+- Omit `[ui]` for the CLI only.
+- Use `[rag]` to include the optional Google Gemini Embedding 2 provider (requires `GEMINI_API_KEY`; keep credentials outside version control).
+- Use `[all]` to install both the dashboard and RAG extras.
+- `pip` downloads the dependencies, so the installation needs an internet connection.
+- `dist/` on `main` has only the latest version, and its file name changes with each release. For a reproducible installation, replace `main` in the address with a reviewed commit SHA.
+
+To install from the source code instead, with Git:
+
+```bash
+python -m pip install "groundcontrol[ui] @ git+https://github.com/DanieleFlo/GroundControl.git@main"
+```
 
 ## Initialize the target repository
 
@@ -160,6 +173,22 @@ spec reminder reset AUD-0001 --if-revision 2 --note "No findings"
 ```
 
 Reset after the last `spec run` of the audit, otherwise its fixes are counted as new changes. Reminders and the change ledger live in the local, ignored `.spec/audits/` directory.
+
+## Settings
+
+Open **Settings** in the dashboard. The left menu then shows only the settings pages. **Back to dashboard** returns to the page you came from, and the number next to it opens the pending approvals.
+
+- **Personal** settings are saved on this computer and never change the project:
+  - **Appearance**: light or dark theme.
+  - **Default views**: how Approvals, Unified Search and Docs & Reports open.
+  - **Agent prompts**: the texts of the copy buttons. **What you copy** shows the result. Save, cancel or reset each prompt alone.
+- **Project** settings are stored in `.spec/config.json` and shared through Git. A change makes a new `spec run` necessary:
+  - **General**: name, description and folders.
+  - **Verification & coverage**: tests, required checks and covered code.
+  - **Governance**: what agents may change alone.
+  - **Semantic search**: whether search by meaning is available, its model and what is indexed.
+
+To change a project setting, use its switch, or the pencil at the end of its row. Enter saves and Escape cancels. A choice that makes a check or an approval rule weaker asks for a confirmation first. **Undo changes** restores the values from before you opened the page. With `spec dashboard --read-only`, project settings can only be read.
 
 ## Multimedia Todos
 

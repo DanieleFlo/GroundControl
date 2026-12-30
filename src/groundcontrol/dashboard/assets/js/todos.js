@@ -21,14 +21,6 @@ const DEFAULT_WORKFLOWS = [
   "security_audit",
   "commit_and_push",
 ];
-const DEFAULT_PROMPTS = {
-  create:
-    "Create a detailed v2 GroundControl plan for {id} ({title}) based on its Human Notes and attached evidence.",
-  modify:
-    "Modify the existing GroundControl plan for {id} ({title}) with the following changes: ",
-  implement:
-    "Proceed with implementing the published GroundControl plan for {id} ({title}), keeping task and subtask progress updated.",
-};
 const PROMPT_ACTIONS = {
   create: { icon: "auto_awesome", label: "Copy create plan prompt" },
   implement: { icon: "play_arrow", label: "Copy implement plan prompt" },
@@ -616,10 +608,9 @@ export default {
     },
     promptTemplates() {
       try {
-        const parsed = this.prompts ? JSON.parse(this.prompts) : {};
-        return { ...DEFAULT_PROMPTS, ...parsed };
+        return JSON.parse(this.prompts || "{}");
       } catch {
-        return DEFAULT_PROMPTS;
+        return {};
       }
     },
     promptMode() {
@@ -637,10 +628,10 @@ export default {
       return this.promptButtonLabel + ": " + this.agentPromptText;
     },
     agentPromptText() {
-      const template = this.promptTemplates[this.promptMode] || DEFAULT_PROMPTS[this.promptMode];
-      return String(template)
-        .replaceAll("{id}", this.todo?.id || "")
-        .replaceAll("{title}", this.todo?.title || "");
+      const template = this.promptTemplates[this.promptMode] || ""; // The server never sends an empty one (S021).
+      return template
+        .replaceAll("{id}", () => this.todo?.id || "")
+        .replaceAll("{title}", () => this.todo?.title || "");
     },
     groups() {
       return this.states.map((state) => {

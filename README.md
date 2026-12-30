@@ -37,26 +37,39 @@ When building software in a **fully agentic workflow**, several failure modes sh
   - **Spec → Code Grounding:** Every active specification reaches code-bound leaf specs (`E502`).
   - **Lean 4 → Spec Dual Tree:** Every active formal model/theorem either formalizes a grounded spec or is used by a grounded Lean artifact (`E503`).
 - **Unified Verification Pipeline (`spec run`):** Executes application tests alongside IR structure checks, AST binding resolution, and—when configured—Lean 4 `lake build` + `sorry` scan and differential Python ↔ Lean conformance checks before sealing `.spec/spec.lock`.
-- **Optional Local NiceGUI Dashboard (`spec dashboard`):** pages for Approvals, Todos, Specifications, Project Flows, Lean, Code Bindings, Code Complexity, Agent Workflows, Skills, Audit Reminders, Instructions, Exclusions, Verification Runs, Search and Docs, with WCAG 2.1 AA contrast in Light and Dark themes. The [usage guide](docs/usage.md) describes them.
+- **Optional Local NiceGUI Dashboard (`spec dashboard`):** pages for Approvals, Todos, Specifications, Project Flows, Lean, Code Bindings, Code Complexity, Agent Workflows, Skills, Audit Reminders, Instructions, Exclusions, Verification Runs, Search, Docs and [Settings](docs/usage.md#settings), with WCAG 2.1 AA contrast in Light and Dark themes. The [usage guide](docs/usage.md) describes them.
 - **Stateful Best-Practice Workflows:** Built-in `feature`, `bugfix`, `commit_and_push`, `refactor`, `hotfix`, `release`, and `security_audit` workflows with non-bypassable verified and human approval gates.
 
 ---
 
 ## Install into a Python Project
 
-Requires Python `>= 3.12` and Git access to this repository. Optional Lean 4 verification uses [`elan` / `lake`](https://lean-lang.org/).
+Requires Python `>= 3.12`. Optional Lean 4 verification uses [`elan` / `lake`](https://lean-lang.org/).
 
-From the target project's activated virtual environment, install the CLI and dashboard:
+The easiest way is the wheel, a single file with the whole package. You do not need Git or a copy of this repository. From the target project's activated virtual environment, run:
 
 ```bash
-python -m pip install "groundcontrol[ui] @ git+https://github.com/DanieleFlo/GroundControl.git@main"
+python -m pip install "groundcontrol[ui] @ https://github.com/DanieleFlo/GroundControl/raw/main/dist/groundcontrol-0.2.0-py3-none-any.whl"
 spec version
+```
+
+You can also download [`groundcontrol-0.2.0-py3-none-any.whl`](https://github.com/DanieleFlo/GroundControl/raw/main/dist/groundcontrol-0.2.0-py3-none-any.whl) and install it from the folder where you saved it:
+
+```bash
+python -m pip install "./groundcontrol-0.2.0-py3-none-any.whl[ui]"
 ```
 
 - Omit `[ui]` for the CLI only.
 - Use `[rag]` to include the optional Google Gemini Embedding 2 provider (requires `GEMINI_API_KEY`; keep credentials outside version control).
 - Use `[all]` to install both the dashboard and RAG extras.
-- For reproducible deployments, replace `main` with a reviewed commit SHA.
+- `pip` downloads the dependencies, so the installation needs an internet connection.
+- `dist/` on `main` has only the latest version, and its file name changes with each release. For a reproducible installation, replace `main` in the address with a reviewed commit SHA.
+
+To install from the source code instead, with Git:
+
+```bash
+python -m pip install "groundcontrol[ui] @ git+https://github.com/DanieleFlo/GroundControl.git@main"
+```
 
 ---
 
@@ -193,7 +206,7 @@ formal/                 (Optional) Lean 4 Lake project for formal models & kerne
 
 **Branch layout of this repository:**
 
-- `main` contains the installable package (`src/groundcontrol/`) and the documentation for its users.
+- `main` contains the installable package (`src/groundcontrol/`), its wheel (`dist/`) and the documentation for its users.
 - `dev` contains GroundControl's own self-hosted specifications (`.spec/`), Lean 4 proofs (`formal/`), generated wiki (`docs/`), full test suite (`tests/`), and `uv` development setup.
 
 ---

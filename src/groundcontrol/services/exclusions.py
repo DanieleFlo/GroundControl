@@ -322,8 +322,7 @@ class ExclusionService:
     def _requires_approval(self, *, bypass_approval: bool) -> bool:
         if bypass_approval or self.approvals is None:
             return False
-        cfg = self.repo.load_config()
-        return cfg.approval_modes.get("process_modification") == "approval_gated"
+        return self.approvals.is_gated(ApprovalCategory.process_modification)
 
     def _create_process_approval(
         self,

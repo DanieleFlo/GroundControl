@@ -779,12 +779,10 @@ export default {
       this.$nextTick(() => this.fitView(true));
     },
     formatPrompt(templateKey) {
-      const tpl =
-        this.promptTemplates[templateKey] ||
-        "Synchronize Project Flow {id} ({title}) with the current specifications and codebase.";
+      const tpl = this.promptTemplates[templateKey] || ""; // The server never sends an empty one (S021).
       const id = (this.detail && this.detail.id) || this.selectedId || "";
       const title = (this.detail && this.detail.title) || "";
-      return tpl.replaceAll("{id}", id).replaceAll("{title}", title);
+      return tpl.replaceAll("{id}", () => id).replaceAll("{title}", () => title);
     },
     async copyPrompt(templateKey, label) {
       const text = this.formatPrompt(templateKey);

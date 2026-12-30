@@ -29,6 +29,22 @@
     });
     observer.observe(document.documentElement, {childList: true, subtree: true});
   }
+  // The settings menu leads back to the page the user came from (S072).
+  const inSettings = location.pathname.startsWith("/settings");
+  addEventListener("pagehide", () => {
+    if (!inSettings) sessionStorage.setItem("gcBack", location.pathname + location.search);
+  });
+  for (const type of ["click", "auxclick"]) {
+    document.addEventListener(type, (event) => {
+      const link = event.target.closest?.("a.gc-settings-back");
+      if (link) link.href = sessionStorage.getItem("gcBack") || "/";
+    }, true);
+  }
+  // Ask before a draft is lost.
+  addEventListener("beforeunload", (event) => {
+    if (document.querySelector(".gc-draft")) event.preventDefault();
+  });
+
   window.gcFocusItem = (key) =>
     // Wait until Vue has replaced the list.
     setTimeout(() => document.querySelector(`[data-gc-item="${CSS.escape(key)}"]`)?.focus());

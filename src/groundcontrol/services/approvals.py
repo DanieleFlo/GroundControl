@@ -8,6 +8,7 @@ from contextlib import contextmanager
 from contextvars import ContextVar
 from typing import Any
 
+from groundcontrol.config.project.defaults import APPROVAL_GATED
 from groundcontrol.ir.models import (
     ApprovalAction,
     ApprovalCategory,
@@ -71,7 +72,7 @@ class ApprovalService:
 
     def is_gated(self, category: ApprovalCategory) -> bool:
         cfg = self.repo.load_config()
-        return cfg.approval_modes.get(category.value, "approval_gated") == "approval_gated"
+        return cfg.approval_modes.get(category.value, APPROVAL_GATED) == APPROVAL_GATED
 
     # --- Notifications ---
 
