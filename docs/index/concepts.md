@@ -113,3 +113,4 @@
 - [THM089 — The Lean scan ignores comments and reports the same word in code](../wiki/concepts/thm089-the-lean-scan-ignores-comments-and-reports-the-same-word-in-code.md) ~284 tok
 - [THM090 — Chapter ranges are valid, ordered and move together](../wiki/concepts/thm090-chapter-ranges-are-valid-ordered-and-move-together.md) ~292 tok
 - [THM091 — Complexity and traceability failures have independent diagnostic codes](../wiki/concepts/thm091-complexity-and-traceability-failures-have-independent-diagnostic.md) ~305 tok
+- [THM092 — The review of a change shows every entry exactly once](../wiki/concepts/thm092-the-review-of-a-change-shows-every-entry-exactly-once.md) ~291 tok

@@ -78,6 +78,7 @@ Where a request names the Todo it serves, pending requests of the same Todo SHAL
 - `B045` → `groundcontrol.cli.commands.approvals.runs_get` in `src/groundcontrol/cli/commands/approvals.py` (`resolved`)
 - `B046` → `groundcontrol.cli.commands.approvals.index_status` in `src/groundcontrol/cli/commands/approvals.py` (`resolved`)
 - `B047` → `groundcontrol.cli.commands.approvals.index_rebuild` in `src/groundcontrol/cli/commands/approvals.py` (`resolved`)
+- `B481` → `groundcontrol.cli.runtime.approval_links` in `src/groundcontrol/cli/runtime.py` (`resolved`)
 
 ## Outgoing Relations
 

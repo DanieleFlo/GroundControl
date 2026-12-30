@@ -155,10 +155,29 @@ While a request is stale, the page SHALL state at every visit which entity chang
 ## Code Bindings
 
 - `B004` → `groundcontrol.services.approvals.ApprovalService.approve` in `src/groundcontrol/services/approvals.py` (`resolved`)
-- `B099` → `groundcontrol.dashboard.components.diff_viewer.render_approval_diff` in `src/groundcontrol/dashboard/components/diff_viewer.py` (`resolved`)
 - `B102` → `groundcontrol.dashboard.pages.approvals.register_approvals_pages` in `src/groundcontrol/dashboard/pages/approvals.py` (`resolved`)
 - `B162` → `groundcontrol.services.approvals.ApprovalError` in `src/groundcontrol/services/approvals.py` (`resolved`)
 - `B163` → `groundcontrol.services.approvals.ApprovalService` in `src/groundcontrol/services/approvals.py` (`resolved`)
+- `B461` → `groundcontrol.services.approval_review.ChangeKind` in `src/groundcontrol/services/approval_review.py` (`resolved`)
+- `B462` → `groundcontrol.services.approval_review.ReviewItem` in `src/groundcontrol/services/approval_review.py` (`resolved`)
+- `B463` → `groundcontrol.services.approval_review.ReviewEntry` in `src/groundcontrol/services/approval_review.py` (`resolved`)
+- `B464` → `groundcontrol.services.approval_review.ApprovalReview` in `src/groundcontrol/services/approval_review.py` (`resolved`)
+- `B465` → `groundcontrol.services.approval_review.is_obligation_field` in `src/groundcontrol/services/approval_review.py` (`resolved`)
+- `B466` → `groundcontrol.services.approval_review.field_title` in `src/groundcontrol/services/approval_review.py` (`resolved`)
+- `B467` → `groundcontrol.services.approval_review.summarize` in `src/groundcontrol/services/approval_review.py` (`resolved`)
+- `B468` → `groundcontrol.services.approval_review.review_entry` in `src/groundcontrol/services/approval_review.py` (`resolved`)
+- `B469` → `groundcontrol.services.approval_review.text_parts` in `src/groundcontrol/services/approval_review.py` (`resolved`)
+- `B470` → `groundcontrol.services.approval_review.stale_reasons` in `src/groundcontrol/services/approval_review.py` (`resolved`)
+- `B471` → `groundcontrol.services.approval_review.revision_prompt` in `src/groundcontrol/services/approval_review.py` (`resolved`)
+- `B472` → `groundcontrol.services.approval_review.revision_changes` in `src/groundcontrol/services/approval_review.py` (`resolved`)
+- `B473` → `groundcontrol.services.approval_review.review_request` in `src/groundcontrol/services/approval_review.py` (`resolved`)
+- `B474` → `groundcontrol.dashboard.components.approval_changes.render_text` in `src/groundcontrol/dashboard/components/approval_changes.py` (`resolved`)
+- `B475` → `groundcontrol.dashboard.components.approval_changes.render_entry` in `src/groundcontrol/dashboard/components/approval_changes.py` (`resolved`)
+- `B476` → `groundcontrol.dashboard.components.approval_changes.closed_section` in `src/groundcontrol/dashboard/components/approval_changes.py` (`resolved`)
+- `B477` → `groundcontrol.dashboard.components.approval_changes.render_changes` in `src/groundcontrol/dashboard/components/approval_changes.py` (`resolved`)
+- `B478` → `groundcontrol.dashboard.components.approval_detail.status_words` in `src/groundcontrol/dashboard/components/approval_detail.py` (`resolved`)
+- `B479` → `groundcontrol.dashboard.components.approval_detail.DetailActions` in `src/groundcontrol/dashboard/components/approval_detail.py` (`resolved`)
+- `B480` → `groundcontrol.dashboard.components.approval_detail.render_approval_detail` in `src/groundcontrol/dashboard/components/approval_detail.py` (`resolved`)
 
 ## Outgoing Relations
 
@@ -174,6 +193,7 @@ While a request is stale, the page SHALL state at every visit which entity chang
 - [THM005 — Protected Specification HITL Gate & Revision Conflict Theorem](../concepts/thm005-protected-specification-hitl-gate-revision-conflict-theorem.md) (`formalizes`)
 - [T001 — Python-to-Lean 4 Differential Conformance Test Suite](../entities/t001-python-to-lean-4-differential-conformance-test-suite.md) (`verifies`)
 - [THM064 — Auto-unblock Todo plan tasks on HITL approval](../concepts/thm064-auto-unblock-todo-plan-tasks-on-hitl-approval.md) (`formalizes`)
+- [THM092 — The review of a change shows every entry exactly once](../concepts/thm092-the-review-of-a-change-shows-every-entry-exactly-once.md) (`formalizes`)
 
 ---
 Navigation: [Wiki Index](../../index.md) | [Project Overview](../overviews/project-overview.md)

@@ -1,6 +1,6 @@
 # GroundControl — LLM Wiki Index
 
-> Compiled from GroundControl IR | Snapshot: `e8d0244abd8d`
+> Compiled from GroundControl IR | Snapshot: `ba79d7789ae8`
 > `L16-28 ~128 tok` gives the lines and size of a chapter. Read only those lines of the file, or run `spec wiki read <page>#<chapter>`. History is in [log.md](log.md).
 
 ## Guides
@@ -30,9 +30,9 @@
 
 ## Specifications and Reports
 
-- [Overviews](index/overviews.md) ~2972 tok — chapters of 7 page(s)
+- [Overviews](index/overviews.md) ~3004 tok — chapters of 7 page(s)
 - [Entities (Domains, Specs, Contracts, Models)](index/entities.md) ~19037 tok — chapters of 83 page(s)
-- [Concepts (Invariants, Constraints, Theorems)](index/concepts.md) ~4402 tok — chapters of 93 page(s)
+- [Concepts (Invariants, Constraints, Theorems)](index/concepts.md) ~4442 tok — chapters of 94 page(s)
 - [Comparisons & Decisions](index/comparisons.md) ~388 tok — chapters of 3 page(s)
 
 ## Raw Source Summaries

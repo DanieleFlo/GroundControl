@@ -52,7 +52,6 @@ Dashboard Python files MUST NOT contain hardcoded non-adaptive Tailwind color cl
 - `B094` → `groundcontrol.dashboard.assets.loader.load_stylesheet` in `src/groundcontrol/dashboard/assets/loader.py` (`resolved`)
 - `B095` → `groundcontrol.dashboard.assets.loader.load_dashboard_styles` in `src/groundcontrol/dashboard/assets/loader.py` (`resolved`)
 - `B096` → `groundcontrol.dashboard.assets.loader.load_script` in `src/groundcontrol/dashboard/assets/loader.py` (`resolved`)
-- `B097` → `groundcontrol.dashboard.assets.loader.render_html_template` in `src/groundcontrol/dashboard/assets/loader.py` (`resolved`)
 - `B098` → `groundcontrol.dashboard.assets.loader.load_dashboard_head_html` in `src/groundcontrol/dashboard/assets/loader.py` (`resolved`)
 - `B116` → `groundcontrol.dashboard.styles.get_dashboard_head` in `src/groundcontrol/dashboard/styles.py` (`resolved`)
 

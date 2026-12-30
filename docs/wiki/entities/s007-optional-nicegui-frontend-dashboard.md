@@ -174,10 +174,10 @@ WHILE the viewport is too narrow for two panes, `/approvals` SHALL show either t
 - `B294` → `groundcontrol.services.workflows.WorkflowService._retained_task_page` in `src/groundcontrol/services/workflows.py` (`resolved`)
 - `B309` → `groundcontrol.dashboard.pages.overview_todos.render_todo_feed` in `src/groundcontrol/dashboard/pages/overview_todos.py` (`resolved`)
 - `B346` → `src/groundcontrol/dashboard/assets/js/shortcuts.js` in `src/groundcontrol/dashboard/assets/js/shortcuts.js` (`resolved`)
-- `B347` → `src/groundcontrol/dashboard/assets/html/unified_diff.html` in `src/groundcontrol/dashboard/assets/html/unified_diff.html` (`resolved`)
 - `B422` → `groundcontrol.dashboard.layout.ShownParts` in `src/groundcontrol/dashboard/layout.py` (`resolved`)
 - `B423` → `groundcontrol.dashboard.layout.list_item` in `src/groundcontrol/dashboard/layout.py` (`resolved`)
 - `B424` → `groundcontrol.dashboard.layout.local_time` in `src/groundcontrol/dashboard/layout.py` (`resolved`)
+- `B482` → `src/groundcontrol/dashboard/assets/css/approvals.css` in `src/groundcontrol/dashboard/assets/css/approvals.css` (`resolved`)
 
 ## Outgoing Relations
 

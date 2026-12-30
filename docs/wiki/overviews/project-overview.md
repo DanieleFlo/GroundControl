@@ -17,9 +17,9 @@ Machine-first infrastructure for AI-assisted software development with structure
 
 | Dimension | Value |
 |---|---|
-| Specifications / Nodes | 179 |
-| Code Bindings | 442 |
+| Specifications / Nodes | 180 |
+| Code Bindings | 461 |
 | Instructions | 17 |
 | Pending Approvals | 0 |
-| Last Run | R119 (PASSED) |
-| Last Verified Run | R119 |
+| Last Run | R120 (PASSED) |
+| Last Verified Run | R120 |

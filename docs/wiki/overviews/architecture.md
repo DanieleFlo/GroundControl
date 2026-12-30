@@ -14,7 +14,7 @@ summary: Domains, modules, components, and architectural decisions.
 **Chapters**
 
 - L19-39 ~248 tok Components & Decisions — Use canonical Git-friendly JSON files in .spec/ as the single source of truth with a…
-- L41-643 ~6960 tok Graph
+- L41-646 ~6996 tok Graph
 
 ## Components & Decisions
 
@@ -221,6 +221,7 @@ flowchart TD
     THM089["THM089: The Lean scan ignores comments and reports the same word in code"]
     THM090["THM090: Chapter ranges are valid, ordered and move together"]
     THM091["THM091: Complexity and traceability failures have independent diagnostic codes"]
+    THM092["THM092: The review of a change shows every entry exactly once"]
     PRJ001 -->|"parent_of"| DOM001
     PRJ001 -->|"parent_of"| DOM002
     PRJ001 -->|"parent_of"| DOM003
@@ -640,4 +641,6 @@ flowchart TD
     DOM001 -->|"parent_of"| S070
     THM091 -->|"formalizes"| S070
     THM091 -->|"depends_on"| FM003
+    THM092 -->|"formalizes"| S005
+    THM092 -->|"depends_on"| FM006
 ```

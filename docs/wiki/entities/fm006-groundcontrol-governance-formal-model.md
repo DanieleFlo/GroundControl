@@ -59,6 +59,7 @@ Formalizes HITL approval gates, multi-category revision freshness, non-bypassabl
 - [THM071 — Todo priority is absent from the agent view](../concepts/thm071-todo-priority-is-absent-from-the-agent-view.md) (`depends_on`)
 - [THM072 — Todo page order and priority filter](../concepts/thm072-todo-page-order-and-priority-filter.md) (`depends_on`)
 - [THM084 — A commit requires every browser script to pass](../concepts/thm084-a-commit-requires-every-browser-script-to-pass.md) (`depends_on`)
+- [THM092 — The review of a change shows every entry exactly once](../concepts/thm092-the-review-of-a-change-shows-every-entry-exactly-once.md) (`depends_on`)
 
 ---
 Navigation: [Wiki Index](../../index.md) | [Project Overview](../overviews/project-overview.md)
