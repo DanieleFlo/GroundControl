@@ -43,6 +43,14 @@ htmlcov/
 !.env.example
 formal/.lake/
 
+# Local documentation: `spec wiki compile` writes the wiki, only docs/usage.md is published
+/docs/index.md
+/docs/log.md
+/docs/index/
+/docs/raw/
+/docs/wiki/
+/spec-engine-specifica-tecnica.md
+
 # OS / IDE
 .DS_Store
 Thumbs.db

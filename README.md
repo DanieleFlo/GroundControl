@@ -180,7 +180,7 @@ src/groundcontrol/
   retrieval/            Hybrid search & Google Gemini Embedding 2 vector store
   cli/                  Machine-first Typer CLI adapter (`spec`)
   dashboard/            Optional NiceGUI web dashboard & Baseline CSS/JS/HTML assets
-docs/                   Generated Karpathy-style LLM Wiki (`raw/`, `wiki/`, `index.md`, `log.md`)
+docs/                   Usage guide, and the local LLM Wiki (`raw/`, `wiki/`, `index.md`, `log.md`), which Git ignores
 tests/                  Unit, CLI, E2E UI, EU accessibility, and Python-to-Lean conformance tests (100% coverage)
 AGENTS.md               Deterministically generated agent startup protocol
 ```
@@ -195,6 +195,9 @@ uv run ruff check .
 
 # Live explorer regressions (Chrome, installed project in .venv, isolated local copy)
 uv run --no-project --with playwright python tests/live_explorers.py
+
+# Generate the local wiki once in a new clone: Git ignores it and one test reads it
+uv run spec wiki compile
 
 # Full test suite at 100% statement coverage with strict ResourceWarning checks
 uv run pytest --cov=src/groundcontrol --cov-fail-under=100 -W error::ResourceWarning
