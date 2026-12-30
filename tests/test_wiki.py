@@ -289,6 +289,26 @@ def test_interrupted_publication_preserves_previous_wiki(tmp_path, monkeypatch):
     assert "Phase: publish" in eng.wiki.read_log()[0]["details"]
 
 
+def test_compile_waits_for_a_page_that_is_being_read(tmp_path: Path, monkeypatch) -> None:
+    eng = GroundControlEngine(tmp_path)
+    eng.init_project(project_name="Busy", write_skills=False)
+    replace, refused = Path.replace, []
+
+    def being_read(path, target):
+        if target not in refused:
+            refused.append(target)
+            error = PermissionError("Access is denied")
+            error.winerror = 5
+            raise error
+        return replace(path, target)
+
+    eng.create_node(node_id="S1", kind=NodeKind.spec, title="New page")
+    monkeypatch.setattr(Path, "replace", being_read)
+    eng.wiki.compile_wiki()
+    assert eng.wiki.index_path() in refused
+    assert "New page" in eng.wiki.category_index_dir().joinpath("entities.md").read_text(encoding="utf-8")
+
+
 def test_node_pages_leave_out_sections_without_content(tmp_path: Path) -> None:
     eng = GroundControlEngine(tmp_path)
     eng.init_project(project_name="Pages", write_docs=False, write_skills=False)

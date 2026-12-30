@@ -201,20 +201,26 @@ class SpecRepository:
         for col in self.COLLECTIONS:
             (self.spec_dir / col).mkdir(parents=True, exist_ok=True)
 
+    @staticmethod
+    def replace_file(source: Path, target: Path) -> None:
+        """Move a file over another one, waiting briefly while Windows has the target open."""
+        for delay in (0.01, 0.02, 0.04, 0.08, 0.16):
+            try:
+                source.replace(target)
+                return
+            except PermissionError as exc:
+                if getattr(exc, "winerror", None) not in {5, 32, 33}:
+                    raise
+                time.sleep(delay)
+        source.replace(target)
+
     def _atomic_write_text(self, path: Path, content: str) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
         fd, tmp_name = tempfile.mkstemp(dir=path.parent, prefix=".tmp_", suffix=".tmp")
         try:
             with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as fh:
                 fh.write(content)
-            for attempt in range(4):
-                try:
-                    os.replace(tmp_name, path)
-                    break
-                except PermissionError as exc:
-                    if getattr(exc, "winerror", None) not in {5, 32, 33} or attempt == 3:
-                        raise
-                    time.sleep(0.01 * (2**attempt))
+            self.replace_file(Path(tmp_name), path)
         except Exception:
             if os.path.exists(tmp_name):
                 os.unlink(tmp_name)

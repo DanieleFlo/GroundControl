@@ -75,7 +75,7 @@ def test_portable_snapshot_and_binding_writes(tmp_path, monkeypatch):
     assert len(writes) == 1
 
 
-@pytest.mark.parametrize("winerror,failures,attempts", [(32, 1, 2), (5, 9, 4), (13, 1, 1)])
+@pytest.mark.parametrize("winerror,failures,attempts", [(32, 1, 2), (5, 9, 6), (13, 1, 1)])
 def test_retry_windows_contention(tmp_path, monkeypatch, winerror, failures, attempts):
     import os
 

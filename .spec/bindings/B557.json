@@ -1,0 +1,18 @@
+{
+  "ast_hash": "4a925f05672b446e3ee873d963d892463dfd39e564b97c08b306ae155352d328",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B557",
+  "kind": "method",
+  "language": "python",
+  "line_end": 215,
+  "line_start": 205,
+  "path": "src/groundcontrol/storage/repository.py",
+  "qualified_name": "SpecRepository.replace_file",
+  "signature_hash": "2b34399d4b853d88d1c0e388dd87242daced31f90e0d8b0b023053cc4f3f53b9",
+  "source_hash": "d9c6b467456a89d3f640ef4c08637f08ad491cae674e2a3486cb72fde861b8e8",
+  "spec_id": "S036",
+  "status": "resolved",
+  "updated_at": "2026-12-30T18:31:18.669532Z"
+}

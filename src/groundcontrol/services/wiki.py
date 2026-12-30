@@ -251,14 +251,14 @@ class WikiService(WikiLayout):
                 if source is None:
                     target.unlink()
                 else:
-                    source.replace(target)
+                    self.repo.replace_file(source, target)
                 published[target] = backup
             except OSError as exc:
                 for page, previous in reversed(published.items()):
                     if previous is None:
                         page.unlink(missing_ok=True)
                     else:
-                        previous.replace(page)
+                        self.repo.replace_file(previous, page)
                 raise OSError(f"Cannot publish wiki page {target.name}: {exc}") from exc
         pruned = sum(source is None for _, _, source in changes)
         return {"changed": sum(is_page for is_page, _, _ in changes) - pruned, "pruned": pruned}
