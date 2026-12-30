@@ -16,6 +16,7 @@ from live_audits import LOW_CONTRAST, PYTHON
 from playwright.sync_api import expect, sync_playwright
 
 from groundcontrol.config.locales.settings import SETTINGS_PAGES
+from groundcontrol.config.project.embedding import GEMINI_MODEL, GEMINI_PROVIDER
 from groundcontrol.config.ui.preferences import PROMPT_DEFAULTS
 
 SIZES = ((1440, 900), (390, 844))
@@ -48,6 +49,10 @@ def seed(root):
     engine.update_node("S001", {"payload": payload}, rationale="Prices need it.")
     engine.todos.create("Export faster")
     engine.create_flow("Billing", FLOW_NODES, FLOW_EDGES)
+    # Without a key search by meaning is off, whether or not this computer has the local model.
+    config = engine.get_config()
+    config.embedding.provider, config.embedding.model = GEMINI_PROVIDER, GEMINI_MODEL
+    engine.repo.save_config(config)
     return engine
 
 
