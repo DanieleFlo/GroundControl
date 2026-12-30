@@ -8,6 +8,7 @@ from fastapi import Form, Header, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 from nicegui import app, ui
 
+from groundcontrol.config.ui.preferences import TASK_BATCH_SIZE
 from groundcontrol.dashboard.layout import app_shell, loading_page
 from groundcontrol.dashboard.state import get_context
 from groundcontrol.services.todo_preview import previews
@@ -22,9 +23,12 @@ class _Todos(
     dependencies=[
         "../assets/js/action_button.js",
         "../assets/js/icon_button.js",
+        "../assets/js/near_end.js",
         "../assets/js/todo_canvas.js",
+        "../assets/js/todo_dots.js",
         "../assets/js/todo_editor.js",
         "../assets/js/todo_markdown.js",
+        "../assets/js/todo_section.js",
     ],
 ):
     """Keep live editing and screen sharing local to one mounted component."""
@@ -48,8 +52,7 @@ def _request(payload: dict, token: _Token):
                 payload.get("query", ""),
                 payload.get("states"),
                 payload.get("mode", "hybrid"),
-                min(100, payload.get("limit", 50)),
-                payload.get("offset", 0),
+                limits=payload.get("limits"),
                 priorities=payload.get("priorities"),
             )
         if action == "priority":
@@ -146,5 +149,6 @@ def register_todo_pages():
                     "todoid": todo_id,
                     "readonly": ctx.read_only,
                     "prompts": prompts,
+                    "batch": TASK_BATCH_SIZE,
                 }
             )
