@@ -367,6 +367,9 @@ def test_the_process_is_independent_of_its_starter(monkeypatch, platform):
         assert [start["start_new_session"] for start in starts] == [True]
     else:
         assert [bool(start["creationflags"] & process._OUTSIDE_JOB) for start in starts] == [True, False]
+        # A hidden console, and not a detached start, which would show a window (S073).
+        assert all(start["creationflags"] & 0x08000000 for start in starts)
+        assert not any(start["creationflags"] & 0x00000008 for start in starts)
 
 
 def test_bootstrap_starts_the_download_only_when_something_is_missing(

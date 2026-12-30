@@ -17,7 +17,9 @@ from groundcontrol import __version__
 SERVER_MODULE = "groundcontrol.services.embedding_server"
 _START_SECONDS = 30.0
 STARTING = "The local model is starting. Search again in a few seconds."
-_DETACHED_WINDOWS = 0x00000008 | 0x00000200 | 0x00004000  # Detached, own group, below normal priority.
+# A hidden console, own group, below normal priority. Without any console, the interpreter that the
+# launcher of a virtual environment starts would open a visible one.
+_HIDDEN_WINDOWS = 0x08000000 | 0x00000200 | 0x00004000
 _OUTSIDE_JOB = 0x01000000  # Survives the program that started the command.
 
 
@@ -71,9 +73,9 @@ def _spawn(arguments: list[str]) -> None:
             subprocess.Popen(command, start_new_session=True, **streams)
             return
         try:
-            subprocess.Popen(command, creationflags=_DETACHED_WINDOWS | _OUTSIDE_JOB, **streams)
+            subprocess.Popen(command, creationflags=_HIDDEN_WINDOWS | _OUTSIDE_JOB, **streams)
         except PermissionError:  # The surrounding program does not let its children leave.
-            subprocess.Popen(command, creationflags=_DETACHED_WINDOWS, **streams)
+            subprocess.Popen(command, creationflags=_HIDDEN_WINDOWS, **streams)
 
 
 def start(project_root: Path | None = None) -> None:
