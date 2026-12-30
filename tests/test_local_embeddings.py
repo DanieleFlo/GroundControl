@@ -269,7 +269,7 @@ def test_a_client_that_leaves_does_not_stop_the_process():
     EmbeddingServer()._talk(Gone())
 
 
-def test_pages_do_not_wait_for_the_model(ready, monkeypatch, started_processes):
+def test_pages_do_not_wait_for_the_model(ready, started_processes):
     provider = LocalEmbeddingProvider(EmbeddingConfig(), wait=False)
     with pytest.raises(ValueError, match="is starting"):
         provider.embed_texts(["money"])
@@ -279,7 +279,6 @@ def test_pages_do_not_wait_for_the_model(ready, monkeypatch, started_processes):
     assert server.answer(message) == {"error": process.STARTING}
     wait_for(lambda: server._encoder)
     assert server.answer(message) == {"vectors": encode(["money"])}
-    monkeypatch.setattr(process, "_START_SECONDS", 0)
     with pytest.raises(ValueError, match="did not start in time"):
         LocalEmbeddingProvider(EmbeddingConfig()).embed_texts(["money"])
 
@@ -287,6 +286,7 @@ def test_pages_do_not_wait_for_the_model(ready, monkeypatch, started_processes):
 def test_a_slow_start_is_awaited(monkeypatch):
     answers = iter([None, None, {"vectors": [[1.0]]}])
     monkeypatch.setattr(process, "request", lambda message: next(answers))
+    monkeypatch.setattr(process, "_START_SECONDS", 10)
     assert process.request_started({"op": "embed"}, wait=True) == {"vectors": [[1.0]]}
 
 

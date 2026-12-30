@@ -23,6 +23,7 @@ def started_processes(monkeypatch, tmp_path_factory):
     folder = tmp_path_factory.mktemp("embedding-process")
     starts: list[list[str]] = []
     monkeypatch.setattr(process, "_spawn", starts.append)
+    monkeypatch.setattr(process, "_START_SECONDS", 0)  # Nothing starts, so there is nothing to wait for.
     monkeypatch.setattr(process, "state_folder", lambda: folder)
     monkeypatch.setattr(weights, "_model_folder", lambda: folder / "model")
     return starts
