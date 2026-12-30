@@ -10,6 +10,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from urllib.request import urlopen
 
+from approval_cases import search_by_words
 from playwright.sync_api import expect, sync_playwright
 
 from groundcontrol.ir.audits import ChangeEntry, ChangeItem
@@ -24,6 +25,7 @@ SIZES = ((1440, 1000), (390, 844))
 def seed(project):
     engine = GroundControlEngine(project)
     engine.init_project(project_name="Audit browser", write_docs=False, write_skills=False)
+    search_by_words(engine)
     engine.create_node(node_id="S001", kind=NodeKind.spec, title="Handle requests")
     engine.audits.create(
         {

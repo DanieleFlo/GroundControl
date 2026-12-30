@@ -76,6 +76,7 @@ def render_todo_feed(live) -> None:
     total = 0
     new_count = 0
     position = 0.0
+    height = visible_height = 0.0
     last_load_height = 0.0
     retry_append: bool | None = None
 
@@ -211,21 +212,33 @@ def render_todo_feed(live) -> None:
         pane.scroll_to(pixels=0)
         fill(append=True)
 
-    def on_scroll(event) -> None:
-        nonlocal position, last_load_height
-        position = event.vertical_position
-        remaining = event.vertical_size - event.vertical_container_size - position
+    def load_near_end() -> None:
+        """Load the next Todos when less than one screen of rows is left below."""
+        nonlocal last_load_height
         if (
             retry_append is None
             and len(items) < total
-            and event.vertical_size > event.vertical_container_size
-            and remaining <= event.vertical_container_size
-            and event.vertical_size != last_load_height
+            and height > visible_height
+            and height - visible_height - position <= visible_height
+            and height != last_load_height
         ):
-            last_load_height = event.vertical_size
+            last_load_height = height
             fill(append=True)
+
+    def on_scroll(event) -> None:
+        nonlocal position, height, visible_height
+        position = event.vertical_position
+        height, visible_height = event.vertical_size, event.vertical_container_size
+        load_near_end()
+
+    def on_change() -> None:
+        """Refresh the rows. A reader who is already at the end sends no scroll event for a new Todo."""
+        nonlocal last_load_height
+        last_load_height = 0.0
+        fill(append=False)
+        load_near_end()
 
     show_new.on_value_change(lambda _e: on_toggle_new())
     pane.on_scroll(on_scroll)
     fill(append=True)
-    live.on_change(lambda: fill(append=False))
+    live.on_change(on_change)

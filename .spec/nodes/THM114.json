@@ -1,0 +1,23 @@
+{
+  "created_at": "2026-12-30T22:39:09.347251Z",
+  "history": [],
+  "id": "THM114",
+  "kind": "theorem",
+  "payload": {
+    "lean_theorem": "refresh_near_the_end_shows_new_todos",
+    "module": "GroundControl.Frontend",
+    "path": "formal/GroundControl/Frontend.lean",
+    "statement": "A refresh of the Overview feed keeps every loaded row in place. Near the end it shows every Todo if at most one batch is missing, and elsewhere it loads nothing."
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "",
+  "status": "active",
+  "title": "A refresh near the end of the feed shows new Todos",
+  "updated_at": "2026-12-30T22:39:09.347258Z"
+}

@@ -1,0 +1,80 @@
+{
+  "answers": [
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "e2ada8fb17e0402adc7ae2f4de3cb7a2eb40b8cdba078c2bbaca2b7fab1bc569",
+      "neighbor_id": "S007",
+      "note": "REQ-26 asks to load more when the user scrolls near the end. This adds the case of a reader who is already there when a Todo arrives, and keeps history and scroll position.",
+      "verdict": "refines"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "211048f318cf094a7d3903920042733f1bd5e3959ab51f3764ea9c5c9e5f678e",
+      "neighbor_id": "S062",
+      "note": "It says that the browser checks must pass and when they run. The check of the feed follows the new behavior.",
+      "verdict": "distinct"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "201f7d66b402482f38ee55d83a2db4465f9be1fd35d0efb50bd573534fd4605f",
+      "neighbor_id": "S032",
+      "note": "Skeletons while a page opens, not later refreshes of the feed.",
+      "verdict": "distinct"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "364ab36fb84a316313ba8f24d9d04027596a087186271a79769775ffba52e004",
+      "neighbor_id": "S044",
+      "note": "Its sections of /todos load by scrolling in their own code. The Overview feed that it mentions keeps its groups and order.",
+      "verdict": "distinct"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "1d0105db93b326f3dffd118e285ceb06192f111d87b3143efde10e53655b3304",
+      "neighbor_id": "S049",
+      "note": "The menu on narrow screens.",
+      "verdict": "distinct"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "fa132a70340015efa880ea0d6a463718356e256ebf8b0e1b0380bde09a402d8c",
+      "neighbor_id": "S033",
+      "note": "Speed of the first reads. The refresh adds one read only when rows are missing at the end.",
+      "verdict": "distinct"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "143120349f0bde180699b325ec20191c4f9c9ea12371b8b0af5cefbe81fc435c",
+      "neighbor_id": "S040",
+      "note": "Interrupted wiki generation.",
+      "verdict": "distinct"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "23b4f6ee0ae8553daa05f6acd24c2d1a65968292fa02a584893864a881b82b00",
+      "neighbor_id": "S072",
+      "note": "It says what a settings field does with Enter and Escape. Only its browser check changes, which now waits for the focus.",
+      "verdict": "distinct"
+    }
+  ],
+  "approval_id": null,
+  "changing_ids": [],
+  "conflict_accepted": false,
+  "draft": false,
+  "earlier_text": null,
+  "held": null,
+  "id": "S079",
+  "instruction": "",
+  "schema_version": 1,
+  "spec_hash": "c7040d6dd71fafb00aa03c16d7f10cc9288c10770b4fb9582d1eeef895437d60",
+  "text": null,
+  "updated_at": "2026-12-30T22:38:13.524865Z"
+}

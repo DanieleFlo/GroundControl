@@ -8,6 +8,7 @@ import time
 from pathlib import Path
 from urllib.request import urlopen
 
+from approval_cases import search_by_words
 from live_audits import LOW_CONTRAST, PYTHON, SIZES, button
 from playwright.sync_api import expect, sync_playwright
 
@@ -19,6 +20,7 @@ LONG = "a_module_with_quite_a_long_name_for_a_narrow_screen.py"
 def seed(project):
     engine = GroundControlEngine(project)
     engine.init_project(project_name="Complexity browser", write_docs=False, write_skills=False)
+    search_by_words(engine)
     sizes = {f"src/app/core/module_{n:02}.py": 40 * n for n in range(1, 30)}
     sizes |= {"src/app/main.py": 60, f"src/app/ui/{LONG}": 300, "tools/run.py": 10}
     for path, lines in sizes.items():

@@ -8,6 +8,8 @@ import time
 from pathlib import Path
 from urllib.request import urlopen
 
+from approval_cases import search_by_words
+
 from groundcontrol.ir.models import Lockfile, NodeKind
 from groundcontrol.services.engine import GroundControlEngine
 
@@ -17,6 +19,7 @@ def main():
     with tempfile.TemporaryDirectory() as directory:
         engine = GroundControlEngine(Path(directory))
         engine.init_project(project_name="Todo browser", write_docs=False, write_skills=False)
+        search_by_words(engine)
         engine.create_node(node_id="S001", kind=NodeKind.spec, title="Mobile keyboard")
         engine.workflows.start_task("feature", "Adjust footer")
         engine.repo.save_lockfile(

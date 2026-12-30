@@ -11,6 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib.request import urlopen
 
+from approval_cases import search_by_words
 from playwright.sync_api import expect, sync_playwright
 
 from groundcontrol.ir.models import (
@@ -34,6 +35,7 @@ EDGES = [{"id": "e1", "source": "start", "target": "end"}]
 def seed(project):
     engine = GroundControlEngine(project)
     engine.init_project(project_name="Regressions", write_docs=False, write_skills=False)
+    search_by_words(engine)
     for number in range(1, 4):
         engine.create_node(node_id=f"S00{number}", kind=NodeKind.spec, title=f"Rule {number}")
         engine.create_flow(f"Flow {number}", NODES, EDGES)

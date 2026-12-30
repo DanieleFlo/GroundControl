@@ -1,0 +1,18 @@
+{
+  "ast_hash": "18ce91e2e19026841a5ac9eb754eec8e81dfd333938967d9c7a0219002ed9485",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B568",
+  "kind": "function",
+  "language": "python",
+  "line_end": 244,
+  "line_start": 72,
+  "path": "src/groundcontrol/dashboard/pages/overview_todos.py",
+  "qualified_name": "render_todo_feed",
+  "signature_hash": "16d0119ecceba1d68167680c27977b99fe13b780e671accf42f02fdfb117c274",
+  "source_hash": "e64b2ab5c68ee4ae67392454792ef468bd059ce93ac24afc40d82d5bf9e32548",
+  "spec_id": "S079",
+  "status": "resolved",
+  "updated_at": "2026-12-30T22:39:12.706304Z"
+}

@@ -20,7 +20,7 @@ Formal models and proofs for GroundControl's NiceGUI dashboard:
 
 ## Module Connections
 - Imports: `GroundControl.Core` (`FM001`)
-- Formalizes: `S007`, `S010`, `S012`, `S021`, `S058`
+- Formalizes: `S007`, `S010`, `S012`, `S021`, `S058`, `S079`
 - Conformance tests: `tests/test_lean_conformance.py` (`T001`), `tests/test_accessibility.py`
 -/
 
@@ -302,6 +302,28 @@ theorem overview_todo_feed_invariants
   refine ⟨rfl, rfl, rfl, rfl, by decide, by decide, ?_, ?_⟩
   · simp [appendOverviewTodoBatch]
   · simp [appendOverviewTodoBatch, List.length_take, Nat.min_le_left]
+
+/-- A live refresh of the feed: a reader near the end also gets the next batch (`S079`). -/
+def refreshOverviewTodos (nearEnd : Bool) (loaded available : List String) : List String :=
+  if nearEnd then appendOverviewTodoBatch loaded available else loaded
+
+/-- `THM114` (`S079`):
+    1. A refresh keeps every loaded row at its place;
+    2. Near the end it shows every Todo, if at most one batch is missing;
+    3. Away from the end it loads nothing. -/
+theorem refresh_near_the_end_shows_new_todos (nearEnd : Bool) (loaded available : List String) :
+    (refreshOverviewTodos nearEnd loaded available).take loaded.length = loaded ∧
+    ((available.filter fun id => !loaded.contains id).length ≤ 45 →
+      ∀ id ∈ available, id ∈ refreshOverviewTodos true loaded available) ∧
+    refreshOverviewTodos false loaded available = loaded := by
+  refine ⟨?_, ?_, rfl⟩
+  · cases nearEnd <;> simp [refreshOverviewTodos, appendOverviewTodoBatch]
+  · intro few id member
+    simp only [refreshOverviewTodos, appendOverviewTodoBatch, ite_true, List.take_of_length_le few,
+      List.mem_append]
+    by_cases known : id ∈ loaded
+    · exact Or.inl known
+    · exact Or.inr (List.mem_filter.mpr ⟨member, by simpa using known⟩)
 
 /-! ## Hue-safe derived tokens (`S058`) -/
 

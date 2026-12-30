@@ -1,0 +1,80 @@
+{
+  "answers": [
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "57664edb9151a66371dfda3c80001d489a99e7a88663ad3db8130bdda66844b7",
+      "neighbor_id": "S073",
+      "note": "Uses the one shared process of S073. REQ-03 and REQ-07 still hold for every project that exists and searches by meaning.",
+      "verdict": "depends"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "211048f318cf094a7d3903920042733f1bd5e3959ab51f3764ea9c5c9e5f678e",
+      "neighbor_id": "S062",
+      "note": "It asks that the browser checks pass and run before a commit. This one says which search their temporary projects use.",
+      "verdict": "distinct"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "7f0273bab6861c0a3fced8ec2a00373e051082ab5cf64639afbc9040fee1b1bc",
+      "neighbor_id": "S009",
+      "note": "The fallback to words is the one of S009, used on purpose here.",
+      "verdict": "distinct"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "23b4f6ee0ae8553daa05f6acd24c2d1a65968292fa02a584893864a881b82b00",
+      "neighbor_id": "S072",
+      "note": "The switch for search by meaning keeps its effect. The checks of the settings pages still show it as not available.",
+      "verdict": "distinct"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "fa132a70340015efa880ea0d6a463718356e256ebf8b0e1b0380bde09a402d8c",
+      "neighbor_id": "S033",
+      "note": "Speed of the overview reads, not the work of the local model.",
+      "verdict": "distinct"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "3fd0b0717e25f38463acc883680f6212fb4e4a8074c6d9b7cca159475e79e901",
+      "neighbor_id": "S074",
+      "note": "IDs and deletion of theorems.",
+      "verdict": "distinct"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "6649857defcb414addac140eb54bac2dd928fc69ddd5f43a6b36d5624ac5acb7",
+      "neighbor_id": "S047",
+      "note": "A failing browser scenario as evidence in a workflow, not how a check starts.",
+      "verdict": "distinct"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "4b6efcdf06eb97be2a77a5b8890d27954b9266c3f2ff7d4e71b5c0a005bec864",
+      "neighbor_id": "S063",
+      "note": "Skills of a project.",
+      "verdict": "distinct"
+    }
+  ],
+  "approval_id": null,
+  "changing_ids": [],
+  "conflict_accepted": false,
+  "draft": false,
+  "earlier_text": null,
+  "held": null,
+  "id": "S080",
+  "instruction": "",
+  "schema_version": 1,
+  "spec_hash": "af999eab1c4d4aef1c2b9d25188f596adb24af7e2c767ac52556021bf801c7dd",
+  "text": null,
+  "updated_at": "2026-12-30T22:38:14.865747Z"
+}

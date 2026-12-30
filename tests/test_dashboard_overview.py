@@ -279,6 +279,53 @@ def test_task_feed_continuous_scroll_retry_and_return_to_start(tmp_path: Path, m
     asyncio.run(scenario())
 
 
+def test_a_new_todo_appears_to_who_is_at_the_end_of_the_feed(tmp_path: Path) -> None:
+    engine = GroundControlEngine(tmp_path)
+    engine.init_project(project_name="Todo feed", write_agents_md=False)
+    _mark_verified(engine)
+
+    def add(title: str) -> None:
+        key = engine.todos.create(title)["id"]
+        engine.todos.change(key, "publish", 1, plan=_seed_plan(key, task_status="done", sub_done=True))
+
+    add("First")
+
+    async def scenario() -> None:
+        async with user_simulation() as user:
+            configure_context(tmp_path, read_only=False)
+            dash_app.register_all_pages(force=True)
+            await user.open("/")
+            await user.should_see("First", retries=50)
+
+            def scroll(position: int) -> None:
+                user.find(ui.scroll_area).trigger("scroll", {
+                    "verticalPosition": position, "verticalPercentage": position / 720,
+                    "verticalSize": 1000, "verticalContainerSize": 280,
+                    "horizontalPosition": 0, "horizontalPercentage": 0,
+                    "horizontalSize": 600, "horizontalContainerSize": 600,
+                })
+
+            def refresh() -> None:
+                with user.client:
+                    for timer in user.find(ui.timer).elements:
+                        timer.callback()
+
+            scroll(720)
+            for title, total in (("Second", 2), ("Third", 3)):  # Nobody scrolls in between.
+                add(title)
+                refresh()
+                await user.should_see(f"{total} of {total} todos · End of list", retries=50)
+                await user.should_see(title)
+            scroll(100)
+            add("Fourth")
+            refresh()
+            await user.should_see("3 of 4 todos", retries=50)
+            scroll(720)
+            await user.should_see("Fourth", retries=50)
+
+    asyncio.run(scenario())
+
+
 def test_complexity_empty_and_live_refresh(tmp_path: Path) -> None:
     engine = GroundControlEngine(tmp_path)
     engine.init_project(project_name="Complexity", write_agents_md=False)

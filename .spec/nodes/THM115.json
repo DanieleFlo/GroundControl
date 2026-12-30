@@ -1,0 +1,23 @@
+{
+  "created_at": "2026-12-30T22:39:10.276789Z",
+  "history": [],
+  "id": "THM115",
+  "kind": "theorem",
+  "payload": {
+    "lean_theorem": "removed_and_words_only_projects_cost_nothing",
+    "module": "GroundControl.RetrievalWiki",
+    "path": "formal/GroundControl/RetrievalWiki.lean",
+    "statement": "The process of the local model indexes a project exactly when it searches by meaning and its folder exists."
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "",
+  "status": "active",
+  "title": "Removed and words-only projects cost the local model nothing",
+  "updated_at": "2026-12-30T22:39:10.276796Z"
+}

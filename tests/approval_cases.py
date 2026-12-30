@@ -65,10 +65,18 @@ def _long_payload() -> dict[str, Any]:
     }
 
 
+def search_by_words(engine: GroundControlEngine) -> None:
+    """Leave the local model alone: its process is shared, and it would index every temporary project (S080)."""
+    config = engine.get_config()
+    config.embedding.enabled = False
+    engine.repo.save_config(config)
+
+
 def seed_project(root: Path, *, dependents: int = DEPENDENTS) -> GroundControlEngine:
     """Create the protected and dependent entities that the requests are about."""
     engine = GroundControlEngine(root)
     engine.init_project(project_name="Approval bench", write_docs=False, write_skills=False)
+    search_by_words(engine)
     (root / "billing.py").write_text("def export(invoice_id):\n    return invoice_id\n", encoding="utf-8")
     protected = PolicyConfig(mode=PolicyMode.approval_required, reason="Billing rules")
     engine.create_node(node_id="PRJ001", kind=NodeKind.project, title="Billing")

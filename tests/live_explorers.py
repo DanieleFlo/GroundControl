@@ -10,6 +10,7 @@ import time
 from pathlib import Path
 from urllib.request import urlopen
 
+from approval_cases import search_by_words
 from playwright.sync_api import expect, sync_playwright
 
 from groundcontrol.ir.models import Lockfile, TaskRecord
@@ -204,20 +205,21 @@ def continuous_todo_feed(page, base, project):
         expect(records.last).to_be_in_viewport()
         assert loaded_ids() == expected_order
 
-    # A live insertion at the bottom must not clear, reorder, or jump the loaded history.
+    # Who reads the end of the list sees a new Todo without scrolling, and the rows do not move.
     before = viewport.evaluate("el => el.scrollTop")
     new_id = add_todo(engine, "New Todo during refresh", "done")
-    expect(page.get_by_text(re.compile(rf"of {len(expected_order) + 1} todos"))).to_be_visible(timeout=10000)
-    assert loaded_ids() == expected_order
+    expect(records).to_have_count(len(expected_order) + 1, timeout=10000)
+    assert loaded_ids() == expected_order + [new_id]
     assert viewport.evaluate("el => el.scrollTop") == before
     feed.hover()
     page.mouse.wheel(0, -100000)
     expect(records.first).to_be_in_viewport()
-    # Up and down within about 50 ms, as no person scrolls, ends where it began and sends no scroll event.
-    page.wait_for_timeout(1000)
+    # Elsewhere it is loaded by the next scroll at the latest. At the very top it is already in its place.
+    last_id = add_todo(engine, "Another Todo during refresh", "done")
+    expect(page.get_by_text(re.compile(rf"of {len(expected_order) + 2} todos"))).to_be_visible(timeout=10000)
     page.mouse.wheel(0, 100000)
-    expect(records).to_have_count(len(expected_order) + 1)
-    assert loaded_ids() == expected_order + [new_id]
+    expect(records).to_have_count(len(expected_order) + 2)
+    assert sorted(loaded_ids()) == sorted([*expected_order, new_id, last_id])
     page.mouse.wheel(0, -100000)
     expect(records.first).to_be_in_viewport()
 
@@ -262,6 +264,7 @@ def main():
                 project / folder,
                 ignore=shutil.ignore_patterns(".lake", "cache", "*.db*", "__pycache__", "todos", "audits"),
             )
+        search_by_words(GroundControlEngine(project))
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
         sock.close()

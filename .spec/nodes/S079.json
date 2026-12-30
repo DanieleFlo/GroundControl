@@ -1,0 +1,46 @@
+{
+  "created_at": "2026-12-30T22:21:43.270504Z",
+  "history": [],
+  "id": "S079",
+  "kind": "spec",
+  "payload": {
+    "acceptance_criteria": [],
+    "assumptions": [],
+    "constraints": [],
+    "intent": "Find why the scroll near the end does not load the row in render_todo_feed (overview_todos.py), and load a missing last batch also on a live refresh when the list is already near its end. In live_settings.py wait for the field to have the focus before typing.",
+    "notes": {
+      "category": "ui",
+      "problem": "In tests/live_explorers.py (continuous_todo_feed) a Todo is added while the whole Overview feed is loaded. The label shows the new total, but after scrolling to the end the new row sometimes never loads (still missing after 25 s) until the user scrolls again. Seen on a heavily loaded computer in several runs; cause not found. The feed page and todo_feed are the same as before the last merge. Separately, tests/live_settings.py types 9 and Escape right after Enter without waiting for the field, so it can fail on a loaded computer.",
+      "source_approval": "APR-136"
+    },
+    "out_of_scope": [],
+    "requirements": [
+      {
+        "id": "R01",
+        "pattern": "ubiquitous",
+        "statement": "The system SHALL find why the scroll near the end does not load the row in render_todo_feed (overview_todos.py), and load a missing last batch also on a live refresh when the list is already near its end. In live_settings.py wait for the field to have the focus before typing.."
+      }
+    ],
+    "scenarios": [
+      {
+        "and_also": [],
+        "given": "In tests/live_explorers.py (continuous_todo_feed) a Todo is added while the whole Overview feed is loaded. The label shows the new total, but after scrolling to the end the new row sometimes never loads (still missing after 25 s) until the user scrolls again. Seen on a heavily loaded computer in several runs; cause not found. The feed page and todo_feed are the same as before the last merge. Separately, tests/live_settings.py types 9 and Escape right after Enter without waiting for the field, so it can fail on a loaded computer.",
+        "name": "Approved proposal: Overview: a Todo added while the list is scrolled to its end sometimes needs a second scroll",
+        "then": "Find why the scroll near the end does not load the row in render_todo_feed (overview_todos.py), and load a missing last batch also on a live refresh when the list is already near its end. In live_settings.py wait for the field to have the focus before typing.",
+        "when": "the behavior described by 'Overview: a Todo added while the list is scrolled to its end sometimes needs a second scroll' is executed"
+      }
+    ],
+    "spec_schema": "sdd-v1"
+  },
+  "policy": {
+    "mode": "mutable",
+    "reason": ""
+  },
+  "provenance": "approval:APR-136",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "groundcontrol.ui",
+  "status": "active",
+  "title": "Overview: a Todo added while the list is scrolled to its end sometimes needs a second scroll",
+  "updated_at": "2026-12-30T22:21:43.270511Z"
+}

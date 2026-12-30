@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-30T22:39:12.013834Z",
+  "id": "E489",
+  "origin": "declared",
+  "reason": "Uses the one shared process of S073. REQ-03 and REQ-07 still hold for every project that exists and searches by meaning.",
+  "revision": 1,
+  "source": "S080",
+  "target": "S073",
+  "type": "depends_on"
+}

@@ -39,11 +39,16 @@ class EmbeddingServer:
         self._encoder: Encoder | None = None
         self._last_use = time.monotonic()
 
-    def encode(self, texts: Sequence[str]) -> list[list[float]]:
-        """Embed texts in small batches, so that a search does not wait for a whole index."""
+    def encode(self, texts: Sequence[str], root: Path | None = None) -> list[list[float]]:
+        """Embed texts in small batches, so that a search does not wait for a whole index.
+
+        The texts of a project are not worth the work once its folder `root` is gone.
+        """
         order = sorted(range(len(texts)), key=lambda position: len(texts[position]))
         vectors: list[list[float]] = [[]] * len(texts)
         for first in range(0, len(order), _BATCH):
+            if root is not None and not root.is_dir():
+                raise FileNotFoundError(f"The project {root} was removed.")
             positions = order[first : first + _BATCH]
             with self._model_lock:
                 batch = self._loaded()([texts[position] for position in positions])
@@ -99,9 +104,12 @@ class EmbeddingServer:
             threading.Thread(target=self._talk, args=(link,), daemon=True).start()
 
     def index_project(self, root: str) -> None:
-        """Update every vector of one project."""
-        config = SpecRepository(Path(root)).load_config().embedding
-        provider = LocalEmbeddingProvider(config, self.encode)
+        """Update every vector of one project, while its folder exists."""
+        folder = Path(root)
+        if not folder.is_dir():
+            return
+        config = SpecRepository(folder).load_config().embedding
+        provider = LocalEmbeddingProvider(config, lambda texts: self.encode(texts, folder))
         GroundControlEngine(root, embedding_provider=provider).update_vectors()
 
     def _work(self) -> None:

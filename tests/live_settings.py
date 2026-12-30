@@ -51,6 +51,7 @@ def seed(root):
     engine.create_flow("Billing", FLOW_NODES, FLOW_EDGES)
     # Without a key search by meaning is off, whether or not this computer has the local model.
     config = engine.get_config()
+    config.embedding.enabled = True
     config.embedding.provider, config.embedding.model = GEMINI_PROVIDER, GEMINI_MODEL
     engine.repo.save_config(config)
     return engine
@@ -205,6 +206,7 @@ def change_a_value_with_the_keyboard(page, base, engine):
     expect(page.get_by_text("Run spec run to verify it again")).to_be_visible()
     assert engine.status()["current_snapshot"] != before
     page.keyboard.press("Enter")
+    expect(field).to_be_focused()
     page.keyboard.type("9")
     page.keyboard.press("Escape")
     expect(field).to_have_count(0)

@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-30T22:39:11.246850Z",
+  "id": "E488",
+  "origin": "declared",
+  "reason": "REQ-26 asks to load more when the user scrolls near the end. This adds the case of a reader who is already there when a Todo arrives, and keeps history and scroll position.",
+  "revision": 1,
+  "source": "S079",
+  "target": "S007",
+  "type": "refines"
+}

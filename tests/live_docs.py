@@ -8,6 +8,7 @@ import time
 from pathlib import Path
 from urllib.request import urlopen
 
+from approval_cases import search_by_words
 from live_audits import LOW_CONTRAST, PYTHON, SIZES, button
 from playwright.sync_api import expect, sync_playwright
 
@@ -18,6 +19,7 @@ from groundcontrol.services.engine import GroundControlEngine
 def seed(project):
     engine = GroundControlEngine(project)
     engine.init_project(project_name="Wiki browser", write_skills=False)
+    search_by_words(engine)
     for number in range(1, 31):
         engine.create_node(
             node_id=f"S{number:03}",

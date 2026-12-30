@@ -8,6 +8,7 @@ import subprocess
 import sys
 import threading
 import time
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -342,6 +343,37 @@ def test_the_listener_survives_strangers():
 
     EmbeddingServer()._listen(Listener())
     assert not list(errors)
+
+
+def test_a_removed_project_is_not_indexed(ready, tmp_path, monkeypatch):
+    root = tmp_path / "shop"
+    server = EmbeddingServer()
+    server.index_project(str(root))
+    assert not root.exists() and server._encoder is None
+    root.mkdir()
+    calls = []
+
+    def encode_and_remove(texts):
+        calls.append(texts)
+        root.rmdir()
+        return encode(texts)
+
+    monkeypatch.setattr(embedding_server, "load_encoder", lambda folder: encode_and_remove)
+    with pytest.raises(FileNotFoundError, match="was removed"):
+        server.encode(["money"] * (embedding_server._BATCH + 1), root)
+    assert len(calls) == 1
+
+
+def test_browser_checks_leave_the_local_model_alone():
+    checks = sorted(Path(__file__).parent.glob("live_*.py"))
+    busy = [
+        check.name
+        for check in checks
+        if "run_dashboard(" in (text := check.read_text(encoding="utf-8"))
+        and "search_by_words(" not in text
+        and "seed_project(" not in text  # It calls `search_by_words`.
+    ]
+    assert checks and not busy
 
 
 def test_the_command_line_names_the_projects(monkeypatch):

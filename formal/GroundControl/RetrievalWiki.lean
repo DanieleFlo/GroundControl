@@ -21,7 +21,7 @@ Formal models and proofs for GroundControl's retrieval engine and documentation 
 
 ## Module Connections
 - Imports: `GroundControl.Core` (`FM001`)
-- Formalizes: `S009`, `S011`, `S073`
+- Formalizes: `S009`, `S011`, `S073`, `S080`
 -/
 
 namespace GroundControl.RetrievalWiki
@@ -153,6 +153,38 @@ theorem local_embeddings_private_and_complete (total : Nat) (events : List Model
       exact Nat.le_trans step.2 (ih _ step.1)
   · intro first second running
     simp [modelStep, running]
+
+/-- A project that may ask the process of the local model for its vectors (`S080`). -/
+structure IndexRequest where
+  project : String
+  byMeaning : Bool
+  folderExists : Bool
+  deriving DecidableEq, Repr
+
+/-- The projects that the process really indexes. -/
+def indexedProjects (requests : List IndexRequest) : List IndexRequest :=
+  requests.filter fun r => r.byMeaning && r.folderExists
+
+/-- `THM115` (`S080`):
+    1. A project that searches by words only, such as those of the browser checks, or whose folder
+       is gone, is never indexed;
+    2. Every other project still is;
+    3. If all requests come from such projects, the process has nothing to do. -/
+theorem removed_and_words_only_projects_cost_nothing (requests : List IndexRequest) :
+    (∀ r ∈ indexedProjects requests, r.byMeaning = true ∧ r.folderExists = true) ∧
+    (∀ r ∈ requests, r.byMeaning = true → r.folderExists = true → r ∈ indexedProjects requests) ∧
+    ((∀ r ∈ requests, r.byMeaning = false ∨ r.folderExists = false) →
+      indexedProjects requests = []) := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro r member
+    simpa using (List.mem_filter.mp member).2
+  · intro r member meaning folder
+    exact List.mem_filter.mpr ⟨member, by simp [meaning, folder]⟩
+  · intro none
+    refine List.filter_eq_nil_iff.mpr fun r member => ?_
+    cases none r member with
+    | inl h => simp [h]
+    | inr h => simp [h]
 
 /-! ## 2. Three-Layer Karpathy LLM Wiki & Progressive Disclosure (`S011`) -/
 

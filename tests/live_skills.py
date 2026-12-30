@@ -10,6 +10,7 @@ import zipfile
 from pathlib import Path
 from urllib.request import urlopen
 
+from approval_cases import search_by_words
 from live_audits import LOW_CONTRAST, PYTHON, SIZES, button
 from playwright.sync_api import expect, sync_playwright
 
@@ -23,6 +24,7 @@ BUNDLED = "groundcontrol-todos"
 def seed(project):
     engine = GroundControlEngine(project)
     engine.init_project(project_name="Skill browser", write_docs=False, write_skills=False)
+    search_by_words(engine)
     library = engine.skill_library
     code = "```\n" + "a_very_long_line_of_code = " * 12 + "\n```\n\n| Column | Other |\n|---|---|\n| " + "x" * 90 + " | y |"
     library.create("agents", LONG, "Checks long names, code and tables on narrow screens.", f"# Steps\n\n`inline`\n\n{code}")

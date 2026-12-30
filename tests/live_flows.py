@@ -10,6 +10,7 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from urllib.request import urlopen
 
+from approval_cases import search_by_words
 from playwright.sync_api import expect, sync_playwright
 
 from groundcontrol.ir.models import NodeKind
@@ -53,6 +54,7 @@ def graph_now():
 def seed(project):
     engine = GroundControlEngine(project)
     engine.init_project(project_name="Flow browser", write_docs=False, write_skills=False)
+    search_by_words(engine)
     engine.create_node(node_id="S001", kind=NodeKind.spec, title="Handle requests")
     engine.create_node(node_id="S002", kind=NodeKind.spec, title="Validate requests")
     before, now = graph_before(), graph_now()
