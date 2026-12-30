@@ -1,6 +1,23 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="src/groundcontrol/dashboard/assets/img/logo-dark.png">
+    <img src="src/groundcontrol/dashboard/assets/img/logo.png" alt="GroundControl logo" width="160" height="160">
+  </picture>
+</p>
+
 # GroundControl
 
 **Machine-first governance, specification grounding, Lean 4 formalization, and LLM Wiki infrastructure for high-level agentic software development.**
+
+---
+
+## Why the Name
+
+During a spaceflight, *ground control* is the team that stays on Earth. It cannot see the spacecraft directly, so it relies on the data the spacecraft sends back to understand what is happening far away, and to step in when something needs a decision.
+
+This repository has the same purpose. AI agents do their work somewhere out of sight, and we see less and less of what they actually do. We do not need to follow every step, but we do need to understand, at least at a high level, what is going on.
+
+**We need our own ground control.**
 
 ---
 
