@@ -1,6 +1,8 @@
 import { ActionButton } from "action_button";
 import { IconButton } from "icon_button";
+import { TodoDots, cardId } from "todo_dots";
 import { TodoEditor } from "todo_editor";
+import { TodoSection } from "todo_section";
 import { pinPosition } from "todo_canvas";
 import { pinReference, plainText, renderMarkdown, retargetPins } from "todo_markdown";
 
@@ -48,6 +50,7 @@ const PRIORITIES = [
   { value: "low", label: "Low" },
 ];
 const PRIORITY_FILTERS = [{ value: "", label: "All priorities" }, ...PRIORITIES];
+const VIEW_KEY = "gc-todos-view";
 
 const NoteSize = {
   components: { ActionButton },
@@ -60,7 +63,7 @@ const NoteSize = {
 };
 
 export default {
-  components: { ActionButton, IconButton, TodoEditor, NoteSize },
+  components: { ActionButton, IconButton, TodoDots, TodoEditor, TodoSection, NoteSize },
   template: `<main class="td" :class="{'td-dragging': dragging && canDrop}"
     @click="followPin" @paste="paste" @dragenter="dragEnter" @dragover="dragOver" @dragleave="dragLeave" @drop.prevent="dropFiles">
   <div v-if="dragging && canDrop" class="td-drop-overlay" role="status" aria-live="polite">
@@ -84,18 +87,18 @@ export default {
       <div class="td-row"><action-button kind="cancel" @click="$refs.create.close()"/>
       <action-button kind="create" type="submit" label="Create Todo" :disabled="!title || busy"/></div>
     </form></dialog>
-    <form class="td-card td-search" @submit.prevent="load(0,true)">
+    <form class="td-card td-search" @submit.prevent="search">
       <div class="td-query">
         <input ref="query" v-model="query" placeholder="Search notes, annotations and plans" aria-label="Search Todos">
         <action-button kind="cancel" icon-only v-if="query" label="Clear search" @click="query='';$refs.query.focus()"/>
       </div>
-      <select aria-label="Filter by state" v-model="filter" @change="load(0,true)">
+      <select aria-label="Filter by state" v-model="filter" @change="search">
         <option value="">All states</option><option v-for="s in states" :value="s">{{label(s)}}</option>
       </select>
-      <select v-if="priorityApplies" ref="priorityFilter" aria-label="Filter new Todos by priority" v-model="priority" @change="load(0,true)">
+      <select v-if="priorityApplies" ref="priorityFilter" aria-label="Filter new Todos by priority" v-model="priority" @change="search">
         <option v-for="p in priorityFilters" :key="p.value" :value="p.value">{{p.label}}</option>
       </select>
-      <select aria-label="Search mode" v-model="mode" @change="load(0,true)"><option value="hybrid">Hybrid</option><option value="lexical">Keywords</option><option value="semantic">Semantic</option></select>
+      <select aria-label="Search mode" v-model="mode" @change="search"><option value="hybrid">Hybrid</option><option value="lexical">Keywords</option><option value="semantic">Semantic</option></select>
       <action-button kind="search" type="submit"/>
       <action-button kind="reset" icon-only v-if="searched" label="Reset search" @click="resetSearch"/>
     </form>
@@ -105,10 +108,10 @@ export default {
       <p>{{filtered?'Try a different search, state or priority.':'Start with a title. Add notes or capture a page when ready.'}}</p>
     </div>
     <template v-for="group in groups" :key="group.state">
-      <details class="td-card td-group" v-if="group.items.length" :open="group.state!='completed'||!!filter||!!lastQuery">
-        <summary><span :class="['td-dot',group.state]"></span>{{label(group.state)}} <small>{{group.items.length}}</small></summary>
+      <todo-section v-if="group.count" ref="sections" :state="group.state" :label="label(group.state)"
+        :count="group.count" :loaded="group.items.length" :open="isOpen(group.state)" :load="loadMore">
         <template v-for="(row, index) in group.items" :key="row.id">
-          <h3 v-if="group.lowCount && index===group.items.length-group.lowCount" class="td-low-heading">Low priority <small>{{group.lowCount}}</small></h3>
+          <h3 v-if="group.loadedLow && index===group.items.length-group.loadedLow" class="td-low-heading">Low priority <small>{{group.low_count}}</small></h3>
           <div class="td-item" :class="{'is-pointer': pointerPriority===row.id}">
             <a class="td-item-link" :href="'/todos/'+row.id+(row.anchor?'#'+row.anchor:'')">
               <code>{{row.id}}</code>
@@ -133,13 +136,8 @@ export default {
             </select>
           </div>
         </template>
-      </details>
+      </todo-section>
     </template>
-    <div class="td-row" v-if="result.count>50">
-      <action-button kind="previous" :disabled="!offset" @click="load(offset-50)"/>
-      {{offset+1}}–{{offset+result.items.length}} of {{result.count}}
-      <action-button kind="next" :disabled="offset+50>=result.count" @click="load(offset+50)"/>
-    </div>
   </template>
   <template v-else-if="todo">
     <header class="td-heading">
@@ -309,6 +307,7 @@ export default {
         </section>
         <section v-show="tab=='Plan'" class="td-plan">
           <template v-if="todo.plan && !editingPlan">
+            <todo-dots v-if="tab==='Plan'" :tasks="planCards" @go="highlightTask"/>
             <article class="td-card td-plan-header" :class="'is-' + (progress?.execution_state || 'pending')">
               <div class="td-row td-plan-head-row">
                 <div class="td-fill">
@@ -359,8 +358,8 @@ export default {
                 <action-button kind="withdraw" label="Withdraw plan" @click="withdraw"/>
               </div>
             </article>
-            <article v-for="(task,ti) in todo.plan.tasks" :key="task.id"
-              class="td-card td-plan-task" :class="'is-' + task.status">
+            <article v-for="(task,ti) in todo.plan.tasks" :key="task.id" :id="cardId(task.id)"
+              class="td-card td-plan-task" :class="['is-' + task.status, {'is-found': foundTask===task.id}]">
               <div class="td-row td-plan-head-row">
                 <div class="td-fill">
                   <div class="td-row">
@@ -551,15 +550,16 @@ export default {
   </template>
   <a v-else href="/todos">‹ All Todos</a>
 </main>`,
-  props: { todoid: String, token: String, readonly: Boolean, prompts: String },
+  props: { todoid: String, token: String, readonly: Boolean, prompts: String, batch: Number },
   data() {
     return {
       states: ["new", "planned", "failed", "completed"],
       taskStatuses: TASK_STATUSES,
       workflows: DEFAULT_WORKFLOWS,
       todo: null,
-      result: { items: [], count: 0 },
-      offset: 0,
+      result: { sections: [], count: 0 },
+      limits: {}, // Rows wanted for each state; the others get one batch.
+      reopened: {}, // Sections opened or closed before the reader left the list.
       query: "",
       mode: "hybrid",
       filter: "",
@@ -598,6 +598,7 @@ export default {
       compactNotes: {},
       carets: {},
       activePin: null,
+      foundTask: "",
       dragging: false,
       dragDepth: 0,
     };
@@ -634,11 +635,10 @@ export default {
         .replaceAll("{title}", () => this.todo?.title || "");
     },
     groups() {
-      return this.states.map((state) => {
-        const rows = this.result.items.filter((i) => i.state === state);
-        const low = rows.filter((i) => i.priority === "low");
-        const others = rows.filter((i) => i.priority !== "low");
-        return { state, items: [...others, ...low], lowCount: low.length };
+      return this.result.sections.map((section) => {
+        const low = section.items.filter((i) => i.priority === "low");
+        const others = section.items.filter((i) => i.priority !== "low");
+        return { ...section, items: [...others, ...low], loadedLow: low.length };
       });
     },
     priorityApplies() {
@@ -652,6 +652,12 @@ export default {
     },
     canDrop() {
       return !this.locked && !this.$refs.editor?.isOpen && !!this.todo;
+    },
+    /* A new array only when a dot changes, not at every saved checkbox. */
+    planCards() {
+      const next = this.todo.plan.tasks.map(({ id, title }) => ({ id, title }));
+      if (JSON.stringify(next) !== JSON.stringify(this.lastCards)) this.lastCards = next;
+      return this.lastCards;
     },
     progress() {
       return this.todo?.progress || null;
@@ -702,10 +708,11 @@ export default {
         this.mode = params.get("mode") || "hybrid";
         const priority = params.get("priority");
         if (PRIORITY_FILTERS.some((p) => p.value === priority)) this.priority = priority;
-        await this.load(
-          Number(params.get("offset")) || 0,
-          !!(this.query || this.filter || this.priority || this.mode !== "hybrid"),
-        );
+        const view = this.savedView();
+        if (view) ({ limits: this.limits, opened: this.reopened } = view);
+        await this.load(!!(this.query || this.filter || this.priority || this.mode !== "hybrid"));
+        if (view) this.$nextTick(() => this.restoreScroll(view));
+        window.addEventListener("pagehide", this.saveView);
       } else {
         await this.reload();
         const anchor = location.hash.slice(1);
@@ -732,11 +739,14 @@ export default {
     clearTimeout(this.promptCopyTimer);
     clearTimeout(this.timer);
     clearTimeout(this.pinTimer);
+    clearTimeout(this.foundTimer);
     this.stop();
     window.removeEventListener("beforeunload", this.leave);
     window.removeEventListener("pagehide", this.stop);
+    window.removeEventListener("pagehide", this.saveView);
   },
   methods: {
+    cardId,
     label(s) {
       return s[0].toUpperCase() + s.slice(1).replace(/_/g, " ");
     },
@@ -805,6 +815,11 @@ export default {
       clearTimeout(this.pinTimer);
       this.pinTimer = setTimeout(() => (this.activePin = null), 2600);
     },
+    highlightTask(id) {
+      this.foundTask = id;
+      clearTimeout(this.foundTimer);
+      this.foundTimer = setTimeout(() => (this.foundTask = ""), 2000);
+    },
     isRaw(block) {
       if (this.rawNotes[block.id] !== undefined) return this.rawNotes[block.id];
       return !this.noteText(block)?.trim() && !this.locked;
@@ -865,9 +880,33 @@ export default {
     resetSearch() {
       this.query = this.filter = this.priority = "";
       this.mode = "hybrid";
-      return this.load(0, false);
+      return this.search(false);
     },
-    async load(offset, submitted = this.searched) {
+    /* A new search starts again from the first rows of every section. */
+    search(submitted = true) {
+      this.limits = {};
+      this.reopened = {};
+      return this.load(!!submitted);
+    },
+    isOpen(state) {
+      return this.reopened[state] ?? (state !== "completed" || !!this.filter || !!this.lastQuery);
+    },
+    async load(submitted = this.searched) {
+      const problem = await this.fetchSections(submitted);
+      if (problem) this.error = problem.message;
+    },
+    /* Ask for a longer section. The rows already shown come first, so nothing repeats or jumps. */
+    async loadMore(state) {
+      const before = this.limits[state];
+      const loaded = this.result.sections.find((s) => s.state === state).items.length;
+      this.limits[state] = loaded + this.batch;
+      const problem = await this.fetchSections(this.searched);
+      if (!problem) return;
+      this.limits[state] = before || this.batch;
+      throw problem;
+    },
+    /* Returns the error, unless a later request has replaced this one. */
+    async fetchSections(submitted) {
       const seq = (this.sequence = (this.sequence || 0) + 1);
       this.busy = true;
       try {
@@ -876,13 +915,11 @@ export default {
           states: this.filter ? [this.filter] : [],
           priorities: this.priorityApplies && this.priority ? [this.priority] : [],
           mode: this.mode,
-          offset,
+          limits: this.limits,
         };
         const result = await this.api("list", args);
-        if (seq !== this.sequence) return;
-        if (!result.items.length && offset) return await this.load(Math.max(0, offset - 50), submitted);
+        if (seq !== this.sequence) return null;
         this.result = result;
-        this.offset = offset;
         this.error = this.actionError;
         this.lastQuery = args.query;
         this.searched = submitted;
@@ -895,14 +932,35 @@ export default {
               state: this.filter,
               priority: this.priority,
               mode: this.mode,
-              offset,
             }),
         );
+        return null;
       } catch (e) {
-        if (seq === this.sequence) this.error = e.message;
+        return seq === this.sequence ? e : null;
       } finally {
         if (seq === this.sequence) this.busy = false;
       }
+    },
+    saveView() {
+      const views = (this.$refs.sections || []).map((s) => [s.state, s.view()]);
+      const pick = (key) => Object.fromEntries(views.map(([state, view]) => [state, view[key]]));
+      const view = { limits: this.limits, opened: pick("open"), tops: pick("top"), page: window.scrollY };
+      sessionStorage.setItem(VIEW_KEY, JSON.stringify({ address: location.search, view }));
+    },
+    /* The list as it was, when the reader comes back to the same address or reloads it. */
+    savedView() {
+      if (performance.getEntriesByType("navigation")[0]?.type === "navigate") return null;
+      const saved = JSON.parse(sessionStorage.getItem(VIEW_KEY) || "null");
+      return saved?.address === location.search ? saved.view : null;
+    },
+    restoreScroll(view) {
+      for (const section of this.$refs.sections || []) section.scrollTo(view.tops[section.state] || 0);
+      window.scrollTo(0, view.page);
+    },
+    setLevel(row, level) {
+      const section = this.result.sections.find((s) => s.items.includes(row));
+      if (section) section.low_count += (level === "low") - (row.priority === "low");
+      row.priority = level;
     },
     /* Move the row at once, then save. A failed save restores the stored level. */
     async setPriority(row, select) {
@@ -910,7 +968,7 @@ export default {
       const previous = row.priority;
       // After a mouse choice focus is not restored, so the select fades out with the row.
       const keepFocus = this.pointerPriority !== row.id;
-      row.priority = level;
+      this.setLevel(row, level);
       this.actionError = this.notice = "";
       this.sequence = (this.sequence || 0) + 1; // Ignore lists requested before this change.
       if (keepFocus) this.$nextTick(() => this.keepPriorityFocus(row.id));
@@ -918,17 +976,17 @@ export default {
         this.api("priority", { id: row.id, priority: level }),
       );
       if (saved) {
-        await this.load(this.offset);
+        await this.load();
       } else {
-        row.priority = previous;
+        this.setLevel(row, previous);
         this.actionError = this.error;
       }
       await this.$nextTick();
       if (keepFocus) this.keepPriorityFocus(row.id);
       if (!saved) return;
-      const shown = this.result.items.some((item) => item.id === row.id);
+      const hidden = !!this.priority && this.priority !== level;
       const name = PRIORITIES.find((p) => p.value === level).label;
-      this.notice = `${row.id} priority set to ${name}` + (shown ? "" : ", hidden by the filter");
+      this.notice = `${row.id} priority set to ${name}` + (hidden ? ", hidden by the filter" : "");
     },
     /* Moving or removing a row drops focus: return it to the select, or to the filter. */
     keepPriorityFocus(id) {
@@ -950,7 +1008,7 @@ export default {
     async refresh() {
       if (document.hidden || this.busy) return;
       if (!this.todoid) {
-        if (!this.query && !this.lastQuery) await this.load(this.offset);
+        if (!this.query && !this.lastQuery) await this.load();
         return;
       }
       try {

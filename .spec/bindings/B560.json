@@ -1,0 +1,18 @@
+{
+  "ast_hash": "cd9c04c2308793fb57b893d84d3f1818adf717fd14af39e5e5035619ee61fff3",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B560",
+  "kind": "asset",
+  "language": "javascript",
+  "line_end": 57,
+  "line_start": 1,
+  "path": "src/groundcontrol/dashboard/assets/js/todo_section.js",
+  "qualified_name": "src/groundcontrol/dashboard/assets/js/todo_section.js",
+  "signature_hash": "9b01d4f27c530e79bcfc306e674c0f7a9824b6d0e32c57c876603ed4eee575a1",
+  "source_hash": "86ee280ff2f81ccd01d528f7fe0c95edf5e8f5aa3adf469ee7abb892729c3103",
+  "spec_id": "S044",
+  "status": "resolved",
+  "updated_at": "2026-12-30T18:57:34.592014Z"
+}

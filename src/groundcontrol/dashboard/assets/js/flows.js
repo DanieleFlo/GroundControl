@@ -1,4 +1,5 @@
 import { ActionButton } from "action_button";
+import { nearEnd } from "near_end";
 
 let elkLoadPromise = null;
 
@@ -103,10 +104,6 @@ const PAIR_PADDING = 12;
 const PAIR_TAG_GAP = 34;
 const ROW_BATCH = 45;
 const COPIED_MS = 1800;
-
-function nearEnd(element) {
-  return element.scrollHeight - element.scrollTop - element.clientHeight <= element.clientHeight;
-}
 
 function chipTone(status, comparing) {
   if (status === "added") return "added";

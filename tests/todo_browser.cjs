@@ -783,6 +783,7 @@ async function priorities(page) {
   const row = (id) => page.locator(".td-item").filter({ has: select(id) });
   await page.mouse.move(0, 0);
   for (const id of [alpha, beta, gamma]) await opacity(id, "0");
+  await row(beta).scrollIntoViewIfNeeded();
   const before = await row(beta).boundingBox();
   await row(beta).hover();
   await opacity(beta, "1");
@@ -885,10 +886,10 @@ async function priorities(page) {
   await page.goto(origin + "/todos?priority=urgent");
   await order(alpha, gamma, beta, plan);
   assert.equal(await filter.inputValue(), "");
-  // A page left empty falls back to the previous one.
+  // An address saved when the list had pages still opens it.
   await page.goto(origin + "/todos?offset=50");
   await order(alpha, gamma, beta, plan);
-  assert.match(page.url(), /offset=0$/);
+  assert(!page.url().includes("offset"));
 
   for (const [name, width] of [["wide", 1440], ["narrow", 390]]) {
     await page.setViewportSize({ width, height: 900 });
@@ -910,6 +911,271 @@ async function priorities(page) {
       }
   }
   for (const id of ids) await rpc("delete", { id, revision: id === plan ? 2 : 1 });
+}
+
+const task = (id, status, lines) => ({
+  id,
+  title: "Task " + id,
+  workflow_id: "feature",
+  status,
+  acceptance: Array.from({ length: lines }, (_, i) => "Criterion " + i),
+  verification: ["V"],
+});
+const planOf = (tasks) => ({ problem: "P", outcome: "O", tasks });
+
+async function todoRpc(page, origin) {
+  const listed = page.waitForRequest((r) => r.url() === origin + "/gc-todo");
+  await page.goto(origin + "/todos");
+  const token = (await listed).headers()["x-gc-todo"];
+  return async (action, params) => {
+    const response = await page.request.post(origin + "/gc-todo", {
+      headers: { "X-GC-Todo": token },
+      data: { action, ...params },
+    });
+    assert(response.ok(), await response.text());
+    return response.json();
+  };
+}
+
+/* Long sections: height, automatic loading, real totals, refresh, failure and return from a Todo. */
+async function longSections(page) {
+  const origin = new URL(page.url()).origin;
+  await page.setViewportSize({ width: 1370, height: 910 });
+  const rpc = await todoRpc(page, origin);
+  const ids = [];
+  for (let i = 0; i < 100; i += 1) {
+    const { id } = await rpc("create", { title: "Long " + i });
+    await rpc("publish", { id, revision: 1, plan: planOf([task("T1", "pending", 1)]) });
+    ids.push(id);
+  }
+  const lone = (await rpc("create", { title: "Alone" })).id;
+  await page.goto(origin + "/todos");
+  const section = (name) => page.locator("details.td-group").filter({ has: page.getByRole("region", { name }) });
+  const rows = page.getByRole("region", { name: "Planned Todos" });
+  const shown = () => rows.locator(".td-item code").allInnerTexts();
+  const loaded = (n) =>
+    page.waitForFunction(
+      (want) => document.querySelectorAll('[aria-label="Planned Todos"] .td-item').length === want,
+      n,
+    );
+  const toEnd = () => rows.evaluate((el) => el.scrollTo(0, el.scrollHeight));
+  const top = () => rows.evaluate((el) => el.scrollTop);
+
+  await loaded(45);
+  assert.match(await section("Planned Todos").locator("summary").innerText(), /Planned\s*100/);
+  const height = (await rows.boundingBox()).height;
+  assert(height <= Math.min(480, 910 * 0.42) + 1, "Height " + height);
+  assert((await page.getByRole("region", { name: "New Todos" }).boundingBox()).height < 100);
+  for (const name of ["Previous", "Next"])
+    assert.equal(await page.getByRole("button", { name, exact: true }).count(), 0);
+
+  const first = await shown();
+  await toEnd();
+  const before = await top();
+  await loaded(90);
+  assert.equal(await top(), before);
+  assert.deepEqual((await shown()).slice(0, 45), first);
+  assert.equal((await rows.boundingBox()).height, height);
+
+  // A Todo that leaves the section between two loads makes no other one repeat or disappear.
+  await rpc("delete", { id: first[0], revision: 2 });
+  await page.route("**/gc-todo", (route) => route.fulfill({ status: 500, json: { detail: "Down" } }));
+  await toEnd();
+  await page.getByText("Could not load more Todos.").waitFor();
+  assert.equal((await shown()).length, 90);
+  await page.unroute("**/gc-todo");
+  await rows.getByRole("button", { name: "Retry" }).click();
+  await loaded(99);
+  const all = await shown();
+  assert.equal(new Set(all).size, 99);
+  assert.deepEqual([...all].sort(), ids.filter((id) => id !== first[0]).sort());
+
+  // The refresh and the return from a Todo keep rows, position and focus.
+  await rows.evaluate((el) => el.scrollTo(0, 2000));
+  const link = rows.locator(".td-item-link").nth(40);
+  await link.evaluate((el) => el.focus({ preventScroll: true }));
+  const kept = await top();
+  await page.waitForResponse((r) => r.request().postDataJSON()?.action === "list");
+  await page.waitForTimeout(100);
+  assert.equal(await top(), kept);
+  assert.equal(await shown().then((r) => r.length), 99);
+  assert(await link.evaluate((el) => el === document.activeElement));
+  await section("New Todos").locator("summary").click();
+  await link.press("Enter");
+  await page.getByRole("button", { name: "Back to Todos" }).click();
+  await loaded(99);
+  await page.waitForFunction(
+    (want) => Math.abs(document.querySelector('[aria-label="Planned Todos"]').scrollTop - want) < 2,
+    kept,
+  );
+  assert.equal(await section("New Todos").count(), 0); // Closed, so its region is not exposed.
+  assert.equal(await page.locator("details.td-group[open]").count(), 1);
+
+  // A new search starts again from the first rows.
+  await page.getByLabel("Filter by state").selectOption("planned");
+  await loaded(45);
+  assert.equal(await page.getByText(lone).count(), 0);
+  await page.setViewportSize({ width: 390, height: 820 });
+  await page.waitForFunction(() => document.documentElement.scrollWidth <= innerWidth);
+  assert((await rows.boundingBox()).height <= 820 * 0.42 + 1);
+  if (process.env.SHOTS) await page.screenshot({ path: process.env.SHOTS + "/sections-phone.png" });
+  for (const id of ids.slice(0, 100)) if (id !== first[0]) await rpc("delete", { id, revision: 2 });
+  await rpc("delete", { id: lone, revision: 1 });
+}
+
+/* Dots beside a plan: number, jump, size while scrolling, keyboard, live change and narrow windows. */
+async function planDots(page) {
+  const origin = new URL(page.url()).origin;
+  await page.setViewportSize({ width: 1370, height: 910 });
+  const rpc = await todoRpc(page, origin);
+  const { id } = await rpc("create", { title: "Dots" });
+  await page.goto(origin + "/todos/" + id);
+  await page.getByRole("button", { name: "Agent Plan" }).click();
+  const dots = page.locator(".td-dot-link");
+  assert.equal(await dots.count(), 0);
+  // T3 is taller than the window; T5 and T6 are too short to ever fill most of it.
+  const tasks = [
+    task("T1", "done", 5),
+    task("T2", "cancelled", 12),
+    task("T3", "pending", 70),
+    task("T4", "pending", 12),
+    task("T5", "pending", 1),
+    task("T6", "pending", 1),
+  ];
+  await rpc("publish", { id, revision: 1, plan: planOf(tasks) });
+  await page.reload();
+  await dots.first().waitFor();
+  assert.equal(await dots.count(), 6);
+  assert.equal(await dots.first().getAttribute("aria-label"), "T1 · Task T1");
+
+  const current = (index) =>
+    page.waitForFunction((want) => {
+      const all = [...document.querySelectorAll(".td-dot-link")];
+      return all.filter((d) => d.ariaCurrent).length === 1 && all[want].ariaCurrent === "true";
+    }, index);
+  const size = (index) =>
+    dots.nth(index).locator("span").evaluate((el) => el.getBoundingClientRect().width);
+  const cardTop = (key) => page.locator("#td-task-" + key).evaluate((el) => el.getBoundingClientRect().top);
+  const header = await page.locator(".gc-header").evaluate((el) => el.getBoundingClientRect().bottom);
+  const settle = async () => {
+    let last = -1;
+    for (let y = await page.evaluate(() => scrollY); y !== last; y = await page.evaluate(() => scrollY)) {
+      last = y;
+      await page.waitForTimeout(150);
+    }
+    await page.waitForTimeout(250);
+  };
+
+  const box = await page.locator(".td-dots").boundingBox();
+  const card = await page.locator("#td-task-T1").boundingBox();
+  assert(box.x >= card.x + card.width - 1, "The dots cover the cards");
+  assert(Math.abs(box.y + box.height / 2 - (header + (910 - header) / 2)) < 2);
+
+  for (const [index, key] of [[2, "T3"], [0, "T1"], [3, "T4"]]) {
+    await dots.nth(index).click();
+    await current(index);
+    await page.locator("#td-task-" + key + ".is-found").waitFor();
+    await settle();
+    assert(Math.abs((await cardTop(key)) - header - 16) < 3, key + " at " + (await cardTop(key)));
+  }
+  await dots.nth(5).click();
+  await settle();
+  await current(5);
+  const last = await page.locator("#td-task-T6").boundingBox();
+  assert(last.y >= header && last.y + last.height <= 910);
+
+  // Sizes follow the wheel: the card that fills the window has the largest dot.
+  await page.mouse.move(600, 500);
+  await dots.nth(2).evaluate((el) => el.blur());
+  await page.evaluate(() => {
+    const el = document.getElementById("td-task-T3");
+    window.scrollTo(0, scrollY + el.getBoundingClientRect().top + 300);
+  });
+  await current(2);
+  await page.waitForTimeout(250);
+  const sizes = [];
+  for (let i = 0; i < 6; i += 1) sizes.push(await size(i));
+  assert(sizes.every((s, i) => i === 2 || s < sizes[2]), sizes.join());
+  await page.mouse.wheel(0, 400);
+  await settle();
+  await current(2);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await current(0);
+
+  // One Tab stop, arrows between the dots, and a title for the focused or pointed dot.
+  assert.equal(await page.locator('.td-dot-link[tabindex="0"]').count(), 1);
+  await dots.first().focus();
+  const hint = page.locator(".td-dots-hint");
+  assert.equal(await hint.innerText(), "T1 · Task T1");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowDown");
+  assert.equal(await hint.innerText(), "T3 · Task T3");
+  await page.keyboard.press("End");
+  await page.keyboard.press("ArrowDown");
+  assert.equal(await hint.innerText(), "T6 · Task T6");
+  await page.keyboard.press("Home");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await current(1);
+  await settle();
+  assert(Math.abs((await cardTop("T2")) - header - 16) < 3);
+  await dots.nth(1).evaluate((el) => el.blur());
+  await dots.nth(4).hover();
+  assert.equal(await hint.innerText(), "T5 · Task T5");
+  if (process.env.SHOTS)
+    for (const theme of ["dark", "light"]) {
+      await page.evaluate((dark) => document.body.classList.toggle("body--dark", dark), theme === "dark");
+      await page.waitForTimeout(300);
+      await page.screenshot({ path: `${process.env.SHOTS}/dots-${theme}.png` });
+    }
+  await page.mouse.move(600, 500);
+  await hint.waitFor({ state: "hidden" });
+
+  // Reduced motion jumps at once.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await dots.nth(3).click();
+  await page.waitForTimeout(60);
+  assert(Math.abs((await cardTop("T4")) - header - 16) < 3);
+  await page.emulateMedia({ reducedMotion: null });
+
+  // A plan of 60 tasks published elsewhere: the column stays in the window and follows the current dot.
+  const many = Array.from({ length: 60 }, (_, i) => task("M" + i, "pending", 2));
+  await rpc("publish", { id, revision: 2, plan: planOf(many) });
+  await page.waitForFunction(() => document.querySelectorAll(".td-dot-link").length === 60, null, {
+    timeout: 12000,
+  });
+  await page.waitForTimeout(300);
+  const column = await page.locator(".td-dots-column").boundingBox();
+  assert(column.y >= header && column.y + column.height <= 910);
+  await page.evaluate(() => window.scrollTo(0, document.getElementById("td-task-M57").offsetTop + 200));
+  await page.waitForTimeout(900);
+  const seen = await page.locator(".td-dot-link.is-current").boundingBox();
+  assert(seen.y >= column.y - 1 && seen.y + seen.height <= column.y + column.height + 1);
+  const slowest = await page.evaluate(async () => {
+    const long = [];
+    new PerformanceObserver((list) => long.push(...list.getEntries().map((e) => e.duration))).observe({
+      type: "longtask",
+    });
+    const end = document.documentElement.scrollHeight;
+    for (let y = 0; y < end; y += 150) {
+      window.scrollTo(0, y);
+      await new Promise(requestAnimationFrame);
+    }
+    return Math.max(0, ...long);
+  });
+  assert(slowest < 100, "Long task of " + slowest + " ms while scrolling");
+
+  await page.getByRole("button", { name: "Edit plan" }).click();
+  assert.equal(await dots.count(), 0);
+  await page.getByRole("button", { name: "Cancel edit" }).click();
+  await dots.first().waitFor();
+  await page.getByRole("button", { name: "Human Notes" }).click();
+  assert.equal(await dots.count(), 0);
+  await page.getByRole("button", { name: "Agent Plan" }).click();
+  await dots.first().waitFor();
+  await page.setViewportSize({ width: 390, height: 820 });
+  await page.locator(".td-dots").waitFor({ state: "hidden" });
+  await rpc("delete", { id, revision: 3 });
 }
 
 async function smoke() {
@@ -1161,6 +1427,8 @@ async function smoke() {
     await click("Confirm deletion");
     await page.getByText("No Todos yet").waitFor();
     await priorities(page);
+    await longSections(page);
+    await planDots(page);
     assert.deepEqual(errors, []);
     console.log("Todo browser test passed", page.url());
   } finally {
