@@ -9,6 +9,7 @@ from groundcontrol.ir.models import ApprovalStatus, NodeKind
 from groundcontrol.ir.spec_schema import SPEC_STRICT_KINDS
 from groundcontrol.ir.todos import Priorities, TaskStatuses, TodoBlock, TodoPlan, TodoRecord
 from groundcontrol.retrieval.todos import find_todos, todo_texts, todo_vectors_path
+from groundcontrol.services.approvals import CONFLICT
 from groundcontrol.services.todo_media import resolve_asset, store_upload
 from groundcontrol.storage.todos import TodoStore
 
@@ -836,16 +837,21 @@ class TodoService:
                 _transition(todo, action, data, self.store.root, self.repo)
             return self._commit(db, todo, action, actor, dry_run)
 
-    def _is_approved(self, approval_id: str) -> bool:
+    def _lets_work_go_on(self, approval_id: str) -> bool:
+        """An approval does, and so does every decision about a conflict, a rejection too (S005)."""
         request = self.repo.get_approval(approval_id)
-        return request is not None and request.status == ApprovalStatus.approved
+        if request is None:
+            return False
+        return request.status == ApprovalStatus.approved or (
+            request.status == ApprovalStatus.rejected and request.action.operation == CONFLICT
+        )
 
     def _commit(self, db, todo, action, actor, dry_run=False):
         todo.revision += 1
         todo.updated_at = _now()
         todo.activity.append(dict(actor=actor, action=action, at=todo.updated_at))
         # The approval listener runs once: a task blocked after the decision is released here.
-        if _release_approved_tasks(todo, self._is_approved):
+        if _release_approved_tasks(todo, self._lets_work_go_on):
             todo.activity.append(dict(actor="approval", action="auto_unblock", at=todo.updated_at))
         checked = TodoRecord.model_validate(todo.model_dump(warnings=False))
         if not dry_run:

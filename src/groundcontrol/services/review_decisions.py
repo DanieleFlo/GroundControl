@@ -112,7 +112,10 @@ class ReviewDecisionService:
 
     def _drop(self, review: NeighborReview) -> dict[str, Any]:
         if review.draft:
-            self.specs.execute_node_delete(review.id)
+            # A draft that the user approved, or that others rely on, is not the author's to delete (S074).
+            result = self.specs.delete_node(review.id, rationale="Discarded after comparing it with its neighbors.")
+            if result["status"] == "pending_approval":
+                return result
             return {"status": "discarded", "id": review.id, "deleted": True}
         if review.held is None:
             return {
@@ -154,7 +157,7 @@ class ReviewDecisionService:
         for answer in review.answers:
             kind = _LINKS.get(answer.verdict)
             if review.conflict_accepted and answer.verdict == NeighborVerdict.conflict:
-                kind = EdgeType.contradicts
+                kind = EdgeType.supersedes  # The user decided: an open contradiction would fail the wiki lint.
             if kind and (review.id, answer.neighbor_id, kind) not in present:
                 self.specs.add_edge(
                     source=review.id, target=answer.neighbor_id, edge_type=kind, reason=answer.note

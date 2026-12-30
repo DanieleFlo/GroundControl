@@ -1,18 +1,18 @@
 {
-  "ast_hash": "e94645182ba54565578e597be82af81e35c94d59beb4067f22822e63e1b961b7",
+  "ast_hash": "7ef8589dcfcae8bc8131117659e80cb2fa6979451555e1de33b06d85e91e9db3",
   "candidates": [],
   "coverage": "direct",
   "dependency_mode": "conservative",
   "id": "B271",
   "kind": "class",
   "language": "python",
-  "line_end": 893,
-  "line_start": 396,
+  "line_end": 899,
+  "line_start": 397,
   "path": "src/groundcontrol/services/todos.py",
   "qualified_name": "groundcontrol.services.todos.TodoService",
   "signature_hash": "9f500c04519eb47fd3eafe138a6e9a225399b1a8a9c8fd6d07158a04141197fb",
-  "source_hash": "355c8f949b73a4848822f118a0ba1307d3aea9bcba119b1d21680b5cde0898e9",
+  "source_hash": "87f50b43e0e24dbcccb325e84ef6e74f019829ffff7dffac0a454e236ea234ae",
   "spec_id": "S044",
   "status": "resolved",
-  "updated_at": "2026-12-30T16:37:14.183594Z"
+  "updated_at": "2026-12-30T17:31:09.646454Z"
 }

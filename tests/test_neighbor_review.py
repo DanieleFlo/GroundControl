@@ -67,6 +67,17 @@ def conflict(engine, sid="S002", **others):
     return decide(engine, sid, S001="conflict", **others)["approval_id"]
 
 
+def plan_blocked_on(engine, request):
+    todo = engine.todos.create("Refunds")["id"]
+    plan = {
+        "problem": "p", "outcome": "o", "tasks": [{
+            "id": "T1", "title": "t", "description": "d", "workflow_id": "feature", "spec_ids": ["S001"],
+            "acceptance": ["a"], "verification": ["v"], "status": "blocked", "approval_id": request,
+        }],
+    }
+    return engine.todos.change(todo, "publish", 1, plan=plan)
+
+
 def cli(engine, *arguments):
     result = CliRunner().invoke(app, ["--project", str(engine.project_root), *arguments])
     return result.exit_code, json.loads(result.output)
@@ -287,7 +298,9 @@ def test_the_user_accepts_the_new_specification(shop):
             action("S002")
     shop.approvals.approve(request, selected_option="approve_new")
     assert status(shop, "S002") == NodeStatus.active and not problems(shop)
-    assert [(e.source, e.target, e.type) for e in shop.list_edges()] == [("S002", "S001", EdgeType.contradicts)]
+    assert [(e.source, e.target, e.type) for e in shop.list_edges()] == [("S002", "S001", EdgeType.supersedes)]
+    shop.wiki.compile_wiki()
+    assert not shop.wiki.lint_wiki()["contradictions"]
 
 
 def test_the_user_accepts_the_new_text_of_an_active_specification(shop):
@@ -366,14 +379,7 @@ def test_a_stale_conflict_starts_again(shop):
 )
 def test_every_decision_releases_the_blocked_task(shop, option, more):
     request = conflict(shop)
-    todo = shop.todos.create("Refunds")["id"]
-    plan = {
-        "problem": "p", "outcome": "o", "tasks": [{
-            "id": "T1", "title": "t", "description": "d", "workflow_id": "feature", "spec_ids": ["S001"],
-            "acceptance": ["a"], "verification": ["v"], "status": "blocked", "approval_id": request,
-        }],
-    }
-    shop.todos.change(todo, "publish", 1, plan=plan)
+    todo = plan_blocked_on(shop, request)["id"]
     shop.approvals.approve(request, selected_option=option, **more)
     assert shop.todos.show(todo)["plan"]["tasks"][0]["status"] == "in_progress"
 
@@ -407,3 +413,28 @@ def test_the_commands_follow_the_whole_path(shop, tmp_path):
     )
     assert code == 0 and answer["data"]["resolution"]["selected_ids"] == ["S001"]
     assert cli(shop, "node", "review", "S002", "--discard")[1]["data"]["deleted"]
+
+
+def test_a_task_blocked_after_the_rejection_goes_on_too(shop):
+    request = conflict(shop)
+    shop.approvals.reject(request, reason="Keep the receipt")
+    todo = plan_blocked_on(shop, request)
+    assert todo["plan"]["tasks"][0]["status"] == "in_progress"
+
+
+@pytest.mark.parametrize("drop", [
+    lambda engine: decide(engine, "S002", S001="duplicate"),
+    lambda engine: engine.review_decisions.discard("S002"),
+])
+def test_a_draft_that_protects_itself_is_discarded_only_by_the_user(shop, drop):
+    create(shop, "S002", FREE, policy=PolicyConfig(mode=PolicyMode.approval_required))
+    result = drop(shop)
+    assert result["status"] == "pending_approval" and shop.get_node("S002") is not None
+    shop.approvals.approve(result["approval_id"])
+    assert shop.get_node("S002") is None and shop.repo.get_review("S002") is None
+
+
+def test_an_approved_proposal_is_active_and_still_needs_its_review(shop):
+    request = shop.submit_suggestion(title="Refunds", problem="Slow", proposal=FREE, request_approval=True)
+    shop.approvals.approve(request["approval_id"], selected_option="implement")
+    assert status(shop, "S002") == NodeStatus.active and "S001" in problems(shop)["S002"]

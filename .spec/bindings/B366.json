@@ -6,13 +6,13 @@
   "id": "B366",
   "kind": "method",
   "language": "python",
-  "line_end": 453,
-  "line_start": 445,
+  "line_end": 454,
+  "line_start": 446,
   "path": "src/groundcontrol/services/todos.py",
   "qualified_name": "TodoService.set_priority",
   "signature_hash": "c7bc38407f87e2a3d21d34486ca702f3c1790caa9a57818e0ff447b10847cb04",
   "source_hash": "272d145a855d5d89c6d974523b561cc6e3c143c2e2554e197489db63300d7545",
   "spec_id": "S044",
   "status": "resolved",
-  "updated_at": "2026-12-30T16:37:14.845708Z"
+  "updated_at": "2026-12-30T17:31:10.302453Z"
 }
