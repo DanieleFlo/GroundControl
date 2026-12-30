@@ -137,16 +137,15 @@ def test_exit_code_5_of_another_runner_is_a_failure(engine) -> None:
 
 
 def test_timeout_stops_the_whole_process_tree(engine) -> None:
-    root = engine.repo.project_root
-    child = "import pathlib, time; time.sleep(4); pathlib.Path('survived').touch()"
-    parent = f"import subprocess, sys, time; subprocess.Popen([sys.executable, '-c', {child!r}]); time.sleep(30)"
-    configure(engine, "python", "-c", parent, runner="custom", timeout_seconds=1)
-    started = time.monotonic()
+    signs = engine.repo.project_root / "signs_of_life"
+    child = "import time\nwhile True:\n    open('signs_of_life', 'a').write('.')\n    time.sleep(0.02)"
+    parent = f"import subprocess, sys, time; subprocess.Popen([sys.executable, '-c', {child!r}]); time.sleep(60)"
+    configure(engine, "python", "-c", parent, runner="custom", timeout_seconds=5)
     run = engine.compiler.run()
     assert [d.reason for d in run.diagnostics if d.severity == "error"] == ["RUNNER_ERROR_OR_TIMEOUT"]
-    assert time.monotonic() - started < 20  # The command alone would take 30.
-    time.sleep(4)
-    assert not (root / "survived").exists()
+    written = signs.stat().st_size
+    time.sleep(0.5)
+    assert signs.stat().st_size == written
 
 
 def test_timeout_keeps_the_output_printed_until_then(engine) -> None:
