@@ -91,6 +91,63 @@
       "status": "active",
       "timestamp": "2026-12-15T09:52:47.967627Z",
       "title": "Repository Persistence, Deterministic Snapshots, and SQLite FTS5 Search Index"
+    },
+    {
+      "approval_id": "APR-106",
+      "note": "",
+      "payload": {
+        "acceptance_criteria": [],
+        "assumptions": [
+          "SQLite FTS5 extension is compiled into Python's standard `sqlite3` module."
+        ],
+        "constraints": [],
+        "intent": "Persist Git-friendly atomic JSON files under `.spec/`, compute deterministic workspace snapshots and lightweight stat-only live-sync tokens, and maintain a rebuildable SQLite FTS5 search index.",
+        "notes": {
+          "legacy_fts5_search_algorithm": [
+            "Key `entities` table by composite PRIMARY KEY `(entity_type, id)` so nodes, tasks, instructions, workflows, and wiki documents never collide.",
+            "Use `porter unicode61` FTS5 stemming with stopword/punctuation-aware tiered BM25 ranking (conjunction + phrase boost over relaxed OR recall) and field weights (`title > scope > body`).",
+            "Return compact native FTS5 snippets by default (omitting redundant full raw `body` unless requested) to minimize agent context token usage."
+          ]
+        },
+        "out_of_scope": [
+          "External networked PostgreSQL/Elasticsearch storage backends."
+        ],
+        "requirements": [
+          {
+            "id": "REQ-01",
+            "pattern": "ubiquitous",
+            "statement": "`SpecRepository` SHALL write all authoritative JSON files atomically via temp-file replace and exclude volatile timestamps from `compute_snapshot()`."
+          },
+          {
+            "id": "REQ-02",
+            "pattern": "ubiquitous",
+            "statement": "`SearchIndex` SHALL key its `entities` table by composite `PRIMARY KEY (entity_type, id)` so nodes, tasks, instructions, workflows, and wiki documents never collide."
+          },
+          {
+            "id": "REQ-03",
+            "pattern": "ubiquitous",
+            "statement": "FTS5 search SHALL use `porter unicode61` stemming, stopword/punctuation-aware tiered BM25 ranking (`title > scope > body`), and compact snippets by default."
+          }
+        ],
+        "scenarios": [
+          {
+            "and_also": [],
+            "given": "A test node `T001` and a task `T001` both exist during index rebuild",
+            "name": "Prevent cross-namespace ID collisions in SQLite index",
+            "then": "Both records are indexed cleanly under composite keys `('node', 'T001')` and `('task', 'T001')` without UNIQUE errors",
+            "when": "`SearchIndex.rebuild()` populates the `entities` table"
+          }
+        ],
+        "spec_schema": "sdd-v1"
+      },
+      "policy": {
+        "mode": "inherit",
+        "reason": ""
+      },
+      "revision": 4,
+      "status": "active",
+      "timestamp": "2026-12-29T15:10:54.358711Z",
+      "title": "Repository Persistence, Deterministic Snapshots, and SQLite FTS5 Search Index"
     }
   ],
   "id": "S018",
@@ -127,6 +184,11 @@
         "id": "REQ-03",
         "pattern": "ubiquitous",
         "statement": "FTS5 search SHALL use `porter unicode61` stemming, stopword/punctuation-aware tiered BM25 ranking (`title > scope > body`), and compact snippets by default."
+      },
+      {
+        "id": "REQ-04",
+        "pattern": "ubiquitous",
+        "statement": "The search index SHALL store wiki pages by chapter with their line range, so that a wiki query returns chapters instead of whole pages."
       }
     ],
     "scenarios": [
@@ -136,6 +198,13 @@
         "name": "Prevent cross-namespace ID collisions in SQLite index",
         "then": "Both records are indexed cleanly under composite keys `('node', 'T001')` and `('task', 'T001')` without UNIQUE errors",
         "when": "`SearchIndex.rebuild()` populates the `entities` table"
+      },
+      {
+        "and_also": [],
+        "given": "A compiled wiki with a long page",
+        "name": "Find the chapter that answers a question",
+        "then": "At most 5 chapters are returned, each with page, line range, approximate tokens and gist",
+        "when": "The agent runs `spec wiki query`"
       }
     ],
     "spec_schema": "sdd-v1"
@@ -145,10 +214,10 @@
     "reason": ""
   },
   "provenance": "agent",
-  "revision": 4,
+  "revision": 5,
   "schema_version": 1,
   "scope": "groundcontrol.storage",
   "status": "active",
   "title": "Repository Persistence, Deterministic Snapshots, and SQLite FTS5 Search Index",
-  "updated_at": "2026-12-15T09:52:47.967637Z"
+  "updated_at": "2026-12-29T15:10:54.358723Z"
 }

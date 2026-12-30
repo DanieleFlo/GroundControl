@@ -7,7 +7,6 @@ revision: 3
 status: active
 effective_policy: approval_required
 policy_source: S012
-snapshot: 462c410ed49d
 ---
 
 # S012 — EU Accessibility Compliance (EN 301 549 / WCAG 2.1 AA) and Automated Contrast Auditing
@@ -17,10 +16,18 @@ Guarantee both Light and Dark dashboard themes satisfy EU Accessibility Act / EN
 - **Kind:** `contract` | **Status:** `active` | **Revision:** `3`
 - **Scope:** `groundcontrol.dashboard.accessibility` | **Effective Policy:** `approval_required` (from `S012`)
 
-## Purpose
 
-Guarantee both Light and Dark dashboard themes satisfy EU Accessibility Act / EN 301 549 / WCAG 2.1 Level AA color contrast and enforce it via automated mathematical auditing.
+**Chapters**
 
+- L32-34 ~27 tok Inputs — Dashboard CSS token definitions (tokens.css, components.css) and dashboard Python source…
+- L36-38 ~34 tok Outputs — Contrast audit report covering every foreground/background pair in both Light and Dark…
+- L40-42 ~23 tok Preconditions — OKLCH and color-mix() token definitions are parseable from assets/css/.
+- L44-47 ~53 tok Postconditions — All normal text, links, and badges achieve >= 4.50:1 contrast ratio in both Light and…
+- L49-52 ~34 tok Errors — Contrast ratio below 4.50:1 (SC 1.4.3) or 3.00:1 (SC 1.4.11)
+- L54-66 ~137 tok Requirements — Normal text, links, and status badges MUST achieve at least 4.50:1 WCAG 2.1 contrast…
+- L68-73 ~85 tok Scenarios — GIVEN Dashboard tokens and components CSS are loaded
+- L75-77 ~23 tok Assumptions — WCAG 2.1 relative luminance is computed accurately from OKLCH to linear sRGB.
+- L79-81 ~16 tok Out Of Scope — Automated screen-reader audio synthesis testing.
 
 ## Inputs
 
@@ -100,7 +107,7 @@ Automated tests in `tests/test_accessibility.py` SHALL audit token contrast, der
 ## Backlinks (Referenced By)
 
 - [DOM003 — Frontend Dashboard (NiceGUI)](../entities/dom003-frontend-dashboard-nicegui.md) (`parent_of`)
-- [DEC003 — Dedicated Frontend Asset Separation and Unlayered Accessibility Overrides](../comparisons/dec003-dedicated-frontend-asset-separation-and-unlayered-accessibility-.md) (`applies_to`)
+- [DEC003 — Dedicated Frontend Asset Separation and Layered Accessibility Overrides](../comparisons/dec003-dedicated-frontend-asset-separation-and-layered-accessibility-ov.md) (`applies_to`)
 - [S021 — Persistent Frontend User Preferences Across Sessions](../entities/s021-persistent-frontend-user-preferences-across-sessions.md) (`depends_on`)
 - [THM012 — EU EN 301 549 / WCAG 2.1 AA Dual-Theme Contrast Theorem](../concepts/thm012-eu-en-301-549-wcag-2-1-aa-dual-theme-contrast-theorem.md) (`formalizes`)
 - [T001 — Python-to-Lean 4 Differential Conformance Test Suite](../entities/t001-python-to-lean-4-differential-conformance-test-suite.md) (`verifies`)

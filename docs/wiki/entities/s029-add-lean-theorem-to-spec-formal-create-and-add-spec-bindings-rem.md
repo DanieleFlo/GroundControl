@@ -7,7 +7,6 @@ revision: 2
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 462c410ed49d
 ---
 
 # S029 — Add --lean-theorem to spec formal create and add spec bindings remove
@@ -16,10 +15,6 @@ Validate --lean-theorem declarations during spec formal create and provide polic
 
 - **Kind:** `spec` | **Status:** `active` | **Revision:** `2`
 - **Scope:** `groundcontrol.dx` | **Effective Policy:** `approval_required` (from `DOM001`)
-
-## Purpose
-
-Validate --lean-theorem declarations during spec formal create and provide policy-governed spec bindings remove.
 
 
 ## Requirements

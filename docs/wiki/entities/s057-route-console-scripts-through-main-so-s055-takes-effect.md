@@ -7,7 +7,6 @@ revision: 1
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 462c410ed49d
 ---
 
 # S057 — Route console scripts through main() so S055 takes effect
@@ -16,10 +15,6 @@ The spec and groundcontrol console scripts SHALL target groundcontrol.cli.app:ma
 
 - **Kind:** `spec` | **Status:** `active` | **Revision:** `1`
 - **Scope:** `groundcontrol.cli` | **Effective Policy:** `approval_required` (from `DOM001`)
-
-## Purpose
-
-The spec and groundcontrol console scripts SHALL target groundcontrol.cli.app:main so literal glob patterns reach commands unchanged.
 
 
 ## Requirements

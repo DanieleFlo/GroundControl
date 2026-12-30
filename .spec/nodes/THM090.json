@@ -1,0 +1,23 @@
+{
+  "created_at": "2026-12-29T15:53:55.066136Z",
+  "history": [],
+  "id": "THM090",
+  "kind": "theorem",
+  "payload": {
+    "lean_theorem": "GroundControl.RetrievalWiki.chapter_ranges_ordered_and_shifted",
+    "module": "GroundControl.RetrievalWiki",
+    "path": "formal/GroundControl/RetrievalWiki.lean",
+    "statement": "Chapters laid out in order have valid, disjoint, ordered line ranges, and inserting the chapter list moves every range by its length"
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "",
+  "status": "active",
+  "title": "Chapter ranges are valid, ordered and move together",
+  "updated_at": "2026-12-29T15:53:55.066145Z"
+}

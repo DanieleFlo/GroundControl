@@ -7,7 +7,6 @@ revision: 2
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 462c410ed49d
 ---
 
 # S065 — One outcome table for the CLI and the dashboard
@@ -16,10 +15,6 @@ Report the same result in the same way from every command and page, so that one 
 
 - **Kind:** `spec` | **Status:** `active` | **Revision:** `2`
 - **Scope:** `groundcontrol.outcomes` | **Effective Policy:** `approval_required` (from `DOM001`)
-
-## Purpose
-
-Report the same result in the same way from every command and page, so that one kind of failure never has two exit codes or two meanings.
 
 
 ## Requirements

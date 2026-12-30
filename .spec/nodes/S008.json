@@ -68,6 +68,175 @@
       "status": "active",
       "timestamp": "2026-12-15T08:45:49.447968Z",
       "title": "Machine-First Typer CLI"
+    },
+    {
+      "approval_id": null,
+      "note": "TD-0046: the CLI can choose an option as the dashboard does.",
+      "payload": {
+        "acceptance_criteria": [],
+        "assumptions": [
+          "Agents parse stdout strictly as JSON."
+        ],
+        "constraints": [],
+        "errors": [
+          "Exit 1: runtime/not-found error",
+          "Exit 2: validation or E101 INVALID_SCHEMA error",
+          "Exit 3: approval pending",
+          "Exit 4: verification failed"
+        ],
+        "inputs": [
+          "CLI subcommand arguments, --project, --pretty, --fields, --dry-run, --wait, and structured JSON/flag inputs"
+        ],
+        "intent": "Expose a deterministic, machine-first Typer CLI emitting structured JSON envelopes with grounded authoring ergonomics, semantic exit codes, and context-window efficiency.",
+        "notes": {},
+        "out_of_scope": [
+          "Interactive TUI prompts or TTY-dependent wizards."
+        ],
+        "outputs": [
+          "JSON envelope `{schema_version: 1, command, ok, data, warnings, meta}` on stdout with semantic process exit code"
+        ],
+        "postconditions": [
+          "Exit code is 0 iff `ok == true` (1 internal/not-found, 2 validation/schema, 3 pending approval, 4 verification failed).",
+          "Mutating commands return grounding metadata and actionable `next_actions`."
+        ],
+        "preconditions": [
+          "CLI operates cleanly even when optional NiceGUI UI dependencies are not installed."
+        ],
+        "requirements": [
+          {
+            "id": "REQ-01",
+            "pattern": "ubiquitous",
+            "statement": "Every CLI command SHALL emit a structured JSON envelope with `schema_version = 1` and zero interactive prompts."
+          },
+          {
+            "id": "REQ-02",
+            "pattern": "ubiquitous",
+            "statement": "The CLI SHALL map `ok = true` strictly to exit code 0 and non-zero semantic exit codes for validation (2), pending approval (3), and verification failure (4)."
+          },
+          {
+            "id": "REQ-03",
+            "pattern": "event_driven",
+            "statement": "When an agent invokes `spec bootstrap`, the CLI SHALL return rules, snapshot, active tasks, 3-dimension coverage, wiki staleness, open suggestion channel, and `next_actions` in a single call."
+          },
+          {
+            "id": "REQ-04",
+            "pattern": "ubiquitous",
+            "statement": "The CLI MUST support `--dry-run`, `--wait`, `--fields` projection, `spec wiki read --level summary|outline|full`, `spec wiki query --hops N`, and atomic linking flags (`--parent`, `--refines`, `--formalizes`, `--bind`)."
+          }
+        ],
+        "scenarios": [
+          {
+            "and_also": [],
+            "given": "A protected specification or gated exclusion rule is updated via CLI",
+            "name": "Return exit code 3 on approval-gated mutation",
+            "then": "The CLI emits JSON with `status: 'pending_approval'` and `approval_id`",
+            "when": "The CLI command executes without prior approval"
+          },
+          {
+            "and_also": [],
+            "given": "An agent starts a new coding session in an initialized repository",
+            "name": "Single-call agent startup via spec bootstrap",
+            "then": "The response includes `mandatory_instructions`, `coverage`, `active_tasks`, and `next_actions` with exit code 0",
+            "when": "The agent runs `spec bootstrap`"
+          }
+        ],
+        "spec_schema": "sdd-v1"
+      },
+      "policy": {
+        "mode": "mutable",
+        "reason": ""
+      },
+      "revision": 4,
+      "status": "active",
+      "timestamp": "2026-12-29T15:40:37.830964Z",
+      "title": "Machine-First Typer CLI"
+    },
+    {
+      "approval_id": null,
+      "note": "Record CLI use once, so the wiki log needs no agent action (S011 REQ-09).",
+      "payload": {
+        "acceptance_criteria": [],
+        "assumptions": [
+          "Agents parse stdout strictly as JSON."
+        ],
+        "constraints": [],
+        "errors": [
+          "Exit 1: runtime/not-found error",
+          "Exit 2: validation or E101 INVALID_SCHEMA error",
+          "Exit 3: approval pending",
+          "Exit 4: verification failed"
+        ],
+        "inputs": [
+          "CLI subcommand arguments, --project, --pretty, --fields, --dry-run, --wait, and structured JSON/flag inputs"
+        ],
+        "intent": "Expose a deterministic, machine-first Typer CLI emitting structured JSON envelopes with grounded authoring ergonomics, semantic exit codes, and context-window efficiency.",
+        "notes": {},
+        "out_of_scope": [
+          "Interactive TUI prompts or TTY-dependent wizards."
+        ],
+        "outputs": [
+          "JSON envelope `{schema_version: 1, command, ok, data, warnings, meta}` on stdout with semantic process exit code"
+        ],
+        "postconditions": [
+          "Exit code is 0 iff `ok == true` (1 internal/not-found, 2 validation/schema, 3 pending approval, 4 verification failed).",
+          "Mutating commands return grounding metadata and actionable `next_actions`."
+        ],
+        "preconditions": [
+          "CLI operates cleanly even when optional NiceGUI UI dependencies are not installed."
+        ],
+        "requirements": [
+          {
+            "id": "REQ-01",
+            "pattern": "ubiquitous",
+            "statement": "Every CLI command SHALL emit a structured JSON envelope with `schema_version = 1` and zero interactive prompts."
+          },
+          {
+            "id": "REQ-02",
+            "pattern": "ubiquitous",
+            "statement": "The CLI SHALL map `ok = true` strictly to exit code 0 and non-zero semantic exit codes for validation (2), pending approval (3), and verification failure (4)."
+          },
+          {
+            "id": "REQ-03",
+            "pattern": "event_driven",
+            "statement": "When an agent invokes `spec bootstrap`, the CLI SHALL return rules, snapshot, active tasks, 3-dimension coverage, wiki staleness, open suggestion channel, and `next_actions` in a single call."
+          },
+          {
+            "id": "REQ-04",
+            "pattern": "ubiquitous",
+            "statement": "The CLI MUST support `--dry-run`, `--wait`, `--fields` projection, `spec wiki read --level summary|outline|full`, `spec wiki query --hops N`, and atomic linking flags (`--parent`, `--refines`, `--formalizes`, `--bind`)."
+          },
+          {
+            "id": "REQ-05",
+            "pattern": "optional",
+            "statement": "Where an approval request offers options, `spec approvals approve` SHALL accept `--option` and SHALL refuse an option that the request does not offer."
+          }
+        ],
+        "scenarios": [
+          {
+            "and_also": [],
+            "given": "A protected specification or gated exclusion rule is updated via CLI",
+            "name": "Return exit code 3 on approval-gated mutation",
+            "then": "The CLI emits JSON with `status: 'pending_approval'` and `approval_id`",
+            "when": "The CLI command executes without prior approval"
+          },
+          {
+            "and_also": [],
+            "given": "An agent starts a new coding session in an initialized repository",
+            "name": "Single-call agent startup via spec bootstrap",
+            "then": "The response includes `mandatory_instructions`, `coverage`, `active_tasks`, and `next_actions` with exit code 0",
+            "when": "The agent runs `spec bootstrap`"
+          }
+        ],
+        "spec_schema": "sdd-v1"
+      },
+      "policy": {
+        "mode": "mutable",
+        "reason": ""
+      },
+      "revision": 5,
+      "status": "active",
+      "timestamp": "2026-12-29T15:52:28.171587Z",
+      "title": "Machine-First Typer CLI"
     }
   ],
   "id": "S008",
@@ -122,6 +291,16 @@
         "id": "REQ-04",
         "pattern": "ubiquitous",
         "statement": "The CLI MUST support `--dry-run`, `--wait`, `--fields` projection, `spec wiki read --level summary|outline|full`, `spec wiki query --hops N`, and atomic linking flags (`--parent`, `--refines`, `--formalizes`, `--bind`)."
+      },
+      {
+        "id": "REQ-05",
+        "pattern": "optional",
+        "statement": "Where an approval request offers options, `spec approvals approve` SHALL accept `--option` and SHALL refuse an option that the request does not offer."
+      },
+      {
+        "id": "REQ-06",
+        "pattern": "event_driven",
+        "statement": "When a CLI command ends, the system SHALL record its name, target, outcome and time once in a local activity store outside Git. A recording failure MUST NOT change the output or exit code of the command."
       }
     ],
     "scenarios": [
@@ -147,10 +326,10 @@
     "reason": ""
   },
   "provenance": "agent",
-  "revision": 4,
+  "revision": 6,
   "schema_version": 1,
   "scope": "groundcontrol.cli",
   "status": "active",
   "title": "Machine-First Typer CLI",
-  "updated_at": "2026-12-15T08:45:49.447982Z"
+  "updated_at": "2026-12-29T15:52:28.171618Z"
 }

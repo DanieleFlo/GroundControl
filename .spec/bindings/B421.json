@@ -1,0 +1,18 @@
+{
+  "ast_hash": "57f8a80b925a053d7b7b753b9d1eee2d259b2d4932c84f45a2b9e6191aeee683",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B421",
+  "kind": "method",
+  "language": "python",
+  "line_end": 851,
+  "line_start": 801,
+  "path": "src/groundcontrol/services/specifications.py",
+  "qualified_name": "SpecificationService.remove_edge",
+  "signature_hash": "675c43b451b17073bfe6a75e58a51b04dc3db9fa949cc09e447fea653f1252e9",
+  "source_hash": "607e4f0f6e4227401fc427732ef032e19419a8559ed3292379798e2eff1dd0ad",
+  "spec_id": "S069",
+  "status": "resolved",
+  "updated_at": "2026-12-29T14:13:21.328220Z"
+}

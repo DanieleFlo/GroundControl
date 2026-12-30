@@ -7,7 +7,6 @@ revision: 4
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 462c410ed49d
 ---
 
 # S014 — Lean 4 Formalization Alignment and Separate Guarantee Matrix
@@ -17,10 +16,18 @@ Track Lean 4 formal models and theorems as a Dual Formalization Tree grounded in
 - **Kind:** `contract` | **Status:** `active` | **Revision:** `4`
 - **Scope:** `groundcontrol.formal` | **Effective Policy:** `approval_required` (from `DOM001`)
 
-## Purpose
 
-Track Lean 4 formal models and theorems as a Dual Formalization Tree grounded in specifications via `formalizes` and Lean dependency chains while strictly separating model proofs from code conformance.
+**Chapters**
 
+- L32-34 ~31 tok Inputs — Lean 4 Lake project under formal/, formal_model and theorem IR nodes, and…
+- L36-38 ~42 tok Outputs — Separate verification dimensions (lean_build, required_proofs, axiom_policy…
+- L40-42 ~26 tok Preconditions — formal/lakefile.toml and Lean 4 toolchain are configured when require_lean = true.
+- L44-47 ~52 tok Postconditions — Model proof status never implies Python code conformance status.
+- L49-55 ~53 tok Errors — E301: Lean build failed
+- L57-69 ~159 tok Requirements — GroundControl SHALL track Lean model proofs (lean_build, required_proofs, axiom_policy)…
+- L71-76 ~89 tok Scenarios — GIVEN All Lean 4 proofs compile cleanly with zero sorry and zero custom axioms, while a…
+- L78-80 ~27 tok Assumptions — Lean 4 proofs verify mathematical properties of the formal model under declared…
+- L82-84 ~18 tok Out Of Scope — Automated transpilation of arbitrary Python into Lean 4.
 
 ## Inputs
 
@@ -84,6 +91,7 @@ If any Lean file contains `sorry` or a custom `axiom`, then verification SHALL f
 ## Outgoing Relations
 
 - `depends_on` → [S002 — Unified Verification Pipeline Always Runs Application Tests](../entities/s002-unified-verification-pipeline-always-runs-application-tests.md) (Lean checks execute inside the unified `spec run` pipeline)
+- `parent_of` → [S068 — Report custom Lean axioms and ignore sorry in comments](../entities/s068-report-custom-lean-axioms-and-ignore-sorry-in-comments.md)
 
 ## Backlinks (Referenced By)
 

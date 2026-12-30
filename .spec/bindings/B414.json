@@ -6,13 +6,13 @@
   "id": "B414",
   "kind": "function",
   "language": "python",
-  "line_end": 143,
-  "line_start": 136,
+  "line_end": 145,
+  "line_start": 138,
   "path": "src/groundcontrol/services/complexity.py",
   "qualified_name": "groundcontrol.services.complexity.set_complexity_limit",
   "signature_hash": "656fbd66cc6fc8593fbab6acdce848d55f8e49df0df6f1bef905b5c926a023a9",
   "source_hash": "a141b83dd6f0d93f910e2b5c317ea20e632ea46e564b4c875297c966b3d58b35",
   "spec_id": "S067",
   "status": "resolved",
-  "updated_at": "2026-12-29T12:30:41.116990Z"
+  "updated_at": "2026-12-30T08:51:12.651107Z"
 }

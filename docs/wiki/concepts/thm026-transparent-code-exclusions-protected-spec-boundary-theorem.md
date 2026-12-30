@@ -7,7 +7,6 @@ revision: 1
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 462c410ed49d
 ---
 
 # THM026 — Transparent Code Exclusions & Protected .spec/ Boundary Theorem

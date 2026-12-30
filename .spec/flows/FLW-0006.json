@@ -1,0 +1,1754 @@
+{
+  "created_at": "2026-12-29T14:13:45.838601Z",
+  "current_version": 4,
+  "description": "How each passing spec run turns changed files and affected specifications into change points, and when their sum since the last reset makes an audit reminder due.",
+  "id": "FLW-0006",
+  "revision": 4,
+  "schema_version": 1,
+  "title": "Audit Change Points Calculation",
+  "updated_at": "2026-12-30T08:52:51.570201Z",
+  "versions": [
+    {
+      "actor": "agent",
+      "baseline": {
+        "known_scope_spec_ids": [
+          "FM002",
+          "FM003",
+          "S002",
+          "S003",
+          "S020",
+          "S041",
+          "S061",
+          "S067"
+        ],
+        "snapshot": "b1920be94510",
+        "spec_fingerprints": {
+          "S002": {
+            "bindings_hash": "e95d28d6018d7b4d",
+            "content_hash": "969b9ae180966c04",
+            "edge_hash": "062db9c799f58c03",
+            "revision": 4,
+            "spec_id": "S002",
+            "status": "active"
+          },
+          "S003": {
+            "bindings_hash": "d11ae22cb7beba61",
+            "content_hash": "7d7d274236a21fa6",
+            "edge_hash": "10864563b530541f",
+            "revision": 4,
+            "spec_id": "S003",
+            "status": "active"
+          },
+          "S020": {
+            "bindings_hash": "d69b8d67d38fe850",
+            "content_hash": "c23464757cf4e9f6",
+            "edge_hash": "cb110768ae5a6f01",
+            "revision": 4,
+            "spec_id": "S020",
+            "status": "active"
+          },
+          "S061": {
+            "bindings_hash": "e146329b908899c9",
+            "content_hash": "c29566321d94e9c4",
+            "edge_hash": "2f5daaeeca1acb62",
+            "revision": 2,
+            "spec_id": "S061",
+            "status": "active"
+          },
+          "S067": {
+            "bindings_hash": "e98aec39b629dc45",
+            "content_hash": "08fb7d1c687aff25",
+            "edge_hash": "96dd60622f0d8a14",
+            "revision": 1,
+            "spec_id": "S067",
+            "status": "active"
+          }
+        },
+        "tracked_roots": [],
+        "tracked_scopes": [
+          "groundcontrol.audits",
+          "groundcontrol.cli.coverage",
+          "groundcontrol.compiler",
+          "groundcontrol.dashboard.complexity",
+          "groundcontrol.graph"
+        ]
+      },
+      "created_at": "2026-12-29T14:13:45.838601Z",
+      "edges": [
+        {
+          "id": "e1",
+          "kind": "flow",
+          "label": "",
+          "source": "start",
+          "target": "passed"
+        },
+        {
+          "id": "e2",
+          "kind": "flow",
+          "label": "yes",
+          "source": "passed",
+          "target": "prints"
+        },
+        {
+          "id": "e3",
+          "kind": "flow",
+          "label": "no: nothing counted",
+          "source": "passed",
+          "target": "since"
+        },
+        {
+          "id": "e4",
+          "kind": "flow",
+          "label": "",
+          "source": "prints",
+          "target": "first"
+        },
+        {
+          "id": "e5",
+          "kind": "flow",
+          "label": "yes",
+          "source": "first",
+          "target": "diff"
+        },
+        {
+          "id": "e6",
+          "kind": "flow",
+          "label": "no: first run",
+          "source": "first",
+          "target": "save"
+        },
+        {
+          "id": "e7",
+          "kind": "flow",
+          "label": "",
+          "source": "diff",
+          "target": "any"
+        },
+        {
+          "id": "e8",
+          "kind": "flow",
+          "label": "no",
+          "source": "any",
+          "target": "save"
+        },
+        {
+          "id": "e9",
+          "kind": "flow",
+          "label": "each file",
+          "source": "any",
+          "target": "measured"
+        },
+        {
+          "id": "e10",
+          "kind": "flow",
+          "label": "each specification",
+          "source": "any",
+          "target": "protected"
+        },
+        {
+          "id": "e11",
+          "kind": "flow",
+          "label": "yes",
+          "source": "measured",
+          "target": "score"
+        },
+        {
+          "id": "e12",
+          "kind": "flow",
+          "label": "no",
+          "source": "measured",
+          "target": "fileone"
+        },
+        {
+          "id": "e13",
+          "kind": "data",
+          "label": "",
+          "source": "score",
+          "target": "filecx"
+        },
+        {
+          "id": "e14",
+          "kind": "flow",
+          "label": "yes",
+          "source": "protected",
+          "target": "spectwo"
+        },
+        {
+          "id": "e15",
+          "kind": "flow",
+          "label": "no",
+          "source": "protected",
+          "target": "specone"
+        },
+        {
+          "id": "e16",
+          "kind": "data",
+          "label": "+",
+          "source": "filecx",
+          "target": "ledger"
+        },
+        {
+          "id": "e17",
+          "kind": "data",
+          "label": "+1",
+          "source": "fileone",
+          "target": "ledger"
+        },
+        {
+          "id": "e18",
+          "kind": "data",
+          "label": "+2",
+          "source": "spectwo",
+          "target": "ledger"
+        },
+        {
+          "id": "e19",
+          "kind": "data",
+          "label": "+1",
+          "source": "specone",
+          "target": "ledger"
+        },
+        {
+          "id": "e20",
+          "kind": "flow",
+          "label": "",
+          "source": "ledger",
+          "target": "save"
+        },
+        {
+          "id": "e21",
+          "kind": "flow",
+          "label": "",
+          "source": "save",
+          "target": "since"
+        },
+        {
+          "id": "e22",
+          "kind": "flow",
+          "label": "",
+          "source": "since",
+          "target": "limit"
+        },
+        {
+          "id": "e23",
+          "kind": "flow",
+          "label": "yes",
+          "source": "limit",
+          "target": "postponed"
+        },
+        {
+          "id": "e24",
+          "kind": "flow",
+          "label": "no",
+          "source": "limit",
+          "target": "waiting"
+        },
+        {
+          "id": "e25",
+          "kind": "flow",
+          "label": "yes",
+          "source": "postponed",
+          "target": "waiting"
+        },
+        {
+          "id": "e26",
+          "kind": "flow",
+          "label": "no",
+          "source": "postponed",
+          "target": "notify"
+        },
+        {
+          "id": "e27",
+          "kind": "flow",
+          "label": "",
+          "source": "notify",
+          "target": "due"
+        }
+      ],
+      "nodes": [
+        {
+          "description": "The run hands its result, the specifications with changed bindings and the complexity metrics to the audit service.",
+          "id": "start",
+          "kind": "start",
+          "label": "spec run Finishes",
+          "spec_ids": [
+            "S002",
+            "S061"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "A failed run records nothing and keeps the old baseline, so its changes are counted by the next passing run.",
+          "id": "passed",
+          "kind": "decision",
+          "label": "Run Passed?",
+          "spec_ids": [
+            "S002",
+            "S061"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Hash every covered or bound source file that is not excluded, and read the semantic hash of each active specification from spec.lock.",
+          "id": "prints",
+          "kind": "process",
+          "label": "Fingerprint Files & Specs",
+          "spec_ids": [
+            "S061"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "The baseline holds the fingerprints of the previous passing run. The first recorded run adds no points.",
+          "id": "first",
+          "kind": "decision",
+          "label": "Previous Baseline?",
+          "spec_ids": [
+            "S061"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "A changed file was added, edited or deleted. An affected specification was added, edited or removed, or has a changed code binding. Each one is listed once per run, however many edits it had.",
+          "id": "diff",
+          "kind": "process",
+          "label": "Compare with Baseline",
+          "spec_ids": [
+            "S061"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Without differences no ledger entry is written.",
+          "id": "any",
+          "kind": "decision",
+          "label": "Anything Changed?",
+          "spec_ids": [
+            "S061"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Asked for each changed file. Only Python files are measured: JavaScript, CSS and deleted files have no score.",
+          "id": "measured",
+          "kind": "decision",
+          "label": "File Has a Score?",
+          "spec_ids": [
+            "S061",
+            "S020"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "score = logical lines / 20 + 3 x distinct bound specifications + cyclomatic complexity / 6, rounded to 2 decimals.",
+          "id": "score",
+          "kind": "process",
+          "label": "Read Complexity Score",
+          "spec_ids": [
+            "S020",
+            "S067"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "limit is complexity_limit in the project configuration at the time of the run. Example with limit 75: score 30 gives 1 + 30 / 75 = 1.40 points. The result is rounded to hundredths.",
+          "id": "filecx",
+          "kind": "process",
+          "label": "File: 1 + score / limit",
+          "spec_ids": [
+            "S061",
+            "S067"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "A changed file without a complexity score has a fixed value.",
+          "id": "fileone",
+          "kind": "process",
+          "label": "File: 1 Point",
+          "spec_ids": [
+            "S061"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Asked for each affected specification. Its effective policy, inherited policy included, is approval_required or immutable.",
+          "id": "protected",
+          "kind": "decision",
+          "label": "Spec Is Protected?",
+          "spec_ids": [
+            "S003",
+            "S061"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "A protected specification counts double.",
+          "id": "spectwo",
+          "kind": "process",
+          "label": "Spec: 2 Points",
+          "spec_ids": [
+            "S061"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Any other affected specification, including a removed one.",
+          "id": "specone",
+          "kind": "process",
+          "label": "Spec: 1 Point",
+          "spec_ids": [
+            "S061"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Run points = sum of all file and specification points, stored as integer hundredths in the changes table of audits.sqlite3. Later changes of the limit do not alter recorded points.",
+          "id": "ledger",
+          "kind": "store",
+          "label": "Add Run to Ledger",
+          "spec_ids": [
+            "S061",
+            "S067"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "The current fingerprints replace the old ones, in the same transaction as the ledger entry.",
+          "id": "save",
+          "kind": "store",
+          "label": "Save New Baseline",
+          "spec_ids": [
+            "S061"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Computed for each reminder: ledger total now - ledger total stored at its last reset, or at its creation. Every reminder counts all changes of the repository.",
+          "id": "since",
+          "kind": "process",
+          "label": "Points Since Last Reset",
+          "spec_ids": [
+            "S061"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "True when elapsed days >= every_days or points >= every_points. One configured limit is enough. Days can also be reached between two runs.",
+          "id": "limit",
+          "kind": "decision",
+          "label": "Days or Points Reached?",
+          "spec_ids": [
+            "S061"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "A postponed reminder stays quiet until its date, while its days and points keep growing.",
+          "id": "postponed",
+          "kind": "decision",
+          "label": "Postponed?",
+          "spec_ids": [
+            "S061"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Emit one notification that names the audit and the limit reached. It is not repeated until the reminder is reset, postponed or no longer due.",
+          "id": "notify",
+          "kind": "io",
+          "label": "Notify Once",
+          "spec_ids": [
+            "S061"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "The reminder is due. GroundControl never starts the audit. A reset sets its days and points back to zero without changing other reminders.",
+          "id": "due",
+          "kind": "end",
+          "label": "Audit Suggested",
+          "spec_ids": [
+            "S061"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Days and points keep growing until a limit is reached or the postponement ends.",
+          "id": "waiting",
+          "kind": "end",
+          "label": "Reminder Not Due",
+          "spec_ids": [
+            "S061"
+          ],
+          "symbol_refs": []
+        }
+      ],
+      "summary": "Initial version",
+      "tracked_roots": [],
+      "version": 1
+    },
+    {
+      "actor": "agent",
+      "baseline": {
+        "known_scope_spec_ids": [
+          "FM002",
+          "FM003",
+          "S002",
+          "S003",
+          "S020",
+          "S041",
+          "S061",
+          "S067"
+        ],
+        "snapshot": "b1920be94510",
+        "spec_fingerprints": {
+          "S002": {
+            "bindings_hash": "e95d28d6018d7b4d",
+            "content_hash": "969b9ae180966c04",
+            "edge_hash": "062db9c799f58c03",
+            "revision": 4,
+            "spec_id": "S002",
+            "status": "active"
+          },
+          "S003": {
+            "bindings_hash": "d11ae22cb7beba61",
+            "content_hash": "7d7d274236a21fa6",
+            "edge_hash": "10864563b530541f",
+            "revision": 4,
+            "spec_id": "S003",
+            "status": "active"
+          },
+          "S020": {
+            "bindings_hash": "d69b8d67d38fe850",
+            "content_hash": "c23464757cf4e9f6",
+            "edge_hash": "cb110768ae5a6f01",
+            "revision": 4,
+            "spec_id": "S020",
+            "status": "active"
+          },
+          "S061": {
+            "bindings_hash": "e146329b908899c9",
+            "content_hash": "c29566321d94e9c4",
+            "edge_hash": "2f5daaeeca1acb62",
+            "revision": 2,
+            "spec_id": "S061",
+            "status": "active"
+          },
+          "S067": {
+            "bindings_hash": "e98aec39b629dc45",
+            "content_hash": "08fb7d1c687aff25",
+            "edge_hash": "96dd60622f0d8a14",
+            "revision": 1,
+            "spec_id": "S067",
+            "status": "active"
+          }
+        },
+        "tracked_roots": [],
+        "tracked_scopes": [
+          "groundcontrol.audits",
+          "groundcontrol.cli.coverage",
+          "groundcontrol.compiler",
+          "groundcontrol.dashboard.complexity",
+          "groundcontrol.graph"
+        ]
+      },
+      "created_at": "2026-12-29T14:14:44.199301Z",
+      "edges": [
+        {
+          "id": "e1",
+          "kind": "flow",
+          "label": "",
+          "source": "n01_start",
+          "target": "n02_passed"
+        },
+        {
+          "id": "e2",
+          "kind": "flow",
+          "label": "yes",
+          "source": "n02_passed",
+          "target": "n03_prints"
+        },
+        {
+          "id": "e3",
+          "kind": "flow",
+          "label": "no: nothing counted",
+          "source": "n02_passed",
+          "target": "n13_since"
+        },
+        {
+          "id": "e4",
+          "kind": "flow",
+          "label": "",
+          "source": "n03_prints",
+          "target": "n04_first"
+        },
+        {
+          "id": "e5",
+          "kind": "flow",
+          "label": "yes",
+          "source": "n04_first",
+          "target": "n05_diff"
+        },
+        {
+          "id": "e6",
+          "kind": "flow",
+          "label": "no: first run",
+          "source": "n04_first",
+          "target": "n12_save"
+        },
+        {
+          "id": "e7",
+          "kind": "flow",
+          "label": "each changed file",
+          "source": "n05_diff",
+          "target": "n06_score"
+        },
+        {
+          "id": "e8",
+          "kind": "flow",
+          "label": "each affected spec",
+          "source": "n05_diff",
+          "target": "n08_spec"
+        },
+        {
+          "id": "e9",
+          "kind": "data",
+          "label": "score or none",
+          "source": "n06_score",
+          "target": "n07_file"
+        },
+        {
+          "id": "e10",
+          "kind": "flow",
+          "label": "yes",
+          "source": "n08_spec",
+          "target": "n09_spectwo"
+        },
+        {
+          "id": "e11",
+          "kind": "flow",
+          "label": "no",
+          "source": "n08_spec",
+          "target": "n10_specone"
+        },
+        {
+          "id": "e12",
+          "kind": "data",
+          "label": "+",
+          "source": "n07_file",
+          "target": "n11_ledger"
+        },
+        {
+          "id": "e13",
+          "kind": "data",
+          "label": "+2",
+          "source": "n09_spectwo",
+          "target": "n11_ledger"
+        },
+        {
+          "id": "e14",
+          "kind": "data",
+          "label": "+1",
+          "source": "n10_specone",
+          "target": "n11_ledger"
+        },
+        {
+          "id": "e15",
+          "kind": "flow",
+          "label": "",
+          "source": "n11_ledger",
+          "target": "n12_save"
+        },
+        {
+          "id": "e16",
+          "kind": "flow",
+          "label": "",
+          "source": "n12_save",
+          "target": "n13_since"
+        },
+        {
+          "id": "e17",
+          "kind": "flow",
+          "label": "",
+          "source": "n13_since",
+          "target": "n14_limit"
+        },
+        {
+          "id": "e18",
+          "kind": "flow",
+          "label": "yes",
+          "source": "n14_limit",
+          "target": "n15_postponed"
+        },
+        {
+          "id": "e19",
+          "kind": "flow",
+          "label": "no",
+          "source": "n14_limit",
+          "target": "n18_waiting"
+        },
+        {
+          "id": "e20",
+          "kind": "flow",
+          "label": "yes",
+          "source": "n15_postponed",
+          "target": "n18_waiting"
+        },
+        {
+          "id": "e21",
+          "kind": "flow",
+          "label": "no",
+          "source": "n15_postponed",
+          "target": "n16_notify"
+        },
+        {
+          "id": "e22",
+          "kind": "flow",
+          "label": "",
+          "source": "n16_notify",
+          "target": "n17_due"
+        }
+      ],
+      "nodes": [
+        {
+          "description": "The run hands its result, the specifications with changed bindings and the complexity metrics to the audit service.",
+          "id": "n01_start",
+          "kind": "start",
+          "label": "spec run Finishes",
+          "spec_ids": [
+            "S002",
+            "S061"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "A failed run records nothing and keeps the old baseline, so its changes are counted by the next passing run.",
+          "id": "n02_passed",
+          "kind": "decision",
+          "label": "Run Passed?",
+          "spec_ids": [
+            "S002",
+            "S061"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Hash every covered or bound source file that is not excluded, and read the semantic hash of each active specification from spec.lock.",
+          "id": "n03_prints",
+          "kind": "process",
+          "label": "Fingerprint Files & Specs",
+          "spec_ids": [
+            "S061"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "The baseline holds the fingerprints of the previous passing run. The first recorded run adds no points.",
+          "id": "n04_first",
+          "kind": "decision",
+          "label": "Previous Baseline?",
+          "spec_ids": [
+            "S061"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "A changed file was added, edited or deleted. An affected specification was added, edited or removed, or has a changed code binding. Each one is listed once per run, however many edits it had. Without differences no ledger entry is written.",
+          "id": "n05_diff",
+          "kind": "process",
+          "label": "Compare with Baseline",
+          "spec_ids": [
+            "S061"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "score = logical lines / 20 + 3 x distinct bound specifications + cyclomatic complexity / 6. Only Python files have one: JavaScript, CSS and deleted files do not.",
+          "id": "n06_score",
+          "kind": "process",
+          "label": "Read File Complexity",
+          "spec_ids": [
+            "S020",
+            "S067"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Points of each changed file, rounded to hundredths; 1 point without a score. limit is complexity_limit at the time of the run. Example: score 30 with limit 75 gives 1 + 30 / 75 = 1.40.",
+          "id": "n07_file",
+          "kind": "process",
+          "label": "File: 1 + score / limit",
+          "spec_ids": [
+            "S061"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Points of each affected specification: 2 when its effective policy, inherited policy included, is approval_required or immutable, otherwise 1.",
+          "id": "n08_spec",
+          "kind": "decision",
+          "label": "Spec Is Protected?",
+          "spec_ids": [
+            "S003",
+            "S061"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "A protected specification counts double.",
+          "id": "n09_spectwo",
+          "kind": "process",
+          "label": "Spec: 2 Points",
+          "spec_ids": [
+            "S061"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Any other affected specification, including a removed one.",
+          "id": "n10_specone",
+          "kind": "process",
+          "label": "Spec: 1 Point",
+          "spec_ids": [
+            "S061"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Run points = sum of all file and specification points, stored as integer hundredths in the changes table of audits.sqlite3. Later changes of the limit do not alter recorded points.",
+          "id": "n11_ledger",
+          "kind": "store",
+          "label": "Add Run to Ledger",
+          "spec_ids": [
+            "S061"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "The current fingerprints replace the old ones, in the same transaction as the ledger entry.",
+          "id": "n12_save",
+          "kind": "store",
+          "label": "Save New Baseline",
+          "spec_ids": [
+            "S061"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Computed for each reminder: ledger total now - ledger total stored at its last reset, or at its creation. Every reminder counts all changes of the repository.",
+          "id": "n13_since",
+          "kind": "process",
+          "label": "Points Since Last Reset",
+          "spec_ids": [
+            "S061"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "True when elapsed days >= every_days or points >= every_points. One configured limit is enough. Days can also be reached between two runs.",
+          "id": "n14_limit",
+          "kind": "decision",
+          "label": "Days or Points Reached?",
+          "spec_ids": [
+            "S061"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "A postponed reminder stays quiet until its date, while its days and points keep growing.",
+          "id": "n15_postponed",
+          "kind": "decision",
+          "label": "Postponed?",
+          "spec_ids": [
+            "S061"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Emit one notification that names the audit and the limit reached. It is not repeated until the reminder is reset, postponed or no longer due.",
+          "id": "n16_notify",
+          "kind": "io",
+          "label": "Notify Once",
+          "spec_ids": [
+            "S061"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "The reminder is due. GroundControl never starts the audit. A reset sets its days and points back to zero without changing other reminders.",
+          "id": "n17_due",
+          "kind": "end",
+          "label": "Audit Suggested",
+          "spec_ids": [
+            "S061"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Days and points keep growing until a limit is reached or the postponement ends.",
+          "id": "n18_waiting",
+          "kind": "end",
+          "label": "Reminder Not Due",
+          "spec_ids": [
+            "S061"
+          ],
+          "symbol_refs": []
+        }
+      ],
+      "summary": "Fewer steps and clearer groups",
+      "tracked_roots": [],
+      "version": 2
+    },
+    {
+      "actor": "agent",
+      "baseline": {
+        "known_scope_spec_ids": [
+          "FM002",
+          "FM003",
+          "S002",
+          "S003",
+          "S020",
+          "S041",
+          "S061",
+          "S067"
+        ],
+        "snapshot": "b1920be94510",
+        "spec_fingerprints": {
+          "S002": {
+            "bindings_hash": "e95d28d6018d7b4d",
+            "content_hash": "969b9ae180966c04",
+            "edge_hash": "062db9c799f58c03",
+            "revision": 4,
+            "spec_id": "S002",
+            "status": "active"
+          },
+          "S003": {
+            "bindings_hash": "d11ae22cb7beba61",
+            "content_hash": "7d7d274236a21fa6",
+            "edge_hash": "10864563b530541f",
+            "revision": 4,
+            "spec_id": "S003",
+            "status": "active"
+          },
+          "S020": {
+            "bindings_hash": "d69b8d67d38fe850",
+            "content_hash": "c23464757cf4e9f6",
+            "edge_hash": "cb110768ae5a6f01",
+            "revision": 4,
+            "spec_id": "S020",
+            "status": "active"
+          },
+          "S061": {
+            "bindings_hash": "e146329b908899c9",
+            "content_hash": "c29566321d94e9c4",
+            "edge_hash": "2f5daaeeca1acb62",
+            "revision": 2,
+            "spec_id": "S061",
+            "status": "active"
+          },
+          "S067": {
+            "bindings_hash": "e98aec39b629dc45",
+            "content_hash": "08fb7d1c687aff25",
+            "edge_hash": "96dd60622f0d8a14",
+            "revision": 1,
+            "spec_id": "S067",
+            "status": "active"
+          }
+        },
+        "tracked_roots": [],
+        "tracked_scopes": [
+          "groundcontrol.audits",
+          "groundcontrol.cli.coverage",
+          "groundcontrol.compiler",
+          "groundcontrol.dashboard.complexity",
+          "groundcontrol.graph"
+        ]
+      },
+      "created_at": "2026-12-29T14:15:14.520499Z",
+      "edges": [
+        {
+          "id": "e1",
+          "kind": "flow",
+          "label": "",
+          "source": "n01_start",
+          "target": "n02_passed"
+        },
+        {
+          "id": "e2",
+          "kind": "flow",
+          "label": "yes",
+          "source": "n02_passed",
+          "target": "n03_prints"
+        },
+        {
+          "id": "e3",
+          "kind": "flow",
+          "label": "no: nothing counted",
+          "source": "n02_passed",
+          "target": "n13_since"
+        },
+        {
+          "id": "e4",
+          "kind": "flow",
+          "label": "",
+          "source": "n03_prints",
+          "target": "n04_first"
+        },
+        {
+          "id": "e5",
+          "kind": "flow",
+          "label": "yes",
+          "source": "n04_first",
+          "target": "n05_diff"
+        },
+        {
+          "id": "e6",
+          "kind": "flow",
+          "label": "no: first run",
+          "source": "n04_first",
+          "target": "n12_save"
+        },
+        {
+          "id": "e7",
+          "kind": "flow",
+          "label": "each changed file",
+          "source": "n05_diff",
+          "target": "n06_score"
+        },
+        {
+          "id": "e8",
+          "kind": "flow",
+          "label": "each affected spec",
+          "source": "n05_diff",
+          "target": "n08_spec"
+        },
+        {
+          "id": "e9",
+          "kind": "data",
+          "label": "score or none",
+          "source": "n06_score",
+          "target": "n07_file"
+        },
+        {
+          "id": "e10",
+          "kind": "flow",
+          "label": "yes",
+          "source": "n08_spec",
+          "target": "n09_spectwo"
+        },
+        {
+          "id": "e11",
+          "kind": "flow",
+          "label": "no",
+          "source": "n08_spec",
+          "target": "n10_specone"
+        },
+        {
+          "id": "e12",
+          "kind": "data",
+          "label": "+",
+          "source": "n07_file",
+          "target": "n11_ledger"
+        },
+        {
+          "id": "e13",
+          "kind": "data",
+          "label": "+2",
+          "source": "n09_spectwo",
+          "target": "n11_ledger"
+        },
+        {
+          "id": "e14",
+          "kind": "data",
+          "label": "+1",
+          "source": "n10_specone",
+          "target": "n11_ledger"
+        },
+        {
+          "id": "e15",
+          "kind": "flow",
+          "label": "",
+          "source": "n11_ledger",
+          "target": "n12_save"
+        },
+        {
+          "id": "e16",
+          "kind": "flow",
+          "label": "",
+          "source": "n12_save",
+          "target": "n13_since"
+        },
+        {
+          "id": "e17",
+          "kind": "flow",
+          "label": "",
+          "source": "n13_since",
+          "target": "n14_limit"
+        },
+        {
+          "id": "e18",
+          "kind": "flow",
+          "label": "yes",
+          "source": "n14_limit",
+          "target": "n15_postponed"
+        },
+        {
+          "id": "e19",
+          "kind": "flow",
+          "label": "no",
+          "source": "n14_limit",
+          "target": "n18_waiting"
+        },
+        {
+          "id": "e20",
+          "kind": "flow",
+          "label": "yes",
+          "source": "n15_postponed",
+          "target": "n18_waiting"
+        },
+        {
+          "id": "e21",
+          "kind": "flow",
+          "label": "no",
+          "source": "n15_postponed",
+          "target": "n16_notify"
+        },
+        {
+          "id": "e22",
+          "kind": "flow",
+          "label": "",
+          "source": "n16_notify",
+          "target": "n17_due"
+        }
+      ],
+      "nodes": [
+        {
+          "description": "Result, changed bindings, complexity metrics. The run hands them to the audit service.",
+          "id": "n01_start",
+          "kind": "start",
+          "label": "spec run Finishes",
+          "spec_ids": [
+            "S002",
+            "S061"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "A failed run records nothing and keeps the old baseline, so its changes are counted by the next passing run.",
+          "id": "n02_passed",
+          "kind": "decision",
+          "label": "Run Passed?",
+          "spec_ids": [
+            "S002",
+            "S061"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Hash source files and active specs. Files are those covered or bound and not excluded; specification hashes come from spec.lock.",
+          "id": "n03_prints",
+          "kind": "process",
+          "label": "Fingerprint Files & Specs",
+          "spec_ids": [
+            "S061"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "The baseline holds the fingerprints of the previous passing run. The first recorded run adds no points.",
+          "id": "n04_first",
+          "kind": "decision",
+          "label": "Previous Baseline?",
+          "spec_ids": [
+            "S061"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "List each changed file and spec once. A changed file was added, edited or deleted. An affected specification was added, edited or removed, or has a changed code binding. Without differences no ledger entry is written.",
+          "id": "n05_diff",
+          "kind": "process",
+          "label": "Compare with Baseline",
+          "spec_ids": [
+            "S061"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "lines/20 + 3 x specs + branches/6. Logical lines, distinct bound specifications and cyclomatic complexity, rounded to 2 decimals. Only Python files have a score: JavaScript, CSS and deleted files do not.",
+          "id": "n06_score",
+          "kind": "process",
+          "label": "Read File Complexity",
+          "spec_ids": [
+            "S020",
+            "S067"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Without a score: 1 point. Limit is complexity_limit at the time of the run (editable on /complexity). Example: score 30 with limit 75 gives 1 + 30 / 75 = 1.40. Rounded to hundredths.",
+          "id": "n07_file",
+          "kind": "process",
+          "label": "File: 1 + score / limit",
+          "spec_ids": [
+            "S061"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Points of each affected specification: 2 when its effective policy, inherited policy included, is approval_required or immutable, otherwise 1.",
+          "id": "n08_spec",
+          "kind": "decision",
+          "label": "Spec Is Protected?",
+          "spec_ids": [
+            "S003",
+            "S061"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "approval_required or immutable. A protected specification counts double.",
+          "id": "n09_spectwo",
+          "kind": "process",
+          "label": "Spec: 2 Points",
+          "spec_ids": [
+            "S061"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Any other affected spec. Removed specifications included.",
+          "id": "n10_specone",
+          "kind": "process",
+          "label": "Spec: 1 Point",
+          "spec_ids": [
+            "S061"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Run points = files + specs. Stored as integer hundredths in the changes table of audits.sqlite3. Later changes of the limit do not alter recorded points.",
+          "id": "n11_ledger",
+          "kind": "store",
+          "label": "Add Run to Ledger",
+          "spec_ids": [
+            "S061"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Replace the old fingerprints. Written in the same transaction as the ledger entry.",
+          "id": "n12_save",
+          "kind": "store",
+          "label": "Save New Baseline",
+          "spec_ids": [
+            "S061"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Total now - total at last reset. Computed for each reminder, from its creation if it was never reset. Every reminder counts all changes of the repository.",
+          "id": "n13_since",
+          "kind": "process",
+          "label": "Points Since Last Reset",
+          "spec_ids": [
+            "S061"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "True when elapsed days >= every_days or points >= every_points. One configured limit is enough. Days can also be reached between two runs.",
+          "id": "n14_limit",
+          "kind": "decision",
+          "label": "Days or Points Reached?",
+          "spec_ids": [
+            "S061"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "A postponed reminder stays quiet until its date, while its days and points keep growing.",
+          "id": "n15_postponed",
+          "kind": "decision",
+          "label": "Postponed?",
+          "spec_ids": [
+            "S061"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Name the audit and limit reached. Not repeated until the reminder is reset, postponed or no longer due.",
+          "id": "n16_notify",
+          "kind": "io",
+          "label": "Notify Once",
+          "spec_ids": [
+            "S061"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "The audit never starts by itself. A reset sets days and points of this reminder back to zero without changing other reminders.",
+          "id": "n17_due",
+          "kind": "end",
+          "label": "Audit Suggested",
+          "spec_ids": [
+            "S061"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Days and points keep growing. They grow until a limit is reached or the postponement ends.",
+          "id": "n18_waiting",
+          "kind": "end",
+          "label": "Reminder Not Due",
+          "spec_ids": [
+            "S061"
+          ],
+          "symbol_refs": []
+        }
+      ],
+      "summary": "Shorter step descriptions",
+      "tracked_roots": [],
+      "version": 3
+    },
+    {
+      "actor": "agent",
+      "baseline": {
+        "known_scope_spec_ids": [
+          "FM002",
+          "FM003",
+          "S002",
+          "S003",
+          "S020",
+          "S026",
+          "S041",
+          "S061",
+          "S067"
+        ],
+        "snapshot": "e8d0244abd8d",
+        "spec_fingerprints": {
+          "S002": {
+            "bindings_hash": "6c474f0d2762816f",
+            "content_hash": "969b9ae180966c04",
+            "edge_hash": "062db9c799f58c03",
+            "revision": 4,
+            "spec_id": "S002",
+            "status": "active"
+          },
+          "S003": {
+            "bindings_hash": "c7271b66682e33cf",
+            "content_hash": "7d7d274236a21fa6",
+            "edge_hash": "10864563b530541f",
+            "revision": 4,
+            "spec_id": "S003",
+            "status": "active"
+          },
+          "S020": {
+            "bindings_hash": "c44456a2a13018cb",
+            "content_hash": "c23464757cf4e9f6",
+            "edge_hash": "cb110768ae5a6f01",
+            "revision": 4,
+            "spec_id": "S020",
+            "status": "active"
+          },
+          "S026": {
+            "bindings_hash": "ea32c38865d741d0",
+            "content_hash": "56227dcfa7b1a3a5",
+            "edge_hash": "ee0c8c8f8ef15f5a",
+            "revision": 3,
+            "spec_id": "S026",
+            "status": "active"
+          },
+          "S061": {
+            "bindings_hash": "e146329b908899c9",
+            "content_hash": "c29566321d94e9c4",
+            "edge_hash": "2f5daaeeca1acb62",
+            "revision": 2,
+            "spec_id": "S061",
+            "status": "active"
+          },
+          "S067": {
+            "bindings_hash": "7260db79bae949d6",
+            "content_hash": "08fb7d1c687aff25",
+            "edge_hash": "96dd60622f0d8a14",
+            "revision": 1,
+            "spec_id": "S067",
+            "status": "active"
+          }
+        },
+        "tracked_roots": [],
+        "tracked_scopes": [
+          "groundcontrol.audits",
+          "groundcontrol.cli.coverage",
+          "groundcontrol.compiler",
+          "groundcontrol.dashboard.complexity",
+          "groundcontrol.exclusions",
+          "groundcontrol.graph"
+        ]
+      },
+      "created_at": "2026-12-30T08:52:51.570201Z",
+      "edges": [
+        {
+          "id": "e1",
+          "kind": "flow",
+          "label": "",
+          "source": "n01_start",
+          "target": "n02_passed"
+        },
+        {
+          "id": "e2",
+          "kind": "flow",
+          "label": "yes",
+          "source": "n02_passed",
+          "target": "n03_prints"
+        },
+        {
+          "id": "e3",
+          "kind": "flow",
+          "label": "no points on failure",
+          "source": "n02_passed",
+          "target": "n13_since"
+        },
+        {
+          "id": "e4",
+          "kind": "flow",
+          "label": "",
+          "source": "n03_prints",
+          "target": "n04_first"
+        },
+        {
+          "id": "e5",
+          "kind": "flow",
+          "label": "yes",
+          "source": "n04_first",
+          "target": "n05_diff"
+        },
+        {
+          "id": "e6",
+          "kind": "flow",
+          "label": "first run",
+          "source": "n04_first",
+          "target": "n12_save"
+        },
+        {
+          "id": "e7",
+          "kind": "flow",
+          "label": "each changed file",
+          "source": "n05_diff",
+          "target": "n06_score"
+        },
+        {
+          "id": "e8",
+          "kind": "flow",
+          "label": "each affected spec",
+          "source": "n05_diff",
+          "target": "n08_spec"
+        },
+        {
+          "id": "e9",
+          "kind": "data",
+          "label": "score or none",
+          "source": "n06_score",
+          "target": "n07_file"
+        },
+        {
+          "id": "e10",
+          "kind": "flow",
+          "label": "yes",
+          "source": "n08_spec",
+          "target": "n09_spectwo"
+        },
+        {
+          "id": "e11",
+          "kind": "flow",
+          "label": "no",
+          "source": "n08_spec",
+          "target": "n10_specone"
+        },
+        {
+          "id": "e12",
+          "kind": "data",
+          "label": "+",
+          "source": "n07_file",
+          "target": "n11_ledger"
+        },
+        {
+          "id": "e13",
+          "kind": "data",
+          "label": "+2",
+          "source": "n09_spectwo",
+          "target": "n11_ledger"
+        },
+        {
+          "id": "e14",
+          "kind": "data",
+          "label": "+1",
+          "source": "n10_specone",
+          "target": "n11_ledger"
+        },
+        {
+          "id": "e15",
+          "kind": "flow",
+          "label": "",
+          "source": "n11_ledger",
+          "target": "n12_save"
+        },
+        {
+          "id": "e16",
+          "kind": "flow",
+          "label": "",
+          "source": "n12_save",
+          "target": "n13_since"
+        },
+        {
+          "id": "e17",
+          "kind": "flow",
+          "label": "",
+          "source": "n13_since",
+          "target": "n14_limit"
+        },
+        {
+          "id": "e18",
+          "kind": "flow",
+          "label": "yes",
+          "source": "n14_limit",
+          "target": "n15_postponed"
+        },
+        {
+          "id": "e19",
+          "kind": "flow",
+          "label": "no",
+          "source": "n14_limit",
+          "target": "n18_waiting"
+        },
+        {
+          "id": "e20",
+          "kind": "flow",
+          "label": "yes",
+          "source": "n15_postponed",
+          "target": "n18_waiting"
+        },
+        {
+          "id": "e21",
+          "kind": "flow",
+          "label": "no, first alert",
+          "source": "n15_postponed",
+          "target": "n16_notify"
+        },
+        {
+          "id": "e22",
+          "kind": "flow",
+          "label": "",
+          "source": "n16_notify",
+          "target": "n17_due"
+        },
+        {
+          "id": "e_no_changes",
+          "kind": "flow",
+          "label": "no changes",
+          "source": "n05_diff",
+          "target": "n12_save"
+        },
+        {
+          "id": "e_announced",
+          "kind": "flow",
+          "label": "no, already notified",
+          "source": "n15_postponed",
+          "target": "n17_due"
+        }
+      ],
+      "nodes": [
+        {
+          "description": "After saving the run, pass its outcome, invalidated specification IDs and file metrics to the audit service.",
+          "id": "n01_start",
+          "kind": "start",
+          "label": "Run Result Saved",
+          "spec_ids": [
+            "S002",
+            "S061"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "A failed run keeps the previous baseline and adds no points. Due reminders are checked after every run.",
+          "id": "n02_passed",
+          "kind": "decision",
+          "label": "Run Passed?",
+          "spec_ids": [
+            "S002",
+            "S061"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Fingerprint covered or bound source files after exclusions. Read active specification and decision hashes from spec.lock.",
+          "id": "n03_prints",
+          "kind": "process",
+          "label": "Fingerprint Files & Specs",
+          "spec_ids": [
+            "S061",
+            "S026"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "The baseline holds the fingerprints of the previous passing run. The first recorded run adds no points.",
+          "id": "n04_first",
+          "kind": "decision",
+          "label": "Previous Baseline?",
+          "spec_ids": [
+            "S061"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Compare both sets of fingerprints. Count each added, edited or removed file once. Combine changed and invalidated specification IDs without duplicates.",
+          "id": "n05_diff",
+          "kind": "decision",
+          "label": "What Changed?",
+          "spec_ids": [
+            "S061"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Python score = logical lines / 20 + 3 x distinct bound specs + cyclomatic complexity / 6. Use the score from the run, rounded to two decimals.",
+          "id": "n06_score",
+          "kind": "process",
+          "label": "Read Python File Score",
+          "spec_ids": [
+            "S020",
+            "S067"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Without a score, count 1 point. Otherwise add score / limit rounded to hundredths. A score of 30 at a limit of 75 gives 1.40 points.",
+          "id": "n07_file",
+          "kind": "process",
+          "label": "File Points = 1 + Score / Limit",
+          "spec_ids": [
+            "S061",
+            "S067"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Check the current effective policy, including protection inherited from parent specifications.",
+          "id": "n08_spec",
+          "kind": "decision",
+          "label": "Spec Protected?",
+          "spec_ids": [
+            "S003",
+            "S061"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Count 2 points when the effective policy is approval_required or immutable.",
+          "id": "n09_spectwo",
+          "kind": "process",
+          "label": "Protected Spec (+2)",
+          "spec_ids": [
+            "S061"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Count 1 point for any other policy or a specification no longer present.",
+          "id": "n10_specone",
+          "kind": "process",
+          "label": "Other Spec (+1)",
+          "spec_ids": [
+            "S061"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Sum file and specification points in integer hundredths. Save one entry in audits.sqlite3. Later limit changes leave earlier entries intact.",
+          "id": "n11_ledger",
+          "kind": "store",
+          "label": "Record Change Points",
+          "spec_ids": [
+            "S061"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Save fingerprints in the same transaction. The first run and unchanged runs save a baseline without adding a ledger entry.",
+          "id": "n12_save",
+          "kind": "store",
+          "label": "Save New Baseline",
+          "spec_ids": [
+            "S061"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Total now - total at last reset. Computed for each reminder, from its creation if it was never reset. Every reminder counts all changes of the repository.",
+          "id": "n13_since",
+          "kind": "process",
+          "label": "Points Since Last Reset",
+          "spec_ids": [
+            "S061"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "True when elapsed days >= every_days or points >= every_points. One configured limit is enough. Days can also be reached between two runs.",
+          "id": "n14_limit",
+          "kind": "decision",
+          "label": "Days or Points Reached?",
+          "spec_ids": [
+            "S061"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "A postponed reminder stays quiet until its date, while its days and points keep growing.",
+          "id": "n15_postponed",
+          "kind": "decision",
+          "label": "Postponed?",
+          "spec_ids": [
+            "S061"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Recheck eligibility under the write lock. Notify once and store the notification time to prevent a duplicate alert.",
+          "id": "n16_notify",
+          "kind": "io",
+          "label": "Notify If Still Due",
+          "spec_ids": [
+            "S061"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "The audit never starts by itself. A reset sets days and points of this reminder back to zero without changing other reminders.",
+          "id": "n17_due",
+          "kind": "end",
+          "label": "Audit Suggested",
+          "spec_ids": [
+            "S061"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Elapsed time and change points keep accumulating until a limit is reached or postponement ends.",
+          "id": "n18_waiting",
+          "kind": "end",
+          "label": "Reminder Not Due",
+          "spec_ids": [
+            "S061"
+          ],
+          "symbol_refs": []
+        }
+      ],
+      "summary": "Show the unchanged baseline path, file scoring at the run limit and the check that prevents duplicate audit alerts.",
+      "tracked_roots": [],
+      "version": 4
+    }
+  ]
+}

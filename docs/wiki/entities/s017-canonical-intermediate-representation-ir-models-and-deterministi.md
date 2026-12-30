@@ -7,7 +7,6 @@ revision: 2
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 462c410ed49d
 ---
 
 # S017 — Canonical Intermediate Representation (IR) Models and Deterministic Serialization
@@ -17,10 +16,13 @@ Define versioned Pydantic v2 data models and canonical deterministic JSON serial
 - **Kind:** `spec` | **Status:** `active` | **Revision:** `2`
 - **Scope:** `groundcontrol.ir` | **Effective Policy:** `approval_required` (from `DOM001`)
 
-## Purpose
 
-Define versioned Pydantic v2 data models and canonical deterministic JSON serialization for all GroundControl IR entities.
+**Chapters**
 
+- L27-35 ~127 tok Requirements — Every IR entity model (SpecNode, SpecEdge, BindingRecord, ApprovalRequest…
+- L37-42 ~80 tok Scenarios — GIVEN Two dictionaries contain identical keys and values inserted in different orders
+- L44-46 ~15 tok Assumptions — All IR records are UTF-8 JSON-serializable.
+- L48-50 ~15 tok Out Of Scope — Binary Protobuf/FlatBuffers wire formats.
 
 ## Requirements
 

@@ -7,7 +7,6 @@ revision: 1
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 462c410ed49d
 ---
 
 # THM052 — Narrow viewport initially exposes an accessible menu

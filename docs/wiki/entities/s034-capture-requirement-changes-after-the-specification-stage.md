@@ -7,7 +7,6 @@ revision: 1
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 462c410ed49d
 ---
 
 # S034 — Capture requirement changes after the specification stage
@@ -16,10 +15,6 @@ Support a requirement-change checkpoint from implementation and verification. Re
 
 - **Kind:** `spec` | **Status:** `active` | **Revision:** `1`
 - **Scope:** `groundcontrol.workflow` | **Effective Policy:** `approval_required` (from `DOM001`)
-
-## Purpose
-
-Support a requirement-change checkpoint from implementation and verification. Record the new requirement, linked spec revision, acceptance scenario and test before resuming implementation. Keep editorial fixes separate and preserve approval gates.
 
 
 ## Requirements

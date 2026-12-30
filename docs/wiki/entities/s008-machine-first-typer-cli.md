@@ -3,24 +3,31 @@ id: S008
 kind: contract
 category: entities
 scope: groundcontrol.cli
-revision: 4
+revision: 6
 status: active
 effective_policy: mutable
 policy_source: S008
-snapshot: 462c410ed49d
 ---
 
 # S008 — Machine-First Typer CLI
 
 Expose a deterministic, machine-first Typer CLI emitting structured JSON envelopes with grounded authoring ergonomics, semantic exit codes, and context-window efficiency.
 
-- **Kind:** `contract` | **Status:** `active` | **Revision:** `4`
+- **Kind:** `contract` | **Status:** `active` | **Revision:** `6`
 - **Scope:** `groundcontrol.cli` | **Effective Policy:** `mutable` (from `S008`)
 
-## Purpose
 
-Expose a deterministic, machine-first Typer CLI emitting structured JSON envelopes with grounded authoring ergonomics, semantic exit codes, and context-window efficiency.
+**Chapters**
 
+- L32-34 ~30 tok Inputs — CLI subcommand arguments, --project, --pretty, --fields, --dry-run, --wait, and…
+- L36-38 ~31 tok Outputs — JSON envelope {schema_version: 1, command, ok, data, warnings, meta} on stdout with…
+- L40-42 ~25 tok Preconditions — CLI operates cleanly even when optional NiceGUI UI dependencies are not installed.
+- L44-47 ~54 tok Postconditions — Exit code is 0 iff ok == true (1 internal/not-found, 2 validation/schema, 3 pending…
+- L49-54 ~37 tok Errors — Exit 1: runtime/not-found error
+- L56-80 ~325 tok Requirements — Every CLI command SHALL emit a structured JSON envelope with schema_version = 1 and zero…
+- L82-92 ~150 tok Scenarios — GIVEN A protected specification or gated exclusion rule is updated via CLI
+- L94-96 ~13 tok Assumptions — Agents parse stdout strictly as JSON.
+- L98-100 ~17 tok Out Of Scope — Interactive TUI prompts or TTY-dependent wizards.
 
 ## Inputs
 
@@ -63,6 +70,14 @@ When an agent invokes `spec bootstrap`, the CLI SHALL return rules, snapshot, ac
 ### Requirement: REQ-04 (`ubiquitous`)
 
 The CLI MUST support `--dry-run`, `--wait`, `--fields` projection, `spec wiki read --level summary|outline|full`, `spec wiki query --hops N`, and atomic linking flags (`--parent`, `--refines`, `--formalizes`, `--bind`).
+
+### Requirement: REQ-05 (`optional`)
+
+Where an approval request offers options, `spec approvals approve` SHALL accept `--option` and SHALL refuse an option that the request does not offer.
+
+### Requirement: REQ-06 (`event_driven`)
+
+When a CLI command ends, the system SHALL record its name, target, outcome and time once in a local activity store outside Git. A recording failure MUST NOT change the output or exit code of the command.
 
 ## Scenarios
 
@@ -122,6 +137,9 @@ The CLI MUST support `--dry-run`, `--wait`, `--fields` projection, `spec wiki re
 - `B080` → `groundcontrol.cli.runtime.fail_command` in `src/groundcontrol/cli/runtime.py` (`resolved`)
 - `B081` → `groundcontrol.cli.runtime.read_json_input` in `src/groundcontrol/cli/runtime.py` (`resolved`)
 - `B188` → `groundcontrol.cli.app.bootstrap` in `src/groundcontrol/cli/app.py` (`resolved`)
+- `B456` → `groundcontrol.storage.activity.ActivityStore` in `src/groundcontrol/storage/activity.py` (`resolved`)
+- `B457` → `groundcontrol.services.activity.ActivityService` in `src/groundcontrol/services/activity.py` (`resolved`)
+- `B458` → `groundcontrol.cli.runtime.read_text_input` in `src/groundcontrol/cli/runtime.py` (`resolved`)
 
 ## Outgoing Relations
 

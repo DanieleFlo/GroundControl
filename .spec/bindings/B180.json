@@ -1,5 +1,5 @@
 {
-  "ast_hash": "5fd58152f4382ab78e84abe69e7098bc1bd89eef997b5964ba6aab4cadf7fc5f",
+  "ast_hash": "17c940342981e2a54a42fd1ba2cd06d8c901275d6a6ef40cf23756ee04c8cc06",
   "candidates": [],
   "coverage": "direct",
   "dependency_mode": "conservative",
@@ -11,8 +11,8 @@
   "path": "src/groundcontrol/storage/index.py",
   "qualified_name": "groundcontrol.storage.index.SearchIndex",
   "signature_hash": "3939cec4de20ab03c6652c8ceee4afbd76caa16ee2c616f952f5baa66930dca5",
-  "source_hash": "36dba5f80a3233b4223527d3c3e38e62985753b3c012896f813c4d08e6aeb906",
+  "source_hash": "a7f3dc5f00cb6d91c0855314108ea10887b4d19c96cbdb151ae38716ef45b3f2",
   "spec_id": "S018",
   "status": "resolved",
-  "updated_at": "2026-12-15T12:21:50.714178Z"
+  "updated_at": "2026-12-29T15:53:57.211768Z"
 }

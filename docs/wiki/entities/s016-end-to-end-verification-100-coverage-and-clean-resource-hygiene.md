@@ -7,7 +7,6 @@ revision: 2
 status: active
 effective_policy: mutable
 policy_source: S016
-snapshot: 462c410ed49d
 ---
 
 # S016 — End-to-End Verification, 100% Coverage, and Clean Resource Hygiene
@@ -16,10 +15,6 @@ Enforce automated 100.00% statement coverage, zero warnings, zero lint errors, E
 
 - **Kind:** `spec` | **Status:** `active` | **Revision:** `2`
 - **Scope:** `groundcontrol.quality` | **Effective Policy:** `mutable` (from `S016`)
-
-## Purpose
-
-Enforce automated 100.00% statement coverage, zero warnings, zero lint errors, E2E multi-step workflows, and EU accessibility quality gates across the repository.
 
 
 ## Requirements

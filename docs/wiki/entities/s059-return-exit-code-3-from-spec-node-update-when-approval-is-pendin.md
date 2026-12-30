@@ -7,7 +7,6 @@ revision: 1
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 462c410ed49d
 ---
 
 # S059 — Return exit code 3 from spec node update when approval is pending
@@ -16,10 +15,6 @@ Exit with code 3 from node update whenever the change is queued for approval, an
 
 - **Kind:** `spec` | **Status:** `active` | **Revision:** `1`
 - **Scope:** `groundcontrol.dx` | **Effective Policy:** `approval_required` (from `DOM001`)
-
-## Purpose
-
-Exit with code 3 from node update whenever the change is queued for approval, and cover it with a CLI test.
 
 
 ## Requirements

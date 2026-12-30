@@ -3,24 +3,31 @@ id: S022
 kind: contract
 category: entities
 scope: groundcontrol.governance.feedback
-revision: 4
+revision: 6
 status: active
 effective_policy: approval_required
 policy_source: DOM002
-snapshot: 462c410ed49d
 ---
 
 # S022 — Agent Friction Notes and Frontend Improvement Notifications
 
 Enable AI agents to submit real DX friction notes and improvement proposals to the frontend Notification Center and HITL Approvals queue, automatically materializing an ungrounded leaf spec when approved with `implement`.
 
-- **Kind:** `contract` | **Status:** `active` | **Revision:** `4`
+- **Kind:** `contract` | **Status:** `active` | **Revision:** `6`
 - **Scope:** `groundcontrol.governance.feedback` | **Effective Policy:** `approval_required` (from `DOM002`)
 
-## Purpose
 
-Enable AI agents to submit real DX friction notes and improvement proposals to the frontend Notification Center and HITL Approvals queue, automatically materializing an ungrounded leaf spec when approved with `implement`.
+**Chapters**
 
+- L32-38 ~23 tok Inputs — request_approval: bool
+- L40-42 ~42 tok Outputs — Persisted NotificationEvent (agent_suggestion), an entry in the agent-suggestions wiki…
+- L44-46 ~14 tok Preconditions — Project is initialized under .spec/.
+- L48-51 ~77 tok Postconditions — Every spec suggest reaches the frontend via notification drawer or approval queue.
+- L53-55 ~15 tok Errors — Validation error on empty title/problem/proposal
+- L57-73 ~245 tok Requirements — When an agent runs spec suggest, the system SHALL emit a persistent…
+- L75-85 ~147 tok Scenarios — GIVEN Workspace has 100% Spec->Code Grounding and an agent submits a suggestion with…
+- L87-89 ~27 tok Assumptions — Suggestions remain open at all times so agents continuously surface real repository…
+- L91-93 ~16 tok Out Of Scope — Auto-implementing code without human approval.
 
 ## Inputs
 
@@ -32,7 +39,7 @@ Enable AI agents to submit real DX friction notes and improvement proposals to t
 
 ## Outputs
 
-- Persisted NotificationEvent (`agent_suggestion`), chronological `docs/log.md` entry, and optional ApprovalRequest (`agent_decision_request`)
+- Persisted NotificationEvent (`agent_suggestion`), an entry in the `agent-suggestions` wiki report, and optional ApprovalRequest (`agent_decision_request`)
 
 ## Preconditions
 
@@ -51,7 +58,7 @@ Enable AI agents to submit real DX friction notes and improvement proposals to t
 
 ### Requirement: REQ-01 (`event_driven`)
 
-When an agent runs `spec suggest`, the system SHALL emit a persistent `NotificationEvent(kind='agent_suggestion')` and append an entry to `docs/log.md`.
+When an agent runs `spec suggest`, the system SHALL emit a persistent `NotificationEvent(kind='agent_suggestion')` and list it in the `agent-suggestions` wiki report at the next compile.
 
 ### Requirement: REQ-02 (`optional`)
 
@@ -61,12 +68,21 @@ Where `--request-approval` is set, the system SHALL also create an `ApprovalRequ
 
 When a human approves an `agent_decision_request` selecting `implement`, the Service Layer SHALL automatically materialize a new active leaf `SpecNode` with 0 bindings so coverage visibly drops (E502) until implemented.
 
+### Requirement: REQ-04 (`event_driven`)
+
+When a human chooses `dismiss`, the system SHALL record the request as rejected, create no specification and notify no approval listener. When a human chooses `backlog`, the system SHALL create no specification.
+
 ## Scenarios
 
 #### Scenario: Approve suggestion with implement drops spec grounding
 - **GIVEN** Workspace has 100% Spec->Code Grounding and an agent submits a suggestion with `--request-approval`
 - **WHEN** The user approves the request with option `implement`
 - **THEN** A new active `SpecNode` is created with 0 bindings and `spec coverage` immediately reports it under `ungrounded_specs`
+
+#### Scenario: Dismiss a suggestion
+- **GIVEN** A pending suggestion and a plan task blocked on it
+- **WHEN** The user chooses `dismiss`
+- **THEN** The request is rejected and the task stays blocked
 
 ## Assumptions
 

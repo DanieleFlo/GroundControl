@@ -1,0 +1,46 @@
+{
+  "created_at": "2026-12-30T08:46:21.786175Z",
+  "history": [],
+  "id": "S070",
+  "kind": "spec",
+  "payload": {
+    "acceptance_criteria": [],
+    "assumptions": [],
+    "constraints": [],
+    "intent": "Keep E504 for Todo traceability, assign file complexity a distinct unused diagnostic code, and verify both cases with a regression test.",
+    "notes": {
+      "category": "dx",
+      "problem": "While mapping spec run in FLW-0001, I found that FILE_COMPLEXITY_EXCEEDED and UNTRACKED_CODE_OR_SPEC_CHANGE both emit E504. The code alone cannot identify the failing check.",
+      "source_approval": "APR-113"
+    },
+    "out_of_scope": [],
+    "requirements": [
+      {
+        "id": "R01",
+        "pattern": "ubiquitous",
+        "statement": "The system SHALL keep E504 for Todo traceability, assign file complexity a distinct unused diagnostic code, and verify both cases with a regression test.."
+      }
+    ],
+    "scenarios": [
+      {
+        "and_also": [],
+        "given": "While mapping spec run in FLW-0001, I found that FILE_COMPLEXITY_EXCEEDED and UNTRACKED_CODE_OR_SPEC_CHANGE both emit E504. The code alone cannot identify the failing check.",
+        "name": "Approved proposal: Distinguish complexity and traceability diagnostics",
+        "then": "Keep E504 for Todo traceability, assign file complexity a distinct unused diagnostic code, and verify both cases with a regression test.",
+        "when": "the behavior described by 'Distinguish complexity and traceability diagnostics' is executed"
+      }
+    ],
+    "spec_schema": "sdd-v1"
+  },
+  "policy": {
+    "mode": "mutable",
+    "reason": ""
+  },
+  "provenance": "approval:APR-113",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "groundcontrol.dx",
+  "status": "active",
+  "title": "Distinguish complexity and traceability diagnostics",
+  "updated_at": "2026-12-30T08:46:21.786182Z"
+}

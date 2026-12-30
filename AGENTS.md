@@ -1,6 +1,6 @@
 # GroundControl — Repository Agent Protocol
 
-> Generated deterministically from GroundControl IR (Snapshot: `462c410ed49d`). Regenerate via the Frontend (`Docs & Reports -> Generate Docs & AGENTS.md`) or `spec wiki compile`.
+> Generated deterministically from GroundControl IR. Regenerate via the Frontend (`Docs & Reports -> Generate Docs & AGENTS.md`) or `spec wiki compile`.
 
 Machine-first infrastructure for AI-assisted software development with structured specs, Lean 4 formalization, continuous verification, HITL approvals, and NiceGUI dashboard.
 
@@ -12,7 +12,7 @@ Before editing code or specifications, run the CLI to load protocol rules, check
 2. `spec todo list --state new --state planned` / `spec todo create --title "<goal>"` — **REQUIRED before non-trivial edits.** Publish a v2 plan (`spec todo plan publish`) and update progress live (`spec todo plan next`, `spec todo plan task-status`, `spec todo plan subtask`) while following the applicable Agent Workflow blueprint in `/workflows`.
 3. `spec coverage --suggest`, `spec tree`, & `spec audit` — Verify 100% Code->Spec coverage (`E501`, including opted-in `.js`/`.css`/`.html` web assets), 100% Spec->Code Grounding (`E502`), 100% Dual Lean 4 Grounding (`E503`), and active Todo traceability (`E504`).
 4. `spec formal list` & `spec status` — Check Lean 4 formalization alignment and separate proof vs. conformance dimensions.
-5. `spec wiki query "<question>" --hops 1` & `spec wiki read <page-or-id> --level summary|outline|full` — Retrieve focused knowledge with progressive disclosure before editing code.
+5. `spec wiki query "<question>"` returns chapters with their lines, size and gist; `spec wiki read <page>#<chapter>` opens only the one you need. Record knowledge that is missing with `spec wiki write <page> "<title>"`: files, line ranges, indexes and log are updated for you.
 
 ## Mandatory Todo-First Execution, Agent Workflows & Open Suggestions
 
@@ -32,7 +32,7 @@ Specialized GroundControl skills live under `.agents/skills/` (and optionally `.
 | `groundcontrol-coverage-exclusions` | `.agents/skills/groundcontrol-coverage-exclusions/SKILL.md` | Maintaining 100% 3-dimension coverage (Code->Spec, Spec->Code Grounding, Dual Lean 4 Grounding), managing Python AST bindings (`spec bind`), and configuring transparent exclusions (`spec ignore` and inline directives). Activate when resolving `E205`, `E501`, `E502`, `E503` or excluding generated/non-domain files. |
 | `groundcontrol-dashboard-ui` | `.agents/skills/groundcontrol-dashboard-ui/SKILL.md` | Repo-local skill for developing GroundControl's own NiceGUI dashboard — Baseline CSS (`@layer`, OKLCH tokens, dark-mode `color-mix()` re-declaration), EU EN 301 549 / WCAG 2.1 AA contrast auditing, bounded layouts, real-time live sync, and NiceGUI testing patterns. Activate when editing `src/groundcontrol/dashboard/` or `tests/test_accessibility.py`. |
 | `groundcontrol-lean4-formal` | `.agents/skills/groundcontrol-lean4-formal/SKILL.md` | Writing sorry-free Lean 4 formal models and theorems in `formal/`, linking Dual Tree `formalizes`/`depends_on` edges, writing differential conformance tests, and running `lake build`. Activate when formalizing specifications or fixing Lean verification errors (`E301`-`E304`, `E503`). |
-| `groundcontrol-llm-wiki` | `.agents/skills/groundcontrol-llm-wiki/SKILL.md` | Working with GroundControl's Karpathy 3-Layer LLM Wiki (`docs/raw/`, `docs/wiki/`, `docs/index.md`, `docs/log.md`), token-efficient progressive retrieval (`spec wiki query`, `spec wiki read`), deterministic compilation (`spec wiki compile`), and health linting (`spec wiki lint`). Activate before reading large docs or after modifying specs/code. |
+| `groundcontrol-llm-wiki` | `.agents/skills/groundcontrol-llm-wiki/SKILL.md` | Working with GroundControl's Karpathy 3-Layer LLM Wiki (`docs/raw/`, `docs/wiki/`, `docs/index.md`, `docs/log.md`), choosing chapters by lines and size (`spec wiki query`, `spec wiki read`), writing chapters (`spec wiki write`), deterministic compilation (`spec wiki compile`), and health linting (`spec wiki lint`). Activate before reading large docs, when knowledge is worth keeping, or after modifying specs/code. |
 | `groundcontrol-review-release` | `.agents/skills/groundcontrol-review-release/SKILL.md` | Verify a project with GroundControl before closing tasks, committing or publishing. |
 | `groundcontrol-sdd-specs` | `.agents/skills/groundcontrol-sdd-specs/SKILL.md` | Authoring and updating standardized SDD v1 specifications (OpenSpec + EARS + RFC 2119 + Given/When/Then + Design-by-Contract) and enforcing Trunk-Branch-Leaf grounding. Activate when creating or modifying spec, contract, invariant, constraint, requirement, or decision nodes. |
 | `groundcontrol-todos` | `.agents/skills/groundcontrol-todos/SKILL.md` | Triage multimedia Todos, inspect ordered evidence, draft or revise structured plans and link verified work. Use for Todo IDs (TD-...), screenshot-based feedback, state-filtered search and completion. |

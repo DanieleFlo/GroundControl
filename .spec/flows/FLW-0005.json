@@ -1,12 +1,12 @@
 {
   "created_at": "2026-12-28T18:15:05.324561Z",
-  "current_version": 5,
-  "description": "spec wiki query ranks the index, searches with lexical fallback, and optionally expands the graph; spec wiki read then discloses pages progressively within a token budget.",
+  "current_version": 6,
+  "description": "spec wiki query returns up to five chapters with line ranges, token estimates and a short description. spec wiki read opens a chapter, a line range or a page at the requested level of detail.",
   "id": "FLW-0005",
-  "revision": 5,
+  "revision": 6,
   "schema_version": 1,
   "title": "LLM Wiki Query & Progressive Reading",
-  "updated_at": "2026-12-29T09:45:21.053095Z",
+  "updated_at": "2026-12-30T08:53:01.467510Z",
   "versions": [
     {
       "actor": "agent",
@@ -2062,6 +2062,529 @@
         "DOM001"
       ],
       "version": 5
+    },
+    {
+      "actor": "agent",
+      "baseline": {
+        "known_scope_spec_ids": [
+          "DEC001",
+          "DEC002",
+          "DOM004",
+          "FM001",
+          "FM002",
+          "FM003",
+          "FM004",
+          "FM005",
+          "FM006",
+          "FM007",
+          "FM008",
+          "FM009",
+          "FM010",
+          "FM011",
+          "S001",
+          "S002",
+          "S003",
+          "S004",
+          "S008",
+          "S009",
+          "S011",
+          "S014",
+          "S015",
+          "S017",
+          "S018",
+          "S019",
+          "S023",
+          "S024",
+          "S026",
+          "S027",
+          "S029",
+          "S030",
+          "S031",
+          "S033",
+          "S034",
+          "S035",
+          "S036",
+          "S037",
+          "S038",
+          "S040",
+          "S041",
+          "S042",
+          "S043",
+          "S045",
+          "S046",
+          "S047",
+          "S048",
+          "S049",
+          "S050",
+          "S052",
+          "S053",
+          "S055",
+          "S056",
+          "S057",
+          "S058",
+          "S059",
+          "S060",
+          "S062",
+          "S065",
+          "S066",
+          "S068",
+          "S069",
+          "S070",
+          "THM001",
+          "THM002",
+          "THM003",
+          "THM004",
+          "THM005",
+          "THM006",
+          "THM007",
+          "THM008",
+          "THM009",
+          "THM010",
+          "THM011",
+          "THM012",
+          "THM013",
+          "THM014",
+          "THM015",
+          "THM016",
+          "THM017",
+          "THM018",
+          "THM019",
+          "THM020",
+          "THM021",
+          "THM022",
+          "THM023",
+          "THM024",
+          "THM025",
+          "THM026",
+          "THM027",
+          "THM028",
+          "THM029",
+          "THM030",
+          "THM031",
+          "THM032",
+          "THM033",
+          "THM034",
+          "THM035",
+          "THM036",
+          "THM037",
+          "THM038",
+          "THM040",
+          "THM041",
+          "THM042",
+          "THM043",
+          "THM044",
+          "THM045",
+          "THM046",
+          "THM047",
+          "THM048",
+          "THM049",
+          "THM050",
+          "THM051",
+          "THM052",
+          "THM053",
+          "THM054",
+          "THM055",
+          "THM056",
+          "THM057",
+          "THM058",
+          "THM059",
+          "THM060",
+          "THM061",
+          "THM062",
+          "THM063",
+          "THM064",
+          "THM065",
+          "THM066",
+          "THM067",
+          "THM068",
+          "THM069",
+          "THM070",
+          "THM071",
+          "THM072",
+          "THM073",
+          "THM074",
+          "THM075",
+          "THM076",
+          "THM077",
+          "THM078",
+          "THM079",
+          "THM080",
+          "THM081",
+          "THM082",
+          "THM083",
+          "THM084",
+          "THM085"
+        ],
+        "snapshot": "e8d0244abd8d",
+        "spec_fingerprints": {
+          "S008": {
+            "bindings_hash": "acab0f9b0e5642fc",
+            "content_hash": "6e8e6ae931368a0d",
+            "edge_hash": "39bd6ca82fda95a3",
+            "revision": 6,
+            "spec_id": "S008",
+            "status": "active"
+          },
+          "S009": {
+            "bindings_hash": "62818e49ed269a60",
+            "content_hash": "947ddc8ebecabfeb",
+            "edge_hash": "bba9d1ed7c4e2b5e",
+            "revision": 3,
+            "spec_id": "S009",
+            "status": "active"
+          },
+          "S011": {
+            "bindings_hash": "f2f54ef3f0ee8ccf",
+            "content_hash": "44b0f759f43623ef",
+            "edge_hash": "abba71d9ca84a264",
+            "revision": 5,
+            "spec_id": "S011",
+            "status": "active"
+          },
+          "S018": {
+            "bindings_hash": "a641b5aec8723520",
+            "content_hash": "b635bc439d734f9b",
+            "edge_hash": "cdaaa095c88fc37b",
+            "revision": 5,
+            "spec_id": "S018",
+            "status": "active"
+          }
+        },
+        "tracked_roots": [
+          "DOM001"
+        ],
+        "tracked_scopes": [
+          "groundcontrol.cli",
+          "groundcontrol.retrieval",
+          "groundcontrol.storage",
+          "groundcontrol.wiki"
+        ]
+      },
+      "created_at": "2026-12-30T08:53:01.467510Z",
+      "edges": [
+        {
+          "id": "e1",
+          "kind": "flow",
+          "label": "",
+          "source": "start",
+          "target": "mode"
+        },
+        {
+          "id": "e2",
+          "kind": "flow",
+          "label": "",
+          "source": "index",
+          "target": "hops"
+        },
+        {
+          "id": "e3",
+          "kind": "flow",
+          "label": "hybrid or semantic",
+          "source": "mode",
+          "target": "avail"
+        },
+        {
+          "id": "e4",
+          "kind": "flow",
+          "label": "lexical",
+          "source": "mode",
+          "target": "lex"
+        },
+        {
+          "id": "e5",
+          "kind": "flow",
+          "label": "yes",
+          "source": "avail",
+          "target": "sem"
+        },
+        {
+          "id": "e6",
+          "kind": "error",
+          "label": "hybrid fallback",
+          "source": "avail",
+          "target": "lex"
+        },
+        {
+          "id": "e7",
+          "kind": "data",
+          "label": "",
+          "source": "sem",
+          "target": "cache"
+        },
+        {
+          "id": "e8",
+          "kind": "data",
+          "label": "",
+          "source": "lex",
+          "target": "cache"
+        },
+        {
+          "id": "e9",
+          "kind": "flow",
+          "label": "yes",
+          "source": "hops",
+          "target": "graph"
+        },
+        {
+          "id": "e10",
+          "kind": "flow",
+          "label": "no",
+          "source": "hops",
+          "target": "result"
+        },
+        {
+          "id": "e11",
+          "kind": "data",
+          "label": "",
+          "source": "graph",
+          "target": "result"
+        },
+        {
+          "id": "e12",
+          "kind": "flow",
+          "label": "",
+          "source": "result",
+          "target": "select"
+        },
+        {
+          "id": "e13",
+          "kind": "flow",
+          "label": "",
+          "source": "read",
+          "target": "enough"
+        },
+        {
+          "id": "e14",
+          "kind": "flow",
+          "label": "read more",
+          "source": "enough",
+          "target": "select"
+        },
+        {
+          "id": "e15",
+          "kind": "flow",
+          "label": "yes",
+          "source": "enough",
+          "target": "end"
+        },
+        {
+          "id": "e_sem_unavailable",
+          "kind": "error",
+          "label": "semantic unavailable",
+          "source": "avail",
+          "target": "cache"
+        },
+        {
+          "id": "e_cache_rank",
+          "kind": "flow",
+          "label": "",
+          "source": "cache",
+          "target": "rank"
+        },
+        {
+          "id": "e_rank_index",
+          "kind": "flow",
+          "label": "",
+          "source": "rank",
+          "target": "index"
+        },
+        {
+          "id": "e_select_slice",
+          "kind": "flow",
+          "label": "chapter or lines",
+          "source": "select",
+          "target": "slice"
+        },
+        {
+          "id": "e_select_page",
+          "kind": "flow",
+          "label": "whole page",
+          "source": "select",
+          "target": "read"
+        },
+        {
+          "id": "e_slice_enough",
+          "kind": "flow",
+          "label": "",
+          "source": "slice",
+          "target": "enough"
+        }
+      ],
+      "nodes": [
+        {
+          "description": "An agent or user submits a question, search mode, result limit, and hop count.",
+          "id": "start",
+          "kind": "start",
+          "label": "Invoke spec wiki query",
+          "spec_ids": [
+            "S008",
+            "S011"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Choose lexical, semantic or hybrid search for up to ten matching entities. Hybrid is the default.",
+          "id": "mode",
+          "kind": "decision",
+          "label": "Use Embeddings?",
+          "spec_ids": [
+            "S009"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Check the configured provider, vector index and query embedding. If unavailable, report the reason.",
+          "id": "avail",
+          "kind": "decision",
+          "label": "Embeddings Available?",
+          "spec_ids": [
+            "S009"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Use semantic hits alone or combine them with FTS5 results by reciprocal rank fusion in hybrid mode.",
+          "id": "sem",
+          "kind": "process",
+          "label": "Rank Matching Entities",
+          "spec_ids": [
+            "S009"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Search the repository FTS5 index. Hybrid mode keeps these results if embeddings are unavailable.",
+          "id": "lex",
+          "kind": "process",
+          "label": "Find Lexical Matches",
+          "spec_ids": [
+            "S009",
+            "S018"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Check file names, modification times and sizes. Rebuild the local chapter index from wiki pages and project documents only when needed.",
+          "id": "cache",
+          "kind": "process",
+          "label": "Refresh Chapter Index",
+          "spec_ids": [
+            "S011",
+            "S018"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Score up to 60 chapter candidates with BM25. Boost chapters on pages of matching nodes by node rank, then keep up to five chapters.",
+          "id": "rank",
+          "kind": "process",
+          "label": "Rank Chapters",
+          "spec_ids": [
+            "S011",
+            "S018"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Score entries across the wiki indexes by term rarity and title matches. Include up to three page entries alongside the chapters.",
+          "id": "index",
+          "kind": "process",
+          "label": "Rank Index Entries",
+          "spec_ids": [
+            "S011"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Expand only when --hops is greater than zero (maximum 2).",
+          "id": "hops",
+          "kind": "decision",
+          "label": "Expand Graph?",
+          "spec_ids": [
+            "S011"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Follow edges in both directions from the first five matching nodes. Return up to five distinct neighbors, nearest first.",
+          "id": "graph",
+          "kind": "process",
+          "label": "Collect Graph Neighbors",
+          "spec_ids": [
+            "S011"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Report each chapter's read target, title, line range, token estimate and gist, plus the search mode, fallback reason, index matches and neighbors.",
+          "id": "result",
+          "kind": "io",
+          "label": "Return Reading Targets",
+          "spec_ids": [
+            "S008",
+            "S011"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Resolve a page path, specification ID or guide name. A chapter selector takes precedence over a line range.",
+          "id": "select",
+          "kind": "decision",
+          "label": "Read a Specific Passage?",
+          "spec_ids": [
+            "S008",
+            "S011"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Read page#chapter by exact or unique partial ID, or use --lines for an inclusive range. Use the outline to resolve ambiguous chapter names.",
+          "id": "slice",
+          "kind": "process",
+          "label": "Open Chapter or Lines",
+          "spec_ids": [
+            "S008",
+            "S011"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Choose summary, outline or full text. When a full page with chapters exceeds --max-tokens, use the outline to choose a passage.",
+          "id": "read",
+          "kind": "process",
+          "label": "Read Within Budget",
+          "spec_ids": [
+            "S011",
+            "S008"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Use the returned context or request a more specific passage.",
+          "id": "enough",
+          "kind": "decision",
+          "label": "Enough Detail?",
+          "spec_ids": [
+            "S011"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "The reader has the relevant specification knowledge.",
+          "id": "end",
+          "kind": "end",
+          "label": "Context Ready",
+          "spec_ids": [
+            "S011"
+          ],
+          "symbol_refs": []
+        }
+      ],
+      "summary": "Rank chapters with FTS5 and matching specifications. Distinguish hybrid fallback from semantic-only search and show how to read a chapter, a line range or a page.",
+      "tracked_roots": [
+        "DOM001"
+      ],
+      "version": 6
     }
   ]
 }

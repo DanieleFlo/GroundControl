@@ -1,0 +1,18 @@
+{
+  "ast_hash": "d9d49e62a32d9d1a44baaa8d3221b1b4c14a30a33270c368dfe5696626a5d7cc",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B425",
+  "kind": "class",
+  "language": "python",
+  "line_end": 64,
+  "line_start": 13,
+  "path": "src/groundcontrol/services/wiki_layout.py",
+  "qualified_name": "groundcontrol.services.wiki_layout.WikiLayout",
+  "signature_hash": "70a3aecd3f6200d90efa25d127e6262e11fa0761d8fb3b70bd3f157c71032bea",
+  "source_hash": "eb7ff08800bc4d531fadea00915055cf4a7fc7f7378c555a4ef8bb971279657a",
+  "spec_id": "S011",
+  "status": "resolved",
+  "updated_at": "2026-12-29T15:53:31.280785Z"
+}

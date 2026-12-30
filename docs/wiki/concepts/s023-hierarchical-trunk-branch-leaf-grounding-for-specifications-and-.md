@@ -7,7 +7,6 @@ revision: 4
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 462c410ed49d
 ---
 
 # S023 — Hierarchical Trunk-Branch-Leaf Grounding for Specifications and Dual Lean 4 Artifacts
@@ -17,12 +16,15 @@ Enforce the Trunk-Branch-Leaf Grounding Invariant across both the Specification 
 - **Kind:** `invariant` | **Status:** `active` | **Revision:** `4`
 - **Scope:** `groundcontrol.graph.grounding` | **Effective Policy:** `approval_required` (from `DOM001`)
 
-## Purpose
-
-Enforce the Trunk-Branch-Leaf Grounding Invariant across both the Specification hierarchy and the Dual Lean 4 Formalization tree so no active spec or formal artifact floats disconnected from code.
-
 - **Property:** Every active spec either has >= 1 resolved code binding (leaf) or reaches a leaf via directed grounding edges (trunk/branch); every active Lean artifact either formalizes a grounded spec (spec_grounded) or is transitively used by a grounded Lean artifact (supporting).
 - **Domain:** groundcontrol.services.graph
+
+**Chapters**
+
+- L29-41 ~158 tok Requirements — Every active specification without direct code bindings MUST transitively reach at least…
+- L43-48 ~76 tok Scenarios — GIVEN An active spec S999 has no code bindings and no downward path to a leaf, and active…
+- L50-52 ~35 tok Assumptions — Grounding roles are classified as trunk|branch|leaf|ungrounded (specs) and…
+- L54-56 ~23 tok Out Of Scope — Requiring 1-to-1 symbol bindings on high-level domain/trunk specifications.
 
 ## Requirements
 

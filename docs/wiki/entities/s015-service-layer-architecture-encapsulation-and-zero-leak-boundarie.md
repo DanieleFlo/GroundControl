@@ -7,7 +7,6 @@ revision: 4
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 462c410ed49d
 ---
 
 # S015 — Service Layer Architecture, Encapsulation, and Zero-Leak Boundaries
@@ -16,10 +15,6 @@ Enforce strict Service Layer encapsulation behind `GroundControlEngine` so CLI a
 
 - **Kind:** `spec` | **Status:** `active` | **Revision:** `4`
 - **Scope:** `groundcontrol.architecture` | **Effective Policy:** `approval_required` (from `DOM001`)
-
-## Purpose
-
-Enforce strict Service Layer encapsulation behind `GroundControlEngine` so CLI and NiceGUI remain thin presentation adapters obeying Single Responsibility and Law of Demeter.
 
 
 ## Requirements

@@ -7,7 +7,6 @@ revision: 1
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 462c410ed49d
 ---
 
 # S055 — Disable Click windows_expand_args in spec CLI entrypoint
@@ -16,10 +15,6 @@ Invoke Typer/Click with windows_expand_args=False in groundcontrol.cli.app.main(
 
 - **Kind:** `spec` | **Status:** `active` | **Revision:** `1`
 - **Scope:** `groundcontrol.dx` | **Effective Policy:** `approval_required` (from `DOM001`)
-
-## Purpose
-
-Invoke Typer/Click with windows_expand_args=False in groundcontrol.cli.app.main() so literal glob patterns pass through unchanged to spec ignore add and other pattern-taking commands.
 
 
 ## Requirements

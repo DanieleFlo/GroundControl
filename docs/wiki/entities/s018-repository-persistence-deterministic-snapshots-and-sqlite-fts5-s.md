@@ -3,23 +3,18 @@ id: S018
 kind: spec
 category: entities
 scope: groundcontrol.storage
-revision: 4
+revision: 5
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 462c410ed49d
 ---
 
 # S018 — Repository Persistence, Deterministic Snapshots, and SQLite FTS5 Search Index
 
 Persist Git-friendly atomic JSON files under `.spec/`, compute deterministic workspace snapshots and lightweight stat-only live-sync tokens, and maintain a rebuildable SQLite FTS5 search index.
 
-- **Kind:** `spec` | **Status:** `active` | **Revision:** `4`
+- **Kind:** `spec` | **Status:** `active` | **Revision:** `5`
 - **Scope:** `groundcontrol.storage` | **Effective Policy:** `approval_required` (from `DOM001`)
-
-## Purpose
-
-Persist Git-friendly atomic JSON files under `.spec/`, compute deterministic workspace snapshots and lightweight stat-only live-sync tokens, and maintain a rebuildable SQLite FTS5 search index.
 
 
 ## Requirements
@@ -36,12 +31,21 @@ Persist Git-friendly atomic JSON files under `.spec/`, compute deterministic wor
 
 FTS5 search SHALL use `porter unicode61` stemming, stopword/punctuation-aware tiered BM25 ranking (`title > scope > body`), and compact snippets by default.
 
+### Requirement: REQ-04 (`ubiquitous`)
+
+The search index SHALL store wiki pages by chapter with their line range, so that a wiki query returns chapters instead of whole pages.
+
 ## Scenarios
 
 #### Scenario: Prevent cross-namespace ID collisions in SQLite index
 - **GIVEN** A test node `T001` and a task `T001` both exist during index rebuild
 - **WHEN** `SearchIndex.rebuild()` populates the `entities` table
 - **THEN** Both records are indexed cleanly under composite keys `('node', 'T001')` and `('task', 'T001')` without UNIQUE errors
+
+#### Scenario: Find the chapter that answers a question
+- **GIVEN** A compiled wiki with a long page
+- **WHEN** The agent runs `spec wiki query`
+- **THEN** At most 5 chapters are returned, each with page, line range, approximate tokens and gist
 
 ## Assumptions
 
@@ -55,6 +59,9 @@ FTS5 search SHALL use `porter unicode61` stemming, stopword/punctuation-aware ti
 
 - `B180` → `groundcontrol.storage.index.SearchIndex` in `src/groundcontrol/storage/index.py` (`resolved`)
 - `B181` → `groundcontrol.storage.repository.SpecRepository` in `src/groundcontrol/storage/repository.py` (`resolved`)
+- `B453` → `groundcontrol.storage.chapters.ChapterRow` in `src/groundcontrol/storage/chapters.py` (`resolved`)
+- `B454` → `groundcontrol.storage.chapters.ChapterSearchIndex` in `src/groundcontrol/storage/chapters.py` (`resolved`)
+- `B455` → `groundcontrol.storage.index.extract_query_terms` in `src/groundcontrol/storage/index.py` (`resolved`)
 
 ## Outgoing Relations
 

@@ -7,7 +7,6 @@ revision: 1
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 462c410ed49d
 ---
 
 # S031 — Require evidence for conformance results
@@ -16,10 +15,6 @@ Match active test paths to executed pytest cases and report missing or skipped e
 
 - **Kind:** `spec` | **Status:** `active` | **Revision:** `1`
 - **Scope:** `groundcontrol.testing` | **Effective Policy:** `approval_required` (from `DOM001`)
-
-## Purpose
-
-Match active test paths to executed pytest cases and report missing or skipped evidence separately. Add a regression with a skipped T001 and a passing unrelated test.
 
 
 ## Requirements

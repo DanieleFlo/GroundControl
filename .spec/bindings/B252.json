@@ -6,13 +6,13 @@
   "id": "B252",
   "kind": "class",
   "language": "python",
-  "line_end": 334,
-  "line_start": 305,
+  "line_end": 335,
+  "line_start": 306,
   "path": "src/groundcontrol/services/symbol_resolvers.py",
   "qualified_name": "groundcontrol.services.symbol_resolvers.CFamilySymbolResolver",
   "signature_hash": "343b8f17697be7a0338670c9ca52d193d7245ba10450a10e19075f7ba4393c33",
   "source_hash": "373c66bf61752f28d848c864ed442b5a38958c792dca7c487e1e3046f32c1362",
   "spec_id": "S043",
   "status": "resolved",
-  "updated_at": "2026-12-28T17:36:21.661100Z"
+  "updated_at": "2026-12-29T13:58:36.693829Z"
 }

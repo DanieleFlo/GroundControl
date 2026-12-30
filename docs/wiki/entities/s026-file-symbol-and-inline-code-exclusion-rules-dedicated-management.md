@@ -7,7 +7,6 @@ revision: 3
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 462c410ed49d
 ---
 
 # S026 — File, Symbol, and Inline Code Exclusion Rules & Dedicated Management Page
@@ -17,10 +16,13 @@ Allow projects to explicitly exclude files, directories, Python symbols, line re
 - **Kind:** `spec` | **Status:** `active` | **Revision:** `3`
 - **Scope:** `groundcontrol.exclusions` | **Effective Policy:** `approval_required` (from `DOM001`)
 
-## Purpose
 
-Allow projects to explicitly exclude files, directories, Python symbols, line regions, and inline-annotated code blocks from coverage and search/RAG indexing with mandatory rationale, transparent coverage accounting, HITL governance, and a dedicated `/exclusions` management page.
+**Chapters**
 
+- L27-47 ~330 tok Requirements — GroundControl SHALL support three configured exclusion rule kinds (path_glob…
+- L49-59 ~195 tok Scenarios — GIVEN A project defines src/generated/auto.py and adds a path_glob rule src/generated/…
+- L61-63 ~31 tok Assumptions — Changing exclusion rules updates .spec/config.json and therefore invalidates stale…
+- L65-67 ~26 tok Out Of Scope — Excluding authoritative .spec/ metadata or disabling structural IR integrity checks.
 
 ## Requirements
 

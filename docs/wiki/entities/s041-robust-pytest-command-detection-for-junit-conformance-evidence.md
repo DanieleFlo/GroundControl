@@ -7,7 +7,6 @@ revision: 1
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 462c410ed49d
 ---
 
 # S041 — Robust pytest command detection for JUnit conformance evidence
@@ -16,10 +15,6 @@ Recognize pytest invocations across direct, path-qualified, module, and wrapper 
 
 - **Kind:** `spec` | **Status:** `active` | **Revision:** `1`
 - **Scope:** `groundcontrol.compiler` | **Effective Policy:** `approval_required` (from `DOM001`)
-
-## Purpose
-
-Recognize pytest invocations across direct, path-qualified, module, and wrapper commands so spec run always generates JUnit XML conformance evidence without duplicating user flags.
 
 
 ## Requirements

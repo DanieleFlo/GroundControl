@@ -7,7 +7,6 @@ revision: 2
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 462c410ed49d
 ---
 
 # S053 — Fix empty approval diff when using spec node update --replace-payload
@@ -16,10 +15,6 @@ When spec node update --replace-payload receives a raw payload object without a 
 
 - **Kind:** `spec` | **Status:** `active` | **Revision:** `2`
 - **Scope:** `groundcontrol.dx` | **Effective Policy:** `approval_required` (from `DOM001`)
-
-## Purpose
-
-When spec node update --replace-payload receives a raw payload object without a top-level payload key, wrap it under payload before applying CLI flags so approval diffs and updates reflect the replacement payload. Pending approvals keep exit code 0 for backwards compatibility with existing CLI tests.
 
 
 ## Requirements

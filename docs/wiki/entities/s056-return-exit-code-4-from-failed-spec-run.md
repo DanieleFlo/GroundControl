@@ -7,7 +7,6 @@ revision: 1
 status: active
 effective_policy: mutable
 policy_source: S056
-snapshot: 462c410ed49d
 ---
 
 # S056 — Return exit code 4 from failed spec run
@@ -16,10 +15,6 @@ The spec run command SHALL exit with code 4 when RunRecord.ok is false.
 
 - **Kind:** `spec` | **Status:** `active` | **Revision:** `1`
 - **Scope:** `groundcontrol.cli` | **Effective Policy:** `mutable` (from `S056`)
-
-## Purpose
-
-The spec run command SHALL exit with code 4 when RunRecord.ok is false.
 
 
 ## Requirements

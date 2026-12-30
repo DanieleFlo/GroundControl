@@ -7,7 +7,6 @@ revision: 1
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 462c410ed49d
 ---
 
 # S066 — Create nothing when spec formal create fails on a link
@@ -16,10 +15,6 @@ Check the parent, --formalizes and --depends-on targets before saving, so that a
 
 - **Kind:** `spec` | **Status:** `active` | **Revision:** `1`
 - **Scope:** `groundcontrol.dx` | **Effective Policy:** `approval_required` (from `DOM001`)
-
-## Purpose
-
-Check the parent, --formalizes and --depends-on targets before saving, so that a failed command leaves no node, as spec node create --dry-run already previews.
 
 
 ## Requirements

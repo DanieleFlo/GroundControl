@@ -1074,3 +1074,84 @@
 ## [2026-12-29] lint | Wiki lint PASSED
 - Pages checked: 183, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
 
+## [2026-12-29] suggest | [workflow] Gate the removal of a parent_of edge below a protected specification
+- Problem: spec edge remove deletes any edge without approval. Removing the parent_of edge from an immutable parent changes the child's effective policy from immutable to mutable, so the approval gate can be bypassed (reproduced in audit AUD-0001).
+- Proposal: Queue an approval when removing an edge would relax the effective policy of its target, and apply the removal only after approval.
+- Delivery: pending_approval (APR-101)
+
+## [2026-12-29] suggest | [testing] Report custom Lean axioms and ignore sorry in comments
+- Problem: S014 lists E303 (custom axiom violation), but no code emits it: a file with 'axiom cheat : False' passes axiom_policy. The word sorry inside a Lean comment is reported as an incomplete proof (both reproduced in audit AUD-0001).
+- Proposal: Define which axioms are allowed, emit E303 for any other axiom declaration in formal files, and skip comments when searching for sorry.
+- Delivery: pending_approval (APR-102)
+
+## [2026-12-29] compile | Compiled LLM Wiki for snapshot 7d300d417b52
+- Overviews: 7, Entities: 80, Concepts: 89, Comparisons: 3
+- Summaries preserved: 4, Pruned stale pages: 0
+- Generated AGENTS.md (11967 bytes)
+
+## [2026-12-29] lint | Wiki lint PASSED
+- Pages checked: 183, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-29] compile | Compiled LLM Wiki for snapshot b1920be94510
+- Overviews: 7, Entities: 82, Concepts: 91, Comparisons: 3
+- Summaries preserved: 4, Pruned stale pages: 0
+- Generated AGENTS.md (11967 bytes)
+
+## [2026-12-29] lint | Wiki lint PASSED
+- Pages checked: 187, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-29] compile | Compiled LLM Wiki for snapshot 9f63cb49dfe7
+- Overviews: 7, Entities: 82, Concepts: 91, Comparisons: 3
+- Summaries preserved: 4, Pruned stale pages: 1
+- Generated AGENTS.md (11967 bytes)
+
+## [2026-12-29] lint | Wiki lint PASSED
+- Pages checked: 187, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-29] compile | Compiled LLM Wiki for snapshot 9f63cb49dfe7
+- Overviews: 7, Entities: 82, Concepts: 91, Comparisons: 3
+- Summaries preserved: 4, Pruned stale pages: 0
+- Generated AGENTS.md (11967 bytes)
+
+## [2026-12-29] lint | Wiki lint PASSED
+- Pages checked: 187, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-29] lint | Wiki lint PASSED
+- Pages checked: 187, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-29] lint | Wiki lint PASSED
+- Pages checked: 187, Broken links: 0, Stale: 0, Unindexed: 0, Orphans (advisory): 0, Contradictions: 0
+
+## [2026-12-29] write | Added chapter: Working in this repository — Run the checks on Windows
+
+## [2026-12-29] write | Added chapter: Working in this repository — Look at every page before calling it done
+
+## [2026-12-29] write | Added chapter: Working in this repository — Store local records
+
+## [2026-12-29] write | Added chapter: Working in this repository — Add a public symbol, command or error code
+
+## [2026-12-29] write | Added chapter: How the wiki works — What agents write and what the system writes
+
+## [2026-12-29] write | Added chapter: How the wiki works — How line ranges stay correct
+
+## [2026-12-29] write | Added chapter: How the wiki works — Why pages do not show the snapshot
+
+## [2026-12-29] write | Added chapter: How the wiki works — How search chooses chapters
+
+## [2026-12-29] compile | Compiled LLM Wiki for snapshot f503367d08a2
+- Pages changed: 184, Removed: 0
+
+## [2026-12-30] compile | Compiled LLM Wiki for snapshot 99934aaa653a
+- Pages changed: 8, Removed: 0
+
+## [2026-12-30] compile | Compiled LLM Wiki for snapshot e8d0244abd8d
+- Pages changed: 10, Removed: 0
+- Reads: 1, most read: S054 (1)
+- Queries: 1, without results: 0
+
+## [2026-12-30] compile | Compiled LLM Wiki for snapshot e8d0244abd8d
+- Pages changed: 2, Removed: 0
+
+## [2026-12-30] compile | Compiled LLM Wiki for snapshot e8d0244abd8d
+- Pages changed: 2, Removed: 0
+

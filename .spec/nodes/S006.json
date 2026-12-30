@@ -79,6 +79,63 @@
       "status": "active",
       "timestamp": "2026-12-15T09:52:47.955314Z",
       "title": "Generalized Multi-Category Human-in-the-Loop Approvals"
+    },
+    {
+      "approval_id": "APR-109",
+      "note": "",
+      "payload": {
+        "acceptance_criteria": [],
+        "assumptions": [
+          "Category gating modes are configured in `.spec/config.json` under `approval_modes`."
+        ],
+        "constraints": [
+          "Supported categories: spec_modification, formal_modification, process_modification, workflow_human_gate, high_impact_action, agent_decision_request."
+        ],
+        "intent": "Reuse a single unified HITL notification, diff, and freshness approval pipeline across all operational governance categories.",
+        "notes": {
+          "legacy_categories": [
+            "spec_modification",
+            "formal_modification",
+            "process_modification",
+            "workflow_human_gate",
+            "high_impact_action",
+            "agent_decision_request"
+          ]
+        },
+        "out_of_scope": [
+          "Custom third-party webhook ticketing integrations."
+        ],
+        "requirements": [
+          {
+            "id": "REQ-01",
+            "pattern": "ubiquitous",
+            "statement": "All approval categories (`spec_modification`, `formal_modification`, `process_modification`, `workflow_human_gate`, `high_impact_action`, `agent_decision_request`) SHALL share the identical pending-only and revision-freshness gate."
+          },
+          {
+            "id": "REQ-02",
+            "pattern": "event_driven",
+            "statement": "When any gated category triggers an approval, the system SHALL persist the request in `.spec/approvals/` and surface it in the unified `/approvals` queue."
+          }
+        ],
+        "scenarios": [
+          {
+            "and_also": [],
+            "given": "Approvals exist for `spec_modification`, `process_modification`, and `workflow_human_gate`",
+            "name": "Consistent freshness gate across categories",
+            "then": "Every category executes if and only if `status == pending` and all expected revisions match",
+            "when": "Each approval is evaluated for execution"
+          }
+        ],
+        "spec_schema": "sdd-v1"
+      },
+      "policy": {
+        "mode": "inherit",
+        "reason": ""
+      },
+      "revision": 3,
+      "status": "active",
+      "timestamp": "2026-12-30T08:32:04.762311Z",
+      "title": "Generalized Multi-Category Human-in-the-Loop Approvals"
     }
   ],
   "id": "S006",
@@ -115,6 +172,16 @@
         "id": "REQ-02",
         "pattern": "event_driven",
         "statement": "When any gated category triggers an approval, the system SHALL persist the request in `.spec/approvals/` and surface it in the unified `/approvals` queue."
+      },
+      {
+        "id": "REQ-03",
+        "pattern": "optional",
+        "statement": "Where a request revises an earlier one, it SHALL reference that request, which MUST exist and share a target, and the page SHALL show the earlier feedback beside the new proposal."
+      },
+      {
+        "id": "REQ-04",
+        "pattern": "optional",
+        "statement": "Where a request names the Todo it serves, pending requests of the same Todo SHALL be shown together and decided one at a time."
       }
     ],
     "scenarios": [
@@ -124,6 +191,13 @@
         "name": "Consistent freshness gate across categories",
         "then": "Every category executes if and only if `status == pending` and all expected revisions match",
         "when": "Each approval is evaluated for execution"
+      },
+      {
+        "and_also": [],
+        "given": "A request whose reviewer asked for changes",
+        "name": "Revise after feedback",
+        "then": "The page shows the reviewer's feedback and what differs from the earlier proposal",
+        "when": "The agent submits a new request that revises it"
       }
     ],
     "spec_schema": "sdd-v1"
@@ -133,10 +207,10 @@
     "reason": ""
   },
   "provenance": "agent",
-  "revision": 3,
+  "revision": 4,
   "schema_version": 1,
   "scope": "groundcontrol.approvals",
   "status": "active",
   "title": "Generalized Multi-Category Human-in-the-Loop Approvals",
-  "updated_at": "2026-12-15T09:52:47.955325Z"
+  "updated_at": "2026-12-30T08:32:04.762323Z"
 }

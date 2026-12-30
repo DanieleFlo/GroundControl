@@ -7,7 +7,6 @@ revision: 4
 status: active
 effective_policy: mutable
 policy_source: S020
-snapshot: 462c410ed49d
 ---
 
 # S020 — Coverage Reporting, Fast Static Inspection, and Lean Formal Artifact CLI
@@ -17,10 +16,18 @@ Expose dedicated CLI commands for 3-dimension coverage, hierarchical tree inspec
 - **Kind:** `contract` | **Status:** `active` | **Revision:** `4`
 - **Scope:** `groundcontrol.cli.coverage` | **Effective Policy:** `mutable` (from `S020`)
 
-## Purpose
 
-Expose dedicated CLI commands for 3-dimension coverage, hierarchical tree inspection, fast static diagnostics (`spec inspect`), and Lean 4 formal artifact authoring.
+**Chapters**
 
+- L32-34 ~29 tok Inputs — Optional flags --suggest, --root, --kind, --ungrounded-only, --formalizes, --used-by…
+- L36-38 ~34 tok Outputs — Structured JSON reports for 3-dimension coverage, Trunk-Branch-Leaf tree, static inspect…
+- L40-42 ~14 tok Preconditions — Project is initialized under .spec/.
+- L44-47 ~57 tok Postconditions — spec inspect never mutates .spec/spec.lock and always sets replaces_spec_run = false.
+- L49-52 ~28 tok Errors — Exit 1: missing artifact/spec
+- L54-70 ~202 tok Requirements — spec inspect SHALL run fast static diagnostics (structure, bindings, Lean static checks)…
+- L72-82 ~119 tok Scenarios — GIVEN A workspace has an existing verified spec.lock
+- L84-86 ~26 tok Assumptions — Agents use spec inspect during rapid iteration and spec run for final verification.
+- L88-90 ~22 tok Out Of Scope — Replacing spec run with spec inspect for verified workflow gates.
 
 ## Inputs
 

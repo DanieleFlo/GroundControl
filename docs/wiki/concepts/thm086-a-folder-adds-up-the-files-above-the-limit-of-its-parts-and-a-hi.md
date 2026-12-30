@@ -7,7 +7,6 @@ revision: 1
 status: active
 effective_policy: mutable
 policy_source: project.default
-snapshot: 462c410ed49d
 ---
 
 # THM086 — A folder adds up the files above the limit of its parts, and a higher limit never adds one

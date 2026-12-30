@@ -1,0 +1,18 @@
+{
+  "ast_hash": "eacb5bccad4062a7bfa8c75151b502c71dcf9055b083d8aef450b2785d850616",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B422",
+  "kind": "class",
+  "language": "python",
+  "line_end": 175,
+  "line_start": 161,
+  "path": "src/groundcontrol/dashboard/layout.py",
+  "qualified_name": "groundcontrol.dashboard.layout.ShownParts",
+  "signature_hash": "0fda21e119811ad63ae67e5d74ce49fcaaa255cf995bd68f1e7b2b8564d819ee",
+  "source_hash": "32b0949f7f5a5f76489eed7c6fb538dc05049213dc8b248750762dbbeed77c8a",
+  "spec_id": "S007",
+  "status": "resolved",
+  "updated_at": "2026-12-29T14:42:25.136355Z"
+}

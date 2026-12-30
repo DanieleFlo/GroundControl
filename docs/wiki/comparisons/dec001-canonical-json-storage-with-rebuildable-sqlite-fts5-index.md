@@ -7,7 +7,6 @@ revision: 2
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 462c410ed49d
 ---
 
 # DEC001 — Canonical JSON Storage with Rebuildable SQLite FTS5 Index
@@ -16,10 +15,6 @@ Use canonical Git-friendly JSON files in .spec/ as the single source of truth wi
 
 - **Kind:** `decision` | **Status:** `active` | **Revision:** `2`
 - **Scope:** `groundcontrol.storage` | **Effective Policy:** `approval_required` (from `DOM001`)
-
-## Purpose
-
-Use canonical Git-friendly JSON files in .spec/ as the single source of truth with a rebuildable SQLite FTS5 derived index.
 
 - **Context:** Binary databases break Git diffs, code review, and merge conflict resolution, while raw JSON scans alone are slow for structured and full-text agent queries.
 - **Decision:** Persist all authoritative IR entities as sorted, canonical JSON files in .spec/ and materialize a disposable, deterministically rebuildable SQLite FTS5 index in .spec/cache/index.db.

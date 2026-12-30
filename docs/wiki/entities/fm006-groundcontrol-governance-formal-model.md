@@ -7,7 +7,6 @@ revision: 1
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 462c410ed49d
 ---
 
 # FM006 — GroundControl.Governance Formal Model
@@ -16,6 +15,10 @@ Formalizes HITL approval gates, multi-category revision freshness, non-bypassabl
 
 - **Kind:** `formal_model` | **Status:** `active` | **Revision:** `1`
 - **Scope:** `groundcontrol.governance` | **Effective Policy:** `approval_required` (from `DOM001`)
+
+**Chapters**
+
+- L23-26 ~24 tok Details — Module: GroundControl.Governance
 
 ## Details
 

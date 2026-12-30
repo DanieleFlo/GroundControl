@@ -6,13 +6,13 @@
   "id": "B107",
   "kind": "function",
   "language": "python",
-  "line_end": 378,
-  "line_start": 369,
+  "line_end": 393,
+  "line_start": 384,
   "path": "src/groundcontrol/dashboard/pages/lean.py",
   "qualified_name": "groundcontrol.dashboard.pages.lean.register_lean_pages",
   "signature_hash": "372d8a74b4b5409442dbe22999d4445da32d1295fd2160a9f93b65c8a1ab2acd",
   "source_hash": "9dbfec7d0fa2299492013884f94de3e21c625cad63c774e62927d1e19e07d4c8",
   "spec_id": "S014",
   "status": "resolved",
-  "updated_at": "2026-12-29T11:45:19.631852Z"
+  "updated_at": "2026-12-29T14:42:50.295750Z"
 }

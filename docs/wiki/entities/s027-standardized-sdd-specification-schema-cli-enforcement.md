@@ -7,7 +7,6 @@ revision: 1
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 462c410ed49d
 ---
 
 # S027 — Standardized SDD Specification Schema & CLI Enforcement
@@ -17,10 +16,18 @@ Enforce a single machine-validated Spec-Driven Development (SDD) payload schema 
 - **Kind:** `contract` | **Status:** `active` | **Revision:** `1`
 - **Scope:** `groundcontrol.ir.spec_schema` | **Effective Policy:** `approval_required` (from `DOM001`)
 
-## Purpose
 
-Enforce a single machine-validated Spec-Driven Development (SDD) payload schema combining OpenSpec, EARS + RFC 2119 normative requirements, Given/When/Then scenarios, and kind-typed Design-by-Contract fields across the Service Layer, CLI, compiler, Wiki, and Dashboard.
+**Chapters**
 
+- L32-36 ~85 tok Inputs — kind: NodeKind (spec, contract, invariant, constraint, requirement, decision…
+- L38-42 ~60 tok Outputs — Canonical normalized payload dict conforming to sdd-v1 Pydantic model
+- L44-46 ~45 tok Preconditions — Active specification nodes authored via CLI MUST provide a non-empty intent, at least one…
+- L48-51 ~81 tok Postconditions — Saved active specification nodes have strictly validated, typed payloads with zero ad-hoc…
+- L53-55 ~50 tok Errors — E101 INVALID_SCHEMA: missing required SDD fields, non-normative requirement lacking RFC…
+- L57-73 ~239 tok Requirements — Every active specification payload MUST declare spec_schema: 'sdd-v1', a non-empty…
+- L75-85 ~220 tok Scenarios — GIVEN An initialized GroundControl workspace
+- L87-90 ~61 tok Assumptions — All specification text adheres strictly to English-only policy (S001).
+- L92-94 ~36 tok Out Of Scope — Natural-language semantic equivalence checking of EARS prose beyond deterministic…
 
 ## Inputs
 

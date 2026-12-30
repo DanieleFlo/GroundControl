@@ -7,7 +7,6 @@ revision: 7
 status: active
 effective_policy: approval_required
 policy_source: S021
-snapshot: 462c410ed49d
 ---
 
 # S021 — Persistent Frontend User Preferences Across Sessions
@@ -17,10 +16,18 @@ Persist user-configured frontend viewing preferences (dark mode, diff viewer mod
 - **Kind:** `contract` | **Status:** `active` | **Revision:** `7`
 - **Scope:** `groundcontrol.dashboard.preferences` | **Effective Policy:** `approval_required` (from `S021`)
 
-## Purpose
 
-Persist user-configured frontend viewing preferences (dark mode, diff viewer mode, search mode, report defaults, and editable Todo Agent Prompt templates) permanently across sessions without altering workspace snapshots.
+**Chapters**
 
+- L32-34 ~46 tok Inputs — Partial preference updates: dark_mode, diff_mode, diff_show_unchanged, search_mode…
+- L36-38 ~23 tok Outputs — Persisted UiPreferences saved atomically to .spec/cache/ui_preferences.json
+- L40-42 ~13 tok Preconditions — .spec/cache/ is writable locally.
+- L44-47 ~51 tok Postconditions — Preferences survive browser close/reopen, route changes, and server restarts.
+- L49-51 ~23 tok Errors — Corrupt or missing ui_preferences.json gracefully falls back to safe defaults
+- L53-69 ~207 tok Requirements — Frontend preferences MUST persist atomically in .spec/cache/ui_preferences.json and MUST…
+- L71-81 ~169 tok Scenarios — GIVEN Workspace snapshot is verified
+- L83-85 ~21 tok Assumptions — Preferences are local per-machine view settings excluded from Git.
+- L87-89 ~15 tok Out Of Scope — Syncing UI preferences across remote users.
 
 ## Inputs
 

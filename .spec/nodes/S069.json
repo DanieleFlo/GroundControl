@@ -1,0 +1,107 @@
+{
+  "created_at": "2026-12-29T14:10:11.906681Z",
+  "history": [
+    {
+      "approval_id": "APR-104",
+      "note": "",
+      "payload": {
+        "acceptance_criteria": [],
+        "assumptions": [],
+        "constraints": [],
+        "intent": "Queue an approval when removing an edge would relax the effective policy of its target, and apply the removal only after approval.",
+        "notes": {
+          "category": "workflow",
+          "problem": "spec edge remove deletes any edge without approval. Removing the parent_of edge from an immutable parent changes the child's effective policy from immutable to mutable, so the approval gate can be bypassed (reproduced in audit AUD-0001).",
+          "source_approval": "APR-101"
+        },
+        "out_of_scope": [],
+        "requirements": [
+          {
+            "id": "R01",
+            "pattern": "ubiquitous",
+            "statement": "The system SHALL queue an approval when removing an edge would relax the effective policy of its target, and apply the removal only after approval.."
+          }
+        ],
+        "scenarios": [
+          {
+            "and_also": [],
+            "given": "spec edge remove deletes any edge without approval. Removing the parent_of edge from an immutable parent changes the child's effective policy from immutable to mutable, so the approval gate can be bypassed (reproduced in audit AUD-0001).",
+            "name": "Approved proposal: Gate the removal of a parent_of edge below a protected specification",
+            "then": "Queue an approval when removing an edge would relax the effective policy of its target, and apply the removal only after approval.",
+            "when": "the behavior described by 'Gate the removal of a parent_of edge below a protected specification' is executed"
+          }
+        ],
+        "spec_schema": "sdd-v1"
+      },
+      "policy": {
+        "mode": "mutable",
+        "reason": ""
+      },
+      "revision": 1,
+      "status": "active",
+      "timestamp": "2026-12-29T14:37:10.226686Z",
+      "title": "Gate the removal of a parent_of edge below a protected specification"
+    }
+  ],
+  "id": "S069",
+  "kind": "spec",
+  "payload": {
+    "acceptance_criteria": [],
+    "assumptions": [],
+    "constraints": [],
+    "intent": "Queue an approval when removing an edge would relax the effective policy of its target or of a node below it, and apply the removal only after approval.",
+    "notes": {
+      "category": "workflow",
+      "problem": "spec edge remove deleted any edge without approval, so removing the parent_of edge from an immutable parent bypassed the approval gate (audit AUD-0001).",
+      "source_approval": "APR-101"
+    },
+    "out_of_scope": [],
+    "requirements": [
+      {
+        "id": "R01",
+        "pattern": "unwanted",
+        "statement": "IF removing an edge would relax the effective policy of any node, THEN the system SHALL keep the edge and queue a specification approval that lists the affected nodes with their policy before and after."
+      },
+      {
+        "id": "R02",
+        "pattern": "event_driven",
+        "statement": "WHEN that approval is granted on a fresh revision of the target, the system SHALL remove the edge."
+      },
+      {
+        "id": "R03",
+        "pattern": "event_driven",
+        "statement": "WHEN removing an edge relaxes no effective policy, the system SHALL remove it at once."
+      }
+    ],
+    "scenarios": [
+      {
+        "and_also": [
+          "approving it removes the edge"
+        ],
+        "given": "a mutable specification below an immutable parent",
+        "name": "Edge from an immutable parent",
+        "then": "the edge stays, an approval is queued and the command exits with code 3",
+        "when": "spec edge remove is invoked for that parent_of edge"
+      },
+      {
+        "and_also": [],
+        "given": "an edge whose removal leaves every effective policy unchanged",
+        "name": "Edge that protects nothing",
+        "then": "the edge is removed and the command exits with code 0",
+        "when": "spec edge remove is invoked"
+      }
+    ],
+    "spec_schema": "sdd-v1"
+  },
+  "policy": {
+    "mode": "mutable",
+    "reason": ""
+  },
+  "provenance": "approval:APR-101",
+  "revision": 2,
+  "schema_version": 1,
+  "scope": "groundcontrol.workflow",
+  "status": "active",
+  "title": "Gate the removal of a parent_of edge below a protected specification",
+  "updated_at": "2026-12-29T14:37:10.226711Z"
+}

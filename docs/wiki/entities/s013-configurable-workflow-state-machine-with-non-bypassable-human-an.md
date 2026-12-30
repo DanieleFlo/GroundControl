@@ -7,7 +7,6 @@ revision: 4
 status: active
 effective_policy: approval_required
 policy_source: DOM002
-snapshot: 462c410ed49d
 ---
 
 # S013 — Configurable Workflow State Machine with Non-Bypassable Human and Verified Gates
@@ -17,10 +16,18 @@ Expose reusable Agent Workflow blueprints via CLI (`spec workflow list`, `spec w
 - **Kind:** `contract` | **Status:** `active` | **Revision:** `4`
 - **Scope:** `groundcontrol.workflows` | **Effective Policy:** `approval_required` (from `DOM002`)
 
-## Purpose
 
-Expose reusable Agent Workflow blueprints via CLI (`spec workflow list`, `spec workflow show`) while preserving `WorkflowService` historical state-machine compatibility with non-bypassable human and verified gates.
+**Chapters**
 
+- L32-36 ~19 tok Inputs — workflow_id: str
+- L38-40 ~26 tok Outputs — WorkflowDefinition blueprint JSON or historical TaskRecord (TSK-###) via WorkflowService
+- L42-44 ~27 tok Preconditions — Workflow definition exists under .spec/workflows/ with declared stages and transitions.
+- L46-49 ~43 tok Postconditions — Blocked tasks cannot advance until their linked approval resolves.
+- L51-55 ~34 tok Errors — Task blocked awaiting human approval
+- L57-77 ~260 tok Requirements — If WorkflowService.transition() is called on a task in blocked_on_approval, then the…
+- L79-94 ~236 tok Scenarios — GIVEN A task reaches a stage whose transition requires gate = verified, and the workspace…
+- L96-98 ~19 tok Assumptions — Workflow definitions are stored in .spec/workflows/*.json.
+- L100-102 ~14 tok Out Of Scope — Distributed multi-machine task queues.
 
 ## Inputs
 

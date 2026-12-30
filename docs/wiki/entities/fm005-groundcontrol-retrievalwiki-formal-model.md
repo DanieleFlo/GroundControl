@@ -7,7 +7,6 @@ revision: 1
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 462c410ed49d
 ---
 
 # FM005 — GroundControl.RetrievalWiki Formal Model
@@ -37,6 +36,7 @@ Formalizes Hybrid RRF search monotonicity/fallback and Three-Layer Karpathy LLM 
 - [THM009 — Hybrid RRF Monotonicity & Lexical Fallback Theorem](../concepts/thm009-hybrid-rrf-monotonicity-lexical-fallback-theorem.md) (`depends_on`)
 - [THM011 — Three-Layer LLM Wiki Immutability & Lint Soundness Theorem](../concepts/thm011-three-layer-llm-wiki-immutability-lint-soundness-theorem.md) (`depends_on`)
 - [THM049 — Successful wiki retry preserves failure evidence](../concepts/thm049-successful-wiki-retry-preserves-failure-evidence.md) (`depends_on`)
+- [THM090 — Chapter ranges are valid, ordered and move together](../concepts/thm090-chapter-ranges-are-valid-ordered-and-move-together.md) (`depends_on`)
 
 ---
 Navigation: [Wiki Index](../../index.md) | [Project Overview](../overviews/project-overview.md)

@@ -7,7 +7,6 @@ revision: 3
 status: active
 effective_policy: approval_required
 policy_source: S001
-snapshot: 462c410ed49d
 ---
 
 # S001 — Strict English-Only Repository Language
@@ -16,10 +15,6 @@ Enforce strict English across every repository source file, CLI response, UI lab
 
 - **Kind:** `constraint` | **Status:** `active` | **Revision:** `3`
 - **Scope:** `groundcontrol` | **Effective Policy:** `approval_required` (from `S001`)
-
-## Purpose
-
-Enforce strict English across every repository source file, CLI response, UI label, test, and specification.
 
 - **Rule:** All repository code, identifiers, docstrings, CLI outputs, UI labels, notifications, tests, and specifications MUST be written strictly in English.
 - **Rationale:** Guarantees consistent machine parsing, cross-session agent alignment, and international maintainability.

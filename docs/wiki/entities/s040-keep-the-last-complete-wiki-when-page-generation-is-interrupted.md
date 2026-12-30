@@ -7,7 +7,6 @@ revision: 1
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 462c410ed49d
 ---
 
 # S040 — Keep the last complete wiki when page generation is interrupted
@@ -16,10 +15,6 @@ Stage generated pages before publishing, report the failed page clearly and pres
 
 - **Kind:** `spec` | **Status:** `active` | **Revision:** `1`
 - **Scope:** `groundcontrol.dx` | **Effective Policy:** `approval_required` (from `DOM001`)
-
-## Purpose
-
-Stage generated pages before publishing, report the failed page clearly and preserve previously valid documents on write failures.
 
 
 ## Requirements

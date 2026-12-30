@@ -7,7 +7,6 @@ revision: 3
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 462c410ed49d
 ---
 
 # S024 — Disambiguate workflow task ID prefix (TSK-) from test node ID prefix (T)
@@ -16,10 +15,6 @@ Use strictly disjoint `TSK-` prefixes for workflow task IDs alongside the compos
 
 - **Kind:** `spec` | **Status:** `active` | **Revision:** `3`
 - **Scope:** `groundcontrol.cli` | **Effective Policy:** `approval_required` (from `DOM001`)
-
-## Purpose
-
-Use strictly disjoint `TSK-` prefixes for workflow task IDs alongside the composite `(entity_type, id)` primary key so workflow tasks never collide with `T###` test node IDs in storage, search, logs, or UI.
 
 
 ## Requirements

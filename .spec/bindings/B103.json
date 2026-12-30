@@ -6,13 +6,13 @@
   "id": "B103",
   "kind": "function",
   "language": "python",
-  "line_end": 264,
-  "line_start": 255,
+  "line_end": 261,
+  "line_start": 252,
   "path": "src/groundcontrol/dashboard/pages/bindings.py",
   "qualified_name": "groundcontrol.dashboard.pages.bindings.register_bindings_pages",
   "signature_hash": "aa945cc84fe16c3322205636a66cd2305b143288bcaf4c4abedd51de4d9f6f54",
   "source_hash": "0af7694892c0912cdf450ca63dfc11d24e89e5186a48a5b1e757d14fa25bc89f",
   "spec_id": "S004",
   "status": "resolved",
-  "updated_at": "2026-12-15T17:12:37.837643Z"
+  "updated_at": "2026-12-29T14:42:50.280915Z"
 }

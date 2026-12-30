@@ -7,7 +7,6 @@ revision: 1
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 462c410ed49d
 ---
 
 # S048 — Use named fields for shared dashboard navigation
@@ -16,10 +15,6 @@ Use a named shell structure for both successful and failed route loads, covered 
 
 - **Kind:** `spec` | **Status:** `active` | **Revision:** `1`
 - **Scope:** `groundcontrol.dx` | **Effective Policy:** `approval_required` (from `DOM001`)
-
-## Purpose
-
-Use a named shell structure for both successful and failed route loads, covered by the existing failure-path tests.
 
 
 ## Requirements

@@ -1,7 +1,6 @@
 ---
 id: overview:governance
 category: overviews
-snapshot: 462c410ed49d
 summary: Protected specifications, inherited policies, and HITL approval history.
 ---
 
@@ -9,10 +8,25 @@ summary: Protected specifications, inherited policies, and HITL approval history
 
 # GroundControl — Governance Report
 
-> Generated deterministically from GroundControl IR | Snapshot: `462c410ed49d`
+> Generated deterministically from GroundControl IR
 
 
-## Protected Entities
+**Chapters**
+
+- L29-57 ~703 tok Protected Entities: DEC001 to S013
+- L59-87 ~792 tok Protected Entities: S014 to S045
+- L89-117 ~750 tok Protected Entities: S046 to THM007
+- L119-147 ~761 tok Protected Entities: THM008 to THM032
+- L149-177 ~749 tok Protected Entities: THM033 to THM058
+- L179-207 ~758 tok Protected Entities: THM059 to THM083
+- L209-214 ~79 tok Protected Entities: THM084 to THM085
+- L216-244 ~920 tok Approval Requests: APR-113 to APR-089
+- L246-274 ~871 tok Approval Requests: APR-088 to APR-064
+- L276-304 ~865 tok Approval Requests: APR-063 to APR-039
+- L306-334 ~822 tok Approval Requests: APR-038 to APR-014
+- L336-352 ~471 tok Approval Requests: APR-013 to APR-001
+
+## Protected Entities: DEC001 to S013
 
 | ID | Title | Declared | Effective | Source |
 |---|---|---|---|---|
@@ -41,6 +55,11 @@ summary: Protected specifications, inherited policies, and HITL approval history
 | `S011` | Karpathy LLM Wiki Hierarchical Documentation Architecture | `inherit` | `approval_required` | `DOM001` |
 | `S012` | EU Accessibility Compliance (EN 301 549 / WCAG 2.1 AA) and Automated Contrast Auditing | `approval_required` | `approval_required` | `S012` |
 | `S013` | Configurable Workflow State Machine with Non-Bypassable Human and Verified Gates | `inherit` | `approval_required` | `DOM002` |
+
+## Protected Entities: S014 to S045
+
+| ID | Title | Declared | Effective | Source |
+|---|---|---|---|---|
 | `S014` | Lean 4 Formalization Alignment and Separate Guarantee Matrix | `inherit` | `approval_required` | `DOM001` |
 | `S015` | Service Layer Architecture, Encapsulation, and Zero-Leak Boundaries | `mutable` | `approval_required` | `DOM001` |
 | `S017` | Canonical Intermediate Representation (IR) Models and Deterministic Serialization | `inherit` | `approval_required` | `DOM001` |
@@ -66,6 +85,11 @@ summary: Protected specifications, inherited policies, and HITL approval history
 | `S041` | Robust pytest command detection for JUnit conformance evidence | `mutable` | `approval_required` | `DOM001` |
 | `S043` | Multi-language symbol binding registry supporting C, C++, CUDA, and Metal sources | `mutable` | `approval_required` | `DOM001` |
 | `S045` | Make CLI JSON reliably UTF-8 on Windows | `mutable` | `approval_required` | `DOM001` |
+
+## Protected Entities: S046 to THM007
+
+| ID | Title | Declared | Effective | Source |
+|---|---|---|---|---|
 | `S046` | Make transient wiki compilation failures easier to diagnose | `mutable` | `approval_required` | `DOM001` |
 | `S047` | Support red-phase checks for frontend-only edits | `mutable` | `approval_required` | `DOM001` |
 | `S048` | Use named fields for shared dashboard navigation | `mutable` | `approval_required` | `DOM001` |
@@ -81,6 +105,9 @@ summary: Protected specifications, inherited policies, and HITL approval history
 | `S062` | Browser regression script for explorers fails on the committed version | `mutable` | `approval_required` | `DOM001` |
 | `S065` | One outcome table for the CLI and the dashboard | `mutable` | `approval_required` | `DOM001` |
 | `S066` | Create nothing when spec formal create fails on a link | `mutable` | `approval_required` | `DOM001` |
+| `S068` | Report custom Lean axioms and ignore sorry in comments | `mutable` | `approval_required` | `DOM001` |
+| `S069` | Gate the removal of a parent_of edge below a protected specification | `mutable` | `approval_required` | `DOM001` |
+| `S070` | Distinguish complexity and traceability diagnostics | `mutable` | `approval_required` | `DOM001` |
 | `THM001` | English-Only All-Surfaces Theorem | `inherit` | `approval_required` | `DOM001` |
 | `THM002` | Unified Verification Always-Run Tests & Snapshot Stability Theorem | `inherit` | `approval_required` | `DOM001` |
 | `THM003` | Conservative Policy Inheritance & Acyclic Hierarchy Theorem | `inherit` | `approval_required` | `DOM001` |
@@ -88,6 +115,11 @@ summary: Protected specifications, inherited policies, and HITL approval history
 | `THM005` | Protected Specification HITL Gate & Revision Conflict Theorem | `inherit` | `approval_required` | `DOM001` |
 | `THM006` | Multi-Category Uniform HITL Freshness Gate Theorem | `inherit` | `approval_required` | `DOM001` |
 | `THM007` | Read-Only Dashboard Mutation Guard Theorem | `inherit` | `approval_required` | `DOM001` |
+
+## Protected Entities: THM008 to THM032
+
+| ID | Title | Declared | Effective | Source |
+|---|---|---|---|---|
 | `THM008` | Machine-First CLI Envelope & Exit Code Soundness Theorem | `inherit` | `approval_required` | `DOM001` |
 | `THM009` | Hybrid RRF Monotonicity & Lexical Fallback Theorem | `inherit` | `approval_required` | `DOM001` |
 | `THM010` | Baseline CSS Cascade Layers & Dark Token Redeclaration Theorem | `inherit` | `approval_required` | `DOM001` |
@@ -113,6 +145,11 @@ summary: Protected specifications, inherited policies, and HITL approval history
 | `THM030` | Changed verification inputs invalidate a stable snapshot | `inherit` | `approval_required` | `DOM001` |
 | `THM031` | Missing, skipped or failed evidence prevents conformance | `inherit` | `approval_required` | `DOM001` |
 | `THM032` | Increasing file metrics preserves a refactoring requirement | `inherit` | `approval_required` | `DOM001` |
+
+## Protected Entities: THM033 to THM058
+
+| ID | Title | Declared | Effective | Source |
+|---|---|---|---|---|
 | `THM033` | Only pending loads past the delay show a skeleton | `inherit` | `approval_required` | `DOM001` |
 | `THM034` | Requirement checkpoints preserve existing workflow gates | `inherit` | `approval_required` | `DOM001` |
 | `THM035` | Proposals require activation and ordinary gates | `inherit` | `approval_required` | `DOM001` |
@@ -138,6 +175,11 @@ summary: Protected specifications, inherited policies, and HITL approval history
 | `THM056` | Continuous workflow history retains the loaded prefix | `inherit` | `approval_required` | `DOM001` |
 | `THM057` | Overview Todo feed grouping, Show New filter, and 45-item prefix retention | `inherit` | `approval_required` | `DOM001` |
 | `THM058` | Todo completion requires verified spec run, excludes cancelled tasks, and tracks failure | `inherit` | `approval_required` | `DOM001` |
+
+## Protected Entities: THM059 to THM083
+
+| ID | Title | Declared | Effective | Source |
+|---|---|---|---|---|
 | `THM059` | Cluster tree extraction is deterministic and preserves well-formedness | `inherit` | `approval_required` | `DOM001` |
 | `THM060` | Out-of-sync state holds iff a descendant carries drift | `inherit` | `approval_required` | `DOM001` |
 | `THM061` | Agent flow delete and propose require HITL approval while human delete executes directly | `inherit` | `approval_required` | `DOM001` |
@@ -163,13 +205,31 @@ summary: Protected specifications, inherited policies, and HITL approval history
 | `THM081` | An icon identifies one action | `inherit` | `approval_required` | `DOM001` |
 | `THM082` | Legacy buttons never increase | `inherit` | `approval_required` | `DOM001` |
 | `THM083` | The CLI and the dashboard report the same outcome | `inherit` | `approval_required` | `DOM001` |
+
+## Protected Entities: THM084 to THM085
+
+| ID | Title | Declared | Effective | Source |
+|---|---|---|---|---|
 | `THM084` | A commit requires every browser script to pass | `inherit` | `approval_required` | `DOM001` |
 | `THM085` | Create commands check their links first | `inherit` | `approval_required` | `DOM001` |
 
-## Approval Requests History
+## Approval Requests: APR-113 to APR-089
 
 | ID | Category | Status | Title |
 |---|---|---|---|
+| `APR-113` | `agent_decision_request` | `approved` | [Suggestion/dx] Distinguish complexity and traceability diagnostics |
+| `APR-112` | `formal_modification` | `approved` | Update theorem THM011: Three-Layer LLM Wiki Immutability & Lint Soundness Theorem |
+| `APR-111` | `spec_modification` | `approved` | Remove binding B174 (groundcontrol.services.wiki.slugify) from S011 |
+| `APR-110` | `spec_modification` | `approved` | Update contract S022: Agent Friction Notes and Frontend Improvement Notifications |
+| `APR-109` | `spec_modification` | `approved` | Update spec S006: Generalized Multi-Category Human-in-the-Loop Approvals |
+| `APR-108` | `spec_modification` | `approved` | Update contract S005: Frontend Notification and Before/After Diff Approval Gate |
+| `APR-107` | `spec_modification` | `approved` | Review requirement changes: contract S022: Agent Friction Notes and Frontend Improvement Notifications |
+| `APR-106` | `spec_modification` | `approved` | Update spec S018: Repository Persistence, Deterministic Snapshots, and SQLite FTS5 Search Index |
+| `APR-105` | `spec_modification` | `approved` | Review requirement changes: contract S011: Karpathy LLM Wiki Hierarchical Documentation Architecture |
+| `APR-104` | `spec_modification` | `approved` | Review requirement changes: spec S069: Gate the removal of a parent_of edge below a protected specification |
+| `APR-103` | `spec_modification` | `approved` | Review requirement changes: spec S068: Report custom Lean axioms and ignore sorry in comments |
+| `APR-102` | `agent_decision_request` | `approved` | [Suggestion/testing] Report custom Lean axioms and ignore sorry in comments |
+| `APR-101` | `agent_decision_request` | `approved` | [Suggestion/workflow] Gate the removal of a parent_of edge below a protected specification |
 | `APR-100` | `spec_modification` | `approved` | Review requirement changes: spec S064: One catalog, style and behavior for dashboard actions |
 | `APR-099` | `agent_decision_request` | `approved` | [Suggestion/dx] Create nothing when spec formal create fails on a link |
 | `APR-098` | `spec_modification` | `approved` | Update spec S065: One outcome table for the CLI and the dashboard |
@@ -182,6 +242,11 @@ summary: Protected specifications, inherited policies, and HITL approval history
 | `APR-091` | `spec_modification` | `approved` | Review requirement changes: contract S054: Project Flows: Multi-Scale Diagrams, Live Sync Drift, Versioning, and HITL Governance |
 | `APR-090` | `spec_modification` | `approved` | Delete theorem P001: Growing the flow table keeps order and loaded flows without duplicates |
 | `APR-089` | `spec_modification` | `approved` | Review requirement changes: contract S054: Project Flows: Multi-Scale Diagrams, Live Sync Drift, Versioning, and HITL Governance |
+
+## Approval Requests: APR-088 to APR-064
+
+| ID | Category | Status | Title |
+|---|---|---|---|
 | `APR-088` | `agent_decision_request` | `approved` | [Suggestion/dx] Mix soft color tokens in a hue-safe color space |
 | `APR-087` | `agent_decision_request` | `approved` | [Suggestion/dx] Return exit code 3 from spec node update when approval is pending |
 | `APR-086` | `spec_modification` | `approved` | Review requirement changes: spec S007: Optional NiceGUI Frontend Dashboard |
@@ -207,6 +272,11 @@ summary: Protected specifications, inherited policies, and HITL approval history
 | `APR-066` | `spec_modification` | `approved` | Remove binding B074 (groundcontrol.cli.commands.workflow.workflow_resume) from S013 |
 | `APR-065` | `spec_modification` | `approved` | Remove binding B073 (groundcontrol.cli.commands.workflow.workflow_cancel) from S013 |
 | `APR-064` | `spec_modification` | `approved` | Remove binding B072 (groundcontrol.cli.commands.workflow.workflow_back) from S013 |
+
+## Approval Requests: APR-063 to APR-039
+
+| ID | Category | Status | Title |
+|---|---|---|---|
 | `APR-063` | `spec_modification` | `approved` | Remove binding B071 (groundcontrol.cli.commands.workflow.workflow_status) from S013 |
 | `APR-062` | `spec_modification` | `approved` | Remove binding B070 (groundcontrol.cli.commands.workflow.workflow_next) from S013 |
 | `APR-061` | `spec_modification` | `approved` | Remove binding B069 (groundcontrol.cli.commands.workflow.workflow_current) from S013 |
@@ -232,6 +302,11 @@ summary: Protected specifications, inherited policies, and HITL approval history
 | `APR-041` | `agent_decision_request` | `rejected` | [Suggestion/dx] Keep approved but unimplemented suggestions out of active grounding gates |
 | `APR-040` | `spec_modification` | `approved` | Review requirement changes: spec S007: Optional NiceGUI Frontend Dashboard |
 | `APR-039` | `agent_decision_request` | `approved` | [Suggestion/dx] Make CLI JSON reliably UTF-8 on Windows |
+
+## Approval Requests: APR-038 to APR-014
+
+| ID | Category | Status | Title |
+|---|---|---|---|
 | `APR-038` | `agent_decision_request` | `approved` | [Suggestion/dx] Make transient wiki compilation failures easier to diagnose |
 | `APR-037` | `agent_decision_request` | `approved` | [Suggestion/dx] Support red-phase checks for frontend-only edits |
 | `APR-036` | `agent_decision_request` | `approved` | [Suggestion/dx] Use named fields for shared dashboard navigation |
@@ -257,6 +332,11 @@ summary: Protected specifications, inherited policies, and HITL approval history
 | `APR-016` | `formal_modification` | `approved` | Update theorem THM028: Non-Destructive Single-Command Init and Agent Skill Conflict Safety Theorem |
 | `APR-015` | `spec_modification` | `approved` | Batch update (21 specs): S001, S002, S003 |
 | `APR-014` | `agent_decision_request` | `approved` | [Suggestion/workflow] Add spec workflow tasks subcommand to list active and historical tasks |
+
+## Approval Requests: APR-013 to APR-001
+
+| ID | Category | Status | Title |
+|---|---|---|---|
 | `APR-013` | `agent_decision_request` | `approved` | [Suggestion/cli] Disambiguate workflow task ID prefix (TSK-) from test node ID prefix (T) |
 | `APR-012` | `spec_modification` | `approved` | Update spec S018: Repository Persistence, Deterministic Snapshots, and SQLite FTS5 Search Index |
 | `APR-011` | `spec_modification` | `approved` | Update contract S011: Karpathy LLM Wiki Hierarchical Documentation Architecture |

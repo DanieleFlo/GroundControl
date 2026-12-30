@@ -7,7 +7,6 @@ revision: 2
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 462c410ed49d
 ---
 
 # S062 — Browser regression script for explorers fails on the committed version
@@ -16,10 +15,6 @@ Keep the browser regression scripts in tests/live_*.py aligned with the dashboar
 
 - **Kind:** `spec` | **Status:** `active` | **Revision:** `2`
 - **Scope:** `groundcontrol.dx` | **Effective Policy:** `approval_required` (from `DOM001`)
-
-## Purpose
-
-Keep the browser regression scripts in tests/live_*.py aligned with the dashboard, and make them part of the pre-commit verification so that drift is noticed.
 
 
 ## Requirements

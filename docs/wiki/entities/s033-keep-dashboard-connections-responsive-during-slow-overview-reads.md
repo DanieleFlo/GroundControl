@@ -7,7 +7,6 @@ revision: 1
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 462c410ed49d
 ---
 
 # S033 — Keep dashboard connections responsive during slow overview reads
@@ -16,10 +15,6 @@ Batch graph policy resolution and reuse per-request status and coverage. Move sl
 
 - **Kind:** `spec` | **Status:** `active` | **Revision:** `1`
 - **Scope:** `groundcontrol.ui` | **Effective Policy:** `approval_required` (from `DOM001`)
-
-## Purpose
-
-Batch graph policy resolution and reuse per-request status and coverage. Move slow read-only work off the NiceGUI event loop, and verify delayed routes with a real browser heartbeat test.
 
 
 ## Requirements

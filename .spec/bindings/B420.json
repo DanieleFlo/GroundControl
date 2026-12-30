@@ -1,0 +1,18 @@
+{
+  "ast_hash": "b9bf82f93ca6eb08148591941423293bf1fd22c264f618ff289b8b2dc8f93225",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B420",
+  "kind": "function",
+  "language": "python",
+  "line_end": 70,
+  "line_start": 42,
+  "path": "src/groundcontrol/services/lean_source.py",
+  "qualified_name": "scan_lean_files",
+  "signature_hash": "0cde7f3f1f8e262d1eba5b921419209d54314106dab926b5933d86ecc2c9bde8",
+  "source_hash": "c901730c30f85901faaf073b08a2fb3b582e25687f4992fb2847a837d939734c",
+  "spec_id": "S068",
+  "status": "resolved",
+  "updated_at": "2026-12-29T14:13:20.747187Z"
+}

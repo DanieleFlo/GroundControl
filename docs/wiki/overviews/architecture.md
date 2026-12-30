@@ -1,7 +1,6 @@
 ---
 id: overview:architecture
 category: overviews
-snapshot: 462c410ed49d
 summary: Domains, modules, components, and architectural decisions.
 ---
 
@@ -9,8 +8,13 @@ summary: Domains, modules, components, and architectural decisions.
 
 # GroundControl — Architecture Report
 
-> Generated deterministically from GroundControl IR | Snapshot: `462c410ed49d`
+> Generated deterministically from GroundControl IR
 
+
+**Chapters**
+
+- L19-39 ~248 tok Components & Decisions — Use canonical Git-friendly JSON files in .spec/ as the single source of truth with a…
+- L41-643 ~6960 tok Graph
 
 ## Components & Decisions
 
@@ -22,9 +26,9 @@ Use canonical Git-friendly JSON files in .spec/ as the single source of truth wi
 
 Co-design concrete Lean 4 formal models alongside specifications without attempting automatic Python-to-Lean transpilation.
 
-### DEC003 (decision): Dedicated Frontend Asset Separation and Unlayered Accessibility Overrides
+### DEC003 (decision): Dedicated Frontend Asset Separation and Layered Accessibility Overrides
 
-Keep CSS, JS, and HTML templates in dedicated asset files and apply unlayered CSS Cascade Level 5 accessibility overrides.
+Keep CSS, JS, and HTML templates in dedicated asset files and apply the accessibility overrides in the CSS cascade layer `overrides`.
 
 ### DOM001 (domain): Core Knowledge & Verification Engine
 ### DOM002 (domain): Governance & Human-in-the-Loop Approvals
@@ -40,7 +44,7 @@ Persistent machine-first knowledge, verification, workflow, and HITL approval in
 flowchart TD
     DEC001["DEC001: Canonical JSON Storage with Rebuildable SQLite FTS5 Index"]
     DEC002["DEC002: No Automatic Python-to-Lean Transpiler"]
-    DEC003["DEC003: Dedicated Frontend Asset Separation and Unlayered Accessibility Overrides"]
+    DEC003["DEC003: Dedicated Frontend Asset Separation and Layered Accessibility Overrides"]
     DOM001["DOM001: Core Knowledge & Verification Engine"]
     DOM002["DOM002: Governance & Human-in-the-Loop Approvals"]
     DOM003["DOM003: Frontend Dashboard (NiceGUI)"]
@@ -123,6 +127,9 @@ flowchart TD
     S065["S065: One outcome table for the CLI and the dashboard"]
     S066["S066: Create nothing when spec formal create fails on a link"]
     S067["S067: Complexity explorer with folder statistics and an editable limit"]
+    S068["S068: Report custom Lean axioms and ignore sorry in comments"]
+    S069["S069: Gate the removal of a parent_of edge below a protected specification"]
+    S070["S070: Distinguish complexity and traceability diagnostics"]
     T001["T001: Python-to-Lean 4 Differential Conformance Test Suite"]
     THM001["THM001: English-Only All-Surfaces Theorem"]
     THM002["THM002: Unified Verification Always-Run Tests & Snapshot Stability Theorem"]
@@ -210,6 +217,10 @@ flowchart TD
     THM085["THM085: Create commands check their links first"]
     THM086["THM086: A folder adds up the files above the limit of its parts, and a higher limit never adds one"]
     THM087["THM087: The mean of a folder lies between its minimum and maximum"]
+    THM088["THM088: Removing an edge keeps protection unless it is approved"]
+    THM089["THM089: The Lean scan ignores comments and reports the same word in code"]
+    THM090["THM090: Chapter ranges are valid, ordered and move together"]
+    THM091["THM091: Complexity and traceability failures have independent diagnostic codes"]
     PRJ001 -->|"parent_of"| DOM001
     PRJ001 -->|"parent_of"| DOM002
     PRJ001 -->|"parent_of"| DOM003
@@ -618,4 +629,15 @@ flowchart TD
     THM086 -->|"depends_on"| FM003
     THM087 -->|"formalizes"| S067
     THM087 -->|"depends_on"| FM003
+    S014 -->|"parent_of"| S068
+    S003 -->|"parent_of"| S069
+    THM088 -->|"formalizes"| S069
+    THM088 -->|"depends_on"| FM002
+    THM089 -->|"formalizes"| S068
+    THM089 -->|"depends_on"| FM003
+    THM090 -->|"formalizes"| S011
+    THM090 -->|"depends_on"| FM005
+    DOM001 -->|"parent_of"| S070
+    THM091 -->|"formalizes"| S070
+    THM091 -->|"depends_on"| FM003
 ```

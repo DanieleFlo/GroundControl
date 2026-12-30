@@ -7,7 +7,6 @@ revision: 1
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 462c410ed49d
 ---
 
 # S030 — Track verification inputs separately from the semantic snapshot
@@ -16,10 +15,6 @@ Record a verification digest covering test sources, runner configuration and dep
 
 - **Kind:** `spec` | **Status:** `active` | **Revision:** `1`
 - **Scope:** `groundcontrol.testing` | **Effective Policy:** `approval_required` (from `DOM001`)
-
-## Purpose
-
-Record a verification digest covering test sources, runner configuration and dependency locks. Mark verification stale when it changes while preserving the semantic snapshot.
 
 
 ## Requirements

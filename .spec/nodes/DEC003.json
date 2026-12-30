@@ -19,6 +19,32 @@
       "status": "active",
       "timestamp": "2026-12-15T09:49:38.078960Z",
       "title": "Dedicated Frontend Asset Separation and Unlayered Accessibility Overrides"
+    },
+    {
+      "approval_id": null,
+      "note": "Unlayered !important rules lose to the Quasar layer quasar_importants (AUD-0002).",
+      "payload": {
+        "alternatives": [
+          "Keep CSS/HTML inline inside NiceGUI Python page modules",
+          "Rely exclusively on Tailwind utility classes without custom OKLCH tokens"
+        ],
+        "consequences": [
+          "Assets are loaded cleanly via assets/loader.py with mtime-aware caching.",
+          "All Markdown links in /docs are rewritten via WikiService.rewrite_links_for_ui() and sanitized server-side plus client-side."
+        ],
+        "context": "Inline CSS/JS/HTML strings inside Python dashboard modules reduced maintainability and allowed Quasar/Tailwind defaults to override dark-mode contrast.",
+        "decision": "Store CSS (tokens.css, base.css, layout.css, components.css), JS (shortcuts.js), and HTML templates (unified_diff.html, report.html) in dedicated asset directories, with unlayered .gc-* and body.body--dark overrides guaranteeing WCAG 2.1 AA contrast.",
+        "intent": "Keep CSS, JS, and HTML templates in dedicated asset files and apply unlayered CSS Cascade Level 5 accessibility overrides.",
+        "spec_schema": "sdd-v1"
+      },
+      "policy": {
+        "mode": "mutable",
+        "reason": ""
+      },
+      "revision": 2,
+      "status": "active",
+      "timestamp": "2026-12-29T14:41:17.444227Z",
+      "title": "Dedicated Frontend Asset Separation and Unlayered Accessibility Overrides"
     }
   ],
   "id": "DEC003",
@@ -33,8 +59,8 @@
       "All Markdown links in /docs are rewritten via WikiService.rewrite_links_for_ui() and sanitized server-side plus client-side."
     ],
     "context": "Inline CSS/JS/HTML strings inside Python dashboard modules reduced maintainability and allowed Quasar/Tailwind defaults to override dark-mode contrast.",
-    "decision": "Store CSS (tokens.css, base.css, layout.css, components.css), JS (shortcuts.js), and HTML templates (unified_diff.html, report.html) in dedicated asset directories, with unlayered .gc-* and body.body--dark overrides guaranteeing WCAG 2.1 AA contrast.",
-    "intent": "Keep CSS, JS, and HTML templates in dedicated asset files and apply unlayered CSS Cascade Level 5 accessibility overrides.",
+    "decision": "Store CSS (tokens.css, base.css, layout.css, components.css), JS (shortcuts.js), and HTML templates (unified_diff.html, report.html) in dedicated asset directories, with .gc-* and body.body--dark overrides in the cascade layer `overrides`, which guarantee WCAG 2.1 AA contrast. Among !important rules an earlier layer wins, so an unlayered rule would lose to the Quasar layer `quasar_importants`.",
+    "intent": "Keep CSS, JS, and HTML templates in dedicated asset files and apply the accessibility overrides in the CSS cascade layer `overrides`.",
     "spec_schema": "sdd-v1"
   },
   "policy": {
@@ -42,10 +68,10 @@
     "reason": ""
   },
   "provenance": "agent",
-  "revision": 2,
+  "revision": 3,
   "schema_version": 1,
   "scope": "groundcontrol.dashboard.assets",
   "status": "active",
-  "title": "Dedicated Frontend Asset Separation and Unlayered Accessibility Overrides",
-  "updated_at": "2026-12-15T09:49:38.079129Z"
+  "title": "Dedicated Frontend Asset Separation and Layered Accessibility Overrides",
+  "updated_at": "2026-12-29T14:41:17.444258Z"
 }

@@ -130,6 +130,88 @@
       "status": "active",
       "timestamp": "2026-12-15T09:52:47.959169Z",
       "title": "Karpathy LLM Wiki Hierarchical Documentation Architecture"
+    },
+    {
+      "approval_id": "APR-105",
+      "note": "",
+      "payload": {
+        "acceptance_criteria": [],
+        "assumptions": [
+          "Compiled Layer 2 pages under `docs/wiki/{overviews,entities,concepts,comparisons}/` are deterministically regenerable from `.spec/`."
+        ],
+        "constraints": [],
+        "errors": [
+          "INGEST_ERROR: missing source or duplicate raw filename",
+          "Wiki lint failure when any health counter > 0"
+        ],
+        "inputs": [
+          "Authoritative IR nodes/edges/instructions/workflows, optional raw sources for ingestion, query/read parameters"
+        ],
+        "intent": "Organize repository documentation as a three-layer compounding Karpathy LLM Wiki (`docs/raw/`, `docs/wiki/`, `docs/index.md`, `docs/log.md`) optimized for token-efficient agent retrieval.",
+        "notes": {
+          "legacy_agent_retrieval_optimization": [
+            "Rank `docs/index.md` routing matches via stopword-filtered IDF + title boost instead of unranked substring scans.",
+            "Index Layer 2 `docs/wiki/` Markdown pages (including `summaries/`) in SQLite FTS5 so ingested sources remain lexically searchable without API keys.",
+            "Support graph-expanded multi-hop retrieval (`--hops`) and 3-level progressive disclosure (`spec wiki read --level summary|outline|full --max-tokens N`)."
+          ],
+          "legacy_behavior": [
+            "Preserve immutable raw sources in docs/raw/ (agents read, never overwrite).",
+            "Compile interconnected Markdown pages with YAML frontmatter and backlinks into docs/wiki/{overviews,entities,concepts,comparisons,summaries}/.",
+            "Maintain docs/index.md as a compact content-oriented routing catalog fitting inside an LLM context window.",
+            "Maintain docs/log.md as an append-only chronological trail (## [YYYY-MM-DD] action | Title).",
+            "Support compile, ingest, index-first query, and lint health checks via CLI and NiceGUI dashboard."
+          ]
+        },
+        "out_of_scope": [
+          "Hand-editing compiled Layer 2 pages without updating authoritative IR."
+        ],
+        "outputs": [
+          "Compiled OpenSpec/EARS wiki pages under `docs/wiki/`, routing catalog `docs/index.md`, append-only `docs/log.md`, generated `AGENTS.md`, and lint health report"
+        ],
+        "postconditions": [
+          "Repeated `spec wiki compile` runs never modify `docs/raw/` or `docs/wiki/summaries/`.",
+          "`spec wiki lint` passes iff broken links, unindexed pages, missing summaries, stale pages, and contradictions are all zero.",
+          "Progressive disclosure (`summary | outline | full`) obeys `summary <= outline <= full <= max_tokens`."
+        ],
+        "preconditions": [
+          "`docs/raw/` is strictly immutable once ingested."
+        ],
+        "requirements": [
+          {
+            "id": "REQ-01",
+            "pattern": "ubiquitous",
+            "statement": "Layer 1 raw sources in `docs/raw/` MUST remain immutable across all `spec wiki compile` runs."
+          },
+          {
+            "id": "REQ-02",
+            "pattern": "ubiquitous",
+            "statement": "`spec wiki compile` SHALL generate interconnected Markdown pages (using OpenSpec/EARS structure for SDD v1 specs), rebuild `docs/index.md`, update `AGENTS.md`, and index Layer 2 pages into SQLite FTS5."
+          },
+          {
+            "id": "REQ-03",
+            "pattern": "event_driven",
+            "statement": "When an agent queries or reads the wiki, the system SHALL rank `docs/index.md` matches via IDF + title boost and support `--hops` graph expansion plus 3-level progressive disclosure (`summary`, `outline`, `full`)."
+          }
+        ],
+        "scenarios": [
+          {
+            "and_also": [],
+            "given": "An initialized project with active specifications and ingested raw docs",
+            "name": "Compile and lint wiki with zero issues",
+            "then": "`docs/raw/` is unchanged, `docs/index.md` indexes all compiled pages, and `lint` reports 0 issues",
+            "when": "`spec wiki compile` followed by `spec wiki lint` executes"
+          }
+        ],
+        "spec_schema": "sdd-v1"
+      },
+      "policy": {
+        "mode": "inherit",
+        "reason": ""
+      },
+      "revision": 4,
+      "status": "active",
+      "timestamp": "2026-12-29T15:10:56.612978Z",
+      "title": "Karpathy LLM Wiki Hierarchical Documentation Architecture"
     }
   ],
   "id": "S011",
@@ -142,7 +224,8 @@
     "constraints": [],
     "errors": [
       "INGEST_ERROR: missing source or duplicate raw filename",
-      "Wiki lint failure when any health counter > 0"
+      "Wiki lint failure when any health counter > 0",
+      "Validation error on an empty chapter title or text, a title or subtitle with a line break, or an unknown specification"
     ],
     "inputs": [
       "Authoritative IR nodes/edges/instructions/workflows, optional raw sources for ingestion, query/read parameters"
@@ -166,12 +249,14 @@
       "Hand-editing compiled Layer 2 pages without updating authoritative IR."
     ],
     "outputs": [
-      "Compiled OpenSpec/EARS wiki pages under `docs/wiki/`, routing catalog `docs/index.md`, append-only `docs/log.md`, generated `AGENTS.md`, and lint health report"
+      "Compiled OpenSpec/EARS wiki pages under `docs/wiki/`, guides composed from chapters, routing catalog `docs/index.md` with one chapter index per category, append-only `docs/log.md`, generated `AGENTS.md`, and lint health report"
     ],
     "postconditions": [
       "Repeated `spec wiki compile` runs never modify `docs/raw/` or `docs/wiki/summaries/`.",
-      "`spec wiki lint` passes iff broken links, unindexed pages, missing summaries, stale pages, and contradictions are all zero.",
-      "Progressive disclosure (`summary | outline | full`) obeys `summary <= outline <= full <= max_tokens`."
+      "`spec wiki lint` passes iff broken links, unindexed pages, missing summaries, stale pages, wrong line ranges, and contradictions are all zero.",
+      "Progressive disclosure (`summary | outline | full`) obeys `summary <= outline <= full <= max_tokens`.",
+      "The snapshot appears only in `docs/index.md`, so editing one specification changes only the pages whose text changes and the indexes.",
+      "Every published line range starts at its chapter heading and ends before the next chapter of the same level."
     ],
     "preconditions": [
       "`docs/raw/` is strictly immutable once ingested."
@@ -191,6 +276,36 @@
         "id": "REQ-03",
         "pattern": "event_driven",
         "statement": "When an agent queries or reads the wiki, the system SHALL rank `docs/index.md` matches via IDF + title boost and support `--hops` graph expansion plus 3-level progressive disclosure (`summary`, `outline`, `full`)."
+      },
+      {
+        "id": "REQ-04",
+        "pattern": "event_driven",
+        "statement": "When an agent writes a chapter with a page, a title and a text, the system SHALL store it under `.spec/wiki/` and compose the Markdown page, line ranges and indexes itself. The subtitle MUST be optional. Writing an existing title SHALL replace that chapter, and headings in the text SHALL be shifted below the chapter level."
+      },
+      {
+        "id": "REQ-05",
+        "pattern": "ubiquitous",
+        "statement": "The system SHALL compute line ranges only from the final text of each file, ignoring headings inside code fences, and `spec wiki lint` MUST report every listed range that does not match its file."
+      },
+      {
+        "id": "REQ-06",
+        "pattern": "ubiquitous",
+        "statement": "Indexes SHALL show for each listed chapter its first and last line, approximate tokens, and its subtitle or first sentence. `docs/index.md` SHALL stay short and link one chapter index per category, and long pages SHALL start with their own chapter list."
+      },
+      {
+        "id": "REQ-07",
+        "pattern": "event_driven",
+        "statement": "When an agent reads a page, the system SHALL accept a chapter ID or a line range. If a whole page exceeds the token limit, it SHALL return the chapter list instead of cut text."
+      },
+      {
+        "id": "REQ-08",
+        "pattern": "state_driven",
+        "statement": "While a specification has a newer revision than the one stored with a chapter about it, the index SHALL mark that chapter for review."
+      },
+      {
+        "id": "REQ-09",
+        "pattern": "ubiquitous",
+        "statement": "The system SHALL write `docs/log.md` without agent action: wiki changes, lint results only when they change, and a summary of reads and queries at each compile. It MUST NOT write the text of queries there, and existing entries MUST be kept."
       }
     ],
     "scenarios": [
@@ -200,6 +315,22 @@
         "name": "Compile and lint wiki with zero issues",
         "then": "`docs/raw/` is unchanged, `docs/index.md` indexes all compiled pages, and `lint` reports 0 issues",
         "when": "`spec wiki compile` followed by `spec wiki lint` executes"
+      },
+      {
+        "and_also": [
+          "The agent supplied no line number, file path or index entry"
+        ],
+        "given": "A guide page with chapters",
+        "name": "Write a chapter from title and text",
+        "then": "The page, its line ranges and the indexes are updated without a full compile",
+        "when": "`spec wiki write` runs with a title and a text"
+      },
+      {
+        "and_also": [],
+        "given": "An index entry with lines, tokens and subtitle",
+        "name": "Choose a chapter before reading",
+        "then": "It receives exactly that chapter",
+        "when": "The agent reads only the listed lines"
       }
     ],
     "spec_schema": "sdd-v1"
@@ -209,10 +340,10 @@
     "reason": ""
   },
   "provenance": "agent",
-  "revision": 4,
+  "revision": 5,
   "schema_version": 1,
   "scope": "groundcontrol.wiki",
   "status": "active",
   "title": "Karpathy LLM Wiki Hierarchical Documentation Architecture",
-  "updated_at": "2026-12-15T09:52:47.959180Z"
+  "updated_at": "2026-12-29T15:10:56.613023Z"
 }

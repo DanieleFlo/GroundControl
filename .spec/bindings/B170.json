@@ -1,18 +1,18 @@
 {
-  "ast_hash": "554ae6aaa14d090bf801359e889a920a1da3e66d29a47a78c12eb474856d029c",
+  "ast_hash": "94ca05fb160bdf11288bc88a4f5914d63bb98a9a849e774ef6d79293dadb6add",
   "candidates": [],
   "coverage": "direct",
   "dependency_mode": "conservative",
   "id": "B170",
   "kind": "class",
   "language": "python",
-  "line_end": 555,
+  "line_end": 552,
   "line_start": 28,
   "path": "src/groundcontrol/services/graph.py",
   "qualified_name": "groundcontrol.services.graph.GraphService",
   "signature_hash": "5a8a82f1279f1f1c43605cb249d74d91bb0882e1578dd792b4014e0ba5efd885",
-  "source_hash": "611638235896a17d96140a5ec9f2a47565d9a275ef854f5cf2f56a3e0a25b412",
+  "source_hash": "369ff6d73218cc905b1e10881fe7157b510f64fc97316c2a1776795b21058e47",
   "spec_id": "S003",
   "status": "resolved",
-  "updated_at": "2026-12-15T12:21:50.603054Z"
+  "updated_at": "2026-12-29T14:15:52.080855Z"
 }

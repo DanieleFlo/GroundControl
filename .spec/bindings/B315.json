@@ -1,5 +1,5 @@
 {
-  "ast_hash": "9f3f48b925cedae1618e31e29f89558416e5fc8938b4f6a185c638cd769c645d",
+  "ast_hash": "2494cb3a408109148ac2d561052e20f8aedbe3d2accd6709b9ce8ada3a3656a8",
   "candidates": [],
   "coverage": "direct",
   "dependency_mode": "conservative",
@@ -11,8 +11,8 @@
   "path": "src/groundcontrol/cli/commands/flow.py",
   "qualified_name": "groundcontrol.cli.commands.flow.flow_create",
   "signature_hash": "71e6a78d1bb0d703e8292dc231b3b9cc201c9f2c8238668d751021e25057dc3a",
-  "source_hash": "ff8dcc4c4bfd3467614aafb44e6c5712bc0c13555bfb560b8bfed56c5007c790",
+  "source_hash": "aef0a249cf750566d786f3966d1e2a565b5dc8755bfbb61a3416d67b18abd300",
   "spec_id": "S054",
   "status": "resolved",
-  "updated_at": "2026-12-28T16:56:38.655095Z"
+  "updated_at": "2026-12-29T13:58:36.925482Z"
 }

@@ -1,0 +1,18 @@
+{
+  "ast_hash": "d74a7811af83171a6d4cfb2bd43e722055fb24a2d3e0f2f806501013a2522c05",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B451",
+  "kind": "class",
+  "language": "python",
+  "line_end": 19,
+  "line_start": 12,
+  "path": "src/groundcontrol/ir/wiki.py",
+  "qualified_name": "groundcontrol.ir.wiki.Chapter",
+  "signature_hash": "60a236a5aa78a5440ed748ee522d2e2c6b058d97a44ec82ca14492d869e3f233",
+  "source_hash": "a7cbb56ec58e72c4b1598158d0cb0e32b2d168c89394f30fcc3773bbcb487d17",
+  "spec_id": "S011",
+  "status": "resolved",
+  "updated_at": "2026-12-29T15:53:37.334714Z"
+}

@@ -1,0 +1,23 @@
+{
+  "created_at": "2026-12-29T14:13:18.719904Z",
+  "history": [],
+  "id": "THM088",
+  "kind": "theorem",
+  "payload": {
+    "lean_theorem": "GroundControl.Graph.edge_removal_keeps_protection",
+    "module": "GroundControl.Graph",
+    "path": "formal/GroundControl/Graph.lean",
+    "statement": "Without approval an edge is removed exactly when the effective policy keeps its rank"
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "",
+  "status": "active",
+  "title": "Removing an edge keeps protection unless it is approved",
+  "updated_at": "2026-12-29T14:13:18.719913Z"
+}

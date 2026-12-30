@@ -7,7 +7,6 @@ revision: 1
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 462c410ed49d
 ---
 
 # S060 — Reject unknown top-level keys in spec node update patches
@@ -16,10 +15,6 @@ Fail with a clear error when a patch has unknown top-level keys, and do not crea
 
 - **Kind:** `spec` | **Status:** `active` | **Revision:** `1`
 - **Scope:** `groundcontrol.dx` | **Effective Policy:** `approval_required` (from `DOM001`)
-
-## Purpose
-
-Fail with a clear error when a patch has unknown top-level keys, and do not create a revision when the diff is empty.
 
 
 ## Requirements

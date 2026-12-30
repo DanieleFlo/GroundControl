@@ -7,7 +7,6 @@ revision: 3
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 462c410ed49d
 ---
 
 # S009 — Documentation RAG and Hybrid Search via Google Gemini Embedding 2
@@ -17,10 +16,18 @@ Provide hybrid lexical (SQLite FTS5) and semantic RAG search over specifications
 - **Kind:** `contract` | **Status:** `active` | **Revision:** `3`
 - **Scope:** `groundcontrol.retrieval` | **Effective Policy:** `approval_required` (from `DOM001`)
 
-## Purpose
 
-Provide hybrid lexical (SQLite FTS5) and semantic RAG search over specifications and Markdown documentation using Google Gemini Embedding 2 with clean lexical fallback.
+**Chapters**
 
+- L32-37 ~23 tok Inputs — mode: hybrid|semantic|lexical
+- L39-41 ~32 tok Outputs — Ranked result list with match_engine, score, snippet, and explicit fallback_reason when…
+- L43-45 ~18 tok Preconditions — Rebuildable SQLite caches reside under .spec/cache/.
+- L47-50 ~54 tok Postconditions — Hybrid mode fuses FTS5 and semantic rankings via Reciprocal Rank Fusion (RRF, k=60).
+- L52-54 ~21 tok Errors — Graceful fallback metadata when GEMINI_API_KEY is unset or provider fails
+- L56-68 ~144 tok Requirements — Where GEMINI_API_KEY is configured, RAGService SHALL embed chunks using…
+- L70-75 ~72 tok Scenarios — GIVEN GEMINI_API_KEY is not set in the environment
+- L77-79 ~25 tok Assumptions — Vector store .spec/cache/vectors.db is rebuildable and excluded from Git snapshots.
+- L81-83 ~14 tok Out Of Scope — Hosted remote vector database services.
 
 ## Inputs
 

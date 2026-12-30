@@ -1,18 +1,18 @@
 {
-  "ast_hash": "21b9e7086983d0b60a399f747dcac289de75b25432f8b973d96e40d856a3c427",
+  "ast_hash": "adec64491473e4b67c9bbbcdc739fc7f3199e4e1255c09e433a226a7768ce88c",
   "candidates": [],
   "coverage": "direct",
   "dependency_mode": "conservative",
   "id": "B343",
   "kind": "asset",
   "language": "css",
-  "line_end": 802,
+  "line_end": 866,
   "line_start": 1,
   "path": "src/groundcontrol/dashboard/assets/css/components.css",
   "qualified_name": "src/groundcontrol/dashboard/assets/css/components.css",
   "signature_hash": "dcc8d6c243d876b78e81a12b9fa963f0a33b553e2d5c3c1894da11966bbf768c",
-  "source_hash": "058a5dbfc9443ae9b71555628c0c0596a0c40bf901880ef6cd7e43033fbe078f",
+  "source_hash": "17635622f73722eefe926df825d22b643d5b6298ce9bc2825960f7ab91168596",
   "spec_id": "S012",
   "status": "resolved",
-  "updated_at": "2026-12-29T11:45:20.617806Z"
+  "updated_at": "2026-12-29T14:51:59.930085Z"
 }

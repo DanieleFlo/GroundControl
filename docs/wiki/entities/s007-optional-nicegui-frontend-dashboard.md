@@ -3,24 +3,46 @@ id: S007
 kind: spec
 category: entities
 scope: groundcontrol.dashboard
-revision: 20
+revision: 21
 status: active
 effective_policy: mutable
 policy_source: S007
-snapshot: 462c410ed49d
 ---
 
 # S007 — Optional NiceGUI Frontend Dashboard
 
 Provide a local-first NiceGUI human supervision dashboard with bounded navigation, compact Overview, Settings and Complexity explorers, live source inspection, exclusions management and non-destructive real-time live sync.
 
-- **Kind:** `spec` | **Status:** `active` | **Revision:** `20`
+- **Kind:** `spec` | **Status:** `active` | **Revision:** `21`
 - **Scope:** `groundcontrol.dashboard` | **Effective Policy:** `mutable` (from `S007`)
 
-## Purpose
 
-Provide a local-first NiceGUI human supervision dashboard with bounded navigation, compact Overview, Settings and Complexity explorers, live source inspection, exclusions management and non-destructive real-time live sync.
+**Chapters**
 
+- L47-51 ~71 tok Constraints — Maintain EN 301 549 / WCAG 2.1 AA contrast in Light and Dark themes using semantic gc-*…
+- L55-57 ~60 tok Requirement: REQ-01 (`ubiquitous`) — The dashboard SHALL be installable as optional extra groundcontrol[ui], bind to 127.0.0.1…
+- L59-61 ~82 tok Requirement: REQ-02 (`ubiquitous`) — Dashboard pages MUST keep long lists inside bounded viewport containers using search…
+- L63-65 ~74 tok Requirement: REQ-03 (`ubiquitous`) — Lean & Formal Explorer (/lean) SHALL group artifacts under collapsible Lean module…
+- L67-69 ~70 tok Requirement: REQ-04 (`ubiquitous`) — Exclusions & Ignores (/exclusions) SHALL provide 4 live KPIs, an Add Rule form with live…
+- L71-73 ~83 tok Requirement: REQ-05 (`event_driven`) — When .spec/, formal//*.lean, docs//*.md, search indexes, or required Python files change…
+- L75-77 ~74 tok Requirement: REQ-06 (`ubiquitous`) — Overview (/), Specifications (/specs), and Agent Workflows (/workflows) SHALL visualize…
+- L79-81 ~52 tok Requirement: R8 (`event_driven`) — WHEN a route loads, the dashboard SHALL show a delayed accessible skeleton before slow…
+- L83-85 ~59 tok Requirement: REQ-20 (`event_driven`) — WHEN selecting or opening a specification, the hierarchy SHALL reveal and mark its path…
+- L87-89 ~80 tok Requirement: REQ-24 (`ubiquitous`) — The shared header SHALL show the brand and navigation controls, with Settings containing…
+- L91-93 ~86 tok Requirement: REQ-25 (`ubiquitous`) — Overview SHALL show six compact responsive KPI cards, including approvals and maximum…
+- L95-97 ~204 tok Requirement: REQ-26 (`event_driven`) — WHEN viewing Overview, the full-width Todos feed SHALL initially load up to 45 grouped…
+- L99-101 ~125 tok Requirement: REQ-27 (`ubiquitous`) — Settings (/settings) SHALL expose a dedicated Todo Agent Prompts section to edit…
+- L103-105 ~44 tok Requirement: REQ-28 (`state_driven`) — WHILE the viewport is too narrow for two panes, /approvals SHALL show either the queue or…
+- L109-112 ~71 tok Scenario: Paginate large code bindings list — GIVEN A project has more than 15 registered Python code bindings
+- L114-117 ~88 tok Scenario: Non-destructive live refresh preserves user work — GIVEN A supervisor is typing feedback in /approvals or drafting an exclusion rule in…
+- L119-122 ~68 tok Scenario: Enforce read-only mode across mutating pages — GIVEN The dashboard is started with --read-only
+- L124-127 ~39 tok Scenario: TSK-008 — GIVEN a slow dashboard route
+- L129-132 ~53 tok Scenario: Retain the selected path — GIVEN two expanded branches
+- L134-137 ~64 tok Scenario: Browse settings and complexity — GIVEN A project with configured preferences and measured sources
+- L139-142 ~101 tok Scenario: Load Todos history — GIVEN A project has more than 90 Todos including completed Todos and the first 45 are…
+- L144-147 ~108 tok Scenario: Configure Todo Agent Prompts and inspect Overview Todo dates — GIVEN A project with new, planned, and completed Todos
+- L149-151 ~21 tok Assumptions — Dashboard operates locally against the workspace .spec/ directory.
+- L153-155 ~25 tok Out Of Scope — Multi-tenant cloud hosting or remote internet exposure without reverse-proxy auth.
 
 ## Constraints
 
@@ -77,6 +99,10 @@ WHEN viewing Overview, the full-width `Todos` feed SHALL initially load up to 45
 ### Requirement: REQ-27 (`ubiquitous`)
 
 Settings (`/settings`) SHALL expose a dedicated `Todo Agent Prompts` section to edit, persist, and reset the three English Todo Agent Prompt templates (`todo_prompt_create`, `todo_prompt_modify`, `todo_prompt_implement`) with `{id}` and `{title}` placeholder hints; Overview (`/`) Todos feed rows SHALL display state-appropriate dates (completion date for `completed` Todos; creation/last-modified date for `new`, `planned`, `in_progress`, and `failed` Todos).
+
+### Requirement: REQ-28 (`state_driven`)
+
+WHILE the viewport is too narrow for two panes, `/approvals` SHALL show either the queue or one request, with a way back to the queue.
 
 ## Scenarios
 
@@ -149,6 +175,9 @@ Settings (`/settings`) SHALL expose a dedicated `Todo Agent Prompts` section to 
 - `B309` → `groundcontrol.dashboard.pages.overview_todos.render_todo_feed` in `src/groundcontrol/dashboard/pages/overview_todos.py` (`resolved`)
 - `B346` → `src/groundcontrol/dashboard/assets/js/shortcuts.js` in `src/groundcontrol/dashboard/assets/js/shortcuts.js` (`resolved`)
 - `B347` → `src/groundcontrol/dashboard/assets/html/unified_diff.html` in `src/groundcontrol/dashboard/assets/html/unified_diff.html` (`resolved`)
+- `B422` → `groundcontrol.dashboard.layout.ShownParts` in `src/groundcontrol/dashboard/layout.py` (`resolved`)
+- `B423` → `groundcontrol.dashboard.layout.list_item` in `src/groundcontrol/dashboard/layout.py` (`resolved`)
+- `B424` → `groundcontrol.dashboard.layout.local_time` in `src/groundcontrol/dashboard/layout.py` (`resolved`)
 
 ## Outgoing Relations
 

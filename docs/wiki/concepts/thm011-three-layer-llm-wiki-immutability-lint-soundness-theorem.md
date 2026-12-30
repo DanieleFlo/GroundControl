@@ -3,18 +3,17 @@ id: THM011
 kind: theorem
 category: concepts
 scope: groundcontrol.formal.s011
-revision: 1
+revision: 2
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 462c410ed49d
 ---
 
 # THM011 — Three-Layer LLM Wiki Immutability & Lint Soundness Theorem
 
 Three-Layer LLM Wiki Immutability & Lint Soundness Theorem
 
-- **Kind:** `theorem` | **Status:** `active` | **Revision:** `1`
+- **Kind:** `theorem` | **Status:** `active` | **Revision:** `2`
 - **Scope:** `groundcontrol.formal.s011` | **Effective Policy:** `approval_required` (from `DOM001`)
 
 ## Details
@@ -26,7 +25,7 @@ Three-Layer LLM Wiki Immutability & Lint Soundness Theorem
 - **Lean Theorem:** GroundControl.RetrievalWiki.wiki_raw_immutable_and_lint_sound
 - **Module:** GroundControl.RetrievalWiki
 - **Path:** formal/GroundControl/RetrievalWiki.lean
-- **Statement:** theorem wiki_raw_immutable_and_lint_sound : compileWiki preserves rawFiles & summaryFiles /\ isOk <-> zero issues across all 5 checks
+- **Statement:** theorem wiki_raw_immutable_and_lint_sound : compileWiki preserves rawFiles & summaryFiles /\ isOk <-> zero issues across all 6 checks, wrong line ranges included
 
 ## Outgoing Relations
 

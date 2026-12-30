@@ -7,7 +7,6 @@ revision: 2
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 462c410ed49d
 ---
 
 # DEC002 — No Automatic Python-to-Lean Transpiler
@@ -16,10 +15,6 @@ Co-design concrete Lean 4 formal models alongside specifications without attempt
 
 - **Kind:** `decision` | **Status:** `active` | **Revision:** `2`
 - **Scope:** `groundcontrol.formal` | **Effective Policy:** `approval_required` (from `DOM001`)
-
-## Purpose
-
-Co-design concrete Lean 4 formal models alongside specifications without attempting automatic Python-to-Lean transpilation.
 
 - **Context:** General-purpose Python code uses dynamic libraries, I/O, and frameworks that cannot be faithfully transpiled to Lean 4 without losing soundness or maintainability.
 - **Decision:** Maintain explicit Lean 4 formal models and sorry-free theorems in formal/ linked via formalizes edges, while verifying Python implementation conformance separately through differential and exhaustive tests.

@@ -1,0 +1,115 @@
+# Concepts (Invariants, Constraints, Theorems)
+
+[Back to Wiki Index](../index.md)
+
+- [S001 — Strict English-Only Repository Language](../wiki/concepts/s001-strict-english-only-repository-language.md) ~567 tok — Enforce strict English across every repository source file, CLI response, UI label, test, and specification.
+  - L22-30 ~80 tok Requirements — All source code, identifiers, comments, and docstrings SHALL be written strictly in…
+  - L32-37 ~78 tok Scenarios — GIVEN Any code, UI, test, or specification artifact is authored in the repository
+  - L39-41 ~21 tok Assumptions — Human-to-agent chat language is independent of repository artifacts.
+  - L43-45 ~21 tok Out Of Scope — Translating external raw reference documents placed under docs/raw/.
+- [S003 — Acyclic Specification Hierarchy and Conservative Policy Inheritance](../wiki/concepts/s003-acyclic-specification-hierarchy-and-conservative-policy-inherita.md) ~867 tok — Maintain a strictly acyclic `parent_of` hierarchy, enforce conservative policy inheritance, and guarantee Trunk-Branch-Leaf grounding…
+  - L22-34 ~136 tok Requirements — If a parent_of edge introduces a self-loop or directed cycle, then GraphService SHALL…
+  - L36-46 ~133 tok Scenarios — GIVEN Node A is an ancestor of node B via parent_of
+  - L48-50 ~20 tok Assumptions — Every node belongs to at most one parent chain without cycles.
+  - L52-54 ~13 tok Out Of Scope — Cross-repository graph federation.
+- [S023 — Hierarchical Trunk-Branch-Leaf Grounding for Specifications and Dual Lean 4 Artifacts](../wiki/concepts/s023-hierarchical-trunk-branch-leaf-grounding-for-specifications-and-.md) ~1167 tok — Enforce the Trunk-Branch-Leaf Grounding Invariant across both the Specification hierarchy and the Dual Lean 4 Formalization tree so no…
+  - L29-41 ~158 tok Requirements — Every active specification without direct code bindings MUST transitively reach at least…
+  - L43-48 ~76 tok Scenarios — GIVEN An active spec S999 has no code bindings and no downward path to a leaf, and active…
+  - L50-52 ~35 tok Assumptions — Grounding roles are classified as trunk|branch|leaf|ungrounded (specs) and…
+  - L54-56 ~23 tok Out Of Scope — Requiring 1-to-1 symbol bindings on high-level domain/trunk specifications.
+- [THM001 — English-Only All-Surfaces Theorem](../wiki/concepts/thm001-english-only-all-surfaces-theorem.md) ~354 tok
+- [THM002 — Unified Verification Always-Run Tests & Snapshot Stability Theorem](../wiki/concepts/thm002-unified-verification-always-run-tests-snapshot-stability-theorem.md) ~414 tok
+  - L19-28 ~124 tok Details — Standard Lean 4 core axioms only (zero sorry, zero custom axioms)
+- [THM003 — Conservative Policy Inheritance & Acyclic Hierarchy Theorem](../wiki/concepts/thm003-conservative-policy-inheritance-acyclic-hierarchy-theorem.md) ~408 tok
+  - L19-28 ~83 tok Details — Standard Lean 4 core axioms only (zero sorry, zero custom axioms)
+- [THM004 — Static AST Binding Unique Symbol & Root Containment Theorem](../wiki/concepts/thm004-static-ast-binding-unique-symbol-root-containment-theorem.md) ~382 tok
+- [THM005 — Protected Specification HITL Gate & Revision Conflict Theorem](../wiki/concepts/thm005-protected-specification-hitl-gate-revision-conflict-theorem.md) ~388 tok
+- [THM006 — Multi-Category Uniform HITL Freshness Gate Theorem](../wiki/concepts/thm006-multi-category-uniform-hitl-freshness-gate-theorem.md) ~384 tok
+- [THM007 — Read-Only Dashboard Mutation Guard Theorem](../wiki/concepts/thm007-read-only-dashboard-mutation-guard-theorem.md) ~365 tok
+- [THM008 — Machine-First CLI Envelope & Exit Code Soundness Theorem](../wiki/concepts/thm008-machine-first-cli-envelope-exit-code-soundness-theorem.md) ~512 tok
+  - L19-28 ~84 tok Details — Standard Lean 4 core axioms only (zero sorry, zero custom axioms)
+- [THM009 — Hybrid RRF Monotonicity & Lexical Fallback Theorem](../wiki/concepts/thm009-hybrid-rrf-monotonicity-lexical-fallback-theorem.md) ~390 tok
+- [THM010 — Baseline CSS Cascade Layers & Dark Token Redeclaration Theorem](../wiki/concepts/thm010-baseline-css-cascade-layers-dark-token-redeclaration-theorem.md) ~374 tok
+- [THM011 — Three-Layer LLM Wiki Immutability & Lint Soundness Theorem](../wiki/concepts/thm011-three-layer-llm-wiki-immutability-lint-soundness-theorem.md) ~398 tok
+- [THM012 — EU EN 301 549 / WCAG 2.1 AA Dual-Theme Contrast Theorem](../wiki/concepts/thm012-eu-en-301-549-wcag-2-1-aa-dual-theme-contrast-theorem.md) ~382 tok
+- [THM013 — Non-Bypassable Workflow State Machine Gates Theorem](../wiki/concepts/thm013-non-bypassable-workflow-state-machine-gates-theorem.md) ~391 tok
+- [THM014 — Separate Model Proof vs Code Conformance Guarantee Matrix Theorem](../wiki/concepts/thm014-separate-model-proof-vs-code-conformance-guarantee-matrix-theore.md) ~382 tok
+- [THM015 — Service Layer Boundary & Zero-Leak Adapter Theorem](../wiki/concepts/thm015-service-layer-boundary-zero-leak-adapter-theorem.md) ~374 tok
+- [THM016 — 100% Coverage & Zero-Warning Quality Gate Theorem](../wiki/concepts/thm016-100-coverage-zero-warning-quality-gate-theorem.md) ~389 tok
+- [THM017 — Canonical IR Deterministic Serialization Theorem](../wiki/concepts/thm017-canonical-ir-deterministic-serialization-theorem.md) ~374 tok
+- [THM018 — Timestamp-Invariant Deterministic Snapshot Theorem](../wiki/concepts/thm018-timestamp-invariant-deterministic-snapshot-theorem.md) ~377 tok
+- [THM019 — Monotonic Revision History & Deterministic Rendering Theorem](../wiki/concepts/thm019-monotonic-revision-history-deterministic-rendering-theorem.md) ~387 tok
+- [THM020 — Static Inspect Lock Preservation & Separate Coverage Dimensions Theorem](../wiki/concepts/thm020-static-inspect-lock-preservation-separate-coverage-dimensions-th.md) ~386 tok
+- [THM021 — Persistent UI Preferences Snapshot Invariance Theorem](../wiki/concepts/thm021-persistent-ui-preferences-snapshot-invariance-theorem.md) ~368 tok
+- [THM022 — Agent Suggestion Guaranteed Frontend Delivery Theorem](../wiki/concepts/thm022-agent-suggestion-guaranteed-frontend-delivery-theorem.md) ~380 tok
+- [THM023 — Trunk-Branch-Leaf Dual Specification & Lean Grounding Theorem](../wiki/concepts/thm023-trunk-branch-leaf-dual-specification-lean-grounding-theorem.md) ~386 tok
+- [THM024 — Task Prefix Disjoint From Test Prefix Theorem](../wiki/concepts/thm024-task-prefix-disjoint-from-test-prefix-theorem.md) ~298 tok
+- [THM025 — Workflow Tasks Listing Read-Only Theorem](../wiki/concepts/thm025-workflow-tasks-listing-read-only-theorem.md) ~286 tok
+- [THM026 — Transparent Code Exclusions & Protected .spec/ Boundary Theorem](../wiki/concepts/thm026-transparent-code-exclusions-protected-spec-boundary-theorem.md) ~437 tok — Proves that disabled exclusion rules never match, authoritative `.spec/` metadata can never be excluded, and required + excluded symbols…
+  - L19-24 ~123 tok Details — Lean Theorem: GroundControl.Graph.exclusions_transparent_and_bounded
+- [THM027 — Standardized SDD Specification Schema Soundness Theorem](../wiki/concepts/thm027-standardized-sdd-specification-schema-soundness-theorem.md) ~471 tok — Proves that active specifications pass SDD schema validation iff intent, normative EARS/RFC 2119 requirements, complete Given/When/Then…
+  - L19-24 ~86 tok Details — Lean Theorem: GroundControl.Storage.spec_schema_enforces_sdd_structure
+- [THM028 — Non-Destructive Single-Command Init and Agent Skill Conflict Safety Theorem](../wiki/concepts/thm028-non-destructive-single-command-init-and-agent-skill-conflict-saf.md) ~385 tok
+- [THM029 — Lean Theorem Validation and Governed Binding Removal Soundness Theorem](../wiki/concepts/thm029-lean-theorem-validation-and-governed-binding-removal-soundness-t.md) ~351 tok
+- [THM030 — Changed verification inputs invalidate a stable snapshot](../wiki/concepts/thm030-changed-verification-inputs-invalidate-a-stable-snapshot.md) ~315 tok
+- [THM031 — Missing, skipped or failed evidence prevents conformance](../wiki/concepts/thm031-missing-skipped-or-failed-evidence-prevents-conformance.md) ~304 tok
+- [THM032 — Increasing file metrics preserves a refactoring requirement](../wiki/concepts/thm032-increasing-file-metrics-preserves-a-refactoring-requirement.md) ~319 tok
+- [THM033 — Only pending loads past the delay show a skeleton](../wiki/concepts/thm033-only-pending-loads-past-the-delay-show-a-skeleton.md) ~323 tok
+- [THM034 — Requirement checkpoints preserve existing workflow gates](../wiki/concepts/thm034-requirement-checkpoints-preserve-existing-workflow-gates.md) ~314 tok
+- [THM035 — Proposals require activation and ordinary gates](../wiki/concepts/thm035-proposals-require-activation-and-ordinary-gates.md) ~276 tok
+- [THM036 — Unchanged binding evidence requires no write](../wiki/concepts/thm036-unchanged-binding-evidence-requires-no-write.md) ~266 tok
+- [THM037 — CRLF and LF produce identical normalized input at each line break](../wiki/concepts/thm037-crlf-and-lf-produce-identical-normalized-input-at-each-line-brea.md) ~281 tok
+- [THM038 — Changed requirements require a rationale and human approval](../wiki/concepts/thm038-changed-requirements-require-a-rationale-and-human-approval.md) ~276 tok
+- [THM040 — Failed publication retains the previous wiki](../wiki/concepts/thm040-failed-publication-retains-the-previous-wiki.md) ~283 tok
+- [THM041 — Pytest command detection and non-duplicating JUnit attachment soundness](../wiki/concepts/thm041-pytest-command-detection-and-non-duplicating-junit-attachment-so.md) ~308 tok
+- [THM042 — Protected AGENTS.md preservation under manage_agents_md](../wiki/concepts/thm042-protected-agents-md-preservation-under-manage-agents-md.md) ~306 tok
+- [THM043 — Multi-language binding lock invalidation and opt-in coverage soundness](../wiki/concepts/thm043-multi-language-binding-lock-invalidation-and-opt-in-coverage-sou.md) ~306 tok
+- [THM044 — Only planned, failed, and completed Todos have a published plan](../wiki/concepts/thm044-only-planned-failed-and-completed-todos-have-a-published-plan.md) ~319 tok
+- [THM045 — Deletion preserves stale and completed Todos](../wiki/concepts/thm045-deletion-preserves-stale-and-completed-todos.md) ~308 tok
+- [THM046 — Agent evidence is independent of stroke samples](../wiki/concepts/thm046-agent-evidence-is-independent-of-stroke-samples.md) ~310 tok
+- [THM047 — Marquee selection is independent of drag direction](../wiki/concepts/thm047-marquee-selection-is-independent-of-drag-direction.md) ~311 tok
+- [THM048 — UTF-8 JSON wire round trip](../wiki/concepts/thm048-utf-8-json-wire-round-trip.md) ~264 tok
+- [THM049 — Successful wiki retry preserves failure evidence](../wiki/concepts/thm049-successful-wiki-retry-preserves-failure-evidence.md) ~313 tok
+- [THM050 — Browser red evidence requires a failed frontend scenario](../wiki/concepts/thm050-browser-red-evidence-requires-a-failed-frontend-scenario.md) ~311 tok
+- [THM051 — Named route shell survives both load outcomes](../wiki/concepts/thm051-named-route-shell-survives-both-load-outcomes.md) ~294 tok
+- [THM052 — Narrow viewport initially exposes an accessible menu](../wiki/concepts/thm052-narrow-viewport-initially-exposes-an-accessible-menu.md) ~305 tok
+- [THM053 — Verification fallback avoids an unwritable cache](../wiki/concepts/thm053-verification-fallback-avoids-an-unwritable-cache.md) ~300 tok
+- [THM054 — Semantic workflow tones distinguish every task state](../wiki/concepts/thm054-semantic-workflow-tones-distinguish-every-task-state.md) ~313 tok
+- [THM055 — Responsive drawer avoids asynchronous initial state request](../wiki/concepts/thm055-responsive-drawer-avoids-asynchronous-initial-state-request.md) ~338 tok
+- [THM056 — Continuous workflow history retains the loaded prefix](../wiki/concepts/thm056-continuous-workflow-history-retains-the-loaded-prefix.md) ~306 tok
+- [THM057 — Overview Todo feed grouping, Show New filter, and 45-item prefix retention](../wiki/concepts/thm057-overview-todo-feed-grouping-show-new-filter-and-45-item-prefix-r.md) ~380 tok
+- [THM058 — Todo completion requires verified spec run, excludes cancelled tasks, and tracks failure](../wiki/concepts/thm058-todo-completion-requires-verified-spec-run-excludes-cancelled-ta.md) ~356 tok
+- [THM059 — Cluster tree extraction is deterministic and preserves well-formedness](../wiki/concepts/thm059-cluster-tree-extraction-is-deterministic-and-preserves-well-form.md) ~315 tok
+- [THM060 — Out-of-sync state holds iff a descendant carries drift](../wiki/concepts/thm060-out-of-sync-state-holds-iff-a-descendant-carries-drift.md) ~314 tok
+- [THM061 — Agent flow delete and propose require HITL approval while human delete executes directly](../wiki/concepts/thm061-agent-flow-delete-and-propose-require-hitl-approval-while-human-.md) ~328 tok
+- [THM062 — Project Flows, favorites, and flow prompts leave computeSnapshot invariant](../wiki/concepts/thm062-project-flows-favorites-and-flow-prompts-leave-computesnapshot-i.md) ~318 tok
+- [THM063 — Backward-chaining traceability gate soundness (E504)](../wiki/concepts/thm063-backward-chaining-traceability-gate-soundness-e504.md) ~440 tok
+  - L19-24 ~103 tok Details — Lean Theorem: GroundControl.Verification.backward_chaining_traceability_sound
+- [THM064 — Auto-unblock Todo plan tasks on HITL approval](../wiki/concepts/thm064-auto-unblock-todo-plan-tasks-on-hitl-approval.md) ~374 tok
+- [THM065 — Before and Now views recover exactly the two compared flow versions](../wiki/concepts/thm065-before-and-now-views-recover-exactly-the-two-compared-flow-versi.md) ~328 tok
+- [THM066 — Every flow is listed in exactly one of the favorites strip and the flow table](../wiki/concepts/thm066-every-flow-is-listed-in-exactly-one-of-the-favorites-strip-and-t.md) ~304 tok
+- [THM067 — Mixing a color with a gray in OKLab keeps its hue](../wiki/concepts/thm067-mixing-a-color-with-a-gray-in-oklab-keeps-its-hue.md) ~286 tok
+- [THM068 — Node update exits with code 3 exactly while its approval is pending](../wiki/concepts/thm068-node-update-exits-with-code-3-exactly-while-its-approval-is-pend.md) ~294 tok
+- [THM069 — Blocked tasks resume whatever the order of block and approval](../wiki/concepts/thm069-blocked-tasks-resume-whatever-the-order-of-block-and-approval.md) ~355 tok
+- [THM070 — Growing the flow table keeps order and loaded flows without duplicates](../wiki/concepts/thm070-growing-the-flow-table-keeps-order-and-loaded-flows-without-dupl.md) ~341 tok
+- [THM071 — Todo priority is absent from the agent view](../wiki/concepts/thm071-todo-priority-is-absent-from-the-agent-view.md) ~306 tok
+- [THM072 — Todo page order and priority filter](../wiki/concepts/thm072-todo-page-order-and-priority-filter.md) ~331 tok
+- [THM073 — Node updates reject unknown keys and skip empty changes](../wiki/concepts/thm073-node-updates-reject-unknown-keys-and-skip-empty-changes.md) ~315 tok
+- [THM074 — An audit reminder is due exactly when a limit is reached and it is not postponed](../wiki/concepts/thm074-an-audit-reminder-is-due-exactly-when-a-limit-is-reached-and-it-.md) ~325 tok
+- [THM075 — More time or changes never make a due audit reminder not due](../wiki/concepts/thm075-more-time-or-changes-never-make-a-due-audit-reminder-not-due.md) ~297 tok
+- [THM076 — Resetting an audit reminder restarts only that reminder](../wiki/concepts/thm076-resetting-an-audit-reminder-restarts-only-that-reminder.md) ~312 tok
+- [THM077 — Audit reminders leave the semantic snapshot unchanged](../wiki/concepts/thm077-audit-reminders-leave-the-semantic-snapshot-unchanged.md) ~297 tok
+- [THM078 — Rejected skill writes change nothing](../wiki/concepts/thm078-rejected-skill-writes-change-nothing.md) ~297 tok
+- [THM079 — A skill write leaves all other skills unchanged](../wiki/concepts/thm079-a-skill-write-leaves-all-other-skills-unchanged.md) ~306 tok
+- [THM080 — Buttons with the same function look and behave the same](../wiki/concepts/thm080-buttons-with-the-same-function-look-and-behave-the-same.md) ~345 tok
+- [THM081 — An icon identifies one action](../wiki/concepts/thm081-an-icon-identifies-one-action.md) ~303 tok
+- [THM082 — Legacy buttons never increase](../wiki/concepts/thm082-legacy-buttons-never-increase.md) ~312 tok
+- [THM083 — The CLI and the dashboard report the same outcome](../wiki/concepts/thm083-the-cli-and-the-dashboard-report-the-same-outcome.md) ~322 tok
+- [THM084 — A commit requires every browser script to pass](../wiki/concepts/thm084-a-commit-requires-every-browser-script-to-pass.md) ~322 tok
+- [THM085 — Create commands check their links first](../wiki/concepts/thm085-create-commands-check-their-links-first.md) ~301 tok
+- [THM086 — A folder adds up the files above the limit of its parts, and a higher limit never adds one](../wiki/concepts/thm086-a-folder-adds-up-the-files-above-the-limit-of-its-parts-and-a-hi.md) ~305 tok
+- [THM087 — The mean of a folder lies between its minimum and maximum](../wiki/concepts/thm087-the-mean-of-a-folder-lies-between-its-minimum-and-maximum.md) ~276 tok
+- [THM088 — Removing an edge keeps protection unless it is approved](../wiki/concepts/thm088-removing-an-edge-keeps-protection-unless-it-is-approved.md) ~275 tok
+- [THM089 — The Lean scan ignores comments and reports the same word in code](../wiki/concepts/thm089-the-lean-scan-ignores-comments-and-reports-the-same-word-in-code.md) ~284 tok
+- [THM090 — Chapter ranges are valid, ordered and move together](../wiki/concepts/thm090-chapter-ranges-are-valid-ordered-and-move-together.md) ~292 tok
+- [THM091 — Complexity and traceability failures have independent diagnostic codes](../wiki/concepts/thm091-complexity-and-traceability-failures-have-independent-diagnostic.md) ~305 tok

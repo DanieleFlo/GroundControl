@@ -7,7 +7,6 @@ revision: 5
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 462c410ed49d
 ---
 
 # S004 — Static Python AST Binding and Safe Source Preview
@@ -17,10 +16,18 @@ Bind leaf specifications statically to Python symbols via AST parsing without im
 - **Kind:** `contract` | **Status:** `active` | **Revision:** `5`
 - **Scope:** `groundcontrol.binding` | **Effective Policy:** `approval_required` (from `DOM001`)
 
-## Purpose
 
-Bind leaf specifications statically to Python symbols via AST parsing without importing project code, providing root-bounded source previews and leaf anchors for the specification tree.
+**Chapters**
 
+- L32-36 ~21 tok Inputs — rel_path: str (inside project root)
+- L38-40 ~33 tok Outputs — BindingRecord with status (resolved|missing|ambiguous|error), source_hash, ast_hash…
+- L42-44 ~18 tok Preconditions — Target file path stays strictly inside project_root.
+- L46-49 ~47 tok Postconditions — Unique AST match produces resolved with deterministic hashes.
+- L51-55 ~30 tok Errors — Path outside authorized project root
+- L57-73 ~206 tok Requirements — Binding resolution SHALL parse Python files statically via ast.parse without executing or…
+- L75-90 ~220 tok Scenarios — GIVEN File pkg.py inside project root defines a single unique_fn
+- L92-94 ~19 tok Assumptions — Target Python files are UTF-8 encoded valid Python syntax.
+- L96-98 ~16 tok Out Of Scope — Dynamic runtime monkey-patch symbol discovery.
 
 ## Inputs
 

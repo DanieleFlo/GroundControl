@@ -6,13 +6,13 @@
   "id": "B270",
   "kind": "function",
   "language": "python",
-  "line_end": 86,
-  "line_start": 37,
+  "line_end": 90,
+  "line_start": 41,
   "path": "src/groundcontrol/services/todo_preview.py",
   "qualified_name": "groundcontrol.services.todo_preview.previews",
   "signature_hash": "f2df00711e4317c3e7af57c9127351478b8c63ab6236629346961abc6685403e",
   "source_hash": "50541b14983439393e5d2e0e604df2741085084a61e998cc136cfaadccb54f3d",
   "spec_id": "S044",
   "status": "resolved",
-  "updated_at": "2026-12-16T10:22:30.341294Z"
+  "updated_at": "2026-12-29T13:58:36.740525Z"
 }

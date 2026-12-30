@@ -1,0 +1,18 @@
+{
+  "ast_hash": "10ed86cb66ffeeb4406b29f88e2af9c977581097565005bf4153adef8f8f392b",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B435",
+  "kind": "function",
+  "language": "python",
+  "line_end": 191,
+  "line_start": 181,
+  "path": "src/groundcontrol/services/wiki_sections.py",
+  "qualified_name": "groundcontrol.services.wiki_sections.add_chapter_list",
+  "signature_hash": "8ab1e0b03fb6c6efd109f3336925b3dfd20952e26f706827de86c650024c0ad6",
+  "source_hash": "af2a852c0d68e76766f90ef9bae722ff3888b1599201990a0e4a1b291fff3147",
+  "spec_id": "S011",
+  "status": "resolved",
+  "updated_at": "2026-12-29T15:53:32.288201Z"
+}

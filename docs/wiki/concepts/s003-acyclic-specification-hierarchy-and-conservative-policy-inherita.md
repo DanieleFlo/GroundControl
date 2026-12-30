@@ -7,7 +7,6 @@ revision: 4
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 462c410ed49d
 ---
 
 # S003 — Acyclic Specification Hierarchy and Conservative Policy Inheritance
@@ -16,10 +15,6 @@ Maintain a strictly acyclic `parent_of` hierarchy, enforce conservative policy i
 
 - **Kind:** `invariant` | **Status:** `active` | **Revision:** `4`
 - **Scope:** `groundcontrol.graph` | **Effective Policy:** `approval_required` (from `DOM001`)
-
-## Purpose
-
-Maintain a strictly acyclic `parent_of` hierarchy, enforce conservative policy inheritance, and guarantee Trunk-Branch-Leaf grounding reachability to code-bound leaves.
 
 - **Property:** parent_of is a strict partial order (irreflexive, asymmetric, acyclic) AND rank(effectivePolicy(n)) >= max(rank(declared(n)), max_{a in ancestors(n)} rank(a)) AND every active spec reaches a code-bound leaf.
 - **Domain:** groundcontrol.services.graph
@@ -62,6 +57,10 @@ Every active specification without direct code bindings SHALL transitively reach
 
 - `B002` → `groundcontrol.services.graph.GraphService.resolve_effective_policy` in `src/groundcontrol/services/graph.py` (`resolved`)
 - `B170` → `groundcontrol.services.graph.GraphService` in `src/groundcontrol/services/graph.py` (`resolved`)
+
+## Outgoing Relations
+
+- `parent_of` → [S069 — Gate the removal of a parent_of edge below a protected specification](../entities/s069-gate-the-removal-of-a-parent-of-edge-below-a-protected-specifica.md)
 
 ## Backlinks (Referenced By)
 

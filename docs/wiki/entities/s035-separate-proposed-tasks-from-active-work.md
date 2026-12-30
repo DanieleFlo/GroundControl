@@ -7,7 +7,6 @@ revision: 1
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 462c410ed49d
 ---
 
 # S035 — Separate proposed tasks from active work
@@ -16,10 +15,6 @@ Add a proposed state and explicit activation in CLI and dashboard. Show proposal
 
 - **Kind:** `spec` | **Status:** `active` | **Revision:** `1`
 - **Scope:** `groundcontrol.workflow` | **Effective Policy:** `approval_required` (from `DOM001`)
-
-## Purpose
-
-Add a proposed state and explicit activation in CLI and dashboard. Show proposals separately from active work, allow deferral of untouched tasks with history preserved and keep existing approval gates on activation.
 
 
 ## Requirements

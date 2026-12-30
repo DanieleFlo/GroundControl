@@ -7,7 +7,6 @@ revision: 1
 status: active
 effective_policy: mutable
 policy_source: S007
-snapshot: 462c410ed49d
 ---
 
 # S032 — Route-specific dashboard loading skeletons
@@ -16,10 +15,6 @@ Anticipate the destination layout while data loads and keep navigation stable.
 
 - **Kind:** `spec` | **Status:** `active` | **Revision:** `1`
 - **Scope:** `groundcontrol.dashboard.loading` | **Effective Policy:** `mutable` (from `S007`)
-
-## Purpose
-
-Anticipate the destination layout while data loads and keep navigation stable.
 
 
 ## Requirements

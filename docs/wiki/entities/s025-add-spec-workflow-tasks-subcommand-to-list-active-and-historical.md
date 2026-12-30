@@ -7,7 +7,6 @@ revision: 4
 status: active
 effective_policy: approval_required
 policy_source: DOM002
-snapshot: 462c410ed49d
 ---
 
 # S025 — Add spec workflow tasks subcommand to list active and historical tasks
@@ -16,10 +15,6 @@ Preserve read-only listing of historical workflow tasks in `WorkflowService.list
 
 - **Kind:** `spec` | **Status:** `active` | **Revision:** `4`
 - **Scope:** `groundcontrol.workflow` | **Effective Policy:** `approval_required` (from `DOM002`)
-
-## Purpose
-
-Preserve read-only listing of historical workflow tasks in `WorkflowService.list_tasks` while agents inspect active execution tasks via `spec todo plan tasks`.
 
 
 ## Requirements

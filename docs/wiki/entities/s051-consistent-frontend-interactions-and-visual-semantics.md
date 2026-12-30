@@ -7,7 +7,6 @@ revision: 6
 status: active
 effective_policy: mutable
 policy_source: S051
-snapshot: 462c410ed49d
 ---
 
 # S051 — Consistent frontend interactions and visual semantics
@@ -17,10 +16,19 @@ Make recurring dashboard interactions recognizable and predictable through share
 - **Kind:** `spec` | **Status:** `active` | **Revision:** `6`
 - **Scope:** `groundcontrol.dashboard.consistency` | **Effective Policy:** `mutable` (from `S051`)
 
-## Purpose
 
-Make recurring dashboard interactions recognizable and predictable through shared accessible presentation conventions.
+**Chapters**
 
+- L35-37 ~71 tok Requirement: REQ-01 (`ubiquitous`) — Equivalent recurring actions SHALL use shared controls, consistent English labels, icon…
+- L39-41 ~70 tok Requirement: REQ-02 (`ubiquitous`) — Preview-to-full-page navigation SHALL use a single compact forward-arrow link aligned…
+- L43-45 ~56 tok Requirement: REQ-03 (`ubiquitous`) — Overview SHALL expose the same preview link on all six KPI cards, Todos (/todos), and…
+- L47-49 ~68 tok Requirement: REQ-04 (`ubiquitous`) — Workflow task states SHALL use the same semantic palette in Overview, Workflows and task…
+- L51-53 ~51 tok Requirement: REQ-05 (`ubiquitous`) — Shared styles SHALL follow S010 and S012, provide visible focus, adequate contrast and…
+- L55-57 ~54 tok Requirement: REQ-06 (`ubiquitous`) — Equivalent loading, empty, retry and error feedback SHALL follow shared presentation…
+- L59-61 ~83 tok Requirement: REQ-07 (`ubiquitous`) — Todo workflow navigation (Human Notes -> Agent Plan), live capture indicators (LIVE badge…
+- L63-65 ~45 tok Requirement: REQ-08 (`ubiquitous`) — Every dashboard button SHALL take its style, icon and read-only behavior from the action…
+- L67-82 ~239 tok Scenarios — GIVEN six Overview KPIs and summary panels
+- L84-86 ~67 tok Assumptions — Equivalent preview links include Overview KPIs, Todos and verification panels, Exclusions…
 
 ## Requirements
 

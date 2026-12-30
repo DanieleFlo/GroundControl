@@ -80,8 +80,9 @@ spec inspect
 spec run
 spec wiki compile
 spec wiki lint
-spec wiki query "submit orders" --hops 1
-spec wiki read S001 --level summary
+spec wiki query "submit orders"
+spec wiki read "wiki/entities/s001-orders.md#requirements"
+spec wiki write working-here "Run the tests" --file text.md
 ```
 
 `spec inspect` provides fast diagnostics. `spec run` executes application tests,
@@ -89,6 +90,11 @@ checks bindings and evaluates applicable proof and conformance requirements.
 Resolve uncovered symbols (E501), ungrounded specifications (E502) and
 ungrounded formal artifacts (E503) using the reported IDs. Keep source material
 in `docs/raw/` and regenerate derived pages after changing the specifications.
+
+A query returns at most five chapters with their lines, size and gist, so you open
+only the one you need. `spec wiki write` adds a chapter to a guide: you give the page
+name, the title and the text, and GroundControl composes the page, its line ranges,
+the indexes and the log.
 
 Commit the project definitions, bindings and workflows with the code they describe.
 Keep credentials, caches and local operational records out of published artifacts.

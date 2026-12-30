@@ -3,26 +3,21 @@ id: DEC003
 kind: decision
 category: comparisons
 scope: groundcontrol.dashboard.assets
-revision: 2
+revision: 3
 status: active
 effective_policy: mutable
 policy_source: DEC003
-snapshot: 462c410ed49d
 ---
 
-# DEC003 — Dedicated Frontend Asset Separation and Unlayered Accessibility Overrides
+# DEC003 — Dedicated Frontend Asset Separation and Layered Accessibility Overrides
 
-Keep CSS, JS, and HTML templates in dedicated asset files and apply unlayered CSS Cascade Level 5 accessibility overrides.
+Keep CSS, JS, and HTML templates in dedicated asset files and apply the accessibility overrides in the CSS cascade layer `overrides`.
 
-- **Kind:** `decision` | **Status:** `active` | **Revision:** `2`
+- **Kind:** `decision` | **Status:** `active` | **Revision:** `3`
 - **Scope:** `groundcontrol.dashboard.assets` | **Effective Policy:** `mutable` (from `DEC003`)
 
-## Purpose
-
-Keep CSS, JS, and HTML templates in dedicated asset files and apply unlayered CSS Cascade Level 5 accessibility overrides.
-
 - **Context:** Inline CSS/JS/HTML strings inside Python dashboard modules reduced maintainability and allowed Quasar/Tailwind defaults to override dark-mode contrast.
-- **Decision:** Store CSS (tokens.css, base.css, layout.css, components.css), JS (shortcuts.js), and HTML templates (unified_diff.html, report.html) in dedicated asset directories, with unlayered .gc-* and body.body--dark overrides guaranteeing WCAG 2.1 AA contrast.
+- **Decision:** Store CSS (tokens.css, base.css, layout.css, components.css), JS (shortcuts.js), and HTML templates (unified_diff.html, report.html) in dedicated asset directories, with .gc-* and body.body--dark overrides in the cascade layer `overrides`, which guarantee WCAG 2.1 AA contrast. Among !important rules an earlier layer wins, so an unlayered rule would lose to the Quasar layer `quasar_importants`.
 
 ## Consequences
 

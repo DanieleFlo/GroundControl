@@ -1,0 +1,105 @@
+{
+  "created_at": "2026-12-29T14:09:40.466646Z",
+  "history": [
+    {
+      "approval_id": "APR-103",
+      "note": "",
+      "payload": {
+        "acceptance_criteria": [],
+        "assumptions": [],
+        "constraints": [],
+        "intent": "Define which axioms are allowed, emit E303 for any other axiom declaration in formal files, and skip comments when searching for sorry.",
+        "notes": {
+          "category": "testing",
+          "problem": "S014 lists E303 (custom axiom violation), but no code emits it: a file with 'axiom cheat : False' passes axiom_policy. The word sorry inside a Lean comment is reported as an incomplete proof (both reproduced in audit AUD-0001).",
+          "source_approval": "APR-102"
+        },
+        "out_of_scope": [],
+        "requirements": [
+          {
+            "id": "R01",
+            "pattern": "ubiquitous",
+            "statement": "The system SHALL define which axioms are allowed, emit E303 for any other axiom declaration in formal files, and skip comments when searching for sorry.."
+          }
+        ],
+        "scenarios": [
+          {
+            "and_also": [],
+            "given": "S014 lists E303 (custom axiom violation), but no code emits it: a file with 'axiom cheat : False' passes axiom_policy. The word sorry inside a Lean comment is reported as an incomplete proof (both reproduced in audit AUD-0001).",
+            "name": "Approved proposal: Report custom Lean axioms and ignore sorry in comments",
+            "then": "Define which axioms are allowed, emit E303 for any other axiom declaration in formal files, and skip comments when searching for sorry.",
+            "when": "the behavior described by 'Report custom Lean axioms and ignore sorry in comments' is executed"
+          }
+        ],
+        "spec_schema": "sdd-v1"
+      },
+      "policy": {
+        "mode": "mutable",
+        "reason": ""
+      },
+      "revision": 1,
+      "status": "active",
+      "timestamp": "2026-12-29T14:37:11.826951Z",
+      "title": "Report custom Lean axioms and ignore sorry in comments"
+    }
+  ],
+  "id": "S068",
+  "kind": "spec",
+  "payload": {
+    "acceptance_criteria": [],
+    "assumptions": [],
+    "constraints": [],
+    "intent": "Allow only the axioms built into Lean 4, report every axiom declared in formal files as E303, and skip comments and string text when searching for incomplete proofs.",
+    "notes": {
+      "category": "testing",
+      "problem": "No code emitted E303, so a declared axiom passed axiom_policy, and the word sorry in a comment was reported as an incomplete proof (audit AUD-0001).",
+      "source_approval": "APR-102"
+    },
+    "out_of_scope": [],
+    "requirements": [
+      {
+        "id": "R01",
+        "pattern": "ubiquitous",
+        "statement": "The system SHALL allow only the axioms that Lean 4 itself provides (propext, Classical.choice and Quot.sound), which no project file declares."
+      },
+      {
+        "id": "R02",
+        "pattern": "unwanted",
+        "statement": "IF a formal file declares an axiom, THEN the system SHALL report E303 with the axiom name, file and line, and fail the axiom policy in spec inspect and spec run."
+      },
+      {
+        "id": "R03",
+        "pattern": "ubiquitous",
+        "statement": "The system SHALL ignore comments and plain string text when it searches formal files for sorry and axiom."
+      }
+    ],
+    "scenarios": [
+      {
+        "and_also": [],
+        "given": "a formal file with the line axiom cheat : False",
+        "name": "Custom axiom",
+        "then": "axiom_policy fails with E303 and required_proofs still passes",
+        "when": "spec run checks it"
+      },
+      {
+        "and_also": [],
+        "given": "a formal file whose nested comment contains sorry and axiom",
+        "name": "Word in a comment",
+        "then": "lean_static passes",
+        "when": "spec inspect checks it"
+      }
+    ],
+    "spec_schema": "sdd-v1"
+  },
+  "policy": {
+    "mode": "mutable",
+    "reason": ""
+  },
+  "provenance": "approval:APR-102",
+  "revision": 2,
+  "schema_version": 1,
+  "scope": "groundcontrol.testing",
+  "status": "active",
+  "title": "Report custom Lean axioms and ignore sorry in comments",
+  "updated_at": "2026-12-29T14:37:11.826964Z"
+}

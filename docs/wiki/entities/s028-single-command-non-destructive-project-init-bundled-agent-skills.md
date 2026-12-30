@@ -7,7 +7,6 @@ revision: 5
 status: active
 effective_policy: mutable
 policy_source: S028
-snapshot: 462c410ed49d
 ---
 
 # S028 — Single-Command Non-Destructive Project Init, Bundled Agent Skills, and AGENTS.md Skill Discovery
@@ -17,10 +16,16 @@ Bootstrap a complete GroundControl workspace in one command (groundcontrol init 
 - **Kind:** `contract` | **Status:** `active` | **Revision:** `5`
 - **Scope:** `groundcontrol.skills` | **Effective Policy:** `mutable` (from `S028`)
 
-## Purpose
 
-Bootstrap a complete GroundControl workspace in one command (groundcontrol init / spec init) with .spec/ storage, base LLM Wiki docs, bundled core agent skills (.agents/skills/ and optional .claude/skills/), AGENTS.md skill index, and strict non-destructive per-file conflict warnings with actionable remediation commands.
+**Chapters**
 
+- L30-32 ~36 tok Inputs — project_root: Path, init options (name, description, default_policy, agents_mode…
+- L34-36 ~37 tok Outputs — Structured JSON init/skills report with created/replaced/skipped artifacts and per-file…
+- L38-40 ~14 tok Preconditions — project_root is a writable directory
+- L42-44 ~44 tok Postconditions — Under default warn mode, every pre-existing target file remains byte-for-byte unchanged…
+- L46-48 ~26 tok Errors — INVALID_CONFLICT_MODE: unsupported conflict or skills target mode rejected with exit code…
+- L50-74 ~369 tok Requirements — The package SHALL expose both groundcontrol and spec CLI entry points invoking the same…
+- L76-96 ~370 tok Scenarios — GIVEN an empty project directory without .spec/, docs/, .agents/skills/, or AGENTS.md
 
 ## Inputs
 

@@ -7,7 +7,6 @@ revision: 1
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 462c410ed49d
 ---
 
 # DOM001 — Core Knowledge & Verification Engine
@@ -72,6 +71,7 @@ Core Knowledge & Verification Engine
 - `parent_of` → [S062 — Browser regression script for explorers fails on the committed version](../entities/s062-browser-regression-script-for-explorers-fails-on-the-committed-v.md)
 - `parent_of` → [FM011 — GroundControl.Uniformity Formal Model](../entities/fm011-groundcontrol-uniformity-formal-model.md)
 - `parent_of` → [S066 — Create nothing when spec formal create fails on a link](../entities/s066-create-nothing-when-spec-formal-create-fails-on-a-link.md)
+- `parent_of` → [S070 — Distinguish complexity and traceability diagnostics](../entities/s070-distinguish-complexity-and-traceability-diagnostics.md)
 
 ## Backlinks (Referenced By)
 

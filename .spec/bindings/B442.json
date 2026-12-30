@@ -1,0 +1,18 @@
+{
+  "ast_hash": "cf29971a7c490205ec6ddc3683fb7972c0e005772d40567f7517673524b8e031",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B442",
+  "kind": "class",
+  "language": "python",
+  "line_end": 260,
+  "line_start": 69,
+  "path": "src/groundcontrol/services/wiki_index.py",
+  "qualified_name": "groundcontrol.services.wiki_index.WikiIndex",
+  "signature_hash": "8b6ca2c8f4d6aba27349c4101c1cc03d7805744e7fef82ecf9e7686f4ebac28d",
+  "source_hash": "2e758f9208dfb756b860c6fa919ac98ae71e6d200b21ece7fcd16da5a145c867",
+  "spec_id": "S011",
+  "status": "resolved",
+  "updated_at": "2026-12-29T15:53:33.834959Z"
+}

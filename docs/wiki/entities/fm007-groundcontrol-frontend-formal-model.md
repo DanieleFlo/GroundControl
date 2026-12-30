@@ -7,7 +7,6 @@ revision: 1
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 462c410ed49d
 ---
 
 # FM007 — GroundControl.Frontend Formal Model
@@ -16,6 +15,10 @@ Formalizes NiceGUI read-only safety, Baseline CSS token compliance, EU EN 301 54
 
 - **Kind:** `formal_model` | **Status:** `active` | **Revision:** `1`
 - **Scope:** `groundcontrol.dashboard` | **Effective Policy:** `approval_required` (from `DOM001`)
+
+**Chapters**
+
+- L23-26 ~23 tok Details — Module: GroundControl.Frontend
 
 ## Details
 

@@ -6,13 +6,13 @@
   "id": "B321",
   "kind": "function",
   "language": "python",
-  "line_end": 97,
-  "line_start": 44,
+  "line_end": 96,
+  "line_start": 43,
   "path": "src/groundcontrol/dashboard/pages/overview_flows.py",
   "qualified_name": "groundcontrol.dashboard.pages.overview_flows.render_flows_overview",
   "signature_hash": "56ba7f9523be10a7986da347d4829bc123e03bec6551855627ba0dfd4d7c0cc6",
   "source_hash": "0e865a12edc21db14670850b407619d57c40590fddc9454ef73478bd353c8da3",
   "spec_id": "S054",
   "status": "resolved",
-  "updated_at": "2026-12-29T11:45:20.515207Z"
+  "updated_at": "2026-12-29T14:42:51.188466Z"
 }

@@ -1,207 +1,54 @@
 # GroundControl — LLM Wiki Index
 
-> Content-oriented knowledge catalog compiled from GroundControl IR | Snapshot: `462c410ed49d`
-> Start here when querying repository knowledge; raw immutable sources live in `raw/`, chronological history in [log.md](log.md).
+> Compiled from GroundControl IR | Snapshot: `e8d0244abd8d`
+> `L16-28 ~128 tok` gives the lines and size of a chapter. Read only those lines of the file, or run `spec wiki read <page>#<chapter>`. History is in [log.md](log.md).
 
-## Overviews (7)
+## Guides
 
-- [GroundControl — Agent Suggestions Report](wiki/overviews/agent-suggestions.md) — Firsthand AI-agent friction notes and improvement proposals.
-- [GroundControl — Architecture Report](wiki/overviews/architecture.md) — Domains, modules, components, and architectural decisions.
-- [GroundControl — Governance Report](wiki/overviews/governance.md) — Protected specifications, inherited policies, and HITL approval history.
-- [GroundControl — Overview Report](wiki/overviews/project-overview.md) — High-level project summary, metrics, and architecture diagram.
-- [GroundControl — Traceability Report](wiki/overviews/traceability.md) — End-to-end links from specifications to code bindings and formal artifacts.
-- [GroundControl — Verification Report](wiki/overviews/verification.md) — Latest verification run checks, diagnostics, and test results.
-- [GroundControl — Workflows Report](wiki/overviews/workflows.md) — Configurable agent workflows, state transitions, and approval gates.
+- [How the wiki works](wiki/guides/how-the-wiki-works.md) ~707 tok — Where the parts of the wiki are and why they are built this way.
+  - L10-24 ~215 tok What agents write and what the system writes — Texts come from agents, everything else is derived
+  - L26-34 ~183 tok How line ranges stay correct — Computed from the final file and checked by lint
+  - L36-42 ~107 tok Why pages do not show the snapshot — Small diffs and pages that are stale only when their text is
+  - L44-52 ~163 tok How search chooses chapters — Ranking, limits and measured results
+- [Working in this repository](wiki/guides/working-in-this-repository.md) ~722 tok — Practices that hold only in this repository and that the code does not state.
+  - L10-18 ~188 tok Run the checks on Windows — CLI path, encoding and the four parallel test groups
+  - L20-28 ~145 tok Look at every page before calling it done — Live browser checks for dashboard work
+  - L30-38 ~164 tok Store local records — One pattern for data that stays out of Git
+  - L40-47 ~179 tok Add a public symbol, command or error code — What the checks expect besides the code
 
-## Entities (Domains, Specs, Contracts, Models) (80)
+## Project Documents
 
-- [DOM001 — Core Knowledge & Verification Engine](wiki/entities/dom001-core-knowledge-verification-engine.md) — Core Knowledge & Verification Engine
-- [DOM002 — Governance & Human-in-the-Loop Approvals](wiki/entities/dom002-governance-human-in-the-loop-approvals.md) — Governance & Human-in-the-Loop Approvals
-- [DOM003 — Frontend Dashboard (NiceGUI)](wiki/entities/dom003-frontend-dashboard-nicegui.md) — Frontend Dashboard (NiceGUI)
-- [DOM004 — CLI & Agent Protocol](wiki/entities/dom004-cli-agent-protocol.md) — CLI & Agent Protocol
-- [FM001 — GroundControl.Core Foundational Formal Model](wiki/entities/fm001-groundcontrol-core-foundational-formal-model.md) — Foundational Lean 4 types (PolicyMode lattice, CheckStatus, BindingStatus, ApprovalStatus, WorkflowTaskState, GroundingRole, FormalRole)…
-- [FM002 — GroundControl.Graph Formal Model](wiki/entities/fm002-groundcontrol-graph-formal-model.md) — Formalizes specification hierarchy acyclicity, conservative policy inheritance, static AST binding uniqueness, Lean/conformance separation…
-- [FM003 — GroundControl.Verification Formal Model](wiki/entities/fm003-groundcontrol-verification-formal-model.md) — Formalizes unified verification pipeline guarantees, snapshot-stable lock updates, Lean gate enforcement, and 100% quality gates.
-- [FM004 — GroundControl.Storage Formal Model](wiki/entities/fm004-groundcontrol-storage-formal-model.md) — Formalizes English-only repository compliance, Service Layer encapsulation boundaries, canonical IR serialization, timestamp-invariant…
-- [FM005 — GroundControl.RetrievalWiki Formal Model](wiki/entities/fm005-groundcontrol-retrievalwiki-formal-model.md) — Formalizes Hybrid RRF search monotonicity/fallback and Three-Layer Karpathy LLM Wiki raw-layer immutability and lint soundness.
-- [FM006 — GroundControl.Governance Formal Model](wiki/entities/fm006-groundcontrol-governance-formal-model.md) — Formalizes HITL approval gates, multi-category revision freshness, non-bypassable workflow state machine transitions, and agent DX…
-- [FM007 — GroundControl.Frontend Formal Model](wiki/entities/fm007-groundcontrol-frontend-formal-model.md) — Formalizes NiceGUI read-only safety, Baseline CSS token compliance, EU EN 301 549 / WCAG 2.1 AA contrast thresholds, and snapshot-invariant…
-- [FM008 — GroundControl.Cli Formal Model](wiki/entities/fm008-groundcontrol-cli-formal-model.md) — Formalizes machine-first JSON CLI envelope invariants, read-only static inspection, and separate Code/Formal coverage dimensions.
-- [FM009 — GroundControl.Flows Formal Model](wiki/entities/fm009-groundcontrol-flows-formal-model.md) — Formalizes S054 Project Flow cluster tree determinism, bottom-up sync drift propagation, asymmetric human/agent delete and proposal…
-- [FM010 — GroundControl.Audits Formal Model](wiki/entities/fm010-groundcontrol-audits-formal-model.md) — GroundControl.Audits Formal Model
-- [FM011 — GroundControl.Uniformity Formal Model](wiki/entities/fm011-groundcontrol-uniformity-formal-model.md) — GroundControl.Uniformity Formal Model
-- [PRJ001 — GroundControl](wiki/entities/prj001-groundcontrol.md) — Persistent machine-first knowledge, verification, workflow, and HITL approval infrastructure.
-- [S002 — Unified Verification Pipeline Always Runs Application Tests](wiki/entities/s002-unified-verification-pipeline-always-runs-application-tests.md) — Execute the full unified verification pipeline (`spec run`) without silently skipping application tests and update `spec.lock` atomically…
-- [S004 — Static Python AST Binding and Safe Source Preview](wiki/entities/s004-static-python-ast-binding-and-safe-source-preview.md) — Bind leaf specifications statically to Python symbols via AST parsing without importing project code, providing root-bounded source…
-- [S005 — Frontend Notification and Before/After Diff Approval Gate](wiki/entities/s005-frontend-notification-and-before-after-diff-approval-gate.md) — Gate modifications to protected (`approval_required` / `immutable`) specifications through frontend notifications with deterministic…
-- [S006 — Generalized Multi-Category Human-in-the-Loop Approvals](wiki/entities/s006-generalized-multi-category-human-in-the-loop-approvals.md) — Reuse a single unified HITL notification, diff, and freshness approval pipeline across all operational governance categories.
-- [S007 — Optional NiceGUI Frontend Dashboard](wiki/entities/s007-optional-nicegui-frontend-dashboard.md) — Provide a local-first NiceGUI human supervision dashboard with bounded navigation, compact Overview, Settings and Complexity explorers…
-- [S008 — Machine-First Typer CLI](wiki/entities/s008-machine-first-typer-cli.md) — Expose a deterministic, machine-first Typer CLI emitting structured JSON envelopes with grounded authoring ergonomics, semantic exit codes…
-- [S009 — Documentation RAG and Hybrid Search via Google Gemini Embedding 2](wiki/entities/s009-documentation-rag-and-hybrid-search-via-google-gemini-embedding-.md) — Provide hybrid lexical (SQLite FTS5) and semantic RAG search over specifications and Markdown documentation using Google Gemini Embedding 2…
-- [S010 — Modern Baseline CSS Design System for Frontend](wiki/entities/s010-modern-baseline-css-design-system-for-frontend.md) — Apply Google Modern Web Guidance Baseline CSS architecture across the NiceGUI dashboard using cascade layers, OKLCH semantic tokens…
-- [S011 — Karpathy LLM Wiki Hierarchical Documentation Architecture](wiki/entities/s011-karpathy-llm-wiki-hierarchical-documentation-architecture.md) — Organize repository documentation as a three-layer compounding Karpathy LLM Wiki (`docs/raw/`, `docs/wiki/`, `docs/index.md`…
-- [S012 — EU Accessibility Compliance (EN 301 549 / WCAG 2.1 AA) and Automated Contrast Auditing](wiki/entities/s012-eu-accessibility-compliance-en-301-549-wcag-2-1-aa-and-automated.md) — Guarantee both Light and Dark dashboard themes satisfy EU Accessibility Act / EN 301 549 / WCAG 2.1 Level AA color contrast and enforce it…
-- [S013 — Configurable Workflow State Machine with Non-Bypassable Human and Verified Gates](wiki/entities/s013-configurable-workflow-state-machine-with-non-bypassable-human-an.md) — Expose reusable Agent Workflow blueprints via CLI (`spec workflow list`, `spec workflow show`) while preserving `WorkflowService`…
-- [S014 — Lean 4 Formalization Alignment and Separate Guarantee Matrix](wiki/entities/s014-lean-4-formalization-alignment-and-separate-guarantee-matrix.md) — Track Lean 4 formal models and theorems as a Dual Formalization Tree grounded in specifications via `formalizes` and Lean dependency chains…
-- [S015 — Service Layer Architecture, Encapsulation, and Zero-Leak Boundaries](wiki/entities/s015-service-layer-architecture-encapsulation-and-zero-leak-boundarie.md) — Enforce strict Service Layer encapsulation behind `GroundControlEngine` so CLI and NiceGUI remain thin presentation adapters obeying Single…
-- [S016 — End-to-End Verification, 100% Coverage, and Clean Resource Hygiene](wiki/entities/s016-end-to-end-verification-100-coverage-and-clean-resource-hygiene.md) — Enforce automated 100.00% statement coverage, zero warnings, zero lint errors, E2E multi-step workflows, and EU accessibility quality gates…
-- [S017 — Canonical Intermediate Representation (IR) Models and Deterministic Serialization](wiki/entities/s017-canonical-intermediate-representation-ir-models-and-deterministi.md) — Define versioned Pydantic v2 data models and canonical deterministic JSON serialization for all GroundControl IR entities.
-- [S018 — Repository Persistence, Deterministic Snapshots, and SQLite FTS5 Search Index](wiki/entities/s018-repository-persistence-deterministic-snapshots-and-sqlite-fts5-s.md) — Persist Git-friendly atomic JSON files under `.spec/`, compute deterministic workspace snapshots and lightweight stat-only live-sync…
-- [S019 — Deterministic Documentation Renderer, Specification CRUD, and Instruction Engine](wiki/entities/s019-deterministic-documentation-renderer-specification-crud-and-inst.md) — Provide specification CRUD with immutable revision history, queryable persistent agent instructions, and deterministic…
-- [S020 — Coverage Reporting, Fast Static Inspection, and Lean Formal Artifact CLI](wiki/entities/s020-coverage-reporting-fast-static-inspection-and-lean-formal-artifa.md) — Expose dedicated CLI commands for 3-dimension coverage, hierarchical tree inspection, fast static diagnostics (`spec inspect`), and Lean 4…
-- [S021 — Persistent Frontend User Preferences Across Sessions](wiki/entities/s021-persistent-frontend-user-preferences-across-sessions.md) — Persist user-configured frontend viewing preferences (dark mode, diff viewer mode, search mode, report defaults, and editable Todo Agent…
-- [S022 — Agent Friction Notes and Frontend Improvement Notifications](wiki/entities/s022-agent-friction-notes-and-frontend-improvement-notifications.md) — Enable AI agents to submit real DX friction notes and improvement proposals to the frontend Notification Center and HITL Approvals queue…
-- [S024 — Disambiguate workflow task ID prefix (TSK-) from test node ID prefix (T)](wiki/entities/s024-disambiguate-workflow-task-id-prefix-tsk-from-test-node-id-prefi.md) — Use strictly disjoint `TSK-` prefixes for workflow task IDs alongside the composite `(entity_type, id)` primary key so workflow tasks never…
-- [S025 — Add spec workflow tasks subcommand to list active and historical tasks](wiki/entities/s025-add-spec-workflow-tasks-subcommand-to-list-active-and-historical.md) — Preserve read-only listing of historical workflow tasks in `WorkflowService.list_tasks` while agents inspect active execution tasks via…
-- [S026 — File, Symbol, and Inline Code Exclusion Rules & Dedicated Management Page](wiki/entities/s026-file-symbol-and-inline-code-exclusion-rules-dedicated-management.md) — Allow projects to explicitly exclude files, directories, Python symbols, line regions, and inline-annotated code blocks from coverage and…
-- [S027 — Standardized SDD Specification Schema & CLI Enforcement](wiki/entities/s027-standardized-sdd-specification-schema-cli-enforcement.md) — Enforce a single machine-validated Spec-Driven Development (SDD) payload schema combining OpenSpec, EARS + RFC 2119 normative requirements…
-- [S028 — Single-Command Non-Destructive Project Init, Bundled Agent Skills, and AGENTS.md Skill Discovery](wiki/entities/s028-single-command-non-destructive-project-init-bundled-agent-skills.md) — Bootstrap a complete GroundControl workspace in one command (groundcontrol init / spec init) with .spec/ storage, base LLM Wiki docs…
-- [S029 — Add --lean-theorem to spec formal create and add spec bindings remove](wiki/entities/s029-add-lean-theorem-to-spec-formal-create-and-add-spec-bindings-rem.md) — Validate --lean-theorem declarations during spec formal create and provide policy-governed spec bindings remove.
-- [S030 — Track verification inputs separately from the semantic snapshot](wiki/entities/s030-track-verification-inputs-separately-from-the-semantic-snapshot.md) — Record a verification digest covering test sources, runner configuration and dependency locks. Mark verification stale when it changes…
-- [S031 — Require evidence for conformance results](wiki/entities/s031-require-evidence-for-conformance-results.md) — Match active test paths to executed pytest cases and report missing or skipped evidence separately. Add a regression with a skipped T001…
-- [S032 — Route-specific dashboard loading skeletons](wiki/entities/s032-route-specific-dashboard-loading-skeletons.md) — Anticipate the destination layout while data loads and keep navigation stable.
-- [S033 — Keep dashboard connections responsive during slow overview reads](wiki/entities/s033-keep-dashboard-connections-responsive-during-slow-overview-reads.md) — Batch graph policy resolution and reuse per-request status and coverage. Move slow read-only work off the NiceGUI event loop, and verify…
-- [S034 — Capture requirement changes after the specification stage](wiki/entities/s034-capture-requirement-changes-after-the-specification-stage.md) — Support a requirement-change checkpoint from implementation and verification. Record the new requirement, linked spec revision, acceptance…
-- [S035 — Separate proposed tasks from active work](wiki/entities/s035-separate-proposed-tasks-from-active-work.md) — Add a proposed state and explicit activation in CLI and dashboard. Show proposals separately from active work, allow deferral of untouched…
-- [S036 — Make static inspection resilient to Windows file contention](wiki/entities/s036-make-static-inspection-resilient-to-windows-file-contention.md) — Avoid unchanged binding writes in inspect and retry transient sharing errors with a bounded delay. Add a Windows regression test and…
-- [S037 — Make snapshot verification portable across Git line endings](wiki/entities/s037-make-snapshot-verification-portable-across-git-line-endings.md) — Normalize line endings for bound text and Lean files when hashing and add cross-platform snapshot regression tests.
-- [S038 — Detect lost requirements during specification migrations](wiki/entities/s038-detect-lost-requirements-during-specification-migrations.md) — For schema migrations show removed clauses alongside their destination requirement IDs. Require an explicit rationale for unmatched clauses…
-- [S040 — Keep the last complete wiki when page generation is interrupted](wiki/entities/s040-keep-the-last-complete-wiki-when-page-generation-is-interrupted.md) — Stage generated pages before publishing, report the failed page clearly and preserve previously valid documents on write failures.
-- [S041 — Robust pytest command detection for JUnit conformance evidence](wiki/entities/s041-robust-pytest-command-detection-for-junit-conformance-evidence.md) — Recognize pytest invocations across direct, path-qualified, module, and wrapper commands so spec run always generates JUnit XML conformance…
-- [S042 — Safe existing-repository adoption with configurable docs_dir, formal_dir, and AGENTS.md protection](wiki/entities/s042-safe-existing-repository-adoption-with-configurable-docs-dir-for.md) — Allow existing repositories to initialize GroundControl into custom docs and formal directories while preserving manually managed AGENTS.md…
-- [S043 — Multi-language symbol binding registry supporting C, C++, CUDA, and Metal sources](wiki/entities/s043-multi-language-symbol-binding-registry-supporting-c-c-cuda-and-m.md) — Resolve, fingerprint, preview, and ground leaf specifications against non-Python C/C++/CUDA/Metal symbols and file-level web frontend…
-- [S044 — Multimedia Todos, plan publication and agent retrieval](wiki/entities/s044-multimedia-todos-plan-publication-and-agent-retrieval.md) — Turn ordered frontend observations into versioned plans and traceable completed work without advancing workflow gates.
-- [S045 — Make CLI JSON reliably UTF-8 on Windows](wiki/entities/s045-make-cli-json-reliably-utf-8-on-windows.md) — Configure a UTF-8 JSON output boundary, preserve valid non-ASCII text in redirected output, and test Windows non-UTF-8 console or pipe…
-- [S046 — Make transient wiki compilation failures easier to diagnose](wiki/entities/s046-make-transient-wiki-compilation-failures-easier-to-diagnose.md) — Keep a concise failure record with the snapshot, failed phase and cause so a successful retry does not obscure intermittent failures.
-- [S047 — Support red-phase checks for frontend-only edits](wiki/entities/s047-support-red-phase-checks-for-frontend-only-edits.md) — Let feature tasks record a failing browser scenario as compile-red evidence for frontend-only changes.
-- [S048 — Use named fields for shared dashboard navigation](wiki/entities/s048-use-named-fields-for-shared-dashboard-navigation.md) — Use a named shell structure for both successful and failed route loads, covered by the existing failure-path tests.
-- [S049 — Keep mobile content accessible when opening the dashboard](wiki/entities/s049-keep-mobile-content-accessible-when-opening-the-dashboard.md) — Start the drawer collapsed on narrow screens with a labeled menu toggle. Exercise fresh loads in browser tests.
-- [S050 — Document a Windows fallback for verification without uv cache writes](wiki/entities/s050-document-a-windows-fallback-for-verification-without-uv-cache-wr.md) — Document running the project .venv executables directly or setting a writable UV_CACHE_DIR in the verification skill.
-- [S051 — Consistent frontend interactions and visual semantics](wiki/entities/s051-consistent-frontend-interactions-and-visual-semantics.md) — Make recurring dashboard interactions recognizable and predictable through shared accessible presentation conventions.
-- [S052 — Avoid drawer JavaScript timeout during rapid route navigation](wiki/entities/s052-avoid-drawer-javascript-timeout-during-rapid-route-navigation.md) — Reproduce with rapid desktop/mobile route changes and coordinate drawer initialization or cancellation with the connected-client lifecycle…
-- [S053 — Fix empty approval diff when using spec node update --replace-payload](wiki/entities/s053-fix-empty-approval-diff-when-using-spec-node-update-replace-payl.md) — When spec node update --replace-payload receives a raw payload object without a top-level payload key, wrap it under payload before…
-- [S054 — Project Flows: Multi-Scale Diagrams, Live Sync Drift, Versioning, and HITL Governance](wiki/entities/s054-project-flows-multi-scale-diagrams-live-sync-drift-versioning-an.md) — Provide versioned Project Flow diagrams stored canonically under .spec/flows/ with deterministic hierarchy-guided Leiden clustering…
-- [S055 — Disable Click windows_expand_args in spec CLI entrypoint](wiki/entities/s055-disable-click-windows-expand-args-in-spec-cli-entrypoint.md) — Invoke Typer/Click with windows_expand_args=False in groundcontrol.cli.app.main() so literal glob patterns pass through unchanged to spec…
-- [S056 — Return exit code 4 from failed spec run](wiki/entities/s056-return-exit-code-4-from-failed-spec-run.md) — The spec run command SHALL exit with code 4 when RunRecord.ok is false.
-- [S057 — Route console scripts through main() so S055 takes effect](wiki/entities/s057-route-console-scripts-through-main-so-s055-takes-effect.md) — The spec and groundcontrol console scripts SHALL target groundcontrol.cli.app:main so literal glob patterns reach commands unchanged.
-- [S058 — Mix soft color tokens in a hue-safe color space](wiki/entities/s058-mix-soft-color-tokens-in-a-hue-safe-color-space.md) — Use color-mix(in oklab) or (in srgb) for the soft and border tokens, and make the audit interpolate in the declared color space.
-- [S059 — Return exit code 3 from spec node update when approval is pending](wiki/entities/s059-return-exit-code-3-from-spec-node-update-when-approval-is-pendin.md) — Exit with code 3 from node update whenever the change is queued for approval, and cover it with a CLI test.
-- [S060 — Reject unknown top-level keys in spec node update patches](wiki/entities/s060-reject-unknown-top-level-keys-in-spec-node-update-patches.md) — Fail with a clear error when a patch has unknown top-level keys, and do not create a revision when the diff is empty.
-- [S061 — Audit reminders by time and weighted changes](wiki/entities/s061-audit-reminders-by-time-and-weighted-changes.md) — Remind the user to repeat an audit after a chosen time or amount of change, without ever starting it.
-- [S062 — Browser regression script for explorers fails on the committed version](wiki/entities/s062-browser-regression-script-for-explorers-fails-on-the-committed-v.md) — Keep the browser regression scripts in tests/live_*.py aligned with the dashboard, and make them part of the pre-commit verification so…
-- [S063 — Skill library management from the dashboard](wiki/entities/s063-skill-library-management-from-the-dashboard.md) — Let the user create, import, edit, delete and restore the agent skills of a project from one page, without losing or executing any file.
-- [S064 — One catalog, style and behavior for dashboard actions](wiki/entities/s064-one-catalog-style-and-behavior-for-dashboard-actions.md) — Give every dashboard action one look and one behavior, chosen by what the action does and never by the page that shows it.
-- [S065 — One outcome table for the CLI and the dashboard](wiki/entities/s065-one-outcome-table-for-the-cli-and-the-dashboard.md) — Report the same result in the same way from every command and page, so that one kind of failure never has two exit codes or two meanings.
-- [S066 — Create nothing when spec formal create fails on a link](wiki/entities/s066-create-nothing-when-spec-formal-create-fails-on-a-link.md) — Check the parent, --formalizes and --depends-on targets before saving, so that a failed command leaves no node, as spec node create…
-- [S067 — Complexity explorer with folder statistics and an editable limit](wiki/entities/s067-complexity-explorer-with-folder-statistics-and-an-editable-limit.md) — Let the user find complex code from folder statistics before opening any folder, and change the complexity limit where its effect is…
-- [T001 — Python-to-Lean 4 Differential Conformance Test Suite](wiki/entities/t001-python-to-lean-4-differential-conformance-test-suite.md) — Verify Python Service Layer behavior conforms to all kernel-checked Lean 4 models across policy inheritance, HITL gates, workflow…
+- [GroundControl](usage.md) ~3022 tok — GroundControl links project requirements to Python symbols, tests and optional Lean 4 proofs.
+  - L7-19 ~129 tok Install into a Python project — Use Python 3.12 or later and Git access to this repository. From the target
+  - L21-47 ~318 tok Initialize the target repository — Run these commands at the root of the project you want to manage.
+  - L49-74 ~290 tok Track a change — Use the ID returned by the first command. Follow the stage instructions and use
+  - L76-100 ~269 tok Verify and document — spec inspect provides fast diagnostics. spec run executes application tests,
+  - L102-113 ~170 tok Reviewing requirement changes — Preview a migration with spec node update S001 --file patch.json --dry-run.
+  - L115-125 ~320 tok Skills — Open Skills at /skills to see the agent skills of the project. Each one is a folder with…
+  - L127-143 ~376 tok Audit reminders — Open Audit Reminders at /audits to be reminded of recurring checks, such as a bug hunt or…
+  - L145-191 ~1075 tok Multimedia Todos — Open Todos at /todos in the local dashboard. Create a title, then add notes, paste an…
 
-## Concepts (Invariants, Constraints, Theorems) (89)
+## Specifications and Reports
 
-- [S001 — Strict English-Only Repository Language](wiki/concepts/s001-strict-english-only-repository-language.md) — Enforce strict English across every repository source file, CLI response, UI label, test, and specification.
-- [S003 — Acyclic Specification Hierarchy and Conservative Policy Inheritance](wiki/concepts/s003-acyclic-specification-hierarchy-and-conservative-policy-inherita.md) — Maintain a strictly acyclic `parent_of` hierarchy, enforce conservative policy inheritance, and guarantee Trunk-Branch-Leaf grounding…
-- [S023 — Hierarchical Trunk-Branch-Leaf Grounding for Specifications and Dual Lean 4 Artifacts](wiki/concepts/s023-hierarchical-trunk-branch-leaf-grounding-for-specifications-and-.md) — Enforce the Trunk-Branch-Leaf Grounding Invariant across both the Specification hierarchy and the Dual Lean 4 Formalization tree so no…
-- [THM001 — English-Only All-Surfaces Theorem](wiki/concepts/thm001-english-only-all-surfaces-theorem.md) — English-Only All-Surfaces Theorem
-- [THM002 — Unified Verification Always-Run Tests & Snapshot Stability Theorem](wiki/concepts/thm002-unified-verification-always-run-tests-snapshot-stability-theorem.md) — Unified Verification Always-Run Tests & Snapshot Stability Theorem
-- [THM003 — Conservative Policy Inheritance & Acyclic Hierarchy Theorem](wiki/concepts/thm003-conservative-policy-inheritance-acyclic-hierarchy-theorem.md) — Conservative Policy Inheritance & Acyclic Hierarchy Theorem
-- [THM004 — Static AST Binding Unique Symbol & Root Containment Theorem](wiki/concepts/thm004-static-ast-binding-unique-symbol-root-containment-theorem.md) — Static AST Binding Unique Symbol & Root Containment Theorem
-- [THM005 — Protected Specification HITL Gate & Revision Conflict Theorem](wiki/concepts/thm005-protected-specification-hitl-gate-revision-conflict-theorem.md) — Protected Specification HITL Gate & Revision Conflict Theorem
-- [THM006 — Multi-Category Uniform HITL Freshness Gate Theorem](wiki/concepts/thm006-multi-category-uniform-hitl-freshness-gate-theorem.md) — Multi-Category Uniform HITL Freshness Gate Theorem
-- [THM007 — Read-Only Dashboard Mutation Guard Theorem](wiki/concepts/thm007-read-only-dashboard-mutation-guard-theorem.md) — Read-Only Dashboard Mutation Guard Theorem
-- [THM008 — Machine-First CLI Envelope & Exit Code Soundness Theorem](wiki/concepts/thm008-machine-first-cli-envelope-exit-code-soundness-theorem.md) — Machine-First CLI Envelope & Exit Code Soundness Theorem
-- [THM009 — Hybrid RRF Monotonicity & Lexical Fallback Theorem](wiki/concepts/thm009-hybrid-rrf-monotonicity-lexical-fallback-theorem.md) — Hybrid RRF Monotonicity & Lexical Fallback Theorem
-- [THM010 — Baseline CSS Cascade Layers & Dark Token Redeclaration Theorem](wiki/concepts/thm010-baseline-css-cascade-layers-dark-token-redeclaration-theorem.md) — Baseline CSS Cascade Layers & Dark Token Redeclaration Theorem
-- [THM011 — Three-Layer LLM Wiki Immutability & Lint Soundness Theorem](wiki/concepts/thm011-three-layer-llm-wiki-immutability-lint-soundness-theorem.md) — Three-Layer LLM Wiki Immutability & Lint Soundness Theorem
-- [THM012 — EU EN 301 549 / WCAG 2.1 AA Dual-Theme Contrast Theorem](wiki/concepts/thm012-eu-en-301-549-wcag-2-1-aa-dual-theme-contrast-theorem.md) — EU EN 301 549 / WCAG 2.1 AA Dual-Theme Contrast Theorem
-- [THM013 — Non-Bypassable Workflow State Machine Gates Theorem](wiki/concepts/thm013-non-bypassable-workflow-state-machine-gates-theorem.md) — Non-Bypassable Workflow State Machine Gates Theorem
-- [THM014 — Separate Model Proof vs Code Conformance Guarantee Matrix Theorem](wiki/concepts/thm014-separate-model-proof-vs-code-conformance-guarantee-matrix-theore.md) — Separate Model Proof vs Code Conformance Guarantee Matrix Theorem
-- [THM015 — Service Layer Boundary & Zero-Leak Adapter Theorem](wiki/concepts/thm015-service-layer-boundary-zero-leak-adapter-theorem.md) — Service Layer Boundary & Zero-Leak Adapter Theorem
-- [THM016 — 100% Coverage & Zero-Warning Quality Gate Theorem](wiki/concepts/thm016-100-coverage-zero-warning-quality-gate-theorem.md) — 100% Coverage & Zero-Warning Quality Gate Theorem
-- [THM017 — Canonical IR Deterministic Serialization Theorem](wiki/concepts/thm017-canonical-ir-deterministic-serialization-theorem.md) — Canonical IR Deterministic Serialization Theorem
-- [THM018 — Timestamp-Invariant Deterministic Snapshot Theorem](wiki/concepts/thm018-timestamp-invariant-deterministic-snapshot-theorem.md) — Timestamp-Invariant Deterministic Snapshot Theorem
-- [THM019 — Monotonic Revision History & Deterministic Rendering Theorem](wiki/concepts/thm019-monotonic-revision-history-deterministic-rendering-theorem.md) — Monotonic Revision History & Deterministic Rendering Theorem
-- [THM020 — Static Inspect Lock Preservation & Separate Coverage Dimensions Theorem](wiki/concepts/thm020-static-inspect-lock-preservation-separate-coverage-dimensions-th.md) — Static Inspect Lock Preservation & Separate Coverage Dimensions Theorem
-- [THM021 — Persistent UI Preferences Snapshot Invariance Theorem](wiki/concepts/thm021-persistent-ui-preferences-snapshot-invariance-theorem.md) — Persistent UI Preferences Snapshot Invariance Theorem
-- [THM022 — Agent Suggestion Guaranteed Frontend Delivery Theorem](wiki/concepts/thm022-agent-suggestion-guaranteed-frontend-delivery-theorem.md) — Agent Suggestion Guaranteed Frontend Delivery Theorem
-- [THM023 — Trunk-Branch-Leaf Dual Specification & Lean Grounding Theorem](wiki/concepts/thm023-trunk-branch-leaf-dual-specification-lean-grounding-theorem.md) — Trunk-Branch-Leaf Dual Specification & Lean Grounding Theorem
-- [THM024 — Task Prefix Disjoint From Test Prefix Theorem](wiki/concepts/thm024-task-prefix-disjoint-from-test-prefix-theorem.md) — Task Prefix Disjoint From Test Prefix Theorem
-- [THM025 — Workflow Tasks Listing Read-Only Theorem](wiki/concepts/thm025-workflow-tasks-listing-read-only-theorem.md) — Workflow Tasks Listing Read-Only Theorem
-- [THM026 — Transparent Code Exclusions & Protected .spec/ Boundary Theorem](wiki/concepts/thm026-transparent-code-exclusions-protected-spec-boundary-theorem.md) — Proves that disabled exclusion rules never match, authoritative `.spec/` metadata can never be excluded, and required + excluded symbols…
-- [THM027 — Standardized SDD Specification Schema Soundness Theorem](wiki/concepts/thm027-standardized-sdd-specification-schema-soundness-theorem.md) — Proves that active specifications pass SDD schema validation iff intent, normative EARS/RFC 2119 requirements, complete Given/When/Then…
-- [THM028 — Non-Destructive Single-Command Init and Agent Skill Conflict Safety Theorem](wiki/concepts/thm028-non-destructive-single-command-init-and-agent-skill-conflict-saf.md) — Non-Destructive Single-Command Init and Agent Skill Conflict Safety Theorem
-- [THM029 — Lean Theorem Validation and Governed Binding Removal Soundness Theorem](wiki/concepts/thm029-lean-theorem-validation-and-governed-binding-removal-soundness-t.md) — Lean Theorem Validation and Governed Binding Removal Soundness Theorem
-- [THM030 — Changed verification inputs invalidate a stable snapshot](wiki/concepts/thm030-changed-verification-inputs-invalidate-a-stable-snapshot.md) — Changed verification inputs invalidate a stable snapshot
-- [THM031 — Missing, skipped or failed evidence prevents conformance](wiki/concepts/thm031-missing-skipped-or-failed-evidence-prevents-conformance.md) — Missing, skipped or failed evidence prevents conformance
-- [THM032 — Increasing file metrics preserves a refactoring requirement](wiki/concepts/thm032-increasing-file-metrics-preserves-a-refactoring-requirement.md) — Increasing file metrics preserves a refactoring requirement
-- [THM033 — Only pending loads past the delay show a skeleton](wiki/concepts/thm033-only-pending-loads-past-the-delay-show-a-skeleton.md) — Only pending loads past the delay show a skeleton
-- [THM034 — Requirement checkpoints preserve existing workflow gates](wiki/concepts/thm034-requirement-checkpoints-preserve-existing-workflow-gates.md) — Requirement checkpoints preserve existing workflow gates
-- [THM035 — Proposals require activation and ordinary gates](wiki/concepts/thm035-proposals-require-activation-and-ordinary-gates.md) — Proposals require activation and ordinary gates
-- [THM036 — Unchanged binding evidence requires no write](wiki/concepts/thm036-unchanged-binding-evidence-requires-no-write.md) — Unchanged binding evidence requires no write
-- [THM037 — CRLF and LF produce identical normalized input at each line break](wiki/concepts/thm037-crlf-and-lf-produce-identical-normalized-input-at-each-line-brea.md) — CRLF and LF produce identical normalized input at each line break
-- [THM038 — Changed requirements require a rationale and human approval](wiki/concepts/thm038-changed-requirements-require-a-rationale-and-human-approval.md) — Changed requirements require a rationale and human approval
-- [THM040 — Failed publication retains the previous wiki](wiki/concepts/thm040-failed-publication-retains-the-previous-wiki.md) — Failed publication retains the previous wiki
-- [THM041 — Pytest command detection and non-duplicating JUnit attachment soundness](wiki/concepts/thm041-pytest-command-detection-and-non-duplicating-junit-attachment-so.md) — Pytest command detection and non-duplicating JUnit attachment soundness
-- [THM042 — Protected AGENTS.md preservation under manage_agents_md](wiki/concepts/thm042-protected-agents-md-preservation-under-manage-agents-md.md) — Protected AGENTS.md preservation under manage_agents_md
-- [THM043 — Multi-language binding lock invalidation and opt-in coverage soundness](wiki/concepts/thm043-multi-language-binding-lock-invalidation-and-opt-in-coverage-sou.md) — Multi-language binding lock invalidation and opt-in coverage soundness
-- [THM044 — Only planned, failed, and completed Todos have a published plan](wiki/concepts/thm044-only-planned-failed-and-completed-todos-have-a-published-plan.md) — Only planned, failed, and completed Todos have a published plan
-- [THM045 — Deletion preserves stale and completed Todos](wiki/concepts/thm045-deletion-preserves-stale-and-completed-todos.md) — Deletion preserves stale and completed Todos
-- [THM046 — Agent evidence is independent of stroke samples](wiki/concepts/thm046-agent-evidence-is-independent-of-stroke-samples.md) — Agent evidence is independent of stroke samples
-- [THM047 — Marquee selection is independent of drag direction](wiki/concepts/thm047-marquee-selection-is-independent-of-drag-direction.md) — Marquee selection is independent of drag direction
-- [THM048 — UTF-8 JSON wire round trip](wiki/concepts/thm048-utf-8-json-wire-round-trip.md) — UTF-8 JSON wire round trip
-- [THM049 — Successful wiki retry preserves failure evidence](wiki/concepts/thm049-successful-wiki-retry-preserves-failure-evidence.md) — Successful wiki retry preserves failure evidence
-- [THM050 — Browser red evidence requires a failed frontend scenario](wiki/concepts/thm050-browser-red-evidence-requires-a-failed-frontend-scenario.md) — Browser red evidence requires a failed frontend scenario
-- [THM051 — Named route shell survives both load outcomes](wiki/concepts/thm051-named-route-shell-survives-both-load-outcomes.md) — Named route shell survives both load outcomes
-- [THM052 — Narrow viewport initially exposes an accessible menu](wiki/concepts/thm052-narrow-viewport-initially-exposes-an-accessible-menu.md) — Narrow viewport initially exposes an accessible menu
-- [THM053 — Verification fallback avoids an unwritable cache](wiki/concepts/thm053-verification-fallback-avoids-an-unwritable-cache.md) — Verification fallback avoids an unwritable cache
-- [THM054 — Semantic workflow tones distinguish every task state](wiki/concepts/thm054-semantic-workflow-tones-distinguish-every-task-state.md) — Semantic workflow tones distinguish every task state
-- [THM055 — Responsive drawer avoids asynchronous initial state request](wiki/concepts/thm055-responsive-drawer-avoids-asynchronous-initial-state-request.md) — Responsive drawer avoids asynchronous initial state request
-- [THM056 — Continuous workflow history retains the loaded prefix](wiki/concepts/thm056-continuous-workflow-history-retains-the-loaded-prefix.md) — Continuous workflow history retains the loaded prefix
-- [THM057 — Overview Todo feed grouping, Show New filter, and 45-item prefix retention](wiki/concepts/thm057-overview-todo-feed-grouping-show-new-filter-and-45-item-prefix-r.md) — Overview Todo feed grouping, Show New filter, and 45-item prefix retention
-- [THM058 — Todo completion requires verified spec run, excludes cancelled tasks, and tracks failure](wiki/concepts/thm058-todo-completion-requires-verified-spec-run-excludes-cancelled-ta.md) — Todo completion requires verified spec run, excludes cancelled tasks, and tracks failure
-- [THM059 — Cluster tree extraction is deterministic and preserves well-formedness](wiki/concepts/thm059-cluster-tree-extraction-is-deterministic-and-preserves-well-form.md) — Cluster tree extraction is deterministic and preserves well-formedness
-- [THM060 — Out-of-sync state holds iff a descendant carries drift](wiki/concepts/thm060-out-of-sync-state-holds-iff-a-descendant-carries-drift.md) — Out-of-sync state holds iff a descendant carries drift
-- [THM061 — Agent flow delete and propose require HITL approval while human delete executes directly](wiki/concepts/thm061-agent-flow-delete-and-propose-require-hitl-approval-while-human-.md) — Agent flow delete and propose require HITL approval while human delete executes directly
-- [THM062 — Project Flows, favorites, and flow prompts leave computeSnapshot invariant](wiki/concepts/thm062-project-flows-favorites-and-flow-prompts-leave-computesnapshot-i.md) — Project Flows, favorites, and flow prompts leave computeSnapshot invariant
-- [THM063 — Backward-chaining traceability gate soundness (E504)](wiki/concepts/thm063-backward-chaining-traceability-gate-soundness-e504.md) — Backward-chaining traceability gate soundness (E504)
-- [THM064 — Auto-unblock Todo plan tasks on HITL approval](wiki/concepts/thm064-auto-unblock-todo-plan-tasks-on-hitl-approval.md) — Auto-unblock Todo plan tasks on HITL approval
-- [THM065 — Before and Now views recover exactly the two compared flow versions](wiki/concepts/thm065-before-and-now-views-recover-exactly-the-two-compared-flow-versi.md) — Before and Now views recover exactly the two compared flow versions
-- [THM066 — Every flow is listed in exactly one of the favorites strip and the flow table](wiki/concepts/thm066-every-flow-is-listed-in-exactly-one-of-the-favorites-strip-and-t.md) — Every flow is listed in exactly one of the favorites strip and the flow table
-- [THM067 — Mixing a color with a gray in OKLab keeps its hue](wiki/concepts/thm067-mixing-a-color-with-a-gray-in-oklab-keeps-its-hue.md) — Mixing a color with a gray in OKLab keeps its hue
-- [THM068 — Node update exits with code 3 exactly while its approval is pending](wiki/concepts/thm068-node-update-exits-with-code-3-exactly-while-its-approval-is-pend.md) — Node update exits with code 3 exactly while its approval is pending
-- [THM069 — Blocked tasks resume whatever the order of block and approval](wiki/concepts/thm069-blocked-tasks-resume-whatever-the-order-of-block-and-approval.md) — Blocked tasks resume whatever the order of block and approval
-- [THM070 — Growing the flow table keeps order and loaded flows without duplicates](wiki/concepts/thm070-growing-the-flow-table-keeps-order-and-loaded-flows-without-dupl.md) — Growing the flow table keeps order and loaded flows without duplicates
-- [THM071 — Todo priority is absent from the agent view](wiki/concepts/thm071-todo-priority-is-absent-from-the-agent-view.md) — Todo priority is absent from the agent view
-- [THM072 — Todo page order and priority filter](wiki/concepts/thm072-todo-page-order-and-priority-filter.md) — Todo page order and priority filter
-- [THM073 — Node updates reject unknown keys and skip empty changes](wiki/concepts/thm073-node-updates-reject-unknown-keys-and-skip-empty-changes.md) — Node updates reject unknown keys and skip empty changes
-- [THM074 — An audit reminder is due exactly when a limit is reached and it is not postponed](wiki/concepts/thm074-an-audit-reminder-is-due-exactly-when-a-limit-is-reached-and-it-.md) — An audit reminder is due exactly when a limit is reached and it is not postponed
-- [THM075 — More time or changes never make a due audit reminder not due](wiki/concepts/thm075-more-time-or-changes-never-make-a-due-audit-reminder-not-due.md) — More time or changes never make a due audit reminder not due
-- [THM076 — Resetting an audit reminder restarts only that reminder](wiki/concepts/thm076-resetting-an-audit-reminder-restarts-only-that-reminder.md) — Resetting an audit reminder restarts only that reminder
-- [THM077 — Audit reminders leave the semantic snapshot unchanged](wiki/concepts/thm077-audit-reminders-leave-the-semantic-snapshot-unchanged.md) — Audit reminders leave the semantic snapshot unchanged
-- [THM078 — Rejected skill writes change nothing](wiki/concepts/thm078-rejected-skill-writes-change-nothing.md) — Rejected skill writes change nothing
-- [THM079 — A skill write leaves all other skills unchanged](wiki/concepts/thm079-a-skill-write-leaves-all-other-skills-unchanged.md) — A skill write leaves all other skills unchanged
-- [THM080 — Buttons with the same function look and behave the same](wiki/concepts/thm080-buttons-with-the-same-function-look-and-behave-the-same.md) — Buttons with the same function look and behave the same
-- [THM081 — An icon identifies one action](wiki/concepts/thm081-an-icon-identifies-one-action.md) — An icon identifies one action
-- [THM082 — Legacy buttons never increase](wiki/concepts/thm082-legacy-buttons-never-increase.md) — Legacy buttons never increase
-- [THM083 — The CLI and the dashboard report the same outcome](wiki/concepts/thm083-the-cli-and-the-dashboard-report-the-same-outcome.md) — The CLI and the dashboard report the same outcome
-- [THM084 — A commit requires every browser script to pass](wiki/concepts/thm084-a-commit-requires-every-browser-script-to-pass.md) — A commit requires every browser script to pass
-- [THM085 — Create commands check their links first](wiki/concepts/thm085-create-commands-check-their-links-first.md) — Create commands check their links first
-- [THM086 — A folder adds up the files above the limit of its parts, and a higher limit never adds one](wiki/concepts/thm086-a-folder-adds-up-the-files-above-the-limit-of-its-parts-and-a-hi.md) — A folder adds up the files above the limit of its parts, and a higher limit never adds one
-- [THM087 — The mean of a folder lies between its minimum and maximum](wiki/concepts/thm087-the-mean-of-a-folder-lies-between-its-minimum-and-maximum.md) — The mean of a folder lies between its minimum and maximum
+- [Overviews](index/overviews.md) ~2972 tok — chapters of 7 page(s)
+- [Entities (Domains, Specs, Contracts, Models)](index/entities.md) ~19037 tok — chapters of 83 page(s)
+- [Concepts (Invariants, Constraints, Theorems)](index/concepts.md) ~4402 tok — chapters of 93 page(s)
+- [Comparisons & Decisions](index/comparisons.md) ~388 tok — chapters of 3 page(s)
 
-## Comparisons & Decisions (3)
+## Raw Source Summaries
 
-- [DEC001 — Canonical JSON Storage with Rebuildable SQLite FTS5 Index](wiki/comparisons/dec001-canonical-json-storage-with-rebuildable-sqlite-fts5-index.md) — Use canonical Git-friendly JSON files in .spec/ as the single source of truth with a rebuildable SQLite FTS5 derived index.
-- [DEC002 — No Automatic Python-to-Lean Transpiler](wiki/comparisons/dec002-no-automatic-python-to-lean-transpiler.md) — Co-design concrete Lean 4 formal models alongside specifications without attempting automatic Python-to-Lean transpilation.
-- [DEC003 — Dedicated Frontend Asset Separation and Unlayered Accessibility Overrides](wiki/comparisons/dec003-dedicated-frontend-asset-separation-and-unlayered-accessibility-.md) — Keep CSS, JS, and HTML templates in dedicated asset files and apply unlayered CSS Cascade Level 5 accessibility overrides.
+- [Summary — Frontend Specification](wiki/summaries/2026-12-14-frontend-specification.md) ~406 tok — NiceGUI 11-page dashboard specification and generalized HITL approval notification workflow.
+  - L14-19 ~135 tok Related Wiki Pages — S005 — Frontend Notification and Before/After Diff Approval Gate
+  - L21-36 ~157 tok Source Excerpt
+- [Summary — GroundControl Technical Specification](wiki/summaries/2026-12-14-groundcontrol-technical-specification.md) ~475 tok — Original consolidated technical and functional blueprint of GroundControl.
+  - L14-21 ~189 tok Related Wiki Pages — PRJ001 — GroundControl
+  - L23-40 ~157 tok Source Excerpt
+- [Summary — Implementation Tasks](wiki/summaries/2026-12-14-implementation-tasks.md) ~314 tok — Historical implementation task checklist for GroundControl core and NiceGUI frontend.
+  - L14-17 ~47 tok Related Wiki Pages — PRJ001 — GroundControl
+  - L19-30 ~157 tok Source Excerpt
+- [Project Flows: Literature Survey & Clustering Benchmark Summary](wiki/summaries/project-flows-clustering-research.md) ~314 tok — Summarizes the research foundations and empirical benchmarks behind GroundControl Project Flows (`S054`…
 
-## Raw Source Summaries (4)
-
-- [Summary — Frontend Specification](wiki/summaries/2026-12-14-frontend-specification.md) — NiceGUI 11-page dashboard specification and generalized HITL approval notification workflow.
-- [Summary — GroundControl Technical Specification](wiki/summaries/2026-12-14-groundcontrol-technical-specification.md) — Original consolidated technical and functional blueprint of GroundControl.
-- [Summary — Implementation Tasks](wiki/summaries/2026-12-14-implementation-tasks.md) — Historical implementation task checklist for GroundControl core and NiceGUI frontend.
-- [Project Flows: Literature Survey & Clustering Benchmark Summary](wiki/summaries/project-flows-clustering-research.md) — Summarizes the research foundations and empirical benchmarks behind GroundControl Project Flows (`S054`…
-
-## Raw Sources — Immutable (4)
+## Raw Sources — Immutable
 
 - [2026-12-14-frontend-specification.md](raw/2026-12-14-frontend-specification.md) _(immutable raw source)_
 - [2026-12-14-groundcontrol-technical-specification.md](raw/2026-12-14-groundcontrol-technical-specification.md) _(immutable raw source)_

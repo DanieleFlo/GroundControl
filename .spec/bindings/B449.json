@@ -1,0 +1,18 @@
+{
+  "ast_hash": "598e09abab13dad53b71d6f01ce6d122d4a66cea1657d36ff34e33caeaec5858",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B449",
+  "kind": "function",
+  "language": "python",
+  "line_end": 88,
+  "line_start": 81,
+  "path": "src/groundcontrol/cli/commands/wiki.py",
+  "qualified_name": "groundcontrol.cli.commands.wiki.wiki_move",
+  "signature_hash": "8207a134ab36ef3043118447375bd2b6ac4cdda77339e15a4452a78863b01446",
+  "source_hash": "7ea2040d167a8350bde95a0f2273f9437e839fa526d73d9c3351ef8a8da9652c",
+  "spec_id": "S011",
+  "status": "resolved",
+  "updated_at": "2026-12-29T15:53:36.616179Z"
+}

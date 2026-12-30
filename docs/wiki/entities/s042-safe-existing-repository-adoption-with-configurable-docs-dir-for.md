@@ -7,7 +7,6 @@ revision: 1
 status: active
 effective_policy: mutable
 policy_source: S042
-snapshot: 462c410ed49d
 ---
 
 # S042 — Safe existing-repository adoption with configurable docs_dir, formal_dir, and AGENTS.md protection
@@ -16,10 +15,6 @@ Allow existing repositories to initialize GroundControl into custom docs and for
 
 - **Kind:** `spec` | **Status:** `active` | **Revision:** `1`
 - **Scope:** `groundcontrol.cli` | **Effective Policy:** `mutable` (from `S042`)
-
-## Purpose
-
-Allow existing repositories to initialize GroundControl into custom docs and formal directories while preserving manually managed AGENTS.md across CLI and dashboard wiki compilation.
 
 
 ## Requirements

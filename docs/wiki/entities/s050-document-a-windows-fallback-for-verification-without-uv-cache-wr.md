@@ -7,7 +7,6 @@ revision: 1
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 462c410ed49d
 ---
 
 # S050 — Document a Windows fallback for verification without uv cache writes
@@ -16,10 +15,6 @@ Document running the project .venv executables directly or setting a writable UV
 
 - **Kind:** `spec` | **Status:** `active` | **Revision:** `1`
 - **Scope:** `groundcontrol.dx` | **Effective Policy:** `approval_required` (from `DOM001`)
-
-## Purpose
-
-Document running the project .venv executables directly or setting a writable UV_CACHE_DIR in the verification skill.
 
 
 ## Requirements

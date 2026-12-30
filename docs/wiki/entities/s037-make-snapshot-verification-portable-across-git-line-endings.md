@@ -7,7 +7,6 @@ revision: 1
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 462c410ed49d
 ---
 
 # S037 — Make snapshot verification portable across Git line endings
@@ -16,10 +15,6 @@ Normalize line endings for bound text and Lean files when hashing and add cross-
 
 - **Kind:** `spec` | **Status:** `active` | **Revision:** `1`
 - **Scope:** `groundcontrol.dx` | **Effective Policy:** `approval_required` (from `DOM001`)
-
-## Purpose
-
-Normalize line endings for bound text and Lean files when hashing and add cross-platform snapshot regression tests.
 
 
 ## Requirements

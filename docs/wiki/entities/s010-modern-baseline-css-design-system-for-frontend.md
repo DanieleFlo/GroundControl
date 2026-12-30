@@ -7,7 +7,6 @@ revision: 2
 status: active
 effective_policy: mutable
 policy_source: S010
-snapshot: 462c410ed49d
 ---
 
 # S010 — Modern Baseline CSS Design System for Frontend
@@ -16,10 +15,6 @@ Apply Google Modern Web Guidance Baseline CSS architecture across the NiceGUI da
 
 - **Kind:** `spec` | **Status:** `active` | **Revision:** `2`
 - **Scope:** `groundcontrol.dashboard.styles` | **Effective Policy:** `mutable` (from `S010`)
-
-## Purpose
-
-Apply Google Modern Web Guidance Baseline CSS architecture across the NiceGUI dashboard using cascade layers, OKLCH semantic tokens, container queries, and reduced-motion respect.
 
 
 ## Requirements

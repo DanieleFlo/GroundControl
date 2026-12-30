@@ -7,7 +7,6 @@ revision: 4
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 462c410ed49d
 ---
 
 # S002 — Unified Verification Pipeline Always Runs Application Tests
@@ -17,10 +16,18 @@ Execute the full unified verification pipeline (`spec run`) without silently ski
 - **Kind:** `contract` | **Status:** `active` | **Revision:** `4`
 - **Scope:** `groundcontrol.compiler` | **Effective Policy:** `approval_required` (from `DOM001`)
 
-## Purpose
 
-Execute the full unified verification pipeline (`spec run`) without silently skipping application tests and update `spec.lock` atomically only on a clean, unchanged snapshot.
+**Chapters**
 
+- L32-34 ~28 tok Inputs — Configured project workspace, IR nodes/edges, AST bindings, Lean project, and…
+- L36-38 ~33 tok Outputs — Persisted RunRecord (R###) with independent check statuses, diagnostics, test summary…
+- L40-42 ~21 tok Preconditions — Workspace is initialized under .spec/ with valid config.json.
+- L44-48 ~89 tok Postconditions — Application tests are executed regardless of earlier static/IR/Lean failures.
+- L50-60 ~112 tok Errors — E102: Structural IR reference error
+- L62-78 ~264 tok Requirements — The verification pipeline SHALL always attempt to execute the configured application test…
+- L80-96 ~305 tok Scenarios — GIVEN All application tests, bindings, structure, and required Lean checks pass
+- L98-100 ~24 tok Assumptions — Configured pytest command is executable inside the workspace virtual environment.
+- L102-104 ~22 tok Out Of Scope — Remote CI orchestration beyond local deterministic spec run execution.
 
 ## Inputs
 

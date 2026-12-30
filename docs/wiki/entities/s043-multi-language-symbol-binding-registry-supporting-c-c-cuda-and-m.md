@@ -7,7 +7,6 @@ revision: 2
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 462c410ed49d
 ---
 
 # S043 — Multi-language symbol binding registry supporting C, C++, CUDA, and Metal sources
@@ -17,10 +16,11 @@ Resolve, fingerprint, preview, and ground leaf specifications against non-Python
 - **Kind:** `spec` | **Status:** `active` | **Revision:** `2`
 - **Scope:** `groundcontrol.bindings` | **Effective Policy:** `approval_required` (from `DOM001`)
 
-## Purpose
 
-Resolve, fingerprint, preview, and ground leaf specifications against non-Python C/C++/CUDA/Metal symbols and file-level web frontend assets (.js, .css, .html) via an extensible per-extension binding resolver registry while keeping Code-to-Spec coverage opt-in for non-Python files.
+**Chapters**
 
+- L25-41 ~309 tok Requirements — WHEN spec bind targets a C, C++, CUDA, or Metal source file (.c, .h, .cc, .cpp, .cxx…
+- L43-54 ~238 tok Scenarios — GIVEN a hybrid repository contains a namespaced C++ function in a .h header
 
 ## Requirements
 

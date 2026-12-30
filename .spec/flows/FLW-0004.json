@@ -1,12 +1,12 @@
 {
   "created_at": "2026-12-28T18:15:04.740532Z",
-  "current_version": 5,
-  "description": "spec wiki compile renders pages from the IR in a staging directory, publishes them with rollback, refreshes search, and is health-checked by spec wiki lint.",
+  "current_version": 6,
+  "description": "spec wiki compile stages generated pages, guides and chapter indexes, publishes changes with rollback and refreshes search. spec wiki lint checks the published files.",
   "id": "FLW-0004",
-  "revision": 5,
+  "revision": 6,
   "schema_version": 1,
   "title": "LLM Wiki Compile & Publish",
-  "updated_at": "2026-12-29T09:45:20.728283Z",
+  "updated_at": "2026-12-30T08:52:59.990690Z",
   "versions": [
     {
       "actor": "agent",
@@ -2152,6 +2152,488 @@
         "DOM001"
       ],
       "version": 5
+    },
+    {
+      "actor": "agent",
+      "baseline": {
+        "known_scope_spec_ids": [
+          "DEC001",
+          "DEC002",
+          "DOM004",
+          "FM001",
+          "FM002",
+          "FM003",
+          "FM004",
+          "FM005",
+          "FM006",
+          "FM007",
+          "FM008",
+          "FM009",
+          "FM010",
+          "FM011",
+          "S001",
+          "S002",
+          "S003",
+          "S004",
+          "S008",
+          "S009",
+          "S011",
+          "S014",
+          "S015",
+          "S017",
+          "S018",
+          "S019",
+          "S023",
+          "S024",
+          "S026",
+          "S027",
+          "S029",
+          "S030",
+          "S031",
+          "S033",
+          "S034",
+          "S035",
+          "S036",
+          "S037",
+          "S038",
+          "S040",
+          "S041",
+          "S042",
+          "S043",
+          "S045",
+          "S046",
+          "S047",
+          "S048",
+          "S049",
+          "S050",
+          "S052",
+          "S053",
+          "S055",
+          "S056",
+          "S057",
+          "S058",
+          "S059",
+          "S060",
+          "S062",
+          "S065",
+          "S066",
+          "S068",
+          "S069",
+          "S070",
+          "THM001",
+          "THM002",
+          "THM003",
+          "THM004",
+          "THM005",
+          "THM006",
+          "THM007",
+          "THM008",
+          "THM009",
+          "THM010",
+          "THM011",
+          "THM012",
+          "THM013",
+          "THM014",
+          "THM015",
+          "THM016",
+          "THM017",
+          "THM018",
+          "THM019",
+          "THM020",
+          "THM021",
+          "THM022",
+          "THM023",
+          "THM024",
+          "THM025",
+          "THM026",
+          "THM027",
+          "THM028",
+          "THM029",
+          "THM030",
+          "THM031",
+          "THM032",
+          "THM033",
+          "THM034",
+          "THM035",
+          "THM036",
+          "THM037",
+          "THM038",
+          "THM040",
+          "THM041",
+          "THM042",
+          "THM043",
+          "THM044",
+          "THM045",
+          "THM046",
+          "THM047",
+          "THM048",
+          "THM049",
+          "THM050",
+          "THM051",
+          "THM052",
+          "THM053",
+          "THM054",
+          "THM055",
+          "THM056",
+          "THM057",
+          "THM058",
+          "THM059",
+          "THM060",
+          "THM061",
+          "THM062",
+          "THM063",
+          "THM064",
+          "THM065",
+          "THM066",
+          "THM067",
+          "THM068",
+          "THM069",
+          "THM070",
+          "THM071",
+          "THM072",
+          "THM073",
+          "THM074",
+          "THM075",
+          "THM076",
+          "THM077",
+          "THM078",
+          "THM079",
+          "THM080",
+          "THM081",
+          "THM082",
+          "THM083",
+          "THM084",
+          "THM085"
+        ],
+        "snapshot": "e8d0244abd8d",
+        "spec_fingerprints": {
+          "S008": {
+            "bindings_hash": "acab0f9b0e5642fc",
+            "content_hash": "6e8e6ae931368a0d",
+            "edge_hash": "39bd6ca82fda95a3",
+            "revision": 6,
+            "spec_id": "S008",
+            "status": "active"
+          },
+          "S011": {
+            "bindings_hash": "f2f54ef3f0ee8ccf",
+            "content_hash": "44b0f759f43623ef",
+            "edge_hash": "abba71d9ca84a264",
+            "revision": 5,
+            "spec_id": "S011",
+            "status": "active"
+          },
+          "S018": {
+            "bindings_hash": "a641b5aec8723520",
+            "content_hash": "b635bc439d734f9b",
+            "edge_hash": "cdaaa095c88fc37b",
+            "revision": 5,
+            "spec_id": "S018",
+            "status": "active"
+          },
+          "S019": {
+            "bindings_hash": "8b6b27114d05cc18",
+            "content_hash": "25a54c843dc8a6ab",
+            "edge_hash": "b3d3cb25374182ce",
+            "revision": 2,
+            "spec_id": "S019",
+            "status": "active"
+          },
+          "S040": {
+            "bindings_hash": "c82098de801b1bb5",
+            "content_hash": "9455b95126850347",
+            "edge_hash": "6658d42caa7427b2",
+            "revision": 1,
+            "spec_id": "S040",
+            "status": "active"
+          },
+          "S042": {
+            "bindings_hash": "fb07f06c5d064426",
+            "content_hash": "5600c379cda1eac6",
+            "edge_hash": "02eb5db61402dea6",
+            "revision": 1,
+            "spec_id": "S042",
+            "status": "active"
+          },
+          "S046": {
+            "bindings_hash": "8df215a79c8e9591",
+            "content_hash": "3748883bdfef4db7",
+            "edge_hash": "f4c9d68e074e0177",
+            "revision": 1,
+            "spec_id": "S046",
+            "status": "active"
+          },
+          "S065": {
+            "bindings_hash": "14e9381f4bf1a61b",
+            "content_hash": "893f5888420a2995",
+            "edge_hash": "d2483d9b720c2443",
+            "revision": 2,
+            "spec_id": "S065",
+            "status": "active"
+          }
+        },
+        "tracked_roots": [
+          "DOM001"
+        ],
+        "tracked_scopes": [
+          "groundcontrol.cli",
+          "groundcontrol.dx",
+          "groundcontrol.outcomes",
+          "groundcontrol.services",
+          "groundcontrol.storage",
+          "groundcontrol.wiki"
+        ]
+      },
+      "created_at": "2026-12-30T08:52:59.990690Z",
+      "edges": [
+        {
+          "id": "e1",
+          "kind": "flow",
+          "label": "",
+          "source": "start",
+          "target": "snap"
+        },
+        {
+          "id": "e2",
+          "kind": "flow",
+          "label": "",
+          "source": "snap",
+          "target": "stage"
+        },
+        {
+          "id": "e3",
+          "kind": "flow",
+          "label": "",
+          "source": "stage",
+          "target": "chapters"
+        },
+        {
+          "id": "e4",
+          "kind": "flow",
+          "label": "",
+          "source": "nav",
+          "target": "publish"
+        },
+        {
+          "id": "e5",
+          "kind": "data",
+          "label": "",
+          "source": "publish",
+          "target": "ok"
+        },
+        {
+          "id": "e6",
+          "kind": "flow",
+          "label": "yes",
+          "source": "ok",
+          "target": "log"
+        },
+        {
+          "id": "e7",
+          "kind": "error",
+          "label": "no",
+          "source": "ok",
+          "target": "fail"
+        },
+        {
+          "id": "e8",
+          "kind": "error",
+          "label": "retry",
+          "source": "fail",
+          "target": "start"
+        },
+        {
+          "id": "e9",
+          "kind": "flow",
+          "label": "",
+          "source": "log",
+          "target": "fts"
+        },
+        {
+          "id": "e10",
+          "kind": "flow",
+          "label": "spec wiki lint",
+          "source": "fts",
+          "target": "lint"
+        },
+        {
+          "id": "e11",
+          "kind": "flow",
+          "label": "clean",
+          "source": "lint",
+          "target": "end"
+        },
+        {
+          "id": "e12",
+          "kind": "error",
+          "label": "issues",
+          "source": "lint",
+          "target": "issues"
+        },
+        {
+          "id": "e13",
+          "kind": "flow",
+          "label": "fix and recompile",
+          "source": "issues",
+          "target": "start"
+        },
+        {
+          "id": "e_chapters_nav",
+          "kind": "flow",
+          "label": "",
+          "source": "chapters",
+          "target": "nav"
+        }
+      ],
+      "nodes": [
+        {
+          "description": "CLI or dashboard requests documentation generation from the current IR.",
+          "id": "start",
+          "kind": "start",
+          "label": "Invoke spec wiki compile",
+          "spec_ids": [
+            "S008",
+            "S011"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Identify the specification snapshot for docs/index.md and the compile log. Prepare a temporary directory inside the docs folder.",
+          "id": "snap",
+          "kind": "process",
+          "label": "Capture Snapshot",
+          "spec_ids": [
+            "S011",
+            "S018"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Render overviews and specification pages from the IR and guides from .spec/wiki/. Preserve raw sources and ingested summaries.",
+          "id": "stage",
+          "kind": "process",
+          "label": "Render Pages and Guides",
+          "spec_ids": [
+            "S011",
+            "S019",
+            "S040"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Read headings outside code fences in the final text. Record chapter lines, approximate tokens and a subtitle or opening sentence.",
+          "id": "chapters",
+          "kind": "process",
+          "label": "Map Chapter Ranges",
+          "spec_ids": [
+            "S011"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Link category indexes from docs/index.md and flag guides whose linked specs changed. Stage AGENTS.md when managed and requested.",
+          "id": "nav",
+          "kind": "process",
+          "label": "Build Indexes and AGENTS.md",
+          "spec_ids": [
+            "S011",
+            "S019",
+            "S042"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Replace only changed files and remove obsolete pages. On a write error, roll back files already published.",
+          "id": "publish",
+          "kind": "store",
+          "label": "Publish Changed Files",
+          "spec_ids": [
+            "S040",
+            "S011"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Check preparation, rendering, indexing, optional AGENTS.md generation and publication.",
+          "id": "ok",
+          "kind": "decision",
+          "label": "Compile Succeeded?",
+          "spec_ids": [
+            "S040",
+            "S046"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Record the snapshot, failed phase and cause in docs/log.md so the next attempt retains the evidence.",
+          "id": "fail",
+          "kind": "io",
+          "label": "Log Compile Failure",
+          "spec_ids": [
+            "S040",
+            "S046"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Log page changes and a summary of reads and queries when present. Omit query text and skip empty entries.",
+          "id": "log",
+          "kind": "store",
+          "label": "Log Changes and Usage",
+          "spec_ids": [
+            "S011"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Rebuild the repository FTS5 index. The chapter search index refreshes on demand when source files change.",
+          "id": "fts",
+          "kind": "process",
+          "label": "Refresh Entity Search",
+          "spec_ids": [
+            "S011",
+            "S018"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Check links, index coverage, chapter ranges, raw summaries, stale pages and contradictions. Orphan pages are advisory.",
+          "id": "lint",
+          "kind": "decision",
+          "label": "Wiki Lint Clean?",
+          "spec_ids": [
+            "S011"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Return issues and a nonzero exit code. Fix the source or index and rerun the relevant checks.",
+          "id": "issues",
+          "kind": "io",
+          "label": "Report Lint Issues",
+          "spec_ids": [
+            "S008",
+            "S011",
+            "S065"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "All blocking wiki checks passed. Log the lint result when it changes.",
+          "id": "end",
+          "kind": "end",
+          "label": "Wiki Verified",
+          "spec_ids": [
+            "S011"
+          ],
+          "symbol_refs": []
+        }
+      ],
+      "summary": "Include guides, chapter ranges and category indexes. Show when the compile log changes and how lint checks published ranges.",
+      "tracked_roots": [
+        "DOM001"
+      ],
+      "version": 6
     }
   ]
 }

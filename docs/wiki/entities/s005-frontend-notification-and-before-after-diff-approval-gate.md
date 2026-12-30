@@ -3,24 +3,45 @@ id: S005
 kind: contract
 category: entities
 scope: groundcontrol.approvals
-revision: 4
+revision: 5
 status: active
 effective_policy: approval_required
 policy_source: DOM002
-snapshot: 462c410ed49d
 ---
 
 # S005 — Frontend Notification and Before/After Diff Approval Gate
 
 Gate modifications to protected (`approval_required` / `immutable`) specifications through frontend notifications with deterministic Before/After diffs and anti-stale revision checks.
 
-- **Kind:** `contract` | **Status:** `active` | **Revision:** `4`
+- **Kind:** `contract` | **Status:** `active` | **Revision:** `5`
 - **Scope:** `groundcontrol.approvals` | **Effective Policy:** `approval_required` (from `DOM002`)
 
-## Purpose
 
-Gate modifications to protected (`approval_required` / `immutable`) specifications through frontend notifications with deterministic Before/After diffs and anti-stale revision checks.
+**Chapters**
 
+- L46-51 ~20 tok Inputs — expected_revision: int
+- L53-55 ~36 tok Outputs — Pending ApprovalRequest (APR-###) with structured Before/After diff and…
+- L57-59 ~24 tok Preconditions — Target node exists and has effective policy approval_required or immutable.
+- L61-65 ~99 tok Postconditions — Protected entities are never mutated directly without an approved fresh ticket.
+- L67-70 ~32 tok Errors — REVISION_CONFLICT: target entity revision changed since proposal creation
+- L74-76 ~50 tok Requirement: REQ-01 (`event_driven`) — When an agent proposes updating a protected entity, the system SHALL create a pending…
+- L78-80 ~39 tok Requirement: REQ-02 (`ubiquitous`) — The approval UI MUST display deterministic Before/After field diffs visually separated…
+- L82-84 ~50 tok Requirement: REQ-03 (`unwanted`) — If any target entity revision drifted before approval execution, then ApprovalService…
+- L86-88 ~44 tok Requirement: REQ-04 (`event_driven`) — When a human selects Approve & Apply, Request Changes, or Reject, the system SHALL record…
+- L90-92 ~93 tok Requirement: REQ-05 (`event_driven`) — When ApprovalService approves and applies a pending ApprovalRequest (APR-###), it SHALL…
+- L94-96 ~56 tok Requirement: REQ-06 (`ubiquitous`) — The approval page SHALL present every request, whatever its operation, in one order: what…
+- L98-100 ~71 tok Requirement: REQ-07 (`ubiquitous`) — The approval page SHALL list each difference as an added, edited or removed item, with…
+- L102-104 ~40 tok Requirement: REQ-08 (`state_driven`) — While a request is pending, its decision buttons SHALL stay visible at every scroll…
+- L106-108 ~59 tok Requirement: REQ-09 (`event_driven`) — When a decision is recorded, the page SHALL stay on that request, show the recorded…
+- L110-112 ~40 tok Requirement: REQ-10 (`unwanted`) — If a rejection or a change request has no text, then ApprovalService SHALL refuse it, for…
+- L114-116 ~41 tok Requirement: REQ-11 (`state_driven`) — While a request is stale, the page SHALL state at every visit which entity changed, with…
+- L120-123 ~73 tok Scenario: Reject stale approval on revision drift — GIVEN Pending approval APR-001 expects revision 1 on protected node S001, but S001…
+- L125-128 ~65 tok Scenario: Prevent replay of already executed approval — GIVEN Approval APR-001 has already been approved and applied
+- L130-134 ~133 tok Scenario: Notify post-approval listeners only on approval — GIVEN A Todo PlanTask is blocked with approval_id APR-001 and a post-approval listener is…
+- L136-140 ~78 tok Scenario: Stay on the decided request — GIVEN Two pending approvals and the reader at the end of the first
+- L142-145 ~47 tok Scenario: Refuse an empty rejection — GIVEN A pending approval
+- L147-149 ~22 tok Assumptions — Human reviewers inspect approvals via /approvals or spec approvals.
+- L151-153 ~25 tok Out Of Scope — Multi-user RBAC / OAuth identity federation in local-first single-developer mode.
 
 ## Inputs
 
@@ -70,6 +91,30 @@ When a human selects Approve & Apply, Request Changes, or Reject, the system SHA
 
 When ApprovalService approves and applies a pending ApprovalRequest (APR-###), it SHALL notify registered post-approval listeners with the approved request so dependent domain services (such as TodoService auto-unblocking blocked PlanTasks) react automatically, while reject and request_changes SHALL NOT trigger approval listeners.
 
+### Requirement: REQ-06 (`ubiquitous`)
+
+The approval page SHALL present every request, whatever its operation, in one order: what is asked and what approval does, warnings, changes, agent rationale, impact, technical details.
+
+### Requirement: REQ-07 (`ubiquitous`)
+
+The approval page SHALL list each difference as an added, edited or removed item, with requirements and scenarios written as sentences. Every differing field MUST appear in that list, and serialized data MUST appear only under technical details.
+
+### Requirement: REQ-08 (`state_driven`)
+
+While a request is pending, its decision buttons SHALL stay visible at every scroll position, on desktop and on a phone.
+
+### Requirement: REQ-09 (`event_driven`)
+
+When a decision is recorded, the page SHALL stay on that request, show the recorded result and offer the next pending request. The address, the selected row and the shown request MUST always agree.
+
+### Requirement: REQ-10 (`unwanted`)
+
+If a rejection or a change request has no text, then ApprovalService SHALL refuse it, for the CLI and the dashboard alike.
+
+### Requirement: REQ-11 (`state_driven`)
+
+While a request is stale, the page SHALL state at every visit which entity changed, with its expected and current revision.
+
 ## Scenarios
 
 #### Scenario: Reject stale approval on revision drift
@@ -87,6 +132,17 @@ When ApprovalService approves and applies a pending ApprovalRequest (APR-###), i
 - **WHEN** A human approves APR-001 via /approvals or CLI
 - **THEN** ApprovalService executes the approved action and notifies listeners so the blocked task transitions automatically to in_progress with approval_id cleared
 - **AND** Rejecting or requesting changes on APR-001 does not invoke post-approval listeners and leaves the task blocked.
+
+#### Scenario: Stay on the decided request
+- **GIVEN** Two pending approvals and the reader at the end of the first
+- **WHEN** The reader approves the first
+- **THEN** The page still shows the first with its recorded result, and a button opens the second
+- **AND** A second click on the same spot decides nothing
+
+#### Scenario: Refuse an empty rejection
+- **GIVEN** A pending approval
+- **WHEN** A human rejects it without a text
+- **THEN** ApprovalService refuses the call and the approval stays pending
 
 ## Assumptions
 

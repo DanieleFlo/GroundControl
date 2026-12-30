@@ -3,24 +3,27 @@ id: S006
 kind: spec
 category: entities
 scope: groundcontrol.approvals
-revision: 3
+revision: 4
 status: active
 effective_policy: approval_required
 policy_source: DOM002
-snapshot: 462c410ed49d
 ---
 
 # S006 — Generalized Multi-Category Human-in-the-Loop Approvals
 
 Reuse a single unified HITL notification, diff, and freshness approval pipeline across all operational governance categories.
 
-- **Kind:** `spec` | **Status:** `active` | **Revision:** `3`
+- **Kind:** `spec` | **Status:** `active` | **Revision:** `4`
 - **Scope:** `groundcontrol.approvals` | **Effective Policy:** `approval_required` (from `DOM002`)
 
-## Purpose
 
-Reuse a single unified HITL notification, diff, and freshness approval pipeline across all operational governance categories.
+**Chapters**
 
+- L28-30 ~41 tok Constraints — Supported categories: spec_modification, formal_modification, process_modification…
+- L32-48 ~217 tok Requirements — All approval categories (spec_modification, formal_modification, process_modification…
+- L50-60 ~143 tok Scenarios — GIVEN Approvals exist for spec_modification, process_modification, and workflow_human_gate
+- L62-64 ~25 tok Assumptions — Category gating modes are configured in .spec/config.json under approval_modes.
+- L66-68 ~17 tok Out Of Scope — Custom third-party webhook ticketing integrations.
 
 ## Constraints
 
@@ -36,12 +39,25 @@ All approval categories (`spec_modification`, `formal_modification`, `process_mo
 
 When any gated category triggers an approval, the system SHALL persist the request in `.spec/approvals/` and surface it in the unified `/approvals` queue.
 
+### Requirement: REQ-03 (`optional`)
+
+Where a request revises an earlier one, it SHALL reference that request, which MUST exist and share a target, and the page SHALL show the earlier feedback beside the new proposal.
+
+### Requirement: REQ-04 (`optional`)
+
+Where a request names the Todo it serves, pending requests of the same Todo SHALL be shown together and decided one at a time.
+
 ## Scenarios
 
 #### Scenario: Consistent freshness gate across categories
 - **GIVEN** Approvals exist for `spec_modification`, `process_modification`, and `workflow_human_gate`
 - **WHEN** Each approval is evaluated for execution
 - **THEN** Every category executes if and only if `status == pending` and all expected revisions match
+
+#### Scenario: Revise after feedback
+- **GIVEN** A request whose reviewer asked for changes
+- **WHEN** The agent submits a new request that revises it
+- **THEN** The page shows the reviewer's feedback and what differs from the earlier proposal
 
 ## Assumptions
 

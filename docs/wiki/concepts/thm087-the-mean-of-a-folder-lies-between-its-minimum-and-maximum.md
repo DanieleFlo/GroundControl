@@ -7,7 +7,6 @@ revision: 1
 status: active
 effective_policy: mutable
 policy_source: project.default
-snapshot: 462c410ed49d
 ---
 
 # THM087 — The mean of a folder lies between its minimum and maximum

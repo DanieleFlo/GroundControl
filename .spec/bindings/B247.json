@@ -1,18 +1,18 @@
 {
-  "ast_hash": "756ac5179d30648add52f38754f90f8eaa8c54506e7a9e1cc7da9bf644077903",
+  "ast_hash": "480b3bfe0dbbb9b71d0b529a9f2541b549b19e949e604a750276b2099d651799",
   "candidates": [],
   "coverage": "direct",
   "dependency_mode": "conservative",
   "id": "B247",
   "kind": "method",
   "language": "python",
-  "line_end": 352,
-  "line_start": 321,
+  "line_end": 264,
+  "line_start": 224,
   "path": "src/groundcontrol/services/wiki.py",
   "qualified_name": "groundcontrol.services.wiki.WikiService._publish_pages",
-  "signature_hash": "5b9ea8d173a3a945c5a76651c9a8f5bcded2fa45e826076d74d6cf06e576bcf2",
-  "source_hash": "51a1d7cbe2bcb9a94b3813af1b3350ee19d3108cc81a8e728012179a72e58644",
+  "signature_hash": "41fbd38bd041e2a29fa760c1de229180f2a20cad8a93ee674bddb3ad261e5836",
+  "source_hash": "27b5be455e97414b0ea03c418e7f1c14bbb7fe903c31c6a6b6a3ef3920f32f7a",
   "spec_id": "S040",
   "status": "resolved",
-  "updated_at": "2026-12-29T13:27:38.849244Z"
+  "updated_at": "2026-12-30T08:32:46.697413Z"
 }

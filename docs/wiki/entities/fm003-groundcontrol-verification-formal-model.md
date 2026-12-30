@@ -7,7 +7,6 @@ revision: 1
 status: active
 effective_policy: approval_required
 policy_source: DOM001
-snapshot: 462c410ed49d
 ---
 
 # FM003 — GroundControl.Verification Formal Model
@@ -44,6 +43,8 @@ Formalizes unified verification pipeline guarantees, snapshot-stable lock update
 - [THM063 — Backward-chaining traceability gate soundness (E504)](../concepts/thm063-backward-chaining-traceability-gate-soundness-e504.md) (`depends_on`)
 - [THM086 — A folder adds up the files above the limit of its parts, and a higher limit never adds one](../concepts/thm086-a-folder-adds-up-the-files-above-the-limit-of-its-parts-and-a-hi.md) (`depends_on`)
 - [THM087 — The mean of a folder lies between its minimum and maximum](../concepts/thm087-the-mean-of-a-folder-lies-between-its-minimum-and-maximum.md) (`depends_on`)
+- [THM089 — The Lean scan ignores comments and reports the same word in code](../concepts/thm089-the-lean-scan-ignores-comments-and-reports-the-same-word-in-code.md) (`depends_on`)
+- [THM091 — Complexity and traceability failures have independent diagnostic codes](../concepts/thm091-complexity-and-traceability-failures-have-independent-diagnostic.md) (`depends_on`)
 
 ---
 Navigation: [Wiki Index](../../index.md) | [Project Overview](../overviews/project-overview.md)
