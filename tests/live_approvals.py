@@ -137,6 +137,12 @@ def check_decisions(page, base, cases, engine, shots):
     if shots:
         page.get_by_text("Close specifications").scroll_into_view_if_needed()
         page.screenshot(path=shots / "spec-review-1440.png")
+    engine.update_node("S130", {"title": "Keep every export for one hour"})
+    page.reload()
+    expect(page.get_by_text("Before the last change: They disagree.").first).to_be_visible()
+    if shots:
+        page.get_by_text("Close specifications").scroll_into_view_if_needed()
+        page.screenshot(path=shots / "spec-review-again-1440.png")
 
     # Approval applies the change and shows it here.
     open_request(page, base, cases["long_spec"].approval_id)

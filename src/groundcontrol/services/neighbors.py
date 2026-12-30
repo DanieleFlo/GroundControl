@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Collection, Iterable
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -153,15 +153,19 @@ class NeighborService:
             reasons.setdefault(ids[position], []).append("similar text")
         return Neighbors(reasons, max(0, len(order) - limit), used, fallback)
 
-    def describe(self, neighbors: Neighbors) -> dict[str, Any]:
-        """Return the neighbors with their full text, ready to be read."""
+    def describe(self, neighbors: Neighbors, *, brief: Collection[str] = ()) -> dict[str, Any]:
+        """Return the neighbors with their full text, or only the title of those that are in `brief`."""
         nodes = self._specifications()
         return {
             "neighbors": [
                 {
                     "id": sid,
                     "why": reasons,
-                    **specification_text(nodes[sid]),
+                    **(
+                        {"title": nodes[sid].title, "full_text": f"spec get {sid}"}
+                        if sid in brief
+                        else specification_text(nodes[sid])
+                    ),
                 }
                 for sid, reasons in neighbors.reasons.items()
             ],

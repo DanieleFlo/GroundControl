@@ -1,0 +1,18 @@
+{
+  "ast_hash": "892433da57fde4af02f434e36936efc1e0d2498e1043febf83c9bc52357b2c32",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B563",
+  "kind": "class",
+  "language": "python",
+  "line_end": 275,
+  "line_start": 34,
+  "path": "src/groundcontrol/services/review_decisions.py",
+  "qualified_name": "ReviewDecisionService",
+  "signature_hash": "b13b72e01390eb4b70c3422a56b6ba9ddcbbabfeb8030a56d1c93b4ed8c2b2e8",
+  "source_hash": "4d1c34a264b27097026a86bb7541b39d2106f72666434a98027dfb37115ff759",
+  "spec_id": "S078",
+  "status": "resolved",
+  "updated_at": "2026-12-30T21:32:08.308839Z"
+}

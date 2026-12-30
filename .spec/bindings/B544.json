@@ -1,18 +1,18 @@
 {
-  "ast_hash": "cf3404bcfb93a520380334f191f7a8f351d5bf316258e014247c9f5a32447d74",
+  "ast_hash": "d531f65e5896502a7c52d028e18eb17b06766c534a2a4454e4201fc4d0047613",
   "candidates": [],
   "coverage": "direct",
   "dependency_mode": "conservative",
   "id": "B544",
   "kind": "class",
   "language": "python",
-  "line_end": 460,
+  "line_end": 462,
   "line_start": 454,
   "path": "src/groundcontrol/ir/models.py",
   "qualified_name": "NeighborAnswer",
   "signature_hash": "728a470adcd2171ec80ea3ff50952388e255e51fbd212c8ff341aa2051f6d5c5",
-  "source_hash": "4c74eb50f92576966790627dd5e93b26a2dc6e7bc184c5eeab18a88795e79e35",
+  "source_hash": "810e63f8252987f97fff84fd02558dfdc806f45a8ceeb394f03beafaa5a14d7e",
   "spec_id": "S075",
   "status": "resolved",
-  "updated_at": "2026-12-30T19:42:35.182479Z"
+  "updated_at": "2026-12-30T22:23:23.021535Z"
 }
