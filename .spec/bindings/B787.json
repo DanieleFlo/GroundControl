@@ -1,0 +1,18 @@
+{
+  "ast_hash": "156a32b1a9262237711e0334d9cf7fee2fc71e3c8684412155ed14df8b5aa880",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B787",
+  "kind": "values",
+  "language": "python",
+  "line_end": 32,
+  "line_start": 30,
+  "path": "src/groundcontrol/services/lean_checks.py",
+  "qualified_name": "groundcontrol.services.lean_checks:values",
+  "signature_hash": "ca712fc4ba5b4e7c67444544c31c9c2e8fb9b3fec822558f9752451434c7a0e0",
+  "source_hash": "905c7ab8fcff7b1b9147daba2e891ff2f11e869235dede94cd294a8b8bae7d99",
+  "spec_id": "S077",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:43:15.139125Z"
+}

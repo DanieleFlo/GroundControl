@@ -1,18 +1,18 @@
 {
-  "ast_hash": "4c4252e3da7a9651ea56fc19622376c86f79379ddfdc49666988c159407f82b6",
+  "ast_hash": "63a6d8491e80567097c4245b47f1961b3e5f4146326a013f867e77a0cf4e81b0",
   "candidates": [],
   "coverage": "direct",
   "dependency_mode": "conservative",
   "id": "B419",
   "kind": "function",
   "language": "python",
-  "line_end": 39,
-  "line_start": 30,
+  "line_end": 57,
+  "line_start": 50,
   "path": "src/groundcontrol/services/lean_source.py",
   "qualified_name": "lean_code",
   "signature_hash": "60207eee92b7c3f0ddbcff94ccc2d08b5de5caaeff885bd6485a03af18f227e4",
-  "source_hash": "448d36413fabf55a6197b93e24d54dde9e616f5e17e36227e7a4f61c06a1ea53",
+  "source_hash": "92c7ae4e53baddde04f2b9c0b6048d7c5cede82810d34f21cbfe503fd1d36d52",
   "spec_id": "S068",
   "status": "resolved",
-  "updated_at": "2026-12-29T14:13:20.160601Z"
+  "updated_at": "2026-12-30T19:54:06.961403Z"
 }

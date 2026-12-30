@@ -1,0 +1,18 @@
+{
+  "ast_hash": "d60bc9351a5583a37d79340c85d9f30bcb464e8f5a79e1d87b5b3d585894bc3c",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B818",
+  "kind": "function",
+  "language": "python",
+  "line_end": 56,
+  "line_start": 52,
+  "path": "src/groundcontrol/services/neighbors.py",
+  "qualified_name": "groundcontrol.services.neighbors.comparable_text",
+  "signature_hash": "905081c271f65704ca0d7e9a9dfaf91ee96214f8970cb8e9ef939a9ae0c261dd",
+  "source_hash": "bfbee4c6e92a4e239e1439e337ba3b58795a11a9bbb7755f381c6e130ba32df6",
+  "spec_id": "S075",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:43:42.554454Z"
+}

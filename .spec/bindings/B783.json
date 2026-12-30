@@ -1,0 +1,18 @@
+{
+  "ast_hash": "4546f7984dbb7ba17699cd37d846d51761a92cf226c1470d6a3f90217a1d4a3d",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B783",
+  "kind": "values",
+  "language": "python",
+  "line_end": 12,
+  "line_start": 11,
+  "path": "src/groundcontrol/services/lean_artifacts.py",
+  "qualified_name": "groundcontrol.services.lean_artifacts:values",
+  "signature_hash": "fe2a4fa956808082670997ebab84f43bd7c85cf3e1c037555cdba03b0f421bb6",
+  "source_hash": "6afb81b7f024db7efc8d703cc8ef13aeb05abfe2e33059c7ba6a453ec8724700",
+  "spec_id": "S077",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:43:13.326146Z"
+}

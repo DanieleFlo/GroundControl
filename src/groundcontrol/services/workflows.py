@@ -103,6 +103,7 @@ def default_workflows() -> list[WorkflowDefinition]:
             "formalization": WorkflowStage(
                 title="Insert Lean 4 Formalization",
                 instructions=[
+                    "Before writing a proof, run `spec formal neighbors <SPEC_ID>` and reuse the definitions that speak of the same thing, or record why the code is separate.",
                     "Create or update Lean 4 formal models and theorems (`formal_model` / `theorem` nodes linked via `formalizes` edges) for formalizable specifications.",
                     "Verify model assumptions and guarantee boundaries without conflating model proofs with implementation conformance.",
                     "If a specification is explicitly non-formalizable under project policy, document the justification before proceeding.",

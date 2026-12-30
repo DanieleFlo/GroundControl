@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-30T19:41:08.768031Z",
+  "id": "E509",
+  "origin": "declared",
+  "reason": "S014 keeps proof and conformance apart and requires grounding. This adds how the code of the proofs is found, linked and compared, without changing those guarantees.",
+  "revision": 1,
+  "source": "S077",
+  "target": "S014",
+  "type": "refines"
+}

@@ -1,0 +1,18 @@
+{
+  "ast_hash": "627187a9722075ec12574177bc47931f001cd9780ab5cea3316e8a8e01edd471",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B804",
+  "kind": "function",
+  "language": "python",
+  "line_end": 18,
+  "line_start": 12,
+  "path": "src/groundcontrol/services/processes.py",
+  "qualified_name": "groundcontrol.services.processes.stop_tree",
+  "signature_hash": "fd68423cf783e4123187a6063163bf46a2381e60906123cf6ae4b6e43252cca3",
+  "source_hash": "4ade96346122eabcab45286a06d67d05019da8dc2619c1ee518d14688c90bc6b",
+  "spec_id": "S002",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:43:25.182174Z"
+}

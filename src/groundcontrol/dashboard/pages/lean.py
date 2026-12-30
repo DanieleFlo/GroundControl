@@ -53,6 +53,61 @@ def _artifact_link(artifact: dict[str, Any], on_select: Any) -> None:
     ).on("click.prevent", lambda: on_select(key))
 
 
+def _section_title(text: str) -> None:
+    ui.label(text).classes("text-[11px] font-bold uppercase gc-muted")
+
+
+def _render_declarations(title: str, declarations: list[dict[str, Any]], empty: str, on_select: Any) -> None:
+    with ui.column().classes("gc-card-subtle p-3 gap-1.5 min-w-0"):
+        _section_title(f"{title} ({len(declarations)})")
+        if not declarations:
+            ui.label(empty).classes("text-xs gc-muted italic")
+            return
+        with ui.column().classes("w-full gap-1 gc-scroll-pane-sm").props(
+            f'tabindex=0 role=region aria-label="{title}"'
+        ):
+            for declaration in declarations:
+                name = declaration["name"].rsplit(".", 1)[-1]
+                with ui.row().classes("items-center justify-between w-full gap-1"):
+                    if declaration["artifacts"]:
+                        _artifact_link({"id": declaration["artifacts"][0], "title": name}, on_select)
+                    else:
+                        ui.label(name).classes("text-xs font-mono gc-heading break-all")
+                    ui.label(declaration["kind"]).classes("text-[11px] gc-muted")
+                ui.label(declaration["location"]).classes("text-[11px] font-mono gc-muted break-all")
+
+
+def _render_quotations(lean: dict[str, Any]) -> None:
+    with ui.column().classes("gc-card-subtle p-3 gap-1.5 min-w-0"):
+        _section_title(f"Quoted Requirements ({len(lean['quotations'])})")
+        if not lean["quotations"]:
+            ui.label("No requirement is quoted in this code.").classes("text-xs gc-muted italic")
+        for quotation in lean["quotations"]:
+            target = f"{quotation['spec_id']} {quotation['requirement']}".strip()
+            ui.link(target, f"/specs/{quotation['spec_id']}").classes("text-xs font-semibold gc-link")
+            ui.label(f"«{quotation['words']}»").classes("text-xs gc-heading")
+        for note in lean["notes"]:
+            _section_title(note["kind"])
+            ui.label(note["text"]).classes("text-xs gc-heading")
+
+
+def _render_connections(lean: dict[str, Any], *, is_model: bool, on_select: Any) -> None:
+    """Show what the code uses, what uses it and the words it quotes, as Lean sees them."""
+    with ui.card().classes("gc-card p-4 w-full"):
+        ui.label("Lean Code Connections").classes("text-sm font-bold gc-heading mb-2")
+        if lean["problem"]:
+            ui.label(lean["problem"]).classes("text-xs gc-text-warning mb-2")
+        for advice in lean["advice"]:
+            ui.label(advice).classes("text-xs gc-heading mb-2")
+        with ui.element("div").classes("gc-panel-grid"):
+            if is_model:
+                _render_declarations("Declares", lean["declares"], "No declaration found.", on_select)
+            else:
+                _render_declarations("Uses", lean["uses"], "Uses no other code of the project.", on_select)
+                _render_declarations("Used by", lean["used_by"], "No other code uses it.", on_select)
+            _render_quotations(lean)
+
+
 def _render_formal_detail(detail: dict[str, Any], *, on_select: Any) -> None:
     node = detail["node"]
     payload = node.get("payload", {})
@@ -166,6 +221,10 @@ def _render_formal_detail(detail: dict[str, Any], *, on_select: Any) -> None:
                                 f"{tst['id']} — {tst['title']}",
                                 f"/specs/{tst['id']}",
                             ).classes("text-xs font-mono gc-link")
+
+        _render_connections(
+            detail["lean"], is_model=node["kind"] == NodeKind.formal_model, on_select=on_select
+        )
 
         # 4. Live Formatted Lean 4 Source Code
         with ui.card().classes("gc-card p-4 w-full"):

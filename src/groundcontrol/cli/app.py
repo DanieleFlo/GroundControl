@@ -393,7 +393,7 @@ def impact(
     depth: int = typer.Option(3, "--depth", help="Maximum traversal depth."),
 ) -> None:
     """Compute direct and transitive impact, protected nodes, and invalidated evidence."""
-    emit_ok(ctx, "impact", get_runtime(ctx).engine().graph.impact_analysis(entity_id, depth=depth))
+    emit_ok(ctx, "impact", get_runtime(ctx).engine().impact(entity_id, depth=depth))
 
 
 @app.command()

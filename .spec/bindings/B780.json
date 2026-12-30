@@ -1,0 +1,18 @@
+{
+  "ast_hash": "b7bc9c003f8fc356d1b653e1970086da69e3ec636c02c568ed77825de8a97125",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B780",
+  "kind": "class",
+  "language": "python",
+  "line_end": 95,
+  "line_start": 37,
+  "path": "src/groundcontrol/services/lean_advice.py",
+  "qualified_name": "groundcontrol.services.lean_advice.LeanAdvice",
+  "signature_hash": "1ab32d77973a2e1463c79fd868b2cb1ac077bda64180eb6540800b194277eb7f",
+  "source_hash": "38b29684ff9c94fff1efa2774e57b995800127bc6f8c61319bcbc291dd6facc9",
+  "spec_id": "S077",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:54:06.923851Z"
+}

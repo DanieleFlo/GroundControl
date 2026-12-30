@@ -21,7 +21,7 @@ from groundcontrol.ir.models import (
     PolicyConfig,
     PolicyMode,
 )
-from groundcontrol.services import compiler, todo_preview
+from groundcontrol.services import processes, todo_preview
 from groundcontrol.services.approvals import ApprovalError
 from groundcontrol.services.engine import GroundControlEngine
 from groundcontrol.storage.index import SearchIndex
@@ -138,15 +138,16 @@ def test_exit_code_5_of_another_runner_is_a_failure(engine) -> None:
 
 def test_timeout_stops_the_whole_process_tree(engine) -> None:
     root = engine.repo.project_root
-    child = "import pathlib, time; time.sleep(4); pathlib.Path('survived').touch()"
+    child = "import pathlib, time\nwhile True: pathlib.Path('alive').write_text(str(time.time())); time.sleep(0.1)"
     parent = f"import subprocess, sys, time; subprocess.Popen([sys.executable, '-c', {child!r}]); time.sleep(30)"
-    configure(engine, "python", "-c", parent, runner="custom", timeout_seconds=1)
+    configure(engine, "python", "-c", parent, runner="custom", timeout_seconds=3)
     started = time.monotonic()
     run = engine.compiler.run()
     assert [d.reason for d in run.diagnostics if d.severity == "error"] == ["RUNNER_ERROR_OR_TIMEOUT"]
-    assert time.monotonic() - started < 20  # The command alone would take 30.
-    time.sleep(4)
-    assert not (root / "survived").exists()
+    assert time.monotonic() - started < 25  # The command alone would take 30.
+    last_sign = (root / "alive").read_text(encoding="utf-8")
+    time.sleep(1)
+    assert (root / "alive").read_text(encoding="utf-8") == last_sign
 
 
 def test_timeout_keeps_the_output_printed_until_then(engine) -> None:
@@ -178,7 +179,7 @@ def test_stop_tree_on_each_platform(monkeypatch, posix) -> None:
     if not posix:
         monkeypatch.delattr(os, "killpg")
     monkeypatch.setattr(subprocess, "run", run)
-    compiler._stop_tree(proc)
+    processes.stop_tree(proc)
     assert (group.called, run.called) == (posix, not posix)
     proc.kill.assert_called_once()
 

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ast
+import json
 import shutil
 import subprocess
 from pathlib import Path
@@ -28,7 +29,7 @@ from groundcontrol.ir.models import (
     WorkflowStage,
     WorkflowTransition,
 )
-from groundcontrol.services import compiler
+from groundcontrol.services import compiler, lean_project
 from groundcontrol.services.approvals import ApprovalError
 from groundcontrol.services.binding import signature_fingerprint
 from groundcontrol.services.engine import GroundControlEngine
@@ -439,19 +440,19 @@ def test_compiler_all_check_paths(tmp_path: Path, monkeypatch: pytest.MonkeyPatc
     def raise_timeout(*_a, **_kw):
         raise subprocess.TimeoutExpired(cmd="pytest", timeout=1)
 
-    monkeypatch.setattr(compiler, "_run_captured", raise_timeout)
+    monkeypatch.setattr(compiler, "run_captured", raise_timeout)
     assert eng.compiler.run().checks["application_tests"] == CheckStatus.error
 
     def raise_oserror(*_a, **_kw):
         raise OSError("missing binary")
 
-    monkeypatch.setattr(compiler, "_run_captured", raise_oserror)
+    monkeypatch.setattr(compiler, "run_captured", raise_oserror)
     assert eng.compiler.run().checks["application_tests"] == CheckStatus.error
 
     # 3. Empty pytest suite (returncode 5) with require_nonempty_suite False vs True, and failing suite (returncode 1)
     monkeypatch.setattr(
         compiler,
-        "_run_captured",
+        "run_captured",
         lambda *_a, **_kw: SimpleNamespace(returncode=5, stdout="no tests ran", stderr=""),
     )
     cfg.testing.command = ["python", "-m", "pytest"]
@@ -465,7 +466,7 @@ def test_compiler_all_check_paths(tmp_path: Path, monkeypatch: pytest.MonkeyPatc
 
     monkeypatch.setattr(
         compiler,
-        "_run_captured",
+        "run_captured",
         lambda *_a, **_kw: SimpleNamespace(returncode=1, stdout="1 failed", stderr="err"),
     )
     assert eng.compiler.run().checks["application_tests"] == CheckStatus.failed
@@ -473,7 +474,7 @@ def test_compiler_all_check_paths(tmp_path: Path, monkeypatch: pytest.MonkeyPatc
     # 4. Structure cycle, binding to missing spec, missing/ambiguous symbols, W201/W202, E501, conformance
     monkeypatch.setattr(
         compiler,
-        "_run_captured",
+        "run_captured",
         lambda *_a, **_kw: SimpleNamespace(returncode=0, stdout="1 passed", stderr=""),
     )
     src = tmp_path / "code.py"
@@ -539,7 +540,7 @@ def test_compiler_all_check_paths(tmp_path: Path, monkeypatch: pytest.MonkeyPatc
             raise OSError("lake crashed")
         return SimpleNamespace(returncode=0, stdout="1 passed", stderr="")
 
-    monkeypatch.setattr(compiler, "_run_captured", fake_run_lean)
+    monkeypatch.setattr(lean_project, "run_captured", fake_run_lean)
     assert eng.compiler.run().checks["lean_build"] == CheckStatus.error
 
     def fake_run_lean_fail(cmd, **_kw):
@@ -547,13 +548,17 @@ def test_compiler_all_check_paths(tmp_path: Path, monkeypatch: pytest.MonkeyPatc
             return SimpleNamespace(returncode=1, stdout="", stderr="type mismatch")
         return SimpleNamespace(returncode=0, stdout="1 passed", stderr="")
 
-    monkeypatch.setattr(compiler, "_run_captured", fake_run_lean_fail)
+    monkeypatch.setattr(lean_project, "run_captured", fake_run_lean_fail)
     assert eng.compiler.run().checks["lean_build"] == CheckStatus.failed
 
     def fake_run_lean_ok(cmd, **_kw):
-        return SimpleNamespace(returncode=0, stdout="1 passed", stderr="")
+        incomplete = ["sorryAx"] if "sorry" in lean_f.read_text(encoding="utf-8") else []
+        theorem = dict(id="t", name="t", module="Demo", kind="theorem", lines=[1, 1], type_uses=[])
+        theorem |= dict(value_uses=[], type_hash="1", value_hash="2", axioms=incomplete)
+        read = {"modules": {"Demo": []}, "constants": [theorem], "axioms": incomplete}
+        return SimpleNamespace(returncode=0, stdout=json.dumps(read), stderr="")
 
-    monkeypatch.setattr(compiler, "_run_captured", fake_run_lean_ok)
+    monkeypatch.setattr(lean_project, "run_captured", fake_run_lean_ok)
     r_sorry = eng.compiler.run()
     assert r_sorry.checks["required_proofs"] == CheckStatus.failed
 

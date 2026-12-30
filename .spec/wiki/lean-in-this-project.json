@@ -1,0 +1,16 @@
+{
+  "chapters": [
+    {
+      "about": {
+        "S077": 1
+      },
+      "body": "Public projects that write laws as Lean code solve the problem this project has with specifications: a text in natural language and a proof can both be right and still be about different things. The four projects below were read in December 2026. Ideas were taken from them, not code.\n\n| Project | License | What it does | What GroundControl uses |\n|---|---|---|---|\n| [italian-law-lean](https://github.com/jyrkialakuijala/italian-law-lean) | Apache-2.0 | Every rule quotes the exact words of the law, a script compares each quotation with the text, and comments state the reading adopted and what is not modelled | Quotations of requirements checked by `spec run` (`E305`), and the notes `Reading adopted:` and `Not modelled:` |\n| [lean-italian-law](https://github.com/mischasigtermans/lean-italian-law) | MIT | Finds references to repealed or missing rules with proofs | A quotation of a requirement that no longer exists is an error |\n| [dvns-law](https://github.com/dg996/dvns-law) | AGPL-3.0 | Models a law in Lean | Nothing. Its license does not allow copying code into this project |\n| [leanleggi](https://github.com/Maaarcocr/leanleggi) | See the project | Models Italian laws in Lean | Nothing |\n\nWhat GroundControl adds:\n\n- The links between theorems are read from the compiled proofs, so nobody maintains them by hand (`W302`).\n- When a definition changes and every proof still holds, the theorems that now say something else are listed with their specifications (`W301`).\n- `spec formal neighbors <ID>` returns the Lean code to reuse before a proof is written. It joins words, meaning and the code shared by the theorems of close specifications.\n\nHow the search was chosen: 76 cases with 222 known answers were hidden one at a time. The first 15 results contained 51% of the answers with words alone, 61% with meaning alone and 62% with words, meaning and shared code together. On the hard cases, where the names give no hint, the three together found 71% against 50% for words alone. Linked source code made the results worse and was left out.",
+      "id": "public-projects-and-what-we-learned",
+      "subtitle": "Laws written in Lean, the ideas taken from them and how the search was measured",
+      "title": "Public projects and what we learned"
+    }
+  ],
+  "id": "lean-in-this-project",
+  "summary": "How specifications and Lean code stay together",
+  "title": "Lean in this project"
+}

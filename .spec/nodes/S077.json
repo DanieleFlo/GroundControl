@@ -1,0 +1,153 @@
+{
+  "created_at": "2026-12-30T19:40:50.863624Z",
+  "history": [],
+  "id": "S077",
+  "kind": "contract",
+  "payload": {
+    "acceptance_criteria": [],
+    "assumptions": [],
+    "constraints": [
+      "No code of the Lean project runs while its declarations are read."
+    ],
+    "errors": [
+      "E304: theorem that Lean did not check",
+      "E305: quoted words that the requirement does not contain"
+    ],
+    "inputs": [
+      "Compiled Lean files, their text, the specification graph and the last verified run"
+    ],
+    "intent": "Let the agent find the Lean code that exists before writing more, connect proofs through shared definitions, and see what a changed definition or requirement affects.",
+    "notes": {},
+    "out_of_scope": [
+      "Deciding whether a theorem states what the requirement means. The quotation shows both to the reader.",
+      "Creating or changing Lean code automatically."
+    ],
+    "outputs": [
+      "Lean declarations with their links, Lean neighbors with reasons, diagnostics E304, E305 and W301 to W304"
+    ],
+    "postconditions": [
+      "Beyond the checks of S014 and S068, only two things block: a theorem that Lean did not check (E304) or a wrong quotation (E305). Everything else is advice."
+    ],
+    "preconditions": [
+      "A Lake project exists under the configured formal directory."
+    ],
+    "requirements": [
+      {
+        "id": "REQ-01",
+        "pattern": "ubiquitous",
+        "statement": "A Lean declaration SHALL be a definition, type or theorem that somebody wrote in a Lean file of the project. The system SHALL return for each one its full name, module, line, statement and comment, the declarations it uses and those that use it, directly and at any distance. What Lean generates from a declaration belongs to it."
+      },
+      {
+        "id": "REQ-02",
+        "pattern": "ubiquitous",
+        "statement": "What a declaration uses SHALL be read from the files compiled by Lean, without running code of the project, and kept until a Lean file or a setting of the Lean project changes. WHERE the compiled files are missing, the system SHALL answer from the text alone and say what is missing."
+      },
+      {
+        "id": "REQ-03",
+        "pattern": "ubiquitous",
+        "statement": "The links between Lean artifacts SHALL be those of their code. A recorded `depends_on` between two Lean artifacts that the code does not confirm SHALL be reported as W302, and only `formalizes` is declared by hand."
+      },
+      {
+        "id": "REQ-04",
+        "pattern": "unwanted",
+        "statement": "IF a file states theorems but no target of the Lean project contains it, or a theorem artifact does not name one existing theorem, THEN `spec run` SHALL fail with E304, because nothing shows that the theorem is proved."
+      },
+      {
+        "id": "REQ-05",
+        "pattern": "event_driven",
+        "statement": "WHEN the statement of a theorem, or a definition that gives it its meaning, differs from the last verified run, `spec inspect` and `spec run` SHALL report W301 with every theorem that rests on it and the specifications they formalize. Comments, layout and the steps of a proof MUST NOT be reported."
+      },
+      {
+        "id": "REQ-06",
+        "pattern": "ubiquitous",
+        "statement": "A Lean comment MAY quote a requirement as `[S001 REQ-01] «exact words»`, with `[…]` for words left out. IF the requirement does not contain the words, THEN verification SHALL fail with E305 and name both places."
+      },
+      {
+        "id": "REQ-07",
+        "pattern": "event_driven",
+        "statement": "WHEN a theorem artifact is new or its statement changed since the last verified run and its comment quotes no requirement, the system SHALL give the warning W303."
+      },
+      {
+        "id": "REQ-08",
+        "pattern": "ubiquitous",
+        "statement": "`spec formal neighbors` SHALL return the Lean code to read before writing a proof about a specification or a theorem, saved or not. It SHALL join the best matches by words and by meaning with the code shared by the theorems about the specification, about its neighbors as S075 defines them, and about the specifications up to two links away."
+      },
+      {
+        "id": "REQ-09",
+        "pattern": "ubiquitous",
+        "statement": "Each Lean neighbor SHALL come with its full name, the module to import, its statement, its comment, its artifacts and the reason of the choice, without its proof. The answer SHALL have a configured limit and say how many results were left out and whether embeddings were used."
+      },
+      {
+        "id": "REQ-10",
+        "pattern": "event_driven",
+        "statement": "WHEN an agent asks for the context of a specification or creates a Lean artifact, the system SHALL return the Lean neighbors in the same answer, within the size limit of the context."
+      },
+      {
+        "id": "REQ-11",
+        "pattern": "event_driven",
+        "statement": "WHEN the code of a new theorem repeats a declaration under another name, or shares nothing with the theorems about the linked specifications, the system SHALL advise to share it (W304) and name the candidates. The advice MUST NOT block, and SHALL end when the code is shared or when the artifact records in `separate_reason` why it is kept apart."
+      },
+      {
+        "id": "REQ-12",
+        "pattern": "ubiquitous",
+        "statement": "`spec impact` SHALL accept the name of a Lean declaration and separate the declarations whose meaning rests on it from those that use it only in a proof."
+      }
+    ],
+    "scenarios": [
+      {
+        "and_also": [],
+        "given": "a definition that two theorems rest on, both verified",
+        "name": "Shared definition changed",
+        "then": "W301 names the definition, the two theorems and their specifications",
+        "when": "an agent changes it so that both proofs still pass"
+      },
+      {
+        "and_also": [],
+        "given": "a verified theorem",
+        "name": "Proof written again",
+        "then": "no change of meaning is reported",
+        "when": "an agent replaces only the steps of its proof"
+      },
+      {
+        "and_also": [],
+        "given": "a theorem whose comment quotes a requirement",
+        "name": "Requirement changed",
+        "then": "verification fails with E305 and names the requirement and the line of the comment",
+        "when": "the quoted words leave the requirement"
+      },
+      {
+        "and_also": [],
+        "given": "a Lean file with a false theorem that no target contains",
+        "name": "False theorem outside the build",
+        "then": "the run fails with E304 and names the file",
+        "when": "an agent runs `spec run`"
+      },
+      {
+        "and_also": [],
+        "given": "a specification linked to another one that has Lean code",
+        "name": "Second specification of the same subject",
+        "then": "the definitions shared by the theorems of the other one come back with the module to import",
+        "when": "an agent asks for its Lean neighbors"
+      },
+      {
+        "and_also": [],
+        "given": "a project without a Lean project",
+        "name": "Project without Lean",
+        "then": "the answers have no new error and Lean is not started",
+        "when": "an agent asks for context, coverage or verification"
+      }
+    ],
+    "spec_schema": "sdd-v1"
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "groundcontrol.formal",
+  "status": "active",
+  "title": "Lean Code Connected to Specifications and to Other Lean Code",
+  "updated_at": "2026-12-30T19:40:50.863646Z"
+}

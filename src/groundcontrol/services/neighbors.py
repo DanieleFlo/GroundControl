@@ -2,24 +2,21 @@
 
 from __future__ import annotations
 
-import re
-import sqlite3
-from collections.abc import Iterable, Sequence
-from contextlib import closing
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from typing import Any
 
 from groundcontrol.config.project import review as defaults
 from groundcontrol.ir.models import EdgeType, NodeStatus, SpecNode
 from groundcontrol.ir.spec_schema import SPEC_STRICT_KINDS
+from groundcontrol.retrieval.ranking import join_rankings, rank_by_words
 from groundcontrol.retrieval.semantic import RAGService
 from groundcontrol.retrieval.text_vectors import TextVectors
 from groundcontrol.services.config_files import place_of, share_place
 from groundcontrol.storage.repository import SpecRepository
 
-_LINKS = (EdgeType.parent_of, EdgeType.refines, EdgeType.constrains, EdgeType.depends_on)
+LINKS = (EdgeType.parent_of, EdgeType.refines, EdgeType.constrains, EdgeType.depends_on)
 _TEXT_FIELDS = ("intent", "requirements", "scenarios", "out_of_scope")
-_RRF_K = 60
 
 
 @dataclass(frozen=True)
@@ -52,24 +49,11 @@ def _statements(items: Iterable[Any]) -> Iterable[str]:
             yield str(item)
 
 
-def _text(title: str, payload: dict[str, Any]) -> str:
+def comparable_text(title: str, payload: dict[str, Any]) -> str:
     """Return the sentences that say what a specification asks for."""
     requirements = _statements(payload.get("requirements") or [])
     scenarios = _statements(payload.get("scenarios") or [])
     return "\n".join([title, str(payload.get("intent") or ""), *requirements, *scenarios])
-
-
-def _rank_by_words(query: str, texts: Sequence[str]) -> list[int]:
-    """Return the positions of the texts that share words with the query, the best BM25 match first."""
-    terms = sorted(set(re.findall(r"\w+", query.lower())))
-    if not terms or not texts:
-        return []
-    with closing(sqlite3.connect(":memory:")) as db:
-        db.execute("CREATE VIRTUAL TABLE texts USING fts5(body, tokenize='porter unicode61')")
-        db.executemany("INSERT INTO texts(rowid, body) VALUES (?, ?)", enumerate(texts))
-        pattern = " OR ".join(f'"{term}"' for term in terms)
-        found = db.execute("SELECT rowid FROM texts WHERE texts MATCH ? ORDER BY rank, rowid", (pattern,))
-        return [position for (position,) in found]
 
 
 def specification_text(node: SpecNode) -> dict[str, Any]:
@@ -110,12 +94,23 @@ class NeighborService:
 
     def update_vectors(self) -> None:
         """Embed the specifications that changed since the last comparison."""
-        self._vectors().update([_text(n.title, n.payload) for n in self._specifications().values()])
+        self._vectors().update([comparable_text(n.title, n.payload) for n in self._specifications().values()])
+
+    def related(self, spec_id: str, distance: int) -> dict[str, int]:
+        """Return the specifications some links away from one, with the number of links."""
+        known, near = self._specifications(), {spec_id: 0}
+        edges = [e for e in self.repo.list_edges() if e.type in LINKS]
+        for step in range(1, distance + 1):
+            for edge in edges:
+                for one, other in ((edge.source, edge.target), (edge.target, edge.source)):
+                    if near.get(one) == step - 1 and other in known:
+                        near.setdefault(other, step)
+        return {sid: step for sid, step in near.items() if step}
 
     def _linked(self, candidate: Candidate) -> dict[str, str]:
         found = {target: "linked" for target in sorted(candidate.linked_ids)}
         for edge in self.repo.list_edges():
-            if edge.type in _LINKS and candidate.id in (edge.source, edge.target):
+            if edge.type in LINKS and candidate.id in (edge.source, edge.target):
                 other = edge.target if edge.source == candidate.id else edge.source
                 found[other] = f"linked by {edge.type.value}"
         return found
@@ -140,9 +135,9 @@ class NeighborService:
                     reasons.setdefault(sid, []).append(reason)
 
         ids = list(others)
-        texts = [_text(node.title, node.payload) for node in others.values()]
-        query = _text(candidate.title, candidate.payload)
-        rankings = [_rank_by_words(query, texts)]
+        texts = [comparable_text(node.title, node.payload) for node in others.values()]
+        query = comparable_text(candidate.title, candidate.payload)
+        rankings = [rank_by_words(query, texts)]
         used, fallback = False, None
         if by_meaning and texts:
             try:
@@ -153,11 +148,7 @@ class NeighborService:
                     used = True
             except Exception as exc:  # Each provider has its own errors, and BM25 still works.
                 fallback = str(exc)
-        scores: dict[int, float] = {}
-        for ranking in rankings:
-            for rank, position in enumerate(ranking, 1):
-                scores[position] = scores.get(position, 0) + 1 / (_RRF_K + rank)
-        order = sorted(scores, key=lambda position: (-scores[position], position))
+        order = join_rankings(rankings)
         for position in order[:limit]:
             reasons.setdefault(ids[position], []).append("similar text")
         return Neighbors(reasons, max(0, len(order) - limit), used, fallback)

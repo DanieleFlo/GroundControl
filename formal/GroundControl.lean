@@ -11,6 +11,7 @@ import GroundControl.Frontend
 import GroundControl.Cli
 import GroundControl.Uniformity
 import GroundControl.Settings
+import GroundControl.Formalization
 
 /-!
 # GroundControl Formal Verification Library

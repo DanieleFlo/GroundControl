@@ -1,0 +1,18 @@
+{
+  "ast_hash": "15e33a8eec62402bab6fe80f4bb55f56c2e2ff833e20b372a914dab94f54c349",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B793",
+  "kind": "function",
+  "language": "python",
+  "line_end": 29,
+  "line_start": 27,
+  "path": "src/groundcontrol/services/lean_neighbors.py",
+  "qualified_name": "groundcontrol.services.lean_neighbors.words_of_names",
+  "signature_hash": "2d0b42890b0d450df532b2ef3f4ae96f8cb7b360ac388891efb718418efee0d5",
+  "source_hash": "139e9b12e81a80088a3d6a7f6dc5d63e9ac920ee05b33c447171a136ce6a0165",
+  "spec_id": "S077",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:43:19.110756Z"
+}

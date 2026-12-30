@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-30T19:41:08.973635Z",
+  "id": "E513",
+  "origin": "declared",
+  "reason": "S023 requires every Lean artifact to reach a grounded one through what uses it. This only says that those uses are read from the proofs.",
+  "revision": 1,
+  "source": "S077",
+  "target": "S023",
+  "type": "depends_on"
+}

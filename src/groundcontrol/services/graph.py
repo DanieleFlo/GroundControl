@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections import deque
+from collections.abc import Callable
 from typing import Any
 
 from groundcontrol.ir.models import (
@@ -29,8 +30,21 @@ POLICY_RANK: dict[PolicyMode, int] = {
 class GraphService:
     """Graph queries, hierarchy checks, effective policy resolution, and impact analysis."""
 
-    def __init__(self, repo: SpecRepository) -> None:
+    def __init__(
+        self, repo: SpecRepository, *, lean_links: Callable[[], dict[str, set[str]]] = dict
+    ) -> None:
+        """`lean_links` returns the links that Lean finds between formal nodes, where it has read them."""
         self.repo = repo
+        self.lean_links = lean_links
+
+    def formal_links(self) -> dict[str, set[str]]:
+        """Return what each formal node uses: from its proofs, or as recorded where Lean was not read."""
+        links = dict(self.lean_links())
+        read = set(links)
+        for edge in self.repo.list_edges():
+            if edge.type == EdgeType.depends_on and edge.source not in read:
+                links.setdefault(edge.source, set()).add(edge.target)
+        return links
 
     def _index_graph(
         self,
@@ -331,7 +345,15 @@ class GraphService:
         formal_used_by: dict[str, list[str]] = {fid: [] for fid in active_formal}
         formal_targets: dict[str, list[str]] = {fid: [] for fid in active_formal}
 
+        real_links = self.lean_links()
+        for source, targets in real_links.items():
+            for target in sorted(targets & active_formal.keys()) if source in active_formal else ():
+                formal_upward[source].add(target)
+                formal_used_by[target].append(source)
+
         for edge in edges:
+            if edge.type == EdgeType.depends_on and edge.source in real_links:
+                continue  # The proofs say what a formal node uses, not the links recorded by hand.
             if edge.source in active_formal and edge.type in (EdgeType.formalizes, EdgeType.verifies):
                 if edge.target in nodes:
                     formal_targets[edge.source].append(edge.target)

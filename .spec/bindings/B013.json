@@ -6,13 +6,13 @@
   "id": "B013",
   "kind": "method",
   "language": "python",
-  "line_end": 259,
-  "line_start": 151,
+  "line_end": 267,
+  "line_start": 159,
   "path": "src/groundcontrol/services/engine.py",
   "qualified_name": "groundcontrol.services.engine.GroundControlEngine._wire_approval_handlers",
   "signature_hash": "d6130fc124ce4477d656252e26ee2a2b46ef4a7d296db83ec33d03e63bdbdddd",
   "source_hash": "fb66daa43a9780a1faba6b2818413461a894599ed273e85a29102832cdc92378",
   "spec_id": "S015",
   "status": "resolved",
-  "updated_at": "2026-12-30T18:57:39.029171Z"
+  "updated_at": "2026-12-30T19:42:35.403385Z"
 }

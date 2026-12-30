@@ -6,13 +6,13 @@
   "id": "B236",
   "kind": "method",
   "language": "python",
-  "line_end": 147,
-  "line_start": 140,
+  "line_end": 161,
+  "line_start": 154,
   "path": "src/groundcontrol/services/graph.py",
   "qualified_name": "groundcontrol.services.graph.GraphService.effective_policies",
   "signature_hash": "75039879b3c9434975cbd15cb1cd3ffaecb9798ee3743b60801c7b05af1ab0be",
   "source_hash": "e7ba82848e938ec14987f681e45d46cbb28b2d7ca3c59dcbfb83e972e51b2898",
   "spec_id": "S033",
   "status": "resolved",
-  "updated_at": "2026-12-30T17:19:55.542048Z"
+  "updated_at": "2026-12-30T19:42:35.559115Z"
 }

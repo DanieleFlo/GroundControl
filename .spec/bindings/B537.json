@@ -6,13 +6,13 @@
   "id": "B537",
   "kind": "class",
   "language": "python",
-  "line_end": 34,
-  "line_start": 26,
+  "line_end": 31,
+  "line_start": 23,
   "path": "src/groundcontrol/services/neighbors.py",
   "qualified_name": "Candidate",
   "signature_hash": "6b0c9082590521eb31d2b58e0ffd62d0f62b5c3635d3a69f27eae84506a65cdc",
   "source_hash": "fedc2b8869f20ee6339ed7a4ebbaabdc62c6e55722ac80ab592e7efe71d940ab",
   "spec_id": "S075",
   "status": "resolved",
-  "updated_at": "2026-12-30T18:57:39.189421Z"
+  "updated_at": "2026-12-30T19:42:35.593214Z"
 }

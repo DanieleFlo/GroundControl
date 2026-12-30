@@ -394,6 +394,8 @@ class Lockfile(BaseModel):
     updated_at: str = Field(default_factory=utc_now)
     entries: dict[str, LockEntry] = Field(default_factory=dict)
     spec_hashes: dict[str, str] = Field(default_factory=dict)
+    lean_hashes: dict[str, str] = Field(default_factory=dict)
+    lean_toolchain: str = ""
 
 
 class TestingConfig(BaseModel):

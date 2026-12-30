@@ -1,0 +1,80 @@
+{
+  "answers": [
+    {
+      "neighbor_hash": "cebd332566b666923f3925add4ca8d1c693af1ffb75b29a7aa36644bd1e0c19e",
+      "neighbor_id": "S014",
+      "note": "S014 keeps proof and conformance apart and requires grounding. This adds how the code of the proofs is found, linked and compared.",
+      "verdict": "refines"
+    },
+    {
+      "neighbor_hash": "1cad35de3b0af5957c80d501b459f808c47f7c6ec2a1de4247e3f68d638802c4",
+      "neighbor_id": "S020",
+      "note": "S020 defines coverage, inspect and formal create. This adds the neighbors command and new diagnostics, and inspect still leaves the lock unchanged.",
+      "verdict": "refines"
+    },
+    {
+      "neighbor_hash": "cc929dd131f690ef77862180cc0a9eef7f785b04cb618a99fba742204cc7262b",
+      "neighbor_id": "S075",
+      "note": "S075 compares specifications and can hold them. This uses its neighbors to find Lean code, and its own advice never holds anything.",
+      "verdict": "depends"
+    },
+    {
+      "neighbor_hash": "b7509307ec39c459ba2d944f88aa0fc2788830c68a0d88fe0312871d8178600c",
+      "neighbor_id": "S068",
+      "note": "S068 says which axioms and shortcuts are forbidden. This adds theorems that Lean never checked at all.",
+      "verdict": "depends"
+    },
+    {
+      "neighbor_hash": "88c23c75e0f3fde4f021ccef690bd23c97f9af4b91901ca794ecddf1258b4dd7",
+      "neighbor_id": "S023",
+      "note": "S023 requires every Lean artifact to reach a grounded one. This says that those links are read from the proofs.",
+      "verdict": "depends"
+    },
+    {
+      "neighbor_hash": "db03bdcc677b3f1d475765b8b9f1068bd4bd21477efd3a80c519ae47a4ad1306",
+      "neighbor_id": "S029",
+      "note": "S029 checks the name given at creation. This returns the neighbors and the advice in the same answer.",
+      "verdict": "depends"
+    },
+    {
+      "neighbor_hash": "370b9816df06a4b24ececb4950bc6729764b9f58dc0f2e006388d8b579a28681",
+      "neighbor_id": "S008",
+      "note": "S008 defines the JSON envelope and exit codes, which the neighbors command follows.",
+      "verdict": "depends"
+    },
+    {
+      "neighbor_hash": "c46b23b48a37f41cbd77a05322ead1752c5c14a9810cddfe299905156e6b9fb9",
+      "neighbor_id": "S053",
+      "note": "S053 is about replacing the payload in node update, not about Lean code.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "405df747241ec60e21a32e34781d30a739eee91b00f68ce58923493d67226f6c",
+      "neighbor_id": "S059",
+      "note": "S059 sets the exit code of a pending update. Nothing here waits for an approval.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "4368e54b20e5f0eff144382bdf9d7c47be5696e3e2f1930a92676a86b135267b",
+      "neighbor_id": "S076",
+      "note": "S076 links files that change the behavior of the software and leaves proofs out.",
+      "verdict": "distinct"
+    },
+    {
+      "neighbor_hash": "97a2bac1413454fd482c3d19f770d39fc98308061614c6645a94caabb513a0ab",
+      "neighbor_id": "S005",
+      "note": "S005 gates changes to protected specifications. The advice here asks for no approval.",
+      "verdict": "distinct"
+    }
+  ],
+  "approval_id": null,
+  "changing_ids": [],
+  "conflict_accepted": false,
+  "draft": false,
+  "held": null,
+  "id": "S077",
+  "instruction": "",
+  "schema_version": 1,
+  "spec_hash": "a2422f612c556d138aa5ff4877188e565818ae3a00538c38de8ca97919110072",
+  "updated_at": "2026-12-30T19:54:27.383450Z"
+}

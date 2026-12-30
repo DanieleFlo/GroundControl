@@ -2,16 +2,14 @@
 
 from __future__ import annotations
 
-import os
 import re
-import shutil
 import subprocess
 import sys
 import time
 from collections.abc import Callable, Sequence
 from pathlib import Path
-from tempfile import TemporaryDirectory, TemporaryFile
-from typing import IO, Any
+from tempfile import TemporaryDirectory
+from typing import Any
 
 from groundcontrol.ir.models import (
     BindingStatus,
@@ -35,7 +33,9 @@ from groundcontrol.services.binding import BindingService
 from groundcontrol.services.complexity import measure_files
 from groundcontrol.services.evidence import conformance_evidence
 from groundcontrol.services.graph import GraphService
-from groundcontrol.services.lean_source import scan_lean_files
+from groundcontrol.services.lean_checks import LeanVerifier
+from groundcontrol.services.lean_project import LeanProject
+from groundcontrol.services.processes import join_output, run_captured
 from groundcontrol.services.specifications import SpecificationService
 from groundcontrol.storage.repository import SpecRepository
 from groundcontrol.storage.todos import TodoStore
@@ -97,42 +97,6 @@ def _parse_pytest_summary(output: str) -> dict[str, int]:
     return summary
 
 
-def _stop_tree(proc: subprocess.Popen) -> None:
-    """Stop a process and its children, such as the pytest that `uv run` started."""
-    if hasattr(os, "killpg"):
-        os.killpg(proc.pid, 9)
-    else:
-        subprocess.run(["taskkill", "/F", "/T", "/PID", str(proc.pid)], capture_output=True, check=False)
-    proc.kill()
-
-
-def _read_output(file: IO[bytes]) -> str:
-    file.seek(0)
-    return file.read().decode("utf-8", errors="replace").replace("\r\n", "\n")
-
-
-def _join_output(stdout: str | None, stderr: str | None) -> str:
-    return (stdout or "") + ("\n" + stderr if stderr else "")
-
-
-def _run_captured(cmd: Sequence[str], *, cwd: str, timeout: float) -> subprocess.CompletedProcess[str]:
-    """Run a command and return its output as UTF-8 text, whatever the console code page is.
-
-    Files collect the output because a pipe stays open until every grandchild has exited.
-    When the time is over, the raised error carries what was printed until then.
-    """
-    with TemporaryFile() as out, TemporaryFile() as err:
-        with subprocess.Popen(cmd, cwd=cwd, stdout=out, stderr=err, start_new_session=True) as proc:
-            try:
-                code = proc.wait(timeout)
-            except BaseException as exc:
-                _stop_tree(proc)
-                if isinstance(exc, subprocess.TimeoutExpired):
-                    exc.stdout, exc.stderr = _read_output(out), _read_output(err)
-                raise
-        return subprocess.CompletedProcess(cmd, code, _read_output(out), _read_output(err))
-
-
 class SpecCompiler:
     """Runs structure, binding, formal, conformance, and application test checks."""
 
@@ -143,6 +107,7 @@ class SpecCompiler:
         bindings: BindingService,
         approvals: ApprovalService,
         *,
+        lean: LeanVerifier | None = None,
         tracked_specs_provider: Callable[[], set[str]] | None = None,
         run_listener: Callable[..., None] | None = None,
         review_diagnostics: Callable[[], list[Diagnostic]] = list,
@@ -152,6 +117,7 @@ class SpecCompiler:
         self.graph = graph
         self.bindings = bindings
         self.approvals = approvals
+        self.lean = lean or LeanVerifier(repo, LeanProject(repo))
         self._tracked_specs_provider = tracked_specs_provider
         self._run_listener = run_listener
         self._review_diagnostics = review_diagnostics
@@ -424,12 +390,16 @@ class SpecCompiler:
         diags.extend(review_diags)
 
         # Static Lean scan without invoking external `lake build`
-        lean_diags = scan_lean_files(self.repo)
+        lean_diags, kernel_checked = self.lean.inspect()
         diags.extend(lean_diags)
         lean_static = (
             CheckStatus.not_required
             if not self.repo.list_formal_files()
-            else (CheckStatus.failed if lean_diags else CheckStatus.passed)
+            else (
+                CheckStatus.failed
+                if any(d.severity == "error" for d in lean_diags)
+                else CheckStatus.passed
+            )
         )
         ok = not any(d.severity == "error" for d in diags)
         grounding = self.graph.compute_grounding_report()
@@ -443,6 +413,7 @@ class SpecCompiler:
                 "structure": struct_status.value,
                 "bindings": bind_status.value,
                 "lean_static": lean_static.value,
+                "lean_kernel": "passed" if kernel_checked else "not_checked",
                 "complexity": "failed" if complexity_errors else "passed",
                 "todo_traceability": (
                     "not_required"
@@ -507,7 +478,7 @@ class SpecCompiler:
                     )
                 )
         try:
-            proc = _run_captured(cmd, cwd=str(cwd), timeout=cfg.testing.timeout_seconds)
+            proc = run_captured(cmd, cwd=str(cwd), timeout=cfg.testing.timeout_seconds)
         except subprocess.TimeoutExpired as exc:
             diags.append(
                 Diagnostic(
@@ -518,7 +489,7 @@ class SpecCompiler:
                     suggested_action="Optimize slow tests or increase `testing.timeout_seconds`.",
                 )
             )
-            output = _join_output(exc.stdout, exc.stderr) or str(exc)
+            output = join_output(exc.stdout, exc.stderr) or str(exc)
             return CheckStatus.error, {}, cmd, output, diags
         except OSError as exc:
             diags.append(
@@ -532,7 +503,7 @@ class SpecCompiler:
             )
             return CheckStatus.error, {}, cmd, str(exc), diags
 
-        combined = _join_output(proc.stdout, proc.stderr)
+        combined = join_output(proc.stdout, proc.stderr)
         summary = _parse_pytest_summary(combined)
 
         # Only pytest uses exit code 5 for "no tests collected"
@@ -816,96 +787,9 @@ class SpecCompiler:
     def _check_lean(
         self, cfg: Any
     ) -> tuple[CheckStatus, CheckStatus, CheckStatus, list[Diagnostic]]:
-        diags: list[Diagnostic] = []
-        formal_nodes = [
-            n
-            for n in self.repo.list_nodes()
-            if n.kind in (NodeKind.formal_model, NodeKind.theorem)
-        ]
-        formal_root = self.repo.formal_root()
-        has_lakefile = self.repo.has_lakefile()
-
-        if not formal_nodes and not has_lakefile and not cfg.require_lean:
-            return (
-                CheckStatus.not_required,
-                CheckStatus.not_required,
-                CheckStatus.not_required,
-                diags,
-            )
-
-        if not has_lakefile:
-            if cfg.require_lean:
-                diags.append(
-                    Diagnostic(
-                        code="E701",
-                        severity="error",
-                        reason="REQUIRED_CHECK_NOT_CONFIGURED",
-                        message=f"Lean project not configured under '{cfg.formal_dir}'.",
-                        suggested_action="Initialize a Lake project or disable `require_lean`.",
-                    )
-                )
-                return (
-                    CheckStatus.not_configured,
-                    CheckStatus.blocked,
-                    CheckStatus.blocked,
-                    diags,
-                )
-            return (
-                CheckStatus.not_configured,
-                CheckStatus.not_required,
-                CheckStatus.not_required,
-                diags,
-            )
-
-        lake_bin = shutil.which("lake")
-        if lake_bin is None:
-            severity = "error" if cfg.require_lean else "warning"
-            diags.append(
-                Diagnostic(
-                    code="E301",
-                    severity=severity,
-                    reason="LEAN_BUILD_FAILED",
-                    message="Lean `lake` executable not found in PATH.",
-                    suggested_action="Install Lean 4 / elan toolchain to verify formal models.",
-                )
-            )
-            state = CheckStatus.error if cfg.require_lean else CheckStatus.not_configured
-            return state, CheckStatus.blocked, CheckStatus.blocked, diags
-
-        try:
-            proc = _run_captured([lake_bin, "build"], cwd=str(formal_root), timeout=300)
-        except (OSError, subprocess.TimeoutExpired) as exc:
-            diags.append(
-                Diagnostic(
-                    code="E301",
-                    severity="error",
-                    reason="LEAN_BUILD_FAILED",
-                    message=f"Lake build failed to execute: {exc}",
-                )
-            )
-            return CheckStatus.error, CheckStatus.blocked, CheckStatus.blocked, diags
-
-        if proc.returncode != 0:
-            diags.append(
-                Diagnostic(
-                    code="E301",
-                    severity="error",
-                    reason="LEAN_BUILD_FAILED",
-                    message=(proc.stderr or proc.stdout or "Lake build failed.").strip()[:1000],
-                )
-            )
-            return CheckStatus.failed, CheckStatus.blocked, CheckStatus.blocked, diags
-
-        found = scan_lean_files(self.repo)
-        diags.extend(found)
-        incomplete = any(d.code == "E302" for d in found)
-        # An incomplete proof rests on the axiom `sorryAx`, so it fails both checks.
-        return (
-            CheckStatus.passed,
-            CheckStatus.failed if incomplete else CheckStatus.passed,
-            CheckStatus.failed if found else CheckStatus.passed,
-            diags,
-        )
+        """Check the formal models and proofs. Kept apart from the conformance of the code."""
+        states, diagnostics = self.lean.verify(cfg)
+        return *states, diagnostics
 
     def _update_lockfile(self, run_id: str, snapshot: str, digest: str = "") -> None:
         nodes = {n.id: n for n in self.repo.list_nodes()}
@@ -933,5 +817,7 @@ class SpecCompiler:
             verified_snapshot=snapshot,
             entries=entries,
             spec_hashes=spec_hashes,
+            lean_hashes=self.lean.fingerprints(),
+            lean_toolchain=self.repo.read_lean_toolchain(),
         )
         self.repo.save_lockfile(lock)

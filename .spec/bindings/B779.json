@@ -1,0 +1,18 @@
+{
+  "ast_hash": "05ecd8183e8e74d66db6061c57da41ada18bcef9e06a409e8d484e9d1689e973",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B779",
+  "kind": "function",
+  "language": "python",
+  "line_end": 34,
+  "line_start": 24,
+  "path": "src/groundcontrol/services/lean_advice.py",
+  "qualified_name": "groundcontrol.services.lean_advice.equal_declarations",
+  "signature_hash": "d77146ee9d28b92aeac34ebf3de5cf69f416895f7f909e5b4843e306519c67be",
+  "source_hash": "8649ca28e92eaa0794b1480cbcbcdb0c1ef88c6370b5355964046547029caa7a",
+  "spec_id": "S077",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:43:11.349442Z"
+}

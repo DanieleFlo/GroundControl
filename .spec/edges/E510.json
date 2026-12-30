@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-30T19:41:08.816868Z",
+  "id": "E510",
+  "origin": "declared",
+  "reason": "S020 defines coverage, inspect and formal create. This adds the neighbors command and new diagnostics, and inspect still leaves the lock unchanged.",
+  "revision": 1,
+  "source": "S077",
+  "target": "S020",
+  "type": "refines"
+}

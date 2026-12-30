@@ -1,0 +1,18 @@
+{
+  "ast_hash": "e7490632536c2189448e9f2d0c8c971819c0172969ee8cac04f2fd164ec7834f",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B814",
+  "kind": "function",
+  "language": "python",
+  "line_end": 122,
+  "line_start": 114,
+  "path": "src/groundcontrol/services/lean_source.py",
+  "qualified_name": "groundcontrol.services.lean_source.find_quotations",
+  "signature_hash": "eadf1bfb6f117016574b303e70b5029827a91dff2d444d9ac389c1c74e03cdf4",
+  "source_hash": "5a966a13881f04cf5c6d604c956242d9b21960bd92449753718a011f3d96f1df",
+  "spec_id": "S077",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:54:06.976020Z"
+}

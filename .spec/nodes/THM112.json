@@ -1,0 +1,23 @@
+{
+  "created_at": "2026-12-30T19:42:28.323923Z",
+  "history": [],
+  "id": "THM112",
+  "kind": "theorem",
+  "payload": {
+    "lean_theorem": "GroundControl.Formalization.change_reported_exactly",
+    "module": "GroundControl.Formalization",
+    "path": "formal/GroundControl/Formalization.lean",
+    "statement": "reported changed start (walk uses start steps) = true ↔ changed start = true ∨ ∃ d, changed d = true ∧ TransReach (fun a b => b ∈ uses a) start d"
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "",
+  "status": "active",
+  "title": "A changed declaration is reported by everything that rests on it, and by nothing else",
+  "updated_at": "2026-12-30T19:42:28.323937Z"
+}

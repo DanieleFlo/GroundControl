@@ -6,13 +6,13 @@
   "id": "B703",
   "kind": "values",
   "language": "python",
-  "line_end": 26,
-  "line_start": 21,
+  "line_end": 27,
+  "line_start": 22,
   "path": "src/groundcontrol/services/graph.py",
   "qualified_name": "groundcontrol.services.graph:values",
   "signature_hash": "77736dad7be71a01ce664c66aee4674ed18a07a3ebd32be55ccbe119328df82d",
   "source_hash": "d6abef3d5f52efb8bcb077342c706f3225436cba2fdf3a8783c2abd7f3b4714b",
   "spec_id": "S003",
   "status": "resolved",
-  "updated_at": "2026-12-30T19:20:19.553573Z"
+  "updated_at": "2026-12-30T19:42:35.564857Z"
 }

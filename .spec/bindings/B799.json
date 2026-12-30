@@ -1,0 +1,18 @@
+{
+  "ast_hash": "f52ffadde63f9709c3fa6483eb5bd925f1eb39fa0f6dc07ac031ce56a77f5483",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B799",
+  "kind": "class",
+  "language": "python",
+  "line_end": 29,
+  "line_start": 28,
+  "path": "src/groundcontrol/services/lean_project.py",
+  "qualified_name": "groundcontrol.services.lean_project.LakeMissing",
+  "signature_hash": "123fee7a7d126f8dcd8e1d81fc7b08a2f317b770939794ecf9c04ce043f16291",
+  "source_hash": "f6c680a6002d8831ff294a86cf15cfc88227e8397590d83141a762b8592f6e5e",
+  "spec_id": "S077",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:43:21.388638Z"
+}
