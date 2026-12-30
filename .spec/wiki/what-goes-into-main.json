@@ -1,0 +1,48 @@
+{
+  "chapters": [
+    {
+      "about": {
+        "S028": 5
+      },
+      "body": "`main` is for people who install GroundControl to manage their own repository. `dev` is where GroundControl manages itself. Both have the same `src/groundcontrol/`.\n\nThe package is enough for a new user: `spec init` creates the configuration, the portable workflows, the bundled skills, a base wiki and `AGENTS.md` in their project. A copy of ours in `main` would only show them the history of another project.\n\nDaniele confirmed the classification on 2026-12-30.",
+      "id": "who-each-branch-is-for",
+      "subtitle": "main serves other projects, dev develops GroundControl",
+      "title": "Who each branch is for"
+    },
+    {
+      "about": {
+        "S028": 5
+      },
+      "body": "Everything that is not in the column for `main` stays on `dev`.\n\n| Component | Goes into `main` | Stays on `dev` |\n|---|---|---|\n| Code | `src/groundcontrol/`, identical to `dev` | |\n| Skills | `src/groundcontrol/services/templates/skills/` | `.agents/skills/`, with the repository-only `groundcontrol-dashboard-ui` |\n| Agent Workflows | those in `default_workflows()` | `.spec/workflows/`, with the repository-only `release_to_main` |\n| Wiki | the code that builds it, `docs/usage.md` | `.spec/wiki/`, `docs/raw/`, `docs/wiki/`, `docs/index/`, `docs/index.md`, `docs/log.md` |\n| Project Flows | the feature | `.spec/flows/` |\n| Lean | the feature | `formal/` |\n| Specifications, edges, code bindings, instructions | the features | `.spec/nodes/`, `.spec/edges/`, `.spec/bindings/`, `.spec/instructions/`, `.spec/config.json`, `.spec/spec.lock` |\n| Todos, approvals, runs, audits, activity | the features | local records, ignored by Git on every branch |\n| Tests | | `tests/`, because many read our `.spec/` and `formal/` |\n| Root files | `.gitignore`, `README.md`, `pyproject.toml`, `LICENSE`, `THIRD_PARTY_NOTICES.md`, `CREDITS.md`, `CITATION.cff` | `AGENTS.md`, `uv.lock`, `spec-engine-specifica-tecnica.md` |\n\nSomething useful to every project belongs in the package, so that `spec init` installs it. Do not copy it to `main` by hand.",
+      "id": "what-goes-into-main-and-what-stays-on-dev",
+      "subtitle": "Classification of every component",
+      "title": "What goes into main and what stays on dev"
+    },
+    {
+      "about": {},
+      "body": "- `README.md`: `main` explains how to install and use the package, `dev` how to develop it. Start from the version already on `main` and update what changed.\n- `pyproject.toml`: take the `dev` version without `[dependency-groups]`, `[tool.pytest.ini_options]`, `[tool.ruff]` and `[tool.ruff.lint]`.\n\nBefore a release, run every command of the `main` README and of `docs/usage.md` in a new project. Until 2026-12-30 both described `spec workflow start`, which no longer existed.\n\nWhen a bundled library changes, update its version and license in `THIRD_PARTY_NOTICES.md` and in the `license` field of `pyproject.toml`. When the version of the package changes, update `CITATION.cff` too.",
+      "id": "files-with-a-different-version-on-main",
+      "subtitle": "README and pyproject, commands, licenses",
+      "title": "Files with a different version on main"
+    },
+    {
+      "about": {},
+      "body": "A release commit contains only the files in the table and has the previous `main` as its only parent. Its message names the `dev` commit.\n\n- `git merge dev` on `main` brings in every self-hosted file. In a trial on 2026-12-30 it also gave 12 conflicts.\n- If `main` recorded `dev` as a parent, merging `main` back would delete our files from `dev`: 1540 files became 80 in the trial.\n\nFor the same reason, never merge `main` into `dev`. Apply a fix made on `main` to `dev` by hand.",
+      "id": "why-main-gets-a-commit-and-not-a-merge",
+      "subtitle": "What a normal merge does to both branches",
+      "title": "Why main gets a commit and not a merge"
+    },
+    {
+      "about": {
+        "S013": 4
+      },
+      "body": "Update the table in the same change that adds, moves or removes a component or a file at the root of the repository or of `docs/`. When the place of something is doubtful, ask the user.\n\nThe first stage of the `release_to_main` workflow compares the table with the files on `dev` and stops for an entry that nobody has classified.",
+      "id": "keep-this-guide-current",
+      "subtitle": "When to update it and who checks",
+      "title": "Keep this guide current"
+    }
+  ],
+  "id": "what-goes-into-main",
+  "summary": "Which parts of this repository are published on main and which stay on dev.",
+  "title": "What goes into main"
+}

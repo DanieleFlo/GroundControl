@@ -1,0 +1,196 @@
+{
+  "description": "Publish the installable GroundControl package from `dev` to `main` without the content that GroundControl uses to develop itself. Only for this repository: never add it to `default_workflows()`.",
+  "id": "release_to_main",
+  "initial_stage": "classify",
+  "policy": "mutable",
+  "revision": 1,
+  "stages": {
+    "assemble": {
+      "checks": [],
+      "context": [],
+      "expected_outputs": [
+        "release_worktree",
+        "main_file_list"
+      ],
+      "instructions": [
+        "Fetch `origin/main` and create a separate worktree on a new `release/` branch that starts from it. Never switch the `dev` working tree to `main`.",
+        "In that worktree remove all tracked files, then restore from the recorded `dev` commit only the paths that the guide sends to `main`. Do NOT run `git merge dev`: it brings in every self-hosted file.",
+        "Write the `main` versions of the files that differ between the branches, as the guide describes. Check every command in the user documentation against the current `spec --help`."
+      ],
+      "title": "Assemble the Main Tree",
+      "transitions": [
+        {
+          "gate": "expected",
+          "to": "verify_consumer",
+          "when": "agent_reported_done"
+        }
+      ]
+    },
+    "cancelled": {
+      "checks": [],
+      "context": [],
+      "expected_outputs": [],
+      "instructions": [],
+      "title": "Cancelled",
+      "transitions": []
+    },
+    "classify": {
+      "checks": [],
+      "context": [],
+      "expected_outputs": [
+        "classified_paths",
+        "updated_guide"
+      ],
+      "instructions": [
+        "Read the guide with `spec wiki read wiki/guides/what-goes-into-main.md`. It is the only list of what goes into `main`.",
+        "Compare the guide with `git ls-tree --name-only dev` and `git ls-tree --name-only dev docs/`. Every entry must be classified.",
+        "For an entry that is missing or doubtful, ask the user, then record the answer with `spec wiki write what-goes-into-main`. Never decide by copying it to `main`."
+      ],
+      "title": "Classify What Goes into Main",
+      "transitions": [
+        {
+          "gate": "expected",
+          "to": "verify_dev",
+          "when": "every_path_classified"
+        }
+      ]
+    },
+    "completed": {
+      "checks": [],
+      "context": [],
+      "expected_outputs": [],
+      "instructions": [],
+      "title": "Completed",
+      "transitions": []
+    },
+    "main_approval": {
+      "checks": [],
+      "context": [],
+      "expected_outputs": [
+        "release_summary"
+      ],
+      "instructions": [
+        "Show the user the `dev` commit, the files added, changed and removed on `main`, the results of the consumer checks and what is not covered.",
+        "Wait for explicit approval of this release. Approval of an earlier release does not count."
+      ],
+      "title": "Human Approval for Main",
+      "transitions": [
+        {
+          "gate": "human_approval",
+          "to": "publish",
+          "when": "release_approved"
+        },
+        {
+          "gate": "advisory",
+          "to": "assemble",
+          "when": "changes_requested"
+        }
+      ]
+    },
+    "post_release": {
+      "checks": [],
+      "context": [],
+      "expected_outputs": [
+        "public_install_evidence"
+      ],
+      "instructions": [
+        "Install from the public `main` URL in a new environment and repeat `spec init` and `spec bootstrap`.",
+        "Remove the temporary worktree. Never merge `main` into `dev`: port a fix made on `main` by hand.",
+        "Correct the guide if this release showed something missing."
+      ],
+      "title": "Check the Published Branch",
+      "transitions": [
+        {
+          "gate": "expected",
+          "to": "completed",
+          "when": "agent_reported_done"
+        }
+      ]
+    },
+    "publish": {
+      "checks": [],
+      "context": [],
+      "expected_outputs": [
+        "main_sha"
+      ],
+      "instructions": [
+        "Commit the assembled tree with `main` as its only parent and name the `dev` commit in the message.",
+        "Push to `main` as a fast-forward. Never force-push. If `main` moved, return to `assemble`."
+      ],
+      "title": "Publish to Main",
+      "transitions": [
+        {
+          "gate": "expected",
+          "to": "post_release",
+          "when": "push_confirmed"
+        },
+        {
+          "gate": "advisory",
+          "to": "assemble",
+          "when": "main_moved"
+        }
+      ]
+    },
+    "verify_consumer": {
+      "checks": [],
+      "context": [],
+      "expected_outputs": [
+        "consumer_install_evidence",
+        "documentation_evidence"
+      ],
+      "instructions": [
+        "Confirm that the file list matches the guide, that `src/` is identical to the recorded `dev` commit, and that no secret, personal path or local record is present.",
+        "Install the assembled tree with the `ui` extra in a new virtual environment. In an empty Git repository run `spec init`, `spec bootstrap`, `spec audit`, `spec wiki lint` and, with one passing test, `spec run`.",
+        "Follow the README from start to end in that project and open the dashboard. The project must contain no specification, Todo, flow or proof of GroundControl."
+      ],
+      "title": "Verify as a New User",
+      "transitions": [
+        {
+          "gate": "expected",
+          "to": "main_approval",
+          "when": "consumer_checks_passed"
+        },
+        {
+          "gate": "advisory",
+          "to": "assemble",
+          "when": "check_failed"
+        }
+      ]
+    },
+    "verify_dev": {
+      "checks": [
+        "structure",
+        "bindings",
+        "lean_build",
+        "application_tests"
+      ],
+      "context": [],
+      "expected_outputs": [
+        "dev_sha",
+        "verified_spec_run"
+      ],
+      "instructions": [
+        "Finish the `commit_and_push` workflow on `dev`. The working tree must be clean and `dev` must match `origin/dev`.",
+        "Run the full test suite, `ruff check .`, `spec coverage`, `spec audit`, `spec wiki lint` and `spec run`. Record the commit SHA: the release is built from this commit only."
+      ],
+      "title": "Verify the Dev Commit",
+      "transitions": [
+        {
+          "gate": "verified",
+          "to": "assemble",
+          "when": "current_run_passed"
+        },
+        {
+          "gate": "advisory",
+          "to": "classify",
+          "when": "check_failed"
+        }
+      ]
+    }
+  },
+  "terminal_stages": [
+    "completed",
+    "cancelled"
+  ],
+  "title": "Release dev to main (Consumer Distribution)"
+}
