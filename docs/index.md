@@ -1,6 +1,6 @@
 # GroundControl — LLM Wiki Index
 
-> Compiled from GroundControl IR | Snapshot: `ba79d7789ae8`
+> Compiled from GroundControl IR | Snapshot: `c2db852f7a39`
 > `L16-28 ~128 tok` gives the lines and size of a chapter. Read only those lines of the file, or run `spec wiki read <page>#<chapter>`. History is in [log.md](log.md).
 
 ## Guides
@@ -10,6 +10,12 @@
   - L26-34 ~183 tok How line ranges stay correct — Computed from the final file and checked by lint
   - L36-42 ~107 tok Why pages do not show the snapshot — Small diffs and pages that are stale only when their text is
   - L44-52 ~163 tok How search chooses chapters — Ranking, limits and measured results
+- [What goes into main](wiki/guides/what-goes-into-main.md) ~967 tok — Which parts of this repository are published on main and which stay on dev.
+  - L10-18 ~137 tok Who each branch is for — main serves other projects, dev develops GroundControl
+  - L20-39 ~355 tok What goes into main and what stays on dev — Classification of every component
+  - L41-50 ~193 tok Files with a different version on main — README and pyproject, commands, licenses
+  - L52-61 ~142 tok Why main gets a commit and not a merge — What a normal merge does to both branches
+  - L63-69 ~98 tok Keep this guide current — When to update it and who checks
 - [Working in this repository](wiki/guides/working-in-this-repository.md) ~722 tok — Practices that hold only in this repository and that the code does not state.
   - L10-18 ~188 tok Run the checks on Windows — CLI path, encoding and the four parallel test groups
   - L20-28 ~145 tok Look at every page before calling it done — Live browser checks for dashboard work
@@ -18,20 +24,20 @@
 
 ## Project Documents
 
-- [GroundControl](usage.md) ~3022 tok — GroundControl links project requirements to Python symbols, tests and optional Lean 4 proofs.
+- [GroundControl](usage.md) ~3023 tok — GroundControl links project requirements to Python symbols, tests and optional Lean 4 proofs.
   - L7-19 ~129 tok Install into a Python project — Use Python 3.12 or later and Git access to this repository. From the target
   - L21-47 ~318 tok Initialize the target repository — Run these commands at the root of the project you want to manage.
-  - L49-74 ~290 tok Track a change — Use the ID returned by the first command. Follow the stage instructions and use
-  - L76-100 ~269 tok Verify and document — spec inspect provides fast diagnostics. spec run executes application tests,
-  - L102-113 ~170 tok Reviewing requirement changes — Preview a migration with spec node update S001 --file patch.json --dry-run.
-  - L115-125 ~320 tok Skills — Open Skills at /skills to see the agent skills of the project. Each one is a folder with…
-  - L127-143 ~376 tok Audit reminders — Open Audit Reminders at /audits to be reminded of recurring checks, such as a bug hunt or…
-  - L145-191 ~1075 tok Multimedia Todos — Open Todos at /todos in the local dashboard. Create a title, then add notes, paste an…
+  - L49-93 ~423 tok Track a change — Work is tracked in Todos. A Todo has a plan with tasks, and each task names the Agent…
+  - L95-119 ~269 tok Verify and document — spec inspect provides fast diagnostics. spec run executes application tests,
+  - L121-132 ~170 tok Reviewing requirement changes — Preview a migration with spec node update S001 --file patch.json --dry-run.
+  - L134-144 ~320 tok Skills — Open Skills at /skills to see the agent skills of the project. Each one is a folder with…
+  - L146-162 ~376 tok Audit reminders — Open Audit Reminders at /audits to be reminded of recurring checks, such as a bug hunt or…
+  - L164-198 ~942 tok Multimedia Todos — Open Todos at /todos in the local dashboard. Create a title, then add notes, paste an…
 
 ## Specifications and Reports
 
-- [Overviews](index/overviews.md) ~3004 tok — chapters of 7 page(s)
-- [Entities (Domains, Specs, Contracts, Models)](index/entities.md) ~19037 tok — chapters of 83 page(s)
+- [Overviews](index/overviews.md) ~3072 tok — chapters of 7 page(s)
+- [Entities (Domains, Specs, Contracts, Models)](index/entities.md) ~19167 tok — chapters of 84 page(s)
 - [Concepts (Invariants, Constraints, Theorems)](index/concepts.md) ~4442 tok — chapters of 94 page(s)
 - [Comparisons & Decisions](index/comparisons.md) ~388 tok — chapters of 3 page(s)
 

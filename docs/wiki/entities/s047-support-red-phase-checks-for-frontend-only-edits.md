@@ -39,6 +39,7 @@ The system SHALL let feature tasks record a failing browser scenario as compile-
 
 - [DOM001 — Core Knowledge & Verification Engine](../entities/dom001-core-knowledge-verification-engine.md) (`parent_of`)
 - [THM050 — Browser red evidence requires a failed frontend scenario](../concepts/thm050-browser-red-evidence-requires-a-failed-frontend-scenario.md) (`formalizes`)
+- [S071 — Feature workflow tells agents to run a removed command](../entities/s071-feature-workflow-tells-agents-to-run-a-removed-command.md) (`constrains`)
 
 ---
 Navigation: [Wiki Index](../../index.md) | [Project Overview](../overviews/project-overview.md)

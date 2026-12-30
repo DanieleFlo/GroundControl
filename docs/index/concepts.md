@@ -70,7 +70,7 @@
 - [THM047 — Marquee selection is independent of drag direction](../wiki/concepts/thm047-marquee-selection-is-independent-of-drag-direction.md) ~311 tok
 - [THM048 — UTF-8 JSON wire round trip](../wiki/concepts/thm048-utf-8-json-wire-round-trip.md) ~264 tok
 - [THM049 — Successful wiki retry preserves failure evidence](../wiki/concepts/thm049-successful-wiki-retry-preserves-failure-evidence.md) ~313 tok
-- [THM050 — Browser red evidence requires a failed frontend scenario](../wiki/concepts/thm050-browser-red-evidence-requires-a-failed-frontend-scenario.md) ~311 tok
+- [THM050 — Browser red evidence requires a failed frontend scenario](../wiki/concepts/thm050-browser-red-evidence-requires-a-failed-frontend-scenario.md) ~395 tok
 - [THM051 — Named route shell survives both load outcomes](../wiki/concepts/thm051-named-route-shell-survives-both-load-outcomes.md) ~294 tok
 - [THM052 — Narrow viewport initially exposes an accessible menu](../wiki/concepts/thm052-narrow-viewport-initially-exposes-an-accessible-menu.md) ~305 tok
 - [THM053 — Verification fallback avoids an unwritable cache](../wiki/concepts/thm053-verification-fallback-avoids-an-unwritable-cache.md) ~300 tok

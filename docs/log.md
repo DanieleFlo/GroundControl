@@ -1161,3 +1161,35 @@
 ## [2026-12-30] compile | Compiled LLM Wiki for snapshot ba79d7789ae8
 - Pages changed: 2, Removed: 0
 
+## [2026-12-30] write | Added chapter: What goes into main — Who each branch is for
+
+## [2026-12-30] write | Added chapter: What goes into main — What goes into main and what stays on dev
+
+## [2026-12-30] write | Added chapter: What goes into main — Files with a different version on main
+
+## [2026-12-30] write | Added chapter: What goes into main — Why main gets a commit and not a merge
+
+## [2026-12-30] write | Added chapter: What goes into main — Keep this guide current
+
+## [2026-12-30] compile | Compiled LLM Wiki for snapshot 7954e9dbe850
+- Pages changed: 1, Removed: 0
+
+## [2026-12-30] compile | Compiled LLM Wiki for snapshot 7954e9dbe850
+- Pages changed: 2, Removed: 0
+- Queries: 1, without results: 0
+
+## [2026-12-30] write | Updated chapter: What goes into main — Who each branch is for
+
+## [2026-12-30] write | Updated chapter: What goes into main — What goes into main and what stays on dev
+
+## [2026-12-30] write | Updated chapter: What goes into main — Files with a different version on main
+
+## [2026-12-30] compile | Compiled LLM Wiki for snapshot bd098633fe90
+- Pages changed: 3, Removed: 0
+
+## [2026-12-30] compile | Compiled LLM Wiki for snapshot c2db852f7a39
+- Pages changed: 9, Removed: 0
+
+## [2026-12-30] compile | Compiled LLM Wiki for snapshot c2db852f7a39
+- Pages changed: 2, Removed: 0
+

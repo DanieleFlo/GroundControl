@@ -13,13 +13,14 @@ summary: Configurable agent workflows, state transitions, and approval gates.
 
 **Chapters**
 
-- L24-39 ~131 tok Workflow: Bugfix (`bugfix`, rev 1) — Reproduce defect, add regression test, fix code, and verify.
-- L41-61 ~254 tok Workflow: Commit & Push (Full Pre-Push Verification Gate) (`commit_and_push`, rev 2) — Best-practice Git commit and push workflow: secret/diff preflight, mandatory full…
-- L63-94 ~424 tok Workflow: Feature Development (Spec -> Lean -> Red Compile -> TDD -> Code -> Verify -> Clean Code Review) (`feature`, rev 2) — Disciplined spec-first, Lean-first, red/green TDD feature workflow ending with a…
-- L96-116 ~223 tok Workflow: Urgent Production Hotfix (`hotfix`, rev 1) — Fast, minimal-blast-radius incident fix with mandatory failing regression test, full…
-- L118-140 ~282 tok Workflow: Safe Behavior-Preserving Refactoring (`refactor`, rev 1) — Baseline-verified refactoring workflow: lock in green baseline, add characterization…
-- L142-160 ~216 tok Workflow: Versioned Release & Tagging (`release`, rev 1) — Semantic Versioning release pipeline: version bump, wiki/changelog sync, locked full…
-- L162-178 ~192 tok Workflow: Security, Accessibility & Dependency Audit (`security_audit`, rev 1) — Periodic hardening workflow checking OWASP/XSS/path-traversal defenses, read-only…
+- L25-40 ~131 tok Workflow: Bugfix (`bugfix`, rev 1) — Reproduce defect, add regression test, fix code, and verify.
+- L42-62 ~254 tok Workflow: Commit & Push (Full Pre-Push Verification Gate) (`commit_and_push`, rev 2) — Best-practice Git commit and push workflow: secret/diff preflight, mandatory full…
+- L64-95 ~424 tok Workflow: Feature Development (Spec -> Lean -> Red Compile -> TDD -> Code -> Verify -> Clean Code Review) (`feature`, rev 2) — Disciplined spec-first, Lean-first, red/green TDD feature workflow ending with a…
+- L97-117 ~223 tok Workflow: Urgent Production Hotfix (`hotfix`, rev 1) — Fast, minimal-blast-radius incident fix with mandatory failing regression test, full…
+- L119-141 ~282 tok Workflow: Safe Behavior-Preserving Refactoring (`refactor`, rev 1) — Baseline-verified refactoring workflow: lock in green baseline, add characterization…
+- L143-161 ~216 tok Workflow: Versioned Release & Tagging (`release`, rev 1) — Semantic Versioning release pipeline: version bump, wiki/changelog sync, locked full…
+- L163-189 ~309 tok Workflow: Release dev to main (Consumer Distribution) (`release_to_main`, rev 1) — Publish the installable GroundControl package from dev to main without the content that…
+- L191-207 ~192 tok Workflow: Security, Accessibility & Dependency Audit (`security_audit`, rev 1) — Periodic hardening workflow checking OWASP/XSS/path-traversal defenses, read-only…
 
 ## Workflow: Bugfix (`bugfix`, rev 1)
 
@@ -157,6 +158,34 @@ flowchart TD
     release_gate -->|"release_approved [human approval]"| tag_and_publish
     release_gate -->|"changes_requested"| prepare
     tag_and_publish -->|"agent_reported_done"| completed
+```
+
+## Workflow: Release dev to main (Consumer Distribution) (`release_to_main`, rev 1)
+
+Publish the installable GroundControl package from `dev` to `main` without the content that GroundControl uses to develop itself. Only for this repository: never add it to `default_workflows()`.
+
+```mermaid
+flowchart TD
+    assemble["Assemble the Main Tree"]
+    cancelled["Cancelled"]
+    classify["Classify What Goes into Main"]
+    completed["Completed"]
+    main_approval["Human Approval for Main"]
+    post_release["Check the Published Branch"]
+    publish["Publish to Main"]
+    verify_consumer["Verify as a New User"]
+    verify_dev["Verify the Dev Commit"]
+    assemble -->|"agent_reported_done"| verify_consumer
+    classify -->|"every_path_classified"| verify_dev
+    main_approval -->|"release_approved [human approval]"| publish
+    main_approval -->|"changes_requested"| assemble
+    post_release -->|"agent_reported_done"| completed
+    publish -->|"push_confirmed"| post_release
+    publish -->|"main_moved"| assemble
+    verify_consumer -->|"consumer_checks_passed"| main_approval
+    verify_consumer -->|"check_failed"| assemble
+    verify_dev -->|"current_run_passed [verified]"| assemble
+    verify_dev -->|"check_failed"| classify
 ```
 
 ## Workflow: Security, Accessibility & Dependency Audit (`security_audit`, rev 1)

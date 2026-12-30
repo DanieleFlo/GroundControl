@@ -14,7 +14,7 @@ summary: Domains, modules, components, and architectural decisions.
 **Chapters**
 
 - L19-39 ~248 tok Components & Decisions — Use canonical Git-friendly JSON files in .spec/ as the single source of truth with a…
-- L41-646 ~6996 tok Graph
+- L41-650 ~7039 tok Graph
 
 ## Components & Decisions
 
@@ -130,6 +130,7 @@ flowchart TD
     S068["S068: Report custom Lean axioms and ignore sorry in comments"]
     S069["S069: Gate the removal of a parent_of edge below a protected specification"]
     S070["S070: Distinguish complexity and traceability diagnostics"]
+    S071["S071: Feature workflow tells agents to run a removed command"]
     T001["T001: Python-to-Lean 4 Differential Conformance Test Suite"]
     THM001["THM001: English-Only All-Surfaces Theorem"]
     THM002["THM002: Unified Verification Always-Run Tests & Snapshot Stability Theorem"]
@@ -643,4 +644,7 @@ flowchart TD
     THM091 -->|"depends_on"| FM003
     THM092 -->|"formalizes"| S005
     THM092 -->|"depends_on"| FM006
+    DOM001 -->|"parent_of"| S071
+    S071 -->|"constrains"| S047
+    THM050 -->|"formalizes"| S071
 ```

@@ -15,16 +15,16 @@ summary: Protected specifications, inherited policies, and HITL approval history
 
 - L29-57 ~703 tok Protected Entities: DEC001 to S013
 - L59-87 ~792 tok Protected Entities: S014 to S045
-- L89-117 ~750 tok Protected Entities: S046 to THM007
-- L119-147 ~761 tok Protected Entities: THM008 to THM032
-- L149-177 ~749 tok Protected Entities: THM033 to THM058
-- L179-207 ~758 tok Protected Entities: THM059 to THM083
-- L209-214 ~79 tok Protected Entities: THM084 to THM085
-- L216-244 ~909 tok Approval Requests: APR-115 to APR-091
-- L246-274 ~885 tok Approval Requests: APR-090 to APR-066
-- L276-304 ~872 tok Approval Requests: APR-065 to APR-041
-- L306-334 ~821 tok Approval Requests: APR-040 to APR-016
-- L336-354 ~532 tok Approval Requests: APR-015 to APR-001
+- L89-117 ~753 tok Protected Entities: S046 to THM006
+- L119-147 ~757 tok Protected Entities: THM007 to THM031
+- L149-177 ~742 tok Protected Entities: THM032 to THM057
+- L179-207 ~768 tok Protected Entities: THM058 to THM082
+- L209-215 ~106 tok Protected Entities: THM083 to THM085
+- L217-245 ~896 tok Approval Requests: APR-116 to APR-092
+- L247-275 ~896 tok Approval Requests: APR-091 to APR-067
+- L277-305 ~869 tok Approval Requests: APR-066 to APR-042
+- L307-335 ~820 tok Approval Requests: APR-041 to APR-017
+- L337-356 ~570 tok Approval Requests: APR-016 to APR-001
 
 ## Protected Entities: DEC001 to S013
 
@@ -86,7 +86,7 @@ summary: Protected specifications, inherited policies, and HITL approval history
 | `S043` | Multi-language symbol binding registry supporting C, C++, CUDA, and Metal sources | `mutable` | `approval_required` | `DOM001` |
 | `S045` | Make CLI JSON reliably UTF-8 on Windows | `mutable` | `approval_required` | `DOM001` |
 
-## Protected Entities: S046 to THM007
+## Protected Entities: S046 to THM006
 
 | ID | Title | Declared | Effective | Source |
 |---|---|---|---|---|
@@ -108,18 +108,19 @@ summary: Protected specifications, inherited policies, and HITL approval history
 | `S068` | Report custom Lean axioms and ignore sorry in comments | `mutable` | `approval_required` | `DOM001` |
 | `S069` | Gate the removal of a parent_of edge below a protected specification | `mutable` | `approval_required` | `DOM001` |
 | `S070` | Distinguish complexity and traceability diagnostics | `mutable` | `approval_required` | `DOM001` |
+| `S071` | Feature workflow tells agents to run a removed command | `mutable` | `approval_required` | `DOM001` |
 | `THM001` | English-Only All-Surfaces Theorem | `inherit` | `approval_required` | `DOM001` |
 | `THM002` | Unified Verification Always-Run Tests & Snapshot Stability Theorem | `inherit` | `approval_required` | `DOM001` |
 | `THM003` | Conservative Policy Inheritance & Acyclic Hierarchy Theorem | `inherit` | `approval_required` | `DOM001` |
 | `THM004` | Static AST Binding Unique Symbol & Root Containment Theorem | `inherit` | `approval_required` | `DOM001` |
 | `THM005` | Protected Specification HITL Gate & Revision Conflict Theorem | `inherit` | `approval_required` | `DOM001` |
 | `THM006` | Multi-Category Uniform HITL Freshness Gate Theorem | `inherit` | `approval_required` | `DOM001` |
-| `THM007` | Read-Only Dashboard Mutation Guard Theorem | `inherit` | `approval_required` | `DOM001` |
 
-## Protected Entities: THM008 to THM032
+## Protected Entities: THM007 to THM031
 
 | ID | Title | Declared | Effective | Source |
 |---|---|---|---|---|
+| `THM007` | Read-Only Dashboard Mutation Guard Theorem | `inherit` | `approval_required` | `DOM001` |
 | `THM008` | Machine-First CLI Envelope & Exit Code Soundness Theorem | `inherit` | `approval_required` | `DOM001` |
 | `THM009` | Hybrid RRF Monotonicity & Lexical Fallback Theorem | `inherit` | `approval_required` | `DOM001` |
 | `THM010` | Baseline CSS Cascade Layers & Dark Token Redeclaration Theorem | `inherit` | `approval_required` | `DOM001` |
@@ -144,12 +145,12 @@ summary: Protected specifications, inherited policies, and HITL approval history
 | `THM029` | Lean Theorem Validation and Governed Binding Removal Soundness Theorem | `inherit` | `approval_required` | `DOM001` |
 | `THM030` | Changed verification inputs invalidate a stable snapshot | `inherit` | `approval_required` | `DOM001` |
 | `THM031` | Missing, skipped or failed evidence prevents conformance | `inherit` | `approval_required` | `DOM001` |
-| `THM032` | Increasing file metrics preserves a refactoring requirement | `inherit` | `approval_required` | `DOM001` |
 
-## Protected Entities: THM033 to THM058
+## Protected Entities: THM032 to THM057
 
 | ID | Title | Declared | Effective | Source |
 |---|---|---|---|---|
+| `THM032` | Increasing file metrics preserves a refactoring requirement | `inherit` | `approval_required` | `DOM001` |
 | `THM033` | Only pending loads past the delay show a skeleton | `inherit` | `approval_required` | `DOM001` |
 | `THM034` | Requirement checkpoints preserve existing workflow gates | `inherit` | `approval_required` | `DOM001` |
 | `THM035` | Proposals require activation and ordinary gates | `inherit` | `approval_required` | `DOM001` |
@@ -174,12 +175,12 @@ summary: Protected specifications, inherited policies, and HITL approval history
 | `THM055` | Responsive drawer avoids asynchronous initial state request | `inherit` | `approval_required` | `DOM001` |
 | `THM056` | Continuous workflow history retains the loaded prefix | `inherit` | `approval_required` | `DOM001` |
 | `THM057` | Overview Todo feed grouping, Show New filter, and 45-item prefix retention | `inherit` | `approval_required` | `DOM001` |
-| `THM058` | Todo completion requires verified spec run, excludes cancelled tasks, and tracks failure | `inherit` | `approval_required` | `DOM001` |
 
-## Protected Entities: THM059 to THM083
+## Protected Entities: THM058 to THM082
 
 | ID | Title | Declared | Effective | Source |
 |---|---|---|---|---|
+| `THM058` | Todo completion requires verified spec run, excludes cancelled tasks, and tracks failure | `inherit` | `approval_required` | `DOM001` |
 | `THM059` | Cluster tree extraction is deterministic and preserves well-formedness | `inherit` | `approval_required` | `DOM001` |
 | `THM060` | Out-of-sync state holds iff a descendant carries drift | `inherit` | `approval_required` | `DOM001` |
 | `THM061` | Agent flow delete and propose require HITL approval while human delete executes directly | `inherit` | `approval_required` | `DOM001` |
@@ -204,19 +205,20 @@ summary: Protected specifications, inherited policies, and HITL approval history
 | `THM080` | Buttons with the same function look and behave the same | `inherit` | `approval_required` | `DOM001` |
 | `THM081` | An icon identifies one action | `inherit` | `approval_required` | `DOM001` |
 | `THM082` | Legacy buttons never increase | `inherit` | `approval_required` | `DOM001` |
-| `THM083` | The CLI and the dashboard report the same outcome | `inherit` | `approval_required` | `DOM001` |
 
-## Protected Entities: THM084 to THM085
+## Protected Entities: THM083 to THM085
 
 | ID | Title | Declared | Effective | Source |
 |---|---|---|---|---|
+| `THM083` | The CLI and the dashboard report the same outcome | `inherit` | `approval_required` | `DOM001` |
 | `THM084` | A commit requires every browser script to pass | `inherit` | `approval_required` | `DOM001` |
 | `THM085` | Create commands check their links first | `inherit` | `approval_required` | `DOM001` |
 
-## Approval Requests: APR-115 to APR-091
+## Approval Requests: APR-116 to APR-092
 
 | ID | Category | Status | Title |
 |---|---|---|---|
+| `APR-116` | `agent_decision_request` | `approved` | [Suggestion/dx] Feature workflow tells agents to run a removed command |
 | `APR-115` | `high_impact_action` | `approved` | Delete theorem P001: The review of a change shows every entry exactly once |
 | `APR-114` | `spec_modification` | `approved` | Remove binding B099 (groundcontrol.dashboard.components.diff_viewer.render_approval_diff) from S005 |
 | `APR-113` | `agent_decision_request` | `approved` | [Suggestion/dx] Distinguish complexity and traceability diagnostics |
@@ -241,12 +243,12 @@ summary: Protected specifications, inherited policies, and HITL approval history
 | `APR-094` | `spec_modification` | `approved` | Review requirement changes: spec S044: Multimedia Todos, plan publication and agent retrieval |
 | `APR-093` | `agent_decision_request` | `approved` | [Suggestion/dx] Reject unknown top-level keys in spec node update patches |
 | `APR-092` | `spec_modification` | `approved` | Review requirement changes: contract S054: Project Flows: Multi-Scale Diagrams, Live Sync Drift, Versioning, and HITL Governance |
-| `APR-091` | `spec_modification` | `approved` | Review requirement changes: contract S054: Project Flows: Multi-Scale Diagrams, Live Sync Drift, Versioning, and HITL Governance |
 
-## Approval Requests: APR-090 to APR-066
+## Approval Requests: APR-091 to APR-067
 
 | ID | Category | Status | Title |
 |---|---|---|---|
+| `APR-091` | `spec_modification` | `approved` | Review requirement changes: contract S054: Project Flows: Multi-Scale Diagrams, Live Sync Drift, Versioning, and HITL Governance |
 | `APR-090` | `spec_modification` | `approved` | Delete theorem P001: Growing the flow table keeps order and loaded flows without duplicates |
 | `APR-089` | `spec_modification` | `approved` | Review requirement changes: contract S054: Project Flows: Multi-Scale Diagrams, Live Sync Drift, Versioning, and HITL Governance |
 | `APR-088` | `agent_decision_request` | `approved` | [Suggestion/dx] Mix soft color tokens in a hue-safe color space |
@@ -271,12 +273,12 @@ summary: Protected specifications, inherited policies, and HITL approval history
 | `APR-069` | `spec_modification` | `approved` | Remove binding B241 (groundcontrol.cli.commands.workflow.workflow_schedule) from S035 |
 | `APR-068` | `spec_modification` | `approved` | Remove binding B239 (groundcontrol.cli.commands.workflow.workflow_change) from S034 |
 | `APR-067` | `spec_modification` | `approved` | Remove binding B193 (groundcontrol.cli.commands.workflow.workflow_tasks) from S025 |
-| `APR-066` | `spec_modification` | `approved` | Remove binding B074 (groundcontrol.cli.commands.workflow.workflow_resume) from S013 |
 
-## Approval Requests: APR-065 to APR-041
+## Approval Requests: APR-066 to APR-042
 
 | ID | Category | Status | Title |
 |---|---|---|---|
+| `APR-066` | `spec_modification` | `approved` | Remove binding B074 (groundcontrol.cli.commands.workflow.workflow_resume) from S013 |
 | `APR-065` | `spec_modification` | `approved` | Remove binding B073 (groundcontrol.cli.commands.workflow.workflow_cancel) from S013 |
 | `APR-064` | `spec_modification` | `approved` | Remove binding B072 (groundcontrol.cli.commands.workflow.workflow_back) from S013 |
 | `APR-063` | `spec_modification` | `approved` | Remove binding B071 (groundcontrol.cli.commands.workflow.workflow_status) from S013 |
@@ -301,12 +303,12 @@ summary: Protected specifications, inherited policies, and HITL approval history
 | `APR-044` | `spec_modification` | `approved` | Review requirement changes: spec S007: Optional NiceGUI Frontend Dashboard |
 | `APR-043` | `workflow_human_gate` | `approved` | Workflow gate: TSK-046 (push_approval -> push) |
 | `APR-042` | `agent_decision_request` | `approved` | [Suggestion/dx] Avoid drawer JavaScript timeout during rapid route navigation |
-| `APR-041` | `agent_decision_request` | `rejected` | [Suggestion/dx] Keep approved but unimplemented suggestions out of active grounding gates |
 
-## Approval Requests: APR-040 to APR-016
+## Approval Requests: APR-041 to APR-017
 
 | ID | Category | Status | Title |
 |---|---|---|---|
+| `APR-041` | `agent_decision_request` | `rejected` | [Suggestion/dx] Keep approved but unimplemented suggestions out of active grounding gates |
 | `APR-040` | `spec_modification` | `approved` | Review requirement changes: spec S007: Optional NiceGUI Frontend Dashboard |
 | `APR-039` | `agent_decision_request` | `approved` | [Suggestion/dx] Make CLI JSON reliably UTF-8 on Windows |
 | `APR-038` | `agent_decision_request` | `approved` | [Suggestion/dx] Make transient wiki compilation failures easier to diagnose |
@@ -331,12 +333,12 @@ summary: Protected specifications, inherited policies, and HITL approval history
 | `APR-019` | `agent_decision_request` | `approved` | [Suggestion/testing] Require evidence for conformance results |
 | `APR-018` | `spec_modification` | `approved` | Batch update (22 specs): DEC001, DEC002, S029 |
 | `APR-017` | `agent_decision_request` | `approved` | [Suggestion/dx] Add --lean-theorem to spec formal create and add spec bindings remove |
-| `APR-016` | `formal_modification` | `approved` | Update theorem THM028: Non-Destructive Single-Command Init and Agent Skill Conflict Safety Theorem |
 
-## Approval Requests: APR-015 to APR-001
+## Approval Requests: APR-016 to APR-001
 
 | ID | Category | Status | Title |
 |---|---|---|---|
+| `APR-016` | `formal_modification` | `approved` | Update theorem THM028: Non-Destructive Single-Command Init and Agent Skill Conflict Safety Theorem |
 | `APR-015` | `spec_modification` | `approved` | Batch update (21 specs): S001, S002, S003 |
 | `APR-014` | `agent_decision_request` | `approved` | [Suggestion/workflow] Add spec workflow tasks subcommand to list active and historical tasks |
 | `APR-013` | `agent_decision_request` | `approved` | [Suggestion/cli] Disambiguate workflow task ID prefix (TSK-) from test node ID prefix (T) |

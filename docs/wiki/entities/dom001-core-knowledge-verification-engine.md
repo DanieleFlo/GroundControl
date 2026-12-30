@@ -72,6 +72,7 @@ Core Knowledge & Verification Engine
 - `parent_of` → [FM011 — GroundControl.Uniformity Formal Model](../entities/fm011-groundcontrol-uniformity-formal-model.md)
 - `parent_of` → [S066 — Create nothing when spec formal create fails on a link](../entities/s066-create-nothing-when-spec-formal-create-fails-on-a-link.md)
 - `parent_of` → [S070 — Distinguish complexity and traceability diagnostics](../entities/s070-distinguish-complexity-and-traceability-diagnostics.md)
+- `parent_of` → [S071 — Feature workflow tells agents to run a removed command](../entities/s071-feature-workflow-tells-agents-to-run-a-removed-command.md)
 
 ## Backlinks (Referenced By)
 

@@ -22,12 +22,12 @@ summary: End-to-end links from specifications to code bindings and formal artifa
 - L97-102 ~117 tok Invariant
 - L104-132 ~2694 tok Spec: S006 to S043
 - L134-162 ~2249 tok Spec: S044 to S069
-- L164-168 ~82 tok Spec: S070 to S070
-- L170-174 ~39 tok Test
-- L176-204 ~635 tok Theorem: THM001 to THM025
-- L206-234 ~642 tok Theorem: THM026 to THM051
-- L236-264 ~680 tok Theorem: THM052 to THM076
-- L266-285 ~388 tok Theorem: THM077 to THM092
+- L164-169 ~107 tok Spec: S070 to S071
+- L171-175 ~39 tok Test
+- L177-205 ~635 tok Theorem: THM001 to THM025
+- L207-235 ~642 tok Theorem: THM026 to THM051
+- L237-265 ~680 tok Theorem: THM052 to THM076
+- L267-286 ~388 tok Theorem: THM077 to THM092
 
 ## Decision
 
@@ -161,11 +161,12 @@ summary: End-to-end links from specifications to code bindings and formal artifa
 | `S068` Report custom Lean axioms and ignore sorry in comments | `approval_required` | `lean_code` (resolved), `scan_lean_files` (resolved) | THM089 |
 | `S069` Gate the removal of a parent_of edge below a protected specification | `approval_required` | `SpecificationService.remove_edge` (resolved) | THM088 |
 
-## Spec: S070 to S070
+## Spec: S070 to S071
 
 | Spec | Policy | Code Bindings | Formal Refs |
 |---|---|---|---|
 | `S070` Distinguish complexity and traceability diagnostics | `approval_required` | `groundcontrol.services.complexity.measure_files` (resolved), `groundcontrol.services.compiler.SpecCompiler._check_todo_traceability` (resolved) | THM091 |
+| `S071` Feature workflow tells agents to run a removed command | `approval_required` | - | THM050 |
 
 ## Test
 
