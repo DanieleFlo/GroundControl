@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from typing import Any
 
 from nicegui import ui
@@ -11,7 +12,9 @@ from groundcontrol.config.conventions import ActionKind
 from groundcontrol.dashboard.actions import action_button
 from groundcontrol.dashboard.components.diff_viewer import render_approval_diff
 from groundcontrol.dashboard.layout import (
+    ShownParts,
     app_shell,
+    list_item,
     loading_page,
     render_pagination_bar,
     status_badge,
@@ -27,11 +30,16 @@ def _render_approval_detail(
     req: ApprovalRequest,
     *,
     read_only: bool,
-    on_resolved: Any,
+    on_resolved: Callable[[str], None],
+    on_failed: Callable[[], None],
 ) -> None:
     ctx = get_context()
     eng = ctx.engine()
-    freshness = eng.approvals.check_freshness(req.id) if req.status == ApprovalStatus.pending else {"fresh": True, "conflicts": []}
+    freshness = (
+        eng.approvals.check_freshness(req.id, record=not read_only)
+        if req.status == ApprovalStatus.pending
+        else {"fresh": True, "conflicts": []}
+    )
     # Reload in case check_freshness marked it stale
     req = eng.approvals.get_request(req.id) or req
 
@@ -103,7 +111,7 @@ def _render_approval_detail(
         with ui.card().classes("gc-card p-4 w-full"):
             with ui.row().classes("items-center justify-between w-full mb-2"):
                 ui.label("Impact Analysis").classes("text-sm font-bold gc-heading")
-            with ui.grid(columns=3).classes("w-full gap-3"):
+            with ui.element("div").classes("gc-panel-grid"):
                 with ui.column().classes("gap-1"):
                     ui.label("Direct Impact").classes("text-[11px] font-bold uppercase gc-muted")
                     ui.label(", ".join(req.impact.direct) or "None").classes("text-xs font-mono gc-heading")
@@ -148,55 +156,56 @@ def _render_approval_detail(
                     placeholder="Provide context or guidance for the agent...",
                 ).props("outlined dense rows=2").classes("w-full")
 
-                def do_approve() -> None:
+                def decide(change: Callable[[], object], done: str, tone: str) -> None:
                     if read_only:
                         ui.notify("Dashboard is in read-only mode.", type="warning")
                         return
                     try:
-                        ctx.engine().approvals.approve(
+                        change()
+                    except ApprovalError as exc:
+                        ui.notify(f"{req.id} was not changed ({exc.code}): {exc.message}", type="negative")
+                        # Stay on this request, so that the reason and the note remain in view.
+                        on_failed()
+                        return
+                    ui.notify(done, type=tone)
+                    on_resolved(req.id)
+
+                def do_approve() -> None:
+                    decide(
+                        lambda: ctx.engine().approvals.approve(
                             req.id,
                             note=note_input.value or "",
                             selected_option=selected_option_state["value"],
-                        )
-                        ui.notify(f"Approved and applied {req.id}.", type="positive")
-                        on_resolved(req.id)
-                    except ApprovalError as exc:
-                        ui.notify(f"Approval failed ({exc.code}): {exc.message}", type="negative")
-                        on_resolved(req.id)
+                        ),
+                        f"Approved and applied {req.id}.",
+                        "positive",
+                    )
 
                 def do_request_changes() -> None:
-                    if read_only:
-                        ui.notify("Dashboard is in read-only mode.", type="warning")
-                        return
-                    try:
-                        ctx.engine().approvals.request_changes(
+                    decide(
+                        lambda: ctx.engine().approvals.request_changes(
                             req.id, feedback=note_input.value or "Please revise the proposal."
-                        )
-                        ui.notify(f"Requested changes on {req.id}.", type="info")
-                        on_resolved(req.id)
-                    except ApprovalError as exc:
-                        ui.notify(exc.message, type="negative")
+                        ),
+                        f"Requested changes on {req.id}.",
+                        "info",
+                    )
 
                 def do_reject() -> None:
-                    if read_only:
-                        ui.notify("Dashboard is in read-only mode.", type="warning")
-                        return
-                    try:
-                        ctx.engine().approvals.reject(
+                    decide(
+                        lambda: ctx.engine().approvals.reject(
                             req.id, reason=note_input.value or "Rejected by user."
-                        )
-                        ui.notify(f"Rejected {req.id}.", type="warning")
-                        on_resolved(req.id)
-                    except ApprovalError as exc:
-                        ui.notify(exc.message, type="negative")
+                        ),
+                        f"Rejected {req.id}.",
+                        "warning",
+                    )
 
                 with ui.row().classes("items-center justify-end gap-2 w-full mt-3"):
-                    for kind, label, decide in (
+                    for kind, label, on_click in (
                         (ActionKind.reject, "Reject", do_reject),
                         (ActionKind.revise, "Request Changes", do_request_changes),
                         (ActionKind.approve, "Approve & Apply", do_approve),
                     ):
-                        action_button(kind, decide, label=label, read_only=read_only)
+                        action_button(kind, on_click, label=label, read_only=read_only)
 
 
 def _approvals_view(selected_id: str | None = None) -> None:
@@ -206,8 +215,8 @@ def _approvals_view(selected_id: str | None = None) -> None:
         "category": "all",
         "selected": selected_id,
         "page": 1,
-        "detail_sig": None,
     }
+    shown = ShownParts()
 
     list_container: ui.column | None = None
     detail_container: ui.column | None = None
@@ -248,9 +257,9 @@ def _approvals_view(selected_id: str | None = None) -> None:
 
         filtered_ids = {r.id for r in filtered}
         if state["tab"] != "notifications":
-            if state["selected"] not in filtered_ids and (
-                select_id is None or eng.approvals.get_request(select_id) is None
-            ):
+            # A live refresh never moves the reader to another request, which could be approved by mistake.
+            keep = select_id is not None or (live_sync and state["selected"] is not None)
+            if not keep and state["selected"] not in filtered_ids:
                 state["selected"] = filtered[0].id if filtered else None
 
         if list_container is not None:
@@ -311,41 +320,37 @@ def _approvals_view(selected_id: str | None = None) -> None:
                     )
                     state["page"] = cur_p
                     for item in page_items:
-                        is_sel = item.id == state["selected"]
-                        cls = "w-full p-3 cursor-pointer " + (
-                            "gc-list-item-active" if is_sel else "gc-list-item"
-                        )
-                        with ui.column().classes(cls).on(
-                            "click", lambda _, aid=item.id: refresh_all(aid)
-                        ):
+                        selected = item.id == state["selected"]
+                        with list_item(item.id, refresh_all, selected=selected, classes="p-3"):
                             with ui.row().classes("items-center justify-between w-full"):
                                 ui.label(item.id).classes("text-xs font-mono font-bold gc-text-primary")
                                 status_badge(item.status.value)
                             ui.label(item.title).classes("text-xs font-semibold gc-heading mt-1")
                             with ui.row().classes("items-center justify-between w-full mt-1"):
                                 ui.label(item.category.value).classes("text-[10px] gc-muted")
-                                ui.label(item.created_at[:16].replace("T", " ")).classes(
+                                ui.label(f"{item.created_at[:16].replace('T', ' ')} UTC").classes(
                                     "text-[10px] font-mono gc-muted"
                                 )
 
         if detail_container is not None:
             target_req = eng.approvals.get_request(state["selected"]) if state["selected"] else None
-            new_sig = (
+            # Preserve active review notes while the selected request is unchanged.
+            if not shown.changed(
+                "detail",
                 (
-                    target_req.id,
-                    target_req.status.value,
-                    target_req.resolution.decision.value if target_req.resolution else None,
-                )
-                if target_req is not None
-                else None
-            )
-            # Non-destructive live sync: preserve active review notes when selected item is unchanged
-            if live_sync and new_sig == state["detail_sig"]:
+                    state["selected"],
+                    target_req and target_req.status,
+                    target_req and target_req.resolution,
+                ),
+            ):
                 return
-            state["detail_sig"] = new_sig
             detail_container.clear()
             with detail_container:
-                if target_req is None:
+                if target_req is None and state["selected"]:
+                    ui.label(f"Approval request '{state['selected']}' not found.").classes(
+                        "text-sm gc-text-danger font-semibold"
+                    )
+                elif target_req is None:
                     with ui.card().classes("gc-card p-8 w-full items-center text-center"):
                         ui.icon("verified_user", size="42px").classes("gc-muted")
                         ui.label("Select an approval request to inspect its Before/After diff.").classes(
@@ -356,6 +361,7 @@ def _approvals_view(selected_id: str | None = None) -> None:
                         target_req,
                         read_only=ctx.read_only,
                         on_resolved=handle_resolved,
+                        on_failed=lambda: refresh_all(live_sync=True),
                     )
 
     with app_shell(

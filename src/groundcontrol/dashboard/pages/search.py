@@ -24,7 +24,7 @@ def _route_for_result(item: dict, *, docs_dir: str = "docs") -> str:
     if et == "instruction":
         return "/instructions"
     if et == "workflow":
-        return "/workflows"
+        return f"/workflows/{eid}"
     if et == "task":
         return f"/tasks/{eid}"
     if et == "todo":
@@ -128,7 +128,7 @@ def register_search_page() -> None:
                         },
                         value="all",
                     ).props("dense outlined").classes("w-48 text-xs")
-                    state_sel = ui.select(["any", "new", "planned", "completed"], value="any", label="Todo state")
+                    state_sel = ui.select(["any", "new", "planned", "failed", "completed"], value="any", label="Todo state")
                     state_sel.bind_visibility_from(et_sel, "value", backward=lambda v: v == "todo")
                     pol_sel = ui.select(
                         {

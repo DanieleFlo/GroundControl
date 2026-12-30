@@ -102,6 +102,12 @@
     .gc-split-view {
       flex-direction: column;
     }
+
+    /* The panes stack, so their desktop widths would push the page wider than the screen. */
+    .gc-split-view > * {
+      inline-size: 100% !important;
+      min-inline-size: 0;
+    }
   }
 
   @container main (max-width: 560px) {

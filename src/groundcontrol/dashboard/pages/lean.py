@@ -7,7 +7,13 @@ from typing import Any
 
 from nicegui import ui
 
-from groundcontrol.dashboard.layout import app_shell, loading_page, status_badge
+from groundcontrol.dashboard.layout import (
+    ShownParts,
+    app_shell,
+    list_item,
+    loading_page,
+    status_badge,
+)
 from groundcontrol.dashboard.state import get_context
 from groundcontrol.ir.models import NodeKind, SpecNode
 
@@ -27,8 +33,7 @@ def _render_formal_item(
     grole: str,
     on_select: Any,
 ) -> None:
-    cls = "w-full p-2.5 cursor-pointer " + ("gc-list-item-active" if is_selected else "gc-list-item")
-    with ui.column().classes(cls).on("click", lambda _, nid=node.id: on_select(nid)):
+    with list_item(node.id, on_select, selected=is_selected):
         with ui.row().classes("items-center justify-between w-full gap-1"):
             ui.label(node.id).classes("text-xs font-mono font-bold gc-text-primary")
             with ui.row().classes("gap-1 items-center"):
@@ -97,7 +102,7 @@ def _render_formal_detail(detail: dict[str, Any], *, on_select: Any) -> None:
         # 3. Traceability & Connections Card
         with ui.card().classes("gc-card p-4 w-full"):
             ui.label("Traceability & Connections").classes("text-sm font-bold gc-heading mb-2")
-            with ui.grid(columns=3).classes("w-full gap-3"):
+            with ui.element("div").classes("gc-panel-grid"):
                 # Column A: Imports / Upstream Dependencies
                 with ui.column().classes("gc-card-subtle p-3 gap-1.5"):
                     ui.label(f"Imports / Depends On ({len(detail['depends_on'])})").classes(
@@ -232,6 +237,8 @@ def _lean_view(selected_id: str | None = None) -> None:
             left = ui.column().classes("w-80 shrink-0 gap-2 gc-master-pane")
             right = ui.column().classes("flex-1 min-w-0")
 
+        shown = ShownParts()
+
         def redraw(sel: str | None = None) -> None:
             if sel:
                 state["selected"] = sel
@@ -313,6 +320,14 @@ def _lean_view(selected_id: str | None = None) -> None:
                     continue
                 filtered.append(n)
 
+            roles = {n.id: grounding_nodes.get(n.id, {}).get("role", "ungrounded") for n in filtered}
+            if shown.changed("list", (filtered, roles, len(formal_nodes), state["selected"], q)):
+                redraw_list(filtered, roles, len(formal_nodes))
+            detail = eng.get_formal_artifact(str(state["selected"]))
+            if shown.changed("detail", (state["selected"], detail)):
+                redraw_detail(detail)
+
+        def redraw_list(filtered: list[SpecNode], roles: dict[str, str], total: int) -> None:
             # Group by Lean module (`GroundControl.Core`, `GroundControl.Graph`, ...)
             groups: dict[str, list[SpecNode]] = defaultdict(list)
             for n in filtered:
@@ -326,7 +341,7 @@ def _lean_view(selected_id: str | None = None) -> None:
                     )
                 else:
                     ui.label(
-                        f"Showing {len(filtered)} of {len(formal_nodes)} artifact(s) across "
+                        f"Showing {len(filtered)} of {total} artifact(s) across "
                         f"{len(groups)} module(s)"
                     ).classes("text-[11px] font-mono gc-muted px-1")
                     for mod_name, items in groups.items():
@@ -334,7 +349,7 @@ def _lean_view(selected_id: str | None = None) -> None:
                         theorems = [x for x in items if x.kind == NodeKind.theorem]
                         ordered = models + theorems
                         contains_selected = any(x.id == state["selected"] for x in ordered)
-                        should_open = contains_selected or bool(q) or len(groups) <= 2
+                        should_open = contains_selected or bool(state["search"]) or len(groups) <= 2
                         header = f"{mod_name} ({len(ordered)})"
                         with ui.expansion(header, value=should_open).classes(
                             "w-full gc-expansion"
@@ -344,12 +359,12 @@ def _lean_view(selected_id: str | None = None) -> None:
                                     _render_formal_item(
                                         item,
                                         is_selected=item.id == state["selected"],
-                                        grole=grounding_nodes.get(item.id, {}).get("role", "ungrounded"),
+                                        grole=roles[item.id],
                                         on_select=redraw,
                                     )
 
+        def redraw_detail(detail: dict[str, Any] | None) -> None:
             right.clear()
-            detail = eng.get_formal_artifact(str(state["selected"]))
             with right:
                 if detail is None:
                     with ui.card().classes("gc-card p-6 w-full"):

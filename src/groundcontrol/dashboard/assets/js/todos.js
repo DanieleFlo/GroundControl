@@ -79,7 +79,7 @@ export default {
   </div>
   <div v-if="error" role="alert" class="td-alert">{{error}}
     <action-button kind="retry" v-if="failed" label="Retry upload" @click="retry"/>
-    <action-button kind="cancel" label="Dismiss" @click="error=priorityError=''"/>
+    <action-button kind="cancel" label="Dismiss" @click="error=actionError='';failed=null"/>
   </div>
   <template v-if="!todoid">
     <div class="td-row">
@@ -386,7 +386,7 @@ export default {
                 </div>
                 <div class="td-row td-task-controls">
                   <select v-if="!locked" :aria-label="'Status for ' + task.id" :value="task.status"
-                    @change="changeTaskStatus(task.id, $event.target.value)">
+                    @change="changeTaskStatus(task, $event.target)">
                     <option v-for="[val,name] in taskStatuses" :value="val">{{name}}</option>
                   </select>
                   <span v-else class="td-status-pill" :class="'is-' + task.status">{{statusLabel(task.status)}}</span>
@@ -404,7 +404,7 @@ export default {
                 <small class="td-section-label">Subtasks ({{taskMetric(task.id).done_subtasks}}/{{taskMetric(task.id).total_subtasks}})</small>
                 <label v-for="sub in task.subtasks" :key="sub.id" class="td-subtask-row" :class="{'is-done': sub.done}">
                   <input type="checkbox" :checked="sub.done" :disabled="locked"
-                    @change="toggleSubtask(sub.id, $event.target.checked)">
+                    @change="toggleSubtask(sub, $event.target)">
                   <code>{{sub.id}}</code>
                   <span class="td-fill">{{sub.title}}</span>
                 </label>
@@ -574,7 +574,8 @@ export default {
       priorities: PRIORITIES,
       priorityFilters: PRIORITY_FILTERS,
       priority: "",
-      priorityError: "",
+      actionError: "", // Kept until dismissed: a list refresh clears only its own errors.
+      pollError: "",
       pointerPriority: "", // Row whose select is used by mouse: browsers report its focus as visible.
       notice: "",
       title: "",
@@ -694,7 +695,8 @@ export default {
   async mounted() {
     this.queue = Promise.resolve();
     this.leave = (e) => {
-      if (this.pending.size || this.busy || this.$refs.editor?.isOpen) {
+      // The list page has nothing to lose: there `busy` only means that rows are loading.
+      if (this.pending.size || (this.todoid && this.busy) || this.$refs.editor?.isOpen) {
         e.preventDefault();
         e.returnValue = "";
       }
@@ -890,7 +892,7 @@ export default {
         if (!result.items.length && offset) return await this.load(Math.max(0, offset - 50), submitted);
         this.result = result;
         this.offset = offset;
-        this.error = this.priorityError;
+        this.error = this.actionError;
         this.lastQuery = args.query;
         this.searched = submitted;
         history.replaceState(
@@ -918,7 +920,7 @@ export default {
       // After a mouse choice focus is not restored, so the select fades out with the row.
       const keepFocus = this.pointerPriority !== row.id;
       row.priority = level;
-      this.priorityError = this.notice = "";
+      this.actionError = this.notice = "";
       this.sequence = (this.sequence || 0) + 1; // Ignore lists requested before this change.
       if (keepFocus) this.$nextTick(() => this.keepPriorityFocus(row.id));
       const saved = await this.enqueue(() =>
@@ -928,7 +930,7 @@ export default {
         await this.load(this.offset);
       } else {
         row.priority = previous;
-        this.priorityError = this.error;
+        this.actionError = this.error;
       }
       await this.$nextTick();
       if (keepFocus) this.keepPriorityFocus(row.id);
@@ -950,7 +952,7 @@ export default {
         location.assign("/todos/" + data.id);
       } catch (e) {
         this.$refs.create.close();
-        this.error = e.message;
+        this.error = this.actionError = e.message;
         this.busy = false;
       }
     },
@@ -962,8 +964,12 @@ export default {
       }
       try {
         const latest = await this.api("show");
+        if (this.error === this.pollError) this.error = "";
+        this.pollError = "";
         if (!this.busy && latest.revision > this.todo.revision) {
-          if (!this.pending.size && !this.editing && !this.editingPlan) {
+          // Without a plan the editor is always open, so only `pending` tells of unsaved work.
+          const planOpen = this.editingPlan && !!this.todo.plan;
+          if (!this.pending.size && !this.editing && !planOpen) {
             this.todo = latest;
             this.initForm();
             this.remote = null;
@@ -972,7 +978,7 @@ export default {
           }
         }
       } catch (e) {
-        this.error = e.message;
+        if (!this.error) this.error = this.pollError = e.message;
       }
     },
     initForm() {
@@ -1077,11 +1083,14 @@ export default {
     async publishPlan() {
       if (await this.act("publish", { plan: this.planData() })) this.editingPlan = false;
     },
-    changeTaskStatus(taskId, status) {
-      return this.act("task_status", { task_id: taskId, status });
+    /* A rejected change re-renders nothing, so put the control back to the saved value. */
+    async changeTaskStatus(task, select) {
+      const status = select.value;
+      if (!(await this.act("task_status", { task_id: task.id, status }))) select.value = task.status;
     },
-    toggleSubtask(subtaskId, done) {
-      return this.act("subtask_toggle", { subtask_id: subtaskId, done });
+    async toggleSubtask(sub, checkbox) {
+      const done = checkbox.checked;
+      if (!(await this.act("subtask_toggle", { subtask_id: sub.id, done }))) checkbox.checked = !done;
     },
     async reload() {
       this.todo = await this.api("show");
@@ -1140,6 +1149,7 @@ export default {
         Object.assign(data, { title: local.title, blocks: local.blocks });
       this.todo = data;
       this.error = "";
+      this.failed = null;
       this.status = this.pending.size ? "Unsaved" : "Saved";
     },
     enqueue(fn) {
@@ -1179,7 +1189,9 @@ export default {
     },
     async back() {
       if (await this.flush()) {
-        if (document.referrer.startsWith(location.origin + "/todos?")) history.back();
+        // A link opened in a new tab has the list as referrer but no page to go back to.
+        const fromList = document.referrer.startsWith(location.origin + "/todos?");
+        if (fromList && history.length > 1) history.back();
         else location.assign("/todos");
       }
     },
@@ -1385,7 +1397,6 @@ export default {
             else this.todo.blocks.push(changed);
           }
           this.commit(data);
-          this.failed = null;
         } catch (e) {
           this.failed = { file, replace, operation, layers };
           throw e;

@@ -235,7 +235,7 @@ def test_dashboard_assets_helpers_and_runner(tmp_path: Path, monkeypatch: pytest
     assert _route_for_result({"entity_type": "node", "id": "L1", "kind": "formal_model"}) == "/lean/L1"
     assert _route_for_result({"entity_type": "node", "id": "S1", "kind": "spec"}) == "/specs/S1"
     assert _route_for_result({"entity_type": "instruction", "id": "I1"}) == "/instructions"
-    assert _route_for_result({"entity_type": "workflow", "id": "W1"}) == "/workflows"
+    assert _route_for_result({"entity_type": "workflow", "id": "W1"}) == "/workflows/W1"
     assert _route_for_result({"entity_type": "task", "id": "T1"}) == "/tasks/T1"
     assert _route_for_result({"entity_type": "document", "id": "D1"}) == "/docs"
     assert _route_for_result({"entity_type": "other", "id": "X1"}) == "/"
@@ -603,6 +603,7 @@ def test_dashboard_rich_interactions_all_pages(tmp_path: Path, monkeypatch: pyte
             # 11. Documentation & LLM Wiki Explorer + Report Generator
             await user.open("/docs")
             click_button("Generate Docs & AGENTS.md")
+            await user.should_see("and AGENTS.md for snapshot", retries=50)
             click_button("Lint Wiki")
             with user.client:
                 clicked_wiki = False

@@ -8,12 +8,15 @@ from nicegui import ui
 from groundcontrol.config.conventions import ActionKind
 from groundcontrol.dashboard.actions import action_button
 from groundcontrol.dashboard.layout import (
+    ShownParts,
     app_shell,
+    list_item,
     loading_page,
     render_pagination_bar,
     status_badge,
 )
 from groundcontrol.dashboard.state import get_context
+from groundcontrol.ir.models import RunRecord
 
 _RUNS_PAGE_SIZE = 12
 
@@ -124,6 +127,8 @@ def _verification_view(selected_run_id: str | None = None) -> None:
                     )
                     state["selected"] = rec.id
                     redraw()
+                except Exception as exc:
+                    ui.notify(f"Verification could not finish: {exc}", type="negative")
                 finally:
                     run_status_label.set_text("")
                     run_btn.enable()
@@ -141,22 +146,46 @@ def _verification_view(selected_run_id: str | None = None) -> None:
             left = ui.column().classes("w-80 shrink-0 gap-2 gc-master-pane")
             right = ui.column().classes("flex-1 min-w-0")
 
+        shown = ShownParts()
+
         def redraw(sel: str | None = None) -> None:
             if sel:
                 state["selected"] = sel
-            eng = ctx.engine()
-            runs = eng.list_runs()
+            runs = ctx.engine().list_runs()
+            target = state["selected"] or (runs[0].id if runs else None)
+            if shown.changed("chart", runs[:20]):
+                redraw_chart(runs)
+            if shown.changed("list", (runs, state["page"], target)):
+                redraw_list(runs, target)
+            if shown.changed("detail", (target, next((r for r in runs if r.id == target), None))):
+                redraw_detail(target)
 
+        def redraw_chart(runs: list[RunRecord]) -> None:
             chart_box.clear()
             with chart_box:
                 if runs:
                     ordered = list(reversed(runs[:20]))
+                    # The chart is a canvas, which cannot read the CSS tokens of the theme.
+                    dark = ui.context.client.storage["gc_theme"].value
+                    ink, line = ("#c3c8d2", "#3a4150") if dark else ("#4b5563", "#d5d9e0")
                     with ui.card().classes("gc-card p-3 w-full"):
                         ui.echart(
                             {
                                 "tooltip": {"trigger": "axis"},
-                                "xAxis": {"type": "category", "data": [r.id for r in ordered]},
-                                "yAxis": {"type": "value", "name": "Duration (s)"},
+                                "textStyle": {"color": ink},
+                                "grid": {"top": 36, "bottom": 28, "left": 44, "right": 12},
+                                "xAxis": {
+                                    "type": "category",
+                                    "data": [r.id for r in ordered],
+                                    "axisLabel": {"color": ink},
+                                },
+                                "yAxis": {
+                                    "type": "value",
+                                    "name": "Duration (s)",
+                                    "nameTextStyle": {"color": ink},
+                                    "axisLabel": {"color": ink},
+                                    "splitLine": {"lineStyle": {"color": line}},
+                                },
                                 "series": [
                                     {
                                         "type": "bar",
@@ -172,6 +201,7 @@ def _verification_view(selected_run_id: str | None = None) -> None:
                             }
                         ).classes("w-full h-44")
 
+        def redraw_list(runs: list[RunRecord], target: str | None) -> None:
             left.clear()
             with left:
                 if not runs:
@@ -186,11 +216,7 @@ def _verification_view(selected_run_id: str | None = None) -> None:
                     )
                     state["page"] = cur_page
                     for r in page_runs:
-                        is_sel = r.id == (state["selected"] or runs[0].id)
-                        cls = "w-full p-3 cursor-pointer " + (
-                            "gc-list-item-active" if is_sel else "gc-list-item"
-                        )
-                        with ui.column().classes(cls).on("click", lambda _, rid=r.id: redraw(rid)):
+                        with list_item(r.id, redraw, selected=r.id == target, classes="p-3"):
                             with ui.row().classes("items-center justify-between w-full"):
                                 ui.label(r.id).classes("text-xs font-mono font-bold gc-text-primary")
                                 status_badge("passed" if r.ok else "failed")
@@ -202,8 +228,8 @@ def _verification_view(selected_run_id: str | None = None) -> None:
                                 f"Diags: {len(r.diagnostics)}"
                             ).classes("text-[10px] gc-muted")
 
+        def redraw_detail(target: str | None) -> None:
             right.clear()
-            target = state["selected"] or (runs[0].id if runs else None)
             with right:
                 if target:
                     _render_run_detail(target)

@@ -213,7 +213,10 @@ const FlowBox = {
     <text v-if="descriptionLines.length" :y="descriptionY" text-anchor="middle" font-size="9.5" fill="var(--gc-fg-muted)">
       <tspan v-for="(line, i) in descriptionLines" :key="i" :x="centerX" :dy="i ? 12 : 0">{{ line }}</tspan>
     </text>
-    <g v-for="chip in chips" :key="chip.id" class="gc-flow-spec-chip" @click.stop="$emit('open-spec', chip.id)">
+    <g v-for="chip in chips" :key="chip.id" class="gc-flow-spec-chip"
+      role="button" tabindex="0" :aria-label="'Show specification ' + chip.id"
+      @click.stop="$emit('open-spec', chip.id)"
+      @keydown.enter.space.prevent="$emit('open-spec', chip.id)">
       <rect
         :x="chip.x" :y="chip.y" :width="chip.width" height="17" rx="4"
         :fill="chip.colors.fill" :stroke="chip.colors.stroke" stroke-width="1.2"
@@ -479,7 +482,7 @@ export default {
       if (this.detail) this.fitView(false);
     },
     async handleExternalRefresh() {
-      await this.loadList(this.selectedId, true);
+      await this.loadList("", true);
     },
     async rpc(payload) {
       const resp = await fetch("/gc-flow", {
@@ -491,8 +494,8 @@ export default {
         body: JSON.stringify(payload),
       });
       if (!resp.ok) {
-        const text = await resp.text();
-        throw Object.assign(new Error(text || `HTTP ${resp.status}`), { status: resp.status });
+        const { detail } = await resp.json().catch(() => ({}));
+        throw Object.assign(new Error(detail || `HTTP ${resp.status}`), { status: resp.status });
       }
       return await resp.json();
     },
@@ -547,6 +550,7 @@ export default {
       this.error = "";
       try {
         await this.fetchRows({ alsoLoad });
+        // Read the selection only now: the user may have changed it while the list was loading.
         await this.openFlow(preferredId || this.selectedId || this.firstFlowId(), silent);
       } catch (err) {
         this.error = String(err.message || err);
@@ -557,20 +561,31 @@ export default {
     async openFlow(id, silent) {
       this.selectedId = id;
       if (!id) {
-        this.detail = null;
-        this.layoutNodes = [];
-        this.layoutEdges = [];
+        this.clearDiagram();
         return;
       }
+      const { detail, selectedVersion, compareTo } = this;
+      const atLatest = detail && detail.id === id && selectedVersion === detail.current_version;
       try {
-        await this.loadDetail(id, this.selectedVersion, this.compareTo, silent);
+        // Who looks at the latest version keeps looking at the latest one after a publication.
+        const version = atLatest && compareTo === null ? null : selectedVersion;
+        await this.loadDetail(id, version, compareTo, silent);
       } catch (err) {
         // A flow that is unknown or was deleted elsewhere gives way to the first available one.
         const fallback = this.firstFlowId();
         if (err.status !== 422 || fallback === id) throw err;
         this.clearSelection();
+        this.showUrl(fallback);
         await this.openFlow(fallback, silent);
       }
+    },
+    clearDiagram() {
+      this.detail = null;
+      this.layoutNodes = [];
+      this.layoutEdges = [];
+    },
+    showUrl(id) {
+      window.history.replaceState(null, "", id ? `/flows/${id}` : "/flows");
     },
     async selectFlow(id) {
       if (id === this.selectedId && this.detail) return;
@@ -580,10 +595,16 @@ export default {
       this.activeSpec = null;
       this.hoveredNodeId = null;
       this.currentLevelIdx = 0;
-      if (typeof window !== "undefined" && window.history && window.history.replaceState) {
-        window.history.replaceState(null, "", `/flows/${id}`);
-      }
-      await this.reportErrors(() => this.loadDetail(id));
+      this.showUrl(id);
+      await this.reportErrors(async () => {
+        try {
+          await this.loadDetail(id);
+        } catch (err) {
+          // The previous diagram must not stay on screen under the new selection.
+          if (id === this.selectedId) this.clearDiagram();
+          throw err;
+        }
+      });
       this.$nextTick(() => this.fitView(true));
     },
     async loadDetail(id, version = null, compareTo = null, silent = false) {
@@ -616,7 +637,7 @@ export default {
     async toggleFavorite(id) {
       await this.reportErrors(async () => {
         const { favorite_flow_ids: favorites } = await this.rpc({ action: "toggle_favorite", id });
-        await this.loadList(this.selectedId, true, [id]);
+        await this.loadList("", true, [id]);
         await this.$nextTick();
         this.focusStar(id, favorites.includes(id));
       });
@@ -784,11 +805,12 @@ export default {
       if (this.$refs.deleteDialog) this.$refs.deleteDialog.close();
     },
     async confirmDelete() {
-      const id = this.selectedId;
+      const { id } = this.detail; // The flow named in the dialog.
       this.closeDeleteDialog();
       await this.reportErrors(async () => {
         await this.rpc({ action: "delete", id });
         this.clearSelection();
+        this.showUrl("");
         this.showToast(`Deleted ${id}`);
         await this.loadList();
         this.$nextTick(() => this.fitView(false));
@@ -929,7 +951,10 @@ export default {
     },
     formatDate(iso) {
       if (!iso) return "";
-      return String(iso).slice(0, 16).replace("T", " ");
+      const local = new Date(iso);
+      const pad = (value) => String(value).padStart(2, "0");
+      const day = [local.getFullYear(), pad(local.getMonth() + 1), pad(local.getDate())].join("-");
+      return `${day} ${pad(local.getHours())}:${pad(local.getMinutes())}`;
     },
     roundedEdgePath(points, radius = 10) {
       if (!points || points.length < 2) return "";
@@ -1367,7 +1392,7 @@ export default {
           @pointermove="onPan"
           @pointerup="endPan"
           @pointerleave="endPan"
-          role="img"
+          role="group"
           :aria-label="detail.title + ' logical diagram'"
         >
           <defs>

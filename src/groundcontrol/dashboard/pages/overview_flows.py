@@ -6,7 +6,7 @@ from nicegui import ui
 
 from groundcontrol.config.conventions import ActionKind
 from groundcontrol.dashboard.actions import action_button
-from groundcontrol.dashboard.layout import preview_heading
+from groundcontrol.dashboard.layout import local_time, preview_heading
 from groundcontrol.dashboard.state import get_context
 
 # Only a scroll position within one viewport of the end reaches the server.
@@ -14,10 +14,6 @@ _EMIT_NEAR_END = """(event) => {
   const el = event.target;
   if (el.scrollHeight - el.scrollTop - el.clientHeight <= el.clientHeight) emit();
 }"""
-
-
-def _short_date(iso_ts: str | None) -> str:
-    return iso_ts[:10] if iso_ts else ""
 
 
 def _render_row(item: dict) -> None:
@@ -31,14 +27,17 @@ def _render_row(item: dict) -> None:
             if item["is_favorite"]:
                 ui.label("★").classes("gc-overview-flows-star").props('aria-label="Favorite"')
             ui.label(item["id"]).classes("text-xs font-mono gc-muted")
-            ui.label(item["title"]).classes("font-medium gc-heading")
+            # The row reacts to the mouse only, so its title is also a link for the keyboard.
+            ui.link(item["title"], f"/flows/{item['id']}").classes("font-medium gc-heading no-underline").on(
+                "click", js_handler="(event) => event.stopPropagation()"
+            )
         with ui.element("td"):
             ui.label("OUT OF SYNC" if stale else "IN SYNC").classes(
                 "gc-flow-badge " + ("gc-flow-badge-stale" if stale else "gc-flow-badge-ok")
             )
         for timestamp in (item["created_at"], item["updated_at"]):
             with ui.element("td"):
-                ui.label(_short_date(timestamp)).classes("gc-muted gc-tabular")
+                ui.label(local_time(timestamp)[:10]).classes("gc-muted gc-tabular")
 
 
 def render_flows_overview(live) -> None:

@@ -10,14 +10,10 @@ from nicegui import ui
 
 from groundcontrol.config.conventions import ActionKind
 from groundcontrol.dashboard.actions import action_button
-from groundcontrol.dashboard.layout import app_shell, loading_page, status_badge
+from groundcontrol.dashboard.layout import app_shell, loading_page, local_time, status_badge
 from groundcontrol.dashboard.state import get_context
 
 _POSTPONE_DAYS = {"1 day": 1, "1 week": 7, "1 month": 30}
-
-
-def _local_time(iso: str) -> str:
-    return datetime.fromisoformat(iso).astimezone().strftime("%Y-%m-%d %H:%M")
 
 
 def _required(message: str) -> dict[str, Callable[[Any], bool]]:
@@ -69,7 +65,7 @@ def _render_timer(row: dict) -> None:
             )
         status_badge(row["state"])
         if row["state"] == "postponed":
-            ui.label(f"until {_local_time(row['postponed_until'])}").classes("text-xs gc-muted")
+            ui.label(f"until {local_time(row['postponed_until'])}").classes("text-xs gc-muted")
         for workflow in row["workflow_ids"]:
             ui.link(workflow, f"/workflows/{workflow}").classes("text-xs gc-link font-mono")
     with ui.element("div").classes("gc-audit-limits"):
@@ -256,7 +252,7 @@ def _render_changes(row: dict) -> None:
     if not row["changes"]:
         ui.label("None yet. Changes are counted when spec run passes.").classes("text-xs gc-muted")
     for entry in row["changes"]:
-        title = f"{_local_time(entry['at'])} · {entry['points']:g} points"
+        title = f"{local_time(entry['at'])} · {entry['points']:g} points"
         with ui.expansion(title).classes("w-full gc-expansion"):
             ui.link(f"View run {entry['run_id']}", f"/runs/{entry['run_id']}").classes("gc-link text-xs")
             for item in entry["items"]:
@@ -273,7 +269,7 @@ def _render_detail(row: dict, actions: _AuditActions) -> None:
         with ui.element("div").classes("gc-audit-main"):
             ui.label(row["title"]).classes("text-lg gc-heading gc-audit-title")
             _render_timer(row)
-            ui.label(f"Last reset {_local_time(row['reset_at'])}").classes("text-xs gc-muted")
+            ui.label(f"Last reset {local_time(row['reset_at'])}").classes("text-xs gc-muted")
         with ui.element("div").classes("gc-audit-actions"):
             actions.main_buttons(row)
             actions.button(ActionKind.edit, lambda: actions.open_form(row))
@@ -285,7 +281,7 @@ def _render_detail(row: dict, actions: _AuditActions) -> None:
             ui.label("History").classes("text-sm font-bold gc-heading mt-2")
             for item in row["activity"]:
                 note = f" · {item['note']}" if item["note"] else ""
-                ui.label(f"{_local_time(item['at'])} · {item['action']} by {item['actor']}{note}").classes(
+                ui.label(f"{local_time(item['at'])} · {item['action']} by {item['actor']}{note}").classes(
                     "text-xs gc-muted"
                 )
         with ui.card().classes("gc-card p-4"):

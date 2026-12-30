@@ -59,13 +59,6 @@
     --gc-badge-mutable-bg: oklch(42% 0.11 192);
     --gc-badge-mutable-fg: oklch(99% 0.004 192);
 
-    /* Quasar dark/light palette synchronization */
-    --q-primary: #3949ab;
-    --q-positive: #1b6e42;
-    --q-negative: #b71c1c;
-    --q-warning: #8c5000;
-    --q-info: #283593;
-
     --gc-radius-sm: 6px;
     --gc-radius-md: 10px;
     --gc-radius-lg: 14px;
@@ -131,12 +124,5 @@
     --gc-badge-protected-fg: oklch(15% 0.03 36);
     --gc-badge-mutable-bg: oklch(75% 0.13 192);
     --gc-badge-mutable-fg: oklch(14% 0.03 192);
-
-    /* Quasar dark palette synchronization */
-    --q-primary: #93a8ff;
-    --q-positive: #6ee7b7;
-    --q-negative: #fda4af;
-    --q-warning: #fcd34d;
-    --q-info: #93c5fd;
   }
 }

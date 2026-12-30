@@ -6,7 +6,7 @@ from groundcontrol.config.conventions import ActionKind
 from groundcontrol.config.locales import preferences as labels
 from groundcontrol.config.ui import preferences as ui_defaults
 from groundcontrol.dashboard.actions import action_button
-from groundcontrol.dashboard.layout import app_shell, loading_page, preview_heading
+from groundcontrol.dashboard.layout import ShownParts, app_shell, loading_page, preview_heading
 from groundcontrol.dashboard.state import get_context
 
 
@@ -124,9 +124,12 @@ def register_settings_page() -> None:
                             .classes("w-full")
                         )
             config_box = ui.column().classes("w-full gap-2")
+            shown = ShownParts()
 
             def refresh_config() -> None:
                 config = ctx.engine().get_config().model_dump(mode="json")
+                if not shown.changed("config", config):
+                    return
                 groups = {
                     "General & paths": (
                         "project_name",

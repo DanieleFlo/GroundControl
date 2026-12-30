@@ -7,6 +7,7 @@ from nicegui import ui
 from groundcontrol.config.conventions import ActionKind
 from groundcontrol.dashboard.actions import action_button
 from groundcontrol.dashboard.layout import (
+    ShownParts,
     app_shell,
     loading_page,
     status_badge,
@@ -41,6 +42,7 @@ def register_workflows_pages() -> None:
 
             selected_bp = {"wf_id": default_wf_id}
             blueprint_body: ui.column | None = None
+            shown = ShownParts()
             if init_workflows:
                 with ui.card().classes("gc-card p-4 w-full"):
                     with ui.row().classes("items-center justify-between w-full flex-wrap gap-2 mb-3"):
@@ -66,6 +68,8 @@ def register_workflows_pages() -> None:
                         workflows = eng.list_workflows()
                         wf_by_id = {w.id: w for w in workflows}
                         wf = wf_by_id.get(selected_bp["wf_id"]) or workflows[0]
+                        if not shown.changed("blueprint", wf):
+                            return
                         assert blueprint_body is not None
                         blueprint_body.clear()
                         with blueprint_body:
@@ -115,10 +119,16 @@ def register_workflows_pages() -> None:
 
         with app_shell("/workflows", f"Task {task_id}") as live:
             task_body = ui.column().classes("w-full gap-4")
+            shown = ShownParts()
 
             def redraw_task() -> None:
                 eng = ctx.engine()
                 task = eng.get_task(task_id)
+                wf = eng.workflows.get_workflow(task.workflow_id) if task else None
+                task_approvals = eng.approvals.list_requests(task_id=task_id) if task else []
+                todo_ids = eng.todos.backlinks(task_id)
+                if not shown.changed("task", (task, wf, task_approvals, todo_ids)):
+                    return
                 task_body.clear()
                 with task_body:
                     if task is None:
@@ -126,8 +136,6 @@ def register_workflows_pages() -> None:
                             "text-sm gc-text-danger font-semibold"
                         )
                         return
-                    wf = eng.workflows.get_workflow(task.workflow_id)
-                    task_approvals = eng.approvals.list_requests(task_id=task.id)
 
                     with ui.row().classes("items-center justify-between w-full"):
                         with ui.column().classes("gap-1"):
@@ -135,8 +143,8 @@ def register_workflows_pages() -> None:
                                 ui.badge(task.id, color="indigo").classes("font-mono text-xs")
                                 workflow_state_badge(task.state)
                             ui.label(task.goal).classes("text-2xl font-bold gc-heading")
-                            for todo_id in eng.todos.backlinks(task.id):
-                                ui.link(todo_id, f"/todos/{todo_id}")
+                            for todo_id in todo_ids:
+                                ui.link(todo_id, f"/todos/{todo_id}").classes("gc-link")
                             ui.label(
                                 f"Workflow: {task.workflow_id} (rev {task.workflow_revision}) • "
                                 f"Current stage: {task.stage} • Checkpoint #{task.checkpoint} • "
@@ -209,7 +217,7 @@ def register_workflows_pages() -> None:
                                             ui.badge(ev.gate_type.upper(), color="indigo").props(
                                                 "outline"
                                             ).classes("text-[10px]")
-                                            ui.label(ev.timestamp[:19].replace("T", " ")).classes(
+                                            ui.label(f"{ev.timestamp[:19].replace('T', ' ')} UTC").classes(
                                                 "text-[10px] font-mono gc-muted"
                                             )
 

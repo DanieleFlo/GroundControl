@@ -8,7 +8,7 @@ from groundcontrol.config.conventions import ActionKind
 from groundcontrol.config.ui.preferences import TASK_BATCH_SIZE
 from groundcontrol.dashboard.actions import action_button
 from groundcontrol.dashboard.components.progress_ring import render_progress_ring
-from groundcontrol.dashboard.layout import preview_heading
+from groundcontrol.dashboard.layout import local_time, preview_heading
 from groundcontrol.dashboard.state import get_context
 
 _SECTION_ORDER = (
@@ -55,17 +55,13 @@ def _todo_subtitle(item: dict) -> str:
     return " · ".join(parts)
 
 
-def _format_short_ts(iso_ts: str | None) -> str:
-    return iso_ts[:16].replace("T", " ") if iso_ts else ""
-
-
 def _todo_date_label(item: dict) -> str:
     """Return a concise state-appropriate timestamp string for an Overview Todo row."""
     state = item["state"]
     if state == "completed":
-        return f"Completed {_format_short_ts(item.get('completed_at') or item.get('updated_at'))}"
-    created = _format_short_ts(item.get("created_at") or item.get("updated_at"))
-    updated = _format_short_ts(item.get("updated_at") or item.get("created_at"))
+        return f"Completed {local_time(item.get('completed_at') or item.get('updated_at'))}"
+    created = local_time(item.get("created_at") or item.get("updated_at"))
+    updated = local_time(item.get("updated_at") or item.get("created_at"))
     if state == "new":
         if created != updated:
             return f"Created {created} · Updated {updated}"

@@ -8,6 +8,7 @@ from nicegui import ui
 
 from groundcontrol.dashboard.layout import (
     app_shell,
+    list_item,
     loading_page,
     render_pagination_bar,
     status_badge,
@@ -153,11 +154,7 @@ def _bindings_view(selected_id: str | None = None) -> None:
                 for b in page_items:
                     lock_entry = lock.entries.get(b.id)
                     verified_match = bool(lock_entry and lock_entry.ast_hash == b.ast_hash and b.ast_hash)
-                    is_sel = b.id == state["selected"]
-                    cls = "w-full p-2.5 cursor-pointer " + (
-                        "gc-list-item-active" if is_sel else "gc-list-item"
-                    )
-                    with ui.column().classes(cls).on("click", lambda _, bid=b.id: redraw(bid)):
+                    with list_item(b.id, redraw, selected=b.id == state["selected"]):
                         with ui.row().classes("items-center justify-between w-full"):
                             ui.label(f"{b.id} -> {b.spec_id}").classes(
                                 "text-xs font-mono font-bold gc-text-primary"

@@ -1,6 +1,4 @@
 @layer components {
-  /* NiceGUI sets a lighter Quasar primary on the body, too faint for the label of a focused field. */
-  .gc-cx-tools, .gc-cx-dialog { --q-primary: var(--gc-primary); }
   .gc-cx-dialog { inline-size: min(28rem, 92vw); }
   .gc-cx-limit {
     display: flex;

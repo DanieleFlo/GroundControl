@@ -8,11 +8,8 @@ const escapeHtml = (text) =>
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
 
-const safeUrl = (raw) => {
-  const trimmed = String(raw || "").trim();
-  if (/^(https?:|mailto:|\/|#)/i.test(trimmed)) return escapeHtml(trimmed);
-  return "";
-};
+/* The URL comes from text that is already escaped. */
+const safeUrl = (escaped) => (/^(https?:|mailto:|\/|#)/i.test(escaped) ? escaped : "");
 
 const PIN_LINK = /^#pin-([\w-]+)-(\d+)$/;
 
@@ -39,6 +36,15 @@ const renderPin = (label, blockId, number, pinExists) => {
   return `<a class="td-pin-ref" href="#pin-${blockId}-${number}" data-pin-block="${blockId}" data-pin-number="${number}">${dot}${label}</a>`;
 };
 
+/* As in CommonMark, marks next to a space and underscores inside a word are plain text. */
+const renderEmphasis = (text) =>
+  text
+    .replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>")
+    .replace(/(?<![\p{L}\p{N}_])__([^_\n]+)__(?![\p{L}\p{N}_])/gu, "<strong>$1</strong>")
+    .replace(/~~([^~\n]+)~~/g, "<del>$1</del>")
+    .replace(/(?<!\*)\*(?![\s*])([^*\n]+)(?<!\s)\*/g, "<em>$1</em>")
+    .replace(/(?<![\p{L}\p{N}_])_(?![\s_])([^_\n]+)(?<!\s)_(?![\p{L}\p{N}_])/gu, "<em>$1</em>");
+
 const renderInline = (raw, pinExists) => {
   const codes = [];
   const protect = (html) => {
@@ -54,15 +60,12 @@ const renderInline = (raw, pinExists) => {
     const href = safeUrl(url);
     if (!href) return label;
     const external = /^https?:/i.test(href) ? ' target="_blank" rel="noopener noreferrer"' : "";
-    return `<a href="${href}"${external}>${label}</a>`;
+    return protect(`<a href="${href}"${external}>${renderEmphasis(label)}</a>`);
   });
-  text = text
-    .replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>")
-    .replace(/__([^_\n]+)__/g, "<strong>$1</strong>")
-    .replace(/~~([^~\n]+)~~/g, "<del>$1</del>")
-    .replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<em>$2</em>")
-    .replace(/(^|[^_])_([^_\n]+)_/g, "$1<em>$2</em>");
-  return text.replace(/\u0000CODE(\d+)\u0000/g, (_, index) => codes[Number(index)]);
+  // A protected link may hold protected code in its label.
+  const restore = (html) =>
+    html.replace(/\u0000CODE(\d+)\u0000/g, (_, index) => restore(codes[Number(index)]));
+  return restore(renderEmphasis(text));
 };
 
 const splitRow = (line) =>

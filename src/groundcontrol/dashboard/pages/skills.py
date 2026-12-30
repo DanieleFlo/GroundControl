@@ -10,7 +10,7 @@ from nicegui import events, ui
 
 from groundcontrol.config.conventions import ActionKind
 from groundcontrol.dashboard.actions import action_button
-from groundcontrol.dashboard.layout import app_shell, loading_page
+from groundcontrol.dashboard.layout import ShownParts, app_shell, loading_page
 from groundcontrol.dashboard.state import get_context
 from groundcontrol.services.skill_import import (
     MAX_BYTES,
@@ -409,7 +409,7 @@ class _SkillBrowser:
     def __init__(self, target: str, name: str) -> None:
         self.ctx = get_context()
         self.selected = (target, name)
-        self.shown: dict[str, Any] = {}
+        self.shown = ShownParts()
 
     def build(self) -> None:
         self.actions = _SkillActions(self.refresh, self.select, ui.element("div").classes("hidden"))
@@ -445,13 +445,6 @@ class _SkillBrowser:
         ui.run_javascript("window.scrollTo(0, 0)")
         self.refresh()
 
-    def _changed(self, part: str, state: object) -> bool:
-        """Tell whether a part of the page shows other data, so that an unchanged part is left alone."""
-        if part in self.shown and self.shown[part] == state:
-            return False
-        self.shown[part] = state
-        return True
-
     def refresh(self) -> None:
         engine = self.ctx.engine()
         skills = sorted(engine.skill_library.list_skills(), key=lambda row: list(SKILL_FOLDERS).index(row["target"]))
@@ -466,13 +459,13 @@ class _SkillBrowser:
             self.split.classes(remove="gc-skill-open")
         outdated = engine.wiki.agents_skills_outdated()
         self.notice.set_visibility(outdated)
-        if self._changed("items", (data, query)):
+        if self.shown.changed("items", (data, query)):
             self.items.clear()
             with self.items:
                 self.links = _render_list(data, query, self.actions)
         self._mark(target, name)
         row = _load_skill(engine.skill_library, target, name) if name else None
-        if self._changed("detail", (row, name, bool(skills))):
+        if self.shown.changed("detail", (row, name, bool(skills))):
             self.detail.clear()
             with self.detail:
                 self._render_view(row, name, bool(skills))

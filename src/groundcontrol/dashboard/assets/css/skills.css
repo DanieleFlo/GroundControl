@@ -1,6 +1,4 @@
 @layer components {
-  /* NiceGUI sets a lighter Quasar primary on the body, too faint for the label of a focused field. */
-  .gc-skill-side, .gc-skill-dialog { --q-primary: var(--gc-primary); }
   .gc-skill-split {
     display: grid;
     grid-template-columns: minmax(17rem, 22rem) minmax(0, 1fr);
@@ -86,7 +84,7 @@
   .gc-skill-markdown :is(h3, h4, h5, h6) { font-size: 1rem; }
   .gc-skill-markdown pre, .gc-skill-markdown table { display: block; max-inline-size: 100%; overflow-x: auto; }
   .gc-skill-markdown pre { padding: 0.75rem 1rem; border-radius: var(--gc-radius-md); }
-  /* The shared style of inline code has no layer, so only !important removes its box inside a block. */
+  /* The shared style of inline code is in the overrides layer, so only !important removes its box inside a block. */
   .gc-skill-markdown pre code { padding: 0 !important; border: 0 !important; }
   .gc-skill-markdown :is(th, td) { overflow-wrap: break-word; }
   .gc-skill-file { display: flex; justify-content: space-between; gap: 1rem; inline-size: 100%; overflow-wrap: anywhere; }

@@ -369,7 +369,7 @@ def test_exclusions_dedicated_frontend_page_and_readonly_mode(tmp_path: Path) ->
                     if "Filter excluded files" in str(el._props.get("placeholder", ""))
                 )
                 prev_filter.set_value("zzzz_none")
-            await user.should_see("No files or symbols are currently excluded")
+            await user.should_see("No excluded files or symbols match this filter")
             with user.client:
                 prev_filter.set_value("")
 

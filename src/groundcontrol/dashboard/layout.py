@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
 import math
 import time
@@ -147,9 +148,63 @@ class _LiveSyncHandle:
 
     def notify(self) -> None:
         for cb in list(self._callbacks):
-            result = cb()
+            try:
+                result = cb()
+            except Exception:
+                # One failing panel must not stop the others from showing current data.
+                logging.getLogger(__name__).exception("Live refresh of a dashboard panel failed")
+                continue
             if isawaitable(result):
                 background_tasks.create(result)
+
+
+class ShownParts:
+    """Remember what each part of a page shows, so that a live refresh leaves unchanged parts alone.
+
+    Rendering a part again closes its expansions and loses scroll position, focus and typed text.
+    """
+
+    def __init__(self) -> None:
+        self._shown: dict[str, object] = {}
+
+    def changed(self, part: str, state: object) -> bool:
+        """Record the data for a part and tell whether it must be rendered."""
+        if part in self._shown and self._shown[part] == state:
+            return False
+        self._shown[part] = state
+        return True
+
+
+def list_item(
+    key: str,
+    on_select: Callable[[str], object],
+    *,
+    selected: bool,
+    classes: str = "p-2.5",
+    tones: tuple[str, str] = ("gc-list-item", "gc-list-item-active"),
+) -> ui.column:
+    """Create a master-list entry that mouse and keyboard can both open."""
+    item = ui.column().classes(f"w-full cursor-pointer {classes} {tones[selected]}")
+    item.props(f'role="button" tabindex="0" data-gc-item="{escape(key)}"')
+    if selected:
+        item.props('aria-current="true"')
+
+    client = ui.context.client
+
+    def select() -> None:
+        on_select(key)
+        # The list was rendered again, so return the focus to the same entry.
+        client.run_javascript(f"gcFocusItem({json.dumps(key)})")
+
+    item.on("click", select)
+    item.on("keydown.enter", select)
+    item.on("keydown.space.prevent", select)
+    return item
+
+
+def local_time(iso: str | None) -> str:
+    """Show a stored UTC timestamp in the time zone of this computer, as `/todos` does."""
+    return datetime.fromisoformat(iso).astimezone().strftime("%Y-%m-%d %H:%M") if iso else ""
 
 
 def preview_heading(title: str, target: str, *, compact: bool = False, destination: str = "") -> None:
@@ -299,7 +354,6 @@ def app_shell(
         new_token = fresh_eng.state_token()
         if new_token == poller_state["token"]:
             return
-        poller_state["token"] = new_token
         _show_count(navigation.approval_badge, fresh_eng.status()["pending_approvals"])
         _show_count(navigation.audit_badge, _due_audits(fresh_eng))
 
@@ -310,6 +364,8 @@ def app_shell(
                 _toast(notif)
         sync_label.set_text(f"Sync: Live ({datetime.now().strftime('%H:%M:%S')})")
         live_handle.notify()
+        # Only now: a failed read above is tried again at the next tick.
+        poller_state["token"] = new_token
 
     ui.timer(1.5, poll_updates)
 

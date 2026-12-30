@@ -29,6 +29,10 @@
     });
     observer.observe(document.documentElement, {childList: true, subtree: true});
   }
+  window.gcFocusItem = (key) =>
+    // Wait until Vue has replaced the list.
+    setTimeout(() => document.querySelector(`[data-gc-item="${CSS.escape(key)}"]`)?.focus());
+
   document.addEventListener("keydown", function (event) {
     const isSearchCombo = (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k";
     if (!isSearchCombo) {
