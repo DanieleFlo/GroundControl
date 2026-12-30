@@ -16,7 +16,7 @@ Formal models and proofs for GroundControl's unified verification pipeline and
 
 ## Module Connections
 - Imports: `GroundControl.Core` (`FM001`)
-- Formalizes: `S002`, `S016`, `S043`, `S044`, `S067`
+- Formalizes: `S002`, `S016`, `S043`, `S044`, `S067`, `S068`, `S070`
 - Conformance tests: `tests/test_lean_conformance.py` (`T001`)
 -/
 
@@ -343,5 +343,43 @@ theorem backward_chaining_traceability_sound
     · simp [isActiveTask, hB]
     · simp [isActiveTask, hF]
     · simp [isActiveTask, hC]
+
+/-! ## Static scan of Lean files (`S068`) -/
+
+/-- Lean source as the static scan sees it: words of code, and comments or plain strings. -/
+inductive LeanToken where
+  | code (word : String)
+  | ignored (content : String)
+  deriving DecidableEq, Repr
+
+/-- The scan reads only the words of code. -/
+def codeWords (tokens : List LeanToken) : List String :=
+  tokens.filterMap fun
+    | .code word => some word
+    | .ignored _ => none
+
+/-- A file reports `word` (`sorry` for E302, `axiom` for E303) when it appears in its code. -/
+def reports (word : String) (tokens : List LeanToken) : Bool :=
+  (codeWords tokens).contains word
+
+/-- `THM089` (`S068`): a comment never changes what is reported, whatever it contains, while
+    the same word in code is always reported. -/
+theorem lean_scan_ignores_only_comments
+    (word content : String) (before after : List LeanToken) :
+    reports word (before ++ .ignored content :: after) = reports word (before ++ after) ∧
+    reports word (before ++ .code word :: after) = true := by
+  constructor <;> simp [reports, codeWords]
+
+/-- Combine file costs in sixtieths and the specifications returned by untrackedSpecs. -/
+def verificationCodes (limit : Nat) (costs : List Nat) (untracked : List String) : List String :=
+  (costs.filter (fun cost => decide (cost > limit * 60))).map (fun _ => "E506") ++
+  untracked.map (fun _ => "E504")
+
+/-- THM091 (S070): each code identifies its own failure, even when both checks fail. -/
+theorem independent_verification_diagnostics
+    (limit : Nat) (costs : List Nat) (untracked : List String) :
+    ("E506" ∈ verificationCodes limit costs untracked ↔ ∃ cost ∈ costs, cost > limit * 60) ∧
+    ("E504" ∈ verificationCodes limit costs untracked ↔ untracked ≠ []) := by
+  cases untracked <;> simp [verificationCodes]
 
 end GroundControl.Verification

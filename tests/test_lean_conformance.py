@@ -13,6 +13,7 @@ from groundcontrol.dashboard.accessibility import audit_dashboard_contrast
 from groundcontrol.ir.models import BindingStatus, EdgeType, NodeKind, PolicyConfig, PolicyMode
 from groundcontrol.services.approvals import ApprovalError
 from groundcontrol.services.engine import GroundControlEngine
+from groundcontrol.services.lean_source import lean_code, scan_lean_files
 
 _POLICY_RANK = {
     PolicyMode.mutable: 0,
@@ -37,12 +38,8 @@ def test_groundcontrol_repository_maintains_100_percent_lean_formal_coverage() -
     assert cov["formal_coverage_pct"] == 100.0
 
     # Verify every Lean source file under formal/ has zero `sorry` and zero custom `axiom` declarations
-    lean_files = eng.repo.list_formal_files()
-    assert len(lean_files) >= 9
-    for lf in lean_files:
-        text = lf.read_text(encoding="utf-8")
-        assert not re.search(r"\bsorry\b", text), f"Incomplete `sorry` proof found in {lf}"
-        assert not re.search(r"^\s*axiom\b", text, re.MULTILINE), f"Custom axiom declared in {lf}"
+    assert len(eng.repo.list_formal_files()) >= 9
+    assert scan_lean_files(eng.repo) == []
 
     # Verify every registered theorem node maps to an actual Lean 4 `theorem` declaration in its file
     for node in eng.list_nodes():
@@ -1033,3 +1030,58 @@ def test_commit_workflow_names_the_browser_scripts() -> None:
     instructions = " ".join(workflow.stages["full_verification"].instructions)
     assert "tests/live_*.py" in instructions
     assert list((repo_root / "tests").glob("live_*.py"))
+
+
+def test_thm088_edge_removal_conformance(tmp_path: Path) -> None:
+    """THM088: an edge goes at once exactly when the node keeps its rank, and always once approved."""
+    modes = (PolicyMode.mutable, PolicyMode.approval_required, PolicyMode.immutable)
+    for number, (own, kept, lost) in enumerate(itertools.product(modes, repeat=3)):
+        eng = GroundControlEngine(tmp_path / str(number))
+        eng.init_project(project_name="Edges", write_docs=False, write_skills=False)
+        for key, mode in (("CHILD", own), ("KEPT", kept), ("LOST", lost)):
+            eng.create_node(node_id=key, kind=NodeKind.domain, title=key, policy=PolicyConfig(mode=mode))
+        eng.add_edge(source="KEPT", target="CHILD", edge_type=EdgeType.parent_of)
+        edge = eng.add_edge(source="LOST", target="CHILD", edge_type=EdgeType.parent_of)["id"]
+        result = eng.remove_edge(edge)
+        relaxes = _POLICY_RANK[lost] > max(_POLICY_RANK[own], _POLICY_RANK[kept])
+        assert (result["status"] == "pending_approval") == relaxes
+        assert (eng.repo.get_edge(edge) is not None) == relaxes
+        if relaxes:
+            eng.approvals.approve(result["approval_id"])
+            assert eng.repo.get_edge(edge) is None
+
+
+def test_thm089_lean_scan_conformance() -> None:
+    """THM089: ignored text never changes the words of code, whatever it contains."""
+    ignored = ("-- sorry axiom x\n", "/- a /- sorry -/ axiom x -/", '"sorry /- axiom"', 'r#"a" sorry"#')
+    code = ("sorry", "axiom", "theorem")
+    for before, content, after in itertools.product(code, ignored, code):
+        assert lean_code(f"{before} {content} {after}").split() == [before, after]
+
+
+def test_thm091_independent_verification_diagnostics(tmp_path: Path) -> None:
+    """THM091: a file above the limit and an untracked change each have their own code."""
+    eng = GroundControlEngine(tmp_path)
+    eng.init_project(project_name="Diagnostics", write_docs=False, write_skills=False)
+    source = tmp_path / "example.py"
+    source.write_text("def value(): return 1\n")
+    (tmp_path / "test_example.py").write_text("from example import value\ndef test_value(): assert value() > 0\n")
+    eng.create_node(node_id="S001", kind=NodeKind.spec, title="Positive value")
+    eng.bindings.register_binding("S001", "example.py", "value")
+    cfg = eng.get_config()
+    cfg.require_todo_traceability = True
+    eng.repo.save_config(cfg)
+    assert eng.compiler.run().ok
+
+    for changed, exceeded in itertools.product((False, True), repeat=2):
+        source.write_text(f"def value(): return {2 if changed else 1}\n")
+        # Two statements, one bound spec and one execution path cost 3.27 points.
+        eng.set_complexity_limit(3 if exceeded else 4)
+        expected = set()
+        if changed:
+            expected.add(("E504", "UNTRACKED_CODE_OR_SPEC_CHANGE"))
+        if exceeded:
+            expected.add(("E506", "FILE_COMPLEXITY_EXCEEDED"))
+        errors = {(d["code"], d["reason"]) for d in eng.inspect()["diagnostics"] if d["severity"] == "error"}
+        assert errors == expected
+        assert eng.complexity_report()["exceeded"] == int(exceeded)

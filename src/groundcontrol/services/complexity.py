@@ -23,6 +23,8 @@ _DECISIONS = (
 
 
 _POINT = 60
+_LIMIT_EXCEEDED = "E506"
+_MEASUREMENT_UNAVAILABLE = "E505"
 
 
 def _units(row: dict) -> int:
@@ -57,7 +59,7 @@ def measure_files(repo: SpecRepository) -> tuple[list[dict], list[Diagnostic]]:
         except (OSError, ValueError, SyntaxError) as exc:
             errors.append(
                 Diagnostic(
-                    code="E505",
+                    code=_MEASUREMENT_UNAVAILABLE,
                     reason="COMPLEXITY_UNAVAILABLE",
                     location=path,
                     message=f"Cannot measure {path}: {exc}",
@@ -81,7 +83,7 @@ def measure_files(repo: SpecRepository) -> tuple[list[dict], list[Diagnostic]]:
         if files_above([row], cfg.complexity_limit):
             errors.append(
                 Diagnostic(
-                    code="E504",
+                    code=_LIMIT_EXCEEDED,
                     reason="FILE_COMPLEXITY_EXCEEDED",
                     location=path,
                     actual=row,
@@ -147,13 +149,13 @@ def complexity_report(repo: SpecRepository) -> dict:
     """Present the verification metric and unmeasurable source paths without changing the gate."""
     rows, errors = measure_files(repo)
     config = repo.load_config()
-    exceeded = {d.location for d in errors if d.code == "E504"}
+    exceeded = {d.location for d in errors if d.code == _LIMIT_EXCEEDED}
     files = {
         row["path"]: {**row, "status": "exceeded" if row["path"] in exceeded else "within limit"}
         for row in rows
     }
     for diagnostic in errors:
-        if diagnostic.code == "E505":
+        if diagnostic.code == _MEASUREMENT_UNAVAILABLE:
             files[diagnostic.location] = {
                 "path": diagnostic.location,
                 "score": None,

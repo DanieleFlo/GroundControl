@@ -78,12 +78,14 @@ def test_complexity_limits(tmp_path):
     assert row["logical_lines"] == 20 and row["cyclomatic_complexity"] == 2
     src.write_text("a = 1\n" * 20 + "if a:\n    a = 0\n" * 5)
     assert e.inspect()["complexity"][0]["score"] == 2.5
-    assert not e.compiler.run().ok
+    run = e.compiler.run()
+    assert not run.ok
+    assert any(d.code == "E506" and d.reason == "FILE_COMPLEXITY_EXCEEDED" for d in run.diagnostics)
     src.write_text("a = 1\n" * 10 + "if a:\n    a = 0\n" * 5)
     assert e.inspect()["complexity"][0]["score"] == 2
     assert e.inspect()["ok"]
     src.write_text(src.read_text() + "a = 2\n")
-    assert any(d["code"] == "E504" for d in e.inspect()["diagnostics"])
+    assert any(d["code"] == "E506" for d in e.inspect()["diagnostics"])
     src.write_text("def foo(): pass\ndef bar(): pass\n")
     e.create_node(node_id="S1", kind=NodeKind.spec, title="One")
     for symbol in ["foo", "bar"]:
