@@ -1,0 +1,18 @@
+{
+  "ast_hash": "6cb773b65557c333bbd9e4012985a42238d3f443897af76fa2a27fbaba171102",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B515",
+  "kind": "function",
+  "language": "python",
+  "line_end": 35,
+  "line_start": 34,
+  "path": "src/groundcontrol/retrieval/local/process.py",
+  "qualified_name": "groundcontrol.retrieval.local.process.failure_file",
+  "signature_hash": "b3eb87aab2f5cff48623db77f9d2eefe402b5b871655bf87c6127161da9e3dee",
+  "source_hash": "f5838f548fd64e2912ed8e4129f6fa0769cbc66fa6bd47ae9ac1447d7e65cbb9",
+  "spec_id": "S073",
+  "status": "resolved",
+  "updated_at": "2026-12-30T16:36:48.332810Z"
+}

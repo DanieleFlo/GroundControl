@@ -56,6 +56,7 @@ class ProjectSettings:
             if page.key == "semantic":
                 with settings_card("Status"):
                     self.availability = ui.element("div").classes("w-full")
+                ui.timer(_STATUS_SECONDS, self._show_availability, immediate=False)  # A download makes progress.
             for section in page.sections:
                 with settings_card(section.title):
                     for row in section.rows:
@@ -85,9 +86,11 @@ class ProjectSettings:
             return
         available = status["available"]
         reason = "" if available else status["availability_reason"].replace("`", "")
+        key_hint = "" if status["private"] else "The key is never shown here."
+        updated = "Updated automatically." if status["private"] else "Created on Unified Search with Rebuild RAG Index."
         rows = (
-            ("Search by meaning", f"{reason} The key is never shown here.".strip(), "Available" if available else "Not available"),
-            ("Indexed parts", "Created on Unified Search with Rebuild RAG Index.", str(status["indexed_chunks"])),
+            ("Search by meaning", " ".join(filter(None, (reason, key_hint))), "Available" if available else "Not available"),
+            ("Indexed parts", updated, str(status["indexed_chunks"])),
         )
         self.availability.clear()
         with self.availability:
@@ -119,7 +122,7 @@ class ProjectSettings:
 
         async def choose(event) -> None:
             change = SettingChange(setting.key, value, on if event.value else off)
-            if problem := await self._store([change], "Saved"):
+            if problem := await self._store(self.ctx.engine().with_related_changes(change), "Saved"):
                 self._show_current(setting.key, problem)
 
         control = ui.switch(value=value == on, on_change=choose).props(f'dense aria-label="{setting.name}"')
@@ -200,6 +203,8 @@ class ProjectSettings:
             return str(error)
         except (OSError, ValueError) as error:
             return f"Not saved: {error}"
+        if any(change.key.startswith("embedding.") for change in changes):
+            self.ctx.engine().rag.start()
         for change in changes:
             before = self.changed.pop(change.key, (change.seen,))[0]
             if change.value != before:
@@ -231,6 +236,7 @@ class ProjectSettings:
 
 
 _KEPT = "Kept as it is"
+_STATUS_SECONDS = 3.0
 
 
 def _field(setting: ProjectSetting, value: Any) -> ui.element:

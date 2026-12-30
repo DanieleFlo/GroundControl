@@ -1,0 +1,23 @@
+{
+  "created_at": "2026-12-30T16:37:55.899162Z",
+  "history": [],
+  "id": "THM095",
+  "kind": "theorem",
+  "payload": {
+    "lean_theorem": "GroundControl.RetrievalWiki.local_embeddings_private_and_complete",
+    "module": "GroundControl.RetrievalWiki",
+    "path": "formal/GroundControl/RetrievalWiki.lean",
+    "statement": "Gemini reads a text only if the project chose it. After any sequence of starts, downloads and interruptions, the model is loaded only from complete weights, no downloaded part is lost, and a second start changes nothing while a process runs."
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "",
+  "status": "active",
+  "title": "Local embeddings stay private and use a complete model",
+  "updated_at": "2026-12-30T16:37:55.899170Z"
+}

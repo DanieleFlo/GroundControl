@@ -181,7 +181,9 @@ def guide(ctx: typer.Context) -> None:
 @app.command()
 def bootstrap(ctx: typer.Context) -> None:
     """Single-call agent startup brief combining guide, status, 3-dimension coverage, and next actions."""
-    emit_ok(ctx, "bootstrap", get_runtime(ctx).engine().bootstrap())
+    engine = get_runtime(ctx).engine()
+    engine.rag.start()
+    emit_ok(ctx, "bootstrap", engine.bootstrap())
 
 
 @app.command()
@@ -363,7 +365,7 @@ def search(
     mode: str = typer.Option(
         "hybrid",
         "--mode",
-        help="Search mode: hybrid (FTS5 + Google Gemini Embedding 2) | semantic | lexical.",
+        help="Search mode: hybrid (words and meaning) | semantic | lexical.",
     ),
     kind: str | None = typer.Option(None, "--kind", help="Filter by kind."),
     scope: str | None = typer.Option(None, "--scope", help="Filter by scope."),
@@ -372,7 +374,7 @@ def search(
     ),
     limit: int = typer.Option(20, "--limit", "-k", help="Maximum results."),
 ) -> None:
-    """Run hybrid (FTS5 + Google Gemini Embedding 2 RAG), semantic, or lexical search."""
+    """Run hybrid (words and meaning), semantic, or lexical search."""
     data = get_runtime(ctx).engine().search_advanced(
         text,
         mode=mode,

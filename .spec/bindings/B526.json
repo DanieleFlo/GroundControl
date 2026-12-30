@@ -1,0 +1,18 @@
+{
+  "ast_hash": "4f39e1753fc6f68a46b966037f07735aa6a0520a8628f09d12e6b62bbf1ece76",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B526",
+  "kind": "function",
+  "language": "python",
+  "line_end": 156,
+  "line_start": 153,
+  "path": "src/groundcontrol/services/embedding_server.py",
+  "qualified_name": "groundcontrol.services.embedding_server.main",
+  "signature_hash": "500768336b482a0b5027bb91a32b6f3c36e34ed38516aafa830b708082efd81e",
+  "source_hash": "12fd6ec74c87ab4edf518c3e81131c6177840d52de4dd5b74ec733777f0eb091",
+  "spec_id": "S073",
+  "status": "resolved",
+  "updated_at": "2026-12-30T16:43:27.664152Z"
+}

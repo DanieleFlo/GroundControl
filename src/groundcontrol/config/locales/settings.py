@@ -9,6 +9,7 @@ from enum import StrEnum
 from typing import NamedTuple
 
 from groundcontrol.config.project.defaults import APPROVAL_GATED, APPROVAL_NOT_GATED
+from groundcontrol.config.project.embedding import GEMINI_PROVIDER, LOCAL_PROVIDER
 
 
 class SettingKind(StrEnum):
@@ -68,7 +69,7 @@ class SettingsPage(NamedTuple):
 
 SETTINGS_ROOT = "/settings"
 _REQUIRED = ("Required", "Not required")
-_INDEX_AGAIN = "The index must be built again on Unified Search."
+_INDEX_AGAIN = "The index is built again automatically, or on Unified Search with Google Gemini."
 _NOT_MOVED = "Files that already exist are not moved."
 
 APPROVAL_CATEGORIES = {
@@ -239,7 +240,11 @@ _SEMANTIC = (
             ProjectSetting(
                 "embedding.enabled", "Semantic search", "When it is off, search uses words only.", SettingKind.switch
             ),
-            ProjectSetting("embedding.provider", "Provider", "The service that reads the meaning of a text."),
+            ProjectSetting(
+                "embedding.provider", "Where texts are read",
+                "On this computer nothing is sent outside. Google Gemini receives your texts and needs a key.",
+                SettingKind.switch, ("This computer", "Google Gemini"), (LOCAL_PROVIDER, GEMINI_PROVIDER),
+            ),
             ProjectSetting(
                 "embedding.model", "Model", "Turns each text into numbers that can be compared.",
                 SettingKind.text, note=_INDEX_AGAIN,

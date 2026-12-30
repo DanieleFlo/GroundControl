@@ -6,13 +6,13 @@
   "id": "B158",
   "kind": "function",
   "language": "python",
-  "line_end": 83,
-  "line_start": 54,
+  "line_end": 57,
+  "line_start": 28,
   "path": "src/groundcontrol/retrieval/semantic.py",
   "qualified_name": "groundcontrol.retrieval.semantic.chunk_text",
   "signature_hash": "479cf35987b28ec5e2302ab7cf6e6d7b095b9e3a58aad23a28d978905e4c544a",
   "source_hash": "a8c8ded7ac1164984d4e179649077d629c1bbbfef1915b7eebc76f462e075f96",
   "spec_id": "S009",
   "status": "resolved",
-  "updated_at": "2026-12-15T12:21:50.474359Z"
+  "updated_at": "2026-12-30T16:37:13.187220Z"
 }

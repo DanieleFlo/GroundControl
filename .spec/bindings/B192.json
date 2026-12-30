@@ -1,18 +1,18 @@
 {
-  "ast_hash": "382ddf3bb82327064d98a3207de7c2364ad3ddef89aa7bf67f8d26c3ae93b5d5",
+  "ast_hash": "568706fdab5d2b0db4c399369f624f8822f7bc5241f8c7890a286bc1ee4213b8",
   "candidates": [],
   "coverage": "direct",
   "dependency_mode": "conservative",
   "id": "B192",
   "kind": "class",
   "language": "python",
-  "line_end": 686,
+  "line_end": 696,
   "line_start": 56,
   "path": "src/groundcontrol/storage/repository.py",
   "qualified_name": "groundcontrol.storage.repository.SpecRepository",
   "signature_hash": "8e2d867b26421777245435788dca445e52a66382c555ef5454a5f45916c19a0a",
-  "source_hash": "c4b9f9a8fa778c9b80886dac4674917c05787b0959a2ba42a7ca407f65c9162c",
+  "source_hash": "3a90ae5776e630dff08b98c4ef28735506901273ca0181014bd426feb3ef871c",
   "spec_id": "S024",
   "status": "resolved",
-  "updated_at": "2026-12-29T15:53:57.295875Z"
+  "updated_at": "2026-12-30T16:37:13.695161Z"
 }

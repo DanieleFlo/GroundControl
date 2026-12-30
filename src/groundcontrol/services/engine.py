@@ -69,6 +69,7 @@ from groundcontrol.services.project_settings import (
     SettingChange,
     change_project_settings,
     parse_setting,
+    with_related_changes,
 )
 from groundcontrol.services.renderer import RenderingService
 from groundcontrol.services.skill_library import SkillLibraryService
@@ -94,6 +95,7 @@ class GroundControlEngine:
         project_root: Path | str | None = None,
         *,
         embedding_provider: EmbeddingProvider | None = None,
+        wait_for_model: bool = True,
     ) -> None:
         self.project_root = Path(project_root or Path.cwd()).resolve()
         self.repo = SpecRepository(self.project_root)
@@ -111,11 +113,11 @@ class GroundControlEngine:
         self.activity = ActivityService(self.project_root)
         self.wiki = WikiService(self.repo, self.graph, self.renderer, self.activity)
         self.chapters = ChapterService(self.repo, self.wiki.publish_guides)
-        self.wiki_queries = WikiQueryService(self.repo, self.wiki, self.search_advanced)
+        self.rag = RAGService(self.repo, provider=embedding_provider, wait_for_model=wait_for_model)
+        self.wiki_queries = WikiQueryService(self.repo, self.wiki, self.search_advanced, self.rag)
         self.initializer = ProjectInitializer(
             self.repo, self.skills, self.workflows, self.wiki, self.renderer
         )
-        self.rag = RAGService(self.repo, provider=embedding_provider)
         self.todos = TodoService(self.repo, self.rag)
         self.audits = AuditReminderService(self.repo, self.graph, self.approvals)
         self.compiler = SpecCompiler(
@@ -452,6 +454,9 @@ class GroundControlEngine:
     def parse_setting(self, key: str, entered: Any) -> Any:
         return parse_setting(self.repo, key, entered)
 
+    def with_related_changes(self, change: SettingChange) -> list[SettingChange]:
+        return with_related_changes(self.repo, change)
+
     def change_project_settings(self, changes: Iterable[SettingChange], *, confirmed: bool = False) -> None:
         change_project_settings(self.repo, changes, confirmed=confirmed)
 
@@ -547,12 +552,18 @@ class GroundControlEngine:
         )
 
     def rebuild_indexes(self, *, semantic: bool = False, force: bool = False) -> dict[str, Any]:
-        """Rebuild FTS5 lexical index and optionally Google Gemini Embedding 2 vector index."""
+        """Rebuild FTS5 lexical index and optionally the vector index."""
         fts_count = self.repo.rebuild_index()
         result: dict[str, Any] = {"fts5_indexed": fts_count}
         if semantic:
             result["semantic"] = self.rag.rebuild_index(force=force)
         return result
+
+    def update_vectors(self) -> None:
+        """Embed every text that changed: specifications, documents, Todos and wiki chapters."""
+        self.rag.rebuild_index()
+        self.todos.update_vectors()
+        self.wiki_queries.update_vectors()
 
     def index_status(self) -> dict[str, Any]:
         return {
@@ -954,7 +965,7 @@ class GroundControlEngine:
         entity_type: str | None = None,
         limit: int = 20,
     ) -> dict[str, Any]:
-        """Run lexical, semantic (Google Gemini Embedding 2), or hybrid RRF search."""
+        """Run lexical, semantic (by meaning), or hybrid RRF search."""
         cleaned = query.strip()
         if not cleaned or mode == "lexical":
             items = self.search(
@@ -1079,7 +1090,7 @@ class GroundControlEngine:
         }
 
     def doctor(self) -> dict[str, Any]:
-        """Inspect local prerequisites, storage health, NiceGUI, Lean, and Google RAG status."""
+        """Inspect local prerequisites, storage health, NiceGUI, Lean, and search by meaning."""
         nicegui_ok = importlib.util.find_spec("nicegui") is not None
         pytest_ok = importlib.util.find_spec("pytest") is not None or shutil.which("pytest") is not None
         return {
@@ -1559,6 +1570,7 @@ class GroundControlEngine:
             "pending_approvals": st["pending_approvals"],
             "wiki_stale_pages": st["wiki_stale_pages"],
             "wiki_unanswered_questions": self.activity.unanswered_questions(),
+            "search_by_meaning": self.rag.provider.is_available()[1],
             "active_todos": g["active_todos"],
             "active_tasks": g["active_tasks"],
             "due_audits": due_audits,

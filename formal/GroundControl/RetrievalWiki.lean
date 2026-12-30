@@ -4,9 +4,12 @@ import GroundControl.Core
 # GroundControl.RetrievalWiki (`FM005`)
 
 Formal models and proofs for GroundControl's retrieval engine and documentation wiki:
-- **Hybrid FTS5 + Gemini Embedding 2 RRF Search (`THM009` -> `S009`)**:
+- **Hybrid FTS5 + Embedding RRF Search (`THM009` -> `S009`)**:
   Models Reciprocal Rank Fusion denominators, integer-scaled RRF score ordering, and
   automatic graceful degradation to lexical FTS5 when semantic embeddings are unavailable.
+- **Local embeddings (`THM095` -> `S073`)**:
+  Proves that only a project that chose Gemini sends texts outside, that the model is loaded only
+  from complete weights, and that a second start and an interruption lose no work.
 - **Three-Layer Karpathy LLM Wiki & Progressive Disclosure (`THM011` -> `S011`)**:
   Proves by induction over an ARBITRARY sequence of `spec wiki compile` runs that Layer 1
   (`docs/raw/` and `docs/wiki/summaries/`) is strictly immutable, proves the full 6-counter
@@ -18,7 +21,7 @@ Formal models and proofs for GroundControl's retrieval engine and documentation 
 
 ## Module Connections
 - Imports: `GroundControl.Core` (`FM001`)
-- Formalizes: `S009`, `S011`
+- Formalizes: `S009`, `S011`, `S073`
 -/
 
 namespace GroundControl.RetrievalWiki
@@ -74,6 +77,82 @@ theorem hybrid_search_falls_back_cleanly (scale k r1 r2 : Nat) (hlt : r1 < r2) :
     scaledRrfScore_antitone scale k r1 r2 hlt, rfl, rfl, ?_⟩
   intro avail
   cases avail <;> rfl
+
+/-! ## 1b. Local Embeddings (`S073`) -/
+
+inductive Provider where
+  | onComputer
+  | gemini
+  deriving DecidableEq, Repr
+
+/-- The provider that reads a text: the chosen one, or none while it is not available. -/
+def textReader (chosen : Provider) (localReady hasKey : Bool) : Option Provider :=
+  match chosen with
+  | .onComputer => if localReady then some .onComputer else none
+  | .gemini => if hasKey then some .gemini else none
+
+/-- The downloaded parts, the only running process, and whether it has loaded the model. -/
+structure LocalModel where
+  parts : Nat
+  running : Option Nat
+  loaded : Bool
+  deriving DecidableEq, Repr
+
+inductive ModelEvent where
+  | start (process : Nat)
+  | downloadPart
+  | load
+  | stop
+  deriving DecidableEq, Repr
+
+def modelStep (total : Nat) (m : LocalModel) : ModelEvent → LocalModel
+  | .start process => if m.running.isNone then { m with running := some process } else m
+  | .downloadPart => if m.running.isSome ∧ m.parts < total then { m with parts := m.parts + 1 } else m
+  | .load => if m.running.isSome ∧ m.parts = total then { m with loaded := true } else m
+  | .stop => { m with running := none, loaded := false }
+
+theorem modelStep_safe (total : Nat) (m : LocalModel) (e : ModelEvent)
+    (h : m.loaded = true → m.parts = total) :
+    ((modelStep total m e).loaded = true → (modelStep total m e).parts = total) ∧
+    m.parts ≤ (modelStep total m e).parts := by
+  cases e <;> simp only [modelStep]
+  · split <;> exact ⟨h, Nat.le_refl _⟩
+  · split
+    · rename_i more
+      exact ⟨fun loaded => absurd (h loaded) (by omega), Nat.le_succ _⟩
+    · exact ⟨h, Nat.le_refl _⟩
+  · split
+    · rename_i complete
+      exact ⟨fun _ => complete.2, Nat.le_refl _⟩
+    · exact ⟨h, Nat.le_refl _⟩
+  · exact ⟨fun loaded => by simp at loaded, Nat.le_refl _⟩
+
+/-- `THM095` (`S073`):
+    1. Gemini reads a text only if the project chose it, also when a key is present;
+    2. After any events the model is loaded only from complete weights;
+    3. No event, such as an interruption, loses downloaded parts;
+    4. A start changes nothing while another process runs. -/
+theorem local_embeddings_private_and_complete (total : Nat) (events : List ModelEvent)
+    (m : LocalModel) (h : m.loaded = true → m.parts = total) :
+    (∀ chosen localReady hasKey,
+      textReader chosen localReady hasKey = some .gemini → chosen = .gemini) ∧
+    ((events.foldl (modelStep total) m).loaded = true →
+      (events.foldl (modelStep total) m).parts = total) ∧
+    m.parts ≤ (events.foldl (modelStep total) m).parts ∧
+    (∀ first second, m.running = some first → modelStep total m (.start second) = m) := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · intro chosen localReady hasKey
+    cases chosen <;> cases localReady <;> cases hasKey <;> simp [textReader]
+  · induction events generalizing m with
+    | nil => exact h
+    | cons e rest ih => exact ih _ (modelStep_safe total m e h).1
+  · induction events generalizing m with
+    | nil => exact Nat.le_refl _
+    | cons e rest ih =>
+      have step := modelStep_safe total m e h
+      exact Nat.le_trans step.2 (ih _ step.1)
+  · intro first second running
+    simp [modelStep, running]
 
 /-! ## 2. Three-Layer Karpathy LLM Wiki & Progressive Disclosure (`S011`) -/
 

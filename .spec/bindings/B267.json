@@ -1,18 +1,18 @@
 {
-  "ast_hash": "e7eae91394d9ece9d821a9a62bc4a155f219a127617e26c8a8ee550c32774245",
+  "ast_hash": "7507291a023364c1f57735a32889d90d8684d061e1b0051614919325e749a662",
   "candidates": [],
   "coverage": "direct",
   "dependency_mode": "conservative",
   "id": "B267",
   "kind": "function",
   "language": "python",
-  "line_end": 134,
-  "line_start": 63,
+  "line_end": 128,
+  "line_start": 54,
   "path": "src/groundcontrol/retrieval/todos.py",
   "qualified_name": "groundcontrol.retrieval.todos.find_todos",
   "signature_hash": "0ea5bd4d901e970fb335de419a85cb5b3c32a7e6200d925e29d34ecfa87aa916",
-  "source_hash": "96241946660d3052440ca654843acf5a4b1b18636b69676563e4d7925e8cc434",
+  "source_hash": "6efebd5fe41b9e75453d84bbfb575fdd8acfda352e755b5e9d675a65d7fd8133",
   "spec_id": "S044",
   "status": "resolved",
-  "updated_at": "2026-12-28T15:40:52.010508Z"
+  "updated_at": "2026-12-30T16:37:14.152185Z"
 }

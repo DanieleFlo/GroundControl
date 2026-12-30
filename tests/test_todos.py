@@ -8,6 +8,7 @@ from typer.testing import CliRunner
 
 from groundcontrol.cli.app import app
 from groundcontrol.dashboard.pages import todos as api
+from groundcontrol.retrieval.provider import EmbeddingProvider
 from groundcontrol.services.engine import GroundControlEngine
 
 PLAN = dict(
@@ -304,7 +305,7 @@ def test_storage_failures(engine, monkeypatch):
 
 
 def test_hybrid(engine, monkeypatch):
-    class Fake:
+    class Fake(EmbeddingProvider):
         dimensions = 2
         model_name = "fake"
         calls = []
@@ -312,7 +313,7 @@ def test_hybrid(engine, monkeypatch):
         def is_available(self):
             return True, ""
 
-        def embed_texts(self, texts):
+        def embed_texts(self, texts, task=None):
             self.calls.append(texts)
             return [[1.0, 0.0] for s in texts]
 

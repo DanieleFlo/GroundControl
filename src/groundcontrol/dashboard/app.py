@@ -75,8 +75,9 @@ def run_dashboard(
     show: bool = True,
 ) -> None:
     """Configure dashboard state, register all routes, and launch local NiceGUI server."""
-    configure_context(project_root, read_only=read_only)
+    context = configure_context(project_root, read_only=read_only)
     register_all_pages()
+    nicegui_app.on_startup(lambda: context.engine().rag.start())
     nicegui_app.on_startup(
         lambda: asyncio.get_running_loop().set_exception_handler(_handle_loop_exception)
     )

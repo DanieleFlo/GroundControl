@@ -23,7 +23,7 @@ When building software in a **fully agentic workflow**, several failure modes sh
    - Modern LLMs are deeply trained on formal reasoning and theorem proving—it would be a waste not to take advantage of that strength.
    - With a dual **Lean 4** formalization tree alongside the specification tree, agents can model and prove core high-level invariants and state machines to catch subtle logical flaws that humans might not think of, while keeping *model proofs* and *Python code conformance* explicitly separated.
 4. **Structured LLM Wiki & Persistent Agent Memory:**
-   - Inspired by Andrej Karpathy's three-layer LLM Wiki pattern (`docs/raw/`, `docs/wiki/`, `docs/index.md`, `docs/log.md`) combined with hybrid search (SQLite FTS5 + optional Google Gemini Embedding 2) and deterministic `AGENTS.md` generation, agents query compact, structured knowledge instead of wading through unstructured prose.
+   - Inspired by Andrej Karpathy's three-layer LLM Wiki pattern (`docs/raw/`, `docs/wiki/`, `docs/index.md`, `docs/log.md`) combined with hybrid search (SQLite FTS5 + optional embeddings, computed on your computer or by Google Gemini) and deterministic `AGENTS.md` generation, agents query compact, structured knowledge instead of wading through unstructured prose.
 
 > **A candid note:** This repository is not perfect, and it was built entirely through automated agentic programming—**using GroundControl itself to build and govern itself** along the way. It is an active experiment in making agentic software engineering safer, clearer, and more predictable, and the hope is that it works well for you too.
 
@@ -97,7 +97,10 @@ uv sync
 # Install with the optional NiceGUI dashboard
 uv sync --extra ui
 
-# Install with Google Gemini Embedding 2 RAG support (requires GEMINI_API_KEY)
+# Install with search by meaning on your computer (downloads a 1.5 GB model at the first start)
+uv sync --extra local
+
+# Install with search by meaning through Google Gemini (requires GEMINI_API_KEY)
 uv sync --extra rag
 
 # Install all optional extras
@@ -177,7 +180,7 @@ src/groundcontrol/
   ir/                   Versioned Pydantic v2 data models
   storage/              Canonical JSON repository & derived SQLite FTS5 index
   services/             Shared domain Service Layer (Engine, Graph, Binding, Compiler, Approvals, Workflows, Wiki, Renderer)
-  retrieval/            Hybrid search & Google Gemini Embedding 2 vector store
+  retrieval/            Hybrid search, local model & vector store
   cli/                  Machine-first Typer CLI adapter (`spec`)
   dashboard/            Optional NiceGUI web dashboard & Baseline CSS/JS/HTML assets
 docs/                   Usage guide, and the local LLM Wiki (`raw/`, `wiki/`, `index.md`, `log.md`), which Git ignores

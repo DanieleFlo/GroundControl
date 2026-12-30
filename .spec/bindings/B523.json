@@ -1,0 +1,18 @@
+{
+  "ast_hash": "88462b420899639dd9eb70b72053563741db64b55dd837e278b74ee90ac150de",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B523",
+  "kind": "function",
+  "language": "python",
+  "line_end": 39,
+  "line_start": 36,
+  "path": "src/groundcontrol/retrieval/local/weights.py",
+  "qualified_name": "groundcontrol.retrieval.local.weights.downloaded_percent",
+  "signature_hash": "7bfe025c13506b42b0b9dcb9d048ffc752389762c1788189ebd3667019c992ce",
+  "source_hash": "95e4c06b624963b5fcb56fe7072aeb97f832640fa2a1477dac848b9034fb61db",
+  "spec_id": "S073",
+  "status": "resolved",
+  "updated_at": "2026-12-30T16:36:51.044469Z"
+}

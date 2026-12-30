@@ -1,18 +1,18 @@
 {
-  "ast_hash": "44fc4c34205ebb3f69847a64dac5f9f5d9f4937ef7c048fc2e80121d0e2b2cb0",
+  "ast_hash": "b9da12ca30199bbc3d61ecc0a65cfce6068ead031b1a4ff80ac7be024a959283",
   "candidates": [],
   "coverage": "direct",
   "dependency_mode": "conservative",
   "id": "B161",
   "kind": "class",
   "language": "python",
-  "line_end": 611,
-  "line_start": 322,
+  "line_end": 633,
+  "line_start": 314,
   "path": "src/groundcontrol/retrieval/semantic.py",
   "qualified_name": "groundcontrol.retrieval.semantic.RAGService",
   "signature_hash": "3f1ab5fde030827d1abc0782d03d9e47a6e9aca2593aab50c525edbb6175a41a",
-  "source_hash": "44acc5051b0b3406c5448e79e93eaebf55ff70983c33d8656f54fa3bba77ae2f",
+  "source_hash": "ece7fce89312bbda66f52ea47f24c7ee41889f3dfdf5988eff2b0081c1f6f93a",
   "spec_id": "S009",
   "status": "resolved",
-  "updated_at": "2026-12-15T12:21:50.500414Z"
+  "updated_at": "2026-12-30T16:37:13.239579Z"
 }

@@ -6,13 +6,13 @@
   "id": "B485",
   "kind": "class",
   "language": "python",
-  "line_end": 42,
-  "line_start": 29,
+  "line_end": 43,
+  "line_start": 30,
   "path": "src/groundcontrol/config/locales/settings.py",
   "qualified_name": "groundcontrol.config.locales.settings.ProjectSetting",
   "signature_hash": "378535a6e33394e91516aae1a9bbfce8ebc7010faadffe0c31f7c86b748347f4",
   "source_hash": "24ea0951ab34a1ee9d70f855daed0e402a4173f913262afff743d5eedb41d5f4",
   "spec_id": "S072",
   "status": "resolved",
-  "updated_at": "2026-12-30T11:38:41.471949Z"
+  "updated_at": "2026-12-30T16:37:15.436794Z"
 }

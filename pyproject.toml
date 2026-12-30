@@ -30,9 +30,15 @@ ui = [
 rag = [
     "google-genai>=1.0,<3",
 ]
+local = [
+    "torch>=2.6,<3",
+    "transformers>=5.27,<6",
+]
 all = [
     "nicegui>=3.0,<4",
     "google-genai>=1.0,<3",
+    "torch>=2.6,<3",
+    "transformers>=5.27,<6",
 ]
 
 [project.scripts]

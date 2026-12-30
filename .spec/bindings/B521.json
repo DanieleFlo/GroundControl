@@ -1,0 +1,18 @@
+{
+  "ast_hash": "5c7019ecf7d7acb4fca1c3627f7610d4d62427f37c7964e7a4d6d0344db61306",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B521",
+  "kind": "function",
+  "language": "python",
+  "line_end": 19,
+  "line_start": 17,
+  "path": "src/groundcontrol/retrieval/local/weights.py",
+  "qualified_name": "groundcontrol.retrieval.local.weights.missing_libraries",
+  "signature_hash": "ce229833cc488bf15b19500c4afb181bb050e3f90fc07eadb600a78381af01a0",
+  "source_hash": "70869a85adfece8e1435f2e5c6ab7c0a7b6123aec8112560f57e643116f36e4f",
+  "spec_id": "S073",
+  "status": "resolved",
+  "updated_at": "2026-12-30T16:36:50.908740Z"
+}

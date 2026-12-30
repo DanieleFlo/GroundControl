@@ -1,0 +1,18 @@
+{
+  "ast_hash": "10e1f923cfe91279e46b65fc6d512973dccd5d797e72c7dfe96880e7941dd235",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B533",
+  "kind": "function",
+  "language": "python",
+  "line_end": 20,
+  "line_start": 17,
+  "path": "src/groundcontrol/retrieval/todos.py",
+  "qualified_name": "groundcontrol.retrieval.todos.todo_texts",
+  "signature_hash": "0301f3e65c7abcca1550a974cddf18020ae6127392bb87ae2d5288898b588c36",
+  "source_hash": "4cc08ff012d006483d395e45bc93d1faa6095820d56a03ce19a366209602d298",
+  "spec_id": "S044",
+  "status": "resolved",
+  "updated_at": "2026-12-30T16:36:57.368127Z"
+}

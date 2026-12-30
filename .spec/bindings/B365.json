@@ -6,13 +6,13 @@
   "id": "B365",
   "kind": "method",
   "language": "python",
-  "line_end": 439,
-  "line_start": 418,
+  "line_end": 443,
+  "line_start": 422,
   "path": "src/groundcontrol/services/todos.py",
   "qualified_name": "TodoService.inbox",
   "signature_hash": "9bb606ce4fbd02adf9cefd81e4c017c741e4f6aac1d5ecf5fbd9056d41aa5cca",
   "source_hash": "2a1ec39391f77048ab80b22921b7a3aacfc8b45170394de19a5563afd02551a8",
   "spec_id": "S044",
   "status": "resolved",
-  "updated_at": "2026-12-28T21:40:17.993961Z"
+  "updated_at": "2026-12-30T16:37:14.827954Z"
 }

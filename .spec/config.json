@@ -16,9 +16,9 @@
     "chunk_size": 1200,
     "enabled": true,
     "index_markdown_docs": true,
-    "model": "gemini-embedding-2-preview",
+    "model": "google/embeddinggemma-2",
     "output_dimensionality": 768,
-    "provider": "google-genai"
+    "provider": "local"
   },
   "exclusions": [
     {

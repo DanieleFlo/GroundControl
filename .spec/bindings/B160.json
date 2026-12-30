@@ -1,18 +1,18 @@
 {
-  "ast_hash": "185385a7dde912dae9670549bfa0e1e72e103449bb46ab55b8083ba02d38c1e5",
+  "ast_hash": "440044624023fe93a25179693d5124f7a566d4bb181e6d56a4dbab1ddd719280",
   "candidates": [],
   "coverage": "direct",
   "dependency_mode": "conservative",
   "id": "B160",
   "kind": "class",
   "language": "python",
-  "line_end": 319,
-  "line_start": 149,
+  "line_end": 311,
+  "line_start": 129,
   "path": "src/groundcontrol/retrieval/semantic.py",
   "qualified_name": "groundcontrol.retrieval.semantic.VectorStore",
   "signature_hash": "bc39ef036a7815c8588f09700a285119cf7d0c9d6514dfefd70c8562521e00ac",
-  "source_hash": "50241944df736f2376f3cdd7408a1e6592d59cc8b554011813aa3652449adea9",
+  "source_hash": "77af3625be35fdd9d523a623063eb5c6490929f14b3c2fbfbfdeb7e93b3d7104",
   "spec_id": "S009",
   "status": "resolved",
-  "updated_at": "2026-12-15T12:21:50.490248Z"
+  "updated_at": "2026-12-30T16:37:13.217664Z"
 }

@@ -57,6 +57,13 @@ class ChapterSearchIndex:
             self.path.unlink(missing_ok=True)
             return self._search(question, version, load, limit)
 
+    def rows(self, version: str, load: Callable[[], Iterable[ChapterRow]]) -> list[ChapterRow]:
+        """Return every chapter. `load` runs only when `version` is new."""
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        with closing(sqlite3.connect(self.path, timeout=30)) as db, db:
+            self._refresh(db, version, load)
+            return [ChapterRow(*row) for row in db.execute("SELECT * FROM chapters")]
+
     def _search(
         self, question: str, version: str, load: Callable[[], Iterable[ChapterRow]], limit: int
     ) -> list[tuple[float, dict[str, Any]]]:

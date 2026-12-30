@@ -1,0 +1,18 @@
+{
+  "ast_hash": "47e897a6ecfd4cced10c5fa0260dc59923f52389bf5a7b637311b19f68a8d319",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B520",
+  "kind": "class",
+  "language": "python",
+  "line_end": 91,
+  "line_start": 31,
+  "path": "src/groundcontrol/retrieval/local/provider.py",
+  "qualified_name": "groundcontrol.retrieval.local.provider.LocalEmbeddingProvider",
+  "signature_hash": "c4c9ae1bea57f20504f19fd864e5befda45ffda71c74d3e286b4a4c14db776c3",
+  "source_hash": "583624f34af31fd22e33c2779c5bbee20e67f1fad7b41795d6176bd15e5381dd",
+  "spec_id": "S073",
+  "status": "resolved",
+  "updated_at": "2026-12-30T16:36:49.780466Z"
+}

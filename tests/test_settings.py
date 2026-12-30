@@ -16,6 +16,12 @@ from groundcontrol.config.locales.settings import (
     SETTINGS_PAGES,
     SettingKind,
 )
+from groundcontrol.config.project.embedding import (
+    GEMINI_MODEL,
+    GEMINI_PROVIDER,
+    LOCAL_MODEL,
+    LOCAL_PROVIDER,
+)
 from groundcontrol.config.ui.preferences import PROMPT_DEFAULTS
 from groundcontrol.dashboard import app as dash_app
 from groundcontrol.dashboard.actions import READ_ONLY_HINT
@@ -119,7 +125,7 @@ def test_prompt_warnings_name_the_placeholders():
         ("testing.timeout_seconds", 600.0, 600),
         ("required_coverage_paths", "src, src/app,, src", ["src", "src/app"]),
         ("required_coverage_extensions", "PY, .js", [".py", ".js"]),
-        ("embedding.model", "other", "other"),
+        ("embedding.output_dimensionality", 256, 256),
     ],
 )
 def test_an_entered_value_is_stored_and_shown_as_entered(engine, key, entered, stored):
@@ -143,6 +149,8 @@ def test_an_entered_value_is_stored_and_shown_as_entered(engine, key, entered, s
         ("testing.timeout_seconds", 1.5, "whole number"),
         ("testing.timeout_seconds", 0, "at least 1 second"),
         ("embedding.chunk_size", 0, "at least 1"),
+        ("embedding.model", "other", "only google/embeddinggemma-2"),
+        ("embedding.output_dimensionality", 1536, "128, 256, 512, 768"),
         ("embedding.chunk_overlap", 5000, "shorter than each part"),
         ("required_coverage_paths", "src, nowhere", "does not exist"),
         ("required_coverage_extensions", "p y", "not a file type"),
@@ -432,9 +440,34 @@ def test_an_open_field_survives_a_change_elsewhere(engine):
     _browse(engine, "/settings/general", scenario)
 
 
+def use_gemini(engine):
+    config = engine.get_config()
+    config.embedding.provider, config.embedding.model = GEMINI_PROVIDER, GEMINI_MODEL
+    config.embedding.output_dimensionality = 1536
+    engine.repo.save_config(config)
+
+
+def test_the_provider_brings_its_own_model_and_both_can_be_undone(engine, started_processes):
+    use_gemini(engine)
+    stored = lambda: engine.get_config().embedding  # noqa: E731
+
+    async def scenario(user):
+        await user.should_see("Google Gemini")
+        await _set(user, "Where texts are read", True)
+        assert (stored().provider, stored().model, stored().output_dimensionality) == (LOCAL_PROVIDER, LOCAL_MODEL, 768)
+        assert started_processes  # The download does not wait for the next start.
+        await user.should_see(LOCAL_MODEL)
+        await _button(user, "Undo changes")
+        assert (stored().model, stored().output_dimensionality) == (GEMINI_MODEL, 1536)
+
+    _browse(engine, "/settings/search", scenario)
+    changes = engine.with_related_changes(SettingChange("embedding.provider", LOCAL_PROVIDER, GEMINI_PROVIDER))
+    assert [change.value for change in changes] == [GEMINI_PROVIDER, GEMINI_MODEL, 1536]
+
+
 def test_read_only_shows_project_settings_and_disables_them(engine):
     async def scenario(user):
-        await user.should_see("GEMINI_API_KEY")
+        await user.should_see("On this computer nothing is sent outside")
         assert not _named(user, "Edit Model").enabled
         assert not _named(user, "Semantic search").enabled
         await _set(user, "Semantic search", False)
@@ -446,6 +479,7 @@ def test_read_only_shows_project_settings_and_disables_them(engine):
 
 def test_an_available_search_says_so_without_the_key(engine, monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "secret-value")
+    use_gemini(engine)
 
     async def scenario(user):
         await user.should_see("Available")
@@ -456,4 +490,4 @@ def test_an_available_search_says_so_without_the_key(engine, monkeypatch):
         await user.should_see("Available")
 
     _browse(engine, "/settings/search", scenario)
-    assert PROJECT_SETTINGS["embedding.provider"].kind == SettingKind.fixed
+    assert PROJECT_SETTINGS["embedding.provider"].kind == SettingKind.switch

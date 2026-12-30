@@ -11,6 +11,7 @@ import pytest
 
 from groundcontrol.ir.models import EmbeddingConfig, NodeKind
 from groundcontrol.retrieval.semantic import (
+    EmbeddingProvider,
     GoogleEmbeddingProvider,
     RAGService,
     VectorStore,
@@ -147,14 +148,14 @@ def test_vector_store_filters_and_rag_branches(tmp_path: Path, monkeypatch: pyte
     eng.init_project(project_name="EmptyRAG")
     assert eng.rag.rebuild_index()["ok"] is False
 
-    class EmptyFakeProvider:
+    class EmptyFakeProvider(EmbeddingProvider):
         model_name = "gemini-embedding-2-preview"
         dimensions = 2
 
         def is_available(self) -> tuple[bool, str]:
             return True, "Ready"
 
-        def embed_texts(self, texts: Sequence[str]) -> list[list[float]]:
+        def embed_texts(self, texts: Sequence[str], task=None) -> list[list[float]]:
             return [[1.0, 0.0] for _ in texts]
 
     rag = RAGService(eng.repo, provider=EmptyFakeProvider())

@@ -180,6 +180,16 @@ class SpecRepository:
             is None
         ]
 
+    def search_sources_state(self) -> str:
+        """Identify the state of every file that the search by meaning reads, without reading them."""
+        folders = [self.spec_dir / name for name in ("nodes", "instructions", "workflows")]
+        paths = [path for folder in folders for path in sorted(folder.glob("*.json"))]
+        digest = hashlib.sha256()
+        for path in [*paths, *self.list_markdown_docs()]:
+            stat = path.stat()
+            digest.update(f"{path}:{stat.st_mtime_ns}:{stat.st_size};".encode())
+        return digest.hexdigest()
+
     def relative_posix(self, path: Path) -> str:
         return path.resolve().relative_to(self.project_root).as_posix()
 

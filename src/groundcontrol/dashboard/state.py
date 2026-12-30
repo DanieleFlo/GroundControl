@@ -14,7 +14,7 @@ class DashboardContext:
     read_only: bool = False
 
     def engine(self) -> GroundControlEngine:
-        return GroundControlEngine(self.project_root)
+        return GroundControlEngine(self.project_root, wait_for_model=False)
 
 
 _CONTEXT = DashboardContext(project_root=Path.cwd(), read_only=False)

@@ -13,6 +13,7 @@ from groundcontrol.cli.app import app
 from groundcontrol.dashboard.styles import get_dashboard_css
 from groundcontrol.ir.models import EmbeddingConfig, NodeKind, PolicyConfig, PolicyMode
 from groundcontrol.retrieval.semantic import (
+    EmbeddingProvider,
     GoogleEmbeddingProvider,
     chunk_text,
     cosine_similarity,
@@ -23,7 +24,7 @@ from groundcontrol.services.engine import GroundControlEngine
 runner = CliRunner()
 
 
-class _FakeGeminiEmbeddingProvider:
+class _FakeGeminiEmbeddingProvider(EmbeddingProvider):
     """Deterministic bag-of-keywords embedding double mimicking Gemini Embedding 2 MRL output."""
 
     VOCAB = ("approval", "frontend", "notification", "diff", "lean", "proof", "transfer", "balance")
@@ -42,7 +43,7 @@ class _FakeGeminiEmbeddingProvider:
     def is_available(self) -> tuple[bool, str]:
         return True, "Ready (test double)"
 
-    def embed_texts(self, texts: Sequence[str]) -> list[list[float]]:
+    def embed_texts(self, texts: Sequence[str], task=None) -> list[list[float]]:
         self.calls += 1
         out: list[list[float]] = []
         for text in texts:
@@ -64,7 +65,9 @@ def test_chunk_text_and_vector_math() -> None:
 
 
 def test_google_embedding_provider_defaults() -> None:
-    provider = GoogleEmbeddingProvider(EmbeddingConfig())
+    provider = GoogleEmbeddingProvider(
+        EmbeddingConfig(provider="google-genai", model="gemini-embedding-2-preview")
+    )
     assert provider.model_name == "gemini-embedding-2-preview"
     assert provider.dimensions == 768
 

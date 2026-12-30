@@ -23,6 +23,10 @@ These packages are not in this repository. `pip` downloads them with their own l
 | [Pydantic](https://github.com/pydantic/pydantic) | data models | MIT |
 | [Typer](https://github.com/fastapi/typer) | command line | MIT |
 | [NiceGUI](https://github.com/zauberzeug/nicegui) (`ui` extra) | dashboard | MIT |
+| [Transformers](https://github.com/huggingface/transformers) (`local` extra) | local embeddings | Apache-2.0 |
+| [PyTorch](https://github.com/pytorch/pytorch) (`local` extra) | local embeddings | BSD-3-Clause |
 | [Google Gen AI SDK](https://github.com/googleapis/python-genai) (`rag` extra) | embeddings | Apache-2.0 |
+
+With the `local` extra, GroundControl downloads the weights of [EmbeddingGemma 2](https://huggingface.co/google/embeddinggemma-2) (Apache-2.0) from Hugging Face.
 
 [Lean 4](https://github.com/leanprover/lean4) (Apache-2.0) is an optional external tool that you install separately.

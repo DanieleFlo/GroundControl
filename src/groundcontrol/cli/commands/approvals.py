@@ -10,7 +10,7 @@ from groundcontrol.services.approvals import ApprovalError
 
 approvals_app = typer.Typer(help="Inspect and resolve human-in-the-loop approval requests.")
 runs_app = typer.Typer(help="Inspect verification run history.")
-index_app = typer.Typer(help="Manage derived FTS5 and Google Gemini Embedding 2 RAG indexes.")
+index_app = typer.Typer(help="Manage the derived indexes for the search by words and by meaning.")
 
 
 @approvals_app.command("list")
@@ -128,7 +128,7 @@ def runs_get(ctx: typer.Context, run_id: str) -> None:
 
 @index_app.command("status")
 def index_status(ctx: typer.Context) -> None:
-    """Show derived FTS5 and Google Gemini Embedding 2 RAG vector index status."""
+    """Show the status of the indexes and of the embedding provider."""
     emit_ok(ctx, "index.status", get_runtime(ctx).engine().index_status())
 
 
@@ -138,12 +138,12 @@ def index_rebuild(
     semantic: bool = typer.Option(
         False,
         "--semantic",
-        help="Also rebuild the semantic RAG vector index using Google Gemini Embedding 2.",
+        help="Also rebuild the vector index with the chosen embedding provider.",
     ),
     force: bool = typer.Option(
         False, "--force", help="Re-embed all chunks even when content hashes match."
     ),
 ) -> None:
-    """Rebuild derived SQLite FTS5 index and optionally the Google Embedding 2 RAG vector store."""
+    """Rebuild derived SQLite FTS5 index and optionally the vector store."""
     result = get_runtime(ctx).engine().rebuild_indexes(semantic=semantic, force=force)
     emit_ok(ctx, "index.rebuild", result, ok=result.get("semantic", {}).get("ok", True))

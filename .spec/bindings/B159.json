@@ -1,18 +1,18 @@
 {
-  "ast_hash": "e2727f70ab3f6af71008505193dbf1902703295adc3e5072520121364ae14871",
+  "ast_hash": "7066041c5a14767a63a0c85d35897c3ed4cf077420306813504a7576cb06de14",
   "candidates": [],
   "coverage": "direct",
   "dependency_mode": "conservative",
   "id": "B159",
   "kind": "class",
   "language": "python",
-  "line_end": 146,
-  "line_start": 86,
+  "line_end": 126,
+  "line_start": 64,
   "path": "src/groundcontrol/retrieval/semantic.py",
   "qualified_name": "groundcontrol.retrieval.semantic.GoogleEmbeddingProvider",
-  "signature_hash": "cc86f9500e8f73741d7b211b8cda028994be17e5f656953c348bca28dbeb832f",
-  "source_hash": "2d3f26f9929c18608938390aa96bf5bf885bda388e13f4b1cd8d2a8626ac224d",
+  "signature_hash": "dc6442a5284bce473f21417ed1244618cf9f9c9d6a074e8c5e7000ed1de4bb24",
+  "source_hash": "dab6bc43a73abaeae4dffd09fa39219e29f5579af07af785dd917b693e0846e7",
   "spec_id": "S009",
   "status": "resolved",
-  "updated_at": "2026-12-15T12:21:50.481868Z"
+  "updated_at": "2026-12-30T16:37:13.199645Z"
 }

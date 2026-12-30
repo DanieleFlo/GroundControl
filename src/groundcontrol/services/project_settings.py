@@ -14,6 +14,7 @@ from groundcontrol.config.locales.settings import (
     ProjectSetting,
     SettingKind,
 )
+from groundcontrol.config.project import embedding as defaults
 from groundcontrol.config.project.defaults import APPROVAL_MODES
 from groundcontrol.ir.models import ProjectConfig
 from groundcontrol.storage.repository import SpecRepository
@@ -159,6 +160,23 @@ def _is_weaker(setting: ProjectSetting, before: Any, after: Any) -> bool:
     return before == setting.stored[0] != after
 
 
+def with_related_changes(repo: SpecRepository, change: SettingChange) -> list[SettingChange]:
+    """Add the changes that a new embedding provider needs, because each one has its own model."""
+    if change.key != "embedding.provider":
+        return [change]
+    current = repo.load_config().embedding
+    local = change.value == defaults.LOCAL_PROVIDER
+    model = defaults.LOCAL_MODEL if local else defaults.GEMINI_MODEL
+    size = current.output_dimensionality
+    if local and size not in defaults.LOCAL_DIMENSIONS:
+        size = defaults.DIMENSIONS
+    return [
+        change,
+        SettingChange("embedding.model", current.model, model),
+        SettingChange("embedding.output_dimensionality", current.output_dimensionality, size),
+    ]
+
+
 def _check_together(values: dict[str, Any]) -> None:
     """Refuse values that are valid alone but not with the others."""
     if values["testing"]["timeout_seconds"] < 1:
@@ -166,6 +184,12 @@ def _check_together(values: dict[str, Any]) -> None:
     embedding = values["embedding"]
     if min(embedding["output_dimensionality"], embedding["chunk_size"]) < 1:
         raise SettingError("Enter a whole number of at least 1")
+    if embedding["provider"] == defaults.LOCAL_PROVIDER:
+        if embedding["model"] != defaults.LOCAL_MODEL:
+            raise SettingError(f"On this computer only {defaults.LOCAL_MODEL} works")
+        if embedding["output_dimensionality"] not in defaults.LOCAL_DIMENSIONS:
+            sizes = ", ".join(map(str, defaults.LOCAL_DIMENSIONS))
+            raise SettingError(f"The local model supports these vector sizes: {sizes}")
     if embedding["chunk_overlap"] >= embedding["chunk_size"]:
         raise SettingError("The shared text must be shorter than each part")
 

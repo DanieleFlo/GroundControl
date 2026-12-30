@@ -97,6 +97,83 @@
       "status": "active",
       "timestamp": "2026-12-15T09:52:47.957201Z",
       "title": "Documentation RAG and Hybrid Search via Google Gemini Embedding 2"
+    },
+    {
+      "approval_id": "APR-119",
+      "note": "",
+      "payload": {
+        "acceptance_criteria": [],
+        "assumptions": [
+          "Vector store `.spec/cache/vectors.db` is rebuildable and excluded from Git snapshots."
+        ],
+        "constraints": [],
+        "errors": [
+          "Graceful fallback metadata when GEMINI_API_KEY is unset or provider fails"
+        ],
+        "inputs": [
+          "query: str",
+          "mode: hybrid|semantic|lexical",
+          "limit: int",
+          "optional GEMINI_API_KEY"
+        ],
+        "intent": "Provide hybrid lexical (SQLite FTS5) and semantic RAG search over specifications and Markdown documentation using Google Gemini Embedding 2 with clean lexical fallback.",
+        "notes": {
+          "legacy_behavior": [
+            "Use gemini-embedding-2-preview with MRL output_dimensionality=768 and L2 normalization.",
+            "Store vectors in a rebuildable local SQLite vector store (.spec/cache/vectors.db) with content-hash incremental indexing.",
+            "Combine deterministic exact/FTS5 search with semantic search via Reciprocal Rank Fusion (RRF).",
+            "Fall back gracefully to lexical search with explicit metadata when GEMINI_API_KEY is absent."
+          ]
+        },
+        "out_of_scope": [
+          "Hosted remote vector database services."
+        ],
+        "outputs": [
+          "Ranked result list with match_engine, score, snippet, and explicit fallback_reason when embeddings are unavailable"
+        ],
+        "postconditions": [
+          "Hybrid mode fuses FTS5 and semantic rankings via Reciprocal Rank Fusion (RRF, k=60).",
+          "Absent `GEMINI_API_KEY` or provider unavailability degrades cleanly to lexical FTS5 fallback without crashing."
+        ],
+        "preconditions": [
+          "Rebuildable SQLite caches reside under `.spec/cache/`."
+        ],
+        "requirements": [
+          {
+            "id": "REQ-01",
+            "pattern": "optional",
+            "statement": "Where `GEMINI_API_KEY` is configured, `RAGService` SHALL embed chunks using `gemini-embedding-2-preview` with MRL `output_dimensionality = 768` and L2 normalization."
+          },
+          {
+            "id": "REQ-02",
+            "pattern": "ubiquitous",
+            "statement": "Hybrid search SHALL combine FTS5 and semantic hits using Reciprocal Rank Fusion (`1 / (k + rank + 1)` with `k = 60`)."
+          },
+          {
+            "id": "REQ-03",
+            "pattern": "unwanted",
+            "statement": "If semantic embeddings are unavailable, then `hybrid` and `semantic` queries SHALL degrade cleanly to lexical FTS5 fallback with an explicit `fallback_reason`."
+          }
+        ],
+        "scenarios": [
+          {
+            "and_also": [],
+            "given": "`GEMINI_API_KEY` is not set in the environment",
+            "name": "Graceful fallback when API key is missing",
+            "then": "Search succeeds using lexical FTS5 fallback and reports `fallback_reason`",
+            "when": "A user runs hybrid search for an existing specification keyword"
+          }
+        ],
+        "spec_schema": "sdd-v1"
+      },
+      "policy": {
+        "mode": "inherit",
+        "reason": ""
+      },
+      "revision": 3,
+      "status": "active",
+      "timestamp": "2026-12-30T16:22:07.112571Z",
+      "title": "Documentation RAG and Hybrid Search via Google Gemini Embedding 2"
     }
   ],
   "id": "S009",
@@ -108,15 +185,15 @@
     ],
     "constraints": [],
     "errors": [
-      "Graceful fallback metadata when GEMINI_API_KEY is unset or provider fails"
+      "Graceful fallback metadata when the chosen provider is unavailable or fails"
     ],
     "inputs": [
       "query: str",
       "mode: hybrid|semantic|lexical",
       "limit: int",
-      "optional GEMINI_API_KEY"
+      "embedding settings, and GEMINI_API_KEY for the Google Gemini provider"
     ],
-    "intent": "Provide hybrid lexical (SQLite FTS5) and semantic RAG search over specifications and Markdown documentation using Google Gemini Embedding 2 with clean lexical fallback.",
+    "intent": "Provide hybrid lexical (SQLite FTS5) and semantic search over specifications and Markdown documentation, with embeddings computed on this computer by default or by Google Gemini when the project chooses it, and a clean lexical fallback.",
     "notes": {
       "legacy_behavior": [
         "Use gemini-embedding-2-preview with MRL output_dimensionality=768 and L2 normalization.",
@@ -133,7 +210,7 @@
     ],
     "postconditions": [
       "Hybrid mode fuses FTS5 and semantic rankings via Reciprocal Rank Fusion (RRF, k=60).",
-      "Absent `GEMINI_API_KEY` or provider unavailability degrades cleanly to lexical FTS5 fallback without crashing."
+      "An unavailable provider degrades cleanly to lexical FTS5 fallback without crashing."
     ],
     "preconditions": [
       "Rebuildable SQLite caches reside under `.spec/cache/`."
@@ -142,7 +219,7 @@
       {
         "id": "REQ-01",
         "pattern": "optional",
-        "statement": "Where `GEMINI_API_KEY` is configured, `RAGService` SHALL embed chunks using `gemini-embedding-2-preview` with MRL `output_dimensionality = 768` and L2 normalization."
+        "statement": "Where the project chooses the Google Gemini provider and `GEMINI_API_KEY` is configured, `RAGService` SHALL embed chunks using `gemini-embedding-2-preview` with MRL `output_dimensionality = 768` and L2 normalization."
       },
       {
         "id": "REQ-02",
@@ -153,12 +230,22 @@
         "id": "REQ-03",
         "pattern": "unwanted",
         "statement": "If semantic embeddings are unavailable, then `hybrid` and `semantic` queries SHALL degrade cleanly to lexical FTS5 fallback with an explicit `fallback_reason`."
+      },
+      {
+        "id": "REQ-04",
+        "pattern": "ubiquitous",
+        "statement": "New projects SHALL use the local provider (S073). A search MUST NOT send text to Google Gemini unless the project chooses that provider."
+      },
+      {
+        "id": "REQ-05",
+        "pattern": "ubiquitous",
+        "statement": "Vectors of different models or sizes MUST NOT be compared with each other."
       }
     ],
     "scenarios": [
       {
         "and_also": [],
-        "given": "`GEMINI_API_KEY` is not set in the environment",
+        "given": "The project uses Google Gemini and `GEMINI_API_KEY` is not set in the environment",
         "name": "Graceful fallback when API key is missing",
         "then": "Search succeeds using lexical FTS5 fallback and reports `fallback_reason`",
         "when": "A user runs hybrid search for an existing specification keyword"
@@ -171,10 +258,10 @@
     "reason": ""
   },
   "provenance": "agent",
-  "revision": 3,
+  "revision": 4,
   "schema_version": 1,
   "scope": "groundcontrol.retrieval",
   "status": "active",
-  "title": "Documentation RAG and Hybrid Search via Google Gemini Embedding 2",
-  "updated_at": "2026-12-15T09:52:47.957213Z"
+  "title": "Documentation RAG and Hybrid Search with Local or Google Gemini Embeddings",
+  "updated_at": "2026-12-30T16:22:07.112616Z"
 }

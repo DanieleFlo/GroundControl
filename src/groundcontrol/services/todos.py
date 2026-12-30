@@ -8,7 +8,7 @@ from datetime import UTC, datetime
 from groundcontrol.ir.models import ApprovalStatus, NodeKind
 from groundcontrol.ir.spec_schema import SPEC_STRICT_KINDS
 from groundcontrol.ir.todos import Priorities, TaskStatuses, TodoBlock, TodoPlan, TodoRecord
-from groundcontrol.retrieval.todos import find_todos
+from groundcontrol.retrieval.todos import find_todos, todo_texts, todo_vectors_path
 from groundcontrol.services.todo_media import resolve_asset, store_upload
 from groundcontrol.storage.todos import TodoStore
 
@@ -411,6 +411,10 @@ class TodoService:
             )
             self.store.save(db, todo)
             return _dump(todo)
+
+    def update_vectors(self) -> None:
+        """Embed the texts that changed since the last search."""
+        self.rag.text_vectors(todo_vectors_path(self.store)).update(todo_texts(self.store))
 
     def search(self, *args, **kwargs):
         return find_todos(self.store, self.rag, *args, **kwargs)

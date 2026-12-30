@@ -1,32 +1,23 @@
 """State-filtered Todo search. Filter both channels before ranking or paging."""
 
-import hashlib
 import json
 import os
 import re
-import sqlite3
-from contextlib import closing
 
 from groundcontrol.ir.todos import States, migrate_legacy_plan
-from groundcontrol.retrieval.semantic import cosine_similarity
+
+# In a combined search, meaning adds only the closest texts: every text resembles the query a little.
+_CLOSEST = 10
 
 
-def _semantic(rows, query, provider, path):
-    available, reason = provider.is_available()
-    if not available:
-        raise ValueError(reason)
-    with closing(sqlite3.connect(path)) as cache, cache:
-        cache.execute("CREATE TABLE IF NOT EXISTS vectors(key TEXT PRIMARY KEY, data TEXT)")
-        prefix = f"{provider.model_name}/{provider.dimensions}/"
-        keys = [hashlib.sha256((prefix + r["content"]).encode()).hexdigest() for r in rows]
-        vectors = {k: json.loads(v) for k, v in cache.execute("SELECT key,data FROM vectors")}
-        missing = {k: r["content"] for k, r in zip(keys, rows, strict=True) if k not in vectors}
-        q, *new = provider.embed_texts([query, *missing.values()])
-        for k, v in zip(missing, new, strict=True):
-            vectors[k] = v
-            cache.execute("INSERT OR REPLACE INTO vectors VALUES (?,?)", (k, json.dumps(v)))
-    scored = [(cosine_similarity(q, vectors[k]), r) for k, r in zip(keys, rows, strict=True)]
-    return [r for score, r in sorted(scored, key=lambda pair: -pair[0]) if score > 0]
+def todo_vectors_path(store):
+    return store.folder / "vectors.sqlite3"
+
+
+def todo_texts(store) -> list[str]:
+    """Return every text of a Todo that a search compares."""
+    with store.session() as db:
+        return [row["content"] for row in db.execute("SELECT content FROM chunks")]
 
 
 def _rank(channels):
@@ -110,9 +101,12 @@ def find_todos(store, rag, query="", states=None, mode="hybrid", limit=50, offse
     channels = [lexical]
     if semantic:
         try:
-            if os.environ.get("GROUNDCONTROL_TODO_EMBEDDINGS") != "1":
+            if not rag.provider.private and os.environ.get("GROUNDCONTROL_TODO_EMBEDDINGS") != "1":
                 raise ValueError("Todo embeddings require GROUNDCONTROL_TODO_EMBEDDINGS=1.")
-            vectors = _semantic(semantic, query, rag.provider, store.folder / "vectors.sqlite3")
+            texts = [row["content"] for row in semantic]
+            closest = len(texts) if mode == "semantic" else _CLOSEST
+            order, reason = rag.text_vectors(todo_vectors_path(store)).rank(query, texts, limit=closest)
+            vectors = [semantic[position] for position in order]
             channels = [vectors] if mode == "semantic" else [lexical, vectors]
         except Exception as exc:
             mode, reason = "lexical", str(exc)

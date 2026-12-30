@@ -6,13 +6,13 @@
   "id": "B507",
   "kind": "function",
   "language": "python",
-  "line_end": 83,
-  "line_start": 79,
+  "line_end": 84,
+  "line_start": 80,
   "path": "src/groundcontrol/services/project_settings.py",
   "qualified_name": "groundcontrol.services.project_settings.setting_entry",
   "signature_hash": "1ca782ad5c1cf48bdbc3871542f60a2c18babb5438f52cd5f85ca6bbcf00395d",
   "source_hash": "13e3924cea43d7d094e27f0d1521c846162d29a5d0bfb9b95ebda8c8bef2a6a9",
   "spec_id": "S072",
   "status": "resolved",
-  "updated_at": "2026-12-30T11:38:45.351540Z"
+  "updated_at": "2026-12-30T16:37:15.565064Z"
 }

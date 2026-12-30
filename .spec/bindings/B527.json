@@ -1,0 +1,18 @@
+{
+  "ast_hash": "6ce31a39d820219722678518d9ae5f8ba6b1dcc926bbadc83e854b422ca9a196",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B527",
+  "kind": "class",
+  "language": "python",
+  "line_end": 17,
+  "line_start": 12,
+  "path": "src/groundcontrol/retrieval/provider.py",
+  "qualified_name": "groundcontrol.retrieval.provider.EmbeddingTask",
+  "signature_hash": "a0b62126ad9625d57844281f707c0dcd7aacd37d351ec1947bf4ff367cbe54f6",
+  "source_hash": "6180262401a18403372c22c1465b4a022eabac0270d5866b6f5aca5f3efc4d2a",
+  "spec_id": "S009",
+  "status": "resolved",
+  "updated_at": "2026-12-30T16:36:53.613013Z"
+}

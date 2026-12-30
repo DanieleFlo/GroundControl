@@ -1,0 +1,18 @@
+{
+  "ast_hash": "df927ae1bfa327e492a12218b29daeaa7ec05a62b09a2aca64708428a50127c0",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B518",
+  "kind": "function",
+  "language": "python",
+  "line_end": 85,
+  "line_start": 79,
+  "path": "src/groundcontrol/retrieval/local/process.py",
+  "qualified_name": "groundcontrol.retrieval.local.process.start",
+  "signature_hash": "8f4775dea7c9ad71de162fce264344832aaeb0f649d6dd020534f0546008f047",
+  "source_hash": "92f9b417c962391d4ca533c120d1fcabeabe1390e867a7ad1974127280012929",
+  "spec_id": "S073",
+  "status": "resolved",
+  "updated_at": "2026-12-30T16:36:48.582092Z"
+}

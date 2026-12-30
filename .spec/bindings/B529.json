@@ -1,0 +1,18 @@
+{
+  "ast_hash": "f86ea6042d36dd2c35322792e96156f19831d81168b3482d2108d4e83c56e42d",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B529",
+  "kind": "function",
+  "language": "python",
+  "line_end": 47,
+  "line_start": 42,
+  "path": "src/groundcontrol/retrieval/provider.py",
+  "qualified_name": "groundcontrol.retrieval.provider.l2_normalize",
+  "signature_hash": "78b5ffc20e8264d55be1dfb4fa6782cc392b1d2517cf5eb8b772908704a11b07",
+  "source_hash": "0b73d665095389ec6f1dfcc4f78134feb28629f4f855f9b73af96beef3b9851d",
+  "spec_id": "S009",
+  "status": "resolved",
+  "updated_at": "2026-12-30T16:36:53.791168Z"
+}

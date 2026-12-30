@@ -20,8 +20,9 @@ python -m pip install "./groundcontrol-0.2.0-py3-none-any.whl[ui]"
 ```
 
 - Omit `[ui]` for the CLI only.
-- Use `[rag]` to include the optional Google Gemini Embedding 2 provider (requires `GEMINI_API_KEY`; keep credentials outside version control).
-- Use `[all]` to install both the dashboard and RAG extras.
+- Use `[local]` to search by meaning on your own computer. The dashboard or `spec bootstrap` downloads [EmbeddingGemma 2](https://huggingface.co/google/embeddinggemma-2) (about 1.5 GB) in the background the first time. Until then, search uses words only. After the download it works offline, and no text leaves your computer. To avoid the download, turn off Semantic search in Settings.
+- Use `[rag]` to search by meaning through Google Gemini instead: choose it in Settings, under Semantic search (requires `GEMINI_API_KEY`; keep credentials outside version control).
+- Use `[all]` to install the dashboard and both providers.
 - `pip` downloads the dependencies, so the installation needs an internet connection.
 - `dist/` on `main` has only the latest version, and its file name changes with each release. For a reproducible installation, replace `main` in the address with a reviewed commit SHA.
 
@@ -224,4 +225,4 @@ Use the actual ID and most recent revision from the CLI. A conflict requires rer
 
 Use **Cite in plan** or include an optional `evidence` array with objects containing a managed `path`, optional `caption`, `step`, `pin` and `seconds`. `spec todo attach TD-0001 --file photo.png --if-revision 1` copies a media file and returns its relative path. `spec todo edit` accepts a JSON object containing a title, the full ordered blocks array or both. Preserve block IDs. `spec todo plan withdraw` archives the publication and returns a planned item to new. Link work with repeatable `--task` and `--spec` flags at completion or via `spec todo link` and `spec todo unlink`. Links never advance task gates.
 
-Records and media live in the local, ignored `.spec/todos/` directory. Back up the entire directory while idle. No Todo content is included in the compiled wiki or verification snapshot. Search uses SQLite FTS5 locally. To allow transmission of eligible Todo text and queries to the configured embedding provider, explicitly set `GROUNDCONTROL_TODO_EMBEDDINGS=1` in the calling environment and configure the RAG extra. No binary media is embedded. Without opt-in or an available provider, the result reports lexical fallback. Use the Todos scope of Unified Search or repeat `--state` on the CLI to narrow retrieval.
+Records and media live in the local, ignored `.spec/todos/` directory. Back up the entire directory while idle. No Todo content is included in the compiled wiki or verification snapshot. Search uses SQLite FTS5 and the local model, so Todo text stays on your computer. With Google Gemini, Todo text and queries are sent only if you set `GROUNDCONTROL_TODO_EMBEDDINGS=1` in the calling environment. No binary media is embedded. Without an available provider, or without that variable for Gemini, the result reports lexical fallback. Use the Todos scope of Unified Search or repeat `--state` on the CLI to narrow retrieval.
