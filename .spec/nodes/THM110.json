@@ -1,0 +1,23 @@
+{
+  "created_at": "2026-12-30T18:52:49.716655Z",
+  "history": [],
+  "id": "THM110",
+  "kind": "theorem",
+  "payload": {
+    "lean_theorem": "GroundControl.Todos.inbox_section_loading_sound",
+    "module": "GroundControl.Todos",
+    "path": "formal/GroundControl/Todos.lean",
+    "statement": "Asking for 45 more rows of a state returns the rows already shown first, adds at most 45, contains only that state, and reaches every shown Todo of it."
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "",
+  "status": "active",
+  "title": "Loading more of a Todo section keeps the shown rows and never mixes states",
+  "updated_at": "2026-12-30T18:52:49.716662Z"
+}

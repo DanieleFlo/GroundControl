@@ -851,6 +851,28 @@ def test_thm064_auto_unblock_on_approval_conformance(tmp_path: Path):
     assert by_id[f"{tid}-T3"]["approval_id"] == apr3
 
 
+def test_todo_section_loading_conformance_matches_lean(tmp_path: Path) -> None:
+    """THM110: loading more keeps the shown rows first, adds at most 45, and never mixes states."""
+    eng = GroundControlEngine(tmp_path)
+    eng.init_project(project_name="Sections", write_docs=False, write_skills=False)
+    keys = [eng.todos.create(f"New {index}")["id"] for index in range(100)]
+    for key in keys[::3]:
+        eng.todos.set_priority(key, "low")
+
+    def rows(state: str, shown: int) -> list[str]:
+        sections = eng.todos.inbox(limits={state: shown})["sections"]
+        found = next(section for section in sections if section["state"] == state)
+        assert all(row["state"] == state for row in found["items"])
+        return [row["id"] for row in found["items"]]
+
+    for shown in (1, 45, 90, 100):
+        before, after = rows("new", shown), rows("new", shown + 45)
+        assert after[: len(before)] == before
+        assert len(after) <= len(before) + 45
+    assert sorted(rows("new", len(keys))) == sorted(keys)
+    assert rows("completed", 45) == []
+
+
 def test_todo_inbox_conformance_matches_lean(tmp_path: Path) -> None:
     """THM071/THM072: page order and filter match the model; the agent view ignores priorities."""
     eng = GroundControlEngine(tmp_path)
@@ -892,7 +914,8 @@ def test_todo_inbox_conformance_matches_lean(tmp_path: Path) -> None:
 
     for size in range(len(levels) + 1):
         for chosen in itertools.combinations(levels, size):
-            rows = eng.todos.inbox(priorities=list(chosen))["items"]
+            sections = eng.todos.inbox(priorities=list(chosen))["sections"]
+            rows = [row for section in sections for row in section["items"]]
             shown = [
                 r["id"]
                 for r in agent_view["items"]
