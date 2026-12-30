@@ -6,13 +6,13 @@
   "id": "B050",
   "kind": "function",
   "language": "python",
-  "line_end": 305,
-  "line_start": 291,
+  "line_end": 338,
+  "line_start": 324,
   "path": "src/groundcontrol/cli/commands/specs.py",
   "qualified_name": "groundcontrol.cli.commands.specs.edge_add",
   "signature_hash": "2cafe6745a6945a9df89950a4e371d1450272f7a5b67e76024b707b098870f75",
   "source_hash": "a9b6bd88e194c043d9dc5836782652dab2c243727aad5c5b965d564fb64cad99",
   "spec_id": "S008",
   "status": "resolved",
-  "updated_at": "2026-12-30T10:02:42.682745Z"
+  "updated_at": "2026-12-30T16:58:23.399525Z"
 }

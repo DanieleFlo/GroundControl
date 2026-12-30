@@ -346,9 +346,9 @@ class RAGService:
     def model_name(self) -> str:
         return self.provider.model_name
 
-    def text_vectors(self, path: Path) -> TextVectors:
+    def text_vectors(self, path: Path, *, alike: bool = False) -> TextVectors:
         """Return the vectors of a list of texts that has its own file."""
-        return TextVectors(path, self.provider, self.repo.project_root)
+        return TextVectors(path, self.provider, self.repo.project_root, alike=alike)
 
     def start(self) -> None:
         """Prepare the search by meaning in the background, unless everything is up to date."""

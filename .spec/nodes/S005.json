@@ -305,6 +305,157 @@
       "status": "active",
       "timestamp": "2026-12-30T08:32:06.420008Z",
       "title": "Frontend Notification and Before/After Diff Approval Gate"
+    },
+    {
+      "approval_id": "APR-128",
+      "note": "",
+      "payload": {
+        "acceptance_criteria": [],
+        "assumptions": [
+          "Human reviewers inspect approvals via `/approvals` or `spec approvals`."
+        ],
+        "constraints": [],
+        "errors": [
+          "REVISION_CONFLICT: target entity revision changed since proposal creation",
+          "INVALID_STATE: ticket is no longer pending"
+        ],
+        "inputs": [
+          "node_id: str",
+          "patch: dict",
+          "expected_revision: int",
+          "rationale: str"
+        ],
+        "intent": "Gate modifications to protected (`approval_required` / `immutable`) specifications through frontend notifications with deterministic Before/After diffs and anti-stale revision checks.",
+        "notes": {
+          "legacy_behavior": [
+            "When an agent proposes changing an approval_required entity, create a pending ApprovalRequest and emit a notification instead of mutating immediately.",
+            "Display deterministic Before/After comparison separated from untrusted agent rationale.",
+            "Verify expected_revisions before executing on approval and mark conflicting proposals stale.",
+            "Support Approve & Apply, Request Changes, and Reject with structured feedback returned to the agent."
+          ]
+        },
+        "out_of_scope": [
+          "Multi-user RBAC / OAuth identity federation in local-first single-developer mode."
+        ],
+        "outputs": [
+          "Pending ApprovalRequest (`APR-###`) with structured Before/After diff and NotificationEvent, or executed mutation on human consent"
+        ],
+        "postconditions": [
+          "Protected entities are never mutated directly without an approved fresh ticket.",
+          "Approval execution verifies `expected_revisions` and rejects drifted proposals with `REVISION_CONFLICT`.",
+          "Approving a pending ticket invokes registered post-approval listeners (such as auto-unblocking Todo plan tasks linked to that approval_id), whereas rejecting or requesting changes does not."
+        ],
+        "preconditions": [
+          "Target node exists and has effective policy `approval_required` or `immutable`."
+        ],
+        "requirements": [
+          {
+            "id": "REQ-01",
+            "pattern": "event_driven",
+            "statement": "When an agent proposes updating a protected entity, the system SHALL create a pending `ApprovalRequest` and emit a notification instead of mutating immediately."
+          },
+          {
+            "id": "REQ-02",
+            "pattern": "ubiquitous",
+            "statement": "The approval UI MUST display deterministic Before/After field diffs visually separated from untrusted agent rationale."
+          },
+          {
+            "id": "REQ-03",
+            "pattern": "unwanted",
+            "statement": "If any target entity revision drifted before approval execution, then `ApprovalService` SHALL mark the proposal stale and reject execution with `REVISION_CONFLICT`."
+          },
+          {
+            "id": "REQ-04",
+            "pattern": "event_driven",
+            "statement": "When a human selects Approve & Apply, Request Changes, or Reject, the system SHALL record the decision and structured feedback immutably."
+          },
+          {
+            "id": "REQ-05",
+            "pattern": "event_driven",
+            "statement": "When ApprovalService approves and applies a pending ApprovalRequest (APR-###), it SHALL notify registered post-approval listeners with the approved request so dependent domain services (such as TodoService auto-unblocking blocked PlanTasks) react automatically, while reject and request_changes SHALL NOT trigger approval listeners."
+          },
+          {
+            "id": "REQ-06",
+            "pattern": "ubiquitous",
+            "statement": "The approval page SHALL present every request, whatever its operation, in one order: what is asked and what approval does, warnings, changes, agent rationale, impact, technical details."
+          },
+          {
+            "id": "REQ-07",
+            "pattern": "ubiquitous",
+            "statement": "The approval page SHALL list each difference as an added, edited or removed item, with requirements and scenarios written as sentences. Every differing field MUST appear in that list, and serialized data MUST appear only under technical details."
+          },
+          {
+            "id": "REQ-08",
+            "pattern": "state_driven",
+            "statement": "While a request is pending, its decision buttons SHALL stay visible at every scroll position, on desktop and on a phone."
+          },
+          {
+            "id": "REQ-09",
+            "pattern": "event_driven",
+            "statement": "When a decision is recorded, the page SHALL stay on that request, show the recorded result and offer the next pending request. The address, the selected row and the shown request MUST always agree."
+          },
+          {
+            "id": "REQ-10",
+            "pattern": "unwanted",
+            "statement": "If a rejection or a change request has no text, then ApprovalService SHALL refuse it, for the CLI and the dashboard alike."
+          },
+          {
+            "id": "REQ-11",
+            "pattern": "state_driven",
+            "statement": "While a request is stale, the page SHALL state at every visit which entity changed, with its expected and current revision."
+          }
+        ],
+        "scenarios": [
+          {
+            "and_also": [],
+            "given": "Pending approval APR-001 expects revision 1 on protected node S001, but S001 advances to revision 2",
+            "name": "Reject stale approval on revision drift",
+            "then": "Execution fails with `REVISION_CONFLICT` and S001 is not overwritten",
+            "when": "A human attempts to approve APR-001"
+          },
+          {
+            "and_also": [],
+            "given": "Approval APR-001 has already been approved and applied",
+            "name": "Prevent replay of already executed approval",
+            "then": "ApprovalService rejects the call because status is no longer `pending`",
+            "when": "A second approve call is issued for APR-001"
+          },
+          {
+            "and_also": [
+              "Rejecting or requesting changes on APR-001 does not invoke post-approval listeners and leaves the task blocked."
+            ],
+            "given": "A Todo PlanTask is blocked with approval_id APR-001 and a post-approval listener is registered on ApprovalService",
+            "name": "Notify post-approval listeners only on approval",
+            "then": "ApprovalService executes the approved action and notifies listeners so the blocked task transitions automatically to in_progress with approval_id cleared",
+            "when": "A human approves APR-001 via /approvals or CLI"
+          },
+          {
+            "and_also": [
+              "A second click on the same spot decides nothing"
+            ],
+            "given": "Two pending approvals and the reader at the end of the first",
+            "name": "Stay on the decided request",
+            "then": "The page still shows the first with its recorded result, and a button opens the second",
+            "when": "The reader approves the first"
+          },
+          {
+            "and_also": [],
+            "given": "A pending approval",
+            "name": "Refuse an empty rejection",
+            "then": "ApprovalService refuses the call and the approval stays pending",
+            "when": "A human rejects it without a text"
+          }
+        ],
+        "spec_schema": "sdd-v1"
+      },
+      "policy": {
+        "mode": "inherit",
+        "reason": ""
+      },
+      "revision": 5,
+      "status": "active",
+      "timestamp": "2026-12-30T16:51:57.866283Z",
+      "title": "Frontend Notification and Before/After Diff Approval Gate"
     }
   ],
   "id": "S005",
@@ -403,6 +554,31 @@
         "id": "REQ-11",
         "pattern": "state_driven",
         "statement": "While a request is stale, the page SHALL state at every visit which entity changed, with its expected and current revision."
+      },
+      {
+        "id": "REQ-12",
+        "pattern": "event_driven",
+        "statement": "WHEN a neighbor review (S075) reports a conflict, ApprovalService SHALL create a request that shows the new text, the existing text and the agent's note, clearly separated."
+      },
+      {
+        "id": "REQ-13",
+        "pattern": "ubiquitous",
+        "statement": "A conflict request SHALL offer exactly three decisions, on the page and in the CLI: approve the new specification, reject it, or change existing ones. Other requests SHALL keep their decisions."
+      },
+      {
+        "id": "REQ-14",
+        "pattern": "event_driven",
+        "statement": "WHEN the user approves the new specification, the system SHALL activate it, leave the existing ones as they are and record a `contradicts` or `supersedes` link."
+      },
+      {
+        "id": "REQ-15",
+        "pattern": "event_driven",
+        "statement": "WHEN the user chooses to change existing specifications, the system SHALL require at least one of those in the conflict and an instruction, keep the new one inactive and give both to the agent. The update that follows SHALL be a request linked to the conflict, and nothing existing MUST change before the user approves it, even where the policy would not ask."
+      },
+      {
+        "id": "REQ-16",
+        "pattern": "event_driven",
+        "statement": "WHEN a conflict is decided in any of the three ways, a Todo task blocked on it SHALL return to in_progress with the decision available to the agent."
       }
     ],
     "scenarios": [
@@ -444,6 +620,15 @@
         "name": "Refuse an empty rejection",
         "then": "ApprovalService refuses the call and the approval stays pending",
         "when": "A human rejects it without a text"
+      },
+      {
+        "and_also": [
+          "the selected specification changes only after the user approves its new text"
+        ],
+        "given": "a conflict between a new specification and two existing ones",
+        "name": "Change one of two existing specifications",
+        "then": "the new specification stays inactive and the agent receives the selected ID and the instruction",
+        "when": "the user chooses to change existing ones, selects one and writes what must change"
       }
     ],
     "spec_schema": "sdd-v1"
@@ -453,10 +638,10 @@
     "reason": ""
   },
   "provenance": "agent",
-  "revision": 5,
+  "revision": 6,
   "schema_version": 1,
   "scope": "groundcontrol.approvals",
   "status": "active",
   "title": "Frontend Notification and Before/After Diff Approval Gate",
-  "updated_at": "2026-12-30T08:32:06.420021Z"
+  "updated_at": "2026-12-30T16:51:57.866296Z"
 }

@@ -106,6 +106,86 @@
       "status": "active",
       "timestamp": "2026-12-15T11:18:51.677189Z",
       "title": "Coverage Reporting, Fast Static Inspection, and Lean Formal Artifact CLI"
+    },
+    {
+      "approval_id": null,
+      "note": "Part of the neighbor review requested by the user. It only adds requirements; none is changed or removed.",
+      "payload": {
+        "acceptance_criteria": [],
+        "assumptions": [
+          "Agents use `spec inspect` during rapid iteration and `spec run` for final verification."
+        ],
+        "constraints": [],
+        "errors": [
+          "Exit 1: missing artifact/spec",
+          "Exit 2: missing grounding link when creating active formal artifact"
+        ],
+        "inputs": [
+          "Optional flags `--suggest`, `--root`, `--kind`, `--ungrounded-only`, `--formalizes`, `--used-by`, `--spec`"
+        ],
+        "intent": "Expose dedicated CLI commands for 3-dimension coverage, hierarchical tree inspection, fast static diagnostics (`spec inspect`), and Lean 4 formal artifact authoring.",
+        "notes": {},
+        "out_of_scope": [
+          "Replacing `spec run` with `spec inspect` for verified workflow gates."
+        ],
+        "outputs": [
+          "Structured JSON reports for 3-dimension coverage, Trunk-Branch-Leaf tree, static inspect diagnostics, and formal artifacts"
+        ],
+        "postconditions": [
+          "`spec inspect` never mutates `.spec/spec.lock` and always sets `replaces_spec_run = false`.",
+          "`spec coverage` reports Code->Spec, Spec->Code Grounding, and Lean->Spec Formalization as three separate dimensions."
+        ],
+        "preconditions": [
+          "Project is initialized under `.spec/`."
+        ],
+        "requirements": [
+          {
+            "id": "REQ-01",
+            "pattern": "ubiquitous",
+            "statement": "`spec inspect` SHALL run fast static diagnostics (structure, bindings, Lean static checks) and MUST NOT mutate `.spec/spec.lock`."
+          },
+          {
+            "id": "REQ-02",
+            "pattern": "ubiquitous",
+            "statement": "`spec coverage` SHALL separately report Code->Spec symbol coverage, Spec->Code tree grounding, and Lean->Spec formal coverage."
+          },
+          {
+            "id": "REQ-03",
+            "pattern": "event_driven",
+            "statement": "When an agent runs `spec formal create` for an active formal artifact, the CLI SHALL require `--formalizes` or `--used-by` grounding links (unless `--status draft`)."
+          },
+          {
+            "id": "R9",
+            "pattern": "event_driven",
+            "statement": "WHEN inspecting or verifying Python files, the compiler SHALL reject scores above the configured limit using logical statements, unique specifications and AST decision complexity with actionable diagnostics."
+          }
+        ],
+        "scenarios": [
+          {
+            "and_also": [],
+            "given": "A workspace has an existing verified `spec.lock`",
+            "name": "Run static inspect without touching spec.lock",
+            "then": "Static diagnostics are returned with `replaces_spec_run: false` and `spec.lock` remains unchanged",
+            "when": "An agent runs `spec inspect`"
+          },
+          {
+            "and_also": [],
+            "given": "a file at the configured score limit",
+            "name": "TSK-009",
+            "then": "inspect and run fail with a path, metrics and refactoring guidance",
+            "when": "a new branch exceeds the limit"
+          }
+        ],
+        "spec_schema": "sdd-v1"
+      },
+      "policy": {
+        "mode": "mutable",
+        "reason": ""
+      },
+      "revision": 4,
+      "status": "active",
+      "timestamp": "2026-12-30T16:51:16.115667Z",
+      "title": "Coverage Reporting, Fast Static Inspection, and Lean Formal Artifact CLI"
     }
   ],
   "id": "S020",
@@ -158,6 +238,11 @@
         "id": "R9",
         "pattern": "event_driven",
         "statement": "WHEN inspecting or verifying Python files, the compiler SHALL reject scores above the configured limit using logical statements, unique specifications and AST decision complexity with actionable diagnostics."
+      },
+      {
+        "id": "REQ-10",
+        "pattern": "event_driven",
+        "statement": "WHEN a specification waits for a neighbor review or has none that is current, `spec inspect` and `spec run` SHALL report E507 with the specification, the unanswered neighbors and the command to run, as S075 defines."
       }
     ],
     "scenarios": [
@@ -174,6 +259,13 @@
         "name": "TSK-009",
         "then": "inspect and run fail with a path, metrics and refactoring guidance",
         "when": "a new branch exceeds the limit"
+      },
+      {
+        "and_also": [],
+        "given": "an active specification changed since the last verified run, with neighbors and no review",
+        "name": "Missing review",
+        "then": "E507 names the specification and its unanswered neighbors",
+        "when": "an agent runs `spec inspect`"
       }
     ],
     "spec_schema": "sdd-v1"
@@ -183,10 +275,10 @@
     "reason": ""
   },
   "provenance": "agent",
-  "revision": 4,
+  "revision": 5,
   "schema_version": 1,
   "scope": "groundcontrol.cli.coverage",
   "status": "active",
   "title": "Coverage Reporting, Fast Static Inspection, and Lean Formal Artifact CLI",
-  "updated_at": "2026-12-15T11:18:51.677221Z"
+  "updated_at": "2026-12-30T16:51:16.115695Z"
 }

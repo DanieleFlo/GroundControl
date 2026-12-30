@@ -65,7 +65,7 @@ def wait_for(condition):
 
 
 @pytest.fixture
-def serving(installed):
+def serving(installed, tmp_path_factory):
     """Run servers in this process, and end them after the test."""
     running = []
 
@@ -79,7 +79,8 @@ def serving(installed):
     yield serve
     for server, thread in running:
         server.idle_seconds = 0
-        server.add_project("")
+        # Wake it with an empty folder: a relative path would mean this repository and its real vectors.
+        server.add_project(str(tmp_path_factory.mktemp("empty")))
         thread.join(10)
         assert not thread.is_alive()
 

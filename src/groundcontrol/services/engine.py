@@ -63,6 +63,7 @@ from groundcontrol.services.flows import ProjectFlowService
 from groundcontrol.services.formal_artifacts import FormalArtifactService
 from groundcontrol.services.graph import GraphService
 from groundcontrol.services.instructions import InstructionService
+from groundcontrol.services.neighbors import Candidate, NeighborService
 from groundcontrol.services.preferences import prompt_problem
 from groundcontrol.services.project_init import ProjectInitializer
 from groundcontrol.services.project_settings import (
@@ -114,6 +115,7 @@ class GroundControlEngine:
         self.wiki = WikiService(self.repo, self.graph, self.renderer, self.activity)
         self.chapters = ChapterService(self.repo, self.wiki.publish_guides)
         self.rag = RAGService(self.repo, provider=embedding_provider, wait_for_model=wait_for_model)
+        self.neighbors = NeighborService(self.repo, self.rag)
         self.wiki_queries = WikiQueryService(self.repo, self.wiki, self.search_advanced, self.rag)
         self.initializer = ProjectInitializer(
             self.repo, self.skills, self.workflows, self.wiki, self.renderer
@@ -564,6 +566,7 @@ class GroundControlEngine:
         self.rag.rebuild_index()
         self.todos.update_vectors()
         self.wiki_queries.update_vectors()
+        self.neighbors.update_vectors()
 
     def index_status(self) -> dict[str, Any]:
         return {
@@ -827,6 +830,15 @@ class GroundControlEngine:
 
     def get_node_detail(self, node_id: str) -> dict[str, Any] | None:
         return self.specs.get_node_detail(node_id)
+
+    def find_neighbors(self, target: str | Candidate, *, limit: int | None = None) -> dict[str, Any]:
+        """Return the full text of the specifications close to a saved or a proposed one (S075)."""
+        if isinstance(target, str):
+            node = self.specs.get_node(target)
+            if node is None:
+                raise ValueError(f"Specification '{target}' not found.")
+            target = self.neighbors.candidate(node)
+        return self.neighbors.describe(self.neighbors.find(target, limit=limit))
 
     def update_node(
         self,

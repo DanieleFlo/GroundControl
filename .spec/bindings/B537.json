@@ -1,0 +1,18 @@
+{
+  "ast_hash": "191220767c39cb90870104562628a8b9bf31b2d004fc6e3440698693a40f6a2d",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B537",
+  "kind": "class",
+  "language": "python",
+  "line_end": 32,
+  "line_start": 25,
+  "path": "src/groundcontrol/services/neighbors.py",
+  "qualified_name": "Candidate",
+  "signature_hash": "6b0c9082590521eb31d2b58e0ffd62d0f62b5c3635d3a69f27eae84506a65cdc",
+  "source_hash": "74f3b07849f2db28e2c3629e3dd6f5a8c2692db84a63e64b9d78ccf66469e8a4",
+  "spec_id": "S075",
+  "status": "resolved",
+  "updated_at": "2026-12-30T16:58:19.064162Z"
+}

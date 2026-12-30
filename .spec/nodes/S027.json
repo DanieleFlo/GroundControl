@@ -1,13 +1,95 @@
 {
   "created_at": "2026-12-15T08:39:12.525232Z",
-  "history": [],
+  "history": [
+    {
+      "approval_id": "APR-127",
+      "note": "",
+      "payload": {
+        "assumptions": [
+          "All specification text adheres strictly to English-only policy (`S001`).",
+          "Existing Python unit tests using minimal in-memory fixtures may opt into non-strict mode unless `strict_schema=True` or `spec_schema='sdd-v1'` is passed."
+        ],
+        "errors": [
+          "E101 INVALID_SCHEMA: missing required SDD fields, non-normative requirement lacking RFC 2119 keyword (SHALL/MUST/SHOULD/MAY), incomplete Given/When/Then scenario, or unknown payload field"
+        ],
+        "inputs": [
+          "kind: NodeKind (spec, contract, invariant, constraint, requirement, decision, formal_model, theorem)",
+          "payload: structured JSON object or typed CLI flags (--intent, --req, --scenario, --input, --output, --error, --property, --rule)",
+          "status: NodeStatus (active requires strict schema compliance; draft allows incomplete drafts)"
+        ],
+        "intent": "Enforce a single machine-validated Spec-Driven Development (SDD) payload schema combining OpenSpec, EARS + RFC 2119 normative requirements, Given/When/Then scenarios, and kind-typed Design-by-Contract fields across the Service Layer, CLI, compiler, Wiki, and Dashboard.",
+        "out_of_scope": [
+          "Natural-language semantic equivalence checking of EARS prose beyond deterministic structural and RFC 2119 keyword validation."
+        ],
+        "outputs": [
+          "Canonical normalized payload dict conforming to `sdd-v1` Pydantic model",
+          "Machine-readable schema & templates via `spec schema [--kind <kind>]`",
+          "Structured E101 INVALID_SCHEMA / W101 diagnostics on non-compliant specifications"
+        ],
+        "postconditions": [
+          "Saved active specification nodes have strictly validated, typed payloads with zero ad-hoc unvalidated top-level keys.",
+          "Dashboard `/specs` and compiled LLM Wiki pages render Purpose, Requirements (EARS), Scenarios (GIVEN/WHEN/THEN), Contract/Invariant clauses, Assumptions, and Out-of-Scope consistently."
+        ],
+        "preconditions": [
+          "Active specification nodes authored via CLI MUST provide a non-empty `intent`, at least one EARS/RFC 2119 requirement, and at least one Given/When/Then scenario."
+        ],
+        "requirements": [
+          {
+            "id": "REQ-01",
+            "pattern": "ubiquitous",
+            "statement": "Every active specification payload MUST declare `spec_schema: 'sdd-v1'`, a non-empty `intent`, at least one normative requirement containing an RFC 2119 keyword (SHALL, MUST, SHOULD, or MAY), and at least one Given/When/Then scenario."
+          },
+          {
+            "id": "REQ-02",
+            "pattern": "event_driven",
+            "statement": "When an agent or user runs `spec node create` or `spec node update` for an active specification, the CLI SHALL validate the payload strictly and reject non-conforming input with exit code 2 and an `INVALID_SCHEMA` diagnostic."
+          },
+          {
+            "id": "REQ-03",
+            "pattern": "event_driven",
+            "statement": "When an agent runs `spec schema [--kind <kind>]`, the CLI SHALL emit the authoritative JSON Schema, EARS/RFC 2119 rules, and a copy-ready template payload."
+          },
+          {
+            "id": "REQ-04",
+            "pattern": "state_driven",
+            "statement": "While a specification node is in `draft` status, the system MAY persist an incomplete payload so iterative authoring remains possible prior to activation."
+          }
+        ],
+        "scenarios": [
+          {
+            "given": "An initialized GroundControl workspace",
+            "name": "Reject active spec missing RFC 2119 requirements or scenarios via CLI",
+            "then": "The CLI exits with code 2 and emits an `E101 INVALID_SCHEMA` error explaining the missing `requirements` and `scenarios` fields",
+            "when": "An agent invokes `spec node create --kind spec --title 'Bad Spec' --payload '{\"intent\":\"incomplete\"}'`"
+          },
+          {
+            "given": "An initialized GroundControl workspace",
+            "name": "Accept valid SDD specification via typed CLI flags",
+            "then": "The node is created with normalized `sdd-v1` payload and passes schema validation with zero E101 diagnostics",
+            "when": "An agent invokes `spec node create --kind contract --title 'Transfer' --intent '...' --req 'REQ-01|event_driven|When called, the system SHALL validate inputs.' --scenario 'Valid|Given balance 10|When transfer 5|Then balance is 5'`"
+          }
+        ],
+        "spec_schema": "sdd-v1"
+      },
+      "policy": {
+        "mode": "mutable",
+        "reason": ""
+      },
+      "revision": 1,
+      "status": "active",
+      "timestamp": "2026-12-30T16:52:00.522166Z",
+      "title": "Standardized SDD Specification Schema & CLI Enforcement"
+    }
+  ],
   "id": "S027",
   "kind": "contract",
   "payload": {
+    "acceptance_criteria": [],
     "assumptions": [
       "All specification text adheres strictly to English-only policy (`S001`).",
       "Existing Python unit tests using minimal in-memory fixtures may opt into non-strict mode unless `strict_schema=True` or `spec_schema='sdd-v1'` is passed."
     ],
+    "constraints": [],
     "errors": [
       "E101 INVALID_SCHEMA: missing required SDD fields, non-normative requirement lacking RFC 2119 keyword (SHALL/MUST/SHOULD/MAY), incomplete Given/When/Then scenario, or unknown payload field"
     ],
@@ -17,6 +99,7 @@
       "status: NodeStatus (active requires strict schema compliance; draft allows incomplete drafts)"
     ],
     "intent": "Enforce a single machine-validated Spec-Driven Development (SDD) payload schema combining OpenSpec, EARS + RFC 2119 normative requirements, Given/When/Then scenarios, and kind-typed Design-by-Contract fields across the Service Layer, CLI, compiler, Wiki, and Dashboard.",
+    "notes": {},
     "out_of_scope": [
       "Natural-language semantic equivalence checking of EARS prose beyond deterministic structural and RFC 2119 keyword validation."
     ],
@@ -52,20 +135,34 @@
         "id": "REQ-04",
         "pattern": "state_driven",
         "statement": "While a specification node is in `draft` status, the system MAY persist an incomplete payload so iterative authoring remains possible prior to activation."
+      },
+      {
+        "id": "REQ-05",
+        "pattern": "event_driven",
+        "statement": "WHEN a specification would become active, or the normative text of an active one would change, the system SHALL apply the neighbor review of S075 in addition to the validation of the payload."
       }
     ],
     "scenarios": [
       {
+        "and_also": [],
         "given": "An initialized GroundControl workspace",
         "name": "Reject active spec missing RFC 2119 requirements or scenarios via CLI",
         "then": "The CLI exits with code 2 and emits an `E101 INVALID_SCHEMA` error explaining the missing `requirements` and `scenarios` fields",
         "when": "An agent invokes `spec node create --kind spec --title 'Bad Spec' --payload '{\"intent\":\"incomplete\"}'`"
       },
       {
+        "and_also": [],
         "given": "An initialized GroundControl workspace",
         "name": "Accept valid SDD specification via typed CLI flags",
         "then": "The node is created with normalized `sdd-v1` payload and passes schema validation with zero E101 diagnostics",
         "when": "An agent invokes `spec node create --kind contract --title 'Transfer' --intent '...' --req 'REQ-01|event_driven|When called, the system SHALL validate inputs.' --scenario 'Valid|Given balance 10|When transfer 5|Then balance is 5'`"
+      },
+      {
+        "and_also": [],
+        "given": "a payload that passes the schema and has close specifications",
+        "name": "Valid payload with neighbors",
+        "then": "it is saved as a draft until the review of S075 is recorded",
+        "when": "an agent creates it as active"
       }
     ],
     "spec_schema": "sdd-v1"
@@ -75,10 +172,10 @@
     "reason": ""
   },
   "provenance": "agent",
-  "revision": 1,
+  "revision": 2,
   "schema_version": 1,
   "scope": "groundcontrol.ir.spec_schema",
   "status": "active",
   "title": "Standardized SDD Specification Schema & CLI Enforcement",
-  "updated_at": "2026-12-15T08:39:12.525241Z"
+  "updated_at": "2026-12-30T16:52:00.522186Z"
 }

@@ -22,10 +22,13 @@ Formal models and proofs for Human-in-the-Loop governance and workflow safety:
   pairs them, so no difference is hidden and none is invented.
 - **Deletion of a New Node (`THM096` -> `S074`)**:
   Proves that a protected node, a parent and an approved proposal are never deleted unasked.
+- **Neighbor Review (`THM097` -> `S075`)**:
+  Proves that a specification with neighbors becomes active only with a review of its present text
+  that answers every neighbor, at its present text, without a duplicate or a conflict.
 
 ## Module Connections
 - Imports: `GroundControl.Core` (`FM001`)
-- Formalizes: `S005`, `S006`, `S013`, `S022`, `S062`, `S074`
+- Formalizes: `S005`, `S006`, `S013`, `S022`, `S062`, `S074`, `S075`
 - Conformance tests: `tests/test_lean_conformance.py` (`T001`)
 -/
 
@@ -318,5 +321,79 @@ theorem only_new_unprotecting_nodes_are_deleted_unasked (verified : Option Nat) 
   | some time =>
     simp [deletionAsks, gated] at unasked
     exact ⟨⟨time, rfl, unasked.1.1.1⟩, unasked.1.1.2, unasked.1.2, unasked.2⟩
+
+/-- The answer of an author about one neighbor (`S075`). -/
+inductive Verdict where
+  | distinct | refines | depends | duplicate | conflict
+  deriving DecidableEq, Repr
+
+/-- Only these verdicts let a specification become active without the user. -/
+def Verdict.harmless : Verdict → Bool
+  | .distinct | .refines | .depends => true
+  | .duplicate | .conflict => false
+
+/-- A specification with the identity of its text. -/
+structure SpecText where
+  id : Nat
+  text : Nat
+  deriving DecidableEq, Repr
+
+structure Answer where
+  neighbor : SpecText
+  verdict : Verdict
+  deriving DecidableEq, Repr
+
+structure Review where
+  specText : Nat
+  answers : List Answer
+  deriving DecidableEq, Repr
+
+/-- A neighbor is settled by an answer about its present text. -/
+def settled (r : Review) (n : SpecText) : Bool :=
+  r.answers.any fun a => decide (a.neighbor = n) && a.verdict.harmless
+
+/-- Whether the text of a specification may become active. -/
+def mayActivate (text : Nat) (neighbors : List SpecText) (review : Option Review) : Bool :=
+  neighbors.isEmpty || match review with
+    | none => false
+    | some r => decide (r.specText = text) && neighbors.all (settled r)
+
+/-- `THM097` (`S075`):
+    1. A specification that becomes active has no neighbors, or a review of its present text that
+       answers every neighbor, at the neighbor's present text, with a harmless verdict;
+    2. Without a review, a specification with neighbors stays inactive;
+    3. A review of another text activates nothing while there are neighbors;
+    4. A specification without neighbors needs no review. -/
+theorem no_activation_without_current_review (text : Nat) (neighbors : List SpecText)
+    (review : Option Review) :
+    (mayActivate text neighbors review = true → neighbors = [] ∨
+      ∃ r, review = some r ∧ r.specText = text ∧
+        ∀ n ∈ neighbors, ∃ a ∈ r.answers, a.neighbor = n ∧ a.verdict.harmless = true) ∧
+    (neighbors ≠ [] → mayActivate text neighbors none = false) ∧
+    (∀ r, neighbors ≠ [] → r.specText ≠ text → mayActivate text neighbors (some r) = false) ∧
+    mayActivate text [] review = true := by
+  refine ⟨?_, ?_, ?_, by simp [mayActivate]⟩
+  · intro h
+    cases neighbors with
+    | nil => exact Or.inl rfl
+    | cons n rest =>
+      cases review with
+      | none => simp [mayActivate] at h
+      | some r =>
+        refine Or.inr ⟨r, rfl, ?_⟩
+        simp only [mayActivate, List.isEmpty_cons, Bool.false_or, Bool.and_eq_true,
+          decide_eq_true_eq, List.all_eq_true] at h
+        refine ⟨h.1, fun m hm => ?_⟩
+        have := h.2 m hm
+        simp only [settled, List.any_eq_true, Bool.and_eq_true, decide_eq_true_eq] at this
+        exact this
+  · intro h
+    cases neighbors with
+    | nil => exact absurd rfl h
+    | cons n rest => simp [mayActivate]
+  · intro r h ht
+    cases neighbors with
+    | nil => exact absurd rfl h
+    | cons n rest => simp [mayActivate, ht]
 
 end GroundControl.Governance

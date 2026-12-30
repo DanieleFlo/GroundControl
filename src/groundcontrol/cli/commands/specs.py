@@ -17,11 +17,13 @@ from groundcontrol.cli.runtime import (
 )
 from groundcontrol.ir.models import EdgeType, NodeKind, NodeStatus, PolicyConfig, PolicyMode
 from groundcontrol.ir.spec_schema import parse_cli_requirement, parse_cli_scenario
+from groundcontrol.services.neighbors import Candidate
 
 node_app = typer.Typer(help="Create, inspect, update, and delete specification nodes.")
 edge_app = typer.Typer(help="Manage typed relationships between nodes.")
 bindings_app = typer.Typer(help="Inspect code bindings and symbol coverage.")
 formal_app = typer.Typer(help="Inspect Lean 4 formal models, theorems, and proof alignment.")
+_LINK_FIELDS = ("refines", "constrains", "depends_on")
 
 
 @node_app.command("create")
@@ -191,6 +193,37 @@ def node_create(
         result["bindings"] = created_bindings
     result["grounding"] = eng.graph.node_grounding(result["node"]["id"])
     emit_ok(ctx, "node.create", result)
+
+
+def _candidate(body: object) -> Candidate:
+    """Read a proposed specification from the same JSON that `spec node create --file` accepts."""
+    if not isinstance(body, dict) or not isinstance(body.get("payload"), dict):
+        raise ValueError("The JSON file must contain an object with a 'title' and a 'payload'.")
+    linked = [body.get("parent"), *(target for name in _LINK_FIELDS for target in body.get(name) or [])]
+    return Candidate(
+        title=str(body.get("title") or ""),
+        payload=body["payload"],
+        linked_ids=frozenset(str(target) for target in linked if target),
+        paths=frozenset(str(ref).split(":", 1)[0] for ref in body.get("bind") or []),
+    )
+
+
+@node_app.command("neighbors")
+def node_neighbors(
+    ctx: typer.Context,
+    node_id: str | None = typer.Argument(None, help="A saved specification."),
+    file: Path | None = typer.Option(None, "--file", help="JSON file of a specification that is not saved."),
+    limit: int | None = typer.Option(None, "--limit", min=1, help="Most matches by text to return."),
+) -> None:
+    """Return the full text of the specifications close to one, with the reason of each choice."""
+    if (node_id is None) == (file is None):
+        fail_command(ctx, "node.neighbors", "Give a specification ID or --file, not both.")
+    try:
+        target = node_id or _candidate(read_json_input(file))
+        result = get_runtime(ctx).engine().find_neighbors(target, limit=limit)
+    except ValueError as exc:
+        fail_command(ctx, "node.neighbors", str(exc))
+    emit_ok(ctx, "node.neighbors", result)
 
 
 @node_app.command("update")

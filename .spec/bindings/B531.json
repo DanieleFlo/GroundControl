@@ -1,18 +1,18 @@
 {
-  "ast_hash": "afac78d9aa223ed2ab4f21b7ac4897944ec2ee75fe37c54367c44881867775af",
+  "ast_hash": "7d1e9138eaaaa74983bd9643c61d55df3fa45b3a6d8d95df631de9a14220a568",
   "candidates": [],
   "coverage": "direct",
   "dependency_mode": "conservative",
   "id": "B531",
   "kind": "class",
   "language": "python",
-  "line_end": 69,
+  "line_end": 79,
   "line_start": 17,
   "path": "src/groundcontrol/retrieval/text_vectors.py",
   "qualified_name": "groundcontrol.retrieval.text_vectors.TextVectors",
   "signature_hash": "ba4f6e38f01f1924d2a7c554dbb5af10bca88b364a125bcd567f18899ee8a047",
-  "source_hash": "ff53a850e4d9073094a0b5bdb79a5a8b59fb92308591a9b672f6a9225bbca8b8",
+  "source_hash": "5452bcf8851fcbb1b03191f03c578c59edbaac493de56039c9744e179b1910f7",
   "spec_id": "S009",
   "status": "resolved",
-  "updated_at": "2026-12-30T16:36:55.019227Z"
+  "updated_at": "2026-12-30T16:58:25.784776Z"
 }

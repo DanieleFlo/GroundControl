@@ -17,10 +17,20 @@ IN_BACKGROUND = "Many texts have changed. Their vectors are being updated in the
 class TextVectors:
     """Ranks a list of texts by meaning and remembers their vectors in a local file."""
 
-    def __init__(self, path: Path, provider: EmbeddingProvider, project_root: Path) -> None:
+    def __init__(
+        self,
+        path: Path,
+        provider: EmbeddingProvider,
+        project_root: Path,
+        *,
+        alike: bool = False,
+    ) -> None:
+        """Compare questions with texts or, when `alike`, texts of the same kind with each other."""
         self.path = path
         self.provider = provider
         self.project_root = project_root
+        self._stored = EmbeddingTask.similarity if alike else EmbeddingTask.document
+        self._asked = EmbeddingTask.similarity if alike else EmbeddingTask.query
 
     def _key(self, text: str) -> str:
         source = f"{self.provider.model_name}/{self.provider.dimensions}/{text}"
@@ -42,7 +52,7 @@ class TextVectors:
             if limit is not None and len(missing) > limit:
                 self.provider.start(self.project_root)
                 return [array("f", known[key]) if key in known else None for key in keys]
-            vectors = self.provider.embed_texts(list(missing.values()))
+            vectors = self.provider.embed_texts(list(missing.values()), self._stored)
             new = {key: array("f", vector).tobytes() for key, vector in zip(missing, vectors, strict=True)}
             with db:
                 db.executemany("INSERT OR REPLACE INTO text_vectors VALUES (?, ?)", new.items())
@@ -55,7 +65,7 @@ class TextVectors:
         if not available:
             raise ValueError(reason)
         vectors = self._current(texts)
-        wanted = self.provider.embed_texts([query], EmbeddingTask.query)[0]
+        wanted = self.provider.embed_texts([query], self._asked)[0]
         scores = [cosine_similarity(wanted, vector) if vector else 0.0 for vector in vectors]
         ranked = sorted((i for i, score in enumerate(scores) if score > 0), key=lambda i: -scores[i])
         return ranked[:limit], IN_BACKGROUND if None in vectors else ""

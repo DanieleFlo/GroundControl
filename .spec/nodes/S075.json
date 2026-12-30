@@ -1,0 +1,147 @@
+{
+  "created_at": "2026-12-30T16:51:12.389591Z",
+  "history": [],
+  "id": "S075",
+  "kind": "contract",
+  "payload": {
+    "acceptance_criteria": [],
+    "assumptions": [],
+    "constraints": [
+      "A similarity score alone never blocks a specification.",
+      "No text is sent to a service that the project has not chosen."
+    ],
+    "errors": [],
+    "inputs": [],
+    "intent": "Make sure that nobody adds or changes a specification without having received the close ones in full and answered each of them, so that a near copy with different behavior cannot lead to unwanted code.",
+    "notes": {},
+    "out_of_scope": [
+      "Proving that the author understood the neighbors, or that the code obeys them. The review proves that the texts were delivered and that each one was answered.",
+      "Finding a neighbor that shares no link, file, words or meaning with the specification.",
+      "Preventing somebody from typing source code in a file before the review."
+    ],
+    "outputs": [],
+    "postconditions": [],
+    "preconditions": [],
+    "requirements": [
+      {
+        "id": "REQ-01",
+        "pattern": "ubiquitous",
+        "statement": "The neighbors of a specification SHALL be the active specifications that are linked to it by parent_of, refines, constrains or depends_on, that are bound to the same file, or that are among the best text matches up to a configured limit. Projects, domains, theorems, formal models, tests and instructions MUST NOT be neighbors."
+      },
+      {
+        "id": "REQ-02",
+        "pattern": "ubiquitous",
+        "statement": "Each neighbor SHALL be returned with its full intent, requirements, scenarios and out-of-scope, and with the reason why it was chosen. The answer SHALL say how many text matches were left out and whether embeddings were used."
+      },
+      {
+        "id": "REQ-03",
+        "pattern": "event_driven",
+        "statement": "WHEN a specification is created as active and has neighbors, the system SHALL save it as a draft that waits for a decision and return the neighbors as a warning, with exit code 0 and the next command to run. IF it has no neighbors, THEN it SHALL become active at once."
+      },
+      {
+        "id": "REQ-04",
+        "pattern": "event_driven",
+        "statement": "WHEN the normative text of an active specification would change and it has neighbors, the system SHALL keep the current text, hold the new one and return the same warning. The new text SHALL be applied, or sent to approval where S005 asks for it, only with the verdicts."
+      },
+      {
+        "id": "REQ-05",
+        "pattern": "ubiquitous",
+        "statement": "A review SHALL give every returned neighbor one verdict among distinct, refines, depends, duplicate and conflict, with a note in the author's own words. A missing neighbor, an unknown verdict or an empty note MUST be refused."
+      },
+      {
+        "id": "REQ-06",
+        "pattern": "state_driven",
+        "statement": "WHILE the text of the specification or of a reviewed neighbor differs from the reviewed text, the review SHALL be out of date and MUST NOT activate anything."
+      },
+      {
+        "id": "REQ-07",
+        "pattern": "event_driven",
+        "statement": "WHEN every verdict is distinct, refines or depends, the system SHALL activate the specification or apply its held text without asking the user. A refines or depends verdict SHALL add the missing link."
+      },
+      {
+        "id": "REQ-08",
+        "pattern": "event_driven",
+        "statement": "WHEN a verdict is duplicate, the system SHALL discard the draft or the held text and name the specification to update."
+      },
+      {
+        "id": "REQ-09",
+        "pattern": "event_driven",
+        "statement": "WHEN a verdict is conflict, the system SHALL keep the specification inactive or its text unchanged, and ask the user as S005 defines."
+      },
+      {
+        "id": "REQ-10",
+        "pattern": "state_driven",
+        "statement": "WHILE a specification waits for a decision, `spec bind` SHALL refuse to connect code to it, and `spec inspect` and `spec run` SHALL fail with E507."
+      },
+      {
+        "id": "REQ-11",
+        "pattern": "event_driven",
+        "statement": "WHEN an active specification is new or changed since the last verified run and has neighbors without a current review, whatever way it was written, `spec inspect` and `spec run` SHALL fail with E507. Specifications that are verified and unchanged SHALL need no review."
+      },
+      {
+        "id": "REQ-12",
+        "pattern": "optional",
+        "statement": "Where the project setting `require_neighbor_review` is off, the system SHALL return the neighbors as a warning without holding or blocking anything. It SHALL be off in a project that has never set it."
+      }
+    ],
+    "scenarios": [
+      {
+        "and_also": [
+          "binding code to the draft is refused",
+          "`spec run` fails with E507 until every neighbor has a verdict"
+        ],
+        "given": "an active specification says that rejecting a request needs a reason",
+        "name": "Near copy with different behavior",
+        "then": "the new specification stays a draft and the answer contains the full text of the existing one",
+        "when": "an agent creates a specification that says a request is rejected without a reason"
+      },
+      {
+        "and_also": [],
+        "given": "a draft that waits for a decision with three neighbors",
+        "name": "Distinct specification",
+        "then": "the specification becomes active and the user is not asked",
+        "when": "the agent answers distinct for each one, with a note"
+      },
+      {
+        "and_also": [],
+        "given": "a draft with three neighbors",
+        "name": "Forgotten neighbor",
+        "then": "the review is refused and names the third",
+        "when": "the agent answers only two"
+      },
+      {
+        "and_also": [],
+        "given": "a reviewed specification that no run has verified yet",
+        "name": "Neighbor changed after the review",
+        "then": "`spec run` fails with E507 and asks to repeat the review",
+        "when": "one of its reviewed neighbors changes"
+      },
+      {
+        "and_also": [],
+        "given": "an active specification with bound code",
+        "name": "Change of an active specification",
+        "then": "the old text stays in force until the verdicts arrive, so its code is never left uncovered",
+        "when": "an agent changes one of its requirements"
+      },
+      {
+        "and_also": [],
+        "given": "a project from an earlier version that never set `require_neighbor_review`",
+        "name": "Existing project",
+        "then": "no new error appears",
+        "when": "it is opened and verified"
+      }
+    ],
+    "spec_schema": "sdd-v1"
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "groundcontrol.specs.review",
+  "status": "active",
+  "title": "Neighbor Review Before a Specification Becomes Active",
+  "updated_at": "2026-12-30T16:51:12.389599Z"
+}
