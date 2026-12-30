@@ -65,7 +65,12 @@ theorem scaledRrfScore_antitone (scale k r1 r2 : Nat) (hlt : r1 < r2) :
 /-- `THM009` (`S009`): RRF denominators are strictly positive and strictly increasing in rank,
     scaled RRF scores are antitone in rank (better rank => higher or equal score),
     `lexical` mode never requires semantic availability, and both `hybrid` and `semantic`
-    degrade cleanly to `.lexicalFallback` when embeddings are unavailable. -/
+    degrade cleanly to `.lexicalFallback` when embeddings are unavailable.
+
+[S009 REQ-02] «using Reciprocal Rank Fusion»
+[S009 REQ-03] «SHALL degrade cleanly to lexical FTS5 fallback»
+
+Not modelled: the exact score. The model scales the reciprocal rank to whole numbers. -/
 theorem hybrid_search_falls_back_cleanly (scale k r1 r2 : Nat) (hlt : r1 < r2) :
     rrfDenom k r1 > 0 ∧
     rrfDenom k r1 < rrfDenom k r2 ∧
@@ -131,7 +136,10 @@ theorem modelStep_safe (total : Nat) (m : LocalModel) (e : ModelEvent)
     1. Gemini reads a text only if the project chose it, also when a key is present;
     2. After any events the model is loaded only from complete weights;
     3. No event, such as an interruption, loses downloaded parts;
-    4. A start changes nothing while another process runs. -/
+    4. A start changes nothing while another process runs.
+
+[S009 REQ-04] «MUST NOT send text to Google Gemini unless the project chooses that provider»
+[S073 REQ-04] «incomplete weights MUST NOT be loaded» -/
 theorem local_embeddings_private_and_complete (total : Nat) (events : List ModelEvent)
     (m : LocalModel) (h : m.loaded = true → m.parts = total) :
     (∀ chosen localReady hasKey,
@@ -212,7 +220,10 @@ def progressiveTokenBound (maxTokens summaryLen outlineLen fullLen : Nat) :
        `docs/wiki/summaries/` strictly unmodified;
     2. `spec wiki lint` passes if and only if all 6 health counters equal zero;
     3. Progressive disclosure (`spec wiki read --level summary|outline|full`) obeys
-       monotonic token bounds (`summary ≤ outline ≤ full ≤ maxTokens`). -/
+       monotonic token bounds (`summary ≤ outline ≤ full ≤ maxTokens`).
+
+[S011 REQ-01] «MUST remain immutable across all `spec wiki compile` runs»
+[S011 REQ-03] «3-level progressive disclosure (`summary`, `outline`, `full`)» -/
 theorem wiki_raw_immutable_and_lint_sound (w : WikiState) (batches : List (List String))
     (r : WikiLintReport) (maxTok sLen oLen fLen : Nat) :
     (compileWikiSeq w batches).rawFiles = w.rawFiles ∧
@@ -258,7 +269,10 @@ theorem chapterRanges_bounds (start : Nat) (bodies : List Nat) :
     1. Every range starts inside the page and ends at or after its heading;
     2. A chapter ends before every following chapter starts;
     3. Inserting `added` lines before the chapters moves every range by `added`, so the chapter
-       list of a page can be written with the final line numbers. -/
+       list of a page can be written with the final line numbers.
+
+[S011 REQ-05] «SHALL compute line ranges only from the final text of each file»
+[S011 REQ-06] «long pages SHALL start with their own chapter list» -/
 theorem chapter_ranges_ordered_and_shifted (start added : Nat) (bodies : List Nat) :
     (∀ r ∈ chapterRanges start bodies, start ≤ r.1 ∧ r.1 ≤ r.2) ∧
     (chapterRanges start bodies).Pairwise (fun a b => a.2 < b.1) ∧
@@ -284,6 +298,7 @@ theorem chapter_ranges_ordered_and_shifted (start added : Nat) (bodies : List Na
 def publishPages (previous staged : List String) (success : Bool) :=
   if success then staged else previous
 
+/-- [S040 R01] «preserve previously valid documents on write failures» -/
 theorem failed_publication_keeps_wiki (previous staged : List String) :
     publishPages previous staged false = previous := by rfl
 
@@ -292,6 +307,7 @@ theorem failed_publication_keeps_wiki (previous staged : List String) :
 def effectiveWriteAgentsMd (manageAgentsMd : Bool) (overrideFlag : Option Bool) : Bool :=
   overrideFlag.getD manageAgentsMd
 
+/-- [S042 R03] «SHALL preserve existing AGENTS.md untouched unless explicitly overridden» -/
 theorem protected_agents_md_preserved (manageAgentsMd : Bool) :
     effectiveWriteAgentsMd false none = false ∧
     effectiveWriteAgentsMd manageAgentsMd (some false) = false ∧
@@ -313,6 +329,7 @@ def recordCompileAttempt (history : List WikiCompileFailure)
   | none => history
   | some entry => history ++ [entry]
 
+/-- [S046 R01] «so a successful retry does not obscure intermittent failures» -/
 theorem successful_retry_preserves_compile_failure
     (history : List WikiCompileFailure) (entry : WikiCompileFailure) :
     recordCompileAttempt (recordCompileAttempt history (some entry)) none = history ++ [entry] ∧

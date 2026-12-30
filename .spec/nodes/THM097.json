@@ -1,10 +1,29 @@
 {
   "created_at": "2026-12-30T16:51:47.192719Z",
-  "history": [],
+  "history": [
+    {
+      "approval_id": null,
+      "note": "Names the declaration in full, so that the check can find it.",
+      "payload": {
+        "lean_theorem": "no_activation_without_current_review",
+        "module": "GroundControl.Governance",
+        "path": "formal/GroundControl/Governance.lean",
+        "statement": "A specification that has neighbors becomes active only with a review of its present text that answers each neighbor, at its present text, with the verdict distinct, refines or depends."
+      },
+      "policy": {
+        "mode": "inherit",
+        "reason": ""
+      },
+      "revision": 1,
+      "status": "active",
+      "timestamp": "2026-12-30T19:53:41.785712Z",
+      "title": "No activation without a current neighbor review"
+    }
+  ],
   "id": "THM097",
   "kind": "theorem",
   "payload": {
-    "lean_theorem": "no_activation_without_current_review",
+    "lean_theorem": "GroundControl.Governance.no_activation_without_current_review",
     "module": "GroundControl.Governance",
     "path": "formal/GroundControl/Governance.lean",
     "statement": "A specification that has neighbors becomes active only with a review of its present text that answers each neighbor, at its present text, with the verdict distinct, refines or depends."
@@ -14,10 +33,10 @@
     "reason": ""
   },
   "provenance": "agent",
-  "revision": 1,
+  "revision": 2,
   "schema_version": 1,
   "scope": "",
   "status": "active",
   "title": "No activation without a current neighbor review",
-  "updated_at": "2026-12-30T16:51:47.192728Z"
+  "updated_at": "2026-12-30T19:53:41.785728Z"
 }

@@ -106,7 +106,11 @@ def allConform (readOnly : Bool) (buttons : List Button) : Bool :=
   buttons.all fun b => b.shown == present readOnly b.kind
 
 /-- `THM080` (`S064`): when the check passes, two buttons with the same function look and behave the
-    same on any two pages, and in read-only mode a button is enabled exactly when it only reads. -/
+    same on any two pages, and in read-only mode a button is enabled exactly when it only reads.
+
+[S064 R03] «SHALL have the same style and icon on every page»
+[S064 R05] «every action that changes project data SHALL be disabled with the same explanation or
+hidden» -/
 theorem same_function_same_presentation (readOnly : Bool) (buttons : List Button)
     (passed : allConform readOnly buttons = true) (a b : Button)
     (ha : a ∈ buttons) (hb : b ∈ buttons) :
@@ -122,7 +126,10 @@ theorem same_function_same_presentation (readOnly : Bool) (buttons : List Button
     cases h : a.kind.effect <;> simp [present, permitDashboardAction, h]
 
 /-- `THM081` (`S064`): an icon identifies one action, and the danger style always announces an action
-    that changes data. -/
+    that changes data.
+
+[S064 R04] «Two different action kinds MUST NOT share an icon, and only kinds that remove or
+refuse something SHALL use the danger role» -/
 theorem icon_identifies_action (a b : ActionKind) :
     (a.icon = b.icon ↔ a = b) ∧ (a.role = .danger → a.effect = .mutateState) := by
   constructor
@@ -148,7 +155,12 @@ inductive History (start : LegacyCounts) : LegacyCounts → Prop where
       History start before → Accepted before after → History start after
 
 /-- `THM082` (`S064`): after any number of accepted changes no file has more legacy buttons than at
-    the start, so a file that reached zero, or a new file, stays at zero. -/
+    the start, so a file that reached zero, or a new file, stays at zero.
+
+[S064 R07] «IF a dashboard file contains a button outside the shared control»
+
+Not modelled: the test that fails. The model shows that the recorded count of old buttons can only
+fall. -/
 theorem legacy_never_grows {start current : LegacyCounts} (history : History start current)
     (file : String) :
     current file ≤ start file ∧ (start file = 0 → current file = 0) := by
@@ -180,7 +192,10 @@ def Failure.outcome : Failure → CliOutcome
   | .rejectedInput => .validationError
 
 /-- `THM083` (`S065`): the exit code and the notification type of any outcome agree on success and on
-    a pending approval, exit codes identify outcomes, and a failure is never reported as either. -/
+    a pending approval, exit codes identify outcomes, and a failure is never reported as either.
+
+[S065 R01] «MUST come from one shared table»
+[S065 R03] «A failure MUST NOT use them» -/
 theorem adapters_report_same_outcome (o p : CliOutcome) (f : Failure) :
     (o.toExitCode = 0 ↔ outcomeTone o = .positive) ∧
     (o.toExitCode = 3 ↔ outcomeTone o = .warning) ∧

@@ -192,4 +192,14 @@ inductive FormalRole where
   | ungrounded
   deriving DecidableEq, Repr
 
+/-- A project on this computer: what the snapshot certifies, next to data that is only local. -/
+structure Workspace (Local : Type) where
+  authoritativeDigest : Nat
+  localData : Local
+  deriving Repr
+
+/-- The snapshot of a project depends on its specifications and code, never on local data. -/
+def Workspace.snapshot {Local : Type} (w : Workspace Local) : Nat :=
+  w.authoritativeDigest
+
 end GroundControl

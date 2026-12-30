@@ -47,7 +47,12 @@ def pageSliceCount (totalItems page pageSize : Nat) : Nat :=
 /-- `THM007` (`S007`):
     1. In `--read-only` mode, an action is permitted if and only if it is `.readView`;
     2. Deterministic pagination guarantees every rendered page displays at most `pageSize`
-       items AND at most `totalItems`, preventing unbounded infinite-scroll rendering. -/
+       items AND at most `totalItems`, preventing unbounded infinite-scroll rendering.
+
+[S007 REQ-01] «strictly disable mutating controls in `--read-only` mode»
+[S007 REQ-02] «MUST keep long lists inside bounded viewport containers»
+
+Not modelled: which control of a page performs which action. -/
 theorem readonly_dashboard_forbids_mutations
     (act : DashboardAction) (totalItems page pageSize : Nat) :
     (permitDashboardAction true act = true ↔ act = .readView) ∧
@@ -79,7 +84,11 @@ def CssDesignSystem.isCompliant (c : CssDesignSystem) : Bool :=
 
 /-- `THM010` (`S010`): Baseline CSS compliance holds if and only if cascade layers, semantic
     tokens, dark-theme `color-mix()` re-declarations are active and static Tailwind color
-    violations equal zero. -/
+    violations equal zero.
+
+[S010 REQ-01] «MUST organize rules using CSS Cascade Layers»
+[S010 REQ-02] «re-declare derived `color-mix()` tokens in `body.body--dark`»
+[S010 REQ-03] «MUST NOT contain hardcoded non-adaptive Tailwind color classes» -/
 theorem baseline_css_tokens_complete (c : CssDesignSystem) :
     c.isCompliant = true ↔
       c.usesCascadeLayers = true ∧
@@ -116,7 +125,10 @@ def ThemeContrastAudit.passesEU (a : ThemeContrastAudit) : Bool :=
   meetsNormalAA a.lightMinRatio100 && meetsNormalAA a.darkMinRatio100
 
 /-- `THM012` (`S012`): Passing the EU EN 301 549 / WCAG 2.1 AA audit holds if and only if
-    BOTH Light and Dark themes achieve `>= 4.50:1`, which also entails `>= 3.00:1` UI compliance. -/
+    BOTH Light and Dark themes achieve `>= 4.50:1`, which also entails `>= 3.00:1` UI compliance.
+
+[S012 REQ-01] «MUST achieve at least 4.50:1 WCAG 2.1 contrast ratio in both Light and Dark themes»
+[S012 REQ-02] «MUST achieve at least 3.00:1 WCAG 2.1 contrast ratio in both Light and Dark themes» -/
 theorem wcag_aa_contrast_sound (a : ThemeContrastAudit) :
     (a.passesEU = true ↔ a.lightMinRatio100 >= 450 ∧ a.darkMinRatio100 >= 450) ∧
     (a.passesEU = true →
@@ -127,38 +139,29 @@ theorem wcag_aa_contrast_sound (a : ThemeContrastAudit) :
 
 /-! ## 4. Multi-Update Snapshot-Invariant UI Preferences (`S021`) -/
 
-structure WorkspaceWithPrefs where
-  authoritativeSpecDigest : String
+/-- The personal preferences of the user, which are local data. -/
+structure Preferences where
   darkMode : Bool
   searchMode : String
   diffMode : String
   deriving DecidableEq, Repr
 
-/-- Authoritative workspace snapshot depends strictly on specification IR digest, never UI prefs. -/
-def computeWorkspaceSnapshot (w : WorkspaceWithPrefs) : String :=
-  w.authoritativeSpecDigest
-
-/-- A single persistent preference mutation emitted by the frontend. -/
-structure PrefUpdate where
-  darkMode : Bool
-  searchMode : String
-  diffMode : String
-  deriving DecidableEq, Repr
-
-def applyPrefUpdate (w : WorkspaceWithPrefs) (u : PrefUpdate) : WorkspaceWithPrefs :=
-  { w with darkMode := u.darkMode, searchMode := u.searchMode, diffMode := u.diffMode }
+def applyPrefUpdate (w : Workspace Preferences) (u : Preferences) : Workspace Preferences :=
+  { w with localData := u }
 
 /-- Apply an arbitrary sequence of user preference updates over a session. -/
-def applyPrefUpdates (w : WorkspaceWithPrefs) : List PrefUpdate → WorkspaceWithPrefs
+def applyPrefUpdates (w : Workspace Preferences) : List Preferences → Workspace Preferences
   | []        => w
   | u :: rest => applyPrefUpdates (applyPrefUpdate w u) rest
 
 /-- `THM021` (`S021`): By induction over ANY sequence of frontend preference edits
     (dark mode, search mode, diff mode, report format), the authoritative workspace
-    snapshot digest remains strictly invariant. -/
+    snapshot digest remains strictly invariant.
+
+[S021 REQ-01] «MUST NOT mutate the authoritative workspace snapshot» -/
 theorem ui_preferences_snapshot_invariant
-    (w : WorkspaceWithPrefs) (updates : List PrefUpdate) :
-    computeWorkspaceSnapshot (applyPrefUpdates w updates) = computeWorkspaceSnapshot w := by
+    (w : Workspace Preferences) (updates : List Preferences) :
+    (applyPrefUpdates w updates).snapshot = w.snapshot := by
   induction updates generalizing w with
   | nil => rfl
   | cons u rest ih =>
@@ -168,6 +171,8 @@ theorem ui_preferences_snapshot_invariant
 /-- THM033: once settled, delayed visibility cannot reactivate a loading overlay. -/
 def skeletonVisible (pending delayElapsed : Bool) := pending && delayElapsed
 
+/-- [S032 REQ-03] «placeholders SHALL appear only after a short delay»
+[S007 R8] «SHALL show a delayed accessible skeleton before slow work» -/
 theorem skeleton_only_during_slow_load (pending delayElapsed : Bool) :
     skeletonVisible pending delayElapsed = true ↔ pending = true ∧ delayElapsed = true := by
   simp [skeletonVisible]
@@ -176,7 +181,9 @@ theorem skeleton_only_during_slow_load (pending delayElapsed : Bool) :
 def enclosed (a b start finish : Int) : Prop :=
   min a b ≤ start ∧ finish ≤ max a b
 
-/-- THM047 (S044): reversing the drag selects the same bounds on both axes. -/
+/-- THM047 (S044): reversing the drag selects the same bounds on both axes.
+
+[S044 R12] «SHALL preview a rectangle in any direction and select enclosed layers on release» -/
 theorem marquee_direction_invariant (x y u v left top right bottom : Int) :
     (enclosed x u left right ∧ enclosed y v top bottom) ↔
     (enclosed u x left right ∧ enclosed v y top bottom) := by
@@ -195,6 +202,7 @@ structure NavigationShell where
 def settleNavigation (shell : NavigationShell) (loaded : Bool) : NavigationShell :=
   { shell with syncText := if loaded then "Sync: Live" else "Load failed" }
 
+/-- [S048 R01] «SHALL use a named shell structure for both successful and failed route loads» -/
 theorem named_navigation_shell_preserved (shell : NavigationShell) (loaded : Bool) :
     (settleNavigation shell loaded).header = shell.header ∧
     (settleNavigation shell loaded).approvalBadge = shell.approvalBadge ∧
@@ -204,6 +212,7 @@ theorem named_navigation_shell_preserved (shell : NavigationShell) (loaded : Boo
 def initialDrawerOpen (width : Nat) : Bool := decide (1024 ≤ width)
 def menuVisible (width : Nat) : Bool := decide (width ≤ 1024)
 
+/-- [S049 R01] «SHALL start the drawer collapsed on narrow screens with a labeled menu toggle» -/
 theorem narrow_viewport_navigation_accessible (width : Nat) (narrow : width < 1024) :
     initialDrawerOpen width = false ∧ menuVisible width = true := by
   simp [initialDrawerOpen, menuVisible, Nat.not_le.mpr narrow, Nat.le_of_lt narrow]
@@ -225,7 +234,10 @@ def workflowTone : PresentedWorkflowState → WorkflowTone
   | .completed => .green
   | .cancelled => .gray
 
-/-- Distinct workflow states cannot be assigned the same semantic color. -/
+/-- Distinct workflow states cannot be assigned the same semantic color.
+
+[S051 REQ-04] «proposed teal, active blue, blocked on approval amber, completed green and
+cancelled gray» -/
 theorem workflow_tone_distinguishes_states (a b : PresentedWorkflowState) :
     workflowTone a = workflowTone b ↔ a = b := by
   cases a <;> cases b <;> decide
@@ -244,24 +256,30 @@ def drawerInitiallyOpen (init : DrawerInitialization) (width : Nat) : Bool :=
   init.modelValue.getD false || (init.showIfAbove && initialDrawerOpen width)
 
 /-- The default is explicit, so no request to a possibly disconnected client is needed.
-    The browser still opens the drawer at the responsive breakpoint. -/
+    The browser still opens the drawer at the responsive breakpoint.
+
+[S052 R01] «coordinate drawer initialization or cancellation with the connected-client lifecycle» -/
 theorem responsive_drawer_without_state_request (width : Nat) :
     requestsDrawerState responsiveDrawerInitialization = false ∧
     drawerInitiallyOpen responsiveDrawerInitialization width = initialDrawerOpen width := by
   simp [requestsDrawerState, drawerInitiallyOpen, responsiveDrawerInitialization]
 
-/-! ## Continuous Overview workflow history (`S007`) -/
+/-! ## Lists that grow while scrolling (`S007`) -/
 
-def appendWorkflowBatch (loaded available : List String) : List String :=
-  loaded ++ (available.filter fun task => !loaded.contains task).take 45
+/-- Append the next records that are not on the page yet, at most 45. -/
+def appendBatch (loaded available : List String) : List String :=
+  loaded ++ (available.filter fun record => !loaded.contains record).take 45
 
-/-- Each load retains the entire earlier history and adds at most 45 records. -/
+/-- Each load retains the entire earlier history and adds at most 45 records.
+
+[S007 REQ-26] «SHALL automatically append up to 45 previously unseen records without removing
+earlier records» -/
 theorem workflow_history_retains_prefix (loaded available : List String) :
-    (appendWorkflowBatch loaded available).take loaded.length = loaded ∧
-    (appendWorkflowBatch loaded available).length ≤ loaded.length + 45 := by
+    (appendBatch loaded available).take loaded.length = loaded ∧
+    (appendBatch loaded available).length ≤ loaded.length + 45 := by
   constructor
-  · simp [appendWorkflowBatch]
-  · simp [appendWorkflowBatch, List.length_take, Nat.min_le_left]
+  · simp [appendBatch]
+  · simp [appendBatch, List.length_take, Nat.min_le_left]
 
 /-! ## Grouped Overview Todos feed (`S044`, `S007`) -/
 
@@ -281,14 +299,14 @@ def includeOverviewSection (includeNew : Bool) : OverviewTodoSection → Bool
   | .inProgress => true
   | .completed => true
 
-def appendOverviewTodoBatch (loaded available : List String) : List String :=
-  loaded ++ (available.filter fun id => !loaded.contains id).take 45
-
 /-- `THM057` (`S044`, `S007`):
     1. `Show New` hides `.new` when unchecked and shows it when checked, while
        `.inProgress` and `.completed` are always visible;
     2. Section ordering strictly places `.new` < `.inProgress` < `.completed`;
-    3. Infinite-scroll batching retains the loaded prefix and appends at most 45 records. -/
+    3. Infinite-scroll batching retains the loaded prefix and appends at most 45 records.
+
+[S044 R18] «an unchecked-by-default `Show New` checkbox at top-right»
+[S007 REQ-26] «without removing earlier records» -/
 theorem overview_todo_feed_invariants
     (includeNew : Bool) (loaded available : List String) :
     includeOverviewSection false .new = false ∧
@@ -297,11 +315,9 @@ theorem overview_todo_feed_invariants
     includeOverviewSection includeNew .completed = true ∧
     overviewSectionRank .new < overviewSectionRank .inProgress ∧
     overviewSectionRank .inProgress < overviewSectionRank .completed ∧
-    (appendOverviewTodoBatch loaded available).take loaded.length = loaded ∧
-    (appendOverviewTodoBatch loaded available).length ≤ loaded.length + 45 := by
-  refine ⟨rfl, rfl, rfl, rfl, by decide, by decide, ?_, ?_⟩
-  · simp [appendOverviewTodoBatch]
-  · simp [appendOverviewTodoBatch, List.length_take, Nat.min_le_left]
+    (appendBatch loaded available).take loaded.length = loaded ∧
+    (appendBatch loaded available).length ≤ loaded.length + 45 := by
+  exact ⟨rfl, rfl, rfl, rfl, by decide, by decide, workflow_history_retains_prefix loaded available⟩
 
 /-! ## Hue-safe derived tokens (`S058`) -/
 
@@ -316,7 +332,9 @@ def tintWithGray (weight : Nat) (color : HuePlane) : HuePlane :=
   { a := weight * color.a + 0, b := weight * color.b + 0 }
 
 /-- `THM067` (`S058`): mixing a color with a gray in OKLab keeps its hue: the result is parallel to
-    the color and never points in the opposite direction. -/
+    the color and never points in the opposite direction.
+
+[S058 R01] «SHALL use color-mix(in oklab) or (in srgb) for the soft and border tokens» -/
 theorem oklab_tint_preserves_hue (weight : Nat) (color : HuePlane) :
     (tintWithGray weight color).a * color.b = (tintWithGray weight color).b * color.a ∧
     0 ≤ (tintWithGray weight color).a * color.a ∧

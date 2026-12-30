@@ -1,0 +1,22 @@
+{
+  "created_at": "2026-12-30T19:53:34.915217Z",
+  "history": [],
+  "id": "FM014",
+  "kind": "formal_model",
+  "payload": {
+    "module": "GroundControl.Todos",
+    "path": "formal/GroundControl/Todos.lean",
+    "statement": "States of a Todo, its plan tasks, its approvals and the order of the inbox."
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "",
+  "status": "active",
+  "title": "Todo Lifecycle, Completion, and Inbox Model",
+  "updated_at": "2026-12-30T19:53:34.915225Z"
+}

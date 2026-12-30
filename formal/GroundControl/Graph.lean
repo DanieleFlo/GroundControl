@@ -84,7 +84,12 @@ theorem resolveEffectivePolicy_append_monotone
 
 /-- `THM003` (`S003`): Conservative policy inheritance never weakens the declared policy or
     any ancestor policy, never invents protection stronger than the chain maximum, and is
-    monotone when additional ancestors are appended. -/
+    monotone when additional ancestors are appended.
+
+[S003 REQ-02] «MUST conservatively preserve the strictest policy along all ancestors»
+
+Not modelled: the batching and the browser heartbeat of S033. Only the policy that S033 resolves
+in one batch is modeled. -/
 theorem policy_inheritance_never_weakens
     (declared : PolicyMode) (ancestors : List PolicyMode) :
     policyRank (resolveEffectivePolicy declared ancestors) >= policyRank declared ∧
@@ -109,7 +114,11 @@ def edgeRemoved (declared : PolicyMode) (kept lost : List PolicyMode) (approved 
   !removalRelaxes declared kept lost || approved
 
 /-- `THM088` (`S069`): without approval an edge is removed exactly when the protection of the
-    node stays the same, and an approved removal always applies. -/
+    node stays the same, and an approved removal always applies.
+
+[S069 R01] «IF removing an edge would relax the effective policy of any node, THEN the system
+SHALL keep the edge»
+[S069 R03] «WHEN removing an edge relaxes no effective policy, the system SHALL remove it at once» -/
 theorem edge_removal_keeps_protection (declared : PolicyMode) (kept lost : List PolicyMode) :
     (edgeRemoved declared kept lost false = true ↔
       policyRank (resolveEffectivePolicy declared kept) =
@@ -163,7 +172,10 @@ def resolveStaticBinding (withinRoot : Bool) (matchCount : Nat) : BindingStatus 
     - `.resolved` iff the file stays inside project root AND matches a unique symbol (`matchCount = 1`);
     - `.error` iff the path escapes the project root;
     - `.missing` iff inside root with zero matching symbols;
-    - `.ambiguous` iff inside root with `matchCount >= 2` (forbidding silent rebinding). -/
+    - `.ambiguous` iff inside root with `matchCount >= 2` (forbidding silent rebinding).
+
+[S004 REQ-02] «SHALL report `missing` or `ambiguous` explicitly and MUST NOT silently rebind»
+[S004 REQ-03] «MUST reject any path resolving outside `project_root`» -/
 theorem binding_resolution_requires_unique_symbol_and_root
     (withinRoot : Bool) (matchCount : Nat) :
     (resolveStaticBinding withinRoot matchCount = .resolved ↔
@@ -199,7 +211,10 @@ def GuaranteeMatrix.endToEndVerified (g : GuaranteeMatrix) : Bool :=
 
 /-- `THM014` (`S014`): Model proofs and Python code conformance are logically independent:
     every `(model, conformance)` boolean combination is realizable, a passing model proof
-    alone never implies passing conformance, and end-to-end verification requires both. -/
+    alone never implies passing conformance, and end-to-end verification requires both.
+
+[S014 REQ-01] «SHALL track Lean model proofs […] independently from Python implementation
+conformance» -/
 theorem model_proof_and_conformance_independent :
     (∀ m c : Bool, ∃ g : GuaranteeMatrix,
       g.modelProofPassed = m ∧ g.codeConformancePassed = c) ∧
@@ -263,7 +278,10 @@ theorem FormalGrounded.of_transReach {FId SId : Type}
     given ANY code-bound leaf specification `leafSpec`, ANY arbitrary-depth specification path
     `trunk ->+ leafSpec`, a theorem `leafTheorem` formalizing `trunk`, and ANY arbitrary-depth
     Lean usage chain `foundationalModel ->+ leafTheorem`, BOTH `trunk` and `foundationalModel`
-    are inductively grounded. -/
+    are inductively grounded.
+
+[S023 REQ-01] «MUST transitively reach at least one code-bound leaf specification»
+[S023 REQ-02] «be transitively used by a formally grounded Lean artifact» -/
 theorem trunk_branch_leaf_grounding_sound {SId FId : Type}
     (hasBinding : SId → Prop) (groundingStep : SId → SId → Prop)
     (formalizes : FId → SId → Prop) (usedBy : FId → FId → Prop)
@@ -314,7 +332,11 @@ theorem partitionDiscoveredSymbols_sum (xs : List Bool) :
 /-- `THM026` (`S026`): Code exclusion rules are transparent and bounded:
     1. Disabled rules never exclude any file or symbol;
     2. No exclusion rule can ever exclude authoritative `.spec/` metadata;
-    3. Coverage accounting conserves every discovered symbol (`required + excluded = discovered`). -/
+    3. Coverage accounting conserves every discovered symbol (`required + excluded = discovered`).
+
+[S026 REQ-02] «never match authoritative `.spec/` metadata, and have zero effect when `enabled =
+false`»
+[S026 REQ-03] «MUST transparently satisfy the conservation invariant» -/
 theorem exclusions_transparent_and_bounded
     (e : ExclusionEval) (discovered : List Bool) :
     (e.ruleEnabled = false → exclusionApplies e = false) ∧
@@ -338,6 +360,9 @@ def bindingLockValid (savedHash currentHash : Nat) : Bool :=
 def extensionRequiresCoverage (isPython optedIn : Bool) : Bool :=
   isPython || optedIn
 
+/-- [S043 R02] «invalidate spec.lock when the bound non-Python symbol changes»
+[S043 R03] «SHALL remain Python-only by default unless non-Python extensions are explicitly opted
+in» -/
 theorem multilang_binding_grounding_and_optin_sound
     (savedHash currentHash : Nat) (optedIn : Bool) :
     (savedHash ≠ currentHash → bindingLockValid savedHash currentHash = false) ∧
@@ -397,7 +422,11 @@ theorem answers_sum (files : List FileFacts) :
 
 /-- `THM111` (`S076`): every file has one answer, the four counts add up to the files found,
     a file without a link or a reason never counts as linked, and a project that does not
-    ask for the check never fails it. -/
+    ask for the check never fails it.
+
+[S076 REQ-06] «The four counts SHALL add up to the files found, and a missing or undecided file
+MUST NOT count as linked»
+[S076 REQ-09] «WHILE it is off, the same list SHALL only be reported» -/
 theorem behavior_files_fully_accounted (files : List FileFacts) (f : FileFacts) :
     (countAnswer .linked files + countAnswer .notBehavior files +
       countAnswer .missing files + countAnswer .undecided files = files.length) ∧
