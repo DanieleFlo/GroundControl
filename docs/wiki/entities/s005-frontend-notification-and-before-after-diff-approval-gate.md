@@ -178,6 +178,7 @@ While a request is stale, the page SHALL state at every visit which entity chang
 - `B478` → `groundcontrol.dashboard.components.approval_detail.status_words` in `src/groundcontrol/dashboard/components/approval_detail.py` (`resolved`)
 - `B479` → `groundcontrol.dashboard.components.approval_detail.DetailActions` in `src/groundcontrol/dashboard/components/approval_detail.py` (`resolved`)
 - `B480` → `groundcontrol.dashboard.components.approval_detail.render_approval_detail` in `src/groundcontrol/dashboard/components/approval_detail.py` (`resolved`)
+- `B511` → `render_item` in `src/groundcontrol/dashboard/components/approval_changes.py` (`resolved`)
 
 ## Outgoing Relations
 

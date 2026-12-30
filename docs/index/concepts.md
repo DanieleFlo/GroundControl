@@ -114,3 +114,5 @@
 - [THM090 — Chapter ranges are valid, ordered and move together](../wiki/concepts/thm090-chapter-ranges-are-valid-ordered-and-move-together.md) ~292 tok
 - [THM091 — Complexity and traceability failures have independent diagnostic codes](../wiki/concepts/thm091-complexity-and-traceability-failures-have-independent-diagnostic.md) ~305 tok
 - [THM092 — The review of a change shows every entry exactly once](../wiki/concepts/thm092-the-review-of-a-change-shows-every-entry-exactly-once.md) ~291 tok
+- [THM093 — Every setting is on exactly one page](../wiki/concepts/thm093-every-setting-is-on-exactly-one-page.md) ~295 tok
+- [THM094 — Setting changes respect the project](../wiki/concepts/thm094-setting-changes-respect-the-project.md) ~317 tok

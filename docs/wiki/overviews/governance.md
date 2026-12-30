@@ -20,11 +20,11 @@ summary: Protected specifications, inherited policies, and HITL approval history
 - L149-177 ~742 tok Protected Entities: THM032 to THM057
 - L179-207 ~768 tok Protected Entities: THM058 to THM082
 - L209-215 ~106 tok Protected Entities: THM083 to THM085
-- L217-245 ~896 tok Approval Requests: APR-116 to APR-092
-- L247-275 ~896 tok Approval Requests: APR-091 to APR-067
-- L277-305 ~869 tok Approval Requests: APR-066 to APR-042
-- L307-335 ~820 tok Approval Requests: APR-041 to APR-017
-- L337-356 ~570 tok Approval Requests: APR-016 to APR-001
+- L217-245 ~887 tok Approval Requests: APR-118 to APR-094
+- L247-275 ~907 tok Approval Requests: APR-093 to APR-069
+- L277-305 ~878 tok Approval Requests: APR-068 to APR-044
+- L307-335 ~819 tok Approval Requests: APR-043 to APR-019
+- L337-358 ~629 tok Approval Requests: APR-018 to APR-001
 
 ## Protected Entities: DEC001 to S013
 
@@ -214,10 +214,12 @@ summary: Protected specifications, inherited policies, and HITL approval history
 | `THM084` | A commit requires every browser script to pass | `inherit` | `approval_required` | `DOM001` |
 | `THM085` | Create commands check their links first | `inherit` | `approval_required` | `DOM001` |
 
-## Approval Requests: APR-116 to APR-092
+## Approval Requests: APR-118 to APR-094
 
 | ID | Category | Status | Title |
 |---|---|---|---|
+| `APR-118` | `spec_modification` | `approved` | Review requirement changes: spec S007: Optional NiceGUI Frontend Dashboard |
+| `APR-117` | `spec_modification` | `approved` | Review requirement changes: contract S021: Persistent Frontend User Preferences Across Sessions |
 | `APR-116` | `agent_decision_request` | `approved` | [Suggestion/dx] Feature workflow tells agents to run a removed command |
 | `APR-115` | `high_impact_action` | `approved` | Delete theorem P001: The review of a change shows every entry exactly once |
 | `APR-114` | `spec_modification` | `approved` | Remove binding B099 (groundcontrol.dashboard.components.diff_viewer.render_approval_diff) from S005 |
@@ -241,13 +243,13 @@ summary: Protected specifications, inherited policies, and HITL approval history
 | `APR-096` | `spec_modification` | `approved` | Review requirement changes: spec S062: Browser regression script for explorers fails on the committed version |
 | `APR-095` | `agent_decision_request` | `approved` | [Suggestion/dx] Browser regression script for explorers fails on the committed version |
 | `APR-094` | `spec_modification` | `approved` | Review requirement changes: spec S044: Multimedia Todos, plan publication and agent retrieval |
-| `APR-093` | `agent_decision_request` | `approved` | [Suggestion/dx] Reject unknown top-level keys in spec node update patches |
-| `APR-092` | `spec_modification` | `approved` | Review requirement changes: contract S054: Project Flows: Multi-Scale Diagrams, Live Sync Drift, Versioning, and HITL Governance |
 
-## Approval Requests: APR-091 to APR-067
+## Approval Requests: APR-093 to APR-069
 
 | ID | Category | Status | Title |
 |---|---|---|---|
+| `APR-093` | `agent_decision_request` | `approved` | [Suggestion/dx] Reject unknown top-level keys in spec node update patches |
+| `APR-092` | `spec_modification` | `approved` | Review requirement changes: contract S054: Project Flows: Multi-Scale Diagrams, Live Sync Drift, Versioning, and HITL Governance |
 | `APR-091` | `spec_modification` | `approved` | Review requirement changes: contract S054: Project Flows: Multi-Scale Diagrams, Live Sync Drift, Versioning, and HITL Governance |
 | `APR-090` | `spec_modification` | `approved` | Delete theorem P001: Growing the flow table keeps order and loaded flows without duplicates |
 | `APR-089` | `spec_modification` | `approved` | Review requirement changes: contract S054: Project Flows: Multi-Scale Diagrams, Live Sync Drift, Versioning, and HITL Governance |
@@ -271,13 +273,13 @@ summary: Protected specifications, inherited policies, and HITL approval history
 | `APR-071` | `spec_modification` | `approved` | Update contract S021: Persistent Frontend User Preferences Across Sessions |
 | `APR-070` | `spec_modification` | `approved` | Remove binding B288 (groundcontrol.cli.commands.workflow.workflow_next) from S047 |
 | `APR-069` | `spec_modification` | `approved` | Remove binding B241 (groundcontrol.cli.commands.workflow.workflow_schedule) from S035 |
-| `APR-068` | `spec_modification` | `approved` | Remove binding B239 (groundcontrol.cli.commands.workflow.workflow_change) from S034 |
-| `APR-067` | `spec_modification` | `approved` | Remove binding B193 (groundcontrol.cli.commands.workflow.workflow_tasks) from S025 |
 
-## Approval Requests: APR-066 to APR-042
+## Approval Requests: APR-068 to APR-044
 
 | ID | Category | Status | Title |
 |---|---|---|---|
+| `APR-068` | `spec_modification` | `approved` | Remove binding B239 (groundcontrol.cli.commands.workflow.workflow_change) from S034 |
+| `APR-067` | `spec_modification` | `approved` | Remove binding B193 (groundcontrol.cli.commands.workflow.workflow_tasks) from S025 |
 | `APR-066` | `spec_modification` | `approved` | Remove binding B074 (groundcontrol.cli.commands.workflow.workflow_resume) from S013 |
 | `APR-065` | `spec_modification` | `approved` | Remove binding B073 (groundcontrol.cli.commands.workflow.workflow_cancel) from S013 |
 | `APR-064` | `spec_modification` | `approved` | Remove binding B072 (groundcontrol.cli.commands.workflow.workflow_back) from S013 |
@@ -301,13 +303,13 @@ summary: Protected specifications, inherited policies, and HITL approval history
 | `APR-046` | `spec_modification` | `approved` | Review requirement changes: spec S007: Optional NiceGUI Frontend Dashboard |
 | `APR-045` | `spec_modification` | `approved` | Review requirement changes: spec S051: Consistent frontend interactions and visual semantics |
 | `APR-044` | `spec_modification` | `approved` | Review requirement changes: spec S007: Optional NiceGUI Frontend Dashboard |
-| `APR-043` | `workflow_human_gate` | `approved` | Workflow gate: TSK-046 (push_approval -> push) |
-| `APR-042` | `agent_decision_request` | `approved` | [Suggestion/dx] Avoid drawer JavaScript timeout during rapid route navigation |
 
-## Approval Requests: APR-041 to APR-017
+## Approval Requests: APR-043 to APR-019
 
 | ID | Category | Status | Title |
 |---|---|---|---|
+| `APR-043` | `workflow_human_gate` | `approved` | Workflow gate: TSK-046 (push_approval -> push) |
+| `APR-042` | `agent_decision_request` | `approved` | [Suggestion/dx] Avoid drawer JavaScript timeout during rapid route navigation |
 | `APR-041` | `agent_decision_request` | `rejected` | [Suggestion/dx] Keep approved but unimplemented suggestions out of active grounding gates |
 | `APR-040` | `spec_modification` | `approved` | Review requirement changes: spec S007: Optional NiceGUI Frontend Dashboard |
 | `APR-039` | `agent_decision_request` | `approved` | [Suggestion/dx] Make CLI JSON reliably UTF-8 on Windows |
@@ -331,13 +333,13 @@ summary: Protected specifications, inherited policies, and HITL approval history
 | `APR-021` | `agent_decision_request` | `approved` | [Suggestion/workflow] Capture requirement changes after the specification stage |
 | `APR-020` | `agent_decision_request` | `approved` | [Suggestion/testing] Track verification inputs separately from the semantic snapshot |
 | `APR-019` | `agent_decision_request` | `approved` | [Suggestion/testing] Require evidence for conformance results |
-| `APR-018` | `spec_modification` | `approved` | Batch update (22 specs): DEC001, DEC002, S029 |
-| `APR-017` | `agent_decision_request` | `approved` | [Suggestion/dx] Add --lean-theorem to spec formal create and add spec bindings remove |
 
-## Approval Requests: APR-016 to APR-001
+## Approval Requests: APR-018 to APR-001
 
 | ID | Category | Status | Title |
 |---|---|---|---|
+| `APR-018` | `spec_modification` | `approved` | Batch update (22 specs): DEC001, DEC002, S029 |
+| `APR-017` | `agent_decision_request` | `approved` | [Suggestion/dx] Add --lean-theorem to spec formal create and add spec bindings remove |
 | `APR-016` | `formal_modification` | `approved` | Update theorem THM028: Non-Destructive Single-Command Init and Agent Skill Conflict Safety Theorem |
 | `APR-015` | `spec_modification` | `approved` | Batch update (21 specs): S001, S002, S003 |
 | `APR-014` | `agent_decision_request` | `approved` | [Suggestion/workflow] Add spec workflow tasks subcommand to list active and historical tasks |

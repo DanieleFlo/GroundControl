@@ -1,6 +1,6 @@
 # GroundControl — LLM Wiki Index
 
-> Compiled from GroundControl IR | Snapshot: `c2db852f7a39`
+> Compiled from GroundControl IR | Snapshot: `31084ad4b208`
 > `L16-28 ~128 tok` gives the lines and size of a chapter. Read only those lines of the file, or run `spec wiki read <page>#<chapter>`. History is in [log.md](log.md).
 
 ## Guides
@@ -18,13 +18,13 @@
   - L63-69 ~98 tok Keep this guide current — When to update it and who checks
 - [Working in this repository](wiki/guides/working-in-this-repository.md) ~722 tok — Practices that hold only in this repository and that the code does not state.
   - L10-18 ~188 tok Run the checks on Windows — CLI path, encoding and the four parallel test groups
-  - L20-28 ~145 tok Look at every page before calling it done — Live browser checks for dashboard work
+  - L20-28 ~145 tok Look at every page before calling it done — Live browser checks for dashboard work [review: S007 changed]
   - L30-38 ~164 tok Store local records — One pattern for data that stays out of Git
   - L40-47 ~179 tok Add a public symbol, command or error code — What the checks expect besides the code
 
 ## Project Documents
 
-- [GroundControl](usage.md) ~3023 tok — GroundControl links project requirements to Python symbols, tests and optional Lean 4 proofs.
+- [GroundControl](usage.md) ~3342 tok — GroundControl links project requirements to Python symbols, tests and optional Lean 4 proofs.
   - L7-19 ~129 tok Install into a Python project — Use Python 3.12 or later and Git access to this repository. From the target
   - L21-47 ~318 tok Initialize the target repository — Run these commands at the root of the project you want to manage.
   - L49-93 ~423 tok Track a change — Work is tracked in Todos. A Todo has a plan with tasks, and each task names the Agent…
@@ -32,13 +32,14 @@
   - L121-132 ~170 tok Reviewing requirement changes — Preview a migration with spec node update S001 --file patch.json --dry-run.
   - L134-144 ~320 tok Skills — Open Skills at /skills to see the agent skills of the project. Each one is a folder with…
   - L146-162 ~376 tok Audit reminders — Open Audit Reminders at /audits to be reminded of recurring checks, such as a bug hunt or…
-  - L164-198 ~942 tok Multimedia Todos — Open Todos at /todos in the local dashboard. Create a title, then add notes, paste an…
+  - L164-178 ~318 tok Settings — Open Settings in the dashboard. The left menu then shows only the settings pages. Back to…
+  - L180-214 ~942 tok Multimedia Todos — Open Todos at /todos in the local dashboard. Create a title, then add notes, paste an…
 
 ## Specifications and Reports
 
 - [Overviews](index/overviews.md) ~3072 tok — chapters of 7 page(s)
-- [Entities (Domains, Specs, Contracts, Models)](index/entities.md) ~19167 tok — chapters of 84 page(s)
-- [Concepts (Invariants, Constraints, Theorems)](index/concepts.md) ~4442 tok — chapters of 94 page(s)
+- [Entities (Domains, Specs, Contracts, Models)](index/entities.md) ~20136 tok — chapters of 86 page(s)
+- [Concepts (Invariants, Constraints, Theorems)](index/concepts.md) ~4503 tok — chapters of 96 page(s)
 - [Comparisons & Decisions](index/comparisons.md) ~388 tok — chapters of 3 page(s)
 
 ## Raw Source Summaries

@@ -14,7 +14,7 @@ summary: Domains, modules, components, and architectural decisions.
 **Chapters**
 
 - L19-39 ~248 tok Components & Decisions — Use canonical Git-friendly JSON files in .spec/ as the single source of truth with a…
-- L41-650 ~7039 tok Graph
+- L41-666 ~7201 tok Graph
 
 ## Components & Decisions
 
@@ -60,6 +60,7 @@ flowchart TD
     FM009["FM009: GroundControl.Flows Formal Model"]
     FM010["FM010: GroundControl.Audits Formal Model"]
     FM011["FM011: GroundControl.Uniformity Formal Model"]
+    FM012["FM012: GroundControl.Settings Formal Model"]
     PRJ001["PRJ001: GroundControl"]
     S001["S001: Strict English-Only Repository Language"]
     S002["S002: Unified Verification Pipeline Always Runs Application Tests"]
@@ -131,6 +132,7 @@ flowchart TD
     S069["S069: Gate the removal of a parent_of edge below a protected specification"]
     S070["S070: Distinguish complexity and traceability diagnostics"]
     S071["S071: Feature workflow tells agents to run a removed command"]
+    S072["S072: Settings area with its own menu and one page per area"]
     T001["T001: Python-to-Lean 4 Differential Conformance Test Suite"]
     THM001["THM001: English-Only All-Surfaces Theorem"]
     THM002["THM002: Unified Verification Always-Run Tests & Snapshot Stability Theorem"]
@@ -223,6 +225,8 @@ flowchart TD
     THM090["THM090: Chapter ranges are valid, ordered and move together"]
     THM091["THM091: Complexity and traceability failures have independent diagnostic codes"]
     THM092["THM092: The review of a change shows every entry exactly once"]
+    THM093["THM093: Every setting is on exactly one page"]
+    THM094["THM094: Setting changes respect the project"]
     PRJ001 -->|"parent_of"| DOM001
     PRJ001 -->|"parent_of"| DOM002
     PRJ001 -->|"parent_of"| DOM003
@@ -647,4 +651,16 @@ flowchart TD
     DOM001 -->|"parent_of"| S071
     S071 -->|"constrains"| S047
     THM050 -->|"formalizes"| S071
+    DOM003 -->|"parent_of"| S072
+    S072 -->|"refines"| S007
+    S021 -->|"constrains"| S072
+    DOM003 -->|"parent_of"| FM012
+    FM012 -->|"formalizes"| S072
+    FM012 -->|"depends_on"| FM007
+    FM012 -->|"parent_of"| THM093
+    THM093 -->|"formalizes"| S072
+    THM093 -->|"depends_on"| FM012
+    FM012 -->|"parent_of"| THM094
+    THM094 -->|"formalizes"| S072
+    THM094 -->|"depends_on"| FM012
 ```

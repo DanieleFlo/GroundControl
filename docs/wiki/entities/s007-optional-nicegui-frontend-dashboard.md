@@ -3,7 +3,7 @@ id: S007
 kind: spec
 category: entities
 scope: groundcontrol.dashboard
-revision: 21
+revision: 22
 status: active
 effective_policy: mutable
 policy_source: S007
@@ -13,7 +13,7 @@ policy_source: S007
 
 Provide a local-first NiceGUI human supervision dashboard with bounded navigation, compact Overview, Settings and Complexity explorers, live source inspection, exclusions management and non-destructive real-time live sync.
 
-- **Kind:** `spec` | **Status:** `active` | **Revision:** `21`
+- **Kind:** `spec` | **Status:** `active` | **Revision:** `22`
 - **Scope:** `groundcontrol.dashboard` | **Effective Policy:** `mutable` (from `S007`)
 
 
@@ -28,10 +28,10 @@ Provide a local-first NiceGUI human supervision dashboard with bounded navigatio
 - L75-77 ~74 tok Requirement: REQ-06 (`ubiquitous`) — Overview (/), Specifications (/specs), and Agent Workflows (/workflows) SHALL visualize…
 - L79-81 ~52 tok Requirement: R8 (`event_driven`) — WHEN a route loads, the dashboard SHALL show a delayed accessible skeleton before slow…
 - L83-85 ~59 tok Requirement: REQ-20 (`event_driven`) — WHEN selecting or opening a specification, the hierarchy SHALL reveal and mark its path…
-- L87-89 ~80 tok Requirement: REQ-24 (`ubiquitous`) — The shared header SHALL show the brand and navigation controls, with Settings containing…
+- L87-89 ~82 tok Requirement: REQ-24 (`ubiquitous`) — The shared header SHALL show the brand and navigation controls, with the persisted theme…
 - L91-93 ~86 tok Requirement: REQ-25 (`ubiquitous`) — Overview SHALL show six compact responsive KPI cards, including approvals and maximum…
 - L95-97 ~204 tok Requirement: REQ-26 (`event_driven`) — WHEN viewing Overview, the full-width Todos feed SHALL initially load up to 45 grouped…
-- L99-101 ~125 tok Requirement: REQ-27 (`ubiquitous`) — Settings (/settings) SHALL expose a dedicated Todo Agent Prompts section to edit…
+- L99-101 ~118 tok Requirement: REQ-27 (`ubiquitous`) — Agent prompts (/settings/prompts) SHALL let the user edit, persist, and reset the three…
 - L103-105 ~44 tok Requirement: REQ-28 (`state_driven`) — WHILE the viewport is too narrow for two panes, /approvals SHALL show either the queue or…
 - L109-112 ~71 tok Scenario: Paginate large code bindings list — GIVEN A project has more than 15 registered Python code bindings
 - L114-117 ~88 tok Scenario: Non-destructive live refresh preserves user work — GIVEN A supervisor is typing feedback in /approvals or drafting an exclusion rule in…
@@ -40,7 +40,7 @@ Provide a local-first NiceGUI human supervision dashboard with bounded navigatio
 - L129-132 ~53 tok Scenario: Retain the selected path — GIVEN two expanded branches
 - L134-137 ~64 tok Scenario: Browse settings and complexity — GIVEN A project with configured preferences and measured sources
 - L139-142 ~101 tok Scenario: Load Todos history — GIVEN A project has more than 90 Todos including completed Todos and the first 45 are…
-- L144-147 ~108 tok Scenario: Configure Todo Agent Prompts and inspect Overview Todo dates — GIVEN A project with new, planned, and completed Todos
+- L144-147 ~110 tok Scenario: Configure Todo Agent Prompts and inspect Overview Todo dates — GIVEN A project with new, planned, and completed Todos
 - L149-151 ~21 tok Assumptions — Dashboard operates locally against the workspace .spec/ directory.
 - L153-155 ~25 tok Out Of Scope — Multi-tenant cloud hosting or remote internet exposure without reverse-proxy auth.
 
@@ -86,7 +86,7 @@ WHEN selecting or opening a specification, the hierarchy SHALL reveal and mark i
 
 ### Requirement: REQ-24 (`ubiquitous`)
 
-The shared header SHALL show the brand and navigation controls, with Settings containing the persisted theme and viewing preferences, and centralized English language resources and configuration defaults organized by responsibility. Search and notifications SHALL remain accessible.
+The shared header SHALL show the brand and navigation controls, with the persisted theme and viewing preferences on the settings pages (S072), and centralized English language resources and configuration defaults organized by responsibility. Search and notifications SHALL remain accessible.
 
 ### Requirement: REQ-25 (`ubiquitous`)
 
@@ -98,7 +98,7 @@ WHEN viewing Overview, the full-width `Todos` feed SHALL initially load up to 45
 
 ### Requirement: REQ-27 (`ubiquitous`)
 
-Settings (`/settings`) SHALL expose a dedicated `Todo Agent Prompts` section to edit, persist, and reset the three English Todo Agent Prompt templates (`todo_prompt_create`, `todo_prompt_modify`, `todo_prompt_implement`) with `{id}` and `{title}` placeholder hints; Overview (`/`) Todos feed rows SHALL display state-appropriate dates (completion date for `completed` Todos; creation/last-modified date for `new`, `planned`, `in_progress`, and `failed` Todos).
+Agent prompts (`/settings/prompts`) SHALL let the user edit, persist, and reset the three English Todo Agent Prompt templates (`todo_prompt_create`, `todo_prompt_modify`, `todo_prompt_implement`) with `{id}` and `{title}` placeholder hints; Overview (`/`) Todos feed rows SHALL display state-appropriate dates (completion date for `completed` Todos; creation/last-modified date for `new`, `planned`, `in_progress`, and `failed` Todos).
 
 ### Requirement: REQ-28 (`state_driven`)
 
@@ -143,7 +143,7 @@ WHILE the viewport is too narrow for two panes, `/approvals` SHALL show either t
 
 #### Scenario: Configure Todo Agent Prompts and inspect Overview Todo dates
 - **GIVEN** A project with new, planned, and completed Todos
-- **WHEN** The user updates prompt templates in `/settings` and inspects the Overview `/` Todos feed
+- **WHEN** The user updates prompt templates in `/settings/prompts` and inspects the Overview `/` Todos feed
 - **THEN** Prompt edits persist across reloads without mutating the snapshot and Overview rows display completion dates for completed Todos and creation/modification dates for active or new Todos
 
 ## Assumptions
@@ -201,6 +201,7 @@ WHILE the viewport is too narrow for two panes, `/approvals` SHALL show either t
 - [THM056 — Continuous workflow history retains the loaded prefix](../concepts/thm056-continuous-workflow-history-retains-the-loaded-prefix.md) (`formalizes`)
 - [THM057 — Overview Todo feed grouping, Show New filter, and 45-item prefix retention](../concepts/thm057-overview-todo-feed-grouping-show-new-filter-and-45-item-prefix-r.md) (`formalizes`)
 - [S067 — Complexity explorer with folder statistics and an editable limit](../entities/s067-complexity-explorer-with-folder-statistics-and-an-editable-limit.md) (`refines`)
+- [S072 — Settings area with its own menu and one page per area](../entities/s072-settings-area-with-its-own-menu-and-one-page-per-area.md) (`refines`)
 
 ---
 Navigation: [Wiki Index](../../index.md) | [Project Overview](../overviews/project-overview.md)

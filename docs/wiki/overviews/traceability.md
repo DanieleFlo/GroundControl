@@ -15,19 +15,19 @@ summary: End-to-end links from specifications to code bindings and formal artifa
 
 - L32-38 ~91 tok Decision
 - L40-47 ~89 tok Domain
-- L49-63 ~237 tok Formal Model
-- L65-69 ~31 tok Project
-- L71-75 ~41 tok Constraint
-- L77-95 ~3783 tok Contract
-- L97-102 ~117 tok Invariant
-- L104-132 ~2694 tok Spec: S006 to S043
-- L134-162 ~2249 tok Spec: S044 to S069
-- L164-169 ~107 tok Spec: S070 to S071
-- L171-175 ~39 tok Test
-- L177-205 ~635 tok Theorem: THM001 to THM025
-- L207-235 ~642 tok Theorem: THM026 to THM051
-- L237-265 ~680 tok Theorem: THM052 to THM076
-- L267-286 ~388 tok Theorem: THM077 to THM092
+- L49-64 ~254 tok Formal Model
+- L66-70 ~31 tok Project
+- L72-76 ~41 tok Constraint
+- L78-96 ~3790 tok Contract
+- L98-103 ~117 tok Invariant
+- L105-133 ~2694 tok Spec: S006 to S043
+- L135-163 ~2249 tok Spec: S044 to S069
+- L165-171 ~621 tok Spec: S070 to S072
+- L173-177 ~39 tok Test
+- L179-207 ~635 tok Theorem: THM001 to THM025
+- L209-237 ~642 tok Theorem: THM026 to THM051
+- L239-267 ~680 tok Theorem: THM052 to THM076
+- L269-290 ~422 tok Theorem: THM077 to THM094
 
 ## Decision
 
@@ -61,6 +61,7 @@ summary: End-to-end links from specifications to code bindings and formal artifa
 | `FM009` GroundControl.Flows Formal Model | `approval_required` | - | - |
 | `FM010` GroundControl.Audits Formal Model | `approval_required` | - | - |
 | `FM011` GroundControl.Uniformity Formal Model | `approval_required` | - | - |
+| `FM012` GroundControl.Settings Formal Model | `mutable` | - | - |
 
 ## Project
 
@@ -80,7 +81,7 @@ summary: End-to-end links from specifications to code bindings and formal artifa
 |---|---|---|---|
 | `S002` Unified Verification Pipeline Always Runs Application Tests | `approval_required` | `groundcontrol.services.compiler.SpecCompiler.run` (resolved), `groundcontrol.dashboard.pages.verification.register_verification_pages` (resolved), `groundcontrol.services.compiler.SpecCompiler` (resolved) | THM002, T001, THM063 |
 | `S004` Static Python AST Binding and Safe Source Preview | `approval_required` | `groundcontrol.services.binding.BindingService.resolve_binding` (resolved), `groundcontrol.dashboard.pages.bindings.register_bindings_pages` (resolved), `groundcontrol.services.binding.sha256_text` (resolved), `groundcontrol.services.binding.ast_fingerprint` (resolved), `groundcontrol.services.binding.signature_fingerprint` (resolved), `groundcontrol.services.binding.BindingService` (resolved) | THM004 |
-| `S005` Frontend Notification and Before/After Diff Approval Gate | `approval_required` | `groundcontrol.services.approvals.ApprovalService.approve` (resolved), `groundcontrol.dashboard.pages.approvals.register_approvals_pages` (resolved), `groundcontrol.services.approvals.ApprovalError` (resolved), `groundcontrol.services.approvals.ApprovalService` (resolved), `groundcontrol.services.approval_review.ChangeKind` (resolved), `groundcontrol.services.approval_review.ReviewItem` (resolved), `groundcontrol.services.approval_review.ReviewEntry` (resolved), `groundcontrol.services.approval_review.ApprovalReview` (resolved), `groundcontrol.services.approval_review.is_obligation_field` (resolved), `groundcontrol.services.approval_review.field_title` (resolved), `groundcontrol.services.approval_review.summarize` (resolved), `groundcontrol.services.approval_review.review_entry` (resolved), `groundcontrol.services.approval_review.text_parts` (resolved), `groundcontrol.services.approval_review.stale_reasons` (resolved), `groundcontrol.services.approval_review.revision_prompt` (resolved), `groundcontrol.services.approval_review.revision_changes` (resolved), `groundcontrol.services.approval_review.review_request` (resolved), `groundcontrol.dashboard.components.approval_changes.render_text` (resolved), `groundcontrol.dashboard.components.approval_changes.render_entry` (resolved), `groundcontrol.dashboard.components.approval_changes.closed_section` (resolved), `groundcontrol.dashboard.components.approval_changes.render_changes` (resolved), `groundcontrol.dashboard.components.approval_detail.status_words` (resolved), `groundcontrol.dashboard.components.approval_detail.DetailActions` (resolved), `groundcontrol.dashboard.components.approval_detail.render_approval_detail` (resolved) | THM005, T001, THM064, THM092 |
+| `S005` Frontend Notification and Before/After Diff Approval Gate | `approval_required` | `groundcontrol.services.approvals.ApprovalService.approve` (resolved), `groundcontrol.dashboard.pages.approvals.register_approvals_pages` (resolved), `groundcontrol.services.approvals.ApprovalError` (resolved), `groundcontrol.services.approvals.ApprovalService` (resolved), `groundcontrol.services.approval_review.ChangeKind` (resolved), `groundcontrol.services.approval_review.ReviewItem` (resolved), `groundcontrol.services.approval_review.ReviewEntry` (resolved), `groundcontrol.services.approval_review.ApprovalReview` (resolved), `groundcontrol.services.approval_review.is_obligation_field` (resolved), `groundcontrol.services.approval_review.field_title` (resolved), `groundcontrol.services.approval_review.summarize` (resolved), `groundcontrol.services.approval_review.review_entry` (resolved), `groundcontrol.services.approval_review.text_parts` (resolved), `groundcontrol.services.approval_review.stale_reasons` (resolved), `groundcontrol.services.approval_review.revision_prompt` (resolved), `groundcontrol.services.approval_review.revision_changes` (resolved), `groundcontrol.services.approval_review.review_request` (resolved), `groundcontrol.dashboard.components.approval_changes.render_text` (resolved), `groundcontrol.dashboard.components.approval_changes.render_entry` (resolved), `groundcontrol.dashboard.components.approval_changes.closed_section` (resolved), `groundcontrol.dashboard.components.approval_changes.render_changes` (resolved), `groundcontrol.dashboard.components.approval_detail.status_words` (resolved), `groundcontrol.dashboard.components.approval_detail.DetailActions` (resolved), `groundcontrol.dashboard.components.approval_detail.render_approval_detail` (resolved), `render_item` (resolved) | THM005, T001, THM064, THM092 |
 | `S008` Machine-First Typer CLI | `mutable` | `groundcontrol.cli.commands.specs.node_update` (resolved), `groundcontrol.cli.app.cli` (resolved), `groundcontrol.cli.app.version` (resolved), `groundcontrol.cli.app.init` (resolved), `groundcontrol.cli.app.guide` (resolved), `groundcontrol.cli.app.status` (resolved), `groundcontrol.cli.app.overview` (resolved), `groundcontrol.cli.app.schema` (resolved), `groundcontrol.cli.app.get_entity` (resolved), `groundcontrol.cli.app.query` (resolved), `groundcontrol.cli.app.doctor` (resolved), `groundcontrol.cli.app.diff` (resolved), `groundcontrol.cli.app.audit` (resolved), `groundcontrol.cli.app.apply_batch_cmd` (resolved), `groundcontrol.cli.app.search` (resolved), `groundcontrol.cli.app.impact` (resolved), `groundcontrol.cli.app.context` (resolved), `groundcontrol.cli.app.bind` (resolved), `groundcontrol.cli.app.run` (resolved), `groundcontrol.cli.app.render` (resolved), `groundcontrol.cli.app.dashboard` (resolved), `groundcontrol.cli.app.main` (resolved), `groundcontrol.cli.commands.specs.node_create` (resolved), `groundcontrol.cli.commands.specs.node_delete` (resolved), `groundcontrol.cli.commands.specs.edge_add` (resolved), `groundcontrol.cli.commands.specs.edge_remove` (resolved), `groundcontrol.cli.commands.specs.edge_list` (resolved), `groundcontrol.cli.commands.specs.bindings_list` (resolved), `groundcontrol.cli.output.make_envelope` (resolved), `groundcontrol.cli.output.emit_json` (resolved), `groundcontrol.cli.runtime.CliRuntime` (resolved), `groundcontrol.cli.runtime.get_runtime` (resolved), `groundcontrol.cli.runtime.emit_ok` (resolved), `groundcontrol.cli.runtime.fail_command` (resolved), `groundcontrol.cli.runtime.read_json_input` (resolved), `groundcontrol.cli.app.bootstrap` (resolved), `groundcontrol.storage.activity.ActivityStore` (resolved), `groundcontrol.services.activity.ActivityService` (resolved), `groundcontrol.cli.runtime.read_text_input` (resolved) | THM008 |
 | `S009` Documentation RAG and Hybrid Search via Google Gemini Embedding 2 | `approval_required` | `groundcontrol.retrieval.semantic.RAGService.hybrid_search` (resolved), `groundcontrol.dashboard.pages.search.register_search_page` (resolved), `groundcontrol.retrieval.semantic.EmbeddingProvider` (resolved), `groundcontrol.retrieval.semantic.l2_normalize` (resolved), `groundcontrol.retrieval.semantic.cosine_similarity` (resolved), `groundcontrol.retrieval.semantic.chunk_text` (resolved), `groundcontrol.retrieval.semantic.GoogleEmbeddingProvider` (resolved), `groundcontrol.retrieval.semantic.VectorStore` (resolved), `groundcontrol.retrieval.semantic.RAGService` (resolved) | THM009 |
 | `S011` Karpathy LLM Wiki Hierarchical Documentation Architecture | `approval_required` | `groundcontrol.services.wiki.WikiService.compile_wiki` (resolved), `groundcontrol.cli.commands.wiki.wiki_compile` (resolved), `groundcontrol.cli.commands.wiki.wiki_ingest` (resolved), `groundcontrol.cli.commands.wiki.wiki_query` (resolved), `groundcontrol.cli.commands.wiki.wiki_lint` (resolved), `groundcontrol.cli.commands.wiki.wiki_index` (resolved), `groundcontrol.cli.commands.wiki.wiki_log` (resolved), `groundcontrol.dashboard.pages.docs.register_docs_page` (resolved), `groundcontrol.services.wiki.WikiService` (resolved), `groundcontrol.services.wiki.WikiService.compile_agents_md` (resolved), `groundcontrol.services.engine.GroundControlEngine.generate_docs` (resolved), `groundcontrol.cli.commands.wiki.wiki_read` (resolved), `groundcontrol.services.wiki_pages.NodePageRenderer` (resolved), `groundcontrol.services.wiki_layout.WikiLayout` (resolved), `groundcontrol.services.wiki_sections.Section` (resolved), `groundcontrol.services.wiki_sections.estimate_tokens` (resolved), `groundcontrol.services.wiki_sections.slugify` (resolved), `groundcontrol.services.wiki_sections.chapter_slug` (resolved), `groundcontrol.services.wiki_sections.shorten` (resolved), `groundcontrol.services.wiki_sections.shift_headings` (resolved), `groundcontrol.services.wiki_sections.scan_sections` (resolved), `groundcontrol.services.wiki_sections.chapters` (resolved), `groundcontrol.services.wiki_sections.introduction` (resolved), `groundcontrol.services.wiki_sections.add_chapter_list` (resolved), `groundcontrol.services.wiki_sections.own_chapter_list` (resolved), `groundcontrol.services.wiki_sections.listed_range` (resolved), `groundcontrol.services.wiki_chapters.ChapterService` (resolved), `groundcontrol.services.wiki_chapters.outdated_chapters` (resolved), `groundcontrol.services.wiki_index.page_summary` (resolved), `groundcontrol.services.wiki_index.IndexedPage` (resolved), `groundcontrol.services.wiki_index.WikiIndex` (resolved), `groundcontrol.services.wiki_reading.read_level` (resolved), `groundcontrol.services.wiki_reading.read_chapter` (resolved), `groundcontrol.services.wiki_reading.read_lines` (resolved), `groundcontrol.services.wiki_query.WikiQueryService` (resolved), `groundcontrol.services.wiki_pages.render_guide` (resolved), `groundcontrol.cli.commands.wiki.wiki_write` (resolved), `groundcontrol.cli.commands.wiki.wiki_move` (resolved), `groundcontrol.cli.commands.wiki.wiki_remove` (resolved), `groundcontrol.ir.wiki.Chapter` (resolved), `groundcontrol.ir.wiki.Guide` (resolved) | THM011, THM090 |
@@ -161,12 +162,13 @@ summary: End-to-end links from specifications to code bindings and formal artifa
 | `S068` Report custom Lean axioms and ignore sorry in comments | `approval_required` | `lean_code` (resolved), `scan_lean_files` (resolved) | THM089 |
 | `S069` Gate the removal of a parent_of edge below a protected specification | `approval_required` | `SpecificationService.remove_edge` (resolved) | THM088 |
 
-## Spec: S070 to S071
+## Spec: S070 to S072
 
 | Spec | Policy | Code Bindings | Formal Refs |
 |---|---|---|---|
 | `S070` Distinguish complexity and traceability diagnostics | `approval_required` | `groundcontrol.services.complexity.measure_files` (resolved), `groundcontrol.services.compiler.SpecCompiler._check_todo_traceability` (resolved) | THM091 |
 | `S071` Feature workflow tells agents to run a removed command | `approval_required` | - | THM050 |
+| `S072` Settings area with its own menu and one page per area | `mutable` | `register_settings_page` (resolved), `groundcontrol.config.locales.settings.SettingKind` (resolved), `groundcontrol.config.locales.settings.ProjectSetting` (resolved), `groundcontrol.config.locales.settings.SettingsSection` (resolved), `groundcontrol.config.locales.settings.SettingsPage` (resolved), `groundcontrol.dashboard.components.setting_rows.page_heading` (resolved), `groundcontrol.dashboard.components.setting_rows.settings_card` (resolved), `groundcontrol.dashboard.components.setting_rows.setting_text` (resolved), `groundcontrol.dashboard.components.setting_rows.link_icon` (resolved), `groundcontrol.dashboard.components.setting_rows.store_preference` (resolved), `groundcontrol.dashboard.components.setting_rows.follow_preferences` (resolved), `groundcontrol.dashboard.pages.settings_personal.render_appearance` (resolved), `groundcontrol.dashboard.pages.settings_personal.render_views` (resolved), `groundcontrol.dashboard.pages.settings_project.ProjectSettings` (resolved), `groundcontrol.dashboard.pages.settings_prompts.render_prompts` (resolved), `groundcontrol.services.preferences.prompt_problem` (resolved), `groundcontrol.services.preferences.prompt_warnings` (resolved), `groundcontrol.services.preferences.fill_prompt` (resolved), `groundcontrol.services.project_settings.SettingError` (resolved), `groundcontrol.services.project_settings.StaleSettingError` (resolved), `groundcontrol.services.project_settings.WeakerSettingError` (resolved), `groundcontrol.services.project_settings.SettingChange` (resolved), `groundcontrol.services.project_settings.setting_value` (resolved), `groundcontrol.services.project_settings.setting_words` (resolved), `groundcontrol.services.project_settings.setting_entry` (resolved), `groundcontrol.services.project_settings.parse_setting` (resolved), `groundcontrol.services.project_settings.change_project_settings` (resolved), `src/groundcontrol/dashboard/assets/css/settings.css` (resolved) | FM012, THM093, THM094 |
 
 ## Test
 
@@ -264,7 +266,7 @@ summary: End-to-end links from specifications to code bindings and formal artifa
 | `THM075` More time or changes never make a due audit reminder not due | `approval_required` | - | - |
 | `THM076` Resetting an audit reminder restarts only that reminder | `approval_required` | - | - |
 
-## Theorem: THM077 to THM092
+## Theorem: THM077 to THM094
 
 | Spec | Policy | Code Bindings | Formal Refs |
 |---|---|---|---|
@@ -284,3 +286,5 @@ summary: End-to-end links from specifications to code bindings and formal artifa
 | `THM090` Chapter ranges are valid, ordered and move together | `mutable` | - | - |
 | `THM091` Complexity and traceability failures have independent diagnostic codes | `mutable` | - | - |
 | `THM092` The review of a change shows every entry exactly once | `mutable` | - | - |
+| `THM093` Every setting is on exactly one page | `mutable` | - | - |
+| `THM094` Setting changes respect the project | `mutable` | - | - |

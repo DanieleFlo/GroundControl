@@ -43,10 +43,10 @@
   - L283-287 ~136 tok APR-003 — [Suggestion/dx] Add bulk binding helper (spec coverage --suggest / spec bind --from-file) (`approved`) — Observed Friction: With required_coverage_paths enforcing 100% Spec-to-Code coverage…
   - L289-293 ~129 tok APR-002 — [Suggestion/ui] Key dashboard asset cache by file mtime for live CSS/JS reload (`approved`) — Observed Friction: assets/loader.py uses unbounded @lru_cache, so editing CSS/JS/HTML…
   - L295-299 ~122 tok APR-001 — [Suggestion/cli] Add inline --patch JSON option to spec node update (`approved`) — Observed Friction: Agents routinely attempt 'spec node update <ID> --patch {...}' and…
-- [GroundControl — Architecture Report](../wiki/overviews/architecture.md) ~7395 tok — Domains, modules, components, and architectural decisions.
+- [GroundControl — Architecture Report](../wiki/overviews/architecture.md) ~7556 tok — Domains, modules, components, and architectural decisions.
   - L19-39 ~248 tok Components & Decisions — Use canonical Git-friendly JSON files in .spec/ as the single source of truth with a…
-  - L41-650 ~7039 tok Graph
-- [GroundControl — Governance Report](../wiki/overviews/governance.md) ~8921 tok — Protected specifications, inherited policies, and HITL approval history.
+  - L41-666 ~7201 tok Graph
+- [GroundControl — Governance Report](../wiki/overviews/governance.md) ~8989 tok — Protected specifications, inherited policies, and HITL approval history.
   - L29-57 ~703 tok Protected Entities: DEC001 to S013
   - L59-87 ~792 tok Protected Entities: S014 to S045
   - L89-117 ~753 tok Protected Entities: S046 to THM006
@@ -54,28 +54,28 @@
   - L149-177 ~742 tok Protected Entities: THM032 to THM057
   - L179-207 ~768 tok Protected Entities: THM058 to THM082
   - L209-215 ~106 tok Protected Entities: THM083 to THM085
-  - L217-245 ~896 tok Approval Requests: APR-116 to APR-092
-  - L247-275 ~896 tok Approval Requests: APR-091 to APR-067
-  - L277-305 ~869 tok Approval Requests: APR-066 to APR-042
-  - L307-335 ~820 tok Approval Requests: APR-041 to APR-017
-  - L337-356 ~570 tok Approval Requests: APR-016 to APR-001
+  - L217-245 ~887 tok Approval Requests: APR-118 to APR-094
+  - L247-275 ~907 tok Approval Requests: APR-093 to APR-069
+  - L277-305 ~878 tok Approval Requests: APR-068 to APR-044
+  - L307-335 ~819 tok Approval Requests: APR-043 to APR-019
+  - L337-358 ~629 tok Approval Requests: APR-018 to APR-001
 - [GroundControl — Overview Report](../wiki/overviews/project-overview.md) ~156 tok — High-level project summary and metrics.
-- [GroundControl — Traceability Report](../wiki/overviews/traceability.md) ~12037 tok — End-to-end links from specifications to code bindings and formal artifacts.
+- [GroundControl — Traceability Report](../wiki/overviews/traceability.md) ~12609 tok — End-to-end links from specifications to code bindings and formal artifacts.
   - L32-38 ~91 tok Decision
   - L40-47 ~89 tok Domain
-  - L49-63 ~237 tok Formal Model
-  - L65-69 ~31 tok Project
-  - L71-75 ~41 tok Constraint
-  - L77-95 ~3783 tok Contract
-  - L97-102 ~117 tok Invariant
-  - L104-132 ~2694 tok Spec: S006 to S043
-  - L134-162 ~2249 tok Spec: S044 to S069
-  - L164-169 ~107 tok Spec: S070 to S071
-  - L171-175 ~39 tok Test
-  - L177-205 ~635 tok Theorem: THM001 to THM025
-  - L207-235 ~642 tok Theorem: THM026 to THM051
-  - L237-265 ~680 tok Theorem: THM052 to THM076
-  - L267-286 ~388 tok Theorem: THM077 to THM092
+  - L49-64 ~254 tok Formal Model
+  - L66-70 ~31 tok Project
+  - L72-76 ~41 tok Constraint
+  - L78-96 ~3790 tok Contract
+  - L98-103 ~117 tok Invariant
+  - L105-133 ~2694 tok Spec: S006 to S043
+  - L135-163 ~2249 tok Spec: S044 to S069
+  - L165-171 ~621 tok Spec: S070 to S072
+  - L173-177 ~39 tok Test
+  - L179-207 ~635 tok Theorem: THM001 to THM025
+  - L209-237 ~642 tok Theorem: THM026 to THM051
+  - L239-267 ~680 tok Theorem: THM052 to THM076
+  - L269-290 ~422 tok Theorem: THM077 to THM094
 - [GroundControl — Verification Report](../wiki/overviews/verification.md) ~174 tok — Latest verification run checks, diagnostics, and test results.
 - [GroundControl — Workflows Report](../wiki/overviews/workflows.md) ~2457 tok — Configurable agent workflows, state transitions, and approval gates.
   - L25-40 ~131 tok Workflow: Bugfix (`bugfix`, rev 1) — Reproduce defect, add regression test, fix code, and verify.

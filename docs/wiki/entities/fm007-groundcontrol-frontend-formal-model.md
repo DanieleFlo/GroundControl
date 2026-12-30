@@ -62,6 +62,7 @@ Formalizes NiceGUI read-only safety, Baseline CSS token compliance, EU EN 301 54
 - [THM056 — Continuous workflow history retains the loaded prefix](../concepts/thm056-continuous-workflow-history-retains-the-loaded-prefix.md) (`depends_on`)
 - [THM057 — Overview Todo feed grouping, Show New filter, and 45-item prefix retention](../concepts/thm057-overview-todo-feed-grouping-show-new-filter-and-45-item-prefix-r.md) (`depends_on`)
 - [FM011 — GroundControl.Uniformity Formal Model](../entities/fm011-groundcontrol-uniformity-formal-model.md) (`depends_on`)
+- [FM012 — GroundControl.Settings Formal Model](../entities/fm012-groundcontrol-settings-formal-model.md) (`depends_on`)
 
 ---
 Navigation: [Wiki Index](../../index.md) | [Project Overview](../overviews/project-overview.md)

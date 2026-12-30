@@ -28,6 +28,8 @@ Frontend Dashboard (NiceGUI)
 - `parent_of` → [S061 — Audit reminders by time and weighted changes](../entities/s061-audit-reminders-by-time-and-weighted-changes.md)
 - `parent_of` → [S063 — Skill library management from the dashboard](../entities/s063-skill-library-management-from-the-dashboard.md)
 - `parent_of` → [S067 — Complexity explorer with folder statistics and an editable limit](../entities/s067-complexity-explorer-with-folder-statistics-and-an-editable-limit.md)
+- `parent_of` → [S072 — Settings area with its own menu and one page per area](../entities/s072-settings-area-with-its-own-menu-and-one-page-per-area.md)
+- `parent_of` → [FM012 — GroundControl.Settings Formal Model](../entities/fm012-groundcontrol-settings-formal-model.md)
 
 ## Backlinks (Referenced By)
 
