@@ -195,7 +195,7 @@ def tree(
         False, "--ungrounded-only", help="Show only branches leading to ungrounded nodes."
     ),
 ) -> None:
-    """Inspect the Trunk-Branch-Leaf hierarchy tree and grounding roles."""
+    """Inspect the tree of specifications: roles, levels (as many as needed) and grounding."""
     emit_ok(
         ctx,
         "tree",

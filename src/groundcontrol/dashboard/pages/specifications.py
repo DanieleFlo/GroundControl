@@ -257,6 +257,15 @@ def _render_spec_detail(
                         f"Scope: {node['scope'] or '-'} • Revision {node['revision']} • "
                         f"Policy declared: {pol['declared']} (source: {pol['source']})"
                     ).classes("text-xs gc-muted font-mono")
+                    if "level" in ginfo:
+                        count = ginfo["binding_count"]
+                        code = f"{count} code {'binding' if count == 1 else 'bindings'} of its own"
+                        ui.label(f"Level {ginfo['level']} • {code}").classes("text-xs font-mono")
+                        if ginfo["names_code"]:
+                            ui.label(
+                                f"Advice: it has others below it and names code ({', '.join(ginfo['names_code'])}). "
+                                "A higher specification says what must happen."
+                            ).classes("text-xs gc-muted")
                     if ginfo["nearest_code_leaves"]:
                         ui.label(
                             f"Grounded via code leaves: {', '.join(ginfo['nearest_code_leaves'])}"

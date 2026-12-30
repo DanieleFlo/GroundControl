@@ -632,6 +632,17 @@ class SpecCompiler:
                     ),
                 )
             )
+        for sid, names in grounding["spec_grounding"]["specs_naming_code"].items():
+            diags.append(
+                Diagnostic(
+                    code="W509",
+                    severity="info",
+                    reason="CONCRETE_HIGH_LEVEL_SPEC",
+                    message=f"Specification '{sid}' has others below it and names code: {', '.join(names)}.",
+                    entity_refs=[sid],
+                    suggested_action="Say what must happen, and leave names of files and symbols to lower levels.",
+                )
+            )
         for fid in grounding["formal_grounding"]["ungrounded_formal"]:
             diags.append(
                 Diagnostic(

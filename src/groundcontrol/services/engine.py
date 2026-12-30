@@ -1555,7 +1555,7 @@ class GroundControlEngine:
         kind: str = "all",
         ungrounded_only: bool = False,
     ) -> dict[str, Any]:
-        """Return the Trunk-Branch-Leaf hierarchy tree and grounding summaries (S020/S023)."""
+        """Return the specification tree with roles, levels and grounding summaries (S020/S023)."""
         grounding = self.graph.compute_grounding_report()
         return {
             "kind": kind,

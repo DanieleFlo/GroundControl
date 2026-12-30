@@ -14,7 +14,7 @@ When building software in a **fully agentic workflow**, several failure modes sh
 
 **GroundControl** is designed to mitigate these problems by turning project knowledge into **structured, code-grounded, verifiable artifacts** that both agents and humans share:
 
-1. **Specifications Anchored to Code (Trunk → Branch → Leaf):**
+1. **Specifications Anchored to Code (Trunk → Branch → Leaf, with as many levels as needed):**
    - High-level architectural rules, decisions, and invariants do not need a forced 1-to-1 link to a single function, but every active specification must connect transitively down to leaf specifications bound to real Python symbols via static AST bindings.
    - While code bindings cannot provide absolute mathematical certainty over every runtime behavior, they make specifications continuously checkable—so drift, missing bindings, or unimplemented approved specs immediately surface in coverage and audits.
 2. **Human-in-the-Loop (HITL) Approval Gates:**
@@ -74,7 +74,7 @@ uv run spec todo plan next TD-0001
 ## Core Capabilities
 
 - **Machine-First JSON CLI (`spec`):** Compact JSON output on `stdout`, zero interactive prompts, single-call `spec bootstrap`, `--fields` projection, inline `--patch`/`--payload`/`--ops`, `--dry-run`, `spec schema --kind enums|commands`, `spec tree`, `spec coverage --suggest`, `spec inspect`, and `spec run`.
-- **Trunk-Branch-Leaf Grounding (`S023`):** Tracks three separate coverage dimensions:
+- **Trunk-Branch-Leaf Grounding (`S023`):** Any number of levels, more abstract toward the top. Tracks three separate coverage dimensions:
   - **Code → Spec:** Public Python symbols bound via static AST inspection (`E501`).
   - **Spec → Code Grounding:** Every active specification reaches code-bound leaf specs (`E502`).
   - **Lean 4 → Spec Dual Tree:** Every active formal model/theorem either formalizes a grounded spec or is used by a grounded Lean artifact (`E503`).
@@ -115,7 +115,7 @@ uv sync --all-extras
 # Single-call agent startup brief (rules, snapshot, 3-dimension coverage, next actions)
 uv run spec bootstrap
 
-# Inspect the Trunk -> Branch -> Leaf specification & Lean 4 hierarchy
+# Inspect the specification & Lean 4 hierarchy, with the level of each node
 uv run spec tree
 
 # Check Code->Spec, Spec->Code Grounding, and Lean 4 coverage (with bind suggestions)

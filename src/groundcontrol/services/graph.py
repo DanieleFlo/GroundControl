@@ -15,6 +15,7 @@ from groundcontrol.ir.models import (
     SpecEdge,
     SpecNode,
 )
+from groundcontrol.services.levels import below, code_names, levels
 from groundcontrol.storage.repository import SpecRepository
 
 POLICY_RANK: dict[PolicyMode, int] = {
@@ -264,7 +265,7 @@ class GraphService:
         return neighbors
 
     def compute_grounding_report(self) -> dict[str, Any]:
-        """Compute Trunk-Branch-Leaf grounding for active specs and dual Lean 4 formal artifacts (S023)."""
+        """Compute role, level and grounding of active specs and of dual Lean 4 artifacts (S023)."""
         nodes, edges, outgoing, incoming = self._index_graph()
         bindings = self.repo.list_bindings()
 
@@ -360,15 +361,19 @@ class GraphService:
                     fqueue.append(foundational)
 
         # 3. Assemble per-node metadata and summary metrics
+        children = below(active_specs, edges)
+        spec_levels = levels(children)
+        symbols = {b.qualified_name.rsplit(".", 1)[-1] for b in bindings}
         node_meta: dict[str, dict[str, Any]] = {}
         ungrounded_specs: list[str] = []
         leaf_count = 0
         trunk_branch_count = 0
+        concrete_specs: dict[str, list[str]] = {}
 
         for nid, node in sorted(nodes.items()):
             b_cnt = binding_counts.get(nid, 0)
             if nid in active_specs:
-                if b_cnt > 0:
+                if b_cnt > 0 and not children[nid]:
                     role = "leaf"
                     leaf_count += 1
                 elif nid in spec_depth:
@@ -377,9 +382,13 @@ class GraphService:
                 else:
                     role = "ungrounded"
                     ungrounded_specs.append(nid)
+                if children[nid] and (names := code_names(node, symbols)):
+                    concrete_specs[nid] = names
                 node_meta[nid] = {
                     "id": nid,
                     "role": role,
+                    "level": spec_levels[nid],
+                    "names_code": concrete_specs.get(nid, []),
                     "grounded": nid in spec_depth,
                     "depth_to_leaf": spec_depth.get(nid),
                     "nearest_code_leaves": sorted(spec_leaves.get(nid, set()))[:6],
@@ -436,6 +445,8 @@ class GraphService:
                 "trunk_and_branch_specs": trunk_branch_count,
                 "grounded_specs": grounded_specs_count,
                 "ungrounded_specs": ungrounded_specs,
+                "highest_level": max(spec_levels.values(), default=0),
+                "specs_naming_code": concrete_specs,
                 "grounding_pct": spec_pct,
             },
             "formal_grounding": {
@@ -486,7 +497,7 @@ class GraphService:
         policies: dict[str, EffectivePolicy] | None = None,
         grounding: dict[str, Any] | None = None,
     ) -> list[dict[str, Any]]:
-        """Build nested Trunk-Branch-Leaf tree with grounding metadata for CLI and Dashboard."""
+        """Build the nested tree, with any number of levels, for CLI and Dashboard."""
         nodes = {n.id: n for n in self.repo.list_nodes()}
         edges = self.repo.list_edges()
         if grounding is None:

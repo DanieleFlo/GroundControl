@@ -1,0 +1,18 @@
+{
+  "ast_hash": "560e83bab2c1a223be8f7c73ce4c2349d4dcb11181ac9bda0acbe4182c22ed24",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B555",
+  "kind": "function",
+  "language": "python",
+  "line_end": 43,
+  "line_start": 28,
+  "path": "src/groundcontrol/services/levels.py",
+  "qualified_name": "levels",
+  "signature_hash": "237d7946157804c19ab01dedf53eeac5f7a0a0dac88dbe011f7be0fa6d62114d",
+  "source_hash": "fe19ad9e56846a0e65a5146c9417a4485eda66aa6f26402cdefd71a28bf112d8",
+  "spec_id": "S023",
+  "status": "resolved",
+  "updated_at": "2026-12-30T17:20:30.181813Z"
+}
