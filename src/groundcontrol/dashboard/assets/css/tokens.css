@@ -25,23 +25,23 @@
     --gc-primary: oklch(45% 0.22 268);
     --gc-on-primary: oklch(99% 0.003 255);
     --gc-primary-text: oklch(40% 0.22 268);
-    --gc-primary-soft: color-mix(in oklch, var(--gc-primary) 10%, var(--gc-surface));
-    --gc-primary-border: color-mix(in oklch, var(--gc-primary) 42%, var(--gc-surface));
+    --gc-primary-soft: color-mix(in oklab, var(--gc-primary) 10%, var(--gc-surface));
+    --gc-primary-border: color-mix(in oklab, var(--gc-primary) 42%, var(--gc-surface));
 
     --gc-success: oklch(44% 0.14 155);
     --gc-success-text: oklch(39% 0.14 155);
-    --gc-success-soft: color-mix(in oklch, var(--gc-success) 10%, var(--gc-surface));
-    --gc-success-border: color-mix(in oklch, var(--gc-success) 42%, var(--gc-surface));
+    --gc-success-soft: color-mix(in oklab, var(--gc-success) 10%, var(--gc-surface));
+    --gc-success-border: color-mix(in oklab, var(--gc-success) 42%, var(--gc-surface));
 
     --gc-warning: oklch(55% 0.15 65);
     --gc-warning-text: oklch(42% 0.13 55);
-    --gc-warning-soft: color-mix(in oklch, oklch(78% 0.14 78) 18%, var(--gc-surface));
-    --gc-warning-border: color-mix(in oklch, var(--gc-warning) 55%, var(--gc-surface));
+    --gc-warning-soft: color-mix(in oklab, oklch(78% 0.14 78) 18%, var(--gc-surface));
+    --gc-warning-border: color-mix(in oklab, var(--gc-warning) 55%, var(--gc-surface));
 
     --gc-danger: oklch(48% 0.21 24);
     --gc-danger-text: oklch(43% 0.21 24);
-    --gc-danger-soft: color-mix(in oklch, var(--gc-danger) 10%, var(--gc-surface));
-    --gc-danger-border: color-mix(in oklch, var(--gc-danger) 42%, var(--gc-surface));
+    --gc-danger-soft: color-mix(in oklab, var(--gc-danger) 10%, var(--gc-surface));
+    --gc-danger-border: color-mix(in oklab, var(--gc-danger) 42%, var(--gc-surface));
 
     /* Accessible status badge palettes (all pairs >= 4.5:1 AA) */
     --gc-badge-positive-bg: oklch(41% 0.13 155);
@@ -58,13 +58,6 @@
     --gc-badge-protected-fg: oklch(99% 0.004 36);
     --gc-badge-mutable-bg: oklch(42% 0.11 192);
     --gc-badge-mutable-fg: oklch(99% 0.004 192);
-
-    /* Quasar dark/light palette synchronization */
-    --q-primary: #3949ab;
-    --q-positive: #1b6e42;
-    --q-negative: #b71c1c;
-    --q-warning: #8c5000;
-    --q-info: #283593;
 
     --gc-radius-sm: 6px;
     --gc-radius-md: 10px;
@@ -98,23 +91,23 @@
     --gc-primary: oklch(74% 0.16 268);
     --gc-on-primary: oklch(14% 0.02 268);
     --gc-primary-text: oklch(84% 0.13 265);
-    --gc-primary-soft: color-mix(in oklch, var(--gc-primary) 18%, var(--gc-surface));
-    --gc-primary-border: color-mix(in oklch, var(--gc-primary) 55%, var(--gc-surface));
+    --gc-primary-soft: color-mix(in oklab, var(--gc-primary) 18%, var(--gc-surface));
+    --gc-primary-border: color-mix(in oklab, var(--gc-primary) 55%, var(--gc-surface));
 
     --gc-success: oklch(74% 0.15 155);
     --gc-success-text: oklch(82% 0.14 155);
-    --gc-success-soft: color-mix(in oklch, var(--gc-success) 16%, var(--gc-surface));
-    --gc-success-border: color-mix(in oklch, var(--gc-success) 52%, var(--gc-surface));
+    --gc-success-soft: color-mix(in oklab, var(--gc-success) 16%, var(--gc-surface));
+    --gc-success-border: color-mix(in oklab, var(--gc-success) 52%, var(--gc-surface));
 
     --gc-warning: oklch(80% 0.15 78);
     --gc-warning-text: oklch(86% 0.13 82);
-    --gc-warning-soft: color-mix(in oklch, var(--gc-warning) 16%, var(--gc-surface));
-    --gc-warning-border: color-mix(in oklch, var(--gc-warning) 55%, var(--gc-surface));
+    --gc-warning-soft: color-mix(in oklab, var(--gc-warning) 16%, var(--gc-surface));
+    --gc-warning-border: color-mix(in oklab, var(--gc-warning) 55%, var(--gc-surface));
 
     --gc-danger: oklch(73% 0.17 24);
     --gc-danger-text: oklch(82% 0.15 24);
-    --gc-danger-soft: color-mix(in oklch, var(--gc-danger) 18%, var(--gc-surface));
-    --gc-danger-border: color-mix(in oklch, var(--gc-danger) 55%, var(--gc-surface));
+    --gc-danger-soft: color-mix(in oklab, var(--gc-danger) 18%, var(--gc-surface));
+    --gc-danger-border: color-mix(in oklab, var(--gc-danger) 55%, var(--gc-surface));
 
     /* Accessible dark-mode status badges (all pairs >= 4.5:1 AA) */
     --gc-badge-positive-bg: oklch(74% 0.15 155);
@@ -131,12 +124,5 @@
     --gc-badge-protected-fg: oklch(15% 0.03 36);
     --gc-badge-mutable-bg: oklch(75% 0.13 192);
     --gc-badge-mutable-fg: oklch(14% 0.03 192);
-
-    /* Quasar dark palette synchronization */
-    --q-primary: #93a8ff;
-    --q-positive: #6ee7b7;
-    --q-negative: #fda4af;
-    --q-warning: #fcd34d;
-    --q-info: #93c5fd;
   }
 }

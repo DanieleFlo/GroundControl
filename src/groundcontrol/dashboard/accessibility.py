@@ -29,7 +29,7 @@ _RGB_RE = re.compile(
 _OKLCH_RE = re.compile(
     r"^oklch\(\s*([\d.]+%?)\s+([\d.]+)\s+([\d.]+)(?:\s*/\s*([\d.]+%?))?\s*\)$"
 )
-_COLOR_MIX_RE = re.compile(r"^color-mix\(\s*in\s+(oklch|srgb)\s*,\s*(.+)\)$")
+_COLOR_MIX_RE = re.compile(r"^color-mix\(\s*in\s+(oklab|oklch|srgb)\s*,\s*(.+)\)$")
 _VAR_RE = re.compile(r"var\(\s*(--[a-zA-Z0-9_-]+)\s*\)")
 _DECL_RE = re.compile(r"(--[a-zA-Z0-9_-]+)\s*:\s*([^;]+);")
 _FORBIDDEN_CLASS_RE = re.compile(
@@ -209,6 +209,33 @@ def _split_color_and_weight(part: str) -> tuple[str, float | None]:
     return part.strip(), None
 
 
+def _mix_oklch(c1: RGBA, w1: float, c2: RGBA, w2: float, out_alpha: float) -> RGBA:
+    """Mix two colors in polar OKLCH along the shorter hue arc.
+
+    A gray such as `oklch(100% 0 0)` counts as hue 0, as browsers do for the dashboard tokens, so
+    the audit sees the same hue shift. Only a fully transparent color takes the hue of the other.
+    """
+    (L1, C1, H1), (L2, C2, H2) = (_rgba_to_oklch(color) for color in (c1, c2))
+    if c1.a == 0.0:
+        H1 = H2
+    elif c2.a == 0.0:
+        H2 = H1
+    arc = (H2 - H1 + 180.0) % 360.0 - 180.0
+    return oklch_to_rgba(
+        (L1 * c1.a * w1 + L2 * c2.a * w2) / out_alpha,
+        (C1 * c1.a * w1 + C2 * c2.a * w2) / out_alpha,
+        (H1 + arc * w2) % 360.0,
+        alpha=out_alpha,
+    )
+
+
+def _rgba_to_oklch(color: RGBA) -> tuple[float, float, float]:
+    """Convert a color to OKLCH, giving grays hue 0."""
+    L, a, b = rgba_to_oklab(color)
+    chroma = math.hypot(a, b)
+    return L, chroma, math.degrees(math.atan2(b, a)) % 360.0 if chroma > 1e-4 else 0.0
+
+
 def parse_css_color(expr: str) -> RGBA:
     """Parse a CSS color expression (`#hex`, `rgb()`, `oklch()`, `color-mix()`, `transparent`)."""
     s = expr.strip()
@@ -288,7 +315,9 @@ def parse_css_color(expr: str) -> RGBA:
                 _clamp01((c1.b * c1.a * w1 + c2.b * c2.a * w2) / out_alpha),
                 out_alpha,
             )
-        # Premultiplied OKLab interpolation for CSS Color 5 `color-mix(in oklch, ...)`
+        if space == "oklch":
+            return _mix_oklch(c1, w1, c2, w2, out_alpha)
+        # Premultiplied OKLab interpolation for CSS Color 5 `color-mix(in oklab, ...)`
         L1, A1, B1 = rgba_to_oklab(c1)
         L2, A2, B2 = rgba_to_oklab(c2)
         L = (L1 * c1.a * w1 + L2 * c2.a * w2) / out_alpha
@@ -373,8 +402,10 @@ CONTRAST_REQUIREMENTS: list[tuple[str, str, str, float, str]] = [
     ("Link text on subtle surface", "--gc-link", "--gc-surface-subtle", WCAG_AA_NORMAL_TEXT, "EN 301 549 / WCAG 2.1 AA (1.4.3)"),
     ("Active nav text on primary-soft", "--gc-primary-text", "--gc-primary-soft", WCAG_AA_NORMAL_TEXT, "EN 301 549 / WCAG 2.1 AA (1.4.3)"),
     ("Primary text on primary-soft", "--gc-fg", "--gc-primary-soft", WCAG_AA_NORMAL_TEXT, "EN 301 549 / WCAG 2.1 AA (1.4.3)"),
+    ("Muted text on primary-soft", "--gc-fg-muted", "--gc-primary-soft", WCAG_AA_NORMAL_TEXT, "EN 301 549 / WCAG 2.1 AA (1.4.3)"),
     ("Success text on card surface", "--gc-success-text", "--gc-surface", WCAG_AA_NORMAL_TEXT, "EN 301 549 / WCAG 2.1 AA (1.4.3)"),
     ("Success text on success-soft", "--gc-success-text", "--gc-success-soft", WCAG_AA_NORMAL_TEXT, "EN 301 549 / WCAG 2.1 AA (1.4.3)"),
+    ("Muted text on success-soft", "--gc-fg-muted", "--gc-success-soft", WCAG_AA_NORMAL_TEXT, "EN 301 549 / WCAG 2.1 AA (1.4.3)"),
     ("Primary text on success-soft (diff add)", "--gc-fg", "--gc-success-soft", WCAG_AA_NORMAL_TEXT, "EN 301 549 / WCAG 2.1 AA (1.4.3)"),
     ("Warning text on card surface", "--gc-warning-text", "--gc-surface", WCAG_AA_NORMAL_TEXT, "EN 301 549 / WCAG 2.1 AA (1.4.3)"),
     ("Warning text on warning-soft", "--gc-warning-text", "--gc-warning-soft", WCAG_AA_NORMAL_TEXT, "EN 301 549 / WCAG 2.1 AA (1.4.3)"),
@@ -382,6 +413,7 @@ CONTRAST_REQUIREMENTS: list[tuple[str, str, str, float, str]] = [
     ("Muted text on warning-soft (alert)", "--gc-fg-muted", "--gc-warning-soft", WCAG_AA_NORMAL_TEXT, "EN 301 549 / WCAG 2.1 AA (1.4.3)"),
     ("Danger text on card surface", "--gc-danger-text", "--gc-surface", WCAG_AA_NORMAL_TEXT, "EN 301 549 / WCAG 2.1 AA (1.4.3)"),
     ("Danger text on danger-soft", "--gc-danger-text", "--gc-danger-soft", WCAG_AA_NORMAL_TEXT, "EN 301 549 / WCAG 2.1 AA (1.4.3)"),
+    ("Muted text on danger-soft", "--gc-fg-muted", "--gc-danger-soft", WCAG_AA_NORMAL_TEXT, "EN 301 549 / WCAG 2.1 AA (1.4.3)"),
     ("Primary text on danger-soft (diff del)", "--gc-fg", "--gc-danger-soft", WCAG_AA_NORMAL_TEXT, "EN 301 549 / WCAG 2.1 AA (1.4.3)"),
     # Header bar
     ("Header text on header bg", "--gc-header-fg", "--gc-header-bg", WCAG_AA_NORMAL_TEXT, "EN 301 549 / WCAG 2.1 AA (1.4.3)"),
@@ -400,6 +432,7 @@ CONTRAST_REQUIREMENTS: list[tuple[str, str, str, float, str]] = [
     ("Strong border on card surface", "--gc-border-strong", "--gc-surface", WCAG_AA_UI_COMPONENT, "EN 301 549 / WCAG 2.1 AA (1.4.11)"),
     ("Focus ring on card surface", "--gc-focus-ring", "--gc-surface", WCAG_AA_UI_COMPONENT, "EN 301 549 / WCAG 2.1 AA (1.4.11)"),
     ("Focus ring on page canvas", "--gc-focus-ring", "--gc-bg", WCAG_AA_UI_COMPONENT, "EN 301 549 / WCAG 2.1 AA (1.4.11)"),
+    ("Live capture badge text on danger bg", "--gc-bg", "--gc-danger", WCAG_AA_NORMAL_TEXT, "EN 301 549 / WCAG 2.1 AA (1.4.3)"),
 ]
 
 

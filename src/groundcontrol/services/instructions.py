@@ -52,17 +52,20 @@ class InstructionService:
         policy: PolicyMode = PolicyMode.mutable,
         inst_id: str | None = None,
     ) -> InstructionRecord:
-        record = InstructionRecord(
-            id=inst_id or self.repo.next_instruction_id(),
-            category=category,
-            scope=scope or {},
-            stages=stages or [],
-            priority=priority,
-            instruction=instruction,
-            reason=reason,
-            policy=policy,
-        )
-        self.repo.save_instruction(record)
+        with self.repo.exclusive():
+            if inst_id and self.repo.get_instruction(inst_id) is not None:
+                raise ValueError(f"Instruction '{inst_id}' already exists.")
+            record = InstructionRecord(
+                id=inst_id or self.repo.next_instruction_id(),
+                category=category,
+                scope=scope or {},
+                stages=stages or [],
+                priority=priority,
+                instruction=instruction,
+                reason=reason,
+                policy=policy,
+            )
+            self.repo.save_instruction(record)
         self.repo.rebuild_index()
         return record
 

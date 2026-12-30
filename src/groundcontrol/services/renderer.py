@@ -15,6 +15,20 @@ from groundcontrol.storage.repository import SpecRepository
 _REPORT_TEMPLATE_PATH = Path(__file__).resolve().parent / "templates" / "report.html"
 
 
+_ROWS_PER_SECTION = 25
+
+
+def _table_sections(title: str, columns: tuple[str, ...], rows: list[tuple[str, str]]) -> list[str]:
+    """Split a long table into sections named after their first and last ID, so readers can open one."""
+    lines: list[str] = []
+    for first in range(0, len(rows) or 1, _ROWS_PER_SECTION):
+        part = rows[first : first + _ROWS_PER_SECTION]
+        name = f"{title}: {part[0][0]} to {part[-1][0]}" if len(rows) > _ROWS_PER_SECTION else title
+        lines += [f"## {name}", "", f"| {' | '.join(columns)} |", "|" + "---|" * len(columns)]
+        lines += [*(row for _, row in part), ""]
+    return lines
+
+
 class RenderingService:
     """Compiles Markdown, sanitized HTML, Mermaid, and Graphviz DOT projections."""
 
@@ -37,13 +51,15 @@ class RenderingService:
         fmt: str = "markdown",
         scope: str | None = None,
         run_id: str | None = None,
+        stamp: bool = True,
     ) -> str:
+        """Render a view. Without `stamp` the text leaves out the snapshot, so it changes only with its content."""
         if fmt == "mermaid":
             return self.render_graph_mermaid(scope=scope)
         if fmt == "dot":
             return self.render_graph_dot(scope=scope)
 
-        md = self._render_markdown_view(view=view, scope=scope, run_id=run_id)
+        md = self._render_markdown_view(view=view, scope=scope, run_id=run_id, stamp=stamp)
         if fmt == "html":
             return self._markdown_to_safe_html(md)
         return md
@@ -60,15 +76,15 @@ class RenderingService:
         ]
 
     def _render_markdown_view(
-        self, *, view: str, scope: str | None = None, run_id: str | None = None
+        self, *, view: str, scope: str | None = None, run_id: str | None = None, stamp: bool = True
     ) -> str:
         cfg = self.repo.load_config()
-        snap = self.repo.compute_snapshot()
         runs = self.repo.list_runs()
         lock = self.repo.load_lockfile()
         header = (
             f"# {cfg.project_name} — {view.replace('_', ' ').title()} Report\n\n"
-            f"> Generated deterministically from GroundControl IR | Snapshot: `{snap}`"
+            "> Generated deterministically from GroundControl IR"
+            + (f" | Snapshot: `{self.repo.compute_snapshot()}`" if stamp else "")
             + (f" | Scope filter: `{scope}`" if scope else "")
             + "\n\n"
         )
@@ -93,12 +109,6 @@ class RenderingService:
                 f"| Pending Approvals | {sum(1 for a in approvals if a.status.value == 'pending')} |",
                 f"| Last Run | {last_run.id + (' (PASSED)' if last_run.ok else ' (FAILED)') if last_run else 'None'} |",
                 f"| Last Verified Run | {lock.verified_run or 'None'} |",
-                "",
-                "## Architecture Diagram",
-                "",
-                "```mermaid",
-                self.render_graph_mermaid(scope=scope),
-                "```",
             ]
             return "\n".join(lines) + "\n"
 
@@ -108,8 +118,9 @@ class RenderingService:
             if not nodes:
                 lines.append("_No specifications match the selected scope._\n")
                 return "\n".join(lines)
+            policies = self.graph.effective_policies()
             for node in nodes:
-                pol = self.graph.resolve_effective_policy(node.id)
+                pol = policies[node.id]
                 lines.append(f"## {node.id} — {node.title}")
                 lines.append("")
                 lines.append(
@@ -154,53 +165,49 @@ class RenderingService:
             nodes = self._filtered_nodes(scope)
             bindings = self.repo.list_bindings()
             edges = self.repo.list_edges()
-            lines = [
-                header,
-                "| Spec | Kind | Policy | Code Bindings | Formal Refs |",
-                "|---|---|---|---|---|",
-            ]
+            rows: dict[str, list[tuple[str, str]]] = {}
+            policies = self.graph.effective_policies()
             for n in nodes:
-                pol = self.graph.resolve_effective_policy(n.id)
+                pol = policies[n.id]
                 b_refs = [f"`{b.qualified_name}` ({b.status.value})" for b in bindings if b.spec_id == n.id]
                 f_refs = [
                     e.source
                     for e in edges
                     if e.target == n.id and e.type in (EdgeType.formalizes, EdgeType.verifies)
                 ]
-                lines.append(
-                    f"| `{n.id}` {n.title} | `{n.kind.value}` | `{pol.effective.value}` | "
+                row = (
+                    f"| `{n.id}` {n.title} | `{pol.effective.value}` | "
                     f"{', '.join(b_refs) or '-'} | {', '.join(f_refs) or '-'} |"
                 )
-            return "\n".join(lines) + "\n"
+                rows.setdefault(n.kind.value.replace("_", " ").title(), []).append((n.id, row))
+            columns = ("Spec", "Policy", "Code Bindings", "Formal Refs")
+            tables = [line for kind, items in rows.items() for line in _table_sections(kind, columns, items)]
+            return "\n".join([header, *tables])
 
         if view == "governance":
             nodes = self._filtered_nodes(scope)
             approvals = self.repo.list_approvals()
-            lines = [
-                header,
-                "## Protected Entities",
-                "",
-                "| ID | Title | Declared | Effective | Source |",
-                "|---|---|---|---|---|",
+            policies = self.graph.effective_policies()
+            protected = [
+                (
+                    n.id,
+                    f"| `{n.id}` | {n.title} | `{pol.declared.value}` | `{pol.effective.value}` | `{pol.source}` |",
+                )
+                for n in nodes
+                if (pol := policies[n.id]).effective.value in ("approval_required", "immutable")
             ]
-            for n in nodes:
-                pol = self.graph.resolve_effective_policy(n.id)
-                if pol.effective.value in ("approval_required", "immutable"):
-                    lines.append(
-                        f"| `{n.id}` | {n.title} | `{pol.declared.value}` | `{pol.effective.value}` | `{pol.source}` |"
-                    )
-            lines.extend(
+            requests = [
+                (a.id, f"| `{a.id}` | `{a.category.value}` | `{a.status.value}` | {a.title} |") for a in approvals
+            ]
+            return "\n".join(
                 [
-                    "",
-                    "## Approval Requests History",
-                    "",
-                    "| ID | Category | Status | Title |",
-                    "|---|---|---|---|",
+                    header,
+                    *_table_sections(
+                        "Protected Entities", ("ID", "Title", "Declared", "Effective", "Source"), protected
+                    ),
+                    *_table_sections("Approval Requests", ("ID", "Category", "Status", "Title"), requests),
                 ]
             )
-            for a in approvals:
-                lines.append(f"| `{a.id}` | `{a.category.value}` | `{a.status.value}` | {a.title} |")
-            return "\n".join(lines) + "\n"
 
         if view == "verification":
             run = self.repo.get_run(run_id) if run_id else (runs[0] if runs else None)
@@ -307,7 +314,7 @@ class RenderingService:
             lines = [
                 f"# {cfg.project_name} — Repository Agent Protocol",
                 "",
-                f"> Generated deterministically from GroundControl IR (Snapshot: `{snap}`). "
+                "> Generated deterministically from GroundControl IR. "
                 "Regenerate via the Frontend (`Docs & Reports -> Generate Docs & AGENTS.md`) or `spec wiki compile`.",
                 "",
                 cfg.description
@@ -315,45 +322,24 @@ class RenderingService:
                 "",
                 "## Mandatory CLI Startup Sequence",
                 "",
-                "Before editing code or specifications, run the CLI to load protocol rules, check all coverage dimensions (Code, Spec Grounding, Lean 4), and open a tracked workflow task:",
+                "Before editing code or specifications, run the CLI to load protocol rules, check all coverage dimensions (Code, Spec Grounding, Lean 4), and track work in a Todo Macro-Task:",
                 "",
-                "1. `spec bootstrap` — Single-call startup brief: rules, snapshot, active tasks, pending approvals, 3-dimension coverage, wiki staleness, and `next_actions`.",
-                "2. `spec workflow start <workflow> --task \"<goal>\" --spec <ID>` — **REQUIRED before non-trivial edits.** Always work through tracked tasks (`spec workflow current`, `spec workflow next`) so progress is visible in `/workflows` and every gate is exercised.",
-                "3. `spec coverage --suggest`, `spec tree`, & `spec audit` — Verify 100% Code->Spec coverage (`E501`), 100% Spec->Code Grounding (`E502`), and 100% Dual Lean 4 Grounding (`E503`).",
+                "1. `spec bootstrap` — Single-call startup brief: rules, snapshot, active Todos, pending approvals, 3-dimension coverage, wiki staleness, and `next_actions`.",
+                "2. `spec todo list --state new --state planned` / `spec todo create --title \"<goal>\"` — **REQUIRED before non-trivial edits.** Publish a v2 plan (`spec todo plan publish`) and update progress live (`spec todo plan next`, `spec todo plan task-status`, `spec todo plan subtask`) while following the applicable Agent Workflow blueprint in `/workflows`.",
+                "3. `spec coverage --suggest`, `spec tree`, & `spec audit` — Verify 100% Code->Spec coverage (`E501`, including opted-in `.js`/`.css`/`.html` web assets), 100% Spec->Code Grounding (`E502`), 100% Dual Lean 4 Grounding (`E503`), and active Todo traceability (`E504`).",
                 "4. `spec formal list` & `spec status` — Check Lean 4 formalization alignment and separate proof vs. conformance dimensions.",
-                "5. `spec wiki query \"<question>\" --hops 1` & `spec wiki read <page-or-id> --level summary|outline|full` — Retrieve focused knowledge with progressive disclosure before editing code.",
+                "5. `spec wiki query \"<question>\"` returns chapters with their lines, size and gist; `spec wiki read <page>#<chapter>` opens only the one you need. Record knowledge that is missing with `spec wiki write <page> \"<title>\"`: files, line ranges, indexes and log are updated for you.",
                 "",
-                "## Mandatory Task-First Workflow & Open Agent Suggestions",
+                "## Mandatory Todo-First Execution, Agent Workflows & Open Suggestions",
                 "",
-                f"- **Always use workflow tasks ({wf_names}):** Do NOT make untracked ad-hoc edits. Start a task (`spec workflow start`), inspect stage instructions (`spec workflow current`), and advance stage-by-stage (`spec workflow next`).",
+                f"- **Always track work in Todos (Macro-Task -> Plan Tasks -> Subtasks):** Do NOT create legacy `TSK-###` workflow tasks for new requests. Declare a valid `workflow_id` ({wf_names}) and impacted `spec_ids` on every plan task at planning time, mark active tasks `in_progress` to satisfy `E504 UNTRACKED_CODE_OR_SPEC_CHANGE` when `require_todo_traceability` is enabled, use `blocked` (`--approval APR-###`) when waiting on HITL approval and `cancelled` for superseded tasks, and ensure `spec run` passes on the current snapshot before completing a Todo plan.",
                 "- **Suggestions are ALWAYS open (`spec suggest`):** Whenever you hit ANY friction, bug, missing flag, awkward UX, or workflow limitation while using this repository, immediately log it via `spec suggest --title \"...\" --problem \"...\" --proposal \"...\" --request-approval` so the user receives an actionable proposal in `/approvals`.",
+                "- **Audit reminders only suggest (`spec reminder`):** When `spec bootstrap` lists `due_audits`, tell the user and wait for their request. Given an `AUD-####` ID, read it with `spec reminder show`, track the audit in a Todo with its workflows, finish with a passing `spec run`, then restart the timer with `spec reminder reset`.",
                 "- **Respect HITL approval gates:** Never bypass approval gates on protected (`approval_required` / `immutable`) specifications; submit structured proposals (`spec node update`) with clear rationale and await user decision in `/approvals` (`spec dashboard`).",
                 "- **Verification & Docs:** Use `spec inspect` for fast static diagnostics during development, ALWAYS finish with `spec run` (application tests + bindings + Lean 4 + conformance), and regenerate docs & this file via `spec wiki compile` followed by `spec wiki lint`.",
                 "",
             ]
-            lines.extend(
-                [
-                    "## Agent Skills",
-                    "",
-                    "Specialized GroundControl skills live under `.agents/skills/` (and optionally `.claude/skills/`). "
-                    "Load only the skill relevant to your current phase via progressive disclosure, or run `spec skills list` / `spec skills sync`:",
-                    "",
-                ]
-            )
-            installed_skills = self.skills.discover_installed_skills(target=SkillTarget.all)
-            if installed_skills:
-                lines.extend(["| Skill | Location | When to Use |", "|---|---|---|"])
-                for sk in installed_skills:
-                    desc = str(sk["description"] or "Workspace agent skill").replace("|", "\\|")
-                    lines.append(f"| `{sk['name']}` | `{sk['path']}` | {desc} |")
-                lines.append("")
-            else:
-                lines.extend(
-                    [
-                        "_No workspace skills installed yet. Run `groundcontrol init` or `spec skills sync` to materialize the bundled GroundControl core skills into `.agents/skills/`._",
-                        "",
-                    ]
-                )
+            lines.extend(self.skills_section())
             if req_insts:
                 lines.extend(["## Mandatory Repository Instructions", ""])
                 for inst in req_insts:
@@ -362,6 +348,27 @@ class RenderingService:
             return "\n".join(lines)
 
         return header + f"_Unknown report view `{view}`._\n"
+
+    def skills_section(self) -> list[str]:
+        """List the installed skills as they appear in AGENTS.md."""
+        lines = [
+            "## Agent Skills",
+            "",
+            "Specialized GroundControl skills live under `.agents/skills/` (and optionally `.claude/skills/`). "
+            "Load only the skill relevant to your current phase via progressive disclosure, or run `spec skills list` / `spec skills sync`:",
+            "",
+        ]
+        installed_skills = self.skills.discover_installed_skills(target=SkillTarget.all)
+        if installed_skills:
+            lines.extend(["| Skill | Location | When to Use |", "|---|---|---|"])
+            for sk in installed_skills:
+                desc = str(sk["description"] or "Workspace agent skill").replace("|", "\\|")
+                lines.append(f"| `{sk['name']}` | `{sk['path']}` | {desc} |")
+        else:
+            lines.append(
+                "_No workspace skills installed yet. Run `groundcontrol init` or `spec skills sync` to materialize the bundled GroundControl core skills into `.agents/skills/`._"
+            )
+        return [*lines, ""]
 
     def render_graph_mermaid(self, *, scope: str | None = None) -> str:
         nodes = self._filtered_nodes(scope)

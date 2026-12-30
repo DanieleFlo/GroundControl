@@ -6,7 +6,15 @@ from pathlib import Path
 
 import typer
 
-from groundcontrol.cli.runtime import emit_ok, fail_command, get_runtime, read_json_input
+from groundcontrol.cli.runtime import (
+    REVISES_OPTION,
+    TODO_OPTION,
+    approval_links,
+    emit_ok,
+    fail_command,
+    get_runtime,
+    read_json_input,
+)
 from groundcontrol.ir.models import EdgeType, NodeKind, NodeStatus, PolicyConfig, PolicyMode
 from groundcontrol.ir.spec_schema import parse_cli_requirement, parse_cli_scenario
 
@@ -66,15 +74,24 @@ def node_create(
         inline_payload = read_json_input(None, inline_json=payload_json) if payload_json else None
     except ValueError as exc:
         fail_command(ctx, "node.create", str(exc))
+    if not isinstance(body, dict):
+        fail_command(ctx, "node.create", "The JSON file must contain an object.")
     effective_title = title or body.get("title", "")
     if not effective_title:
         fail_command(ctx, "node.create", "A node title is required via --title or JSON file.")
-    effective_kind = NodeKind(body["kind"]) if "kind" in body else kind
-    effective_status = NodeStatus(body["status"]) if "status" in body else status
-    effective_payload = dict(
-        inline_payload if isinstance(inline_payload, dict) else body.get("payload", {})
-    )
+    policy_raw = body.get("policy")
     try:
+        effective_kind = NodeKind(body["kind"]) if "kind" in body else kind
+        effective_status = NodeStatus(body["status"]) if "status" in body else status
+        pol = (
+            PolicyConfig.model_validate(policy_raw)
+            if isinstance(policy_raw, dict)
+            else PolicyConfig(mode=policy_mode, reason=policy_reason)
+        )
+        raw_payload = body.get("payload", {}) if inline_payload is None else inline_payload
+        if not isinstance(raw_payload, dict):
+            raise ValueError("The payload must be a JSON object.")
+        effective_payload = dict(raw_payload)
         if intent is not None:
             effective_payload["intent"] = intent
         if reqs:
@@ -102,12 +119,6 @@ def node_create(
             effective_payload["rationale"] = constraint_rationale
     except ValueError as exc:
         fail_command(ctx, "node.create", str(exc), code=2, error_code="INVALID_SCHEMA")
-    policy_raw = body.get("policy")
-    pol = (
-        PolicyConfig.model_validate(policy_raw)
-        if isinstance(policy_raw, dict)
-        else PolicyConfig(mode=policy_mode, reason=policy_reason)
-    )
     if dry_run:
         emit_ok(
             ctx,
@@ -151,6 +162,7 @@ def node_create(
             policy=pol,
             parent_id=parent or body.get("parent"),
             strict_schema=True,
+            linked_ids=[*refines, *constrains, *applies_to, *formalizes, *depends_on, *used_by],
         )
         new_id = result["node"]["id"]
         extra_edges: list[dict[str, object]] = []
@@ -197,6 +209,8 @@ def node_update(
         None, "--expected-revision", help="Optimistic concurrency revision check."
     ),
     task_id: str | None = typer.Option(None, "--task", help="Associated workflow task ID."),
+    revises: str | None = REVISES_OPTION,
+    todo_id: str | None = TODO_OPTION,
     dry_run: bool = typer.Option(False, "--dry-run", help="Preview diff, policy, and impact."),
     wait: bool = typer.Option(
         False, "--wait", help="Wait for frontend approval when the change is gated."
@@ -210,27 +224,30 @@ def node_update(
         fail_command(ctx, "node.update", str(exc))
     if not isinstance(patch, dict):
         fail_command(ctx, "node.update", "Patch input must be a JSON object.")
+    if replace_payload:
+        if "payload" not in patch:
+            patch = {"payload": patch}
+        patch["replace_payload"] = True
     if title is not None:
         patch["title"] = title
     if scope is not None:
         patch["scope"] = scope
-    if replace_payload:
-        patch["replace_payload"] = True
     if not patch:
         fail_command(
             ctx, "node.update", "Provide a non-empty patch via --patch, --file, stdin, --title, or --scope."
         )
     eng = get_runtime(ctx).engine()
     try:
-        result = eng.update_node(
-            node_id,
-            patch,
-            expected_revision=expected_revision,
-            rationale=rationale,
-            task_id=task_id,
-            dry_run=dry_run,
-            strict_schema=True,
-        )
+        with approval_links(ctx, "node.update", revises, todo_id):
+            result = eng.update_node(
+                node_id,
+                patch,
+                expected_revision=expected_revision,
+                rationale=rationale,
+                task_id=task_id,
+                dry_run=dry_run,
+                strict_schema=True,
+            )
     except ValueError as exc:
         if "INVALID_SCHEMA" in str(exc):
             fail_command(ctx, "node.update", str(exc), code=2, error_code="INVALID_SCHEMA")
@@ -244,6 +261,8 @@ def node_update(
         result["status"] = resolved.status.value
 
     emit_ok(ctx, "node.update", result, warnings=result.get("warnings"))
+    if result.get("status") == "pending_approval":
+        raise typer.Exit(code=3)
 
 
 @node_app.command("delete")
@@ -252,15 +271,20 @@ def node_delete(
     node_id: str,
     rationale: str = typer.Option("", "--rationale", help="Explanation for deletion."),
     task_id: str | None = typer.Option(None, "--task", help="Associated task ID."),
+    revises: str | None = REVISES_OPTION,
+    todo_id: str | None = TODO_OPTION,
 ) -> None:
     """Delete a node (gated through frontend approval if protected or referenced)."""
     try:
-        result = get_runtime(ctx).engine().delete_node(
-            node_id, rationale=rationale, task_id=task_id
-        )
+        with approval_links(ctx, "node.delete", revises, todo_id):
+            result = get_runtime(ctx).engine().delete_node(
+                node_id, rationale=rationale, task_id=task_id
+            )
     except ValueError as exc:
         fail_command(ctx, "node.delete", str(exc), code=1, error_code="NOT_FOUND")
     emit_ok(ctx, "node.delete", result)
+    if result.get("status") == "pending_approval":
+        raise typer.Exit(code=3)
 
 
 @edge_app.command("add")
@@ -282,11 +306,23 @@ def edge_add(
 
 
 @edge_app.command("remove")
-def edge_remove(ctx: typer.Context, edge_id: str) -> None:
-    """Remove an edge by ID."""
-    if not get_runtime(ctx).engine().remove_edge(edge_id):
-        fail_command(ctx, "edge.remove", f"Edge '{edge_id}' not found.", code=1, error_code="NOT_FOUND")
-    emit_ok(ctx, "edge.remove", {"id": edge_id, "deleted": True})
+def edge_remove(
+    ctx: typer.Context,
+    edge_id: str,
+    rationale: str = typer.Option("", "--rationale", help="Explanation for the removal."),
+    task_id: str | None = typer.Option(None, "--task", help="Associated task ID."),
+    revises: str | None = REVISES_OPTION,
+    todo_id: str | None = TODO_OPTION,
+) -> None:
+    """Remove an edge (gated through frontend approval if a policy would be relaxed)."""
+    try:
+        with approval_links(ctx, "edge.remove", revises, todo_id):
+            result = get_runtime(ctx).engine().remove_edge(edge_id, rationale=rationale, task_id=task_id)
+    except KeyError as exc:
+        fail_command(ctx, "edge.remove", str(exc.args[0]), code=1, error_code="NOT_FOUND")
+    emit_ok(ctx, "edge.remove", result)
+    if result["status"] == "pending_approval":
+        raise typer.Exit(code=3)
 
 
 @edge_app.command("list")
@@ -339,11 +375,14 @@ def bindings_remove(
     binding_id: str,
     reason: str = typer.Option("", "--reason", help="Rationale for removing this binding."),
     task_id: str | None = typer.Option(None, "--task", help="Optional active workflow task ID."),
+    revises: str | None = REVISES_OPTION,
+    todo_id: str | None = TODO_OPTION,
 ) -> None:
     """Remove a code binding while enforcing the bound specification's governance policy (S029)."""
     eng = get_runtime(ctx).engine()
     try:
-        res = eng.remove_binding(binding_id, reason=reason, task_id=task_id)
+        with approval_links(ctx, "bindings.remove", revises, todo_id):
+            res = eng.remove_binding(binding_id, reason=reason, task_id=task_id)
     except KeyError as exc:
         fail_command(ctx, "bindings.remove", str(exc.args[0]), code=1, error_code="NOT_FOUND")
     except PermissionError as exc:

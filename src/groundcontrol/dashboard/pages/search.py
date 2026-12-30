@@ -7,6 +7,9 @@ from urllib.parse import quote
 from nicegui import run as ng_run
 from nicegui import ui
 
+from groundcontrol.config.conventions import ActionKind
+from groundcontrol.config.locales.preferences import SEARCH_MODES
+from groundcontrol.dashboard.actions import action_button
 from groundcontrol.dashboard.layout import app_shell, loading_page, status_badge
 from groundcontrol.dashboard.state import get_context
 
@@ -21,9 +24,11 @@ def _route_for_result(item: dict, *, docs_dir: str = "docs") -> str:
     if et == "instruction":
         return "/instructions"
     if et == "workflow":
-        return "/workflows"
+        return f"/workflows/{eid}"
     if et == "task":
         return f"/tasks/{eid}"
+    if et == "todo":
+        return f"/todos/{eid}#{item.get('anchor', '')}"
     if et == "document":
         src = str(item.get("source_path") or "").replace("\\", "/").lstrip("/")
         prefix = docs_dir.replace("\\", "/").strip("/") + "/"
@@ -79,12 +84,9 @@ def register_search_page() -> None:
                     finally:
                         rebuild_btn.enable()
 
-                rebuild_btn = ui.button(
-                    "Rebuild RAG Index", icon="auto_awesome", on_click=rebuild_rag
-                ).props("outline no-caps color=indigo size=sm")
-                if ctx.read_only:
-                    rebuild_btn.disable()
-                    rebuild_btn.tooltip("Disabled in --read-only mode")
+                rebuild_btn = action_button(
+                    ActionKind.run, rebuild_rag, label="Rebuild RAG Index", read_only=ctx.read_only
+                )
 
             def refresh_rag_banner() -> None:
                 rag_status_box.clear()
@@ -109,13 +111,9 @@ def register_search_page() -> None:
                     q_in = ui.input(
                         placeholder="Ask a conceptual question or search by ID, symbol, or documentation...",
                         value=q,
-                    ).props("dense outlined clearable").classes("flex-1 min-w-64 text-sm")
+                    ).props("dense outlined clearable").classes("flex-1 min-w-64 text-sm gc-search-input")
                     mode_sel = ui.select(
-                        {
-                            "hybrid": "Hybrid (FTS5 + Gemini Embedding 2)",
-                            "semantic": "Semantic RAG (Gemini Embedding 2)",
-                            "lexical": "Lexical (Exact + FTS5)",
-                        },
+                        SEARCH_MODES,
                         value=prefs.search_mode,
                     ).props("dense outlined").classes("w-64 text-xs")
                     et_sel = ui.select(
@@ -126,9 +124,12 @@ def register_search_page() -> None:
                             "instruction": "Instructions",
                             "workflow": "Workflows",
                             "task": "Tasks",
+                            "todo": "Todos",
                         },
                         value="all",
                     ).props("dense outlined").classes("w-48 text-xs")
+                    state_sel = ui.select(["any", "new", "planned", "failed", "completed"], value="any", label="Todo state")
+                    state_sel.bind_visibility_from(et_sel, "value", backward=lambda v: v == "todo")
                     pol_sel = ui.select(
                         {
                             "all": "All policies",
@@ -144,7 +145,11 @@ def register_search_page() -> None:
             def run_search() -> None:
                 results_box.clear()
                 eng = ctx.engine()
-                resp = eng.search_advanced(
+                resp = eng.todos.search(
+                    (q_in.value or "").strip(),
+                    states=[] if state_sel.value == "any" else [state_sel.value],
+                    mode=mode_sel.value,
+                ) if et_sel.value == "todo" else eng.search_advanced(
                     (q_in.value or "").strip(),
                     mode=mode_sel.value,
                     entity_type=None if et_sel.value == "all" else et_sel.value,
@@ -201,6 +206,7 @@ def register_search_page() -> None:
                 lambda e: (ctx.engine().update_ui_preferences(search_mode=e.value), run_search())
             )
             et_sel.on_value_change(lambda _: run_search())
+            state_sel.on_value_change(lambda _: run_search())
             pol_sel.on_value_change(lambda _: run_search())
             run_search()
             live.on_change(lambda: (refresh_rag_banner(), run_search()))

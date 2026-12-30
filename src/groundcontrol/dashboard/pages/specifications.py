@@ -8,7 +8,15 @@ from typing import Any
 
 from nicegui import ui
 
-from groundcontrol.dashboard.layout import app_shell, loading_page, status_badge
+from groundcontrol.config.conventions import ActionKind
+from groundcontrol.dashboard.actions import action_button
+from groundcontrol.dashboard.layout import (
+    ShownParts,
+    app_shell,
+    list_item,
+    loading_page,
+    status_badge,
+)
 from groundcontrol.dashboard.state import get_context
 from groundcontrol.ir.models import NodeKind, NodeStatus
 from groundcontrol.ir.spec_schema import SPEC_SCHEMA_VERSION, SPEC_STRICT_KINDS
@@ -242,6 +250,8 @@ def _render_spec_detail(
                                     f"SDD Issues ({len(schema_info['issues'])})"
                                 ).classes("text-[10px] font-mono gc-badge-warning")
                     ui.label(node["title"]).classes("text-xl font-bold gc-heading")
+                    for todo_id in get_context().engine().todos.backlinks(node["id"]):
+                        ui.link(todo_id, f"/todos/{todo_id}").classes("gc-link")
                     ui.label(
                         f"Scope: {node['scope'] or '-'} • Revision {node['revision']} • "
                         f"Policy declared: {pol['declared']} (source: {pol['source']})"
@@ -259,14 +269,11 @@ def _render_spec_detail(
                         ui.label(
                             "Ungrounded active node: bind code symbols or link to a grounded leaf specification (E502/E503)."
                         ).classes("text-xs font-semibold gc-text-danger")
-                with ui.row().classes("items-center gap-3"):
-                    if formal_theorems:
+                if formal_theorems:
+                    with ui.row().classes("items-center gap-3"):
                         ui.link(
                             f"Lean Proofs ({', '.join(formal_theorems)}) ->", "/lean"
                         ).classes("text-xs font-semibold gc-link")
-                    ui.link("Impact Graph ->", f"/graph?impact={node['id']}").classes(
-                        "text-xs font-semibold gc-link"
-                    )
 
         # Structured SDD v1 Specification Body (or legacy fallback)
         with ui.card().classes("gc-card p-4 w-full"):
@@ -460,7 +467,18 @@ def _specs_view(selected_id: str | None = None) -> None:
         expanded = None
         tree_el = None
 
+        shown = ShownParts()
+
         def show_detail(target_id):
+            eng = ctx.engine()
+            data = target_id and (
+                eng.get_node_detail(target_id),
+                schema_by_id.get(target_id),
+                grounding_map.get(target_id),
+                eng.todos.backlinks(target_id),
+            )
+            if not shown.changed("detail", (target_id, data)):
+                return
             right_col.clear()
             with right_col:
                 if target_id:
@@ -546,6 +564,11 @@ def _specs_view(selected_id: str | None = None) -> None:
             if has_filters and filtered and state["selected"] not in filtered_ids:
                 state["selected"] = filtered[0][0].id
 
+            target = state["selected"] or (filtered[0][0].id if filtered else None)
+            show_detail(None if has_filters and not filtered else target)
+            rows = (filtered, state["selected"]) if has_filters else tree_nodes
+            if not shown.changed("list", (has_filters, rows)):
+                return
             if tree_el is not None:
                 expanded = set(tree_el.props["expanded"])
                 tree_el = None
@@ -573,12 +596,8 @@ def _specs_view(selected_id: str | None = None) -> None:
                                     "text-[11px] font-bold uppercase gc-muted"
                                 )
                                 with ui.row().classes("items-center gap-1"):
-                                    ui.button("Expand all", on_click=tree_el.expand).props(
-                                        "flat dense no-caps size=xs"
-                                    )
-                                    ui.button("Collapse all", on_click=tree_el.collapse).props(
-                                        "flat dense no-caps size=xs"
-                                    )
+                                    action_button(ActionKind.expand, tree_el.expand)
+                                    action_button(ActionKind.collapse, tree_el.collapse)
                     else:
                         ui.label("No specifications created yet.").classes(
                             "text-xs gc-muted italic p-3"
@@ -589,13 +608,7 @@ def _specs_view(selected_id: str | None = None) -> None:
                             "text-xs gc-muted italic p-3"
                         )
                     for n, pol, grole, sinfo in filtered:
-                        is_sel = n.id == state["selected"]
-                        cls = "w-full p-2.5 cursor-pointer " + (
-                            "gc-list-item-active" if is_sel else "gc-list-item"
-                        )
-                        with ui.column().classes(cls).on(
-                            "click", lambda _, nid=n.id: redraw(nid)
-                        ):
+                        with list_item(n.id, redraw, selected=n.id == state["selected"]):
                             with ui.row().classes("items-center justify-between w-full gap-1"):
                                 ui.label(n.id).classes("text-xs font-mono font-bold gc-text-primary")
                                 with ui.row().classes("gap-1 flex-wrap"):
@@ -621,9 +634,6 @@ def _specs_view(selected_id: str | None = None) -> None:
                                 ui.label(f"{req_c} reqs • {sc_c} scenarios").classes(
                                     "text-[10px] font-mono gc-muted"
                                 )
-
-            target = state["selected"] or (filtered[0][0].id if filtered else None)
-            show_detail(None if has_filters and not filtered else target)
 
         search_in.on_value_change(
             lambda e: (state.__setitem__("search", e.value or ""), redraw())

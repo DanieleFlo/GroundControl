@@ -37,7 +37,7 @@ When building software in a **fully agentic workflow**, several failure modes sh
   - **Spec → Code Grounding:** Every active specification reaches code-bound leaf specs (`E502`).
   - **Lean 4 → Spec Dual Tree:** Every active formal model/theorem either formalizes a grounded spec or is used by a grounded Lean artifact (`E503`).
 - **Unified Verification Pipeline (`spec run`):** Executes application tests alongside IR structure checks, AST binding resolution, and—when configured—Lean 4 `lake build` + `sorry` scan and differential Python ↔ Lean conformance checks before sealing `.spec/spec.lock`.
-- **Optional Local NiceGUI Dashboard (`spec dashboard`):** 12 supervision pages (Overview, Approvals & Notifications, Specifications, Knowledge Graph with Force/Hierarchical Tree layouts & Node Knowledge Inspector, Lean & Formal, Code Bindings, Workflows & Tasks, Instructions & Governance, Exclusions & Ignores, Verification & Runs, Unified Search, Docs & Reports), EN 301 549 / WCAG 2.1 AA contrast in Light and Dark themes, and persistent user preferences.
+- **Optional Local NiceGUI Dashboard (`spec dashboard`):** pages for Approvals, Todos, Specifications, Project Flows, Lean, Code Bindings, Code Complexity, Agent Workflows, Skills, Audit Reminders, Instructions, Exclusions, Verification Runs, Search and Docs, with WCAG 2.1 AA contrast in Light and Dark themes. The [usage guide](docs/usage.md) describes them.
 - **Stateful Best-Practice Workflows:** Built-in `feature`, `bugfix`, `commit_and_push`, `refactor`, `hotfix`, `release`, and `security_audit` workflows with non-bypassable verified and human approval gates.
 
 ---
@@ -84,22 +84,38 @@ Before running verification, review `.spec/config.json`:
 
 ## Task-First Agentic Workflow & Open Suggestions
 
-To get the real value out of GroundControl (and to uncover its own limitations early), **every non-trivial change should go through a tracked workflow task**:
+To get the real value out of GroundControl (and to uncover its own limitations early), **every non-trivial change should be tracked**.
 
-```bash
-# 1. Inspect project state, coverage, and mandatory rules in one call
-spec bootstrap
+Work is tracked in Todos. A Todo has a plan with tasks, and each task names the Agent Workflow to follow, such as `feature` or `bugfix`. Save this plan as `plan.json`:
 
-# 2. Start a tracked workflow task (visible live in /workflows and /tasks/<ID>)
-spec workflow start feature --task "Record submitted orders"
-spec workflow tasks --state active
-
-# 3. Follow stage instructions and advance checkpoint-by-checkpoint
-spec workflow current --task TSK-001
-spec workflow next --task TSK-001 --to specification
+```json
+{
+  "problem": "Submitted orders are not recorded.",
+  "outcome": "Every accepted order gets an ID.",
+  "tasks": [
+    {
+      "id": "TD-0001-T1",
+      "title": "Record submitted orders",
+      "workflow_id": "feature",
+      "acceptance": ["A valid order returns an ID."],
+      "verification": ["Run spec run."],
+      "subtasks": [{ "id": "TD-0001-T1-S1", "title": "Write the failing test" }]
+    }
+  ]
+}
 ```
 
-Use the task ID returned by `spec workflow start`. Adapt the contract and binding below to a real symbol in your project, choosing an unused ID and checking suggested symbol names:
+Use the Todo ID and the revision that each command returns:
+
+```bash
+spec todo create --title "Record submitted orders"
+spec workflow show feature
+spec todo plan publish TD-0001 --file plan.json --if-revision 1
+spec todo plan task-status TD-0001 TD-0001-T1 --status in_progress --if-revision 2
+spec todo plan next TD-0001
+```
+
+Adapt the contract and binding below to a real symbol in your project, choosing an unused ID and checking suggested symbol names:
 
 ```bash
 spec node create --id S001 --kind spec --title "Submit orders" --intent "Record accepted orders." --req "R01|event_driven|WHEN a valid order is submitted, the system SHALL return an order ID." --scenario "Accepted order|a valid order|the order is submitted|an ID is returned"
@@ -111,32 +127,25 @@ spec audit
 
 The CLI emits structured JSON. Exit code `3` indicates a pending human decision—review the comparative diff under **Approvals** in the dashboard and wait for the decision before continuing the protected operation.
 
-- **Why tasks matter:** Running real work through `spec workflow start/current/next` gives humans live visibility into the agent's current stage, checkpoints, and approval gates on `/workflows`, enforces Red-Green TDD + Lean 4 + Clean Code review discipline, and exposes real workflow/CLI bottlenecks immediately.
-- **Suggestions are ALWAYS open (`spec suggest`):** Whenever an agent encounters friction, a bug, or a missing capability while using GroundControl, it is explicitly encouraged to submit an improvement proposal directly to the dashboard's `/approvals` queue:
+- **Why Todos matter:** people see on `/todos` what the agent is doing, what is blocked and what is waiting for approval.
+- **Suggestions are always open:** an agent that meets a bug, friction or a missing feature in GroundControl sends a proposal to `/approvals`:
   ```bash
   spec suggest --title "..." --problem "..." --proposal "..." --request-approval
   ```
-  Approving a suggestion with **`implement`** automatically materializes a new active specification (dropping Spec → Code Grounding below `100%` with `E502`) until the improvement is implemented and bound to code.
+  Approving it with **`implement`** creates an active specification, which stays ungrounded (`E502`) until code implements it.
 
 ---
 
 ## Changing a Requirement During a Task
 
-In implementation or verification, record the change before further work. Use the ordinary node approval process, then link the applied revision, scenario, and regression case. The command keeps the current stage and its normal gates. Editorial corrections do not need a requirement checkpoint.
+If a requirement changes while you work, update the specification before the code. Preview the change, then apply it with a reason:
 
 ```bash
-spec workflow change --task TSK-001 --reason "Reject empty order payloads before assigning an ID"
-spec workflow change --task TSK-001 --spec S001 --requirement R01 --scenario "Accepted order" --test tests/test_orders.py::test_submit_order_rejects_empty
+spec node update S001 --file patch.json --dry-run
+spec node update S001 --file patch.json --rationale "Reject empty orders before assigning an ID"
 ```
 
-Save an idea for discussion with `--proposed`. Use the returned task ID in place of `TSK-001`. Only untouched tasks can be deferred. Activation preserves the current stage and all approval gates.
-
-```bash
-spec workflow start feature --task "Explore a new report" --proposed
-spec workflow tasks --state proposed
-spec workflow activate --task TSK-001
-spec workflow defer --task TSK-001
-```
+Changing or removing an active requirement waits for a human decision in **Approvals**. Add the specification to `spec_ids` of the task in the plan, and add a regression test for the new behavior.
 
 ---
 
@@ -164,7 +173,7 @@ Commit the project definitions, bindings, and workflows with the code they descr
 
 ## Interpreting Verification
 
-`spec inspect` lists Python files by descending complexity. Both inspection and `spec run` block with `E504` when a score exceeds `complexity_limit` in `.spec/config.json` (default `85`). Equality passes. `E505` indicates unreadable or invalid source. The score is logical AST statements divided by 20, plus three points per distinct bound specification, plus one sixth of the file's branching complexity. The latter starts at one and counts conditionals, loops, exception handlers, comprehension generators, match cases, and additional boolean operands. This is a Python maintenance heuristic; Lean proves monotonicity of the gate, and Lean proof size is independent of Python control flow and contributes no points.
+`spec inspect` lists Python files by descending complexity. Both inspection and `spec run` block with `E506` when a score exceeds `complexity_limit` in `.spec/config.json` (default `85`). Equality passes. You can change the limit on `/complexity`. `E505` indicates unreadable or invalid source. `E504` identifies a change without a matching Todo task when `require_todo_traceability` is enabled. The score is logical AST statements divided by 20, plus three points per distinct bound specification, plus one sixth of the file's branching complexity. The latter starts at one and counts conditionals, loops, exception handlers, comprehension generators, match cases, and additional boolean operands. This is a Python maintenance heuristic; Lean proves monotonicity of the gate, and Lean proof size is independent of Python control flow and contributes no points.
 
 Verification also fingerprints test sources under `tests/` and `test/`, declared test files, root pytest inputs, and dependency locks. Changing those inputs invalidates verified workflow transitions until a successful run. Active differential and exhaustive test nodes must name a project-relative pytest file; GroundControl collects temporary JUnit evidence and rejects missing, skipped, or failed cases.
 
@@ -184,5 +193,15 @@ formal/                 (Optional) Lean 4 Lake project for formal models & kerne
 
 **Branch layout of this repository:**
 
-- `main` contains the clean, installable GroundControl package (`src/groundcontrol/`).
+- `main` contains the installable package (`src/groundcontrol/`) and the documentation for its users.
 - `dev` contains GroundControl's own self-hosted specifications (`.spec/`), Lean 4 proofs (`formal/`), generated wiki (`docs/`), full test suite (`tests/`), and `uv` development setup.
+
+---
+
+## Credits, Citation and License
+
+GroundControl was built only through agentic programming with [Claude Code](https://claude.com/product/claude-code) (Anthropic), [Codex](https://openai.com/codex/) (OpenAI) and [Google Antigravity](https://antigravity.google/) (Google). It is an independent project that these companies do not sponsor or endorse.
+
+- [CREDITS.md](CREDITS.md) lists the tools, ideas and papers behind the project.
+- [CITATION.cff](CITATION.cff) has the details to cite GroundControl.
+- The code is released under the [MIT License](LICENSE). The bundled elkjs library keeps the Eclipse Public License 2.0: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

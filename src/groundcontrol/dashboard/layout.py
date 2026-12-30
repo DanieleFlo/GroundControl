@@ -3,31 +3,52 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
 import math
+import time
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
+from dataclasses import dataclass
 from datetime import datetime
 from functools import wraps
-from urllib.parse import quote_plus
+from html import escape
+from inspect import isawaitable
 
-from nicegui import ui
+from nicegui import background_tasks, ui
 
+from groundcontrol.config.conventions import ActionKind
+from groundcontrol.config.locales.navigation import NAV_GROUPS
+from groundcontrol.dashboard.actions import action_button
 from groundcontrol.dashboard.skeleton import render_skeleton
 from groundcontrol.dashboard.state import get_context
 from groundcontrol.dashboard.styles import get_dashboard_head
+from groundcontrol.ir.models import NotificationEvent
+from groundcontrol.services.engine import GroundControlEngine
+
+_AUDIT_CHECK_SECONDS = 60
 
 
-def _loading_navigation(active_path: str):
+@dataclass(frozen=True)
+class _Navigation:
+    header: ui.header
+    approval_badge: ui.badge | None
+    audit_badge: ui.badge | None
+    sync_label: ui.label
+    drawer: ui.left_drawer
+
+
+def _responsive_drawer() -> ui.left_drawer:
+    # An explicit value avoids NiceGUI's connect-time JavaScript state query.
+    # Quasar still opens the drawer automatically above its responsive breakpoint.
+    return ui.left_drawer(value=False).props("show-if-above")
+
+
+def _loading_navigation(active_path: str, project_name: str, read_only: bool) -> _Navigation:
     """Create the permanent navigation before page-specific work begins."""
-    with ui.header().classes("gc-header px-4 py-2 items-center justify-between shadow-sm") as header:
-        with ui.row().classes("items-center gap-3"):
-            ui.icon("radar", size="24px").classes("gc-header-accent")
-            ui.link("GroundControl", "/").classes("text-base font-bold gc-header-title no-underline")
-        ui.element("div").classes("gc-loading-bar gc-loading-actions")
     # Left Sidebar
-    sidebar_approval_badge: ui.badge | None = None
-    with ui.left_drawer(value=True).classes("gc-sidebar px-3 py-4 w-60"):
+    badges: dict[str, ui.badge] = {}
+    with _responsive_drawer().classes("gc-sidebar px-3 py-4 w-60") as navigation:
         for group_label, items in NAV_GROUPS:
             ui.label(group_label).classes(
                 "text-[11px] font-bold uppercase tracking-wider gc-muted px-2 mt-3 mb-1"
@@ -41,16 +62,25 @@ def _loading_navigation(active_path: str):
                     with ui.row().classes("items-center gap-2.5"):
                         ui.icon(icon, size="18px")
                         ui.label(label)
-                    if route == "/approvals":
-                        sidebar_approval_badge = ui.badge("").classes(
-                            "text-[10px] font-bold gc-badge-protected"
-                        )
-                        sidebar_approval_badge.set_visibility(False)
+                    if route in ("/approvals", "/audits"):
+                        badges[route] = ui.badge("", color=None).classes("text-[10px] font-bold gc-badge-protected")
+                        badges[route].set_visibility(False)
 
         ui.separator().classes("my-4")
         sync_label = ui.label("Loading...").classes("text-[11px] gc-text-success px-2 font-medium")
 
-    return header, sidebar_approval_badge, sync_label
+    with ui.header().classes("gc-header px-4 py-2 items-center justify-between shadow-sm") as header:
+        with ui.row().classes("items-center gap-3"):
+            ui.button(icon="menu", on_click=navigation.toggle).props(
+                'flat round dense color=white aria-label="Toggle navigation"'
+            ).classes("gc-navigation-toggle")
+            ui.icon("radar", size="24px").classes("gc-header-accent")
+            ui.link("GroundControl", "/").classes("text-base font-bold gc-header-title no-underline")
+            ui.label(f"|  {project_name}").classes("text-sm gc-header-muted font-medium")
+            if read_only:
+                ui.badge("READ-ONLY").classes("text-[11px] font-bold gc-badge-warning")
+
+    return _Navigation(header, badges.get("/approvals"), badges.get("/audits"), sync_label, navigation)
 
 
 def loading_page(build: Callable) -> Callable:
@@ -59,15 +89,13 @@ def loading_page(build: Callable) -> Callable:
     def show(*args, **kwargs):
         client = ui.context.client
         ui.add_head_html(get_dashboard_head())
-        engine = get_context().engine()
+        context = get_context()
+        engine = context.engine()
         client.storage["gc_theme"] = ui.dark_mode(value=engine.get_ui_preferences().dark_mode)
         path = "/" + client.page.path.strip("/").split("/")[0]
         active = {"/tasks": "/workflows", "/runs": "/verification"}.get(path, path)
-        client.storage["gc_navigation"] = _loading_navigation(active)
-        overlay = render_skeleton(
-            active if path == "/runs" else path,
-            pending=engine.approvals.pending_count() if path == "/" else 0,
-        )
+        client.storage["gc_navigation"] = _loading_navigation(active, engine.get_config().project_name, context.read_only)
+        overlay = render_skeleton(active if path == "/runs" else path)
 
         def render(error: Exception | None = None):
             if overlay.is_deleted:
@@ -78,29 +106,30 @@ def loading_page(build: Callable) -> Callable:
                 build(*args, **kwargs)
             except Exception:
                 logging.getLogger(__name__).exception("Dashboard page failed to load")
-                header, _, sync_label = client.storage["gc_navigation"]
-                sync_label.set_text("Load failed")
-                for child in list(header):
-                    if "gc-loading-bar" in child.classes:
-                        child.delete()
+                navigation = client.storage["gc_navigation"]
+                navigation.sync_label.set_text("Load failed")
                 ui.label("Could not load this page.").props('role="alert"')
-                ui.button("Retry", on_click=ui.navigate.reload)
+                action_button(ActionKind.retry, ui.navigate.reload)
             finally:
                 overlay.delete()
 
-        async def load_overview():
+        async def load_report():
             try:
-                data = await asyncio.to_thread(engine.overview, include_grounding=True)
+                data = await asyncio.to_thread(engine.complexity_report)
+                if path == "/":
+                    overview = await asyncio.to_thread(engine.overview, include_grounding=True)
             except Exception as exc:
                 render(exc)
             else:
                 if not client.is_deleted:
-                    client.storage["gc_overview"] = data
+                    client.storage["gc_complexity"] = data
+                    if path == "/":
+                        client.storage["gc_overview"] = overview
                     render()
 
         def connected():
-            if path == "/" and not overlay.is_deleted:
-                return load_overview()
+            if path in {"/", "/complexity"} and not overlay.is_deleted:
+                return load_report()
             render()
 
         client.on_connect(connected)
@@ -119,42 +148,88 @@ class _LiveSyncHandle:
 
     def notify(self) -> None:
         for cb in list(self._callbacks):
-            cb()
+            try:
+                result = cb()
+            except Exception:
+                # One failing panel must not stop the others from showing current data.
+                logging.getLogger(__name__).exception("Live refresh of a dashboard panel failed")
+                continue
+            if isawaitable(result):
+                background_tasks.create(result)
 
-NAV_GROUPS: list[tuple[str, list[tuple[str, str, str]]]] = [
-    (
-        "Supervision",
-        [
-            ("Overview", "/", "dashboard"),
-            ("Approvals & Notifications", "/approvals", "fact_check"),
-        ],
-    ),
-    (
-        "Knowledge",
-        [
-            ("Specifications", "/specs", "description"),
-            ("Knowledge Graph", "/graph", "hub"),
-            ("Lean & Formal", "/lean", "functions"),
-            ("Code Bindings", "/bindings", "code"),
-        ],
-    ),
-    (
-        "Process",
-        [
-            ("Workflows & Tasks", "/workflows", "account_tree"),
-            ("Instructions & Governance", "/instructions", "gavel"),
-            ("Exclusions & Ignores", "/exclusions", "visibility_off"),
-        ],
-    ),
-    (
-        "Verification & Output",
-        [
-            ("Verification & Runs", "/verification", "verified"),
-            ("Unified Search", "/search", "search"),
-            ("Docs & Reports", "/docs", "article"),
-        ],
-    ),
-]
+
+class ShownParts:
+    """Remember what each part of a page shows, so that a live refresh leaves unchanged parts alone.
+
+    Rendering a part again closes its expansions and loses scroll position, focus and typed text.
+    """
+
+    def __init__(self) -> None:
+        self._shown: dict[str, object] = {}
+
+    def changed(self, part: str, state: object) -> bool:
+        """Record the data for a part and tell whether it must be rendered."""
+        if part in self._shown and self._shown[part] == state:
+            return False
+        self._shown[part] = state
+        return True
+
+
+def list_item(
+    key: str,
+    on_select: Callable[[str], object],
+    *,
+    selected: bool,
+    classes: str = "p-2.5",
+    tones: tuple[str, str] = ("gc-list-item", "gc-list-item-active"),
+) -> ui.column:
+    """Create a master-list entry that mouse and keyboard can both open."""
+    item = ui.column().classes(f"w-full cursor-pointer {classes} {tones[selected]}")
+    item.props(f'role="button" tabindex="0" data-gc-item="{escape(key)}"')
+    if selected:
+        item.props('aria-current="true"')
+
+    client = ui.context.client
+
+    def select() -> None:
+        on_select(key)
+        # The list was rendered again, so return the focus to the same entry.
+        client.run_javascript(f"gcFocusItem({json.dumps(key)})")
+
+    item.on("click", select)
+    item.on("keydown.enter", select)
+    item.on("keydown.space.prevent", select)
+    return item
+
+
+def local_time(iso: str | None) -> str:
+    """Show a stored UTC timestamp in the time zone of this computer, as `/todos` does."""
+    return datetime.fromisoformat(iso).astimezone().strftime("%Y-%m-%d %H:%M") if iso else ""
+
+
+def preview_heading(title: str, target: str, *, compact: bool = False, destination: str = "") -> None:
+    """Render a plain panel heading with a consistent link to its full view."""
+    name = f"Open {destination or title}"
+    with ui.element("div").classes("gc-preview-heading"):
+        title_classes = (
+            "text-xs font-semibold uppercase gc-muted" if compact else "text-sm font-bold gc-heading"
+        )
+        ui.label(title).classes(f"{title_classes} gc-preview-title")
+        with ui.link(target=target).classes("gc-preview-link").props(f'aria-label="{name}"'):
+            ui.icon("arrow_forward", size="18px").props('aria-hidden="true"')
+            ui.tooltip(name)
+
+
+def workflow_state_badge(state: str) -> None:
+    """Distinguish workflow states consistently across each task view."""
+    tone = {
+        "proposed": "gc-badge-mutable",
+        "active": "gc-badge-info",
+        "blocked_on_approval": "gc-badge-warning",
+        "completed": "gc-badge-positive",
+        "cancelled": "gc-badge-neutral",
+    }.get(state, "gc-badge-neutral")
+    _render_status_badge(state, f"{tone} gc-workflow-state")
 
 
 def status_badge(status: str) -> None:
@@ -179,6 +254,8 @@ def status_badge(status: str) -> None:
         "stale": "gc-badge-warning",
         "pending": "gc-badge-warning",
         "blocked": "gc-badge-warning",
+        "due": "gc-badge-warning",
+        "postponed": "gc-badge-info",
         "blocked_on_approval": "gc-badge-warning",
         "changes_requested": "gc-badge-warning",
         "disabled": "gc-badge-neutral",
@@ -190,10 +267,46 @@ def status_badge(status: str) -> None:
         "not_required": "gc-badge-neutral",
         "not_configured": "gc-badge-neutral",
     }
-    badge_cls = classes_map.get(status, "gc-badge-neutral")
-    ui.badge(status.upper().replace("_", " ")).classes(
+    _render_status_badge(status, classes_map.get(status, "gc-badge-neutral"))
+
+
+def _render_status_badge(status: str, badge_cls: str) -> None:
+    # Omit Quasar's default primary color class so semantic tokens own the palette.
+    ui.badge(status.upper().replace("_", " "), color=None).classes(
         f"text-[11px] font-semibold px-2 py-0.5 {badge_cls}"
     )
+
+
+def _show_count(badge: ui.badge | None, count: int) -> None:
+    if badge is not None:
+        badge.set_text(str(count))
+        badge.set_visibility(count > 0)
+
+
+def _toast(notif: NotificationEvent) -> None:
+    """Announce a new notification, with the way to act on it."""
+    if notif.approval_id or notif.kind == "audit_due":
+        page, key = ("approvals", notif.approval_id) if notif.approval_id else ("audits", notif.entity_id)
+        link = f'<a class="gc-toast-link" href="/{page}/{escape(str(key))}">Open {escape(str(key))}</a>'
+        ui.notify(
+            escape(notif.title) + link,
+            html=True,
+            type="warning" if notif.approval_id else "info",
+            position="top-right",
+            timeout=8000,
+            close_button="Close",
+        )
+    else:
+        ui.notify(
+            notif.title,
+            type="negative" if notif.severity == "error" else "info",
+            position="top-right",
+            timeout=4500,
+        )
+
+
+def _due_audits(engine: GroundControlEngine) -> int:
+    return len(engine.audits.list_reminders(due_only=True))
 
 
 @contextmanager
@@ -213,200 +326,41 @@ def app_shell(
     seen_notif_ids = {n.id for n in eng.approvals.list_notifications()}
 
     ui.page_title(f"{page_title} — GroundControl")
-    dark_mode = ui.context.client.storage["gc_theme"]
-
-    # Right-side Notification Drawer
-    notif_drawer = ui.right_drawer(value=False).classes("gc-drawer-right p-4 w-96")
-
-    def mark_all() -> None:
-        if ctx.read_only:
-            ui.notify("Disabled in --read-only mode.", type="warning")
-            return
-        ctx.engine().approvals.mark_all_notifications_read()
-        populate_notifications()
-
-    with notif_drawer:
-        with ui.row().classes("items-center justify-between w-full mb-3"):
-            ui.label("Notifications").classes("text-base font-bold gc-heading")
-            with ui.row().classes("gap-1"):
-                mark_all_btn = ui.button("Mark all read", on_click=mark_all).props(
-                    "flat dense size=sm no-caps"
-                )
-                if ctx.read_only:
-                    mark_all_btn.disable()
-                    mark_all_btn.tooltip("Disabled in --read-only mode")
-                ui.button(icon="close", on_click=lambda: notif_drawer.set_value(False)).props(
-                    "flat round dense size=sm"
-                )
-        notif_list_container = ui.column().classes("w-full gap-2")
-
-    def populate_notifications() -> None:
-        notif_list_container.clear()
-        fresh_eng = ctx.engine()
-        notifs = fresh_eng.approvals.list_notifications()[:25]
-        with notif_list_container:
-            if not notifs:
-                ui.label("No notifications yet.").classes("text-sm gc-muted italic py-4")
-                return
-            for n in notifs:
-                card_cls = (
-                    "w-full p-3 cursor-pointer "
-                    + (
-                        "gc-alert-warning"
-                        if n.severity == "action_required" and not n.read
-                        else "gc-card-subtle"
-                    )
-                )
-                with ui.column().classes(card_cls):
-                    with ui.row().classes("items-center justify-between w-full"):
-                        ui.label(n.title).classes("text-xs font-semibold gc-heading")
-                        if not n.read:
-                            ui.badge("NEW", color="indigo").classes("text-[9px]")
-                    if n.message:
-                        ui.label(n.message).classes("text-xs gc-muted line-clamp-2")
-                    with ui.row().classes("items-center justify-between w-full mt-1"):
-                        ui.label(n.created_at[:19].replace("T", " ")).classes(
-                            "text-[10px] font-mono gc-muted"
-                        )
-                        if n.approval_id:
-                            ui.link("Inspect diff ->", f"/approvals/{n.approval_id}").classes(
-                                "text-xs font-semibold gc-link"
-                            )
-                        elif n.run_id:
-                            ui.link("View run ->", f"/runs/{n.run_id}").classes(
-                                "text-xs font-semibold gc-link"
-                            )
-
-    populate_notifications()
-
-    def _header_badge_values(status_data: dict) -> tuple[str, str, str, str]:
-        s_cls = "gc-badge-positive" if status_data["is_verified"] else "gc-badge-warning"
-        s_label = (
-            f"Snap {status_data['current_snapshot']} (VERIFIED)"
-            if status_data["is_verified"]
-            else f"Snap {status_data['current_snapshot']} (STALE)"
-        )
-        lr = status_data["last_run"]
-        if lr is None:
-            r_label, r_cls = "Last run: NONE", "gc-badge-neutral"
-        elif lr["ok"]:
-            r_label, r_cls = f"Last run: {lr['id']} PASS", "gc-badge-positive"
-        else:
-            r_label, r_cls = f"Last run: {lr['id']} FAIL", "gc-badge-negative"
-        return s_label, s_cls, r_label, r_cls
-
-    snap_label, snap_cls, run_pill_text, run_pill_cls = _header_badge_values(st)
-
-    # Header Bar
-    header, sidebar_approval_badge, sync_label = ui.context.client.storage["gc_navigation"]
-    header.clear()
-    with header:
-        with ui.row().classes("items-center gap-3"):
-            ui.icon("radar", size="24px").classes("gc-header-accent")
-            ui.link("GroundControl", "/").classes("text-base font-bold gc-header-title no-underline")
-            ui.label(f"|  {st['project']}").classes("text-sm gc-header-muted font-medium")
-
-            snap_badge = ui.badge(snap_label).classes(f"text-[11px] font-mono font-semibold {snap_cls}")
-
-            with ui.link(target="/verification").classes("no-underline"):
-                run_badge = ui.badge(run_pill_text).classes(
-                    f"text-[11px] font-mono font-semibold {run_pill_cls}"
-                )
-
-            if ctx.read_only:
-                ui.badge("READ-ONLY").classes("text-[11px] font-bold gc-badge-warning")
-
-        with ui.row().classes("items-center gap-2"):
-            search_input = (
-                ui.input(placeholder="Quick search (Ctrl+K)...")
-                .props("dense outlined dark clearable")
-                .classes("w-56 text-xs gc-quick-search")
-            )
-            search_input.on(
-                "keydown.enter",
-                lambda: ui.navigate.to(
-                    f"/search?q={quote_plus((search_input.value or '').strip())}"
-                ),
-            )
-
-            def toggle_theme() -> None:
-                new_val = not bool(dark_mode.value)
-                dark_mode.set_value(new_val)
-                theme_btn.props(f"icon={'light_mode' if new_val else 'dark_mode'}")
-                ctx.engine().update_ui_preferences(dark_mode=new_val)
-
-            theme_btn = ui.button(
-                icon="light_mode" if dark_mode.value else "dark_mode",
-                on_click=toggle_theme,
-            ).props("flat round color=white")
-            theme_btn.tooltip("Toggle light / dark theme (persisted)")
-
-            ui.button(
-                icon="notifications",
-                on_click=lambda: (populate_notifications(), notif_drawer.toggle()),
-            ).props("flat round color=white")
-            bell_badge = ui.badge(str(pending)).classes(
-                "text-[10px] font-bold -ml-3 -mt-4 gc-badge-protected"
-            )
-            bell_badge.set_visibility(pending > 0)
-
-    if sidebar_approval_badge is not None:
-        sidebar_approval_badge.set_text(str(pending))
-        sidebar_approval_badge.set_visibility(pending > 0)
+    navigation = ui.context.client.storage["gc_navigation"]
+    sync_label = navigation.sync_label
+    _show_count(navigation.approval_badge, pending)
+    _show_count(navigation.audit_badge, _due_audits(eng))
     sync_label.set_text("Sync: Live")
 
     # Live state polling timer for real-time notifications, header badges & page content updates
     live_handle = _LiveSyncHandle()
     if on_live_change is not None:
         live_handle.on_change(on_live_change)
-    poller_state = {"token": initial_token}
+    poller_state = {"token": initial_token, "audits_checked": -math.inf}
 
     def poll_updates() -> None:
         fresh_eng = ctx.engine()
+        # Passing time makes an audit due without changing the token, so check it first.
+        if not ctx.read_only and time.monotonic() - poller_state["audits_checked"] >= _AUDIT_CHECK_SECONDS:
+            poller_state["audits_checked"] = time.monotonic()
+            fresh_eng.audits.notify_due()
         new_token = fresh_eng.state_token()
         if new_token == poller_state["token"]:
             return
-        poller_state["token"] = new_token
-        fresh_st = fresh_eng.status()
-        s_lbl, s_cls, r_lbl, r_cls = _header_badge_values(fresh_st)
-        snap_badge.set_text(s_lbl)
-        snap_badge.classes(
-            replace=f"text-[11px] font-mono font-semibold {s_cls}"
-        )
-        run_badge.set_text(r_lbl)
-        run_badge.classes(
-            replace=f"text-[11px] font-mono font-semibold {r_cls}"
-        )
-
-        new_pending = fresh_st["pending_approvals"]
-        bell_badge.set_text(str(new_pending))
-        bell_badge.set_visibility(new_pending > 0)
-        if sidebar_approval_badge is not None:
-            sidebar_approval_badge.set_text(str(new_pending))
-            sidebar_approval_badge.set_visibility(new_pending > 0)
+        _show_count(navigation.approval_badge, fresh_eng.status()["pending_approvals"])
+        _show_count(navigation.audit_badge, _due_audits(fresh_eng))
 
         # Pop toast for newly arrived notifications
         for notif in fresh_eng.approvals.list_notifications():
             if notif.id not in seen_notif_ids:
                 seen_notif_ids.add(notif.id)
-                if notif.approval_id:
-                    ui.notify(
-                        f"{notif.title} — Open /approvals/{notif.approval_id}",
-                        type="warning",
-                        position="top-right",
-                        timeout=8000,
-                        close_button="Close",
-                    )
-                else:
-                    ui.notify(
-                        notif.title,
-                        type="negative" if notif.severity == "error" else "info",
-                        position="top-right",
-                        timeout=4500,
-                    )
-        populate_notifications()
+                # The approvals page shows each decision where it is taken.
+                if active_path != "/approvals" or notif.kind != "approval_resolved":
+                    _toast(notif)
         sync_label.set_text(f"Sync: Live ({datetime.now().strftime('%H:%M:%S')})")
         live_handle.notify()
+        # Only now: a failed read above is tried again at the next tick.
+        poller_state["token"] = new_token
 
     ui.timer(1.5, poll_updates)
 
@@ -430,18 +384,16 @@ def render_pagination_bar[T](
     page_items = items[start : start + page_size]
 
     if always_show or total_pages > 1:
-        with ui.row().classes("items-center justify-between w-full gc-pagination-bar"):
-            prev_btn = ui.button(
-                "Previous",
-                on_click=lambda: on_page_change(max(1, cur_page - 1)),
-            ).props("flat dense no-caps size=xs")
+        with ui.row().classes("items-center justify-between w-full flex-nowrap gap-1 text-center gc-pagination-bar"):
+            prev_btn = action_button(
+                ActionKind.previous, lambda: on_page_change(max(1, cur_page - 1))
+            )
             ui.label(
                 f"Page {cur_page} of {total_pages} ({len(items)} {item_label})"
             ).classes("text-[11px] font-mono gc-muted gc-tabular")
-            next_btn = ui.button(
-                "Next",
-                on_click=lambda: on_page_change(min(total_pages, cur_page + 1)),
-            ).props("flat dense no-caps size=xs")
+            next_btn = action_button(
+                ActionKind.next, lambda: on_page_change(min(total_pages, cur_page + 1))
+            )
             if cur_page <= 1:
                 prev_btn.disable()
             if cur_page >= total_pages:

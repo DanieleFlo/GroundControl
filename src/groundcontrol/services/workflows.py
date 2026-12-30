@@ -12,6 +12,7 @@ from groundcontrol.ir.models import (
     ApprovalDiffEntry,
     ApprovalSource,
     ApprovalTrigger,
+    BrowserRedEvidence,
     NodeStatus,
     TaskRecord,
     TaskTransitionEvent,
@@ -23,6 +24,12 @@ from groundcontrol.ir.models import (
 from groundcontrol.ir.spec_schema import SPEC_STRICT_KINDS
 from groundcontrol.services.approvals import ApprovalService
 from groundcontrol.storage.repository import SpecRepository
+
+BROWSER_RED_INSTRUCTION = (
+    "For a frontend-only change, a failing browser scenario is the red evidence. Record it in the "
+    "notes of the Todo plan task with `spec todo plan task-status --append-note`: state that the "
+    "change is frontend-only and include the scenario, the command, its nonzero exit code and the failure."
+)
 
 CLEAN_CODE_REVIEW_PROMPT = (
     "Re-read all code modified in this task as well as recent commits since the last review pass. "
@@ -106,6 +113,7 @@ def default_workflows() -> list[WorkflowDefinition]:
                 instructions=[
                     "Run `spec inspect` (and `spec coverage`) BEFORE writing production code.",
                     "Confirm that IR structure and Lean formalization are valid while specification-to-code compilation FAILS as expected (`E205` missing bound symbols / `E501` uncovered symbols) because production code has not been written yet.",
+                    BROWSER_RED_INSTRUCTION,
                 ],
                 checks=["structure", "bindings", "lean_static"],
                 expected_outputs=["red_spec_compile_evidence"],
@@ -681,6 +689,26 @@ class WorkflowService:
     def list_tasks(self) -> list[TaskRecord]:
         return self.repo.list_tasks()
 
+    def task_feed(
+        self, *, offset: int, limit: int, anchor: str | None, loaded_ids: list[str] | None = None
+    ) -> dict:
+        tasks = sorted(self.list_tasks(), key=lambda task: (task.updated_at, task.id), reverse=True)
+        if loaded_ids is not None:
+            return self._retained_task_page(tasks, loaded_ids, limit)
+        if anchor:
+            offset = next((i for i, task in enumerate(tasks) if task.id == anchor), offset)
+        offset = min(max(offset, 0), max(0, len(tasks) - 1))
+        return {"items": tasks[offset:offset + limit], "offset": offset, "total": len(tasks)}
+
+    @staticmethod
+    def _retained_task_page(tasks: list[TaskRecord], loaded_ids: list[str], limit: int) -> dict:
+        """Return current copies of retained tasks and the next previously unseen records."""
+        by_id = {task.id: task for task in tasks}
+        retained = [by_id[task_id] for task_id in dict.fromkeys(loaded_ids) if task_id in by_id]
+        loaded = set(loaded_ids)
+        unseen = [task for task in tasks if task.id not in loaded]
+        return {"retained": retained, "items": unseen[:limit], "head": tasks[:limit], "total": len(tasks)}
+
     def get_task(self, task_id: str) -> TaskRecord | None:
         return self.repo.get_task(task_id)
 
@@ -766,18 +794,19 @@ class WorkflowService:
         wf = self.repo.get_workflow(workflow_id)
         if wf is None:
             raise ValueError(f"Workflow '{workflow_id}' not found.")
-        task = TaskRecord(
-            id=self.repo.next_task_id(),
-            goal=goal,
-            workflow_id=wf.id,
-            workflow_revision=wf.revision,
-            stage=wf.initial_stage,
-            state="proposed" if proposed else "active",
-            visited_stages=[wf.initial_stage],
-            affected_specs=affected_specs or [],
-            checkpoint=1,
-        )
-        self.repo.save_task(task)
+        with self.repo.exclusive():
+            task = TaskRecord(
+                id=self.repo.next_task_id(),
+                goal=goal,
+                workflow_id=wf.id,
+                workflow_revision=wf.revision,
+                stage=wf.initial_stage,
+                state="proposed" if proposed else "active",
+                visited_stages=[wf.initial_stage],
+                affected_specs=affected_specs or [],
+                checkpoint=1,
+            )
+            self.repo.save_task(task)
         self.repo.rebuild_index()
         return task
 
@@ -820,6 +849,9 @@ class WorkflowService:
         if wf is None:
             raise ValueError(f"Workflow '{task.workflow_id}' not found.")
         stage_def = wf.stages.get(task.stage, WorkflowStage(title=task.stage))
+        instructions = list(stage_def.instructions)
+        if wf.id == "feature" and task.stage == "spec_compile_red" and BROWSER_RED_INSTRUCTION not in instructions:
+            instructions.append(BROWSER_RED_INSTRUCTION)
         return {
             "task": task.id,
             "goal": task.goal,
@@ -829,7 +861,7 @@ class WorkflowService:
             "stage_title": stage_def.title or task.stage,
             "state": task.state,
             "checkpoint": task.checkpoint,
-            "instructions": stage_def.instructions,
+            "instructions": instructions,
             "expected_outputs": stage_def.expected_outputs,
             "checks": stage_def.checks,
             "affected_specs": task.affected_specs,
@@ -897,6 +929,7 @@ class WorkflowService:
         outcome: str = "done",
         reason: str = "",
         require_human_gate: bool = False,
+        browser_red_evidence: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         """Advance a task to the next stage, enforcing verified or human_approval gates."""
         task = self.repo.get_task(task_id)
@@ -934,6 +967,15 @@ class WorkflowService:
 
         if chosen is None:
             raise ValueError(f"Invalid target stage '{to_stage}' from '{task.stage}'.")
+
+        browser_red = None
+        if browser_red_evidence is not None:
+            if (wf.id != "feature" or task.stage != "spec_compile_red" or chosen.to != "test_authoring"
+                    or chosen.gate != "expected" or require_human_gate):
+                raise ValueError("Browser red evidence is only valid for a feature compile-red transition to test authoring.")
+            browser_red = BrowserRedEvidence.model_validate(browser_red_evidence)
+            if browser_red.exit_code == 0:
+                raise ValueError("Browser red evidence requires a failed scenario with nonzero exit code.")
 
         # Verified gate: require latest run to pass on current snapshot
         if chosen.gate == "verified" or chosen.when == "current_run_passed":
@@ -1011,6 +1053,7 @@ class WorkflowService:
                 reason=reason,
                 gate_type=chosen.gate,
                 run_id=task.last_run,
+                browser_red_evidence=browser_red,
             )
         )
         self.repo.save_task(task)
@@ -1036,6 +1079,11 @@ class WorkflowService:
         wf = self.repo.get_workflow(task.workflow_id)
         if wf is None or to_stage not in wf.stages:
             raise ValueError(f"Target stage '{to_stage}' does not exist in workflow '{task.workflow_id}'.")
+        visited = task.visited_stages
+        if to_stage not in visited or (
+            task.stage in visited and visited.index(to_stage) > visited.index(task.stage)
+        ):
+            raise ValueError(f"Stage '{to_stage}' does not come before '{task.stage}' in this task.")
         from_stage = task.stage
         task.stage = to_stage
         task.state = "active"

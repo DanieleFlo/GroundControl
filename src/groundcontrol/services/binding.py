@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import ast
 import hashlib
+import posixpath
 import textwrap
+import tokenize
 from pathlib import Path
 from typing import Any
 
@@ -23,9 +25,19 @@ def sha256_text(text: str, *, prefix: str) -> str:
 
 def ast_fingerprint(source: str) -> str:
     """Compute a structural Python AST fingerprint independent of formatting/line numbers."""
-    tree = ast.parse(textwrap.dedent(source))
-    normalized = ast.dump(tree, include_attributes=False)
-    return sha256_text(normalized, prefix="python-ast-v1")
+    return _tree_fingerprint(ast.parse(textwrap.dedent(source)))
+
+
+def _tree_fingerprint(tree: ast.AST) -> str:
+    return sha256_text(ast.dump(tree, include_attributes=False), prefix="python-ast-v1")
+
+
+def _read_source(path: Path) -> str:
+    """Read source text. Python files may start with a BOM or declare their encoding."""
+    if path.suffix.lower() == ".py":
+        with tokenize.open(path) as file:
+            return file.read()
+    return path.read_text(encoding="utf-8")
 
 
 def signature_fingerprint(node: ast.AST) -> str:
@@ -115,9 +127,14 @@ class _PythonAstResolver:
         return visitor.symbols
 
     def fingerprint(self, snippet: str, symbol: dict[str, Any]) -> tuple[str, str, str]:
+        try:
+            structure = ast_fingerprint(snippet)
+        except SyntaxError:
+            # Text at column 0 inside a multi-line string keeps a method from being dedented.
+            structure = _tree_fingerprint(ast.Module(body=[symbol["node"]], type_ignores=[]))
         return (
             sha256_text(snippet, prefix="source-v1"),
-            ast_fingerprint(snippet),
+            structure,
             signature_fingerprint(symbol["node"]),
         )
 
@@ -167,9 +184,8 @@ class BindingService:
         if resolver is None or target is None or not target.is_file():
             return []
         try:
-            source = target.read_text(encoding="utf-8")
-            return resolver.discover(source, rel_path)
-        except (OSError, SyntaxError):
+            return resolver.discover(_read_source(target), rel_path)
+        except (OSError, SyntaxError, ValueError):
             return []
 
     def resolve_binding(self, binding: BindingRecord) -> BindingRecord:
@@ -188,10 +204,12 @@ class BindingService:
             return binding
 
         try:
-            full_source = target.read_text(encoding="utf-8")
-            lines = full_source.splitlines()
+            full_source = _read_source(target)
+            # Python counts only line feeds, while splitlines() also breaks at form feeds and others.
+            is_python = target.suffix.lower() == ".py"
+            lines = full_source.split("\n") if is_python else full_source.splitlines()
             symbols = resolver.discover(full_source, binding.path)
-        except (OSError, SyntaxError):
+        except (OSError, SyntaxError, ValueError):
             binding.status = BindingStatus.error
             binding.updated_at = utc_now()
             return binding
@@ -250,24 +268,25 @@ class BindingService:
     ) -> BindingRecord:
         """Create or update a candidate code binding and resolve its current hashes."""
         norm_path = path.replace("\\", "/")
-        existing = self.repo.get_binding(binding_id) if binding_id else None
-        if existing is None and binding_id is None:
-            for b in self.repo.list_bindings():
-                if b.spec_id == spec_id and b.path == norm_path and b.qualified_name == qualified_name:
-                    existing = b
-                    break
+        with self.repo.exclusive():
+            existing = self.repo.get_binding(binding_id) if binding_id else None
+            if existing is None and binding_id is None:
+                for b in self.repo.list_bindings():
+                    if b.spec_id == spec_id and b.path == norm_path and b.qualified_name == qualified_name:
+                        existing = b
+                        break
 
-        record = existing or BindingRecord(
-            id=binding_id or self.repo.next_binding_id(),
-            spec_id=spec_id,
-            path=norm_path,
-            qualified_name=qualified_name,
-            kind=kind,
-        )
-        record.path = norm_path
-        record.qualified_name = qualified_name
-        record = self.resolve_binding(record)
-        self.repo.save_binding(record)
+            record = existing or BindingRecord(
+                id=binding_id or self.repo.next_binding_id(),
+                spec_id=spec_id,
+                path=norm_path,
+                qualified_name=qualified_name,
+                kind=kind,
+            )
+            record.path = norm_path
+            record.qualified_name = qualified_name
+            record = self.resolve_binding(record)
+            self.repo.save_binding(record)
         return record
 
     def read_source_preview(
@@ -301,9 +320,10 @@ class BindingService:
             for ext in (cfg.required_coverage_extensions or [".py"])
         }
         bindings = self.repo.list_bindings()
-        bound_names = {b.qualified_name for b in bindings if b.status == BindingStatus.resolved}
         bound_by_file = {
-            (b.path, b.qualified_name) for b in bindings if b.status == BindingStatus.resolved
+            (posixpath.normpath(b.path), b.qualified_name)
+            for b in bindings
+            if b.status == BindingStatus.resolved
         }
         total_discovered = 0
         total_required = 0
@@ -327,8 +347,17 @@ class BindingService:
                 if src_file.suffix.lower() == ".py" and src_file.name.startswith("_"):
                     continue
                 rel = self.repo.relative_posix(src_file)
-                source = src_file.read_text(encoding="utf-8", errors="replace")
-                inline_info = parse_inline_directives(rel, source)
+                source = src_file.read_text(encoding="utf-8-sig", errors="replace")
+                inline_info = (
+                    parse_inline_directives(rel, source)
+                    if src_file.suffix.lower() == ".py"
+                    else {
+                        "ignore_file": False,
+                        "ignored_lines": set(),
+                        "ignored_ranges": [],
+                        "directives": [],
+                    }
+                )
                 if (
                     exclusions.matches_path(rel, scope=ExclusionScope.coverage, rules=rules) is not None
                     or inline_info["ignore_file"]
@@ -336,7 +365,12 @@ class BindingService:
                     excluded_files.add(rel)
 
                 for sym in self.discover_file_symbols(rel):
-                    if sym["name"].startswith("_") or sym["kind"] not in ("function", "class", "struct"):
+                    if sym["name"].startswith("_") or sym["kind"] not in (
+                        "function",
+                        "class",
+                        "struct",
+                        "asset",
+                    ):
                         continue
                     total_discovered += 1
                     excl = exclusions.match_symbol_exclusion(
@@ -357,7 +391,7 @@ class BindingService:
                         continue
                     total_required += 1
                     is_covered = (
-                        sym["qualified_name"] in bound_names
+                        (rel, sym["qualified_name"]) in bound_by_file
                         or (rel, sym["local_name"]) in bound_by_file
                         or (rel, sym["name"]) in bound_by_file
                     )

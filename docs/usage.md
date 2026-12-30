@@ -1,0 +1,198 @@
+# GroundControl
+
+GroundControl links project requirements to Python symbols, tests and optional Lean 4 proofs.
+Use the `spec` CLI to track changes and verify a project. The optional dashboard lets
+reviewers inspect the graph, read specifications and resolve approval requests.
+
+## Install into a Python project
+
+Use Python 3.12 or later and Git access to this repository. From the target
+project's activated virtual environment, install the CLI and dashboard.
+
+```bash
+python -m pip install "groundcontrol[ui] @ git+https://github.com/DanieleFlo/GroundControl.git@main"
+spec version
+```
+
+Omit `[ui]` for CLI only. Use `[all]` to include the optional Google embedding
+provider. Keep its credentials outside version control. For reproducible deployments
+replace `main` with a reviewed commit SHA.
+
+## Initialize the target repository
+
+Run these commands at the root of the project you want to manage.
+
+```bash
+spec init --name Shop
+spec bootstrap
+spec dashboard
+```
+
+On Windows, if `spec` is not on PATH and the project has a virtual environment,
+use `.\.venv\Scripts\spec.exe bootstrap`. CLI JSON is encoded as UTF-8. For
+legacy shell and Python consumers, set `$env:PYTHONIOENCODING = 'utf-8'` and
+`[Console]::OutputEncoding = [System.Text.Encoding]::UTF8` before reading the output.
+
+The dashboard runs locally. Use a second terminal for CLI commands.
+Initialization creates project configuration and workflows in `.spec/`, a wiki in
+`docs/`, reusable skills in `.agents/skills/` and an agent guide in `AGENTS.md`.
+Review conflict warnings before replacing existing instructions. Run
+`spec init --help` for alternative locations and conflict handling.
+
+Check `.spec/config.json` before verification. Set `required_coverage_paths`
+to the project's source roots and `testing.command` to its test command as
+an array of arguments. Install the project's test dependencies in the same
+environment. For example, a project using the default pytest runner needs
+pytest and a nonempty test suite. Enable `require_lean` for a configured Lean
+project with Lake available on PATH.
+
+## Track a change
+
+Work is tracked in Todos. A Todo has a plan with tasks, and each task names the Agent Workflow to follow, such as `feature` or `bugfix`. Save this plan as `plan.json`:
+
+```json
+{
+  "problem": "Submitted orders are not recorded.",
+  "outcome": "Every accepted order gets an ID.",
+  "tasks": [
+    {
+      "id": "TD-0001-T1",
+      "title": "Record submitted orders",
+      "workflow_id": "feature",
+      "acceptance": ["A valid order returns an ID."],
+      "verification": ["Run spec run."],
+      "subtasks": [{ "id": "TD-0001-T1-S1", "title": "Write the failing test" }]
+    }
+  ]
+}
+```
+
+Use the Todo ID and the revision that each command returns:
+
+```bash
+spec todo create --title "Record submitted orders"
+spec workflow show feature
+spec todo plan publish TD-0001 --file plan.json --if-revision 1
+spec todo plan task-status TD-0001 TD-0001-T1 --status in_progress --if-revision 2
+spec todo plan next TD-0001
+```
+
+For example, adapt the following contract and binding to a real function in
+your project. Choose an unused ID and check the suggested symbol names.
+
+```bash
+spec node create --id S001 --kind spec --title "Submit orders" --intent "Record accepted orders." --req "R01|event_driven|WHEN a valid order is submitted, the system SHALL return an order ID." --scenario "Accepted order|a valid order|the order is submitted|an ID is returned"
+spec coverage --suggest
+spec bind S001 --path src/shop/orders.py --symbol shop.orders.submit_order
+spec tree
+spec audit
+```
+
+The CLI emits structured JSON. Exit code 3 indicates a pending human decision.
+Review the diff under **Approvals** in the dashboard and wait for the decision
+before continuing the protected operation.
+
+## Verify and document
+
+```bash
+spec inspect
+spec run
+spec wiki compile
+spec wiki lint
+spec wiki query "submit orders"
+spec wiki read "wiki/entities/s001-orders.md#requirements"
+spec wiki write working-here "Run the tests" --file text.md
+```
+
+`spec inspect` provides fast diagnostics. `spec run` executes application tests,
+checks bindings and evaluates applicable proof and conformance requirements.
+Resolve uncovered symbols (E501), ungrounded specifications (E502) and
+ungrounded formal artifacts (E503) using the reported IDs. Keep source material
+in `docs/raw/` and regenerate derived pages after changing the specifications.
+
+A query returns at most five chapters with their lines, size and gist, so you open
+only the one you need. `spec wiki write` adds a chapter to a guide: you give the page
+name, the title and the text, and GroundControl composes the page, its line ranges,
+the indexes and the log.
+
+Commit the project definitions, bindings and workflows with the code they describe.
+Keep credentials, caches and local operational records out of published artifacts.
+
+## Reviewing requirement changes
+
+Preview a migration with `spec node update S001 --file patch.json --dry-run`.
+Review the original clauses in `diff.entries[].after.requirement_review`.
+Matches use requirement IDs or exact statement text. A shared ID can hide a
+change in meaning. Compare both versions and identify tests for the affected
+boundaries before deciding. Missing matches deserve particular attention.
+
+Changing or removing an active requirement, scenario or constraint through
+an update or a batch requires a rationale and a human decision, even on a
+mutable specification. Check the JSON status for `pending_approval` before
+assuming that any changes have been applied.
+
+## Skills
+
+Open **Skills** at `/skills` to see the agent skills of the project. Each one is a folder with a `SKILL.md` in `.agents/skills/` or `.claude/skills/`; Claude Code reads the second one. The page shows whether a skill is custom, bundled with GroundControl, or bundled and modified, and names what makes a skill invalid. The list stays beside the selected skill; on a narrow screen you see one at a time.
+
+- **Create** a skill from a name (lowercase letters, digits and hyphens), a description and Markdown instructions.
+- **Import** a `SKILL.md`, or a `.zip` with one skill at its root or in one top folder, of at most 10 MB and 200 files. You see its content before you confirm. Nothing is executed, but agents follow imported instructions, so import only from sources you trust.
+- **Edit** the `SKILL.md`. If the skill changed on disk after you opened it, nothing is saved.
+- **Delete** the whole folder of one copy. The dashboard cannot undo this.
+- **Install** or **restore** bundled skills. `spec skills sync --force` replaces a modified bundled skill, unless you remove its `managed-by` line.
+
+When `AGENTS.md` lists other skills than the installed ones, the page links to **Docs & Reports**, where you regenerate it. Skills reached through a link are read-only here.
+
+## Audit reminders
+
+Open **Audit Reminders** at `/audits` to be reminded of recurring checks, such as a bug hunt or a security review. A reminder has a title, a prompt for the agent, at least one Agent Workflow, and a limit in days, in change points, or both. It becomes due when the first limit is reached, and sends one notification. It never starts an audit.
+
+Change points are counted when `spec run` passes, by comparing the project with the previous passing run. Each changed source file is worth 1 plus its complexity score divided by the complexity limit (1 for files without a score, such as JS and CSS). Each affected specification adds 1, or 2 when it is protected. Tests, documentation and excluded files are not counted. The page of a reminder lists the changes counted since its last reset.
+
+Select **Copy audit prompt** and paste the sentence into your agent to start the audit. You can also copy only the ID, postpone the reminder, or reset its timer. The agent has the same actions:
+
+```bash
+spec reminder create --title "Bug hunt" --prompt "Look for bugs in recent changes." --workflow bugfix --every-days 30 --every-points 60
+spec reminder list --due
+spec reminder show AUD-0001
+spec reminder postpone AUD-0001 --if-revision 1 --days 7
+spec reminder reset AUD-0001 --if-revision 2 --note "No findings"
+```
+
+Reset after the last `spec run` of the audit, otherwise its fixes are counted as new changes. Reminders and the change ledger live in the local, ignored `.spec/audits/` directory.
+
+## Multimedia Todos
+
+Open **Todos** at `/todos` in the local dashboard. Create a title, then add notes, paste an image or drop multiple files. Use the drag handle or arrow buttons to reorder blocks. Uploads are limited to 256 MiB per media file. Browser playback depends on the codec. The editor saves changes after a short pause. Check the saved indicator before closing the page.
+
+Use **Open page** to navigate to a running frontend. Return to the Todo, select **Share tab**, choose that frontend in the browser picker and use **Capture frame**. By default the original is attached immediately. **Save image** stores the marked rendition and editable shapes. For private material, enable **Redact before uploading** before capturing. In that mode only the final flattened image is uploaded. Cancel discards the private frame. Stop sharing when finished. Localhost or a secure browser context is required for sharing. Pasting and importing work without screen sharing.
+
+To launch a trusted local server from **Open page**, the dashboard operator can define `GROUNDCONTROL_PREVIEWS` as a JSON object in the environment before starting the dashboard. For example, with a static demo in a project subdirectory named `demo`, use the following PowerShell commands.
+
+```powershell
+$env:GROUNDCONTROL_PREVIEWS='{"Demo":{"cwd":"demo","argv":["python","-m","http.server","8310","--bind","127.0.0.1"],"url":"http://127.0.0.1:8310/"}}'
+spec dashboard
+```
+
+Only configure trusted project directories and programs. Use a foreground server, a loopback HTTP URL with an explicit port and no secrets in arguments. Start reuses a listening port. Stop targets only a process the dashboard started. Keep the dashboard on loopback.
+
+### From notes to completed work
+
+```bash
+spec todo create --title "Mobile save button"
+spec todo list --state new
+spec todo show TD-0001
+spec schema --kind todo-plan
+spec todo plan publish TD-0001 --file plan.json --if-revision 1 --dry-run
+spec todo plan publish TD-0001 --file plan.json --if-revision 1
+spec todo plan show TD-0001
+spec todo search "keyboard" --state planned --mode hybrid
+spec todo complete TD-0001 --if-revision 2
+spec todo reopen TD-0001 --if-revision 3
+```
+
+Use the actual ID and most recent revision from the CLI. A conflict requires rereading and merging local changes. Use `spec todo plan save` for a partial draft. Publishing requires a problem, an outcome and at least one task with a workflow, acceptance criteria and verification checks. [Track a change](#track-a-change) shows a complete plan.
+
+Use **Cite in plan** or include an optional `evidence` array with objects containing a managed `path`, optional `caption`, `step`, `pin` and `seconds`. `spec todo attach TD-0001 --file photo.png --if-revision 1` copies a media file and returns its relative path. `spec todo edit` accepts a JSON object containing a title, the full ordered blocks array or both. Preserve block IDs. `spec todo plan withdraw` archives the publication and returns a planned item to new. Link work with repeatable `--task` and `--spec` flags at completion or via `spec todo link` and `spec todo unlink`. Links never advance task gates.
+
+Records and media live in the local, ignored `.spec/todos/` directory. Back up the entire directory while idle. No Todo content is included in the compiled wiki or verification snapshot. Search uses SQLite FTS5 locally. To allow transmission of eligible Todo text and queries to the configured embedding provider, explicitly set `GROUNDCONTROL_TODO_EMBEDDINGS=1` in the calling environment and configure the RAG extra. No binary media is embedded. Without opt-in or an available provider, the result reports lexical fallback. Use the Todos scope of Unified Search or repeat `--state` on the CLI to narrow retrieval.

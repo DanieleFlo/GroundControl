@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use GroundControl in your work, please cite it with these details."
+type: software
+title: GroundControl
+abstract: "Machine-first infrastructure for AI-assisted software development with structured specifications, Lean 4 formalization, continuous verification and human approvals."
+authors:
+  - alias: DanieleFlo
+repository-code: "https://github.com/DanieleFlo/GroundControl"
+license: MIT
+version: 0.1.0

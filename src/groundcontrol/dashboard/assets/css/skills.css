@@ -1,0 +1,107 @@
+@layer components {
+  .gc-skill-split {
+    display: grid;
+    grid-template-columns: minmax(17rem, 22rem) minmax(0, 1fr);
+    align-items: start;
+    gap: 1rem;
+    inline-size: 100%;
+  }
+  .gc-skill-side {
+    position: sticky;
+    inset-block-start: 4.25rem;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 0.75rem;
+    min-inline-size: 0;
+    max-block-size: calc(100vh - 13.5rem);
+  }
+  .gc-skill-items { display: grid; align-content: start; gap: 0.5rem; overflow-y: auto; padding: 3px; scrollbar-width: thin; }
+  .gc-skill-item {
+    display: grid;
+    gap: 0.25rem;
+    padding: 0.65rem 0.75rem;
+    background-color: var(--gc-surface);
+    border: 1px solid var(--gc-border);
+    border-radius: var(--gc-radius-md);
+    color: var(--gc-fg);
+    text-decoration: none;
+    transition: border-color var(--gc-transition), background-color var(--gc-transition);
+  }
+  .gc-skill-item:hover { background-color: var(--gc-surface-subtle); border-color: var(--gc-border-strong); }
+  .gc-skill-item[aria-current] {
+    background-color: var(--gc-primary-soft);
+    border-color: var(--gc-primary-border);
+    box-shadow: inset 3px 0 0 var(--gc-primary);
+  }
+  .gc-skill-item > *, .gc-skill-missing > * { min-inline-size: 0; }
+  .gc-skill-item-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.5rem; }
+  .gc-skill-item-head > :last-child { flex-shrink: 0; }
+  .gc-skill-summary {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+  }
+  .gc-skill-missing {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.65rem 0.75rem;
+  }
+  .gc-skill-view, .gc-skill-detail { display: grid; gap: 1rem; min-inline-size: 0; }
+  .gc-skill-back { display: none; }
+  .gc-skill-panel { display: grid; gap: 0.6rem; min-inline-size: 0; padding: 1rem 1.25rem; }
+  .gc-skill-panel > * { min-inline-size: 0; }
+  .gc-skill-panel-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
+  .gc-skill-title { font-weight: 600; overflow-wrap: anywhere; }
+  .gc-skill-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .gc-skill-description { margin: 0; color: var(--gc-fg); line-height: 1.55; overflow-wrap: anywhere; text-wrap: pretty; }
+  .gc-skill-description > * { display: inline; white-space: pre-wrap; }
+  .gc-skill-code {
+    padding: 0.1em 0.35em;
+    background-color: var(--gc-surface-subtle);
+    border: 1px solid var(--gc-border);
+    border-radius: 4px;
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 0.875em;
+  }
+  .gc-skill-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.6rem; min-inline-size: 0; }
+  .gc-skill-notice {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+    inline-size: 100%;
+    padding: 0.75rem 1rem;
+    box-shadow: inset 4px 0 0 var(--gc-warning);
+  }
+  .gc-skill-markdown { max-inline-size: 80ch; color: var(--gc-fg); overflow-wrap: anywhere; text-wrap: pretty; }
+  .gc-skill-markdown > :first-child { margin-block-start: 0; }
+  .gc-skill-markdown :is(h1, h2, h3, h4, h5, h6) { margin-block: 1.25rem 0.35rem; font-weight: 600; line-height: 1.3; }
+  .gc-skill-markdown h1 { font-size: 1.25rem; }
+  .gc-skill-markdown h2 { font-size: 1.1rem; }
+  .gc-skill-markdown :is(h3, h4, h5, h6) { font-size: 1rem; }
+  .gc-skill-markdown pre, .gc-skill-markdown table { display: block; max-inline-size: 100%; overflow-x: auto; }
+  .gc-skill-markdown pre { padding: 0.75rem 1rem; border-radius: var(--gc-radius-md); }
+  /* The shared style of inline code is in the overrides layer, so only !important removes its box inside a block. */
+  .gc-skill-markdown pre code { padding: 0 !important; border: 0 !important; }
+  .gc-skill-markdown :is(th, td) { overflow-wrap: break-word; }
+  .gc-skill-file { display: flex; justify-content: space-between; gap: 1rem; inline-size: 100%; overflow-wrap: anywhere; }
+  .gc-skill-file > :last-child { flex-shrink: 0; }
+  .gc-skill-dialog { inline-size: min(46rem, 92vw); max-inline-size: none; }
+  .gc-skill-source textarea { min-block-size: 50vh; font-family: ui-monospace, Consolas, monospace; font-size: 0.8rem; }
+  .gc-skill-upload { background: transparent; border: 2px dashed var(--gc-border-strong); border-radius: var(--gc-radius-md); }
+  .gc-skill-upload .q-uploader__header { background-color: transparent; color: var(--gc-link); }
+  .gc-skill-upload .q-uploader__list { display: none; }
+  .gc-skill-drop { inline-size: 100%; min-block-size: 5.5rem; }
+  .gc-skill-drop .q-btn__content { gap: 0.5rem; }
+  @container main (max-width: 900px) {
+    .gc-skill-split { grid-template-columns: minmax(0, 1fr); }
+    .gc-skill-side { position: static; max-block-size: none; }
+    .gc-skill-split:not(.gc-skill-open) .gc-skill-view { display: none; }
+    .gc-skill-split:not(.gc-skill-open) .gc-skill-item { background-color: var(--gc-surface); border-color: var(--gc-border); box-shadow: none; }
+    .gc-skill-split.gc-skill-open:has(.gc-skill-panel, .gc-skill-gone) .gc-skill-side { display: none; }
+    .gc-skill-split:has(.gc-skill-panel, .gc-skill-gone) .gc-skill-back { display: block; }
+  }
+}

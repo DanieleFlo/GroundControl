@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+from collections.abc import Iterable
 from typing import Any
 
 from groundcontrol.ir.models import (
@@ -10,6 +12,7 @@ from groundcontrol.ir.models import (
     ApprovalDiff,
     ApprovalDiffEntry,
     ApprovalImpact,
+    ApprovalRequest,
     ApprovalSource,
     ApprovalTrigger,
     EdgeType,
@@ -29,7 +32,7 @@ from groundcontrol.ir.spec_schema import (
 )
 from groundcontrol.services.approvals import ApprovalService
 from groundcontrol.services.binding import BindingService
-from groundcontrol.services.graph import GraphService
+from groundcontrol.services.graph import POLICY_RANK, GraphService
 from groundcontrol.storage.canonical import semantic_hash
 from groundcontrol.storage.repository import SpecRepository
 
@@ -43,6 +46,32 @@ _KIND_PREFIXES: dict[NodeKind, str] = {
     NodeKind.theorem: "P",
     NodeKind.test: "TST",
 }
+_PATCH_KEYS = ("title", "status", "scope", "policy", "payload", "replace_payload")
+
+
+def _checked_patch(patch: dict[str, Any]) -> dict[str, Any]:
+    """Copy a node patch, rejecting keys that would otherwise be ignored."""
+    if not isinstance(patch, dict):
+        raise ValueError("INVALID_SCHEMA: A node patch must be a JSON object.")
+    for key, expected in (("title", str), ("scope", str), ("payload", dict)):
+        if key in patch and not isinstance(patch[key], expected):
+            name = "a string" if expected is str else "a JSON object"
+            raise ValueError(f"INVALID_SCHEMA: Patch key '{key}' must be {name}.")
+    unknown = sorted(set(patch) - set(_PATCH_KEYS))
+    if unknown:
+        raise ValueError(
+            f"INVALID_SCHEMA: Unknown patch keys: {', '.join(unknown)}. "
+            f"Accepted keys: {', '.join(_PATCH_KEYS)}. Put specification fields under 'payload'."
+        )
+    return dict(patch)
+
+
+def _as_requirement(proposal: str) -> str:
+    """Keep a proposal that has an RFC 2119 keyword, or else turn it into a SHALL statement."""
+    if re.search(r"\b(SHALL NOT|MUST NOT|SHALL|MUST|SHOULD NOT|SHOULD|MAY)\b", proposal):
+        return proposal
+    clause = proposal[0].lower() + proposal[1:] if len(proposal) > 1 else proposal
+    return f"The system SHALL {clause}."
 
 
 class SpecificationService:
@@ -134,12 +163,11 @@ class SpecificationService:
 
     @staticmethod
     def _review_reason(rationale: str) -> str:
+        """Require the agent's own words. The page adds the warning about lost obligations itself (S005)."""
         if not rationale.strip():
             raise ValueError("Provide a rationale for removed or changed requirements. "
                              "Use --dry-run to review the affected clauses.")
-        return ("Requirement review: verify each removed or edited clause and its destination. "
-                "Boundary test coverage is unverified. Check regression evidence before approval. "
-                + rationale.strip())
+        return rationale.strip()
 
     @staticmethod
     def apply_patch_in_memory(
@@ -200,29 +228,37 @@ class SpecificationService:
         parent_id: str | None = None,
         provenance: str = "agent",
         strict_schema: bool = False,
+        linked_ids: Iterable[str] = (),
     ) -> dict[str, Any]:
-        nid = node_id or self.repo.next_node_id(_KIND_PREFIXES.get(kind, "S"))
-        if self.repo.get_node(nid) is not None:
-            raise ValueError(f"Node '{nid}' already exists.")
-        raw_payload = dict(payload or {})
-        if (
-            strict_schema or raw_payload.get("spec_schema") == SPEC_SCHEMA_VERSION
-        ) and kind in SPEC_STRICT_KINDS:
-            raw_payload = validate_node_payload(kind, raw_payload, status=status)
-        node = SpecNode(
-            id=nid,
-            kind=kind,
-            title=title,
-            scope=scope,
-            status=status,
-            payload=raw_payload,
-            policy=policy or PolicyConfig(),
-            provenance=provenance,
-        )
-        self.repo.save_node(node)
-        created_edge = None
-        if parent_id:
-            created_edge = self.add_edge(source=parent_id, target=node.id, edge_type=EdgeType.parent_of)
+        """Create a node. Nothing is saved if its parent or one of `linked_ids` does not exist (S066)."""
+        with self.repo.exclusive():
+            nid = node_id or self.repo.next_node_id(_KIND_PREFIXES.get(kind, "S"))
+            if self.repo.get_node(nid) is not None:
+                raise ValueError(f"Node '{nid}' already exists.")
+            targets = [parent_id] if parent_id else []
+            targets += [linked_id for linked_id in linked_ids if linked_id != nid]
+            for linked_id in targets:
+                if self.repo.get_node(linked_id) is None:
+                    raise ValueError(f"Node '{linked_id}' not found. Nothing was created.")
+            raw_payload = dict(payload or {})
+            if (
+                strict_schema or raw_payload.get("spec_schema") == SPEC_SCHEMA_VERSION
+            ) and kind in SPEC_STRICT_KINDS:
+                raw_payload = validate_node_payload(kind, raw_payload, status=status)
+            node = SpecNode(
+                id=nid,
+                kind=kind,
+                title=title,
+                scope=scope,
+                status=status,
+                payload=raw_payload,
+                policy=policy or PolicyConfig(),
+                provenance=provenance,
+            )
+            self.repo.save_node(node)
+            created_edge = None
+            if parent_id:
+                created_edge = self.add_edge(source=parent_id, target=node.id, edge_type=EdgeType.parent_of)
         self.repo.rebuild_index()
         return {
             "node": node.model_dump(mode="json"),
@@ -272,7 +308,7 @@ class SpecificationService:
                 f"Revision conflict on {node_id}: expected {expected_revision}, current is {node.revision}."
             )
 
-        patch = dict(patch)
+        patch = _checked_patch(patch)
         next_status = NodeStatus(patch["status"]) if "status" in patch else node.status
         if isinstance(patch.get("payload"), dict) and node.kind in SPEC_STRICT_KINDS:
             merged_payload = (
@@ -316,7 +352,8 @@ class SpecificationService:
             ],
         )
 
-        requires_approval = (
+        changed = before != after
+        requires_approval = changed and (
             effective_before.effective in (PolicyMode.approval_required, PolicyMode.immutable)
             or policy_relaxed
         )
@@ -337,6 +374,9 @@ class SpecificationService:
                 "diff": diff.model_dump(mode="json"),
                 "impact": impact_raw,
             }
+
+        if not changed:
+            return {"status": "unchanged", "id": node.id, "revision": node.revision, "warnings": []}
 
         if review:
             rationale = self._review_reason(rationale)
@@ -515,19 +555,24 @@ class SpecificationService:
         protected_targets: list[str] = []
         policy_relaxed = False
         target_ids: list[str] = []
+        staged: dict[str, SpecNode] = {}
 
         for op in operations:
+            if not isinstance(op, dict):
+                raise ValueError("Each batch operation must be a JSON object.")
             op_type = op.get("op")
             if op_type != "node.update":
                 raise ValueError(f"Unsupported batch op '{op_type}'. Supported: node.update")
-            nid = str(op["id"])
-            patch = dict(op.get("patch", {}))
-            node = self.repo.get_node(nid)
+            nid = str(op.get("id", ""))
+            patch = _checked_patch(op.get("patch", {}))
+            # A later operation on the same node builds on the earlier ones.
+            node = staged.get(nid) or self.repo.get_node(nid)
             if node is None:
                 raise ValueError(f"Node '{nid}' not found.")
-            if "expected_revision" in op and node.revision != int(op["expected_revision"]):
+            revision = expected_revs.setdefault(nid, node.revision)
+            if "expected_revision" in op and revision != int(op["expected_revision"]):
                 raise ValueError(
-                    f"Revision conflict on {nid}: expected {op['expected_revision']}, current is {node.revision}."
+                    f"Revision conflict on {nid}: expected {op['expected_revision']}, current is {revision}."
                 )
             next_status = NodeStatus(patch["status"]) if "status" in patch else node.status
             if isinstance(patch.get("payload"), dict) and (
@@ -548,7 +593,6 @@ class SpecificationService:
                     patch["replace_payload"] = True
                     op["patch"] = patch
             target_ids.append(nid)
-            expected_revs[nid] = node.revision
             before, after = self.preview_node_patch(node, patch)
             self._review_requirements(node, after)
             entries.append(
@@ -569,6 +613,7 @@ class SpecificationService:
                     eff.effective, new_pol
                 ):
                     policy_relaxed = True
+            staged[nid] = self.apply_patch_in_memory(node.model_copy(deep=True), patch)
 
         diff = ApprovalDiff(format="structured_fields", entries=entries)
         review = any("requirement_review" in entry.after for entry in entries)
@@ -630,18 +675,93 @@ class SpecificationService:
         note: str = "",
     ) -> dict[str, Any]:
         results = []
+        staged: dict[str, SpecNode] = {}
         for item in operations:
             nid = str(item["id"])
-            node = self.repo.get_node(nid)
+            node = staged.get(nid) or self.repo.get_node(nid)
             if node is None:
                 raise KeyError(f"Node '{nid}' not found during batch apply.")
             updated = self.apply_patch_in_memory(
                 node, dict(item.get("patch", {})), approval_id=approval_id, note=note
             )
-            self.repo.save_node(updated)
+            staged[nid] = updated
             results.append({"id": updated.id, "revision": updated.revision})
+        for updated in staged.values():
+            self.repo.save_node(updated)
         self.repo.rebuild_index()
         return {"operation": "batch.apply", "results": results}
+
+    def execute_agent_decision(
+        self,
+        req: ApprovalRequest,
+        selected_option: str | None,
+        note: str,
+    ) -> dict[str, Any]:
+        """Handle approved agent_decision_request: materialize an ungrounded active spec on 'implement' (S022/S023)."""
+        choice = selected_option or str(req.action.payload.get("default_option") or "implement")
+        spec_id = self._create_proposed_spec(req) if choice == "implement" else None
+        return {
+            "operation": "agent.decision",
+            "selected_option": choice,
+            "note": note,
+            "created_spec_id": spec_id,
+            "grounding": self.graph.node_grounding(spec_id) if spec_id else None,
+        }
+
+    def _create_proposed_spec(self, req: ApprovalRequest) -> str:
+        """Create an active specification from an approved proposal and return its ID."""
+        proposal_data = req.action.payload
+        title = req.title.split("] ", 1)[-1].strip() or req.title
+        category = str(proposal_data.get("category") or "dx")
+        proposal = str(proposal_data.get("proposal") or title).strip()
+        problem = str(proposal_data.get("problem") or "").strip()
+        payload = validate_node_payload(
+            NodeKind.spec,
+            {
+                "spec_schema": SPEC_SCHEMA_VERSION,
+                "intent": proposal,
+                "requirements": [
+                    {
+                        "id": "R01",
+                        "pattern": "ubiquitous",
+                        "statement": _as_requirement(proposal),
+                    }
+                ],
+                "scenarios": [
+                    {
+                        "name": f"Approved proposal: {title}",
+                        "given": problem
+                        or f"a repository governed by GroundControl requiring '{title}'",
+                        "when": f"the behavior described by '{title}' is executed",
+                        "then": proposal,
+                        "and_also": [],
+                    }
+                ],
+                "notes": {
+                    "category": category,
+                    "problem": problem,
+                    "source_approval": req.id,
+                },
+            },
+            status=NodeStatus.active,
+        )
+        created = self.create_node(
+            kind=NodeKind.spec,
+            title=title,
+            scope=f"groundcontrol.{category}",
+            status=NodeStatus.active,
+            policy=PolicyConfig(mode=PolicyMode.mutable),
+            parent_id=self._proposal_parent(req.action.target_ids),
+            payload=payload,
+            provenance=f"approval:{req.id}",
+        )
+        return created["node"]["id"]
+
+    def _proposal_parent(self, target_ids: list[str]) -> str | None:
+        """Choose the first existing target, or else the first domain or project."""
+        targets = (tid for tid in target_ids if self.get_node(tid) is not None)
+        roots = (n.id for n in self.list_nodes() if n.kind in (NodeKind.domain, NodeKind.project))
+        return next(targets, None) or next(roots, None)
 
     def add_edge(
         self,
@@ -661,20 +781,76 @@ class SpecificationService:
             if err:
                 raise ValueError(err)
 
-        for existing in self.repo.list_edges():
-            if existing.source == source and existing.target == target and existing.type == edge_type:
-                return existing.model_dump(mode="json")
+        with self.repo.exclusive():
+            for existing in self.repo.list_edges():
+                if existing.source == source and existing.target == target and existing.type == edge_type:
+                    return existing.model_dump(mode="json")
 
-        edge = SpecEdge(
-            id=self.repo.next_edge_id(),
-            source=source,
-            target=target,
-            type=edge_type,
-            reason=reason,
-            origin=origin,
-        )
-        self.repo.save_edge(edge)
+            edge = SpecEdge(
+                id=self.repo.next_edge_id(),
+                source=source,
+                target=target,
+                type=edge_type,
+                reason=reason,
+                origin=origin,
+            )
+            self.repo.save_edge(edge)
         return edge.model_dump(mode="json")
 
-    def remove_edge(self, edge_id: str) -> bool:
-        return self.repo.delete_edge(edge_id)
+    def remove_edge(
+        self, edge_id: str, *, rationale: str = "", task_id: str | None = None
+    ) -> dict[str, Any]:
+        """Remove an edge, or queue an approval if that would relax any effective policy (S069)."""
+        edge = self.repo.get_edge(edge_id)
+        if edge is None:
+            raise KeyError(f"Edge '{edge_id}' not found.")
+        before = self.graph.effective_policies()
+        after = self.graph.effective_policies(without_edge=edge_id)
+        relaxed = [
+            key
+            for key, policy in before.items()
+            if self.graph.is_policy_relaxed(policy.effective, after[key].effective)
+        ]
+        category = ApprovalCategory.spec_modification
+        if not relaxed or not self.approvals.is_gated(category):
+            return self.execute_edge_remove(edge_id)
+
+        nodes = {key: self.get_node(key) for key in relaxed}
+        strictest = max((before[key] for key in relaxed), key=lambda p: POLICY_RANK[p.effective])
+        req = self.approvals.create_request(
+            category=category,
+            title=f"Remove edge {edge.id}: {edge.source} {edge.type.value} {edge.target}",
+            rationale=rationale or f"Agent requested removal of edge {edge.id}, which relaxes protection.",
+            action=ApprovalAction(
+                operation="edge.remove",
+                target_ids=relaxed,
+                expected_revisions={key: node.revision for key, node in nodes.items()},
+                payload={"edge_id": edge.id},
+            ),
+            diff=ApprovalDiff(
+                format="structured_fields",
+                entries=[
+                    ApprovalDiffEntry(
+                        entity_id=key,
+                        entity_kind=node.kind.value,
+                        entity_title=node.title,
+                        before={"effective_policy": before[key].effective.value},
+                        after={"effective_policy": after[key].effective.value},
+                    )
+                    for key, node in nodes.items()
+                ],
+            ),
+            source=ApprovalSource(actor="agent", task_id=task_id, command="edge.remove"),
+            trigger=ApprovalTrigger(
+                policy=strictest.effective.value,
+                policy_source=strictest.source,
+                reason="Removing the edge relaxes an effective policy",
+            ),
+        )
+        return {"status": "pending_approval", "approval_id": req.id, "id": edge.id, "relaxed": relaxed}
+
+    def execute_edge_remove(self, edge_id: str) -> dict[str, Any]:
+        """Delete an edge directly (called at once or by ApprovalService on consent)."""
+        if not self.repo.delete_edge(edge_id):
+            raise KeyError(f"Edge '{edge_id}' not found.")
+        return {"status": "deleted", "operation": "edge.remove", "id": edge_id, "deleted": True}

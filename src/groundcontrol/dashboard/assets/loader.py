@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
-from string import Template
+
+from groundcontrol.config.conventions import ACTIONS
 
 ASSETS_ROOT = Path(__file__).resolve().parent
-CSS_LAYER_FILES = ("tokens.css", "base.css", "layout.css", "components.css")
+CSS_LAYER_FILES = ("tokens.css", "base.css", "layout.css", "components.css", "todos.css", "flows.css", "audits.css", "skills.css", "approvals.css", "complexity.css", "actions.css")
 _ASSET_CACHE: dict[tuple[str, ...], tuple[int, str]] = {}
 
 
@@ -40,14 +42,9 @@ def load_script(filename: str) -> str:
     return _read_asset("js", filename)
 
 
-def render_html_template(filename: str, **context: str) -> str:
-    """Render an HTML template from `assets/html/` using safe `$key` substitution."""
-    raw = _read_asset("html", filename)
-    return Template(raw).substitute(**context)
-
-
 def load_dashboard_head_html() -> str:
     """Build the `<style>` and `<script>` head block from dedicated CSS/JS files."""
     css = load_dashboard_styles()
     js = load_script("shortcuts.js")
-    return f"<style>\n{css}\n</style>\n<script>\n{js}\n</script>"
+    actions = json.dumps({kind: action._asdict() for kind, action in ACTIONS.items()})
+    return f"<style>\n{css}\n</style>\n<script>\nwindow.GC_ACTIONS = {actions};\n{js}\n</script>"

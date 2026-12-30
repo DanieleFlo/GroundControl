@@ -2,13 +2,17 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import Any
 
 from nicegui import ui
 
+from groundcontrol.config.conventions import ActionKind
+from groundcontrol.dashboard.actions import action_button
 from groundcontrol.dashboard.layout import (
     app_shell,
     loading_page,
+    preview_heading,
     render_pagination_bar,
     status_badge,
 )
@@ -58,10 +62,7 @@ def register_exclusions_page() -> None:
                     ui.label(
                         "Manage ignored files, Python symbols, line regions, and inline `# groundcontrol: ignore` directives."
                     ).classes("text-xs gc-muted")
-                ui.link("View Code Bindings & Coverage ->", "/bindings").classes(
-                    "text-xs font-semibold gc-link"
-                )
-
+            preview_heading("Coverage overview", "/bindings", destination="Code Bindings & Coverage")
             kpi_box = ui.element("div").classes("gc-kpi-grid")
 
             # Add Exclusion Rule Form
@@ -154,15 +155,8 @@ def register_exclusions_page() -> None:
                     redraw_all()
 
                 with ui.row().classes("items-center justify-end gap-2 w-full mt-2"):
-                    ui.button(
-                        "Preview Impact", icon="preview", on_click=do_preview_candidate
-                    ).props("outline no-caps size=sm color=indigo")
-                    add_btn = ui.button(
-                        "Add Rule", icon="add_circle", on_click=do_add_rule
-                    ).props("unelevated no-caps size=sm color=indigo")
-                    if ctx.read_only:
-                        add_btn.disable()
-                        add_btn.tooltip("Disabled in --read-only mode")
+                    action_button(ActionKind.preview, do_preview_candidate, label="Preview Impact")
+                    action_button(ActionKind.create, do_add_rule, label="Add Rule", read_only=ctx.read_only)
 
             # Tabs: Configured Rules | Live Excluded Preview | Inline Directives Guide
             with ui.tabs().classes("w-full") as tabs:
@@ -213,6 +207,14 @@ def register_exclusions_page() -> None:
                             language="python",
                         ).classes("w-full text-xs")
                     inline_box = ui.column().classes("w-full gap-2 gc-scroll-pane")
+
+            def change_rule(change: Callable[[], object], done: str) -> None:
+                try:
+                    change()
+                    ui.notify(done, type="info")
+                except ValueError as exc:
+                    ui.notify(str(exc), type="negative")
+                redraw_all()
 
             def redraw_all() -> None:
                 eng = ctx.engine()
@@ -309,32 +311,28 @@ def register_exclusions_page() -> None:
                                         ).classes("text-[11px] font-mono gc-muted")
                                     with ui.row().classes("items-center gap-1"):
                                         def _toggle(rid: str = rule.id, nxt: bool = not rule.enabled) -> None:
-                                            ctx.engine().toggle_exclusion(
-                                                rid, enabled=nxt, actor="human", bypass_approval=True
+                                            change_rule(
+                                                lambda: ctx.engine().toggle_exclusion(
+                                                    rid, enabled=nxt, actor="human", bypass_approval=True
+                                                ),
+                                                f"{'Enabled' if nxt else 'Disabled'} {rid}.",
                                             )
-                                            ui.notify(
-                                                f"{'Enabled' if nxt else 'Disabled'} {rid}.", type="info"
-                                            )
-                                            redraw_all()
 
                                         def _delete(rid: str = rule.id) -> None:
-                                            ctx.engine().remove_exclusion(
-                                                rid, actor="human", bypass_approval=True
+                                            change_rule(
+                                                lambda: ctx.engine().remove_exclusion(
+                                                    rid, actor="human", bypass_approval=True
+                                                ),
+                                                f"Removed {rid}.",
                                             )
-                                            ui.notify(f"Removed {rid}.", type="warning")
-                                            redraw_all()
 
-                                        tog_btn = ui.button(
-                                            "Disable" if rule.enabled else "Enable",
-                                            on_click=_toggle,
-                                        ).props("outline dense no-caps size=xs color=indigo")
-                                        del_btn = ui.button(
-                                            "Delete",
-                                            on_click=_delete,
-                                        ).props("outline dense no-caps size=xs color=negative")
-                                        if ctx.read_only:
-                                            tog_btn.disable()
-                                            del_btn.disable()
+                                        action_button(
+                                            ActionKind.toggle,
+                                            _toggle,
+                                            label="Disable" if rule.enabled else "Enable",
+                                            read_only=ctx.read_only,
+                                        )
+                                        action_button(ActionKind.delete, _delete, read_only=ctx.read_only)
 
                                 ui.label(rule.pattern).classes(
                                     "text-sm font-mono font-bold gc-heading mt-1"
@@ -376,7 +374,11 @@ def register_exclusions_page() -> None:
                 preview_box.clear()
                 with preview_box:
                     if not filtered_preview:
-                        ui.label("No files or symbols are currently excluded.").classes(
+                        ui.label(
+                            "No excluded files or symbols match this filter."
+                            if combined_entries
+                            else "No files or symbols are currently excluded."
+                        ).classes(
                             "text-xs gc-muted italic p-3"
                         )
                     else:

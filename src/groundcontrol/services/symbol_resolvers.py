@@ -1,9 +1,10 @@
-"""Pluggable non-Python static symbol resolvers (C, C++, CUDA, and Objective-C/Metal)."""
+"""Pluggable non-Python static symbol resolvers (C/C++/CUDA/Metal and web frontend assets)."""
 
 from __future__ import annotations
 
 import bisect
 import hashlib
+import posixpath
 import re
 from pathlib import Path
 from typing import Any, Protocol
@@ -42,6 +43,14 @@ _C_LANGUAGE_BY_EXT: dict[str, str] = {
 }
 
 C_FAMILY_EXTENSIONS: frozenset[str] = frozenset(_C_LANGUAGE_BY_EXT)
+
+_WEB_LANGUAGE_BY_EXT: dict[str, str] = {
+    ".js": "javascript",
+    ".css": "css",
+    ".html": "html",
+}
+
+WEB_ASSET_EXTENSIONS: frozenset[str] = frozenset(_WEB_LANGUAGE_BY_EXT)
 
 _TYPE_DECL_RE = re.compile(
     r"\b(struct|class|union|enum)\b(?:\s+(?:class|struct)\b)?(?:\s+([A-Za-z_]\w*))?"
@@ -326,10 +335,45 @@ class CFamilySymbolResolver:
         )
 
 
+class WebAssetSymbolResolver:
+    """File-level static resolver and fingerprinter for web frontend assets (.js, .css, .html)."""
+
+    def discover(self, source: str, rel_path: str) -> list[dict[str, Any]]:
+        norm = posixpath.normpath(rel_path.replace("\\", "/")).lstrip("/")
+        language = _WEB_LANGUAGE_BY_EXT.get(Path(norm).suffix.lower(), "text")
+        end_lineno = max(1, len(source.splitlines()))
+        return [
+            {
+                "name": Path(norm).name,
+                "qualified_name": norm,
+                "local_name": norm,
+                "kind": "asset",
+                "language": language,
+                "signature": f"asset:{language}:{norm}",
+                "is_definition": True,
+                "lineno": 1,
+                "end_lineno": end_lineno,
+            }
+        ]
+
+    def fingerprint(self, snippet: str, symbol: dict[str, Any]) -> tuple[str, str, str]:
+        normalized = "\n".join(line.strip() for line in snippet.splitlines() if line.strip())
+        return (
+            _sha256_prefixed(snippet, prefix="source-v1"),
+            _sha256_prefixed(normalized, prefix="web-ast-v1"),
+            _sha256_prefixed(str(symbol.get("signature", "")), prefix="web-sig-v1"),
+        )
+
+
 def build_symbol_resolver_registry(python_resolver: SymbolResolver) -> dict[str, SymbolResolver]:
     """Build the default per-extension static symbol resolver registry."""
     c_resolver = CFamilySymbolResolver()
-    return {".py": python_resolver, **{ext: c_resolver for ext in C_FAMILY_EXTENSIONS}}
+    web_resolver = WebAssetSymbolResolver()
+    return {
+        ".py": python_resolver,
+        **{ext: c_resolver for ext in C_FAMILY_EXTENSIONS},
+        **{ext: web_resolver for ext in WEB_ASSET_EXTENSIONS},
+    }
 
 
 def preview_language_for_path(path: str) -> str:
@@ -341,4 +385,6 @@ def preview_language_for_path(path: str) -> str:
         return "c"
     if ext in C_FAMILY_EXTENSIONS:
         return "cpp"
+    if ext in _WEB_LANGUAGE_BY_EXT:
+        return _WEB_LANGUAGE_BY_EXT[ext]
     return "text"

@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
 from typing import Any
 
 from groundcontrol.ir.models import (
@@ -23,6 +25,11 @@ from groundcontrol.storage.repository import SpecRepository
 
 OperationHandler = Callable[[ApprovalRequest, str | None, str], dict[str, Any]]
 RevisionResolver = Callable[[str], int | None]
+ApprovalListener = Callable[[ApprovalRequest], None]
+
+DISMISS = "dismiss"
+# The earlier request and the Todo that new requests refer to, per thread and task.
+_LINKS: ContextVar[tuple[str | None, str | None]] = ContextVar("approval_links", default=(None, None))
 
 
 class ApprovalError(RuntimeError):
@@ -42,6 +49,7 @@ class ApprovalService:
         self._executors: dict[str, OperationHandler] = {}
         self._rejection_handlers: dict[str, Callable[[ApprovalRequest, str, str], None]] = {}
         self._revision_resolvers: list[RevisionResolver] = []
+        self._approved_listeners: list[ApprovalListener] = []
 
     def register_executor(self, operation: str, handler: OperationHandler) -> None:
         """Register the owning domain service callback for an approved operation."""
@@ -56,6 +64,10 @@ class ApprovalService:
     def register_revision_resolver(self, resolver: RevisionResolver) -> None:
         """Register a revision lookup callback used by anti-stale freshness checks."""
         self._revision_resolvers.append(resolver)
+
+    def register_approved_listener(self, listener: ApprovalListener) -> None:
+        """Register a callback invoked after a pending approval is approved and persisted."""
+        self._approved_listeners.append(listener)
 
     def is_gated(self, category: ApprovalCategory) -> bool:
         cfg = self.repo.load_config()
@@ -74,17 +86,18 @@ class ApprovalService:
         entity_id: str | None = None,
         run_id: str | None = None,
     ) -> NotificationEvent:
-        notif = NotificationEvent(
-            id=self.repo.next_notification_id(),
-            kind=kind,
-            severity=severity,
-            title=title,
-            message=message,
-            approval_id=approval_id,
-            entity_id=entity_id,
-            run_id=run_id,
-        )
-        self.repo.save_notification(notif)
+        with self.repo.exclusive():
+            notif = NotificationEvent(
+                id=self.repo.next_notification_id(),
+                kind=kind,
+                severity=severity,
+                title=title,
+                message=message,
+                approval_id=approval_id,
+                entity_id=entity_id,
+                run_id=run_id,
+            )
+            self.repo.save_notification(notif)
         return notif
 
     def list_notifications(self, *, unread_only: bool = False) -> list[NotificationEvent]:
@@ -108,6 +121,13 @@ class ApprovalService:
                 count += 1
         return count
 
+    def mark_entity_notifications_read(self, kind: str, entity_id: str) -> None:
+        """Clear the unread alerts of one kind about an entity that no longer needs attention."""
+        for notif in self.repo.list_notifications():
+            if not notif.read and notif.kind == kind and notif.entity_id == entity_id:
+                notif.read = True
+                self.repo.save_notification(notif)
+
     def _mark_request_notifications_read(self, approval_id: str) -> None:
         """Automatically clear unread `approval_requested` alerts once the request is resolved."""
         for notif in self.repo.list_notifications():
@@ -116,6 +136,24 @@ class ApprovalService:
                 self.repo.save_notification(notif)
 
     # --- Approval Lifecycle ---
+
+    @contextmanager
+    def linked(self, *, revises: str | None = None, todo_id: str | None = None) -> Iterator[None]:
+        """Refer every request created inside this block to the one it revises and the Todo it serves."""
+        if revises and self.repo.get_approval(revises) is None:
+            raise ApprovalError("NOT_FOUND", f"Approval request '{revises}' not found.")
+        token = _LINKS.set((revises or None, todo_id or None))
+        try:
+            yield
+        finally:
+            _LINKS.reset(token)
+
+    def _require_shared_target(self, revises: str, targets: list[str]) -> None:
+        earlier = self.repo.get_approval(revises)
+        if earlier is None or not set(earlier.action.target_ids) & set(targets):
+            raise ApprovalError(
+                "VALIDATION_ERROR", f"Approval '{revises}' has no target in common with this proposal."
+            )
 
     def create_request(
         self,
@@ -129,19 +167,26 @@ class ApprovalService:
         source: ApprovalSource | None = None,
         trigger: ApprovalTrigger | None = None,
     ) -> ApprovalRequest:
-        req = ApprovalRequest(
-            id=self.repo.next_approval_id(),
-            category=category,
-            status=ApprovalStatus.pending,
-            title=title,
-            rationale=rationale,
-            action=action,
-            diff=diff,
-            impact=impact or ApprovalImpact(),
-            source=source or ApprovalSource(),
-            trigger=trigger or ApprovalTrigger(),
-        )
-        self.repo.save_approval(req)
+        revises, todo_id = _LINKS.get()
+        source = source or ApprovalSource()
+        source.todo_id = source.todo_id or todo_id
+        with self.repo.exclusive():
+            if revises:
+                self._require_shared_target(revises, action.target_ids)
+            req = ApprovalRequest(
+                id=self.repo.next_approval_id(),
+                category=category,
+                status=ApprovalStatus.pending,
+                title=title,
+                rationale=rationale,
+                action=action,
+                diff=diff,
+                impact=impact or ApprovalImpact(),
+                revises=revises,
+                source=source,
+                trigger=trigger or ApprovalTrigger(),
+            )
+            self.repo.save_approval(req)
         self.emit_notification(
             kind="approval_requested",
             severity="action_required",
@@ -271,8 +316,11 @@ class ApprovalService:
                 return rev
         return None
 
-    def check_freshness(self, approval_id: str) -> dict[str, Any]:
-        """Verify all expected revisions against current entity revisions via registered resolvers."""
+    def check_freshness(self, approval_id: str, *, record: bool = True) -> dict[str, Any]:
+        """Verify all expected revisions against current entity revisions via registered resolvers.
+
+        A pending request with a conflict is marked stale, unless `record` is false.
+        """
         req = self.repo.get_approval(approval_id)
         if req is None:
             return {"fresh": False, "conflicts": [f"Approval {approval_id} not found."]}
@@ -288,7 +336,7 @@ class ApprovalService:
                 )
 
         fresh = len(conflicts) == 0
-        if not fresh and req.status == ApprovalStatus.pending:
+        if record and not fresh and req.status == ApprovalStatus.pending:
             req.status = ApprovalStatus.stale
             self.repo.save_approval(req)
             self._mark_request_notifications_read(req.id)
@@ -313,25 +361,43 @@ class ApprovalService:
         selected_option: str | None = None,
         decided_by: str = "user",
     ) -> ApprovalRequest:
-        """Approve a pending request, verify freshness, and delegate execution to its owner."""
-        req = self._require_pending(approval_id, "approve")
-        freshness = self.check_freshness(approval_id)
-        if not freshness["fresh"]:
-            raise ApprovalError(
-                "REVISION_CONFLICT",
-                "Proposal is stale: " + "; ".join(freshness["conflicts"]),
-            )
+        """Approve a pending request, verify freshness, and delegate execution to its owner.
 
-        exec_result = self._dispatch(req, selected_option=selected_option, note=note)
-        req.status = ApprovalStatus.approved
-        req.resolution = ApprovalResolution(
-            decision=ApprovalStatus.approved,
-            decided_by=decided_by,
-            note=note,
-            selected_option=selected_option,
-            execution_result=exec_result,
-        )
-        self.repo.save_approval(req)
+        Dismissing a suggestion is a refusal: it is recorded as rejected and applies nothing (S022).
+        """
+        with self.repo.exclusive():
+            req = self._require_pending(approval_id, "approve")
+            offered = {str(option.get("id")) for option in req.diff.options}
+            if selected_option is not None and selected_option not in offered:
+                names = ", ".join(sorted(offered)) or "none"
+                raise ApprovalError(
+                    "VALIDATION_ERROR", f"{approval_id} does not offer '{selected_option}'. Options: {names}."
+                )
+            if req.action.operation == "agent.decision" and selected_option == DISMISS:
+                return self._decline(
+                    approval_id,
+                    ApprovalStatus.rejected,
+                    note or "Dismissed.",
+                    decided_by=decided_by,
+                    selected_option=DISMISS,
+                )
+            freshness = self.check_freshness(approval_id)
+            if not freshness["fresh"]:
+                raise ApprovalError(
+                    "REVISION_CONFLICT",
+                    "Proposal is stale: " + "; ".join(freshness["conflicts"]),
+                )
+
+            exec_result = self._dispatch(req, selected_option=selected_option, note=note)
+            req.status = ApprovalStatus.approved
+            req.resolution = ApprovalResolution(
+                decision=ApprovalStatus.approved,
+                decided_by=decided_by,
+                note=note,
+                selected_option=selected_option,
+                execution_result=exec_result,
+            )
+            self.repo.save_approval(req)
         self._mark_request_notifications_read(req.id)
         self.emit_notification(
             kind="approval_resolved",
@@ -341,6 +407,8 @@ class ApprovalService:
             approval_id=req.id,
             entity_id=req.action.target_ids[0] if req.action.target_ids else None,
         )
+        for listener in self._approved_listeners:
+            listener(req)
         return req
 
     def reject(
@@ -350,27 +418,10 @@ class ApprovalService:
         reason: str,
         decided_by: str = "user",
     ) -> ApprovalRequest:
-        req = self._require_pending(approval_id, "reject")
-        req.status = ApprovalStatus.rejected
-        req.resolution = ApprovalResolution(
-            decision=ApprovalStatus.rejected,
-            decided_by=decided_by,
-            note=reason,
+        """Refuse a pending request. The agent reads the reason, so it is mandatory."""
+        return self._decline(
+            approval_id, ApprovalStatus.rejected, self._require_text(reason, "a reason"), decided_by=decided_by
         )
-        self.repo.save_approval(req)
-        self._mark_request_notifications_read(req.id)
-        handler = self._rejection_handlers.get(req.action.operation)
-        if handler is not None:
-            handler(req, "rejected", reason)
-        self.emit_notification(
-            kind="approval_resolved",
-            severity="warning",
-            title=f"Rejected: {req.title}",
-            message=reason or f"Request {req.id} has been rejected.",
-            approval_id=req.id,
-            entity_id=req.action.target_ids[0] if req.action.target_ids else None,
-        )
-        return req
 
     def request_changes(
         self,
@@ -379,23 +430,43 @@ class ApprovalService:
         feedback: str,
         decided_by: str = "user",
     ) -> ApprovalRequest:
-        req = self._require_pending(approval_id, "request changes")
-        req.status = ApprovalStatus.changes_requested
-        req.resolution = ApprovalResolution(
-            decision=ApprovalStatus.changes_requested,
-            decided_by=decided_by,
-            note=feedback,
-        )
-        self.repo.save_approval(req)
+        """Return a pending request to the agent with what to change."""
+        text = self._require_text(feedback, "what to change")
+        return self._decline(approval_id, ApprovalStatus.changes_requested, text, decided_by=decided_by)
+
+    @staticmethod
+    def _require_text(text: str, what: str) -> str:
+        if not text.strip():
+            raise ApprovalError("VALIDATION_ERROR", f"Write {what}: the agent reads this text.")
+        return text.strip()
+
+    def _decline(
+        self,
+        approval_id: str,
+        decision: ApprovalStatus,
+        note: str,
+        *,
+        decided_by: str,
+        selected_option: str | None = None,
+    ) -> ApprovalRequest:
+        """Record a decision that applies nothing and wakes no approval listener."""
+        rejected = decision == ApprovalStatus.rejected
+        with self.repo.exclusive():
+            req = self._require_pending(approval_id, "reject" if rejected else "request changes")
+            req.status = decision
+            req.resolution = ApprovalResolution(
+                decision=decision, decided_by=decided_by, note=note, selected_option=selected_option
+            )
+            self.repo.save_approval(req)
         self._mark_request_notifications_read(req.id)
         handler = self._rejection_handlers.get(req.action.operation)
         if handler is not None:
-            handler(req, "changes_requested", feedback)
+            handler(req, decision.value, note)
         self.emit_notification(
             kind="approval_resolved",
-            severity="info",
-            title=f"Changes requested: {req.title}",
-            message=feedback,
+            severity="warning" if rejected else "info",
+            title=f"{'Rejected' if rejected else 'Changes requested'}: {req.title}",
+            message=note,
             approval_id=req.id,
             entity_id=req.action.target_ids[0] if req.action.target_ids else None,
         )
@@ -431,4 +502,6 @@ class ApprovalService:
                 return handler(req, selected_option, note)
             except KeyError as exc:
                 raise ApprovalError("NOT_FOUND", str(exc)) from exc
+            except ValueError as exc:
+                raise ApprovalError("INVALID_STATE", f"The change cannot be applied: {exc}") from exc
         return {"operation": req.action.operation, "applied": True, "payload": req.action.payload}

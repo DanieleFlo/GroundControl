@@ -25,17 +25,24 @@ Always begin with a single bootstrap call before editing files:
 spec bootstrap
 ```
 
-This returns active rules, current snapshot hash, pending human approvals, active workflow tasks, 3-dimension coverage (`code_pct`, `spec_grounding_pct`, `formal_coverage_pct`), wiki staleness, installed skills, and `next_actions`.
+On PowerShell, if `spec` is not on PATH and the local environment already exists,
+run `.\.venv\Scripts\spec.exe bootstrap`. CLI JSON is UTF-8; set
+`$env:PYTHONIOENCODING = 'utf-8'` and `[Console]::OutputEncoding = [System.Text.Encoding]::UTF8`
+when a legacy Python process or PowerShell consumer needs explicit UTF-8.
+
+This returns active rules, current snapshot hash, pending human approvals, active Todos (`active_todos`), legacy workflow tasks (`active_tasks`), 3-dimension coverage (`code_pct`, `spec_grounding_pct`, `formal_coverage_pct`), wiki staleness, installed skills, and `next_actions`.
 
 Follow up as needed with:
 - `spec coverage --suggest` — Inspect uncovered symbols and exact suggested `spec bind` commands.
 - `spec tree --kind spec` / `spec tree --kind formal` — Inspect the Trunk-Branch-Leaf hierarchy.
 - `spec audit` — Detect broken edges, ungrounded specs (`E502`), ungrounded Lean nodes (`E503`), or stale approvals.
+- `spec inspect` — Fast static check enforcing `E501` (including opted-in `.js`/`.css`/`.html` web assets), `E502`, `E503`, and `E504` (`require_todo_traceability` backward-chaining to active Todo `PlanTask.spec_ids`).
 
 ## Project boundaries
 
 - Read the target project's configuration and instructions. Use the project's own source roots, test commands, architecture and release process.
 - Manage specifications, bindings and approvals through the CLI or dashboard.
+- The user creates, imports, edits and deletes agent skills on the dashboard page `/skills`. List them with `spec skills list`.
 - **Machine-First CLI Envelope:** Both `spec` and `groundcontrol` invoke the same Typer app and return deterministic JSON envelopes (`schema_version: 1`, `ok`, `data`) with semantic exit codes:
   - `0` success, `1` internal error, `2` validation/schema error, `3` pending HITL approval, `4` verification failure.
 
