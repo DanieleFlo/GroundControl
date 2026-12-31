@@ -9,14 +9,14 @@ reviewers inspect the graph, read specifications and resolve approval requests.
 GroundControl requires Python 3.12 or later. The easiest way is the wheel, a single file with the whole package. You do not need Git or a copy of this repository. From the target project's activated virtual environment, run:
 
 ```bash
-python -m pip install "groundcontrol[ui] @ https://github.com/DanieleFlo/GroundControl/raw/main/dist/groundcontrol-0.2.0-py3-none-any.whl"
+python -m pip install "groundcontrol[ui] @ https://github.com/DanieleFlo/GroundControl/raw/main/dist/groundcontrol-0.3.0-py3-none-any.whl"
 spec version
 ```
 
-You can also download [`groundcontrol-0.2.0-py3-none-any.whl`](https://github.com/DanieleFlo/GroundControl/raw/main/dist/groundcontrol-0.2.0-py3-none-any.whl) and install it from the folder where you saved it:
+You can also download [`groundcontrol-0.3.0-py3-none-any.whl`](https://github.com/DanieleFlo/GroundControl/raw/main/dist/groundcontrol-0.3.0-py3-none-any.whl) and install it from the folder where you saved it:
 
 ```bash
-python -m pip install "./groundcontrol-0.2.0-py3-none-any.whl[ui]"
+python -m pip install "./groundcontrol-0.3.0-py3-none-any.whl[ui]"
 ```
 
 - Omit `[ui]` for the CLI only.

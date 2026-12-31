@@ -1,5 +1,5 @@
 {
-  "ast_hash": "2d1a06bcc3ec8e1e7991b34d01323eddd45764b273c6ff7138355b781c4d627f",
+  "ast_hash": "b3644fefeb8b2dc8b03c691b8e7652656d9af456a5ed2d0423a4f3c295addd9c",
   "candidates": [],
   "coverage": "direct",
   "dependency_mode": "conservative",
@@ -11,8 +11,8 @@
   "path": "uv.lock",
   "qualified_name": "uv.lock",
   "signature_hash": "ebccefbbc2b32922e94c3c9a5958ed2cc2d2b1ce16a3a4f5c388ccf3e2efaa24",
-  "source_hash": "a1ff1e6ae3e38904a5cde6ca439a3499968aa5a514450365010199f067007c1d",
+  "source_hash": "bbc056ee7278c6f726c1661ff2237f42bf22d94c18730bb3e1c6251e83005145",
   "spec_id": "S016",
   "status": "resolved",
-  "updated_at": "2026-12-31T11:13:05.531121Z"
+  "updated_at": "2026-12-31T14:01:43.895093Z"
 }
