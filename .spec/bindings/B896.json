@@ -1,0 +1,18 @@
+{
+  "ast_hash": "8b4a6cfad7c1d08c1cff67c48454862fa815ab14fddbdb19564b7829c412436b",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B896",
+  "kind": "values",
+  "language": "python",
+  "line_end": 20,
+  "line_start": 20,
+  "path": "src/groundcontrol/services/descent.py",
+  "qualified_name": "groundcontrol.services.descent:values",
+  "signature_hash": "394541a42919d27c4584653e2f44fa7c3bacc7d812345afd5168c3755b34403b",
+  "source_hash": "8127371b24c865bf775559b0e00c7e05b08b0321c565873d0a7de5cbbb70eaff",
+  "spec_id": "S085",
+  "status": "resolved",
+  "updated_at": "2026-12-31T12:06:53.506498Z"
+}

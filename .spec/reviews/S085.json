@@ -1,0 +1,88 @@
+{
+  "answers": [
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "a8c4ac715f7936404869e9cc0e90c22befe969cbcf452afa021983e3cf90d863",
+      "neighbor_id": "S054",
+      "note": "S054 REQ-06 now opens the panel of S085 from a specification chip. S054 owns the diagram, S085 what is below a specification.",
+      "verdict": "depends"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "e2ada8fb17e0402adc7ae2f4de3cb7a2eb40b8cdba078c2bbaca2b7fab1bc569",
+      "neighbor_id": "S007",
+      "note": "The bounded containers, live updates and read-only rule of the dashboard come from S007 and are kept.",
+      "verdict": "depends"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "88c23c75e0f3fde4f021ccef690bd23c97f9af4b91901ca794ecddf1258b4dd7",
+      "neighbor_id": "S023",
+      "note": "S023 defines the levels of the specification tree. The panel uses the same definition of what is directly below, child or refining, and shows it.",
+      "verdict": "depends"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "c5dffe3eb9535bafaff60dec6f986c0b3beddbe66a4b166d4d4af5f34f2f3355",
+      "neighbor_id": "S084",
+      "note": "Live Activity is a box of Overview about events. This panel shows structure on the flows page.",
+      "verdict": "distinct"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "21fcc4b785e71a7f73e86c38cdb8423668a97358bcd51c8d2774e1ccc7afc4b5",
+      "neighbor_id": "S076",
+      "note": "S076 decides what must be linked. The panel only shows the links that exist, and follows its rule on files with secrets.",
+      "verdict": "distinct"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "f933d52aa405f9b7bfc3009d4a83e29dcfc3006cb972a24a8e4b1928d7aaf42a",
+      "neighbor_id": "S077",
+      "note": "S077 finds Lean code for agents. The panel only counts the Lean artifacts of a specification.",
+      "verdict": "distinct"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "20345769c23da9c72f3f914e8c695d0a19adeed45b1ae70cc21c6553479948da",
+      "neighbor_id": "S044",
+      "note": "Todos are not shown in the panel.",
+      "verdict": "distinct"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "201f7d66b402482f38ee55d83a2db4465f9be1fd35d0efb50bd573534fd4605f",
+      "neighbor_id": "S032",
+      "note": "S032 is about the first load of a route. The panel loads after a click, with its own loading text.",
+      "verdict": "distinct"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "a1653e3a30a4ed647375ab1e0faa1164a3b42ece2c297fb4a852972128ec0888",
+      "neighbor_id": "S067",
+      "note": "S067 explores folders by complexity. S085 follows the links from one specification to its code and shows no statistics.",
+      "verdict": "distinct"
+    }
+  ],
+  "approval_id": null,
+  "changing_ids": [],
+  "conflict_accepted": false,
+  "draft": false,
+  "earlier_text": null,
+  "held": null,
+  "id": "S085",
+  "instruction": "",
+  "schema_version": 1,
+  "spec_hash": "4d0195ddc77c4859aeb537edb44fce688949afdf3a84dd4309907e2d084b0932",
+  "text": null,
+  "updated_at": "2026-12-31T12:09:35.831157Z"
+}

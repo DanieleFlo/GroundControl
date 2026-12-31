@@ -168,7 +168,8 @@ def batches_and_deep_links(page, base, engine):
     for count in (2 * BATCH, OTHERS + 1):
         table.evaluate("el => { el.scrollTop = el.scrollHeight; }")
         expect(table.locator("tbody tr")).to_have_count(count)
-    assert table.evaluate("el => el.clientHeight") <= 330
+    # The table shares the fixed height of the Live Activity box beside it.
+    assert table.evaluate("el => el.clientHeight") <= 520
 
 
 def fit_reflects_the_camera(page, base, engine):
@@ -575,8 +576,9 @@ def themes_and_narrow_screen(page, base, engine):
             assert not overlaps(page, ".gc-flow-legend", ".gc-flow-overlay")
             page.locator(".gc-flow-spec-chip").first.dispatch_event("click")
             page.wait_for_timeout(350)
-            assert not overlaps(page, ".gc-flow-legend", ".gc-flow-spec-popover")
-            page.get_by_role("button", name="Close specification popover").click()
+            assert not overlaps(page, ".gc-flow-toolbar", ".gc-descent")
+            page.get_by_role("button", name="Close the specification panel").click()
+            expect(page.locator(".gc-flow-legend")).to_be_visible()
             assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
             star = page.locator(".gc-flow-star-inline").first
             star.scroll_into_view_if_needed()

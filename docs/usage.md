@@ -191,6 +191,12 @@ The **Live Activity** box of the Overview, beside **Project Flows**, lists what 
 
 The last 5000 events of the last 30 days are kept in the local, ignored `.spec/activity/` directory. An event holds IDs, titles, the command and its first argument, which for a search is the text that you searched. It never holds file contents, Todo notes or the author of a commit. Git events are read from Git's own local logs and are not copied.
 
+## From a flow to the code
+
+In **Project Flows**, select a specification in a diagram to see what is directly below it: its parts, the specifications that refine it, and its linked code. Each choice opens one more column, down to the source lines, while the diagram and the earlier steps stay visible. The path above the columns goes back to any step. With the keyboard, use the arrows and Enter to go down, and Escape to go back one step or to close the panel. On a narrow screen you see one step at a time.
+
+If the project changes meanwhile, the opened path stays as far as it still exists.
+
 ## Skills
 
 Open **Skills** at `/skills` to see the agent skills of the project. Each one is a folder with a `SKILL.md` in `.agents/skills/` or `.claude/skills/`; Claude Code reads the second one. The page shows whether a skill is custom, bundled with GroundControl, or bundled and modified, and names what makes a skill invalid. The list stays beside the selected skill; on a narrow screen you see one at a time.

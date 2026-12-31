@@ -1,0 +1,109 @@
+{
+  "created_at": "2026-12-31T12:00:44.921280Z",
+  "history": [],
+  "id": "S085",
+  "kind": "spec",
+  "payload": {
+    "acceptance_criteria": [],
+    "assumptions": [],
+    "constraints": [
+      "Reads through the existing transport of the flows page and adds no other endpoint."
+    ],
+    "intent": "Let the user go down from a specification in a flow, step by step, to the source lines that carry it out, while the diagram and every step already opened stay visible.",
+    "notes": {},
+    "out_of_scope": [
+      "Editing specifications, links or code from the panel."
+    ],
+    "requirements": [
+      {
+        "id": "R01",
+        "pattern": "event_driven",
+        "statement": "WHEN the user selects a specification in a flow diagram, the page SHALL open a panel below the diagram, inside the same frame, and SHALL frame the whole diagram again in the space above it, with the boxes of that specification highlighted."
+      },
+      {
+        "id": "R02",
+        "pattern": "ubiquitous",
+        "statement": "Below a specification the panel SHALL show its child specifications, the specifications that refine it and its linked code grouped by file. Dependencies MUST NOT count as below, and Lean artifacts SHALL only be counted, with a link to their page."
+      },
+      {
+        "id": "R03",
+        "pattern": "ubiquitous",
+        "statement": "Every step SHALL open one column beside the earlier ones: specification, file, linked part, source lines. Earlier columns SHALL stay visible, reduced to the chosen item when space is short, and one action SHALL go back to any earlier step."
+      },
+      {
+        "id": "R04",
+        "pattern": "ubiquitous",
+        "statement": "Every specification and file in a column SHALL say how many items are directly below it before the user opens it."
+      },
+      {
+        "id": "R05",
+        "pattern": "event_driven",
+        "statement": "WHEN the user opens a linked part, the panel SHALL read its source and show it with line numbers and a link to its page. It MUST refuse the files that the Code Bindings page refuses."
+      },
+      {
+        "id": "R06",
+        "pattern": "unwanted",
+        "statement": "IF a specification was removed, a link has no code any more or a file cannot be read, THEN the panel SHALL say so in its place and the other items SHALL stay usable."
+      },
+      {
+        "id": "R07",
+        "pattern": "state_driven",
+        "statement": "WHILE the panel is open, a live refresh SHALL keep the opened path up to the first step that no longer exists, and SHALL say when it closed a part of it."
+      },
+      {
+        "id": "R08",
+        "pattern": "ubiquitous",
+        "statement": "The panel SHALL work with the keyboard alone: focus follows the opened step, the arrow keys move inside a column, and Escape goes back one step and then closes the panel. On narrow screens it SHALL show one step at a time with the path above it."
+      },
+      {
+        "id": "R09",
+        "pattern": "ubiquitous",
+        "statement": "The panel SHALL read one level at a time and only when it is opened, SHALL work in read-only mode, and MUST NOT make the details of a flow larger."
+      }
+    ],
+    "scenarios": [
+      {
+        "and_also": [
+          "The diagram and all the earlier steps are still visible."
+        ],
+        "given": "a flow whose step names a specification with a refining specification and linked code",
+        "name": "From a flow to a function",
+        "then": "the source lines of the function are on screen",
+        "when": "the user selects the specification, then the refining one, a file and a function"
+      },
+      {
+        "and_also": [],
+        "given": "a specification with sixty links in twenty files",
+        "name": "Many links",
+        "then": "the panel shows one row for each file with its number of links",
+        "when": "the user opens it"
+      },
+      {
+        "and_also": [],
+        "given": "a path opened down to the source of a function",
+        "name": "A part disappears",
+        "then": "the panel goes back to the file and says that the rest no longer exists",
+        "when": "another user removes the link to that function"
+      },
+      {
+        "and_also": [],
+        "given": "an old version of a flow that names a specification that was deleted",
+        "name": "Removed specification",
+        "then": "the panel says that it no longer exists, and the diagram stays usable",
+        "when": "the user selects it"
+      }
+    ],
+    "spec_schema": "sdd-v1"
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "groundcontrol.flows",
+  "status": "active",
+  "title": "From a specification in a flow to its code",
+  "updated_at": "2026-12-31T12:00:44.921289Z"
+}

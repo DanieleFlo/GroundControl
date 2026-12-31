@@ -6,13 +6,13 @@
   "id": "B690",
   "kind": "values",
   "language": "python",
-  "line_end": 34,
-  "line_start": 27,
+  "line_end": 35,
+  "line_start": 28,
   "path": "src/groundcontrol/services/approvals.py",
   "qualified_name": "groundcontrol.services.approvals:values",
   "signature_hash": "e786a124b1ef83ff04c65945a6897c0e1af49854472dd89d2dbf8af1fc83e645",
   "source_hash": "0b4b1e6b5899076c0b89258944e2f8a55186e9394772082abd77ad9d2e8bcaab",
   "spec_id": "S005",
   "status": "resolved",
-  "updated_at": "2026-12-30T19:20:19.368853Z"
+  "updated_at": "2026-12-31T11:55:50.025313Z"
 }

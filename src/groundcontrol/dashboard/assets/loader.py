@@ -10,7 +10,7 @@ from groundcontrol.config.conventions import ACTIONS
 ASSETS_ROOT = Path(__file__).resolve().parent
 LOGO_FILE = ASSETS_ROOT / "img" / "favicon.png"
 LOGO_URL = "/groundcontrol-logo.png"
-CSS_LAYER_FILES = ("tokens.css", "base.css", "layout.css", "components.css", "todos.css", "flows.css", "activity.css", "audits.css", "skills.css", "approvals.css", "complexity.css", "settings.css", "actions.css")
+CSS_LAYER_FILES = ("tokens.css", "base.css", "layout.css", "components.css", "todos.css", "flows.css", "descent.css", "activity.css", "audits.css", "skills.css", "approvals.css", "complexity.css", "settings.css", "actions.css")
 _ASSET_CACHE: dict[tuple[str, ...], tuple[int, str]] = {}
 
 

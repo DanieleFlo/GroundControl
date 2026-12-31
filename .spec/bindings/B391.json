@@ -6,13 +6,13 @@
   "id": "B391",
   "kind": "function",
   "language": "python",
-  "line_end": 27,
-  "line_start": 25,
+  "line_end": 28,
+  "line_start": 26,
   "path": "src/groundcontrol/services/skill_library.py",
   "qualified_name": "groundcontrol.services.skill_library.is_windows_device",
   "signature_hash": "789767373172ce9b50b8cad426b829b5732e3fa6061f5608d5c678f6445a8d10",
   "source_hash": "9c7491d934946048590fe7dc54646ba7b83fa2768880c599347436d087dde0d9",
   "spec_id": "S063",
   "status": "resolved",
-  "updated_at": "2026-12-29T11:03:04.236489Z"
+  "updated_at": "2026-12-31T11:55:50.291294Z"
 }

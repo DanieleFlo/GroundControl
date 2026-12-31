@@ -1,18 +1,18 @@
 {
-  "ast_hash": "98482478e9054d6bb68ffb4ba738ad15c150c199a2098e05277e82e6fbf2ca12",
+  "ast_hash": "03e2ccc1ad040dc7d5d678396dc0740c37050d836546a586de711946768d7ff3",
   "candidates": [],
   "coverage": "direct",
   "dependency_mode": "conservative",
   "id": "B612",
   "kind": "values",
   "language": "python",
-  "line_end": 22,
-  "line_start": 21,
+  "line_end": 27,
+  "line_start": 24,
   "path": "src/groundcontrol/cli/runtime.py",
   "qualified_name": "groundcontrol.cli.runtime:values",
   "signature_hash": "a44e2a2f05a17f0be0d28637a3d4e1cf44e94cf0cfdfacb2282785dec6a3011a",
-  "source_hash": "7992b6dbcc1457d67249f71f1eb5d49baffea0aba0db420ee277101b4dfd6591",
+  "source_hash": "34374d5a4b67955fd00ad14dec88db074cc9f82cd356a45468edae534152ca8f",
   "spec_id": "S008",
   "status": "resolved",
-  "updated_at": "2026-12-30T19:20:18.970378Z"
+  "updated_at": "2026-12-31T11:55:49.703708Z"
 }

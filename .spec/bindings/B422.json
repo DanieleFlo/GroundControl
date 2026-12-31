@@ -6,13 +6,13 @@
   "id": "B422",
   "kind": "class",
   "language": "python",
-  "line_end": 226,
-  "line_start": 212,
+  "line_end": 238,
+  "line_start": 224,
   "path": "src/groundcontrol/dashboard/layout.py",
   "qualified_name": "groundcontrol.dashboard.layout.ShownParts",
   "signature_hash": "0fda21e119811ad63ae67e5d74ce49fcaaa255cf995bd68f1e7b2b8564d819ee",
   "source_hash": "32b0949f7f5a5f76489eed7c6fb538dc05049213dc8b248750762dbbeed77c8a",
   "spec_id": "S007",
   "status": "resolved",
-  "updated_at": "2026-12-31T09:34:06.746184Z"
+  "updated_at": "2026-12-31T11:55:49.801608Z"
 }

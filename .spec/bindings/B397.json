@@ -1,18 +1,18 @@
 {
-  "ast_hash": "c558f5273638eb7ceaba9da5b0cd258a0a8b87447dded0019e376ad3f2f6f86e",
+  "ast_hash": "a680d4a9e84718384ae60f5e6ec5face327253c28fde37c0d1e80a2997992de4",
   "candidates": [],
   "coverage": "direct",
   "dependency_mode": "conservative",
   "id": "B397",
   "kind": "class",
   "language": "python",
-  "line_end": 239,
-  "line_start": 90,
+  "line_end": 244,
+  "line_start": 91,
   "path": "src/groundcontrol/services/skill_library.py",
   "qualified_name": "groundcontrol.services.skill_library.SkillLibraryService",
   "signature_hash": "7ae78299c55297436ff4cab42c9d24987db8762a74c3e8c32278fc40b93890e5",
-  "source_hash": "940fbbb7ddd37b73c335050e604dbba2c81c0ea06e9d6f00d661eb884479d93b",
+  "source_hash": "2337d7569dd58c6ec0d6753f8a9ef2e627355e54bb89f19a6deee920783bb2cd",
   "spec_id": "S063",
   "status": "resolved",
-  "updated_at": "2026-12-29T11:03:04.398625Z"
+  "updated_at": "2026-12-31T11:55:50.305301Z"
 }

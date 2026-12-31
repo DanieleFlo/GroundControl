@@ -1,18 +1,18 @@
 {
-  "ast_hash": "d26fb9579a85d14ed61120477cfd11b030a063d0ae5bec04315ff46b7e2949cc",
+  "ast_hash": "3c612915cf9a9bce634f48c4c809fa47ee779556104c88d528112ae0ac1e1559",
   "candidates": [],
   "coverage": "direct",
   "dependency_mode": "conservative",
   "id": "B163",
   "kind": "class",
   "language": "python",
-  "line_end": 543,
-  "line_start": 46,
+  "line_end": 545,
+  "line_start": 47,
   "path": "src/groundcontrol/services/approvals.py",
   "qualified_name": "groundcontrol.services.approvals.ApprovalService",
   "signature_hash": "4861ede11cc69321f007aba912b3c047e7b96f06e18355c86899e3d5b56e34ff",
-  "source_hash": "81422d831d2f4412ad53a11c8adcfb46fd8b7767579d8084c0898a7e9299f8a8",
+  "source_hash": "113ebaf2b9af8ee2751df7c2b6b50d80f5890d29f5b0d3a157cb9d30c7bbf5d4",
   "spec_id": "S005",
   "status": "resolved",
-  "updated_at": "2026-12-30T17:09:09.457751Z"
+  "updated_at": "2026-12-31T11:55:50.019866Z"
 }

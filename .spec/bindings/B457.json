@@ -1,18 +1,18 @@
 {
-  "ast_hash": "77157fbe828d04f0df6b42863ed956a2e2199ea4f758475c9f22a0bb8f43efbd",
+  "ast_hash": "636e3980d1a5ccedbf68d795a4c30af1a682792484f915e6fedb915927b19491",
   "candidates": [],
   "coverage": "direct",
   "dependency_mode": "conservative",
   "id": "B457",
   "kind": "class",
   "language": "python",
-  "line_end": 68,
-  "line_start": 18,
+  "line_end": 223,
+  "line_start": 77,
   "path": "src/groundcontrol/services/activity.py",
   "qualified_name": "groundcontrol.services.activity.ActivityService",
   "signature_hash": "e48dda5228e170d4051615f7a6cdfcaff057720dde08d7ed0e942bd97f77fd0c",
-  "source_hash": "d99156fba252f704bb681097d3b504288fd2f34e062cbbecd0965dd72afbf88c",
+  "source_hash": "06a2dc9c04d93b73fca48068498a118fc58a64e618a9f61011ba9902078dc5e4",
   "spec_id": "S008",
   "status": "resolved",
-  "updated_at": "2026-12-29T15:53:40.115031Z"
+  "updated_at": "2026-12-31T12:08:52.998998Z"
 }

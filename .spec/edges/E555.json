@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-31T12:01:35.936687Z",
+  "id": "E555",
+  "origin": "declared",
+  "reason": "S054 owns the flows page, the diagram and the transport; the panel is opened from its specification chips and replaces the small popover it describes, for which S054 has its own change request.",
+  "revision": 1,
+  "source": "S085",
+  "target": "S054",
+  "type": "depends_on"
+}

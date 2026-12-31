@@ -6,13 +6,13 @@
   "id": "B867",
   "kind": "class",
   "language": "python",
-  "line_end": 23,
-  "line_start": 22,
+  "line_end": 26,
+  "line_start": 25,
   "path": "src/groundcontrol/services/todo_export.py",
   "qualified_name": "groundcontrol.services.todo_export.UnmanagedTodoFile",
   "signature_hash": "8ba1b1a3c0a472b903e0069874942863068d260c997a62d7cd4845affbeb5333",
   "source_hash": "99295c116788f4dfdddad84cc3b1720f14660aea8586968c7b959ccc4c3f6ff3",
   "spec_id": "S044",
   "status": "resolved",
-  "updated_at": "2026-12-31T11:32:54.300915Z"
+  "updated_at": "2026-12-31T11:55:50.343632Z"
 }

@@ -1,0 +1,18 @@
+{
+  "ast_hash": "e004a669d86a704edf091e5b0d9d33870fa955fac6a47bff65a9260049ae59d1",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B897",
+  "kind": "asset",
+  "language": "css",
+  "line_end": 221,
+  "line_start": 1,
+  "path": "src/groundcontrol/dashboard/assets/css/descent.css",
+  "qualified_name": "src/groundcontrol/dashboard/assets/css/descent.css",
+  "signature_hash": "e3fcc609554e5cb5bd1551f2797f96a9c8e67e39432013a7fc0c9dbba1936835",
+  "source_hash": "4ab3acba92e3903a537e39b265390bdf9529dc59ddada6cae58493dee225f3cf",
+  "spec_id": "S085",
+  "status": "resolved",
+  "updated_at": "2026-12-31T12:08:52.772826Z"
+}

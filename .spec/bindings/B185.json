@@ -6,13 +6,13 @@
   "id": "B185",
   "kind": "method",
   "language": "python",
-  "line_end": 285,
-  "line_start": 202,
+  "line_end": 286,
+  "line_start": 203,
   "path": "src/groundcontrol/services/approvals.py",
   "qualified_name": "groundcontrol.services.approvals.ApprovalService.submit_suggestion",
   "signature_hash": "7246fc46a14bb76bc9c118cf38ca3826b5f947314cea87f1b74ac7f9a57f89e0",
   "source_hash": "91b32a856bd4a2c2c8921281cae21b7735a069496602e568817ca240577b4609",
   "spec_id": "S022",
   "status": "resolved",
-  "updated_at": "2026-12-30T17:09:09.635542Z"
+  "updated_at": "2026-12-31T11:55:50.022826Z"
 }

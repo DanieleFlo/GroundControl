@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-31T12:01:35.964827Z",
+  "id": "E557",
+  "origin": "declared",
+  "reason": "S023 defines the levels of the specification tree. The panel uses the same definition of what is directly below, child or refining, and shows it.",
+  "revision": 1,
+  "source": "S085",
+  "target": "S023",
+  "type": "depends_on"
+}

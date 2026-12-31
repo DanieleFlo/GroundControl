@@ -51,9 +51,9 @@
     {
       "earlier_note": "",
       "earlier_verdict": null,
-      "neighbor_hash": "a406a8f4f41b4622052cc73b6a15fc24f96f966cb49ab50be6b100eb98677767",
+      "neighbor_hash": "a8c4ac715f7936404869e9cc0e90c22befe969cbcf452afa021983e3cf90d863",
       "neighbor_id": "S054",
-      "note": "S054 is about flow diagrams under .spec/flows. TODO.md contains no flow.",
+      "note": "S054 covers flow diagrams and their table on the Overview, S044 covers Todos. The new row with Live Activity stays above the Todos section and does not change it.",
       "verdict": "distinct"
     },
     {
@@ -91,9 +91,9 @@
     {
       "earlier_note": "",
       "earlier_verdict": null,
-      "neighbor_hash": "4b6efcdf06eb97be2a77a5b8890d27954b9266c3f2ff7d4e71b5c0a005bec864",
-      "neighbor_id": "S063",
-      "note": "S063 refuses to overwrite skill folders and links. The new text has the same caution for another file, TODO.md, so both hold together.",
+      "neighbor_hash": "c5dffe3eb9535bafaff60dec6f986c0b3beddbe66a4b166d4d4af5f34f2f3355",
+      "neighbor_id": "S084",
+      "note": "S084 shows events about Todos with ID and title only. S044 owns the Todos, their plans and the generated TODO.md.",
       "verdict": "distinct"
     },
     {
@@ -116,5 +116,5 @@
   "schema_version": 1,
   "spec_hash": "20345769c23da9c72f3f914e8c695d0a19adeed45b1ae70cc21c6553479948da",
   "text": null,
-  "updated_at": "2026-12-31T11:30:02.251730Z"
+  "updated_at": "2026-12-31T12:09:33.515228Z"
 }

@@ -1,18 +1,18 @@
 {
-  "ast_hash": "7403f4786d360523129e2ef7105ded9fff6b3a9b1a09a3bcb26c85c8b4b9e0e7",
+  "ast_hash": "da3819100864483ccf4b3cf72e715c935f3691bc4fa2c47461897b38849d040d",
   "candidates": [],
   "coverage": "direct",
   "dependency_mode": "conservative",
   "id": "B383",
   "kind": "class",
   "language": "python",
-  "line_end": 279,
-  "line_start": 38,
+  "line_end": 283,
+  "line_start": 39,
   "path": "src/groundcontrol/services/audits.py",
   "qualified_name": "groundcontrol.services.audits.AuditReminderService",
   "signature_hash": "c89f609d6973dd8b0174b804cbe7cfd606a70f7898992472405e25608df11818",
-  "source_hash": "172df4b01e85ffc3ccf4b2039ca06c5b2ed04152e760e240ae5d634b46bfcf93",
+  "source_hash": "553dd10ee456beb9dfb29939cfe20e6f657596711f7d2c9d1676c6e9f08731d8",
   "spec_id": "S061",
   "status": "resolved",
-  "updated_at": "2026-12-29T13:58:37.145903Z"
+  "updated_at": "2026-12-31T11:55:50.035344Z"
 }

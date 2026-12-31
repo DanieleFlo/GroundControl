@@ -6,13 +6,13 @@
   "id": "B691",
   "kind": "values",
   "language": "python",
-  "line_end": 21,
-  "line_start": 20,
+  "line_end": 22,
+  "line_start": 21,
   "path": "src/groundcontrol/services/audits.py",
   "qualified_name": "groundcontrol.services.audits:values",
   "signature_hash": "9d1e5bffdcfdbec3159ba7836e9482e9592cca381c8a524688681f8e44960ecf",
   "source_hash": "ea732290fb9597bfba169ecc8a4cf5f2b1a9c680fdf91695033206623a361a53",
   "spec_id": "S061",
   "status": "resolved",
-  "updated_at": "2026-12-30T19:20:19.376382Z"
+  "updated_at": "2026-12-31T11:55:50.037840Z"
 }

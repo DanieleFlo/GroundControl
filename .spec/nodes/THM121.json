@@ -1,0 +1,23 @@
+{
+  "created_at": "2026-12-31T12:01:40.019818Z",
+  "history": [],
+  "id": "THM121",
+  "kind": "theorem",
+  "payload": {
+    "lean_theorem": "GroundControl.Flows.refresh_keeps_longest_valid_path",
+    "module": "GroundControl.Flows",
+    "path": "formal/GroundControl/Flows.lean",
+    "statement": "After a refresh the open path is the longest beginning of the earlier one in which every step still exists below the one before."
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "",
+  "status": "active",
+  "title": "A live refresh keeps the longest valid path from a specification to its code",
+  "updated_at": "2026-12-31T12:01:40.019825Z"
+}

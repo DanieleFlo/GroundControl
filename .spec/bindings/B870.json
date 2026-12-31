@@ -6,13 +6,13 @@
   "id": "B870",
   "kind": "values",
   "language": "python",
-  "line_end": 19,
-  "line_start": 15,
+  "line_end": 22,
+  "line_start": 18,
   "path": "src/groundcontrol/services/todo_export.py",
   "qualified_name": "groundcontrol.services.todo_export:values",
   "signature_hash": "62d0f22d3bc5d2aaebf152b72d3a4b2b5ca1d0cddf7d92dbf2dc095489748ab2",
   "source_hash": "4b00016180561c947c82286f5e40fea2af29b8dd72d324eb67ebbe34c8a88a99",
   "spec_id": "S044",
   "status": "resolved",
-  "updated_at": "2026-12-31T11:32:56.187332Z"
+  "updated_at": "2026-12-31T11:55:50.350778Z"
 }

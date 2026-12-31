@@ -6,13 +6,13 @@
   "id": "B616",
   "kind": "value",
   "language": "python",
-  "line_end": 141,
-  "line_start": 123,
+  "line_end": 145,
+  "line_start": 127,
   "path": "src/groundcontrol/config/conventions.py",
   "qualified_name": "groundcontrol.config.conventions.ERROR_OUTCOMES",
   "signature_hash": "abaf5e6d2c6716be6a42a802ef05f7d092f61611b0b0b2b830be2a7608ca244b",
   "source_hash": "77eb142a52801f4ff1141892dc71d822b5b1c36e56e7c7a517ac34c939898525",
   "spec_id": "S065",
   "status": "resolved",
-  "updated_at": "2026-12-31T09:52:50.060759Z"
+  "updated_at": "2026-12-31T11:55:49.717757Z"
 }

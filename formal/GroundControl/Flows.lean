@@ -9,6 +9,7 @@ Formalizes S054 invariants for Project Flows:
 4. Snapshot invariance for flows, favorites, and prompt template preferences.
 5. Lossless before/now version comparison graphs.
 6. Disjoint and complete split between the favorites strip and the flow table.
+7. The opened path from a specification to its code after a live refresh (S085).
 -/
 
 namespace GroundControl.Flows
@@ -309,5 +310,54 @@ theorem flow_table_growth_sound (batch : Nat) (loaded ordered : List Nat) :
   · intro f hl ho
     simp [growFlowTable, keptFlow, hl, ho]
   · simp [nextFlows, List.length_take, Nat.min_le_left]
+
+/-! ## From a specification to its code (`S085`) -/
+
+/-- Each step of a path is directly below the one before it. -/
+def isPath {Item : Type} (below : Item → Item → Bool) : Item → List Item → Bool
+  | _, [] => true
+  | top, step :: rest => below top step && isPath below step rest
+
+/-- What stays open after a refresh: the steps up to the first one that no longer exists there. -/
+def keptPath {Item : Type} (below : Item → Item → Bool) : Item → List Item → List Item
+  | _, [] => []
+  | top, step :: rest => if below top step then step :: keptPath below step rest else []
+
+/-- THM121: After a refresh the open path is the beginning of the earlier one, every step in it still
+exists below the one before, and no longer beginning would be valid. So nothing that still exists
+closes, and a path without changes stays as it is.
+
+[S085 R07] «SHALL keep the opened path up to the first step that no longer exists» -/
+theorem refresh_keeps_longest_valid_path {Item : Type} (below : Item → Item → Bool)
+    (top : Item) (path : List Item) :
+    keptPath below top path <+: path ∧
+    isPath below top (keptPath below top path) = true ∧
+    (∀ start, start <+: path → isPath below top start = true →
+      start <+: keptPath below top path) := by
+  induction path generalizing top with
+  | nil => simp [keptPath, isPath]
+  | cons step rest ih =>
+    obtain ⟨begins, valid, longest⟩ := ih step
+    by_cases exists_below : below top step = true
+    · refine ⟨?_, ?_, ?_⟩
+      · simpa [keptPath, exists_below] using begins
+      · simp [keptPath, isPath, exists_below, valid]
+      · intro start prefixed ok
+        cases start with
+        | nil => simp
+        | cons first others =>
+          obtain ⟨same, tail⟩ := List.cons_prefix_cons.mp prefixed
+          subst same
+          simp only [isPath, Bool.and_eq_true] at ok
+          simpa [keptPath, exists_below] using longest others tail ok.2
+    · refine ⟨by simp [keptPath, exists_below], by simp [keptPath, exists_below, isPath], ?_⟩
+      intro start prefixed ok
+      cases start with
+      | nil => simp
+      | cons first others =>
+        obtain ⟨same, _⟩ := List.cons_prefix_cons.mp prefixed
+        subst same
+        simp only [isPath, Bool.and_eq_true] at ok
+        exact absurd ok.1 exists_below
 
 end GroundControl.Flows

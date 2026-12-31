@@ -60,6 +60,7 @@ from groundcontrol.services.behavior import BehaviorService
 from groundcontrol.services.binding import BindingService
 from groundcontrol.services.compiler import SpecCompiler
 from groundcontrol.services.complexity import complexity_report, set_complexity_limit
+from groundcontrol.services.descent import SpecDescent
 from groundcontrol.services.exclusions import ExclusionService, parse_inline_directives
 from groundcontrol.services.flows import ProjectFlowService
 from groundcontrol.services.formal_artifacts import FormalArtifactService
@@ -173,6 +174,7 @@ class GroundControlEngine:
             review_diagnostics=self.reviews.diagnostics,
             behavior_diagnostics=self.behavior.diagnostics,
         )
+        self.descent = SpecDescent(self.repo, self.bindings)
         self.flows = ProjectFlowService(self.repo, self.graph, self.bindings, self.approvals)
         self._wire_approval_handlers()
 

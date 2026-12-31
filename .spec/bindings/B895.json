@@ -1,0 +1,18 @@
+{
+  "ast_hash": "7dda9c9b26d4730a9141933254dd0304bb595e8b78817c1e0a86fea29622c40e",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B895",
+  "kind": "class",
+  "language": "python",
+  "line_end": 105,
+  "line_start": 50,
+  "path": "src/groundcontrol/services/descent.py",
+  "qualified_name": "groundcontrol.services.descent.SpecDescent",
+  "signature_hash": "1044d6fd667bc36fb1b3932368474d2fb793c5852bb4b2270adadc2812bb8c52",
+  "source_hash": "7bb263aa4c031ee3746fe1670e4a31637cea1a9bc24602b4b31ba98d039c1df6",
+  "spec_id": "S085",
+  "status": "resolved",
+  "updated_at": "2026-12-31T12:06:52.858808Z"
+}

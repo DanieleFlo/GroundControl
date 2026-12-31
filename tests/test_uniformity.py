@@ -34,6 +34,8 @@ LEAN_CLI = (ROOT / "formal/GroundControl/Cli.lean").read_text(encoding="utf-8")
 # cards, favorites, tabs, plan dots, the diagram viewport, drop zone, pins, search results and drawing handles.
 STRUCTURAL_CLASSES = {
     "gc-activity-filter",
+    "gc-descent-crumb",
+    "gc-descent-item",
     "gc-flow-btn",
     "gc-flow-card",
     "gc-flow-row-open",

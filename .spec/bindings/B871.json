@@ -6,13 +6,13 @@
   "id": "B871",
   "kind": "method",
   "language": "python",
-  "line_end": 298,
-  "line_start": 286,
+  "line_end": 304,
+  "line_start": 292,
   "path": "src/groundcontrol/storage/repository.py",
   "qualified_name": "groundcontrol.storage.repository.SpecRepository.write_text",
   "signature_hash": "4221dc84792e7039927775d3850201ca7a5ba274b8709bbfa5ab692afe5234ba",
   "source_hash": "a1fa5dd48d92dfdceb8cfef37163556f2bdf2809baa7052ede0c5d728395cbb3",
   "spec_id": "S036",
   "status": "resolved",
-  "updated_at": "2026-12-31T11:36:00.775372Z"
+  "updated_at": "2026-12-31T11:55:50.503326Z"
 }

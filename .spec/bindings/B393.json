@@ -6,13 +6,13 @@
   "id": "B393",
   "kind": "function",
   "language": "python",
-  "line_end": 43,
-  "line_start": 37,
+  "line_end": 44,
+  "line_start": 38,
   "path": "src/groundcontrol/services/skill_library.py",
   "qualified_name": "groundcontrol.services.skill_library.description_problem",
   "signature_hash": "d0cd8ea5802b07be8e6ab412aee152849dae528a2c890174a2a5039155659e9f",
   "source_hash": "ee2e1a01428645bfe3aaafde667a1892da9bd85173b11dabcc86e2c229958fb2",
   "spec_id": "S063",
   "status": "resolved",
-  "updated_at": "2026-12-29T11:03:04.290251Z"
+  "updated_at": "2026-12-31T11:55:50.295576Z"
 }

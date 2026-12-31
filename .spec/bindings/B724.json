@@ -6,13 +6,13 @@
   "id": "B724",
   "kind": "values",
   "language": "python",
-  "line_end": 52,
-  "line_start": 35,
+  "line_end": 54,
+  "line_start": 37,
   "path": "src/groundcontrol/services/wiki.py",
   "qualified_name": "groundcontrol.services.wiki:values",
   "signature_hash": "e4785acd55c6ac5a9f9fe85ba8fa06dbeeaafb1b2d8599ea0171db5286fe32fa",
   "source_hash": "cf04fe39da4f3787535fa6118ad112b93ef6e7e22524fd7262eb0b9351c506b5",
   "spec_id": "S011",
   "status": "resolved",
-  "updated_at": "2026-12-31T11:34:53.460201Z"
+  "updated_at": "2026-12-31T11:55:50.400422Z"
 }

@@ -1,5 +1,5 @@
 {
-  "ast_hash": "b0db474b5917e7026de92e099fb52faea93faf7d51b7339b25fd792832bb26f4",
+  "ast_hash": "f697ccfe3cea520e3ee38f8e87356bfecdce982f866e5fdcdab9456b83a4e5a4",
   "candidates": [],
   "coverage": "direct",
   "dependency_mode": "conservative",
@@ -11,8 +11,8 @@
   "path": "src/groundcontrol/dashboard/pages/overview_flows.py",
   "qualified_name": "groundcontrol.dashboard.pages.overview_flows.render_flows_overview",
   "signature_hash": "56ba7f9523be10a7986da347d4829bc123e03bec6551855627ba0dfd4d7c0cc6",
-  "source_hash": "0e865a12edc21db14670850b407619d57c40590fddc9454ef73478bd353c8da3",
+  "source_hash": "02c8b422c5ad1982365f351558ec8c4a00921675fa4bfd8718fbca8599c209c8",
   "spec_id": "S054",
   "status": "resolved",
-  "updated_at": "2026-12-29T14:42:51.188466Z"
+  "updated_at": "2026-12-31T11:55:49.844145Z"
 }
