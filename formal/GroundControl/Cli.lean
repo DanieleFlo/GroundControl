@@ -378,7 +378,7 @@ def evaluateBindingRemove (policy : PolicyMode) : BindingRemoveDecision :=
        `approval_required` specs behind HITL approval, and allows direct removal only when
        effective policy is unprotected (`mutable` or `inherit`).
 
-[S029 R01] «SHALL validate that the declared Lean 4 theorem exists in the target file»
+[S029 R01] «SHALL accept only the full name of a theorem that the Lean files contain»
 [S029 R02] «queue HITL approval (exit code 3) for approval_required specs, and reject removal on
 immutable specs» -/
 theorem formal_create_and_binding_remove_policy_soundness

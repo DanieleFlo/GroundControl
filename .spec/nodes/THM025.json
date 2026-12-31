@@ -1,9 +1,28 @@
 {
   "created_at": "2026-12-14T16:42:42.737909Z",
-  "history": [],
+  "history": [
+    {
+      "approval_id": "APR-142",
+      "note": "",
+      "payload": {
+        "module": "GroundControl.Cli",
+        "path": "formal/GroundControl/Cli.lean",
+        "statement": "theorem workflow_tasks_listing_read_only (lockSnap : String) : lockSnapshotAfter = lockSnap"
+      },
+      "policy": {
+        "mode": "inherit",
+        "reason": ""
+      },
+      "revision": 1,
+      "status": "active",
+      "timestamp": "2026-12-31T08:24:19.324244Z",
+      "title": "Workflow Tasks Listing Read-Only Theorem"
+    }
+  ],
   "id": "THM025",
   "kind": "theorem",
   "payload": {
+    "lean_theorem": "GroundControl.Cli.workflow_tasks_listing_read_only",
     "module": "GroundControl.Cli",
     "path": "formal/GroundControl/Cli.lean",
     "statement": "theorem workflow_tasks_listing_read_only (lockSnap : String) : lockSnapshotAfter = lockSnap"
@@ -13,10 +32,10 @@
     "reason": ""
   },
   "provenance": "agent",
-  "revision": 1,
+  "revision": 2,
   "schema_version": 1,
   "scope": "",
   "status": "active",
   "title": "Workflow Tasks Listing Read-Only Theorem",
-  "updated_at": "2026-12-14T16:42:42.737917Z"
+  "updated_at": "2026-12-31T08:24:19.324274Z"
 }

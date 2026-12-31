@@ -387,8 +387,8 @@ def reports (word : String) (tokens : List LeanToken) : Bool :=
 /-- `THM089` (`S068`): a comment never changes what is reported, whatever it contains, while
     the same word in code is always reported.
 
-[S068 R03] «SHALL ignore comments and plain string text when it searches formal files for sorry
-and axiom» -/
+[S068 R03] «SHALL ignore comments and plain string text when it searches formal files for sorry,
+admit, native_decide and axiom» -/
 theorem lean_scan_ignores_only_comments
     (word content : String) (before after : List LeanToken) :
     reports word (before ++ .ignored content :: after) = reports word (before ++ after) ∧
