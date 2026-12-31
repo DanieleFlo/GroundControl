@@ -182,11 +182,15 @@ class BindingService:
         return self._resolvers.get(Path(rel_path).suffix.lower(), self._text_resolver)
 
     def _discover(self, source: str, rel_path: str) -> list[dict[str, Any]]:
-        """List the symbols of a file. Many bindings share one, so the last one is kept."""
+        """List the symbols of a file. Many bindings share one, so the last one is kept.
+
+        Of every file the list without content is kept too, until the text of the file changes.
+        """
         last = self._last_discovery
         if last is None or last[:2] != (rel_path, source):
             last = (rel_path, source, self._resolver_for(rel_path).discover(source, rel_path))
             self._last_discovery = last
+            self._listed[rel_path] = (source, [{k: v for k, v in s.items() if k not in _CONTENT} for s in last[2]])
         return last[2]
 
     def _readable_file(self, rel_path: str) -> Path | None:
@@ -234,9 +238,8 @@ class BindingService:
             source = _source_text(target, self.repo.file_bytes(target))
             known = self._listed.get(rel_path)
             if known is None or known[0] != source:
-                symbols = self._discover(source, rel_path)
-                known = (source, [{k: v for k, v in s.items() if k not in _CONTENT} for s in symbols])
-                self._listed[rel_path] = known
+                self._discover(source, rel_path)
+                known = self._listed[rel_path]
             return known[1]
         except (OSError, SyntaxError, ValueError):
             return []

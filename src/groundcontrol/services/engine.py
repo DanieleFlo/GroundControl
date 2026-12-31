@@ -1206,7 +1206,8 @@ class GroundControlEngine:
         new_bindings: list[str] = []
         removed_bindings: list[str] = []
 
-        for bid, b in bindings.items():
+        # Bindings of the same file follow each other, so that each file is parsed once.
+        for bid, b in sorted(bindings.items(), key=lambda item: item[1].path):
             prev = lock.entries.get(bid)
             if prev is None:
                 new_bindings.append(bid)
@@ -1239,7 +1240,7 @@ class GroundControlEngine:
             "in_sync": bool(lock.verified_run and lock.verified_snapshot == current_snap
                             and lock.verification_digest == self.repo.verification_digest()),
             "changed_specs": changed_specs,
-            "changed_bindings": changed_bindings,
+            "changed_bindings": sorted(changed_bindings, key=lambda change: change["binding_id"]),
             "new_bindings": sorted(new_bindings),
             "removed_bindings": sorted(removed_bindings),
         }
@@ -1301,9 +1302,10 @@ class GroundControlEngine:
         ]
         broken_edges = [e.id for e in edges if e.source not in nodes or e.target not in nodes]
         cycles = self.graph.detect_hierarchy_cycles()
+        # Bindings of the same file follow each other, so that each file is parsed once.
         missing_bindings = [
             b.id
-            for b in bindings
+            for b in sorted(bindings, key=lambda b: b.path)
             if self.bindings.resolve_binding(b).status != BindingStatus.resolved
         ]
         stale_approvals = [
@@ -1589,9 +1591,13 @@ class GroundControlEngine:
 
     def bootstrap(self) -> dict[str, Any]:
         """Single-call agent startup brief combining guide, status, coverage, and actionable next steps (S008)."""
+        with self.repo.one_reading():
+            return self._bootstrap()
+
+    def _bootstrap(self) -> dict[str, Any]:
         g = self.guide()
         st = self.status()
-        cov = self.coverage_report()
+        cov = self._coverage_report(st)
         next_actions: list[str] = []
         if not g["active_todos"]:
             next_actions.append("spec todo list --state new --state planned")

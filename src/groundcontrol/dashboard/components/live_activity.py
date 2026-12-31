@@ -6,7 +6,7 @@ from typing import Any
 
 from nicegui import run, ui
 
-from groundcontrol.config.activity import EVENT_LOOKS, EventGroup, EventType
+from groundcontrol.config.activity import EVENT_LOOKS, EventType
 from groundcontrol.dashboard.components.setting_rows import store_preference
 from groundcontrol.dashboard.state import get_context
 from groundcontrol.services.activity import SIGN_OF_LIFE_SECONDS
@@ -21,50 +21,39 @@ class _LiveActivity(
     """List of events that keeps its place while new ones arrive."""
 
 
-def _create_list() -> _LiveActivity:
-    box = _LiveActivity().classes("gc-activity-host")
-    box.props["looks"] = {kind.value: look._asdict() for kind, look in EVENT_LOOKS.items()}
-    return box
+def render_live_activity(live, *, whole_page: bool = False) -> None:
+    """Render the list with the menu that chooses its types, as the box of Overview or as a whole page.
 
-
-def render_activity_box(live) -> None:
-    """Render the box of Overview, with one button for each group of types."""
-    with ui.card().classes("gc-card p-4 w-full"):
-        box = _create_list()
-        box.props["groups"] = [name.value for name in EventGroup]
-    _connect(live, box, lambda shown: {"group": shown} if shown in ("", *EventGroup) else None)
-
-
-def render_activity_log(live) -> None:
-    """Render the list as tall as the window, with a menu whose choice of types is stored at once."""
-    hidden = get_context().engine().get_ui_preferences().activity_hidden_types
-    with ui.card().classes("gc-card gc-activity-log p-4 w-full"):
-        box = _create_list()
-        box.props["stored"] = hidden
+    Both share one stored choice. The list gets new events after each shared check that finds some.
+    """
+    with ui.card().classes("gc-card p-4 w-full" + (" gc-activity-log" if whole_page else "")):
+        box = _LiveActivity().classes("gc-activity-host")
+        box.props["looks"] = {kind.value: look._asdict() for kind, look in EVENT_LOOKS.items()}
+        box.props["stored"] = get_context().engine().get_ui_preferences().activity_hidden_types
+        box.props["whole-page"] = whole_page
 
     def store(event) -> None:
         asked = [kind.value for kind in EventType if kind in event.args["hidden"]]
         store_preference("activity_hidden_types", asked, lambda kept: box.run_method("restore", kept))
 
     box.on("choose", store)
-    _connect(live, box, lambda shown: {"hidden": shown.split(",")})
+    _connect(live, box)
 
 
-def _connect(live, box: _LiveActivity, read_filter) -> None:
-    """Send the events that the list asks for, and the new ones after each shared check that finds some.
+def _connect(live, box: _LiveActivity) -> None:
+    """Send the events that the list asks for, and the new ones.
 
-    The list names its filter with a text and gets it back with the answer, so that it can drop a late one.
-    `read_filter` turns that text into the arguments of the feed, or into None when it is not valid.
+    The list names the types it leaves out and gets them back with the answer, so that it can drop a late one.
     """
     feed = get_context().activity
     client = ui.context.client
-    shown = ""
+    hidden = ""
     running = False
 
     async def send(method: str, **place: Any) -> None:
         nonlocal running
-        asked = shown
-        page = await run.io_bound(read_page, feed, **read_filter(asked), **place)
+        asked = hidden
+        page = await run.io_bound(read_page, feed, hidden=asked.split(","), **place)
         if client.is_deleted:
             return
         if method != "append":
@@ -72,11 +61,8 @@ def _connect(live, box: _LiveActivity, read_filter) -> None:
         box.run_method(method, asked, page)
 
     async def load(event) -> None:
-        nonlocal shown
-        asked = str(event.args.get("filter", ""))
-        if read_filter(asked) is None:
-            return
-        shown = asked
+        nonlocal hidden
+        hidden = str(event.args.get("hidden", ""))
         before = event.args.get("before")
         if before:
             await send("append", before=(str(before[0]), str(before[1])))

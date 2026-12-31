@@ -677,7 +677,12 @@ class ProjectFlowService:
 
         `preview_ids` limits the costly preview rendering to those flows; None renders them all.
         """
-        fav_set = set(favorite_ids)
+        with self.repo.one_reading():
+            return self._flow_summaries(set(favorite_ids), sort_mode, preview_ids)
+
+    def _flow_summaries(
+        self, fav_set: set[str], sort_mode: str, preview_ids: set[str] | None
+    ) -> list[dict[str, Any]]:
         state = self._current_graph_state()
         spec_map, spec_edges, _, _ = state
         items: list[dict[str, Any]] = []

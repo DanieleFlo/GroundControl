@@ -23,8 +23,8 @@ from __future__ import annotations
 import math
 from collections import Counter, deque
 from dataclasses import dataclass
+from html import escape  # `xml.sax.saxutils` would load the web client at every command.
 from typing import Any
-from xml.sax.saxutils import escape as xml_escape
 
 from groundcontrol.ir.flows import FlowDiffStatus, FlowEdge, FlowNode, FlowPresence, FlowSyncStatus
 from groundcontrol.ir.models import EdgeType, NodeKind, SpecEdge, SpecNode
@@ -818,7 +818,7 @@ def render_flow_preview_svg(
 
     svg_parts: list[str] = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" '
-        f'role="img" aria-label="{xml_escape(flow_title)} preview" '
+        f'role="img" aria-label="{escape(flow_title)} preview" '
         f'class="gc-flow-preview-svg">',
         f'<rect x="1" y="1" width="{w - 2}" height="{h - 2}" rx="8" '
         f'fill="var(--gc-surface-subtle)" stroke="{accent}" stroke-width="1.2" stroke-opacity="0.35"/>',
@@ -858,7 +858,7 @@ def render_flow_preview_svg(
                 f'width="{bw:.1f}" height="{bh:.1f}" rx="{rx:.1f}" '
                 f'fill="{fill}" stroke="{stroke}" stroke-width="1.35"{dash}/>'
             )
-        short = xml_escape(str(node.get("label", ""))[:10])
+        short = escape(str(node.get("label", ""))[:10])
         svg_parts.append(
             f'<text x="{cx:.1f}" y="{cy + 2.4:.1f}" text-anchor="middle" '
             f'font-size="6.2" font-weight="600" font-family="ui-sans-serif, system-ui, sans-serif" '

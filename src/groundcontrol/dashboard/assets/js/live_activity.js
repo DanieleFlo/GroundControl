@@ -11,17 +11,17 @@ export default {
   props: {
     /* Label, icon, tone and group of each type. */
     looks: { type: Object, required: true },
-    /* The buttons of Overview: one filter for each group of types. */
-    groups: { type: Array, default: () => [] },
-    /* The types that the user left out. Only the Activity Log page has them, and a menu to change them. */
-    stored: { type: Array, default: null },
+    /* The types that the user left out. */
+    stored: { type: Array, required: true },
+    /* The Activity Log page has a title of its own; the box of Overview shows one and links to that page. */
+    wholePage: Boolean,
   },
-  template: `<section class="gc-activity" :aria-label="stored ? 'Activity Log' : 'Live Activity'">
+  template: `<section class="gc-activity" :aria-label="wholePage ? 'Activity Log' : 'Live Activity'">
     <div class="gc-activity-bar">
-      <span v-if="!stored" class="gc-activity-heading">Live Activity
+      <span v-if="!wholePage" class="gc-activity-heading">Live Activity
         <a class="gc-preview-link" href="/activity" aria-label="Open Activity Log" title="Open Activity Log"
           ><span class="material-icons" aria-hidden="true">arrow_forward</span></a></span>
-      <details v-else ref="menu" class="gc-activity-menu" @keydown.esc="closeMenu" @focusout="leaveMenu">
+      <details ref="menu" class="gc-activity-menu" @keydown.esc="closeMenu" @focusout="leaveMenu">
         <summary><span class="material-icons" aria-hidden="true">filter_list</span><span class="sr-only">Show </span>{{menuLabel}}<span class="material-icons gc-activity-arrow" aria-hidden="true">expand_more</span></summary>
         <div class="gc-activity-choices" role="group" aria-label="Types of event to show">
           <label class="gc-activity-all"><input type="checkbox" :checked="!hidden.length"
@@ -35,16 +35,12 @@ export default {
       </span>
       <action-button :kind="paused ? 'resume' : 'pause'" @click="togglePause"/>
     </div>
-    <div v-if="!stored" class="gc-activity-filters" role="group" aria-label="Show">
-      <button v-for="name in ['', ...groups]" :key="name" type="button" class="gc-activity-filter" :aria-pressed="filter === name"
-        @click="choose(name)">{{name || "All"}}</button>
-    </div>
     <div class="gc-activity-pane">
       <action-button v-if="waiting.length" kind="view" class="gc-activity-new" :label="newLabel" @click="showNew"/>
       <div ref="list" class="gc-activity-list" tabindex="0" role="region" aria-label="Events" :aria-busy="loading"
         @scroll.passive="scrolled">
         <p v-if="failed" role="alert" class="gc-activity-note">Could not load the activity.
-          <action-button kind="retry" @click="retry"/></p>
+          <action-button kind="retry" @click="reload"/></p>
         <p v-else-if="loading && !events.length" role="status" class="gc-activity-note">Loading…</p>
         <p v-else-if="!events.length" class="gc-activity-note">{{emptyText}}</p>
         <ol>
@@ -66,11 +62,14 @@ export default {
   </section>`,
   data() {
     /* `waiting` holds what arrived while the user was reading or had paused. */
-    // `filter` is the name of a group on Overview, and the types left out on the Activity Log page.
-    const hidden = (this.stored || []).filter((type) => this.looks[type]);
-    return { events: [], waiting: [], more: false, unread: false, paused: false, hidden, filter: hidden.join(), loading: true, failed: false };
+    const hidden = this.stored.filter((type) => this.looks[type]);
+    return { events: [], waiting: [], more: false, unread: false, paused: false, hidden, loading: true, failed: false };
   },
   computed: {
+    /* Goes with each request, so that a late answer to an earlier choice is dropped. */
+    filter() {
+      return this.hidden.join();
+    },
     types() {
       return Object.keys(this.looks);
     },
@@ -79,9 +78,8 @@ export default {
       return this.hidden.length ? `${shown} of ${this.types.length} types` : "All types";
     },
     emptyText() {
-      if (this.stored && this.hidden.length === this.types.length) return "No type is checked. Choose what to show in the menu above.";
-      if (!this.filter) return "Nothing has happened yet.";
-      return this.stored ? "No events of the checked types yet." : "No events of this type yet.";
+      if (this.hidden.length === this.types.length) return "No type is checked. Choose what to show in the menu above.";
+      return this.hidden.length ? "No events of the checked types yet." : "Nothing has happened yet.";
     },
     newLabel() {
       return `${this.waiting.length}${this.unread ? "+" : ""} new ${this.waiting.length === 1 ? "event" : "events"}`;
@@ -98,7 +96,7 @@ export default {
     },
   },
   mounted() {
-    this.$emit("load", { filter: this.filter });
+    this.$emit("load", { hidden: this.filter });
     document.addEventListener("pointerdown", this.leaveMenuByPointer);
   },
   unmounted() {
@@ -136,7 +134,7 @@ export default {
     /* Also shows the stored choice again when a new one could not be stored. */
     restore(types) {
       this.hidden = types;
-      this.choose(types.join());
+      this.reload();
     },
     closeMenu() {
       this.$refs.menu.open = false;
@@ -148,12 +146,9 @@ export default {
     leaveMenuByPointer(event) {
       if (this.$refs.menu && !this.$refs.menu.contains(event.target)) this.$refs.menu.open = false;
     },
-    choose(filter) {
-      Object.assign(this, { filter, events: [], waiting: [], unread: false, loading: true, failed: false });
-      this.$emit("load", { filter });
-    },
-    retry() {
-      this.choose(this.filter);
+    reload() {
+      Object.assign(this, { events: [], waiting: [], unread: false, loading: true, failed: false });
+      this.$emit("load", { hidden: this.filter });
     },
     togglePause() {
       this.paused = !this.paused;
@@ -162,7 +157,7 @@ export default {
     showNew() {
       this.paused = false;
       this.$refs.list.scrollTop = 0;
-      this.$emit("load", { filter: this.filter });
+      this.$emit("load", { hidden: this.filter });
     },
     scrolled() {
       const list = this.$refs.list;
@@ -170,7 +165,7 @@ export default {
       if (this.loading || this.failed || !this.more || !nearEnd(list)) return;
       this.loading = true;
       const last = this.events.at(-1);
-      this.$emit("load", { filter: this.filter, before: [last.at, last.id] });
+      this.$emit("load", { hidden: this.filter, before: [last.at, last.id] });
     },
     /* The first page of a filter, or the current one again. */
     replace(filter, page) {
