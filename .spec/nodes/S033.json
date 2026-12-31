@@ -1,6 +1,48 @@
 {
   "created_at": "2026-12-15T11:41:18.836653Z",
-  "history": [],
+  "history": [
+    {
+      "approval_id": "APR-139",
+      "note": "",
+      "payload": {
+        "acceptance_criteria": [],
+        "assumptions": [],
+        "constraints": [],
+        "intent": "Batch graph policy resolution and reuse per-request status and coverage. Move slow read-only work off the NiceGUI event loop, and verify delayed routes with a real browser heartbeat test.",
+        "notes": {
+          "category": "ui",
+          "problem": "On this repository overview takes several seconds. Adding two seconds to each status call during a read-only browser check triggered the reconnect banner. The normal route loaded successfully.",
+          "source_approval": "APR-022"
+        },
+        "out_of_scope": [],
+        "requirements": [
+          {
+            "id": "R01",
+            "pattern": "ubiquitous",
+            "statement": "The system SHALL batch graph policy resolution and reuse per-request status and coverage. Move slow read-only work off the NiceGUI event loop, and verify delayed routes with a real browser heartbeat test.."
+          }
+        ],
+        "scenarios": [
+          {
+            "and_also": [],
+            "given": "On this repository overview takes several seconds. Adding two seconds to each status call during a read-only browser check triggered the reconnect banner. The normal route loaded successfully.",
+            "name": "Approved proposal: Keep dashboard connections responsive during slow overview reads",
+            "then": "Batch graph policy resolution and reuse per-request status and coverage. Move slow read-only work off the NiceGUI event loop, and verify delayed routes with a real browser heartbeat test.",
+            "when": "the behavior described by 'Keep dashboard connections responsive during slow overview reads' is executed"
+          }
+        ],
+        "spec_schema": "sdd-v1"
+      },
+      "policy": {
+        "mode": "mutable",
+        "reason": ""
+      },
+      "revision": 1,
+      "status": "active",
+      "timestamp": "2026-12-31T09:08:40.257713Z",
+      "title": "Keep dashboard connections responsive during slow overview reads"
+    }
+  ],
   "id": "S033",
   "kind": "spec",
   "payload": {
@@ -18,16 +60,54 @@
       {
         "id": "R01",
         "pattern": "ubiquitous",
-        "statement": "The system SHALL batch graph policy resolution and reuse per-request status and coverage. Move slow read-only work off the NiceGUI event loop, and verify delayed routes with a real browser heartbeat test.."
+        "statement": "The system SHALL batch graph policy resolution and reuse per-request status and coverage: one status or overview MUST compute the snapshot once."
+      },
+      {
+        "id": "R02",
+        "pattern": "ubiquitous",
+        "statement": "The dashboard SHALL compute status, coverage, overview and complexity reports outside the NiceGUI event loop, for the first load of a page and for a live refresh, so that other requests are answered meanwhile."
+      },
+      {
+        "id": "R03",
+        "pattern": "state_driven",
+        "statement": "WHILE the state token of the project is unchanged, the dashboard SHALL reuse a computed report. A report MUST NOT be reused after any change that the token covers, whoever made it, and changes that a caller makes to a returned report MUST NOT reach other callers."
+      },
+      {
+        "id": "R04",
+        "pattern": "event_driven",
+        "statement": "WHEN several requests need the same report at the same time, the dashboard SHALL compute it once. IF the computation fails, THEN every waiting request SHALL receive the error and the next request SHALL compute it again."
+      },
+      {
+        "id": "R05",
+        "pattern": "ubiquitous",
+        "statement": "All open tabs SHALL share one periodic check for changes, made outside the event loop. A failed check SHALL be tried again at the next interval."
       }
     ],
     "scenarios": [
       {
+        "and_also": [
+          "The page shows its skeleton, then its content."
+        ],
+        "given": "a dashboard whose status takes two seconds",
+        "name": "A slow report does not stop other tabs",
+        "then": "requests of other tabs are answered during those two seconds",
+        "when": "one tab opens a page"
+      },
+      {
+        "and_also": [
+          "Without a change the report is not computed again."
+        ],
+        "given": "a report that was already computed",
+        "name": "A change is never hidden by a kept report",
+        "then": "the next request computes the report again",
+        "when": "a specification, source, test, document or Todo changes"
+      },
+      {
         "and_also": [],
-        "given": "On this repository overview takes several seconds. Adding two seconds to each status call during a read-only browser check triggered the reconnect banner. The normal route loaded successfully.",
-        "name": "Approved proposal: Keep dashboard connections responsive during slow overview reads",
-        "then": "Batch graph policy resolution and reuse per-request status and coverage. Move slow read-only work off the NiceGUI event loop, and verify delayed routes with a real browser heartbeat test.",
-        "when": "the behavior described by 'Keep dashboard connections responsive during slow overview reads' is executed"
+        "given": "five open tabs",
+        "name": "Several tabs share one check",
+        "then": "the project files are checked once",
+        "when": "one interval passes without changes"
       }
     ],
     "spec_schema": "sdd-v1"
@@ -37,10 +117,10 @@
     "reason": ""
   },
   "provenance": "approval:APR-022",
-  "revision": 1,
+  "revision": 2,
   "schema_version": 1,
   "scope": "groundcontrol.ui",
   "status": "active",
   "title": "Keep dashboard connections responsive during slow overview reads",
-  "updated_at": "2026-12-15T11:41:18.836660Z"
+  "updated_at": "2026-12-31T09:08:40.257723Z"
 }

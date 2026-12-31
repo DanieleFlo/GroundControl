@@ -5,14 +5,16 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any
 
-from nicegui import ui
+from nicegui import run, ui
 
 from groundcontrol.config.conventions import ActionKind
 from groundcontrol.dashboard.actions import action_button
 from groundcontrol.dashboard.layout import (
     app_shell,
+    loaded_data,
     loading_page,
     preview_heading,
+    reload_with,
     render_pagination_bar,
     status_badge,
 )
@@ -41,11 +43,17 @@ _PATTERN_PLACEHOLDERS = {
 }
 
 
+def _load_exclusions() -> dict[str, Any]:
+    ctx = get_context()
+    return {"rules": ctx.engine().list_exclusions(), "preview": ctx.reports.get("exclusions")}
+
+
 def register_exclusions_page() -> None:
     @ui.page("/exclusions")
-    @loading_page
+    @loading_page(load=_load_exclusions)
     def exclusions_page() -> None:
         ctx = get_context()
+        data = loaded_data()
         state: dict[str, Any] = {
             "rule_search": "",
             "rule_kind": "all",
@@ -103,14 +111,15 @@ def register_exclusions_page() -> None:
 
                 kind_sel.on_value_change(lambda _: update_placeholder())
 
-                def do_preview_candidate() -> None:
+                async def do_preview_candidate() -> None:
                     candidate_preview_box.clear()
                     pat = (pattern_in.value or "").strip()
                     if not pat:
                         ui.notify("Enter a pattern to preview its impact.", type="warning")
                         return
                     try:
-                        res = ctx.engine().preview_exclusions(
+                        res = await run.io_bound(
+                            ctx.engine().preview_exclusions,
                             kind=ExclusionKind(str(kind_sel.value)),
                             pattern=pat,
                             applies_to=ExclusionScope(str(scope_sel.value)),
@@ -131,7 +140,7 @@ def register_exclusions_page() -> None:
                                     f"• Symbol: {s['qualified_name']} ({s['path']}:L{s['line_start']})"
                                 ).classes("text-xs font-mono gc-muted")
 
-                def do_add_rule() -> None:
+                async def do_add_rule() -> None:
                     if ctx.read_only:
                         ui.notify("Disabled in --read-only mode.", type="warning")
                         return
@@ -152,7 +161,7 @@ def register_exclusions_page() -> None:
                     pattern_in.set_value("")
                     reason_in.set_value("")
                     candidate_preview_box.clear()
-                    redraw_all()
+                    await refresh()
 
                 with ui.row().classes("items-center justify-end gap-2 w-full mt-2"):
                     action_button(ActionKind.preview, do_preview_candidate, label="Preview Impact")
@@ -208,18 +217,16 @@ def register_exclusions_page() -> None:
                         ).classes("w-full text-xs")
                     inline_box = ui.column().classes("w-full gap-2 gc-scroll-pane")
 
-            def change_rule(change: Callable[[], object], done: str) -> None:
+            async def change_rule(change: Callable[[], object], done: str) -> None:
                 try:
                     change()
                     ui.notify(done, type="info")
                 except ValueError as exc:
                     ui.notify(str(exc), type="negative")
-                redraw_all()
+                await refresh()
 
             def redraw_all() -> None:
-                eng = ctx.engine()
-                rules = eng.list_exclusions()
-                preview = eng.preview_exclusions()
+                rules, preview = data["rules"], data["preview"]
                 summary = preview["summary"]
                 counts = preview["rule_match_counts"]
 
@@ -310,16 +317,16 @@ def register_exclusions_page() -> None:
                                             f"Matches: {mc['files']} file(s), {mc['symbols']} symbol(s)"
                                         ).classes("text-[11px] font-mono gc-muted")
                                     with ui.row().classes("items-center gap-1"):
-                                        def _toggle(rid: str = rule.id, nxt: bool = not rule.enabled) -> None:
-                                            change_rule(
+                                        async def _toggle(rid: str = rule.id, nxt: bool = not rule.enabled) -> None:
+                                            await change_rule(
                                                 lambda: ctx.engine().toggle_exclusion(
                                                     rid, enabled=nxt, actor="human", bypass_approval=True
                                                 ),
                                                 f"{'Enabled' if nxt else 'Disabled'} {rid}.",
                                             )
 
-                                        def _delete(rid: str = rule.id) -> None:
-                                            change_rule(
+                                        async def _delete(rid: str = rule.id) -> None:
+                                            await change_rule(
                                                 lambda: ctx.engine().remove_exclusion(
                                                     rid, actor="human", bypass_approval=True
                                                 ),
@@ -468,5 +475,12 @@ def register_exclusions_page() -> None:
                     redraw_all(),
                 )
             )
+
+            def show(fresh: dict[str, Any]) -> None:
+                nonlocal data
+                data = fresh
+                redraw_all()
+
+            refresh = reload_with(_load_exclusions, show)
             redraw_all()
-            live.on_change(redraw_all)
+            live.on_change(refresh)

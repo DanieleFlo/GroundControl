@@ -2,25 +2,36 @@
 
 from __future__ import annotations
 
-from nicegui import run, ui
+from nicegui import ui
 
 from groundcontrol.config.conventions import ActionKind
 from groundcontrol.dashboard.actions import action_button
-from groundcontrol.dashboard.layout import app_shell, loading_page, preview_heading, status_badge
+from groundcontrol.dashboard.layout import (
+    app_shell,
+    loaded_data,
+    loading_page,
+    preview_heading,
+    reload_with,
+    status_badge,
+)
 from groundcontrol.dashboard.pages.overview_flows import render_flows_overview
 from groundcontrol.dashboard.pages.overview_history import render_verification_history
 from groundcontrol.dashboard.pages.overview_todos import render_todo_feed
 from groundcontrol.dashboard.state import get_context
 
 
+def _load_overview() -> tuple[dict, dict]:
+    reports = get_context().reports
+    return reports.get("overview"), reports.get("complexity")
+
+
 def register_overview_page() -> None:
 
     @ui.page("/")
-    @loading_page
+    @loading_page(load=_load_overview)
     def overview_page() -> None:
 
         ctx = get_context()
-        client = ui.context.client
 
         with app_shell("/", "Overview") as live:
             with ui.row().classes("items-center justify-between w-full"):
@@ -210,20 +221,5 @@ def register_overview_page() -> None:
                 with history_box:
                     render_verification_history(runs)
 
-            async def refresh() -> None:
-
-                eng = ctx.engine()
-
-                overview = await run.io_bound(lambda: eng.overview(include_grounding=True))
-
-                complexity = await run.io_bound(eng.complexity_report)
-
-                if not client.is_deleted:
-                    redraw(overview, complexity)
-
-            redraw(
-                ui.context.client.storage.pop("gc_overview"),
-                ui.context.client.storage.pop("gc_complexity"),
-            )
-
-            live.on_change(refresh)
+            redraw(*loaded_data())
+            live.on_change(reload_with(_load_overview, lambda data: redraw(*data)))

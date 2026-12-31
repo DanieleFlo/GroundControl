@@ -6,13 +6,13 @@
   "id": "B664",
   "kind": "values",
   "language": "python",
-  "line_end": 41,
-  "line_start": 22,
+  "line_end": 43,
+  "line_start": 24,
   "path": "src/groundcontrol/dashboard/pages/exclusions.py",
   "qualified_name": "groundcontrol.dashboard.pages.exclusions:values",
   "signature_hash": "71fbd32f7f7c7ecc80f68df45ce97db54ab40a9d07697b786877a08ca1cd0e53",
   "source_hash": "aa684e561fa91377010d0076e821229d8ff467977cfdfa819e97fa6bfeefb521",
   "spec_id": "S026",
   "status": "resolved",
-  "updated_at": "2026-12-30T19:20:19.161687Z"
+  "updated_at": "2026-12-31T09:34:06.796199Z"
 }

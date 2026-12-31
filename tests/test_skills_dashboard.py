@@ -13,6 +13,7 @@ from groundcontrol.dashboard import app as dash_app
 from groundcontrol.dashboard.state import configure_context
 from groundcontrol.services.engine import GroundControlEngine
 from groundcontrol.services.skill_library import compose_skill
+from tests.dashboard_tick import tick
 
 BUNDLED = "groundcontrol-todos"
 
@@ -47,12 +48,6 @@ def _browse(engine, scenario, *, read_only=False):
             await scenario(user)
 
     asyncio.run(run())
-
-
-def _tick(user):
-    with user.client:
-        for timer in list(user.find(ui.timer).elements):
-            timer.callback()
 
 
 def _newest(user, kind, matches):
@@ -181,7 +176,7 @@ def test_edit_survives_live_changes_and_detects_conflicts(engine):
         await user.should_see("Edit notes")
         _set(user, "SKILL.md", compose_skill("notes", "Typed", "Body"))
         path.write_text(compose_skill("notes", "Changed elsewhere", "Body"), encoding="utf-8", newline="\n")
-        _tick(user)
+        await tick(user)
         await user.should_see("Changed elsewhere")
         _press(user, "Save")
         assert "changed on disk" in user.notify.messages[-1]
@@ -289,7 +284,7 @@ def test_problems_links_and_outdated_agents_md(engine, monkeypatch):
         await user.should_see("AGENTS.md does not list the current skills.")
         await user.should_see("must start with frontmatter")
         engine.wiki.compile_agents_md()
-        _tick(user)
+        await tick(user)
         await user.should_not_see("AGENTS.md does not list the current skills.")
         monkeypatch.setattr(type(engine.skill_library), "_linked", lambda self, folder: True)
         await user.open("/skills/agents/draft")

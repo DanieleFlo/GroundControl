@@ -1,75 +1,99 @@
 {
   "answers": [
     {
+      "earlier_note": "",
+      "earlier_verdict": null,
       "neighbor_hash": "b044fbe456bab726816e504b45ec7284c8ee4828ad3709af1eabc41a9340d836",
       "neighbor_id": "S015",
-      "note": "S033 rules keeping slow reads away from the event loop; S015 rules which layer may hold rules and storage access. No requirement of one changes the other.",
+      "note": "S015 keeps rules in the service layer and adapters away from the repository. The kept reports live in a service and pages reach them through the engine, so S015 is respected.",
       "verdict": "distinct"
     },
     {
+      "earlier_note": "",
+      "earlier_verdict": null,
       "neighbor_hash": "075e7dd0a24c398de234ad84a55b11b36db22fd20ac275cb5a1ec96b5183ee81",
       "neighbor_id": "S021",
-      "note": "S033 rules keeping slow reads away from the event loop; S021 rules where personal preferences are kept. No requirement of one changes the other.",
+      "note": "S021 rules where personal preferences are kept. Preferences are small and are not among the kept reports.",
       "verdict": "distinct"
     },
     {
+      "earlier_note": "",
+      "earlier_verdict": null,
       "neighbor_hash": "7351c1a2b89ad8425b5517b3ea1f705c9a8512e8c654709c0ab9a8b181ec3c52",
       "neighbor_id": "S011",
-      "note": "S033 rules keeping slow reads away from the event loop; S011 rules how the wiki is written, compiled and read. No requirement of one changes the other.",
+      "note": "S011 rules the wiki. The count of stale pages is only one figure of the status and is computed as before.",
       "verdict": "distinct"
     },
     {
-      "neighbor_hash": "b3dccb3fd3a9290f66a3f7e4869f8ac80116968d407adcf3d8bea46c7786b108",
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "ed1215ab08ecca061efe702574d2ce5f7601818bc31889b9c16e39e4065c8591",
       "neighbor_id": "S044",
-      "note": "S033 rules keeping slow reads away from the event loop; S044 rules Todos, their plans, media and pages. No requirement of one changes the other.",
+      "note": "S044 asks for live refresh of Todos and for completion after a verified run. The state token covers the Todo files, so a change there still makes a new report.",
       "verdict": "distinct"
     },
     {
+      "earlier_note": "",
+      "earlier_verdict": null,
       "neighbor_hash": "4fd031739e14785b81bbb0a45a28f0bd7edc3d9de77e0c986a391bc0bb539fe9",
       "neighbor_id": "S003",
-      "note": "S033 rules keeping slow reads away from the event loop; S003 rules the shape of the hierarchy and the inheritance of policies. No requirement of one changes the other.",
+      "note": "S003 defines how policies are resolved. The new text only says how often they are read.",
       "verdict": "distinct"
     },
     {
+      "earlier_note": "",
+      "earlier_verdict": null,
       "neighbor_hash": "201f7d66b402482f38ee55d83a2db4465f9be1fd35d0efb50bd573534fd4605f",
       "neighbor_id": "S032",
-      "note": "S033 rules keeping slow reads away from the event loop; S032 rules the placeholders while a page loads. No requirement of one changes the other.",
-      "verdict": "distinct"
+      "note": "S032 shows a skeleton while a page waits for data. The new rules rely on it: the data is prepared in a thread behind that skeleton.",
+      "verdict": "depends"
     },
     {
-      "neighbor_hash": "a6c8c2f240ee8a763656d3cda3bd8e0adbe6330c160edec73a92fcd023a18263",
-      "neighbor_id": "S052",
-      "note": "S033 rules keeping slow reads away from the event loop; S052 rules drawer calls when a client has left. No requirement of one changes the other.",
-      "verdict": "distinct"
-    },
-    {
-      "neighbor_hash": "211048f318cf094a7d3903920042733f1bd5e3959ab51f3764ea9c5c9e5f678e",
-      "neighbor_id": "S062",
-      "note": "S033 rules keeping slow reads away from the event loop; S062 rules keeping the browser scripts aligned. No requirement of one changes the other.",
-      "verdict": "distinct"
-    },
-    {
-      "neighbor_hash": "ffbd9b01d11e45a0322eafc31bb2523b706714a5390dd86a32c2a938f65c8469",
-      "neighbor_id": "S048",
-      "note": "S033 rules keeping slow reads away from the event loop; S048 rules the internal structure of the navigation shell. No requirement of one changes the other.",
-      "verdict": "distinct"
-    },
-    {
-      "neighbor_hash": "e2ada8fb17e0402adc7ae2f4de3cb7a2eb40b8cdba078c2bbaca2b7fab1bc569",
-      "neighbor_id": "S007",
-      "note": "S033 rules keeping slow reads away from the event loop; S007 rules what the dashboard shows and how it stays live. No requirement of one changes the other.",
-      "verdict": "distinct"
-    },
-    {
+      "earlier_note": "",
+      "earlier_verdict": null,
       "neighbor_hash": "2f606a1c1a10e68717fe479efe8c140718d1ddf8402d1b59ca70bbcc579e8eb5",
       "neighbor_id": "S051",
-      "note": "S033 rules keeping slow reads away from the event loop; S051 rules the same look for the same interaction. No requirement of one changes the other.",
+      "note": "S051 rules the look and wording of controls. Loading, error and Retry stay the same.",
       "verdict": "distinct"
     },
     {
-      "neighbor_hash": "1d0105db93b326f3dffd118e285ceb06192f111d87b3143efde10e53655b3304",
-      "neighbor_id": "S049",
-      "note": "S033 rules keeping slow reads away from the event loop; S049 rules the drawer on narrow screens. No requirement of one changes the other.",
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "e2ada8fb17e0402adc7ae2f4de3cb7a2eb40b8cdba078c2bbaca2b7fab1bc569",
+      "neighbor_id": "S007",
+      "note": "S007 asks that pages update live and keep filters and typed text. The new rules only move the check for changes and share it; what is refreshed does not change.",
+      "verdict": "distinct"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "a406a8f4f41b4622052cc73b6a15fc24f96f966cb49ab50be6b100eb98677767",
+      "neighbor_id": "S054",
+      "note": "S054 asks that flows are tracked by the state token. They stay in it.",
+      "verdict": "distinct"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "edc0430bd21e6b1fda5b6311f7839112bb8397b70b4b92d33c11656f319e8910",
+      "neighbor_id": "S006",
+      "note": "S006 rules approvals. The new text does not touch them.",
+      "verdict": "distinct"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "af999eab1c4d4aef1c2b9d25188f596adb24af7e2c767ac52556021bf801c7dd",
+      "neighbor_id": "S080",
+      "note": "S080 is about the embedding process in browser checks. The new text concerns only the reports of the dashboard.",
+      "verdict": "distinct"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "211048f318cf094a7d3903920042733f1bd5e3959ab51f3764ea9c5c9e5f678e",
+      "neighbor_id": "S062",
+      "note": "S062 asks that the browser scripts pass. The change is checked with them and does not alter them.",
       "verdict": "distinct"
     }
   ],
@@ -77,10 +101,80 @@
   "changing_ids": [],
   "conflict_accepted": false,
   "draft": false,
+  "earlier_text": null,
   "held": null,
   "id": "S033",
   "instruction": "",
   "schema_version": 1,
-  "spec_hash": "fa132a70340015efa880ea0d6a463718356e256ebf8b0e1b0380bde09a402d8c",
-  "updated_at": "2026-12-30T17:30:33.056777Z"
+  "spec_hash": "40f298138a32790f11e1e992f877855820300f0716c61aa9e71f2a656891720d",
+  "text": {
+    "acceptance_criteria": [],
+    "assumptions": [],
+    "constraints": [],
+    "intent": "Batch graph policy resolution and reuse per-request status and coverage. Move slow read-only work off the NiceGUI event loop, and verify delayed routes with a real browser heartbeat test.",
+    "notes": {
+      "category": "ui",
+      "problem": "On this repository overview takes several seconds. Adding two seconds to each status call during a read-only browser check triggered the reconnect banner. The normal route loaded successfully.",
+      "source_approval": "APR-022"
+    },
+    "out_of_scope": [],
+    "requirements": [
+      {
+        "id": "R01",
+        "pattern": "ubiquitous",
+        "statement": "The system SHALL batch graph policy resolution and reuse per-request status and coverage: one status or overview MUST compute the snapshot once."
+      },
+      {
+        "id": "R02",
+        "pattern": "ubiquitous",
+        "statement": "The dashboard SHALL compute status, coverage, overview and complexity reports outside the NiceGUI event loop, for the first load of a page and for a live refresh, so that other requests are answered meanwhile."
+      },
+      {
+        "id": "R03",
+        "pattern": "state_driven",
+        "statement": "WHILE the state token of the project is unchanged, the dashboard SHALL reuse a computed report. A report MUST NOT be reused after any change that the token covers, whoever made it, and changes that a caller makes to a returned report MUST NOT reach other callers."
+      },
+      {
+        "id": "R04",
+        "pattern": "event_driven",
+        "statement": "WHEN several requests need the same report at the same time, the dashboard SHALL compute it once. IF the computation fails, THEN every waiting request SHALL receive the error and the next request SHALL compute it again."
+      },
+      {
+        "id": "R05",
+        "pattern": "ubiquitous",
+        "statement": "All open tabs SHALL share one periodic check for changes, made outside the event loop. A failed check SHALL be tried again at the next interval."
+      }
+    ],
+    "scenarios": [
+      {
+        "and_also": [
+          "The page shows its skeleton, then its content."
+        ],
+        "given": "a dashboard whose status takes two seconds",
+        "name": "A slow report does not stop other tabs",
+        "then": "requests of other tabs are answered during those two seconds",
+        "when": "one tab opens a page"
+      },
+      {
+        "and_also": [
+          "Without a change the report is not computed again."
+        ],
+        "given": "a report that was already computed",
+        "name": "A change is never hidden by a kept report",
+        "then": "the next request computes the report again",
+        "when": "a specification, source, test, document or Todo changes"
+      },
+      {
+        "and_also": [],
+        "given": "five open tabs",
+        "name": "Several tabs share one check",
+        "then": "the project files are checked once",
+        "when": "one interval passes without changes"
+      }
+    ],
+    "scope": "groundcontrol.ui",
+    "spec_schema": "sdd-v1",
+    "title": "Keep dashboard connections responsive during slow overview reads"
+  },
+  "updated_at": "2026-12-31T09:07:36.909620Z"
 }

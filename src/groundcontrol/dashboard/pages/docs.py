@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Awaitable
+from typing import Any
+
 from nicegui import run as ng_run
 from nicegui import ui
 
@@ -12,7 +15,9 @@ from groundcontrol.dashboard.layout import (
     ShownParts,
     app_shell,
     list_item,
+    loaded_data,
     loading_page,
+    reload_with,
     status_badge,
 )
 from groundcontrol.dashboard.state import get_context
@@ -29,11 +34,27 @@ WIKI_GROUP_LABELS: dict[str, str] = {
 }
 
 
+def _render_report(view: str, fmt: str, scope: str | None = None) -> tuple[str, str]:
+    return fmt, get_context().engine().renderer.render(view=view, fmt=fmt, scope=(scope or "").strip() or None)
+
+
+def _report_view(saved: str) -> str:
+    return saved if saved in REPORT_VIEWS else "overview"
+
+
+def _load_docs() -> dict[str, Any]:
+    eng = get_context().engine()
+    prefs = eng.get_ui_preferences()
+    report = _render_report(_report_view(prefs.report_view), prefs.report_format)
+    return {"groups": eng.wiki.list_pages(), "report": report}
+
+
 def register_docs_page() -> None:
     @ui.page("/docs")
-    @loading_page
+    @loading_page(load=lambda page: _load_docs())
     def docs_page(page: str = "index.md") -> None:
         ctx = get_context()
+        data = loaded_data()
         wiki_state = {
             "selected": page.replace("\\", "/").lstrip("/") or "index.md",
             "search": "",
@@ -78,14 +99,13 @@ def register_docs_page() -> None:
                                 f"{res['snapshot']} (AGENTS.md preserved because manage_agents_md is disabled)."
                             )
                         ui.notify(msg, type="positive")
-                        redraw_wiki()
-                        redraw_report()
+                        await refresh()
 
-                    def do_lint() -> None:
+                    async def do_lint() -> None:
                         if ctx.read_only:
                             ui.notify("Wiki lint logging is disabled in --read-only mode.", type="warning")
                             return
-                        rep = ctx.engine().wiki.lint_wiki()
+                        rep = await ng_run.io_bound(ctx.engine().wiki.lint_wiki)
                         ui.notify(
                             "Wiki lint PASSED (0 issues)."
                             if rep["ok"]
@@ -93,7 +113,7 @@ def register_docs_page() -> None:
                             type="positive" if rep["ok"] else "warning",
                         )
                         render_lint_summary(rep)
-                        redraw_wiki()
+                        await refresh()
 
                     compile_label = "Generate Docs & AGENTS.md" if cfg.manage_agents_md else "Generate Docs"
                     compile_btn = action_button(
@@ -139,12 +159,11 @@ def register_docs_page() -> None:
 
                 # Tab 2: On-Demand Report Generator
                 prefs = ctx.engine().get_ui_preferences()
-                init_view = prefs.report_view if prefs.report_view in REPORT_VIEWS else "overview"
                 with ui.tab_panel(t_reports).classes("p-0 pt-3 gap-4"):
                     with ui.card().classes("gc-card p-4 w-full"):
                         with ui.row().classes("items-center gap-3 w-full flex-wrap"):
                             view_sel = ui.select(
-                                REPORT_VIEWS, value=init_view, label="Report View"
+                                REPORT_VIEWS, value=_report_view(prefs.report_view), label="Report View"
                             ).props("dense outlined").classes("w-56 text-xs")
                             fmt_sel = ui.select(
                                 REPORT_FORMATS,
@@ -155,12 +174,10 @@ def register_docs_page() -> None:
                                 label="Scope filter (optional)", placeholder="e.g. governance"
                             ).props("dense outlined clearable").classes("w-52 text-xs")
 
-                            def download_report() -> None:
-                                eng = ctx.engine()
-                                content = eng.renderer.render(
-                                    view=view_sel.value,
-                                    fmt=fmt_sel.value,
-                                    scope=(scope_in.value or "").strip() or None,
+                            async def download_report() -> None:
+                                view = view_sel.value
+                                fmt, content = await ng_run.io_bound(
+                                    _render_report, view, fmt_sel.value, scope_in.value
                                 )
                                 ext_map = {
                                     "markdown": "md",
@@ -169,7 +186,7 @@ def register_docs_page() -> None:
                                     "dot": "dot",
                                 }
                                 filename = (
-                                    f"groundcontrol-{view_sel.value}.{ext_map.get(fmt_sel.value, 'txt')}"
+                                    f"groundcontrol-{view}.{ext_map.get(fmt, 'txt')}"
                                 )
                                 ui.download(content.encode("utf-8"), filename)
 
@@ -182,12 +199,11 @@ def register_docs_page() -> None:
             def redraw_wiki(sel_path: str | None = None) -> None:
                 if sel_path is not None:
                     wiki_state["selected"] = sel_path
-                eng = ctx.engine()
-                groups = eng.wiki.list_pages()
+                groups = data["groups"]
                 q = (wiki_state["search"] or "").strip().lower()
                 if shown.changed("nav", (groups, wiki_state["selected"], q)):
                     render_nav(groups, q)
-                doc = eng.wiki.read_page(wiki_state["selected"])
+                doc = ctx.engine().wiki.read_page(wiki_state["selected"])
                 if shown.changed("page", doc):
                     render_page(doc)
 
@@ -253,24 +269,20 @@ def register_docs_page() -> None:
 
             def redraw_report() -> None:
                 eng = ctx.engine()
-                rendered = eng.renderer.render(
-                    view=view_sel.value,
-                    fmt=fmt_sel.value,
-                    scope=(scope_in.value or "").strip() or None,
-                )
-                if not shown.changed("report", (fmt_sel.value, rendered)):
+                fmt, rendered = data["report"]
+                if not shown.changed("report", data["report"]):
                     return
                 preview_card.clear()
                 with preview_card:
-                    if fmt_sel.value == "markdown":
+                    if fmt == "markdown":
                         safe_report = eng.wiki.rewrite_links_for_ui("index.md", rendered)
                         ui.markdown(
                             safe_report, extras=["tables", "fenced-code-blocks"], sanitize=True
                         ).classes("w-full")
-                    elif fmt_sel.value == "mermaid":
+                    elif fmt == "mermaid":
                         ui.mermaid(rendered).classes("w-full mb-3")
                         ui.code(rendered, language="text").classes("w-full text-xs")
-                    elif fmt_sel.value == "dot":
+                    elif fmt == "dot":
                         ui.code(rendered, language="text").classes("w-full text-xs")
                     else:
                         ui.code(rendered, language="html").classes("w-full text-xs")
@@ -278,13 +290,29 @@ def register_docs_page() -> None:
             wiki_filter.on_value_change(
                 lambda e: (wiki_state.__setitem__("search", e.value or ""), redraw_wiki())
             )
-            view_sel.on_value_change(
-                lambda e: (ctx.engine().update_ui_preferences(report_view=e.value), redraw_report())
-            )
-            fmt_sel.on_value_change(
-                lambda e: (ctx.engine().update_ui_preferences(report_format=e.value), redraw_report())
-            )
-            scope_in.on_value_change(lambda _: redraw_report())
+
+            def read() -> dict[str, Any]:
+                return {
+                    "groups": ctx.engine().wiki.list_pages(),
+                    "report": _render_report(view_sel.value, fmt_sel.value, scope_in.value),
+                }
+
+            def show(fresh: dict[str, Any]) -> None:
+                nonlocal data
+                data = fresh
+                redraw_wiki()
+                redraw_report()
+
+            refresh = reload_with(read, show)
+
+            def choose(**preference: str) -> Awaitable[None]:
+                # Saved at once, in the order of the clicks. Only the report takes time.
+                ctx.engine().update_ui_preferences(**preference)
+                return refresh()
+
+            view_sel.on_value_change(lambda e: choose(report_view=e.value))
+            fmt_sel.on_value_change(lambda e: choose(report_format=e.value))
+            scope_in.on_value_change(refresh)
             redraw_wiki()
             redraw_report()
-            live.on_change(lambda: (redraw_wiki(), redraw_report()))
+            live.on_change(refresh)

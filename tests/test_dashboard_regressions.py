@@ -25,6 +25,7 @@ from groundcontrol.ir.models import (
 from groundcontrol.services.compiler import SpecCompiler
 from groundcontrol.services.engine import GroundControlEngine
 from tests.approval_ui import decide
+from tests.dashboard_tick import tick
 
 
 @pytest.fixture
@@ -173,13 +174,12 @@ def test_live_refresh_keeps_expansions_and_the_selected_wiki_page(engine: Ground
             if route == "/docs":
                 assert _shown_page(user) == "index.md"
                 entry = next(e for e in user.find(kind=ui.column).elements if e.props.get("data-gc-item") == "log.md")
-                next(e.handler for e in entry._event_listeners.values() if e.type == "click")()
+                await next(e.handler for e in entry._event_listeners.values() if e.type == "click")()
                 assert _shown_page(user) == "log.md"
             with user.client:
                 before = user.find(kind=ui.expansion).elements
                 (engine.repo.project_root / "docs" / "note.md").write_text(route, encoding="utf-8")
-                for timer in user.find(kind=ui.timer).elements:
-                    timer.callback()
+                await tick(user)
                 assert user.find(kind=ui.expansion).elements == before
             if route == "/docs":
                 assert _shown_page(user) == "log.md"

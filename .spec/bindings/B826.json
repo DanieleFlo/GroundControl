@@ -1,0 +1,18 @@
+{
+  "ast_hash": "c35f0a4c174e503db55f672ac623c4da13362eba324bec71fe33ef29db31ee48",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B826",
+  "kind": "class",
+  "language": "python",
+  "line_end": 74,
+  "line_start": 54,
+  "path": "src/groundcontrol/storage/file_state.py",
+  "qualified_name": "groundcontrol.storage.file_state.RecordTexts",
+  "signature_hash": "c2033968679e7b2ff3fe7f1f43cfe49b325e7c0f1b42426f033749d1d13ab828",
+  "source_hash": "08c789adc07db4e0361c5141007fee6685949f8b09e390483729529ba6c0c107",
+  "spec_id": "S018",
+  "status": "resolved",
+  "updated_at": "2026-12-31T09:34:04.325564Z"
+}

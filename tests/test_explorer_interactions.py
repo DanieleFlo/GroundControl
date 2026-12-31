@@ -46,7 +46,7 @@ def test_explorer_controls(tmp_path: Path):
                 card = next(
                     c for c in user.find(ui.column).elements if "gc-list-item-active" in c.classes
                 )
-                next(e.handler for e in card._event_listeners.values() if e.type == "click")()
+                await next(e.handler for e in card._event_listeners.values() if e.type == "click")()
                 query.set_value("")
                 assert next(iter(user.find(ui.tree).elements)).props["selected"] == "S032"
 

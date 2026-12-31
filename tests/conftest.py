@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import os
 import tempfile
 from pathlib import Path
@@ -20,7 +21,16 @@ def patient_user(monkeypatch):
     """Let a simulated user wait for a busy computer. A test that finds its text at once is not slower."""
     from nicegui.testing import User
 
-    see, not_see = User.should_see, User.should_not_see
+    see, not_see, open_page = User.should_see, User.should_not_see, User.open
+
+    async def open_built(self, *args, built=True, **options):
+        """Open a page and, unless a test is about loading, wait until its content replaces the skeleton."""
+        client = await open_page(self, *args, **options)
+        for _ in range(1500 if built else 0):
+            if not any(element.props.get("aria-busy") == "true" for element in client.elements.values()):
+                break
+            await asyncio.sleep(0.01)
+        return client
 
     async def should_see(self, *args, retries=0, **filters):
         try:
@@ -31,6 +41,7 @@ def patient_user(monkeypatch):
     async def should_not_see(self, *args, retries=0, **filters):
         await not_see(self, *args, retries=max(retries, 300), **filters)
 
+    monkeypatch.setattr(User, "open", open_built)
     monkeypatch.setattr(User, "should_see", should_see)
     monkeypatch.setattr(User, "should_not_see", should_not_see)
 

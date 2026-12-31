@@ -1,5 +1,5 @@
 {
-  "ast_hash": "0574227668d1b1edeffbb0c22a7fcaef890ac6004255380ad2ae532e5510d4fc",
+  "ast_hash": "6c91132aa422d3fc82d5d4860356fc9a65d731a45f46f1686c8acc94592da792",
   "candidates": [],
   "coverage": "direct",
   "dependency_mode": "conservative",
@@ -11,8 +11,8 @@
   "path": "src/groundcontrol/services/templates/skills/groundcontrol-workflow-hitl/SKILL.md",
   "qualified_name": "src/groundcontrol/services/templates/skills/groundcontrol-workflow-hitl/SKILL.md",
   "signature_hash": "995834b0eb86c4b71f5496ffb87d74ddfbd54e942bb5a0d57d2c7489bff83fbe",
-  "source_hash": "61d579f40d818b0a5ef12293af23f6df0832d60f28ef906672b569bf15c017db",
+  "source_hash": "dab057aa08731075539e69415a9e87dd398881cfb6f0913e83f458d7be77c1a4",
   "spec_id": "S028",
   "status": "resolved",
-  "updated_at": "2026-12-30T19:20:19.692775Z"
+  "updated_at": "2026-12-31T09:34:07.324119Z"
 }

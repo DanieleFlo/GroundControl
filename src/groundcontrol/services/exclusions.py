@@ -72,6 +72,9 @@ def _scope_applies(rule_scope: ExclusionScope, target_scope: ExclusionScope) -> 
 
 def parse_inline_directives(rel_path: str, source: str) -> dict[str, Any]:
     """Parse real Python `# groundcontrol: ignore*` comments via `tokenize` (ignoring string literals)."""
+    nothing: dict[str, Any] = {"ignore_file": False, "ignored_lines": set(), "ignored_ranges": [], "directives": []}
+    if "groundcontrol:" not in source.lower():
+        return nothing  # Reading every comment is slow, and most files have no directive.
     lines = source.splitlines()
     ignore_file = False
     ignored_lines: set[int] = set()
@@ -85,12 +88,7 @@ def parse_inline_directives(rel_path: str, source: str) -> dict[str, Any]:
             if tok.type == tokenize.COMMENT:
                 comments.append((tok.start[0], tok.string))
     except (tokenize.TokenError, IndentationError):
-        return {
-            "ignore_file": False,
-            "ignored_lines": set(),
-            "ignored_ranges": [],
-            "directives": [],
-        }
+        return nothing
 
     for idx, comment_text in comments:
         full_line = lines[idx - 1] if 1 <= idx <= len(lines) else comment_text

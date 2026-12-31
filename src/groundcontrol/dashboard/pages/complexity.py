@@ -5,12 +5,12 @@ from __future__ import annotations
 from collections.abc import Callable
 from pathlib import PurePosixPath
 
-from nicegui import run, ui
+from nicegui import ui
 
 from groundcontrol.config.conventions import ActionKind
 from groundcontrol.config.project.defaults import COMPLEXITY_LIMIT
 from groundcontrol.dashboard.actions import action_button
-from groundcontrol.dashboard.layout import app_shell, loading_page
+from groundcontrol.dashboard.layout import app_shell, loaded_data, loading_page, reload_with
 from groundcontrol.dashboard.state import get_context
 from groundcontrol.services.complexity import files_above, limit_problem
 
@@ -102,8 +102,8 @@ class _ComplexityBrowser:
 
     def __init__(self, report: dict) -> None:
         self.ctx = get_context()
-        self.client = ui.context.client
         self.report = report
+        self.refresh = reload_with(_load_complexity, self.update)
         # Folders that the user sees open. The first files that arrive open the top level.
         self.open: set[str] | None = None
 
@@ -140,9 +140,8 @@ class _ComplexityBrowser:
         self.tree = ui.element("div").classes("gc-card gc-cx-tree")
         self.show(self.report)
 
-    async def refresh(self) -> None:
-        report = await run.io_bound(self.ctx.engine().complexity_report)
-        if not self.client.is_deleted and report != self.report:
+    def update(self, report: dict) -> None:
+        if report != self.report:
             self.show(report)
 
     def show(self, report: dict) -> None:
@@ -365,11 +364,15 @@ class _ComplexityBrowser:
             preview()
 
 
+def _load_complexity() -> dict:
+    return get_context().reports.get("complexity")
+
+
 def register_complexity_page() -> None:
     @ui.page("/complexity")
-    @loading_page
+    @loading_page(load=_load_complexity)
     def complexity_page() -> None:
         with app_shell("/complexity", "Code Complexity") as live:
-            browser = _ComplexityBrowser(ui.context.client.storage.pop("gc_complexity"))
+            browser = _ComplexityBrowser(loaded_data())
             browser.build()
             live.on_change(browser.refresh)

@@ -6,12 +6,17 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from groundcontrol.services.engine import GroundControlEngine
+from groundcontrol.services.shared_reads import LiveCheck, SharedReports
 
 
 @dataclass
 class DashboardContext:
     project_root: Path
     read_only: bool = False
+
+    def __post_init__(self) -> None:
+        self.live = LiveCheck(self.engine, read_only=self.read_only)
+        self.reports = SharedReports(self.engine)
 
     def engine(self) -> GroundControlEngine:
         return GroundControlEngine(self.project_root, wait_for_model=False)

@@ -119,7 +119,7 @@ def test_exclusion_rules_inline_directives_conservation_and_validation(tmp_path:
     assert _matches_path_glob("other.py", "**/auto.py") is False
     assert _matches_path_glob(".spec/config.json", "**/*") is False
     assert eng.exclusions.match_symbol_exclusion(".spec/x.py", "x.f", "f", 1, 2) is None
-    assert parse_inline_directives("bad.py", 'x = "unterminated\n')["directives"] == []
+    assert parse_inline_directives("bad.py", '# groundcontrol: ignore\nx = ("unterminated\n')["directives"] == []
     above_info = parse_inline_directives(
         "dec.py",
         "# groundcontrol: ignore\ndef fn_after_comment():\n    pass\n# groundcontrol: ignore-start\ndef until_eof():\n    pass\n",

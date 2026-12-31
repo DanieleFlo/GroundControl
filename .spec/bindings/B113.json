@@ -1,18 +1,18 @@
 {
-  "ast_hash": "1a3fdfb148635cec782b555789af6baa7588f90292455003b2ba8a4bc751a0a5",
+  "ast_hash": "e22cc36284871a2f52340463cecb270f92d624e8f7e0dc75b902c11f0188936b",
   "candidates": [],
   "coverage": "direct",
   "dependency_mode": "conservative",
   "id": "B113",
   "kind": "class",
   "language": "python",
-  "line_end": 17,
-  "line_start": 12,
+  "line_end": 22,
+  "line_start": 13,
   "path": "src/groundcontrol/dashboard/state.py",
   "qualified_name": "groundcontrol.dashboard.state.DashboardContext",
   "signature_hash": "c1d079f156f2790d086428f80e1cab89d905b2a4c1ab8f9eab0ceb061d4bcaf4",
-  "source_hash": "529c85ba384b5390b995678f8fa4a350293f307db2336679207ac0a30e7bbcbe",
+  "source_hash": "57801ee0b0e1564cec3f06e0f57b7c603a9c545e6d08085971937aa4c5cc60de",
   "spec_id": "S007",
   "status": "resolved",
-  "updated_at": "2026-12-30T16:37:12.922576Z"
+  "updated_at": "2026-12-31T09:34:06.857338Z"
 }

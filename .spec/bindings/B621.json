@@ -6,13 +6,13 @@
   "id": "B621",
   "kind": "values",
   "language": "python",
-  "line_end": 63,
-  "line_start": 5,
+  "line_end": 64,
+  "line_start": 6,
   "path": "src/groundcontrol/config/project/behavior.py",
   "qualified_name": "groundcontrol.config.project.behavior:values",
   "signature_hash": "0acde106a7e2eeb096d05534c509a1b01effbfcf1816f441f5c2f35dd79fed8e",
   "source_hash": "f525f286aa8d8c5fea525d885169105979ceaea85e703a2e22bee9a1f0478617",
   "spec_id": "S076",
   "status": "resolved",
-  "updated_at": "2026-12-30T19:20:18.997146Z"
+  "updated_at": "2026-12-31T09:34:06.648963Z"
 }

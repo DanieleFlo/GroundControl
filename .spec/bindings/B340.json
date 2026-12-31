@@ -1,18 +1,18 @@
 {
-  "ast_hash": "3d15dcde95e16b54b906be9b0da795adf2cd9841146544731fea210effd4a229",
+  "ast_hash": "f64ebe36148d0e5646e08459aa5813743457bc2011737a972955ed56fededc1c",
   "candidates": [],
   "coverage": "direct",
   "dependency_mode": "conservative",
   "id": "B340",
   "kind": "class",
   "language": "python",
-  "line_end": 823,
-  "line_start": 48,
+  "line_end": 829,
+  "line_start": 51,
   "path": "src/groundcontrol/services/flows.py",
   "qualified_name": "groundcontrol.services.flows.ProjectFlowService",
   "signature_hash": "291e98594baab406c869a34dec4fbf77a3608d4377111d7ab1ee1d796257012b",
-  "source_hash": "c6550655cfac6d57c9a5256c9e9e6a597ec7f82468a975e6993eae76f5ddcc18",
+  "source_hash": "227fd26dba372cb719a5bd18fbfae07773c1ad908a69746a61d07ae32c830ee7",
   "spec_id": "S054",
   "status": "resolved",
-  "updated_at": "2026-12-29T13:58:37.035443Z"
+  "updated_at": "2026-12-31T09:34:07.161408Z"
 }

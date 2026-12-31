@@ -6,13 +6,13 @@
   "id": "B545",
   "kind": "class",
   "language": "python",
-  "line_end": 472,
-  "line_start": 465,
+  "line_end": 473,
+  "line_start": 466,
   "path": "src/groundcontrol/ir/models.py",
   "qualified_name": "HeldChange",
   "signature_hash": "6dd40766871aee01416c0fa91887e47131108489eee9f2728cc0a71252d9f68c",
   "source_hash": "368974a9b3f1cac5d0ed0760eb62cdb0f4555368dc7c952aedff50b34cb7e322",
   "spec_id": "S075",
   "status": "resolved",
-  "updated_at": "2026-12-30T22:23:23.023533Z"
+  "updated_at": "2026-12-31T09:34:06.913810Z"
 }

@@ -6,13 +6,13 @@
   "id": "B768",
   "kind": "function",
   "language": "python",
-  "line_end": 68,
-  "line_start": 66,
+  "line_end": 70,
+  "line_start": 68,
   "path": "src/groundcontrol/config/project/behavior.py",
   "qualified_name": "groundcontrol.config.project.behavior.matches",
-  "signature_hash": "e87b8cd8fd40e505853d9457cc52f3bb71105f561d75763f05f98e42cf664d17",
+  "signature_hash": "c02667363d94369a2c1dae7c97314f014afd19d316eac1f945f384ae4819cd18",
   "source_hash": "c498181c51667f346d96f8ca3b145f1968cd023c7ee1c72e9a377537b2a59e21",
   "spec_id": "S076",
   "status": "resolved",
-  "updated_at": "2026-12-30T19:06:24.071442Z"
+  "updated_at": "2026-12-31T09:34:06.651346Z"
 }

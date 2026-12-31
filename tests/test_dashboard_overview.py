@@ -10,6 +10,7 @@ from groundcontrol.dashboard import app as dash_app
 from groundcontrol.dashboard.state import configure_context
 from groundcontrol.ir.models import TaskRecord
 from groundcontrol.services.engine import GroundControlEngine
+from tests.dashboard_tick import tick
 
 
 def test_consistent_preview_navigation_and_workflow_tones(tmp_path: Path) -> None:
@@ -305,20 +306,18 @@ def test_a_new_todo_appears_to_who_is_at_the_end_of_the_feed(tmp_path: Path) -> 
                     "horizontalSize": 600, "horizontalContainerSize": 600,
                 })
 
-            def refresh() -> None:
-                with user.client:
-                    for timer in user.find(ui.timer).elements:
-                        timer.callback()
+            async def refresh() -> None:
+                await tick(user)
 
             scroll(720)
             for title, total in (("Second", 2), ("Third", 3)):  # Nobody scrolls in between.
                 add(title)
-                refresh()
+                await refresh()
                 await user.should_see(f"{total} of {total} todos · End of list", retries=50)
                 await user.should_see(title)
             scroll(100)
             add("Fourth")
-            refresh()
+            await refresh()
             await user.should_see("3 of 4 todos", retries=50)
             scroll(720)
             await user.should_see("Fourth", retries=50)
@@ -343,9 +342,7 @@ def test_complexity_empty_and_live_refresh(tmp_path: Path) -> None:
             folder = tmp_path / "src"
             folder.mkdir()
             (folder / "live.py").write_text("def live():\n    return True\n", encoding="utf-8")
-            with user.client:
-                for timer in user.find(ui.timer).elements:
-                    timer.callback()
+            await tick(user)
             await user.should_see("live.py", retries=50)
 
     asyncio.run(scenario())
@@ -382,9 +379,7 @@ def test_dashboard_live_refresh_survives_client_disconnect(tmp_path: Path, monke
             patch.setattr(run, "io_bound", delayed_read)
             patch.setattr(background_tasks, "create", capture)
             engine.create_node(node_id=f"S0{index + 1}", kind=NodeKind.spec, title="Live change")
-            with user.client:
-                for timer in user.find(ui.timer).elements:
-                    timer.callback()
+            await tick(user, settle=False)
             await asyncio.wait_for(started.wait(), timeout=5)
             assert tasks
             client.delete()
@@ -552,9 +547,7 @@ def test_overview_todos_feed_sections_toggle_and_progress_rings(tmp_path: Path) 
             engine.todos.change(
                 key, "subtask_toggle", rev_next, subtask_id=f"{key}-T1-S2", done=True
             )
-            with user.client:
-                for timer in list(user.find(ui.timer).elements):
-                    timer.callback()
+            await tick(user)
             await user.should_see("75%", retries=50)
             assert any(r.props.get("aria-valuenow") == "75" for r in progress_rings())
 

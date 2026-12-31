@@ -35,6 +35,7 @@ from groundcontrol.ir.models import (
 )
 from groundcontrol.services.engine import GroundControlEngine
 from tests.approval_ui import decide
+from tests.dashboard_tick import tick
 
 
 def _seed_rich_project(tmp_path: Path) -> dict[str, Any]:
@@ -368,12 +369,8 @@ def test_dashboard_rich_interactions_all_pages(tmp_path: Path, monkeypatch: pyte
             # Trigger notification drawer & Mark all read + live poll_updates with new notification
             eng = GroundControlEngine(tmp_path)
             eng.approvals.emit_notification(kind="info", severity="error", title="Live Error Toast", run_id=ids["run_fail"])
-            with user.client:
-                for el in list(user.find(ui.timer).elements):
-                    el.callback()
-                # Trigger second poll with unchanged token (early return branch)
-                for el in list(user.find(ui.timer).elements):
-                    el.callback()
+            await tick(user)
+            await tick(user)  # Nothing changed since the previous check.
             from nicegui import events as ng_events
 
             await user.open("/approvals")

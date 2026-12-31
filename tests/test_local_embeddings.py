@@ -24,6 +24,7 @@ from groundcontrol.retrieval.text_vectors import IN_BACKGROUND
 from groundcontrol.services import embedding_server
 from groundcontrol.services.embedding_server import EmbeddingServer
 from groundcontrol.services.engine import GroundControlEngine
+from tests.dashboard_tick import tick
 
 MEANINGS = (("money", "payment", "transfer"), ("password", "login", "secret"), ("refund", "giveback"))
 REAL_SPAWN, REAL_STATE, REAL_MODEL = process._spawn, process.state_folder, weights._model_folder
@@ -498,7 +499,6 @@ def test_vectors_of_another_size_are_not_compared(ready, tmp_path):
 def test_the_search_page_searches_again_when_the_model_is_ready(ready, tmp_path, monkeypatch):
     import asyncio
 
-    from nicegui import ui
     from nicegui.testing import user_simulation
 
     from groundcontrol.dashboard import app as dash_app
@@ -524,9 +524,7 @@ def test_the_search_page_searches_again_when_the_model_is_ready(ready, tmp_path,
             await user.open("/search?q=money")
             await user.should_see("The local model is starting")
             answers["encode"] = encode
-            with user.client:
-                follow = next(t for t in user.find(ui.timer).elements if t.callback.__name__ == "follow_model")
-                follow.callback()
+            await tick(user, only="follow_model")
             await user.should_see("Payment rules")
             await user.should_not_see("The local model is starting")
 

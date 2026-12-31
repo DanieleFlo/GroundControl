@@ -10,7 +10,9 @@ from groundcontrol.dashboard.components.behavior_files import render_behavior_fi
 from groundcontrol.dashboard.layout import (
     app_shell,
     list_item,
+    loaded_data,
     loading_page,
+    reload_with,
     render_pagination_bar,
     status_badge,
 )
@@ -26,9 +28,16 @@ _KIND_GROUPS = {
 }
 
 
+def _load_bindings() -> dict[str, Any]:
+    ctx = get_context()
+    eng = ctx.engine()
+    return {**ctx.reports.get("links"), "bindings": eng.list_bindings(), "lock": eng.get_lockfile()}
+
+
 def _bindings_view(selected_id: str | None = None) -> None:
     ctx = get_context()
-    init_bindings = ctx.engine().list_bindings()
+    data = loaded_data()
+    init_bindings = data["bindings"]
     init_selected = selected_id or (init_bindings[0].id if init_bindings else None)
     init_page = 1
     for idx, b in enumerate(init_bindings):
@@ -89,9 +98,7 @@ def _bindings_view(selected_id: str | None = None) -> None:
                 state["page"] = 1
 
             eng = ctx.engine()
-            bindings = eng.list_bindings()
-            cov = eng.bindings.coverage_summary()
-            lock = eng.get_lockfile()
+            bindings, cov, lock = data["bindings"], data["code"], data["lock"]
 
             kpi_box.clear()
             with kpi_box:
@@ -120,7 +127,7 @@ def _bindings_view(selected_id: str | None = None) -> None:
 
             behavior_box.clear()
             with behavior_box:
-                render_behavior_files(eng.behavior.summary(), state, redraw)
+                render_behavior_files(data["behavior"], state, redraw)
 
             empty_box.clear()
             if not bindings:
@@ -267,17 +274,22 @@ def _bindings_view(selected_id: str | None = None) -> None:
         status_sel.on_value_change(
             lambda e: (state.__setitem__("status", e.value), redraw(reset_page=True))
         )
+        def show(fresh: dict[str, Any]) -> None:
+            nonlocal data
+            data = fresh
+            redraw()
+
         redraw()
-        live.on_change(redraw)
+        live.on_change(reload_with(_load_bindings, show))
 
 
 def register_bindings_pages() -> None:
     @ui.page("/bindings")
-    @loading_page
+    @loading_page(load=_load_bindings)
     def bindings_list_page() -> None:
         _bindings_view(None)
 
     @ui.page("/bindings/{binding_id}")
-    @loading_page
+    @loading_page(load=lambda binding_id: _load_bindings())
     def binding_detail_page(binding_id: str) -> None:
         _bindings_view(binding_id)

@@ -120,7 +120,7 @@ def test_overview_heartbeat_and_failed_read(tmp_path, monkeypatch):
         async with user_simulation() as user:
             configure_context(tmp_path, read_only=True)
             register_all_pages(force=True)
-            client = await user.open("/")
+            client = await user.open("/", built=False)
             assert await asyncio.to_thread(started.wait, 2)
             try:
                 await user.should_see("Loading page")

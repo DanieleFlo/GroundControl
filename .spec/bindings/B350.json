@@ -1,5 +1,5 @@
 {
-  "ast_hash": "c5a979d2ca347c72b2f7b8972e10ac8492d015f6505f614c0439dacabc76d590",
+  "ast_hash": "dc90c300222ce7e55a0321e105509ed80e95248ec6ac9d1b01553428491c4d31",
   "candidates": [],
   "coverage": "direct",
   "dependency_mode": "conservative",
@@ -11,8 +11,8 @@
   "path": "src/groundcontrol/dashboard/assets/js/todos.js",
   "qualified_name": "src/groundcontrol/dashboard/assets/js/todos.js",
   "signature_hash": "3ede0cc8875a9919fb99cffc0c5c49049923fd9a7d96a2b60012dae97482725b",
-  "source_hash": "b6485b72616f5353ea22bb8a34a823b7168cf008e5734c60f4c5f7afe736b46e",
+  "source_hash": "19ec282744b4cc190b52c25491c379b363b63e17f3a3da46ffcdc62f8df58064",
   "spec_id": "S044",
   "status": "resolved",
-  "updated_at": "2026-12-30T18:57:37.373385Z"
+  "updated_at": "2026-12-31T09:34:06.692326Z"
 }

@@ -19,13 +19,7 @@ from groundcontrol.ir.models import (
 )
 from groundcontrol.services.engine import GroundControlEngine
 from tests.approval_ui import press
-
-
-def _trigger_live_poll(user) -> None:
-    """Invoke the app_shell live-sync timer callback directly (deterministic real-time tick)."""
-    with user.client:
-        for timer in list(user.find(ui.timer).elements):
-            timer.callback()
+from tests.dashboard_tick import tick
 
 
 def test_state_token_detects_lean_docs_and_source_changes(tmp_path: Path) -> None:
@@ -144,19 +138,19 @@ def test_realtime_live_sync_updates_all_pages_non_destructively(tmp_path: Path) 
                     ],
                 },
             )
-            _trigger_live_poll(user)
+            await tick(user)
             await user.should_see("Live Overview Todo")
 
             # 2. `/specs` updates live when S002 is created
             await user.open("/specs")
             eng.create_node(node_id="S002", kind=NodeKind.spec, title="Live Added Spec", parent_id="PRJ001")
-            _trigger_live_poll(user)
+            await tick(user)
             await user.should_see("Live Added Spec")
 
             # 3. `/bindings` updates live when a second binding is registered
             await user.open("/bindings")
             eng.bindings.register_binding("S001", "src/mod.py", "mod.beta")
-            _trigger_live_poll(user)
+            await tick(user)
             await user.should_see("mod.beta")
 
             # 4. `/lean/FM001` updates live when `formal/Demo.lean` changes on disk
@@ -166,7 +160,7 @@ def test_realtime_live_sync_updates_all_pages_non_destructively(tmp_path: Path) 
                 "theorem demo_ok : True := trivial\ntheorem live_new_thm : 1 = 1 := rfl\n",
                 encoding="utf-8",
             )
-            _trigger_live_poll(user)
+            await tick(user)
             await user.should_see("Live Lean 4 Source")
 
             # 5. `/workflows` displays Agent Workflows blueprints and refreshes live
@@ -176,7 +170,7 @@ def test_realtime_live_sync_updates_all_pages_non_destructively(tmp_path: Path) 
             wf = eng.workflows.get_workflow("feature")
             wf.description = "Live updated blueprint description"
             eng.workflows.save_workflow(wf)
-            _trigger_live_poll(user)
+            await tick(user)
             await user.should_see("Live updated blueprint description")
 
             # 6. Legacy `/tasks/{id}` still updates live when agent transitions stage
@@ -184,7 +178,7 @@ def test_realtime_live_sync_updates_all_pages_non_destructively(tmp_path: Path) 
             await user.open(f"/tasks/{task.id}")
             await user.should_see("Current stage: guidance")
             eng.workflows.transition(task.id, to_stage="specification", reason="Live stage advance")
-            _trigger_live_poll(user)
+            await tick(user)
             await user.should_see("Current stage: specification")
 
             # 7. `/exclusions` updates live while preserving user's draft form input
@@ -202,7 +196,7 @@ def test_realtime_live_sync_updates_all_pages_non_destructively(tmp_path: Path) 
                 reason="Live excluded symbol",
                 bypass_approval=True,
             )
-            _trigger_live_poll(user)
+            await tick(user)
             await user.should_see("Live excluded symbol")
             assert pat_in.value == "draft/pattern/**"
 
@@ -213,20 +207,20 @@ def test_realtime_live_sync_updates_all_pages_non_destructively(tmp_path: Path) 
                 instruction="Live added mandatory rule",
                 priority=InstructionPriority.required,
             )
-            _trigger_live_poll(user)
+            await tick(user)
             await user.should_see("Live added mandatory rule")
 
             # 9. `/verification` updates live when a new run finishes
             await user.open("/verification")
             await user.should_see("No verification runs recorded yet")
             eng.compiler.run()
-            _trigger_live_poll(user)
+            await tick(user)
             await user.should_see("R001")
 
             # 10. `/docs` updates live when wiki is recompiled with new node S002
             await user.open("/docs")
             eng.generate_docs(include_agents_md=False)
-            _trigger_live_poll(user)
+            await tick(user)
             await user.should_see("S002 — Live Added Spec")
 
             # 11. `/search` updates live preserving active query
@@ -234,7 +228,7 @@ def test_realtime_live_sync_updates_all_pages_non_destructively(tmp_path: Path) 
             await user.should_see("No matching records found")
             eng.create_node(node_id="S004", kind=NodeKind.spec, title="SearchableLiveSpec", parent_id="PRJ001")
             eng.rebuild_indexes(semantic=False)
-            _trigger_live_poll(user)
+            await tick(user)
             await user.should_see("SearchableLiveSpec")
 
             # 12. `/approvals` preserves user's typed Note/Feedback when a second approval arrives!
@@ -246,7 +240,7 @@ def test_realtime_live_sync_updates_all_pages_non_destructively(tmp_path: Path) 
                 note_box = next(iter(user.find(ui.textarea).elements))
                 note_box.set_value("My in-progress review note")
             eng.update_node("S001", {"title": "Second Proposal"}, rationale="Second change")
-            _trigger_live_poll(user)
+            await tick(user)
             await user.should_see("APR-002")
             assert note_box.value == "My in-progress review note"
 

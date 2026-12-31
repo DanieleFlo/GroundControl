@@ -1,18 +1,18 @@
 {
-  "ast_hash": "678b89e74210e23ef9f00447e5ed611cbd853258e26cd6f3a6e0285e899e858e",
+  "ast_hash": "4380d5298d1d4ace3d9631ecb99e21304fbbbbc25c39240d08d64d7a1086e388",
   "candidates": [],
   "coverage": "direct",
   "dependency_mode": "conservative",
   "id": "B732",
   "kind": "values",
   "language": "python",
-  "line_end": 53,
+  "line_end": 59,
   "line_start": 28,
   "path": "src/groundcontrol/services/workflows.py",
   "qualified_name": "groundcontrol.services.workflows:values",
   "signature_hash": "5f4548abd5d162a60196aafc168e565b9e19f1719564a0014d2d22535769f4c6",
-  "source_hash": "f87df355cf05bdd28287adcba252c953e4425ebcafd165d57c188979725b3124",
+  "source_hash": "f7a56e8f3b8e1bcbc34b5d480456f2c7bd548b7a9c2c38c9d6762e6029c7a011",
   "spec_id": "S013",
   "status": "resolved",
-  "updated_at": "2026-12-30T19:20:19.827990Z"
+  "updated_at": "2026-12-31T09:34:07.444059Z"
 }

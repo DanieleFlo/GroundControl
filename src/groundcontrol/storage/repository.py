@@ -37,7 +37,9 @@ from groundcontrol.ir.models import (
 )
 from groundcontrol.ir.wiki import Guide
 from groundcontrol.storage.canonical import canonical_dumps
+from groundcontrol.storage.file_state import RecordTexts, files_state, folder_state, tree_state
 from groundcontrol.storage.index import SearchIndex
+from groundcontrol.storage.project_files import list_project_files
 
 SKILL_FOLDERS = {"agents": ".agents/skills", "claude": ".claude/skills"}
 
@@ -57,10 +59,15 @@ _BINDING_OBSERVED_FIELDS = (
 
 
 @lru_cache(maxsize=8)
-def _bound_files(folder: Path, _state: str) -> tuple[str, ...]:
-    """Read which files the bindings name, only when a binding has changed."""
-    found = {json.loads(path.read_text(encoding="utf-8")).get("path", "") for path in folder.glob("*.json")}
-    return tuple(sorted(path for path in found if path and not holds_secrets(path)))
+def _bound_files(root: Path, folder: Path, _state: str) -> tuple[str, ...]:
+    """Read which project files the bindings name, only when a binding has changed."""
+    named = {json.loads(path.read_text(encoding="utf-8")).get("path", "") for path in folder.glob("*.json")}
+    resolved = {(root / name).resolve() for name in named if name and not holds_secrets(name)}
+    return tuple(sorted(str(path) for path in resolved if path.is_relative_to(root)))
+
+
+# Shared by all repositories of a process: each command and page opens its own.
+_RECORD_TEXTS = RecordTexts()
 
 
 class SpecRepository:
@@ -242,14 +249,19 @@ class SpecRepository:
         return self.spec_dir / collection / f"{item_id}.json"
 
     @staticmethod
-    def _read_json(path: Path) -> Any:
+    def _read_record(path: Path) -> str:
         """Read a record, waiting briefly while Windows replaces its file."""
         for delay in (0.01, 0.02, 0.04):
             try:
-                return json.loads(path.read_text(encoding="utf-8"))
+                return path.read_text(encoding="utf-8")
             except PermissionError:
                 time.sleep(delay)
-        return json.loads(path.read_text(encoding="utf-8"))
+        return path.read_text(encoding="utf-8")
+
+    def _records(self, collection: str) -> list[tuple[str, Any]]:
+        """Return the file name and the content of each record. The caller may change the content."""
+        texts = _RECORD_TEXTS.read(self.spec_dir / collection, self._read_record)
+        return [(name, json.loads(text)) for name, text in texts if not name.startswith(".")]
 
     def _save_model(self, path: Path | None, model: BaseModel) -> None:
         if path is None:
@@ -261,17 +273,10 @@ class SpecRepository:
     def _load_model(self, path: Path | None, model_cls: type[ModelT]) -> ModelT | None:
         if path is None or not path.is_file():
             return None
-        return model_cls.model_validate(self._read_json(path))
+        return model_cls.model_validate(json.loads(self._read_record(path)))
 
     def _list_collection(self, name: str, model_cls: type[ModelT]) -> list[ModelT]:
-        folder = self.spec_dir / name
-        if not folder.is_dir():
-            return []
-        return [
-            model_cls.model_validate(self._read_json(path))
-            for path in sorted(folder.glob("*.json"))
-            if not path.name.startswith(".")
-        ]
+        return [model_cls.model_validate(record) for _, record in self._records(name)]
 
     def _delete_item(self, collection: str, item_id: str) -> bool:
         path = self._item_path(collection, item_id)
@@ -584,8 +589,8 @@ class SpecRepository:
             self._replace_damaged_index()
             return self.index.rebuild(*records, documents=docs)
 
-    def _verification_files(self, *, declared: bool = True) -> list[Path]:
-        cfg = self.load_config()
+    def _verification_candidates(self, cfg: ProjectConfig) -> set[Path]:
+        """Return the files that tests and their settings usually have, inside the project or not."""
         roots = {self.project_root, self.resolve_project_path(cfg.testing.cwd) or self.project_root}
         paths = set()
         for root in roots:
@@ -595,7 +600,11 @@ class SpecRepository:
                             "tox.ini", "setup.cfg", "pyproject.toml", "*.lock", "requirements*.txt",
                             "formal/lean-toolchain", "formal/lake-manifest.json", "formal/lakefile.toml"):
                 paths.update(root.glob(pattern))
-        for node in self.list_nodes() if declared else ():
+        return paths
+
+    def _verification_files(self) -> list[Path]:
+        paths = self._verification_candidates(self.load_config())
+        for node in self.list_nodes():
             if node.kind.value == "test" and node.payload.get("path"):
                 paths.add(self.resolve_project_path(str(node.payload["path"])))
         return sorted(p for p in paths if p and p.is_file() and p.resolve().is_relative_to(self.project_root))
@@ -630,27 +639,24 @@ class SpecRepository:
             )
 
         for col in ("nodes", "edges", "bindings", "instructions", "workflows"):
-            folder = self.spec_dir / col
-            if not folder.is_dir():
-                continue
-            for path in sorted(folder.glob("*.json")):
-                raw = json.loads(path.read_text(encoding="utf-8"))
+            for name, raw in self._records(col):
                 raw.pop("updated_at", None)
                 raw.pop("created_at", None)
                 if col == "bindings":
                     for obs_key in _BINDING_OBSERVED_FIELDS:
                         raw.pop(obs_key, None)
-                hasher.update(f"{col}/{path.name}:".encode())
+                hasher.update(f"{col}/{name}:".encode())
                 hasher.update(canonical_dumps(raw).encode())
 
         seen_paths: set[Path] = set()
-        for binding in self.list_bindings():
-            target = self.resolve_project_path(binding.path)
-            if holds_secrets(binding.path):
+        # Many bindings name the same file, and resolving a path asks the operating system.
+        for bound_path in dict.fromkeys(binding.path for binding in self.list_bindings()):
+            if holds_secrets(bound_path):
                 continue
+            target = self.resolve_project_path(bound_path)
             if target is not None and target.is_file() and target not in seen_paths:
                 seen_paths.add(target)
-                hasher.update(f"src:{binding.path}:".encode())
+                hasher.update(f"src:{bound_path}:".encode())
                 hasher.update(self._portable_text(target))
 
         for lean_file in self.list_formal_files():
@@ -659,80 +665,36 @@ class SpecRepository:
 
         return hasher.hexdigest()[:12]
 
-    def _source_files(self, bindings_state: str) -> list[Path]:
-        """List the files under the required folders, and those that a binding names elsewhere."""
-        found: set[Path] = set()
-        for name in self.load_config().required_coverage_paths:
-            folder = self.resolve_project_path(name)
-            if folder is not None and folder.exists():
-                files = [folder] if folder.is_file() else folder.rglob("*")
-                found.update(f for f in files if f.suffix != ".pyc" and f.is_file())
-        targets = map(self.resolve_project_path, _bound_files(self.spec_dir / "bindings", bindings_state))
-        found.update(target for target in targets if target and target.is_file())
-        return sorted(found)
-
     def compute_state_token(self) -> str:
-        """Lightweight stat-only change token for UI live-sync (.spec/, Lean, docs, source, index)."""
-        hasher = hashlib.sha256()
+        """Lightweight stat-only change token for UI live-sync (.spec/, Lean, docs, source, tests, index)."""
         if not self.spec_dir.is_dir():
             return "uninitialized"
-        bindings_state = ""
-        for col in self.COLLECTIONS:
-            folder = self.spec_dir / col
-            if not folder.is_dir():
-                continue
-            stats = ((path.name, path.stat()) for path in sorted(folder.glob("*.json")))
-            state = "".join(f"{col}/{name}:{st.st_mtime_ns}:{st.st_size};" for name, st in stats)
-            hasher.update(state.encode())
-            if col == "bindings":
-                bindings_state = state
-        for fname in ("config.json", "spec.lock"):
-            f = self.spec_dir / fname
-            if f.is_file():
-                st = f.stat()
-                hasher.update(f"{fname}:{st.st_mtime_ns}:{st.st_size};".encode())
-        for cache_name in ("index.db", "vectors.db"):
-            cf = self.cache_dir / cache_name
-            if cf.is_file():
-                st = cf.stat()
-                hasher.update(f"cache/{cache_name}:{st.st_mtime_ns}:{st.st_size};".encode())
+        config = self.load_config()
+        root = self.project_root
+        collections = {name: folder_state(self.spec_dir / name, "*.json") for name in (*self.COLLECTIONS, "flows")}
+        # SQLite keeps its files open, and Windows updates their folder entry only when they are closed.
+        single = [
+            *(self.spec_dir / name for name in ("config.json", "spec.lock")),
+            *(self.cache_dir / name for name in ("index.db", "vectors.db")),
+            *(self.spec_dir / name for name in ("todos/todos.sqlite3", "todos/todos.sqlite3-wal", "audits/audits.sqlite3")),
+            *map(Path, _bound_files(root, self.spec_dir / "bindings", collections["bindings"])),
+            *self._verification_candidates(config),
+        ]
+        folders = [(config.docs_dir, "*.md"), *((name, "*") for name in SKILL_FOLDERS.values())]
+        required = [self.resolve_project_path(name) for name in config.required_coverage_paths]
+        parts = [
+            *collections.values(),
+            folder_state(root, "*.md"),
+            tree_state(root / config.formal_dir, "*.lean", hidden=False),
+            *(tree_state(root / name, pattern) for name, pattern in folders),
+            *(tree_state(path, "*") for path in required if path and path.is_dir()),
+            files_state([*single, *(path for path in required if path and path.is_file())]),
+        ]
+        return hashlib.sha256("|".join(parts).encode()).hexdigest()[:16]
 
-        # Track Lean 4 sources, docs/wiki markdown, bound files, and sources under required_coverage_paths
-        for lean_file in self.list_formal_files():
-            st = lean_file.stat()
-            hasher.update(
-                f"lean:{self.relative_posix(lean_file)}:{st.st_mtime_ns}:{st.st_size};".encode()
-            )
-        docs_dir = self.project_root / self.load_config().docs_dir
-        md_paths: list[Path] = list(sorted(self.project_root.glob("*.md")))
-        if docs_dir.is_dir():
-            md_paths.extend(sorted(docs_dir.rglob("*.md")))
-        for md_file in md_paths:
-            if md_file.is_file():
-                st = md_file.stat()
-                hasher.update(
-                    f"doc:{self.relative_posix(md_file)}:{st.st_mtime_ns}:{st.st_size};".encode()
-                )
-        for source in self._source_files(bindings_state):
-            st = source.stat()
-            hasher.update(f"src:{self.relative_posix(source)}:{st.st_mtime_ns}:{st.st_size};".encode())
-        for local_db in ("todos/todos.sqlite3", "todos/todos.sqlite3-wal", "audits/audits.sqlite3"):
-            db_file = self.spec_dir / local_db
-            if db_file.is_file():
-                st = db_file.stat()
-                hasher.update(f"{local_db}:{st.st_mtime_ns}:{st.st_size};".encode())
-        flows_dir = self._flows_dir()
-        if flows_dir.is_dir():
-            for flow_file in sorted(flows_dir.glob("*.json")):
-                st = flow_file.stat()
-                hasher.update(f"flows/{flow_file.name}:{st.st_mtime_ns}:{st.st_size};".encode())
-        for name in SKILL_FOLDERS.values():
-            for base, folders, files in os.walk(self.project_root / name):
-                folders.sort()
-                for file in sorted(files):
-                    st = os.stat(os.path.join(base, file), follow_symlinks=False)
-                    hasher.update(f"skill:{base}/{file}:{st.st_mtime_ns}:{st.st_size};".encode())
-        for path in self._verification_files(declared=False):
-            st = path.stat()
-            hasher.update(f"test:{self.relative_posix(path)}:{st.st_mtime_ns}:{st.st_size};".encode())
-        return hasher.hexdigest()[:16]
+    def compute_reports_state(self) -> str:
+        """Identify all that a report can depend on: the state token, every project file and the Lean reading."""
+        files = [self.project_root / name for name in list_project_files(self.project_root)]
+        guides = folder_state(self.spec_dir / "wiki", "*.json")
+        parts = [self.compute_state_token(), guides, files_state([*files, self.cache_dir / "lean.json"])]
+        return hashlib.sha256("|".join(parts).encode()).hexdigest()

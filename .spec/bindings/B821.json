@@ -1,0 +1,18 @@
+{
+  "ast_hash": "1923f6754ce60f4c63b1e2daf49791b0995f85d6a9d0f127794297e98dd48ba5",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B821",
+  "kind": "class",
+  "language": "python",
+  "line_end": 118,
+  "line_start": 71,
+  "path": "src/groundcontrol/services/shared_reads.py",
+  "qualified_name": "groundcontrol.services.shared_reads.LiveCheck",
+  "signature_hash": "2d3706354604e4cf16b5719d88801fda2224b54f4b7aa9071ec62fe811ba80e3",
+  "source_hash": "073830a90d7d7d55c8bd4da98490575234eb77418fab62404df37274a53faf44",
+  "spec_id": "S033",
+  "status": "resolved",
+  "updated_at": "2026-12-31T09:38:50.591711Z"
+}

@@ -6,13 +6,13 @@
   "id": "B305",
   "kind": "function",
   "language": "python",
-  "line_end": 153,
-  "line_start": 142,
+  "line_end": 158,
+  "line_start": 147,
   "path": "src/groundcontrol/services/todos.py",
   "qualified_name": "groundcontrol.services.todos.derive_todo_state",
   "signature_hash": "dafa55b94a592ff93d31d52fd47fb238f6d05a9228b817bd15b7c7159bd182ff",
   "source_hash": "47d0e7863cb559e05990db7c4122bc32ecd03f92bf3cc9352cb8c9adf6f49bc6",
   "spec_id": "S044",
   "status": "resolved",
-  "updated_at": "2026-12-30T18:57:43.394565Z"
+  "updated_at": "2026-12-31T09:34:07.350373Z"
 }

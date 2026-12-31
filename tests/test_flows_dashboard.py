@@ -16,6 +16,7 @@ from groundcontrol.dashboard.pages import flows as flows_page
 from groundcontrol.dashboard.state import configure_context, get_context
 from groundcontrol.ir.models import NodeKind, PolicyConfig, PolicyMode
 from groundcontrol.services.engine import GroundControlEngine
+from tests.dashboard_tick import tick
 
 
 def _setup_dashboard_project(tmp_path: Path) -> GroundControlEngine:
@@ -180,9 +181,7 @@ def test_flows_page_refreshes_when_the_project_changes(tmp_path: Path, monkeypat
             await user.open("/flows")
             monkeypatch.setattr(flows_page.ui, "run_javascript", scripts.append)
             eng.create_flow("Gamma Flow", [{"id": "c", "label": "Entry", "spec_ids": ["S1"]}], [])
-            with user.client:
-                for timer in list(user.find(ui.timer).elements):
-                    timer.callback()
+            await tick(user)
             for _ in range(100):
                 await asyncio.sleep(0.1)
                 if any("gc-flows-refresh" in script for script in scripts):

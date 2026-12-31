@@ -1,18 +1,18 @@
 {
-  "ast_hash": "388f326e6839e0824ed07e19895a14f30c40d8531417230497dc5ee7faedc6db",
+  "ast_hash": "d87a40c156f027585b2a3e10f39d269c6fac310a6a82b48c1d6f074b7181b402",
   "candidates": [],
   "coverage": "direct",
   "dependency_mode": "conservative",
   "id": "B741",
   "kind": "file",
   "language": "md",
-  "line_end": 76,
+  "line_end": 91,
   "line_start": 1,
   "path": "src/groundcontrol/services/templates/skills/groundcontrol-todos/SKILL.md",
   "qualified_name": "src/groundcontrol/services/templates/skills/groundcontrol-todos/SKILL.md",
   "signature_hash": "7ad3bd8a3d5a6c1c76a4d6e19234aa47cade489318c2b652be1f5a929e3c78f6",
-  "source_hash": "a301ee739087b5ccb48567042f95292ca305ab00ca69addd35084f57edb9bbf7",
+  "source_hash": "84c95cee7bca52a484366d6accc894a82db370047c2cad6c0ab38e07db42ed7d",
   "spec_id": "S028",
   "status": "resolved",
-  "updated_at": "2026-12-30T19:20:19.690946Z"
+  "updated_at": "2026-12-31T09:34:07.322323Z"
 }

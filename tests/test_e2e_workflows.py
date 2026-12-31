@@ -21,6 +21,7 @@ from groundcontrol.dashboard.state import configure_context
 from groundcontrol.ir.models import ApprovalStatus, EdgeType, NodeKind, PolicyConfig, PolicyMode
 from groundcontrol.services.engine import GroundControlEngine
 from tests.approval_ui import decide, press
+from tests.dashboard_tick import tick
 
 runner = CliRunner()
 
@@ -86,14 +87,6 @@ def _click_button(user: Any, label: str) -> None:
                     )
                 return
     raise AssertionError(f"Button '{label}' not found on page")
-
-
-def _trigger_live_pollers(user: Any) -> None:
-    with user.client:
-        for timer in list(user.find(ui.timer).elements):
-            cb = getattr(timer, "callback", None)
-            if callable(cb):
-                cb()
 
 
 def test_e2e_protected_spec_approval_revision_and_live_verification_journey(tmp_path: Path) -> None:
@@ -234,7 +227,7 @@ def test_e2e_protected_spec_approval_revision_and_live_verification_journey(tmp_
             apr2 = prop2["approval_id"]
 
             # Live poller detects new proposal and updates badges & lists
-            _trigger_live_pollers(user)
+            await tick(user)
             await user.should_see("Please also include a rate-limit rule.")
             await user.open(f"/approvals/{apr2}")
             await user.should_see("(Rate-Limited)")
@@ -258,7 +251,7 @@ def test_e2e_protected_spec_approval_revision_and_live_verification_journey(tmp_
             assert run_res["ok"] is True
             assert run_res["lock_updated"] is True
 
-            _trigger_live_pollers(user)
+            await tick(user)
             await user.should_see("(VERIFIED)", retries=50)
             await user.should_see(f"Run {run_res['id']}")
 

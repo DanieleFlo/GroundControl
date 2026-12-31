@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-31T09:07:52.986032Z",
+  "id": "E532",
+  "origin": "declared",
+  "reason": "S032 shows a skeleton while a page waits for data. The new rules rely on it: the data is prepared in a thread behind that skeleton.",
+  "revision": 1,
+  "source": "S033",
+  "target": "S032",
+  "type": "depends_on"
+}

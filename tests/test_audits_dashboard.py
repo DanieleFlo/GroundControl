@@ -13,6 +13,7 @@ from groundcontrol.dashboard import layout
 from groundcontrol.dashboard.pages.audits import _load, _visible
 from groundcontrol.dashboard.state import configure_context
 from groundcontrol.services.engine import GroundControlEngine
+from tests.dashboard_tick import tick
 
 SETTINGS = {
     "title": "Security <b>review</b>",
@@ -44,12 +45,6 @@ def _browse(engine, scenario, *, read_only=False):
             await scenario(user)
 
     asyncio.run(run())
-
-
-def _tick(user):
-    with user.client:
-        for timer in list(user.find(ui.timer).elements):
-            timer.callback()
 
 
 def _set(user, label, value):
@@ -106,7 +101,7 @@ def test_create_edit_and_validation(engine):
         # A change from the CLI refreshes the page and leaves the open form alone.
         _set(user, "Title", "Typed title")
         engine.audits.edit("AUD-0001", 1, {"prompt": "Changed elsewhere"})
-        _tick(user)
+        await tick(user)
         await user.should_see("Changed elsewhere")
         await user.should_see("Edit AUD-0001")
         _press(user, "Save")
@@ -135,13 +130,13 @@ def test_due_toast_postpone_reset_copy_and_delete(engine, monkeypatch):
         await user.open("/audits")
         await user.should_see("WAITING")
         _age(engine)
-        _tick(user)
+        await tick(user)
         await user.should_see("DUE")
         assert _badge(user).visible and _badge(user).text == "1"
         due = [(message, options) for message, options in toasts if "Audit suggested" in message]
         assert len(due) == 1 and due[0][1]["html"] is True
         assert "&lt;b&gt;" in due[0][0] and 'href="/audits/AUD-0001"' in due[0][0]
-        _tick(user)
+        await tick(user)
         assert len([m for m, _ in toasts if "Audit suggested" in m]) == 1
 
         copy = next(e for e in user.client.elements.values() if e.props.get("aria-label") == "Copy ID AUD-0001")
@@ -169,7 +164,7 @@ def test_due_toast_postpone_reset_copy_and_delete(engine, monkeypatch):
         await user.should_see("Reset AUD-0001?")
         _press(user, "Reset timer")
         await user.should_see("WAITING")
-        _tick(user)
+        await tick(user)
         assert not _badge(user).visible
 
         await user.open("/audits/AUD-0001")
@@ -220,7 +215,7 @@ def test_read_only_shows_due_without_writing(engine):
         await user.open("/audits/AUD-0001")
         await user.should_see("DUE")
         assert _badge(user).text == "1"
-        _tick(user)
+        await tick(user)
         buttons = {b.text: b.enabled for b in user.client.elements.values() if isinstance(b, ui.button) and b.text}
         for label in ("Reset timer", "Postpone", "Edit", "Delete", "New reminder"):
             assert buttons[label] is False

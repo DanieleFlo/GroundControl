@@ -88,6 +88,12 @@ class _SymbolVisitor(ast.NodeVisitor):
     def _short_qualname(self, name: str) -> str:
         return ".".join([*self.stack, name])
 
+    def generic_visit(self, node: ast.AST) -> None:
+        """Visit the statements inside a node. An expression, by far the most frequent node, defines no name."""
+        for child in ast.iter_child_nodes(node):
+            if isinstance(child, (ast.stmt, ast.ExceptHandler, ast.match_case)):
+                self.visit(child)
+
     def visit_ClassDef(self, node: ast.ClassDef) -> None:
         self.symbols.append(
             {

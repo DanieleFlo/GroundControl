@@ -1,0 +1,18 @@
+{
+  "ast_hash": "cd3824583e7b3b752e5192dc4f55b04c52749c5f036ba8f1d608d9204d62439a",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B819",
+  "kind": "class",
+  "language": "python",
+  "line_end": 58,
+  "line_start": 30,
+  "path": "src/groundcontrol/services/shared_reads.py",
+  "qualified_name": "groundcontrol.services.shared_reads.SharedReports",
+  "signature_hash": "cf3586d349b07504f005dfff8cfff5bfc4eaa646c60601dcbb1656a78b7e7b84",
+  "source_hash": "c328502df6821ca1340fbf369471f5dac3dec08665d52e048fd2c060b072de5d",
+  "spec_id": "S033",
+  "status": "resolved",
+  "updated_at": "2026-12-31T09:34:03.452625Z"
+}

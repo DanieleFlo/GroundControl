@@ -1,6 +1,7 @@
 """Which files can change what the software does (S076). Patterns match a file name in any letter case."""
 
 from fnmatch import fnmatch
+from functools import lru_cache
 
 VALUES_UNIT = "values"
 
@@ -63,6 +64,7 @@ SKIPPED_FOLDERS = frozenset(
 )
 
 
+@lru_cache(maxsize=8192)
 def matches(name: str, patterns: tuple[str, ...]) -> bool:
     """Compare a file name with patterns, whatever its letter case."""
     return any(fnmatch(name.lower(), pattern) for pattern in patterns)

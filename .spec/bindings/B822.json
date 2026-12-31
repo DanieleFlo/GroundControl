@@ -1,0 +1,18 @@
+{
+  "ast_hash": "96b46a04dfcc3f9a76070e772851780ceb4e5e60f6ef68bbec656108cb59a9f9",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B822",
+  "kind": "values",
+  "language": "python",
+  "line_end": 27,
+  "line_start": 18,
+  "path": "src/groundcontrol/services/shared_reads.py",
+  "qualified_name": "groundcontrol.services.shared_reads:values",
+  "signature_hash": "017d18984990612225d409fb8753449c177c5a54eb6ac341e45c0fbbef2fc6c2",
+  "source_hash": "1734656f2cfb9cb57bd3b654319b4cb204357b8c665ba6328ceb91a5e88faef4",
+  "spec_id": "S033",
+  "status": "resolved",
+  "updated_at": "2026-12-31T09:34:03.503781Z"
+}

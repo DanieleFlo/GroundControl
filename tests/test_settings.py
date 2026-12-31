@@ -37,6 +37,7 @@ from groundcontrol.services.project_settings import (
     setting_value,
     setting_words,
 )
+from tests.dashboard_tick import tick
 
 ROOT = Path(__file__).resolve().parent.parent
 LEAN = (ROOT / "formal/GroundControl/Settings.lean").read_text(encoding="utf-8")
@@ -258,13 +259,6 @@ async def _set(user, name, value):
     await asyncio.sleep(0.05)
 
 
-async def _tick(user):
-    with user.client:
-        for timer in user.find(ui.timer).elements:
-            timer.callback()
-    await asyncio.sleep(0.05)
-
-
 async def _button(user, text):
     await _press(user, next(b for b in user.find(ui.button).elements if b.text == text))
 
@@ -294,11 +288,11 @@ def test_choices_are_confirmed_followed_and_restored(engine, monkeypatch):
         await _set(user, "Show edits", "side_by_side")
         assert engine.get_ui_preferences().diff_mode == "side_by_side"
         assert user.notify.messages == ["Saved"]
-        await _tick(user)
+        await tick(user)
         await user.should_see("Before")
         # Another tab chooses, and an old file holds a choice that no longer exists.
         engine.update_ui_preferences(diff_mode="raw", search_mode="lexical")
-        await _tick(user)
+        await tick(user)
         assert _named(user, "Show edits").value == "unified"
         await user.should_not_see("Search by meaning is not available")
         assert engine.get_ui_preferences().diff_mode == "unified"
@@ -331,7 +325,7 @@ def test_a_prompt_is_a_draft_until_saved(engine, monkeypatch):
         assert engine.get_ui_preferences().todo_prompt_create == PROMPT_DEFAULTS["todo_prompt_create"]
         # Another tab stores two prompts: the draft stays, the other one follows.
         engine.update_ui_preferences(todo_prompt_create="Theirs", todo_prompt_implement="Go {id} {title}")
-        await _tick(user)
+        await tick(user)
         assert _named(user, name).value == "Do {id}"
         assert _named(user, "Implement plan prompt").value == "Go {id} {title}"
         buttons = [b for b in section.descendants() if isinstance(b, ui.button)]
@@ -429,7 +423,7 @@ def test_an_open_field_survives_a_change_elsewhere(engine):
         await _set(user, "Description", "Mine")
         _change(engine, "description", "Theirs")
         _change(engine, "docs_dir", "manual")
-        await _tick(user)
+        await tick(user)
         await user.should_see("manual")
         await _press(user, _named(user, "Save Description"))
         assert "Theirs. Save again to replace it." in _named(user, "Description").error
@@ -485,7 +479,7 @@ def test_an_available_search_says_so_without_the_key(engine, monkeypatch):
         await user.should_see("Available")
         await user.should_not_see("secret-value")
         _change(engine, "embedding.chunk_size", 900)  # The status stays the same.
-        await _tick(user)
+        await tick(user)
         await user.should_see("900 characters")
         await user.should_see("Available")
 

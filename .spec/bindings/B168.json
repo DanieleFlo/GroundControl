@@ -1,18 +1,18 @@
 {
-  "ast_hash": "c4d9f8a751ea1666975fa9cf77d6036560b04b1b924a65c9799f77c406b9681b",
+  "ast_hash": "2577657a9510e12a99b79dffcbe24542c2acc2ecbca35d3b7ca809ac62d6dde1",
   "candidates": [],
   "coverage": "direct",
   "dependency_mode": "conservative",
   "id": "B168",
   "kind": "class",
   "language": "python",
-  "line_end": 823,
+  "line_end": 844,
   "line_start": 100,
   "path": "src/groundcontrol/services/compiler.py",
   "qualified_name": "groundcontrol.services.compiler.SpecCompiler",
   "signature_hash": "3af04f0da70d1beba83d2a6674e8d59fb8ade59953af8026c9377a0d7ec4b40a",
-  "source_hash": "1ed2bf82f8059289da5142695fe4a23d0ef4a538af0c37ba8b9dab72edc4198b",
+  "source_hash": "bd1ac8a12164f3f4a6d2652d0f4b5cd24f79fa5e843c453d76d8cbc38e4aa578",
   "spec_id": "S002",
   "status": "resolved",
-  "updated_at": "2026-12-30T19:42:35.352512Z"
+  "updated_at": "2026-12-31T09:45:00.430897Z"
 }

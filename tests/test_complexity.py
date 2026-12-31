@@ -13,6 +13,7 @@ from groundcontrol.dashboard.state import configure_context
 from groundcontrol.ir.audits import ChangeEntry, ChangeItem
 from groundcontrol.services.complexity import limit_problem
 from groundcontrol.services.engine import GroundControlEngine
+from tests.dashboard_tick import tick
 
 SIZES = {"src/app/core/big.py": 400, "src/app/core/small.py": 20, "src/app/ui/page.py": 100, "src/app/main.py": 60}
 _STATISTICS = ("mean", "deviation", "median", "minimum", "maximum")
@@ -234,9 +235,7 @@ def test_change_the_limit_after_seeing_its_effect(engine):
 def test_a_change_elsewhere_refreshes_the_page(engine):
     async def scenario(user):
         engine.set_complexity_limit(20)
-        with user.client:
-            for timer in list(user.find(ui.timer).elements):
-                timer.callback()
+        await tick(user)
         await user.should_see("1 file above the limit", retries=50)
 
     _browse(engine, scenario)
