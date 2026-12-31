@@ -6,7 +6,8 @@ from groundcontrol.config.locales.settings import SETTINGS_PAGES
 
 # Route key, heading and ordered content regions. Detail routes share their parent layout.
 _LAYOUTS = {
-    "/": ("Project Overview", "overview-kpis tasks chart activity"),
+    "/": ("Project Overview", "overview-kpis pair tasks chart"),
+    "/activity": ("Activity Log", "activity"),
     "/approvals": ("Approvals & Notifications", "approval"),
     "/specs": ("Specifications Explorer", "filters specification"),
     "/flows": ("Project Flows", "flow-table flow-strip diagram"),
@@ -72,6 +73,10 @@ def _region(kind: str) -> None:
         with ui.element("div").classes("gc-loading-strip"):
             for _ in range(3):
                 _card(kind, 1)
+    elif kind == "pair":
+        with ui.element("div").classes("gc-overview-pair"):
+            for _ in range(2):
+                _card("activity", 5)
     elif kind in {"chart", "diagram"}:
         _card(kind, 1)
     else:

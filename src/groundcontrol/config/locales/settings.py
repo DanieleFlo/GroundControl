@@ -9,6 +9,7 @@ from enum import StrEnum
 from typing import NamedTuple
 
 from groundcontrol.config.project.defaults import APPROVAL_GATED, APPROVAL_NOT_GATED
+from groundcontrol.config.project.embedding import GEMINI_PROVIDER, LOCAL_PROVIDER
 
 
 class SettingKind(StrEnum):
@@ -68,7 +69,7 @@ class SettingsPage(NamedTuple):
 
 SETTINGS_ROOT = "/settings"
 _REQUIRED = ("Required", "Not required")
-_INDEX_AGAIN = "The index must be built again on Unified Search."
+_INDEX_AGAIN = "The index is built again automatically, or on Unified Search with Google Gemini."
 _NOT_MOVED = "Files that already exist are not moved."
 
 APPROVAL_CATEGORIES = {
@@ -152,6 +153,13 @@ _VERIFICATION = (
                 SettingKind.switch, _REQUIRED, weaker="Agents will be able to change code without an open Todo.",
             ),
             ProjectSetting(
+                "require_neighbor_review", "Comparison with close specifications",
+                "A new or changed specification becomes active only after its author has compared it with the "
+                "close ones.",
+                SettingKind.switch, _REQUIRED,
+                weaker="Agents will be able to add a specification that contradicts an existing one unnoticed.",
+            ),
+            ProjectSetting(
                 "complexity_limit", "Complexity limit", "spec run fails while a file is above it.",
                 link=("Code Complexity", "/complexity"),
             ),
@@ -196,6 +204,12 @@ _VERIFICATION = (
                 SettingKind.extensions, weaker="Files of a removed type can stay without a specification.",
                 note="Separate types with a comma.",
             ),
+            ProjectSetting(
+                "require_behavior_coverage", "Everything that changes behavior",
+                "Values, settings files and templates also need a specification, and unknown files an answer.",
+                SettingKind.switch, _REQUIRED,
+                weaker="A changed limit or setting can stay without a specification and go unnoticed.",
+            ),
         ),
     ),
 )
@@ -239,7 +253,11 @@ _SEMANTIC = (
             ProjectSetting(
                 "embedding.enabled", "Semantic search", "When it is off, search uses words only.", SettingKind.switch
             ),
-            ProjectSetting("embedding.provider", "Provider", "The service that reads the meaning of a text."),
+            ProjectSetting(
+                "embedding.provider", "Where texts are read",
+                "On this computer nothing is sent outside. Google Gemini receives your texts and needs a key.",
+                SettingKind.switch, ("This computer", "Google Gemini"), (LOCAL_PROVIDER, GEMINI_PROVIDER),
+            ),
             ProjectSetting(
                 "embedding.model", "Model", "Turns each text into numbers that can be compared.",
                 SettingKind.text, note=_INDEX_AGAIN,
@@ -282,7 +300,8 @@ SETTINGS_GROUPS: tuple[tuple[str, str, tuple[SettingsPage, ...]], ...] = (
                 "views", "Default views", "/settings/views", "tune",
                 "How other pages look when you open them. You can still change the view on each page; "
                 "the last choice is kept here.",
-                ("diff_mode", "diff_show_unchanged", "search_mode", "report_view", "report_format"),
+                ("diff_mode", "diff_show_unchanged", "search_mode", "report_view", "report_format",
+                 "activity_hidden_types"),
             ),
             SettingsPage(
                 "prompts", "Agent prompts", "/settings/prompts", "smart_toy",

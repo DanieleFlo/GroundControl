@@ -3,6 +3,7 @@
 import ast
 from collections import defaultdict
 from collections.abc import Iterable
+from functools import lru_cache
 from pathlib import PurePosixPath
 from statistics import fmean, median, pstdev
 
@@ -36,6 +37,15 @@ def _units(row: dict) -> int:
     )
 
 
+@lru_cache(maxsize=2048)
+def _count(source: bytes, path: str) -> tuple[int, int]:
+    """Count the statements and the decisions of a source text. An unchanged file is not parsed again."""
+    nodes = list(ast.walk(ast.parse(source, filename=path)))
+    decisions = sum(isinstance(n, _DECISIONS) for n in nodes)
+    decisions += sum(len(n.values) - 1 for n in nodes if isinstance(n, ast.BoolOp))
+    return sum(isinstance(n, ast.stmt) for n in nodes), decisions
+
+
 def measure_files(repo: SpecRepository) -> tuple[list[dict], list[Diagnostic]]:
     """Measure each covered or bound Python file once, including private helpers."""
     cfg = repo.load_config()
@@ -55,7 +65,7 @@ def measure_files(repo: SpecRepository) -> tuple[list[dict], list[Diagnostic]]:
         try:
             if not file:
                 raise ValueError("Invalid project path")
-            nodes = list(ast.walk(ast.parse(file.read_bytes(), filename=path)))
+            lines, decisions = _count(file.read_bytes(), path)
         except (OSError, ValueError, SyntaxError) as exc:
             errors.append(
                 Diagnostic(
@@ -67,9 +77,6 @@ def measure_files(repo: SpecRepository) -> tuple[list[dict], list[Diagnostic]]:
                 )
             )
             continue
-        lines = sum(isinstance(n, ast.stmt) for n in nodes)
-        decisions = sum(isinstance(n, _DECISIONS) for n in nodes)
-        decisions += sum(len(n.values) - 1 for n in nodes if isinstance(n, ast.BoolOp))
         complexity = 1 + decisions
         count = len(specs[path])
         row = dict(
@@ -139,9 +146,10 @@ def set_complexity_limit(repo: SpecRepository, value: float | None) -> int:
     """Store a new limit in the project configuration, which makes a new verification necessary."""
     if problem := limit_problem(value):
         raise ValueError(problem)
-    config = repo.load_config()
-    config.complexity_limit = int(value)
-    repo.save_config(config)
+    with repo.exclusive():
+        config = repo.load_config()
+        config.complexity_limit = int(value)
+        repo.save_config(config)
     return config.complexity_limit
 
 

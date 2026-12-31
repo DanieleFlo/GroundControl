@@ -34,9 +34,9 @@ This returns active rules, current snapshot hash, pending human approvals, activ
 
 Follow up as needed with:
 - `spec coverage --suggest` — Inspect uncovered symbols and exact suggested `spec bind` commands.
-- `spec tree --kind spec` / `spec tree --kind formal` — Inspect the Trunk-Branch-Leaf hierarchy.
+- `spec tree --kind spec` / `spec tree --kind formal` — Inspect the hierarchy. `grounding.level` counts from 0 at the top; levels are as many as needed.
 - `spec audit` — Detect broken edges, ungrounded specs (`E502`), ungrounded Lean nodes (`E503`), or stale approvals.
-- `spec inspect` — Fast static check enforcing `E501` (including opted-in `.js`/`.css`/`.html` web assets), `E502`, `E503`, and `E504` (`require_todo_traceability` backward-chaining to active Todo `PlanTask.spec_ids`).
+- `spec inspect` — Fast static check enforcing `E501` (including opted-in `.js`/`.css`/`.html` web assets, and with `require_behavior_coverage` also values, configuration and templates), `E510` for files without an answer, `E502`, `E503`, and `E504` (`require_todo_traceability` backward-chaining to active Todo `PlanTask.spec_ids`).
 
 ## Project boundaries
 

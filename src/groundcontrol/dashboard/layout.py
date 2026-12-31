@@ -6,28 +6,27 @@ import asyncio
 import json
 import logging
 import math
-import time
-from collections.abc import Callable, Iterator
+from collections.abc import Awaitable, Callable, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import datetime
-from functools import wraps
+from functools import partial, wraps
 from html import escape
 from inspect import isawaitable
+from typing import Any
 
-from nicegui import background_tasks, ui
+from nicegui import background_tasks, run, ui
 
 from groundcontrol.config.conventions import ActionKind
 from groundcontrol.config.locales.navigation import NAV_GROUPS
 from groundcontrol.config.locales.settings import SETTINGS_GROUPS, SETTINGS_ROOT
 from groundcontrol.dashboard.actions import action_button
+from groundcontrol.dashboard.assets.loader import LOGO_URL
 from groundcontrol.dashboard.skeleton import render_skeleton
 from groundcontrol.dashboard.state import get_context
 from groundcontrol.dashboard.styles import get_dashboard_head
 from groundcontrol.ir.models import NotificationEvent
-from groundcontrol.services.engine import GroundControlEngine
-
-_AUDIT_CHECK_SECONDS = 60
+from groundcontrol.services.shared_reads import CHECK_SECONDS, LiveState
 
 
 @dataclass(frozen=True)
@@ -109,7 +108,8 @@ def _loading_navigation(active_path: str, project_name: str, read_only: bool) ->
             ui.button(icon="menu", on_click=navigation.toggle).props(
                 'flat round dense color=white aria-label="Toggle navigation"'
             ).classes("gc-navigation-toggle")
-            ui.icon("radar", size="24px").classes("gc-header-accent")
+            # The product name follows, so the logo is decorative for screen readers.
+            ui.element("img").props(f'src="{LOGO_URL}" alt="" width="36" height="36"').classes("gc-header-logo")
             ui.link("GroundControl", "/").classes("text-base font-bold gc-header-title no-underline")
             ui.label(f"|  {project_name}").classes("text-sm gc-header-muted font-medium")
             if read_only:
@@ -118,8 +118,15 @@ def _loading_navigation(active_path: str, project_name: str, read_only: bool) ->
     return _Navigation(header, badges.get("/approvals"), badges.get("/audits"), sync_label, navigation)
 
 
-def loading_page(build: Callable) -> Callable:
-    """Send the shell first. Build the route only on the first client handshake."""
+def loading_page(build: Callable | None = None, *, load: Callable[..., Any] | None = None) -> Callable:
+    """Send the shell first. Build the route only on the first client handshake.
+
+    `load` receives the arguments of the page and reads what it shows, outside the event loop.
+    The page takes the result with `loaded_data`.
+    """
+    if build is None:
+        return partial(loading_page, load=load)
+
     @wraps(build)
     def show(*args, **kwargs):
         client = ui.context.client
@@ -134,44 +141,51 @@ def loading_page(build: Callable) -> Callable:
         client.storage["gc_navigation"] = _loading_navigation(active, engine.get_config().project_name, context.read_only)
         overlay = render_skeleton(active if path == "/runs" else path)
 
-        def render(error: Exception | None = None):
+        def read():
+            return context.live.now(), load(*args, **kwargs) if load else None
+
+        async def connected():
             if overlay.is_deleted:
                 return
             try:
-                if error:
-                    raise error
+                client.storage["gc_live"], client.storage["gc_loaded"] = await asyncio.to_thread(read)
+                if client.is_deleted or overlay.is_deleted:
+                    return
                 build(*args, **kwargs)
             except Exception:
                 logging.getLogger(__name__).exception("Dashboard page failed to load")
+                if client.is_deleted:
+                    return
                 navigation = client.storage["gc_navigation"]
                 navigation.sync_label.set_text("Load failed")
                 ui.label("Could not load this page.").props('role="alert"')
                 action_button(ActionKind.retry, ui.navigate.reload)
-            finally:
-                overlay.delete()
-
-        async def load_report():
-            try:
-                data = await asyncio.to_thread(engine.complexity_report)
-                if path == "/":
-                    overview = await asyncio.to_thread(engine.overview, include_grounding=True)
-            except Exception as exc:
-                render(exc)
-            else:
-                if not client.is_deleted:
-                    client.storage["gc_complexity"] = data
-                    if path == "/":
-                        client.storage["gc_overview"] = overview
-                    render()
-
-        def connected():
-            if path in {"/", "/complexity"} and not overlay.is_deleted:
-                return load_report()
-            render()
+            overlay.delete()
 
         client.on_connect(connected)
 
     return show
+
+
+def loaded_data() -> Any:
+    """Return what the `load` function of the page has read."""
+    return ui.context.client.storage.pop("gc_loaded")
+
+
+def reload_with(load: Callable[[], Any], show: Callable[[Any], None]) -> Callable[[], Awaitable[None]]:
+    """Return a refresh that reads outside the event loop, then shows the result of the latest request only."""
+    client = ui.context.client
+    latest = 0
+
+    async def refresh() -> None:
+        nonlocal latest
+        latest += 1
+        request = latest
+        data = await run.io_bound(load)
+        if request == latest and not client.is_deleted:
+            show(data)
+
+    return refresh
 
 
 class _LiveSyncHandle:
@@ -179,12 +193,24 @@ class _LiveSyncHandle:
 
     def __init__(self) -> None:
         self._callbacks: list[Callable[[], None]] = []
+        self._activity_callbacks: list[Callable[[], None]] = []
 
     def on_change(self, callback: Callable[[], None]) -> None:
         self._callbacks.append(callback)
 
+    def on_activity(self, callback: Callable[[], None]) -> None:
+        """Subscribe to new events of Live Activity, which leave every other panel as it is."""
+        self._activity_callbacks.append(callback)
+
     def notify(self) -> None:
-        for cb in list(self._callbacks):
+        self._call(self._callbacks)
+
+    def notify_activity(self) -> None:
+        self._call(self._activity_callbacks)
+
+    @staticmethod
+    def _call(callbacks: list[Callable[[], None]]) -> None:
+        for cb in list(callbacks):
             try:
                 result = cb()
             except Exception:
@@ -228,8 +254,10 @@ def list_item(
 
     client = ui.context.client
 
-    def select() -> None:
-        on_select(key)
+    async def select() -> None:
+        result = on_select(key)
+        if isawaitable(result):
+            await result
         # The list was rendered again, so return the focus to the same entry.
         client.run_javascript(f"gcFocusItem({json.dumps(key)})")
 
@@ -342,10 +370,6 @@ def _toast(notif: NotificationEvent) -> None:
         )
 
 
-def _due_audits(engine: GroundControlEngine) -> int:
-    return len(engine.audits.list_reminders(due_only=True))
-
-
 @contextmanager
 def app_shell(
     active_path: str,
@@ -355,40 +379,37 @@ def app_shell(
 ) -> Iterator[_LiveSyncHandle]:
     """Render the persistent GroundControl header, sidebar, notification drawer, and live poller."""
     ctx = get_context()
-    eng = ctx.engine()
-    initial = ui.context.client.storage.get("gc_overview")
-    st = initial["status"] if initial else eng.status()
-    pending = st["pending_approvals"]
-    initial_token = eng.state_token()
-    seen_notif_ids = {n.id for n in eng.approvals.list_notifications()}
+    client = ui.context.client
+    known: LiveState = client.storage.pop("gc_live")
+    seen_notif_ids = {n.id for n in known.notifications}
 
     ui.page_title(f"{page_title} — GroundControl")
-    navigation = ui.context.client.storage["gc_navigation"]
+    navigation = client.storage["gc_navigation"]
     sync_label = navigation.sync_label
-    _show_count(navigation.approval_badge, pending)
-    _show_count(navigation.audit_badge, _due_audits(eng))
+    _show_count(navigation.approval_badge, known.pending_approvals)
+    _show_count(navigation.audit_badge, known.due_audits)
     sync_label.set_text("Sync: Live")
 
     # Live state polling timer for real-time notifications, header badges & page content updates
     live_handle = _LiveSyncHandle()
     if on_live_change is not None:
         live_handle.on_change(on_live_change)
-    poller_state = {"token": initial_token, "audits_checked": -math.inf}
 
-    def poll_updates() -> None:
-        fresh_eng = ctx.engine()
-        # Passing time makes an audit due without changing the token, so check it first.
-        if not ctx.read_only and time.monotonic() - poller_state["audits_checked"] >= _AUDIT_CHECK_SECONDS:
-            poller_state["audits_checked"] = time.monotonic()
-            fresh_eng.audits.notify_due()
-        new_token = fresh_eng.state_token()
-        if new_token == poller_state["token"]:
+    async def poll_updates() -> None:
+        nonlocal known
+        current = await asyncio.to_thread(ctx.live.periodic)
+        if client.is_deleted or current == known:
             return
-        _show_count(navigation.approval_badge, fresh_eng.status()["pending_approvals"])
-        _show_count(navigation.audit_badge, _due_audits(fresh_eng))
+        earlier, known = known, current
+        if current.activity != earlier.activity:
+            live_handle.notify_activity()
+        if current.token == earlier.token:
+            return
+        _show_count(navigation.approval_badge, current.pending_approvals)
+        _show_count(navigation.audit_badge, current.due_audits)
 
         # Pop toast for newly arrived notifications
-        for notif in fresh_eng.approvals.list_notifications():
+        for notif in current.notifications:
             if notif.id not in seen_notif_ids:
                 seen_notif_ids.add(notif.id)
                 # The approvals page shows each decision where it is taken.
@@ -396,10 +417,8 @@ def app_shell(
                     _toast(notif)
         sync_label.set_text(f"Sync: Live ({datetime.now().strftime('%H:%M:%S')})")
         live_handle.notify()
-        # Only now: a failed read above is tried again at the next tick.
-        poller_state["token"] = new_token
 
-    ui.timer(1.5, poll_updates)
+    ui.timer(CHECK_SECONDS, poll_updates)
 
     with ui.column().classes("gc-shell-main gap-4"):
         yield live_handle

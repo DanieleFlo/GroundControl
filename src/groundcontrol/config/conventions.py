@@ -46,6 +46,8 @@ class ActionKind(StrEnum):
     next = "next"
     expand = "expand"
     collapse = "collapse"
+    pause = "pause"
+    resume = "resume"
     delete = "delete"
     reject = "reject"
     withdraw = "withdraw"
@@ -87,6 +89,8 @@ ACTIONS: dict[ActionKind, Action] = {
     ActionKind.next: Action(ActionRole.quiet, "chevron_right", "Next", False),
     ActionKind.expand: Action(ActionRole.quiet, "unfold_more", "Expand all", False),
     ActionKind.collapse: Action(ActionRole.quiet, "unfold_less", "Collapse all", False),
+    ActionKind.pause: Action(ActionRole.quiet, "pause", "Pause", False),
+    ActionKind.resume: Action(ActionRole.quiet, "play_circle", "Resume", False),
     ActionKind.delete: Action(ActionRole.danger, "delete_outline", "Delete", True),
     ActionKind.reject: Action(ActionRole.danger, "block", "Reject", True),
     ActionKind.withdraw: Action(ActionRole.danger, "unpublished", "Withdraw", True),
@@ -124,6 +128,7 @@ ERROR_OUTCOMES: dict[str, Outcome] = {
     "NOT_FOUND": Outcome.internal_error,
     "MISSING_OPTIONAL_DEPENDENCY": Outcome.internal_error,
     "WIKI_WRITE_FAILED": Outcome.internal_error,
+    "NATIVE_BUILD_FAILED": Outcome.internal_error,
     "BATCH_ERROR": Outcome.validation_error,
     "BIND_ERROR": Outcome.validation_error,
     "IMMUTABLE_POLICY": Outcome.validation_error,

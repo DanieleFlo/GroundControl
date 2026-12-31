@@ -11,7 +11,9 @@ from groundcontrol.dashboard.layout import (
     ShownParts,
     app_shell,
     list_item,
+    loaded_data,
     loading_page,
+    reload_with,
     status_badge,
 )
 from groundcontrol.dashboard.state import get_context
@@ -51,6 +53,61 @@ def _artifact_link(artifact: dict[str, Any], on_select: Any) -> None:
     ui.link(f"{key} — {artifact['title']}", f"/lean/{key}").classes(
         "gc-link text-xs font-semibold"
     ).on("click.prevent", lambda: on_select(key))
+
+
+def _section_title(text: str) -> None:
+    ui.label(text).classes("text-[11px] font-bold uppercase gc-muted")
+
+
+def _render_declarations(title: str, declarations: list[dict[str, Any]], empty: str, on_select: Any) -> None:
+    with ui.column().classes("gc-card-subtle p-3 gap-1.5 min-w-0"):
+        _section_title(f"{title} ({len(declarations)})")
+        if not declarations:
+            ui.label(empty).classes("text-xs gc-muted italic")
+            return
+        with ui.column().classes("w-full gap-1 gc-scroll-pane-sm").props(
+            f'tabindex=0 role=region aria-label="{title}"'
+        ):
+            for declaration in declarations:
+                name = declaration["name"].rsplit(".", 1)[-1]
+                with ui.row().classes("items-center justify-between w-full gap-1"):
+                    if declaration["artifacts"]:
+                        _artifact_link({"id": declaration["artifacts"][0], "title": name}, on_select)
+                    else:
+                        ui.label(name).classes("text-xs font-mono gc-heading break-all")
+                    ui.label(declaration["kind"]).classes("text-[11px] gc-muted")
+                ui.label(declaration["location"]).classes("text-[11px] font-mono gc-muted break-all")
+
+
+def _render_quotations(lean: dict[str, Any]) -> None:
+    with ui.column().classes("gc-card-subtle p-3 gap-1.5 min-w-0"):
+        _section_title(f"Quoted Requirements ({len(lean['quotations'])})")
+        if not lean["quotations"]:
+            ui.label("No requirement is quoted in this code.").classes("text-xs gc-muted italic")
+        for quotation in lean["quotations"]:
+            target = f"{quotation['spec_id']} {quotation['requirement']}".strip()
+            ui.link(target, f"/specs/{quotation['spec_id']}").classes("text-xs font-semibold gc-link")
+            ui.label(f"«{quotation['words']}»").classes("text-xs gc-heading")
+        for note in lean["notes"]:
+            _section_title(note["kind"])
+            ui.label(note["text"]).classes("text-xs gc-heading")
+
+
+def _render_connections(lean: dict[str, Any], *, is_model: bool, on_select: Any) -> None:
+    """Show what the code uses, what uses it and the words it quotes, as Lean sees them."""
+    with ui.card().classes("gc-card p-4 w-full"):
+        ui.label("Lean Code Connections").classes("text-sm font-bold gc-heading mb-2")
+        if lean["problem"]:
+            ui.label(lean["problem"]).classes("text-xs gc-text-warning mb-2")
+        for advice in lean["advice"]:
+            ui.label(advice).classes("text-xs gc-heading mb-2")
+        with ui.element("div").classes("gc-panel-grid"):
+            if is_model:
+                _render_declarations("Declares", lean["declares"], "No declaration found.", on_select)
+            else:
+                _render_declarations("Uses", lean["uses"], "Uses no other code of the project.", on_select)
+                _render_declarations("Used by", lean["used_by"], "No other code uses it.", on_select)
+            _render_quotations(lean)
 
 
 def _render_formal_detail(detail: dict[str, Any], *, on_select: Any) -> None:
@@ -151,7 +208,7 @@ def _render_formal_detail(detail: dict[str, Any], *, on_select: Any) -> None:
                                 ).classes("text-xs font-semibold gc-link")
                                 status_badge(spec["role"])
                             code_note = (
-                                f"{spec['binding_count']} direct Python binding(s)"
+                                f"{spec['binding_count']} direct binding(s)"
                                 if spec["binding_count"]
                                 else f"Leaves: {', '.join(spec['nearest_code_leaves']) or 'none'}"
                             )
@@ -166,6 +223,10 @@ def _render_formal_detail(detail: dict[str, Any], *, on_select: Any) -> None:
                                 f"{tst['id']} — {tst['title']}",
                                 f"/specs/{tst['id']}",
                             ).classes("text-xs font-mono gc-link")
+
+        _render_connections(
+            detail["lean"], is_model=node["kind"] == NodeKind.formal_model, on_select=on_select
+        )
 
         # 4. Live Formatted Lean 4 Source Code
         with ui.card().classes("gc-card p-4 w-full"):
@@ -195,10 +256,28 @@ def _render_formal_detail(detail: dict[str, Any], *, on_select: Any) -> None:
             ).classes("text-[11px] gc-muted italic mt-3")
 
 
-def _lean_view(selected_id: str | None = None) -> None:
+def _load_detail(selected: str | None) -> tuple[str | None, dict[str, Any] | None]:
+    return selected, get_context().engine().get_formal_artifact(selected) if selected else None
+
+
+def _load_lean(selected: str | None = None) -> dict[str, Any]:
     ctx = get_context()
+    eng = ctx.engine()
+    nodes = [n for n in eng.list_nodes() if n.kind in (NodeKind.formal_model, NodeKind.theorem)]
+    return {
+        "formal_dir": eng.get_config().formal_dir,
+        "toolchain": eng.lean_toolchain(),
+        "runs": eng.list_runs(),
+        "nodes": nodes,
+        "detail": _load_detail(selected or (nodes[0].id if nodes else None)),
+        "grounding": ctx.reports.get("grounding"),
+    }
+
+
+def _lean_view() -> None:
+    data = loaded_data()
     state: dict[str, Any] = {
-        "selected": selected_id,
+        "selected": data["detail"][0],
         "search": "",
         "kind": "all",
         "role": "all",
@@ -239,24 +318,15 @@ def _lean_view(selected_id: str | None = None) -> None:
 
         shown = ShownParts()
 
-        def redraw(sel: str | None = None) -> None:
-            if sel:
-                state["selected"] = sel
-
-            eng = ctx.engine()
-            cfg = eng.get_config()
-            toolchain_ver = eng.lean_toolchain()
-            runs = eng.list_runs()
-            last_run = runs[0] if runs else None
-            formal_nodes = [
-                n for n in eng.list_nodes() if n.kind in (NodeKind.formal_model, NodeKind.theorem)
-            ]
-            grounding_report = eng.graph.compute_grounding_report()
+        def redraw() -> None:
+            last_run = data["runs"][0] if data["runs"] else None
+            formal_nodes = data["nodes"]
+            grounding_report = data["grounding"]
             grounding_nodes = grounding_report["nodes"]
             formal_g = grounding_report["formal_grounding"]
 
             subtitle_lbl.set_text(
-                f"Formal directory: {cfg.formal_dir} • Toolchain: {toolchain_ver} • "
+                f"Formal directory: {data['formal_dir']} • Toolchain: {data['toolchain']} • "
                 f"Dual-Tree Grounding: {formal_g['grounded_formal']}/{formal_g['total_active_formal']} "
                 f"({formal_g['grounding_pct']:.0f}%)"
             )
@@ -290,14 +360,12 @@ def _lean_view(selected_id: str | None = None) -> None:
                         )
                         ui.label(
                             "Register nodes with kind `formal_model` or `theorem` and configure a Lake project "
-                            f"under `{cfg.formal_dir}/` to track proofs, axioms, and conformance checks."
+                            f"under `{data['formal_dir']}/` to track proofs, axioms, and conformance checks."
                         ).classes("text-xs gc-muted mt-1")
                 return
 
             filter_row.set_visibility(True)
             split_div.set_visibility(True)
-            if not state["selected"]:
-                state["selected"] = formal_nodes[0].id
 
             q = (state["search"] or "").strip().lower()
             filtered: list[SpecNode] = []
@@ -323,9 +391,20 @@ def _lean_view(selected_id: str | None = None) -> None:
             roles = {n.id: grounding_nodes.get(n.id, {}).get("role", "ungrounded") for n in filtered}
             if shown.changed("list", (filtered, roles, len(formal_nodes), state["selected"], q)):
                 redraw_list(filtered, roles, len(formal_nodes))
-            detail = eng.get_formal_artifact(str(state["selected"]))
-            if shown.changed("detail", (state["selected"], detail)):
+            show_detail(data["detail"])
+
+        def show_detail(loaded: tuple[str | None, dict[str, Any] | None]) -> None:
+            selected, detail = loaded
+            # The reader may have chosen another artifact while this one was read.
+            if selected == state["selected"] and shown.changed("detail", loaded):
                 redraw_detail(detail)
+
+        load_detail = reload_with(lambda: _load_detail(state["selected"]), show_detail)
+
+        async def select(artifact_id: str) -> None:
+            state["selected"] = artifact_id
+            redraw()
+            await load_detail()
 
         def redraw_list(filtered: list[SpecNode], roles: dict[str, str], total: int) -> None:
             # Group by Lean module (`GroundControl.Core`, `GroundControl.Graph`, ...)
@@ -360,7 +439,7 @@ def _lean_view(selected_id: str | None = None) -> None:
                                         item,
                                         is_selected=item.id == state["selected"],
                                         grole=roles[item.id],
-                                        on_select=redraw,
+                                        on_select=select,
                                     )
 
         def redraw_detail(detail: dict[str, Any] | None) -> None:
@@ -372,22 +451,27 @@ def _lean_view(selected_id: str | None = None) -> None:
                             "text-sm gc-text-danger font-semibold"
                         )
                     return
-                _render_formal_detail(detail, on_select=redraw)
+                _render_formal_detail(detail, on_select=select)
 
         search_in.on_value_change(lambda e: (state.__setitem__("search", e.value or ""), redraw()))
         kind_sel.on_value_change(lambda e: (state.__setitem__("kind", e.value), redraw()))
         role_sel.on_value_change(lambda e: (state.__setitem__("role", e.value), redraw()))
+        def show(fresh: dict[str, Any]) -> None:
+            nonlocal data
+            data = fresh
+            redraw()
+
         redraw()
-        live.on_change(redraw)
+        live.on_change(reload_with(lambda: _load_lean(state["selected"]), show))
 
 
 def register_lean_pages() -> None:
     @ui.page("/lean")
-    @loading_page
+    @loading_page(load=_load_lean)
     def lean_list_page() -> None:
-        _lean_view(None)
+        _lean_view()
 
     @ui.page("/lean/{model_id}")
-    @loading_page
+    @loading_page(load=lambda model_id: _load_lean(model_id))
     def lean_detail_page(model_id: str) -> None:
-        _lean_view(model_id)
+        _lean_view()

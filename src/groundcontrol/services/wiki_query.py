@@ -7,24 +7,44 @@ from collections.abc import Callable
 from typing import Any
 
 from groundcontrol.ir.models import SpecNode
+from groundcontrol.retrieval.semantic import RAGService
+from groundcontrol.retrieval.text_vectors import TextVectors
 from groundcontrol.services.wiki import WikiService
-from groundcontrol.storage.chapters import ChapterSearchIndex
+from groundcontrol.storage.chapters import ChapterRow, ChapterSearchIndex
 from groundcontrol.storage.repository import SpecRepository
 
 MAX_CHAPTERS = 5
 _CANDIDATES = 60
 _INDEX_MATCHES = 3
 _NEIGHBORS = 5
+_RRF_K = 60
+_EMBEDDED_CHARACTERS = 1200
+
+
+def _chapter_text(row: ChapterRow) -> str:
+    """Return the start of a chapter with its titles, which is enough to compare its subject."""
+    return f"{row.page_title}. {row.title}\n{row.gist}\n{row.body[:_EMBEDDED_CHARACTERS]}"
+
+
+def _chapter_fields(row: ChapterRow) -> dict[str, Any]:
+    fields = row._asdict()
+    del fields["body"]
+    return {**fields, "first": fields.pop("start"), "last": fields.pop("end")}
 
 
 class WikiQueryService:
     """Ranks chapters by their own text and by how well their page matches the question."""
 
     def __init__(
-        self, repo: SpecRepository, wiki: WikiService, search: Callable[..., dict[str, Any]]
+        self,
+        repo: SpecRepository,
+        wiki: WikiService,
+        search: Callable[..., dict[str, Any]],
+        rag: RAGService,
     ) -> None:
         self.repo = repo
         self.wiki = wiki
+        self.rag = rag
         self._search = search
         self._chapters = ChapterSearchIndex(repo.cache_dir / "chapters.db")
 
@@ -35,12 +55,20 @@ class WikiQueryService:
         entities = self._search(question, mode=mode, limit=10)
         nodes = {node.id: node for node in self.repo.list_nodes()}
         matching = [nodes[item["id"]] for item in entities["items"] if item["id"] in nodes]
-        found = self._rank(question, matching)[: max(1, min(limit, MAX_CHAPTERS))]
+        chapters = self._rank(question, matching)
+        reason = entities["fallback_reason"]
+        if entities["semantic_used"]:
+            try:
+                chapters, late = self._with_meaning(question, chapters)
+                reason = reason or late or None
+            except Exception as exc:  # Each provider has its own errors, and BM25 still works.
+                reason = str(exc)
+        found = chapters[: max(1, min(limit, MAX_CHAPTERS))]
         return {
             "question": question,
             "index_present": self.wiki.index_path().is_file(),
             "mode": entities["mode"],
-            "fallback_reason": entities["fallback_reason"],
+            "fallback_reason": reason,
             "count": len(found),
             "chapters": [self._result(chapter) for chapter in found],
             "index_matches": self.wiki.index.rank(question, limit=_INDEX_MATCHES),
@@ -64,6 +92,32 @@ class WikiQueryService:
         )
         ranked = sorted(scored, key=lambda item: -item[0] * (1 + boosts.get(item[1]["page"], 0)))
         return [chapter for _score, chapter in ranked]
+
+    def _vectors(self) -> TextVectors:
+        return self.rag.text_vectors(self.repo.cache_dir / "chapter_vectors.db")
+
+    def _chapter_rows(self) -> list[ChapterRow]:
+        return self._chapters.rows(self._version(), self.wiki.index.chapter_rows)
+
+    def update_vectors(self) -> None:
+        """Embed the chapters that changed since the last question."""
+        self._vectors().update([_chapter_text(row) for row in self._chapter_rows()])
+
+    def _with_meaning(
+        self, question: str, by_words: list[dict[str, Any]]
+    ) -> tuple[list[dict[str, Any]], str]:
+        """Combine the ranking by words with the ranking by meaning, both with the same weight."""
+        rows = self._chapter_rows()
+        order, late = self._vectors().rank(question, [_chapter_text(row) for row in rows], limit=_CANDIDATES)
+        by_meaning = [_chapter_fields(rows[position]) for position in order]
+        scores: dict[tuple[str, int], float] = {}
+        chapters: dict[tuple[str, int], dict[str, Any]] = {}
+        for ranking in (by_words, by_meaning):
+            for rank, chapter in enumerate(ranking, 1):
+                key = (chapter["page"], int(chapter["first"]))
+                chapters.setdefault(key, chapter)
+                scores[key] = scores.get(key, 0) + 1 / (_RRF_K + rank)
+        return [chapters[key] for key in sorted(scores, key=lambda key: -scores[key])], late
 
     @staticmethod
     def _result(chapter: dict[str, Any]) -> dict[str, Any]:

@@ -11,6 +11,7 @@ from groundcontrol import __version__
 from groundcontrol.cli.commands.approvals import approvals_app, index_app, runs_app
 from groundcontrol.cli.commands.exclusions import ignore_app
 from groundcontrol.cli.commands.flow import flow_app
+from groundcontrol.cli.commands.native import native_app
 from groundcontrol.cli.commands.reminder import reminder_app
 from groundcontrol.cli.commands.skills import skills_app
 from groundcontrol.cli.commands.specs import (
@@ -27,9 +28,11 @@ from groundcontrol.cli.runtime import (
     REVISES_OPTION,
     TODO_OPTION,
     CliRuntime,
+    RecordedGroup,
     approval_links,
     emit_ok,
     fail_command,
+    followed,
     get_runtime,
     read_json_input,
 )
@@ -37,6 +40,7 @@ from groundcontrol.ir.models import PolicyMode
 
 app = typer.Typer(
     name="spec",
+    cls=RecordedGroup,
     help="GroundControl: machine-first CLI for specs, verification, workflows, and approvals.",
     no_args_is_help=True,
     add_completion=False,
@@ -56,6 +60,7 @@ app.add_typer(skills_app, name="skills")
 app.add_typer(todo_app, name="todo")
 app.add_typer(flow_app, name="flow")
 app.add_typer(reminder_app, name="reminder")
+app.add_typer(native_app, name="native")
 
 __all__ = ["app", "main", "node_update"]
 
@@ -84,6 +89,7 @@ def cli(
     """GroundControl command group."""
     parsed_fields = tuple(part.strip() for part in (fields or "").split(",") if part.strip())
     ctx.obj = CliRuntime(project_root=project.resolve(), pretty=pretty, fields=parsed_fields)
+    ctx.with_resource(followed(ctx, ctx.obj.project_root))
 
 
 @app.command()
@@ -181,7 +187,9 @@ def guide(ctx: typer.Context) -> None:
 @app.command()
 def bootstrap(ctx: typer.Context) -> None:
     """Single-call agent startup brief combining guide, status, 3-dimension coverage, and next actions."""
-    emit_ok(ctx, "bootstrap", get_runtime(ctx).engine().bootstrap())
+    engine = get_runtime(ctx).engine()
+    engine.rag.start()
+    emit_ok(ctx, "bootstrap", engine.bootstrap())
 
 
 @app.command()
@@ -193,12 +201,12 @@ def tree(
         False, "--ungrounded-only", help="Show only branches leading to ungrounded nodes."
     ),
 ) -> None:
-    """Inspect the Trunk-Branch-Leaf hierarchy tree and grounding roles."""
-    emit_ok(
-        ctx,
-        "tree",
-        get_runtime(ctx).engine().tree(root_id=root, kind=kind, ungrounded_only=ungrounded_only),
-    )
+    """Inspect the tree of specifications: roles, levels (as many as needed) and grounding."""
+    try:
+        data = get_runtime(ctx).engine().tree(root_id=root, kind=kind, ungrounded_only=ungrounded_only)
+    except ValueError as exc:
+        fail_command(ctx, "tree", str(exc))
+    emit_ok(ctx, "tree", data)
 
 
 @app.command()
@@ -262,7 +270,8 @@ def schema(
             ctx,
             "schema",
             str(exc),
-            suggestion="Use --kind sdd|spec|contract|invariant|constraint|requirement|decision|node|approval|config|enums|commands.",
+            suggestion="Use --kind sdd|spec|contract|invariant|constraint|requirement|decision|node|approval|config|"
+            "todo|todo-plan|audit-reminder|enums|commands.",
         )
     emit_ok(ctx, "schema", data)
 
@@ -351,7 +360,7 @@ def apply_batch_cmd(
         )
         result["approval"] = resolved.model_dump(mode="json")
         result["status"] = resolved.status.value
-    emit_ok(ctx, "apply", result)
+    emit_ok(ctx, "apply", result, warnings=result.get("warnings"))
     if result.get("status") == "pending_approval":
         raise typer.Exit(code=3)
 
@@ -363,7 +372,7 @@ def search(
     mode: str = typer.Option(
         "hybrid",
         "--mode",
-        help="Search mode: hybrid (FTS5 + Google Gemini Embedding 2) | semantic | lexical.",
+        help="Search mode: hybrid (words and meaning) | semantic | lexical.",
     ),
     kind: str | None = typer.Option(None, "--kind", help="Filter by kind."),
     scope: str | None = typer.Option(None, "--scope", help="Filter by scope."),
@@ -372,15 +381,13 @@ def search(
     ),
     limit: int = typer.Option(20, "--limit", "-k", help="Maximum results."),
 ) -> None:
-    """Run hybrid (FTS5 + Google Gemini Embedding 2 RAG), semantic, or lexical search."""
-    data = get_runtime(ctx).engine().search_advanced(
-        text,
-        mode=mode,
-        kind=kind,
-        scope=scope,
-        entity_type=entity_type,
-        limit=limit,
-    )
+    """Run hybrid (words and meaning), semantic, or lexical search."""
+    try:
+        data = get_runtime(ctx).engine().search_advanced(
+            text, mode=mode, kind=kind, scope=scope, entity_type=entity_type, limit=limit
+        )
+    except ValueError as exc:
+        fail_command(ctx, "search", str(exc))
     emit_ok(ctx, "search", data)
 
 
@@ -391,7 +398,7 @@ def impact(
     depth: int = typer.Option(3, "--depth", help="Maximum traversal depth."),
 ) -> None:
     """Compute direct and transitive impact, protected nodes, and invalidated evidence."""
-    emit_ok(ctx, "impact", get_runtime(ctx).engine().graph.impact_analysis(entity_id, depth=depth))
+    emit_ok(ctx, "impact", get_runtime(ctx).engine().impact(entity_id, depth=depth))
 
 
 @app.command()
@@ -416,14 +423,14 @@ def context(
 def bind(
     ctx: typer.Context,
     spec_id: str,
-    path: str | None = typer.Option(None, "--path", help="Relative path to source file."),
-    symbol: str | None = typer.Option(None, "--symbol", help="Qualified symbol name."),
+    path: str | None = typer.Option(None, "--path", help="Relative path to a source, TOML, JSON or other text file."),
+    symbol: str | None = typer.Option(None, "--symbol", help="Qualified symbol name, <module>:values, a section such as project.scripts, or the path for the whole file."),
     module: str | None = typer.Option(
-        None, "--module", help="Bulk-bind all uncovered public symbols in this Python file."
+        None, "--module", help="Bulk-bind the values and all uncovered public symbols in this Python file."
     ),
-    kind: str = typer.Option("function", "--kind", help="Symbol kind: function|method|class|struct|enum."),
+    kind: str = typer.Option("function", "--kind", help="Symbol kind. It is detected when the symbol is found."),
 ) -> None:
-    """Register or refresh a single code binding or bulk-bind a module for a specification."""
+    """Link code, values, a configuration section or a file to a specification, or bulk-bind a module."""
     eng = get_runtime(ctx).engine()
     if module is not None:
         try:
@@ -451,7 +458,10 @@ def bind(
         )
     if eng.get_node(spec_id) is None:
         fail_command(ctx, "bind", f"Specification '{spec_id}' not found.", code=1, error_code="NOT_FOUND")
-    record = eng.bindings.register_binding(spec_id, path, symbol, kind=kind)
+    try:
+        record = eng.bindings.register_binding(spec_id, path, symbol, kind=kind)
+    except ValueError as exc:
+        fail_command(ctx, "bind", str(exc), code=1, error_code="BIND_ERROR")
     data = record.model_dump(mode="json")
     data["grounding"] = eng.graph.node_grounding(spec_id)
     emit_ok(ctx, "bind", data)
@@ -464,7 +474,7 @@ def coverage(
         False, "--suggest", help="Include ready-to-run `spec bind` commands for uncovered symbols."
     ),
 ) -> None:
-    """Report Code->Spec symbol coverage, Spec->Code tree grounding, and Lean 4 formal coverage."""
+    """Report Code->Spec symbol coverage, behavior files, Spec->Code tree grounding, and Lean 4 formal coverage."""
     eng = get_runtime(ctx).engine()
     rep = eng.coverage_report()
     if suggest:
@@ -537,12 +547,15 @@ def render(
     """Render deterministic human-readable documentation or diagrams from the IR."""
     rendered = get_runtime(ctx).engine().renderer.render(view=view, fmt=fmt, scope=scope)
     if output is not None:
-        output.parent.mkdir(parents=True, exist_ok=True)
-        output.write_text(rendered, encoding="utf-8")
+        try:
+            output.parent.mkdir(parents=True, exist_ok=True)
+            output.write_text(rendered, encoding="utf-8")
+        except OSError as exc:
+            fail_command(ctx, "render", f"Cannot write {output}: {exc.strerror}")
         emit_ok(
             ctx,
             "render",
-            {"view": view, "format": fmt, "output": str(output), "bytes": len(rendered)},
+            {"view": view, "format": fmt, "output": str(output), "bytes": output.stat().st_size},
         )
         return
     sys.stdout.write(rendered)

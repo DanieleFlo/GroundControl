@@ -8,7 +8,9 @@ from datetime import UTC, datetime
 from groundcontrol.ir.models import ApprovalStatus, NodeKind
 from groundcontrol.ir.spec_schema import SPEC_STRICT_KINDS
 from groundcontrol.ir.todos import Priorities, TaskStatuses, TodoBlock, TodoPlan, TodoRecord
-from groundcontrol.retrieval.todos import find_todos
+from groundcontrol.retrieval.todos import find_todos, todo_texts, todo_vectors_path
+from groundcontrol.services.approvals import CONFLICT
+from groundcontrol.services.todo_inbox import inbox_sections
 from groundcontrol.services.todo_media import resolve_asset, store_upload
 from groundcontrol.storage.todos import TodoStore
 
@@ -91,11 +93,16 @@ def plan_progress(plan) -> dict:
     }
 
 
-def _completion_blocked_reason(todo: TodoRecord, *, verified: bool) -> str | None:
+def _waits_for_run(todo: TodoRecord) -> bool:
+    """Tell whether every task is done, so that only a verified snapshot is missing."""
     if todo.plan is None or todo.state != "planned":
-        return None
+        return False
     active = [t for t in todo.plan.tasks if t.status != "cancelled"]
-    if active and all(t.status == "done" for t in active) and not verified:
+    return bool(active) and all(t.status == "done" for t in active)
+
+
+def _completion_blocked_reason(todo: TodoRecord, *, verified: bool) -> str | None:
+    if _waits_for_run(todo) and not verified:
         return "Run 'spec run' to verify the current snapshot before completing this Todo."
     return None
 
@@ -385,14 +392,6 @@ def _overview_sort_entries(entries: list[dict]) -> list[dict]:
     return ordered
 
 
-_INBOX_STATE_RANK = {"new": 0, "planned": 2, "failed": 3, "completed": 4}
-
-
-def _inbox_rank(row: dict) -> int:
-    """Order page blocks: new, new with low priority, planned, failed, completed."""
-    return _INBOX_STATE_RANK[row["state"]] + (row.get("priority") == "low")
-
-
 class TodoService:
     def __init__(self, repo, rag):
         self.repo = repo
@@ -412,31 +411,23 @@ class TodoService:
             self.store.save(db, todo)
             return _dump(todo)
 
+    def update_vectors(self) -> None:
+        """Embed the texts that changed since the last search."""
+        self.rag.text_vectors(todo_vectors_path(self.store)).update(todo_texts(self.store))
+
     def search(self, *args, **kwargs):
         return find_todos(self.store, self.rag, *args, **kwargs)
 
-    def inbox(
-        self, query="", states=None, mode="hybrid", limit=50, offset=0, *, priorities=None
-    ) -> dict:
-        """Search for the Todo page: new Todos carry the user's priority and can be filtered by it.
+    def inbox(self, query="", states=None, mode="hybrid", *, limits=None, priorities=None) -> dict:
+        """Search for the Todo page, by section: new Todos carry the user's priority.
 
         Agents use `search`, which never returns priorities.
         """
-        wanted = set(priorities or Priorities)
-        if wanted - set(Priorities) or limit < 1 or offset < 0:
-            raise ValueError("Invalid priority or pagination")
         found = self.search(query, states, mode, limit=sys.maxsize)
         with self.store.session() as db:
             levels = self.store.priorities(db)
-        rows = []
-        for row in found["items"]:
-            if row["state"] == "new":
-                row["priority"] = "low" if levels.get(row["id"]) == "low" else "normal"
-                if row["priority"] not in wanted:
-                    continue
-            rows.append(row)
-        rows.sort(key=_inbox_rank)
-        return {**found, "count": len(rows), "items": rows[offset : offset + limit]}
+        sections = inbox_sections(found.pop("items"), levels, limits=limits, priorities=priorities)
+        return {**found, **sections}
 
     def set_priority(self, key: str, level: str) -> dict:
         """Store the user's priority for a new Todo without creating a revision."""
@@ -474,10 +465,14 @@ class TodoService:
         view["assets"] = {p: mime for p, mime in data["assets"].items() if p in paths}
         return view
 
+    def _verified_for(self, todos: list[TodoRecord]) -> bool:
+        """Check the snapshot, which reads the whole project, only if one of the Todos depends on it."""
+        return not any(map(_waits_for_run, todos)) or _is_snapshot_verified(self.repo)
+
     def show(self, key, *, plan_only=False):
-        verified = _is_snapshot_verified(self.repo)
         with self.store.session() as db:
             todo = self.store.read(db, key)
+        verified = self._verified_for([todo])
         if not plan_only:
             return _dump(todo, verified=verified)
         result = todo.model_dump(
@@ -548,9 +543,9 @@ class TodoService:
         """Inspect tasks, subtasks, and computed completion progress for a planned Todo."""
         if status is not None and status not in TaskStatuses:
             raise ValueError(f"Invalid task status: {status}")
-        verified = _is_snapshot_verified(self.repo)
         with self.store.session() as db:
             todo = self.store.read(db, key)
+        verified = self._verified_for([todo])
         if not todo.plan:
             raise ValueError(f"Todo {key} has no published plan")
         if task_id is not None and all(t.id != task_id for t in todo.plan.tasks):
@@ -597,9 +592,9 @@ class TodoService:
 
     def next_plan_task(self, key: str) -> dict:
         """Return the active in_progress task, blocked task, or first pending task."""
-        verified = _is_snapshot_verified(self.repo)
         with self.store.session() as db:
             todo = self.store.read(db, key)
+        verified = self._verified_for([todo])
         if not todo.plan:
             raise ValueError(f"Todo {key} has no published plan")
         progress = plan_progress(todo.plan)
@@ -662,11 +657,9 @@ class TodoService:
             return {"items": [], "offset": 0, "total": 0, "new_count": 0, "counts": empty_counts}
         with self.store.session() as db:
             rows = db.execute("SELECT body FROM records ORDER BY updated DESC, id DESC").fetchall()
-        verified = _is_snapshot_verified(self.repo)
-        entries = [
-            _overview_entry(TodoRecord.model_validate_json(row["body"]), verified=verified)
-            for row in rows
-        ]
+        todos = [TodoRecord.model_validate_json(row["body"]) for row in rows]
+        verified = self._verified_for(todos)
+        entries = [_overview_entry(todo, verified=verified) for todo in todos]
         counts = dict(empty_counts)
         for entry in entries:
             counts[entry["section"]] += 1
@@ -708,6 +701,22 @@ class TodoService:
                 if task.status in ("in_progress", "done"):
                     tracked.update(task.spec_ids)
         return tracked
+
+    def complete_after_run(self, run_id: str) -> list[str]:
+        """Complete every Todo that only waited for this passing run and return their IDs."""
+        if not self.store.path.exists():
+            return []
+        completed: list[str] = []
+        with self.store.session(write=True) as db:
+            rows = db.execute("SELECT body FROM records WHERE state = 'planned' ORDER BY id").fetchall()
+            for row in rows:
+                todo = TodoRecord.model_validate_json(row["body"])
+                if not _waits_for_run(todo):
+                    continue
+                _sync_todo_state(todo, verified=True)
+                self._commit(db, todo, "complete", run_id)
+                completed.append(todo.id)
+        return completed
 
     def unblock_for_approval(self, approval_id: str, *, actor: str = "approval") -> list[dict]:
         """Auto-unblock blocked plan tasks in open Todos matching an approved APR-### ID."""
@@ -832,21 +841,26 @@ class TodoService:
                 _transition(todo, action, data, self.store.root, self.repo)
             return self._commit(db, todo, action, actor, dry_run)
 
-    def _is_approved(self, approval_id: str) -> bool:
+    def _lets_work_go_on(self, approval_id: str) -> bool:
+        """An approval does, and so does every decision about a conflict, a rejection too (S005)."""
         request = self.repo.get_approval(approval_id)
-        return request is not None and request.status == ApprovalStatus.approved
+        if request is None:
+            return False
+        return request.status == ApprovalStatus.approved or (
+            request.status == ApprovalStatus.rejected and request.action.operation == CONFLICT
+        )
 
     def _commit(self, db, todo, action, actor, dry_run=False):
         todo.revision += 1
         todo.updated_at = _now()
         todo.activity.append(dict(actor=actor, action=action, at=todo.updated_at))
         # The approval listener runs once: a task blocked after the decision is released here.
-        if _release_approved_tasks(todo, self._is_approved):
+        if _release_approved_tasks(todo, self._lets_work_go_on):
             todo.activity.append(dict(actor="approval", action="auto_unblock", at=todo.updated_at))
         checked = TodoRecord.model_validate(todo.model_dump(warnings=False))
         if not dry_run:
             self.store.save(db, checked)
-        return _dump(checked, verified=_is_snapshot_verified(self.repo))
+        return _dump(checked, verified=self._verified_for([checked]))
 
     def upload(
         self, key, revision, operation, name, stream, *, replace="", actor="dashboard", layers="[]"

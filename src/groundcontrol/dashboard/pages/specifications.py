@@ -10,11 +10,14 @@ from nicegui import ui
 
 from groundcontrol.config.conventions import ActionKind
 from groundcontrol.dashboard.actions import action_button
+from groundcontrol.dashboard.components.neighbor_texts import render_neighbor_review
 from groundcontrol.dashboard.layout import (
     ShownParts,
     app_shell,
     list_item,
+    loaded_data,
     loading_page,
+    reload_with,
     status_badge,
 )
 from groundcontrol.dashboard.state import get_context
@@ -256,6 +259,15 @@ def _render_spec_detail(
                         f"Scope: {node['scope'] or '-'} • Revision {node['revision']} • "
                         f"Policy declared: {pol['declared']} (source: {pol['source']})"
                     ).classes("text-xs gc-muted font-mono")
+                    if "level" in ginfo:
+                        count = ginfo["binding_count"]
+                        code = f"{count} code {'binding' if count == 1 else 'bindings'} of its own"
+                        ui.label(f"Level {ginfo['level']} • {code}").classes("text-xs font-mono")
+                        if ginfo["names_code"]:
+                            ui.label(
+                                f"Advice: it has others below it and names code ({', '.join(ginfo['names_code'])}). "
+                                "A higher specification says what must happen."
+                            ).classes("text-xs gc-muted")
                     if ginfo["nearest_code_leaves"]:
                         ui.label(
                             f"Grounded via code leaves: {', '.join(ginfo['nearest_code_leaves'])}"
@@ -312,6 +324,9 @@ def _render_spec_detail(
                         ).classes("w-full text-xs")
                     else:
                         ui.label(str(value)).classes("text-sm gc-heading")
+
+        if detail["neighbor_review"]:
+            render_neighbor_review(detail["neighbor_review"])
 
         # Traceability Tabs
         with ui.card().classes("gc-card p-4 w-full"):
@@ -391,6 +406,21 @@ def _render_spec_detail(
                     ui.code(
                         json.dumps(payload, indent=2, ensure_ascii=False), language="json"
                     ).classes("w-full text-xs")
+
+
+def _load_specs() -> dict[str, Any]:
+    ctx = get_context()
+    eng = ctx.engine()
+    policies = eng.graph.effective_policies()
+    grounding = ctx.reports.get("grounding")["nodes"]
+    return {
+        # A node may be created between the two reads.
+        "nodes": [node for node in eng.list_nodes() if node.id in policies],
+        "policies": policies,
+        "grounding": grounding,
+        "tree": eng.graph.build_hierarchy_tree(policies=policies, grounding=grounding),
+        "schema": eng.sdd_schema_report(),
+    }
 
 
 def _specs_view(selected_id: str | None = None) -> None:
@@ -497,14 +527,10 @@ def _specs_view(selected_id: str | None = None) -> None:
             else:
                 event.sender.select(state["selected"])
 
-        def refresh():
+        def show(data: dict[str, Any]) -> None:
             nonlocal nodes, policies, grounding_map, schema_by_id, tree_nodes
-            eng = ctx.engine()
-            nodes = eng.list_nodes()
-            policies = eng.graph.effective_policies()
-            grounding_map = eng.graph.compute_grounding_report()["nodes"]
-            tree_nodes = eng.graph.build_hierarchy_tree(policies=policies, grounding=grounding_map)
-            schema_report = eng.sdd_schema_report()
+            nodes, policies, tree_nodes = data["nodes"], data["policies"], data["tree"]
+            grounding_map, schema_report = data["grounding"], data["schema"]
             schema_by_id = schema_report["by_id"]
 
             sdd_summary_row.clear()
@@ -643,17 +669,17 @@ def _specs_view(selected_id: str | None = None) -> None:
         pol_sel.on_value_change(lambda e: (state.__setitem__("policy", e.value), redraw()))
         ground_sel.on_value_change(lambda e: (state.__setitem__("grounding", e.value), redraw()))
         schema_sel.on_value_change(lambda e: (state.__setitem__("schema", e.value), redraw()))
-        refresh()
-        live.on_change(refresh)
+        show(loaded_data())
+        live.on_change(reload_with(_load_specs, show))
 
 
 def register_specifications_pages() -> None:
     @ui.page("/specs")
-    @loading_page
+    @loading_page(load=_load_specs)
     def specs_list_page() -> None:
         _specs_view(None)
 
     @ui.page("/specs/{spec_id}")
-    @loading_page
+    @loading_page(load=lambda spec_id: _load_specs())
     def spec_detail_page(spec_id: str) -> None:
         _specs_view(spec_id)

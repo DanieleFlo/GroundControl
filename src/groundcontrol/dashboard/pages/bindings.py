@@ -6,10 +6,13 @@ from typing import Any
 
 from nicegui import ui
 
+from groundcontrol.dashboard.components.behavior_files import render_behavior_files
 from groundcontrol.dashboard.layout import (
     app_shell,
     list_item,
+    loaded_data,
     loading_page,
+    reload_with,
     render_pagination_bar,
     status_badge,
 )
@@ -17,11 +20,24 @@ from groundcontrol.dashboard.state import get_context
 from groundcontrol.services.symbol_resolvers import preview_language_for_path
 
 _BINDINGS_PAGE_SIZE = 15
+_KIND_GROUPS = {
+    "code": ("Code", frozenset({"function", "method", "class", "struct", "enum"})),
+    "values": ("Values", frozenset({"values", "value"})),
+    "config": ("Configuration and data", frozenset({"config", "section", "file"})),
+    "asset": ("Web assets", frozenset({"asset"})),
+}
+
+
+def _load_bindings() -> dict[str, Any]:
+    ctx = get_context()
+    eng = ctx.engine()
+    return {**ctx.reports.get("links"), "bindings": eng.list_bindings(), "lock": eng.get_lockfile()}
 
 
 def _bindings_view(selected_id: str | None = None) -> None:
     ctx = get_context()
-    init_bindings = ctx.engine().list_bindings()
+    data = loaded_data()
+    init_bindings = data["bindings"]
     init_selected = selected_id or (init_bindings[0].id if init_bindings else None)
     init_page = 1
     for idx, b in enumerate(init_bindings):
@@ -33,6 +49,9 @@ def _bindings_view(selected_id: str | None = None) -> None:
         "selected": init_selected,
         "search": "",
         "status": "all",
+        "kind": "all",
+        "behavior_open": False,
+        "behavior_page": 1,
         "page": init_page,
     }
 
@@ -41,16 +60,20 @@ def _bindings_view(selected_id: str | None = None) -> None:
             with ui.column().classes("gap-0"):
                 ui.label("Code Bindings & Coverage").classes("text-2xl font-bold gc-heading")
                 ui.label(
-                    "Static AST symbol bindings, observed vs verified fingerprints, and required symbol coverage."
+                    "What each specification is linked to: code, values, configuration and assets, and what still has no link."
                 ).classes("text-xs gc-muted")
 
         kpi_box = ui.element("div").classes("gc-kpi-grid")
+        behavior_box = ui.column().classes("w-full")
 
         filter_row = ui.row().classes("w-full items-center gap-2 flex-wrap")
         with filter_row:
             search_in = ui.input(
                 placeholder="Filter by symbol, file path, spec ID, or binding ID..."
             ).props("dense outlined clearable").classes("w-80 text-xs")
+            kind_sel = ui.select(
+                {"all": "All kinds", **{key: label for key, (label, _) in _KIND_GROUPS.items()}}, value="all"
+            ).props('dense outlined aria-label="Kind of link"').classes("w-48 text-xs")
             status_sel = ui.select(
                 {
                     "all": "All statuses",
@@ -75,9 +98,7 @@ def _bindings_view(selected_id: str | None = None) -> None:
                 state["page"] = 1
 
             eng = ctx.engine()
-            bindings = eng.list_bindings()
-            cov = eng.bindings.coverage_summary()
-            lock = eng.get_lockfile()
+            bindings, cov, lock = data["bindings"], data["code"], data["lock"]
 
             kpi_box.clear()
             with kpi_box:
@@ -104,15 +125,19 @@ def _bindings_view(selected_id: str | None = None) -> None:
                             "/exclusions",
                         ).classes("text-[11px] font-semibold gc-link")
 
+            behavior_box.clear()
+            with behavior_box:
+                render_behavior_files(data["behavior"], state, redraw)
+
             empty_box.clear()
             if not bindings:
                 filter_row.set_visibility(False)
                 split_div.set_visibility(False)
                 with empty_box:
                     with ui.card().classes("gc-card p-6 w-full"):
-                        ui.label("No code bindings registered yet.").classes("text-sm font-semibold gc-heading")
+                        ui.label("Nothing is linked yet.").classes("text-sm font-semibold gc-heading")
                         ui.label(
-                            "Bind a specification to a Python symbol using `spec bind <SPEC_ID> --path ... --symbol ...`."
+                            "Link a specification to a symbol, a value, a section or a file with `spec bind <SPEC_ID> --path ... --symbol ...`."
                         ).classes("text-xs gc-muted mt-1")
                 return
 
@@ -125,6 +150,7 @@ def _bindings_view(selected_id: str | None = None) -> None:
                 b
                 for b in bindings
                 if (state["status"] == "all" or b.status.value == state["status"])
+                and (state["kind"] == "all" or b.kind in _KIND_GROUPS[state["kind"]][1])
                 and (
                     not q
                     or q in b.id.lower()
@@ -231,7 +257,7 @@ def _bindings_view(selected_id: str | None = None) -> None:
 
                     ui.separator().classes("my-3")
                     ui.label("Read-Only Source Preview").classes("text-xs font-bold uppercase gc-muted mb-2")
-                    preview = eng.bindings.read_source_preview(b.path, b.line_start, b.line_end)
+                    preview = eng.bindings.read_binding_preview(b)
                     if preview["ok"]:
                         ui.code(
                             preview["content"], language=preview_language_for_path(b.path)
@@ -242,20 +268,28 @@ def _bindings_view(selected_id: str | None = None) -> None:
         search_in.on_value_change(
             lambda e: (state.__setitem__("search", e.value or ""), redraw(reset_page=True))
         )
+        kind_sel.on_value_change(
+            lambda e: (state.__setitem__("kind", e.value), redraw(reset_page=True))
+        )
         status_sel.on_value_change(
             lambda e: (state.__setitem__("status", e.value), redraw(reset_page=True))
         )
+        def show(fresh: dict[str, Any]) -> None:
+            nonlocal data
+            data = fresh
+            redraw()
+
         redraw()
-        live.on_change(redraw)
+        live.on_change(reload_with(_load_bindings, show))
 
 
 def register_bindings_pages() -> None:
     @ui.page("/bindings")
-    @loading_page
+    @loading_page(load=_load_bindings)
     def bindings_list_page() -> None:
         _bindings_view(None)
 
     @ui.page("/bindings/{binding_id}")
-    @loading_page
+    @loading_page(load=lambda binding_id: _load_bindings())
     def binding_detail_page(binding_id: str) -> None:
         _bindings_view(binding_id)

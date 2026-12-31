@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections import deque
+from collections.abc import Callable
 from typing import Any
 
 from groundcontrol.ir.models import (
@@ -15,6 +16,7 @@ from groundcontrol.ir.models import (
     SpecEdge,
     SpecNode,
 )
+from groundcontrol.services.levels import below, code_names, levels
 from groundcontrol.storage.repository import SpecRepository
 
 POLICY_RANK: dict[PolicyMode, int] = {
@@ -28,8 +30,21 @@ POLICY_RANK: dict[PolicyMode, int] = {
 class GraphService:
     """Graph queries, hierarchy checks, effective policy resolution, and impact analysis."""
 
-    def __init__(self, repo: SpecRepository) -> None:
+    def __init__(
+        self, repo: SpecRepository, *, lean_links: Callable[[], dict[str, set[str]]] = dict
+    ) -> None:
+        """`lean_links` returns the links that Lean finds between formal nodes, where it has read them."""
         self.repo = repo
+        self.lean_links = lean_links
+
+    def formal_links(self) -> dict[str, set[str]]:
+        """Return what each formal node uses: from its proofs, or as recorded where Lean was not read."""
+        links = dict(self.lean_links())
+        read = set(links)
+        for edge in self.repo.list_edges():
+            if edge.type == EdgeType.depends_on and edge.source not in read:
+                links.setdefault(edge.source, set()).add(edge.target)
+        return links
 
     def _index_graph(
         self,
@@ -264,7 +279,7 @@ class GraphService:
         return neighbors
 
     def compute_grounding_report(self) -> dict[str, Any]:
-        """Compute Trunk-Branch-Leaf grounding for active specs and dual Lean 4 formal artifacts (S023)."""
+        """Compute role, level and grounding of active specs and of dual Lean 4 artifacts (S023)."""
         nodes, edges, outgoing, incoming = self._index_graph()
         bindings = self.repo.list_bindings()
 
@@ -330,7 +345,15 @@ class GraphService:
         formal_used_by: dict[str, list[str]] = {fid: [] for fid in active_formal}
         formal_targets: dict[str, list[str]] = {fid: [] for fid in active_formal}
 
+        real_links = self.lean_links()
+        for source, targets in real_links.items():
+            for target in sorted(targets & active_formal.keys()) if source in active_formal else ():
+                formal_upward[source].add(target)
+                formal_used_by[target].append(source)
+
         for edge in edges:
+            if edge.type == EdgeType.depends_on and edge.source in real_links:
+                continue  # The proofs say what a formal node uses, not the links recorded by hand.
             if edge.source in active_formal and edge.type in (EdgeType.formalizes, EdgeType.verifies):
                 if edge.target in nodes:
                     formal_targets[edge.source].append(edge.target)
@@ -360,15 +383,19 @@ class GraphService:
                     fqueue.append(foundational)
 
         # 3. Assemble per-node metadata and summary metrics
+        children = below(active_specs, edges)
+        spec_levels = levels(children)
+        symbols = {b.qualified_name.rsplit(".", 1)[-1] for b in bindings}
         node_meta: dict[str, dict[str, Any]] = {}
         ungrounded_specs: list[str] = []
         leaf_count = 0
         trunk_branch_count = 0
+        concrete_specs: dict[str, list[str]] = {}
 
         for nid, node in sorted(nodes.items()):
             b_cnt = binding_counts.get(nid, 0)
             if nid in active_specs:
-                if b_cnt > 0:
+                if b_cnt > 0 and not children[nid]:
                     role = "leaf"
                     leaf_count += 1
                 elif nid in spec_depth:
@@ -377,9 +404,13 @@ class GraphService:
                 else:
                     role = "ungrounded"
                     ungrounded_specs.append(nid)
+                if children[nid] and (names := code_names(node, symbols)):
+                    concrete_specs[nid] = names
                 node_meta[nid] = {
                     "id": nid,
                     "role": role,
+                    "level": spec_levels[nid],
+                    "names_code": concrete_specs.get(nid, []),
                     "grounded": nid in spec_depth,
                     "depth_to_leaf": spec_depth.get(nid),
                     "nearest_code_leaves": sorted(spec_leaves.get(nid, set()))[:6],
@@ -436,6 +467,8 @@ class GraphService:
                 "trunk_and_branch_specs": trunk_branch_count,
                 "grounded_specs": grounded_specs_count,
                 "ungrounded_specs": ungrounded_specs,
+                "highest_level": max(spec_levels.values(), default=0),
+                "specs_naming_code": concrete_specs,
                 "grounding_pct": spec_pct,
             },
             "formal_grounding": {
@@ -486,13 +519,15 @@ class GraphService:
         policies: dict[str, EffectivePolicy] | None = None,
         grounding: dict[str, Any] | None = None,
     ) -> list[dict[str, Any]]:
-        """Build nested Trunk-Branch-Leaf tree with grounding metadata for CLI and Dashboard."""
+        """Build the nested tree, with any number of levels, for CLI and Dashboard."""
         nodes = {n.id: n for n in self.repo.list_nodes()}
         edges = self.repo.list_edges()
         if grounding is None:
             grounding = self.compute_grounding_report()["nodes"]
         if policies is None:
             policies = self.effective_policies()
+        # A node may be created or deleted between the reads.
+        nodes = {nid: node for nid, node in nodes.items() if nid in policies}
         formal_kinds = {NodeKind.formal_model, NodeKind.theorem}
 
         if kind == "formal":

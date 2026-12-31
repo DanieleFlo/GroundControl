@@ -1,4 +1,4 @@
-"""Compact priority-ordered Project Flows table rendered above Todos on the Overview page."""
+"""Compact priority-ordered Project Flows table rendered beside Live Activity on the Overview page."""
 
 from __future__ import annotations
 
@@ -23,21 +23,21 @@ def _render_row(item: dict) -> None:
         .classes("gc-overview-flows-row")
         .on("click", lambda: ui.navigate.to(f"/flows/{item['id']}"))
     ):
-        with ui.element("td"), ui.row().classes("items-center gap-2 no-wrap"):
-            if item["is_favorite"]:
-                ui.label("★").classes("gc-overview-flows-star").props('aria-label="Favorite"')
-            ui.label(item["id"]).classes("text-xs font-mono gc-muted")
-            # The row reacts to the mouse only, so its title is also a link for the keyboard.
-            ui.link(item["title"], f"/flows/{item['id']}").classes("font-medium gc-heading no-underline").on(
-                "click", js_handler="(event) => event.stopPropagation()"
-            )
+        with ui.element("td"), ui.column().classes("gap-0"):
+            with ui.row().classes("items-center gap-x-2 gap-y-0"):
+                if item["is_favorite"]:
+                    ui.label("★").classes("gc-overview-flows-star").props('aria-label="Favorite"')
+                ui.label(item["id"]).classes("text-xs font-mono gc-muted shrink-0")
+                # The row reacts to the mouse only, so its title is also a link for the keyboard.
+                ui.link(item["title"], f"/flows/{item['id']}").classes("font-medium gc-heading no-underline").on(
+                    "click", js_handler="(event) => event.stopPropagation()"
+                )
+            created, updated = (local_time(item[name])[:10] for name in ("created_at", "updated_at"))
+            ui.label(f"Created {created} · Modified {updated}").classes("text-xs gc-muted gc-tabular")
         with ui.element("td"):
             ui.label("OUT OF SYNC" if stale else "IN SYNC").classes(
                 "gc-flow-badge " + ("gc-flow-badge-stale" if stale else "gc-flow-badge-ok")
             )
-        for timestamp in (item["created_at"], item["updated_at"]):
-            with ui.element("td"):
-                ui.label(local_time(timestamp)[:10]).classes("gc-muted gc-tabular")
 
 
 def render_flows_overview(live) -> None:
@@ -57,7 +57,7 @@ def render_flows_overview(live) -> None:
             ui.element("table").classes("gc-overview-flows-table"),
         ):
             with ui.element("thead"), ui.element("tr"):
-                for heading in ("Title", "Status", "Created", "Last Modified"):
+                for heading in ("Title and dates", "Status"):
                     with ui.element("th"):
                         ui.label(heading)
             body = ui.element("tbody")

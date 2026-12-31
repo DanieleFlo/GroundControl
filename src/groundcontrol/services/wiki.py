@@ -19,10 +19,13 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import quote
 
+from groundcontrol.config.activity import EventType
 from groundcontrol.ir.models import EdgeType, NodeKind, SpecNode
 from groundcontrol.services.activity import ActivityService
+from groundcontrol.services.activity_events import Event
 from groundcontrol.services.graph import GraphService
 from groundcontrol.services.renderer import RenderingService
+from groundcontrol.services.todo_export import TODO_FILE, TodoExportService
 from groundcontrol.services.wiki_chapters import outdated_chapters
 from groundcontrol.services.wiki_index import WikiIndex
 from groundcontrol.services.wiki_layout import GENERATED_CATEGORIES, WIKI_CATEGORIES, WikiLayout
@@ -64,11 +67,13 @@ class WikiService(WikiLayout):
         graph: GraphService,
         renderer: RenderingService,
         activity: ActivityService,
+        todo_file: TodoExportService,
     ) -> None:
         super().__init__(repo)
         self.graph = graph
         self.renderer = renderer
         self.activity = activity
+        self.todo_file = todo_file
         self.index = WikiIndex(self)
 
     def agents_skills_outdated(self) -> bool:
@@ -120,6 +125,7 @@ class WikiService(WikiLayout):
         lines.append("")
         with log_file.open("a", encoding="utf-8", newline="\n") as fh:
             fh.write("\n".join(lines) + "\n")
+        self.activity.add(Event(EventType.docs, "", title, action.replace("_", " ")))
 
     def read_log(self, *, limit: int | None = 50) -> list[dict[str, Any]]:
         """Parse chronological entries from `docs/log.md` (newest first)."""
@@ -251,14 +257,14 @@ class WikiService(WikiLayout):
                 if source is None:
                     target.unlink()
                 else:
-                    source.replace(target)
+                    self.repo.replace_file(source, target)
                 published[target] = backup
             except OSError as exc:
                 for page, previous in reversed(published.items()):
                     if previous is None:
                         page.unlink(missing_ok=True)
                     else:
-                        previous.replace(page)
+                        self.repo.replace_file(previous, page)
                 raise OSError(f"Cannot publish wiki page {target.name}: {exc}") from exc
         pruned = sum(source is None for _, _, source in changes)
         return {"changed": sum(is_page for is_page, _, _ in changes) - pruned, "pruned": pruned}
@@ -402,8 +408,9 @@ class WikiService(WikiLayout):
             "related_ids": related_ids or [],
         }
 
-    def stale_pages(self) -> list[str]:
+    def stale_pages(self, snapshot: str | None = None) -> list[str]:
         """Return the compiled pages whose text would change, and the extra ones."""
+        snapshot = snapshot or self.repo.compute_snapshot()
         fresh = {**self._node_pages(), **self._guide_pages()}
         folders = {category: self.wiki_dir() / category for category in ("guides", *GENERATED_CATEGORIES)}
         overviews = {f"overviews/{slug}.md" for slug, *_ in OVERVIEW_VIEWS}
@@ -413,7 +420,7 @@ class WikiService(WikiLayout):
             for page in sorted(folder.glob("*.md"))
         }
         # Reports also show runs and approvals, so only a new snapshot makes them stale.
-        outdated = overviews if self.index.snapshot() != self.repo.compute_snapshot() else set()
+        outdated = overviews if self.index.snapshot() != snapshot else set()
         return [
             self.repo.relative_posix(self.wiki_dir() / path)
             for path in sorted({*published, *fresh})
@@ -422,12 +429,13 @@ class WikiService(WikiLayout):
             and (path not in published or published[path].read_text(encoding="utf-8") != fresh.get(path))
         ]
 
-    def stale_pages_count(self) -> int:
+    def stale_pages_count(self, snapshot: str | None = None) -> int:
         """Count the stale pages, without rendering them while the last compile is still current."""
+        snapshot = snapshot or self.repo.compute_snapshot()
         compiled = self.index.snapshot()
-        if compiled is None or compiled == self.repo.compute_snapshot():
+        if compiled is None or compiled == snapshot:
             return 0
-        return len(self.stale_pages())
+        return len(self.stale_pages(snapshot))
 
     def lint_wiki(self, *, log_event: bool = True) -> dict[str, Any]:
         """Health-check the LLM Wiki for broken links, orphans, unindexed pages, missing raw summaries, staleness, and contradictions."""
@@ -547,6 +555,10 @@ class WikiService(WikiLayout):
                     "summary": "Generated root agent bootstrap protocol",
                 }
             )
+        if self.todo_file.read() is not None:
+            groups["navigation"].append(
+                {"rel_path": TODO_FILE, "title": f"Todos ({TODO_FILE})", "summary": "Todos written on request"}
+            )
         for file in self.index_files()[1:]:
             groups["navigation"].append(
                 {
@@ -615,6 +627,11 @@ class WikiService(WikiLayout):
                 "rel_path": "AGENTS.md",
                 "content": agents_file.read_text(encoding="utf-8", errors="replace"),
             }
+        if normalized == TODO_FILE:
+            text = self.todo_file.read()
+            if text is None:
+                return {"ok": False, "error": f"{TODO_FILE} not generated yet."}
+            return {"ok": True, "rel_path": TODO_FILE, "content": text}
         docs_root = self.docs_root()
         target = (docs_root / normalized).resolve()
         try:

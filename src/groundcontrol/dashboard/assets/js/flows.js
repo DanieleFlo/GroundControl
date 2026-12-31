@@ -1,4 +1,6 @@
 import { ActionButton } from "action_button";
+import { nearEnd } from "near_end";
+import { SpecDescent } from "spec_descent";
 
 let elkLoadPromise = null;
 
@@ -103,10 +105,6 @@ const PAIR_PADDING = 12;
 const PAIR_TAG_GAP = 34;
 const ROW_BATCH = 45;
 const COPIED_MS = 1800;
-
-function nearEnd(element) {
-  return element.scrollHeight - element.scrollTop - element.clientHeight <= element.clientHeight;
-}
 
 function chipTone(status, comparing) {
   if (status === "added") return "added";
@@ -213,7 +211,7 @@ const FlowBox = {
     <text v-if="descriptionLines.length" :y="descriptionY" text-anchor="middle" font-size="9.5" fill="var(--gc-fg-muted)">
       <tspan v-for="(line, i) in descriptionLines" :key="i" :x="centerX" :dy="i ? 12 : 0">{{ line }}</tspan>
     </text>
-    <g v-for="chip in chips" :key="chip.id" class="gc-flow-spec-chip"
+    <g v-for="chip in chips" :key="chip.id" class="gc-flow-spec-chip" :data-spec="chip.id"
       role="button" tabindex="0" :aria-label="'Show specification ' + chip.id"
       @click.stop="$emit('open-spec', chip.id)"
       @keydown.enter.space.prevent="$emit('open-spec', chip.id)">
@@ -231,7 +229,7 @@ const FlowBox = {
 };
 
 export default {
-  components: { ActionButton, FlowBox },
+  components: { ActionButton, FlowBox, SpecDescent },
   props: {
     token: { type: String, required: true },
     flowid: { type: String, default: "" },
@@ -266,7 +264,6 @@ export default {
       contentH: 520,
       zoom: 1,
       fitTarget: null,
-      dockedPx: 0,
       panX: 32,
       panY: 88,
       dragging: false,
@@ -275,6 +272,7 @@ export default {
       panStartX: 0,
       panStartY: 0,
       activeSpec: null,
+      overlayBefore: false,
       hoveredNodeId: null,
       currentLevelIdx: 0,
       elkInstance: null,
@@ -483,6 +481,9 @@ export default {
     },
     async handleExternalRefresh() {
       await this.loadList("", true);
+      if (!this.activeSpec) return;
+      this.activeSpec = this.detail.spec_cards[this.activeSpec.id] || this.activeSpec;
+      await this.$refs.descent.refresh();
     },
     async rpc(payload) {
       const resp = await fetch("/gc-flow", {
@@ -542,7 +543,7 @@ export default {
       this.selectedId = "";
       this.selectedVersion = null;
       this.resetComparison();
-      this.activeSpec = null;
+      this.dropSpec();
       this.currentLevelIdx = 0;
     },
     async loadList(preferredId = "", silent = false, alsoLoad = []) {
@@ -592,7 +593,7 @@ export default {
       this.selectedId = id;
       this.selectedVersion = null;
       this.resetComparison();
-      this.activeSpec = null;
+      this.dropSpec();
       this.hoveredNodeId = null;
       this.currentLevelIdx = 0;
       this.showUrl(id);
@@ -672,7 +673,7 @@ export default {
     async applyComparison(compareTo) {
       this.resetComparison();
       this.compareTo = compareTo;
-      this.activeSpec = null;
+      this.dropSpec();
       await this.reportErrors(() =>
         this.loadDetail(this.selectedId, this.selectedVersion, compareTo, true)
       );
@@ -833,8 +834,7 @@ export default {
       const overlay = this.$refs.overlay;
       const safeTop = Math.min(h * 0.42, Math.max(64, overlay ? overlay.offsetHeight + 24 : 172));
       const safeRight = 24;
-      this.dockedPx = this.dockedHeight(h);
-      const safeBottom = this.dockedPx + 16;
+      const safeBottom = this.dockedHeight(h) + 16;
       const availW = Math.max(240, w - safeLeft - safeRight);
       const availH = Math.max(120, h - safeTop - safeBottom);
       const scaleX = availW / Math.max(220, this.contentW);
@@ -910,7 +910,6 @@ export default {
         this.fitView(true);
         return;
       }
-      this.activeSpec = null;
       this.focusedNodeIds = [];
       await this.changeLevel(Math.max(0, Math.min(this.levels.length - 1, idx)));
     },
@@ -945,7 +944,29 @@ export default {
     openSpec(specId) {
       if (!this.detail || !this.detail.spec_cards) return;
       const card = this.detail.spec_cards[specId];
-      if (card) this.activeSpec = card;
+      if (!card) return;
+      if (!this.activeSpec) this.overlayBefore = this.overlayCollapsed;
+      this.overlayCollapsed = true;
+      this.activeSpec = card;
+      this.$nextTick(() => this.fitView(true));
+    },
+    /* Another flow or comparison makes the open panel meaningless. */
+    dropSpec() {
+      if (this.activeSpec) this.overlayCollapsed = this.overlayBefore;
+      this.activeSpec = null;
+    },
+    closeSpec() {
+      const { id } = this.activeSpec;
+      this.dropSpec();
+      this.$nextTick(() => {
+        this.fitView(true);
+        const chip = this.$refs.stage.querySelector(`[data-spec="${id}"]`);
+        if (chip) chip.focus({ preventScroll: true });
+      });
+    },
+    showsActiveSpec(node) {
+      return Boolean(this.activeSpec) && [node, ...(node.laidChildren || [])].some((box) =>
+        (box.specs || []).some((spec) => spec.id === this.activeSpec.id));
     },
     formatDate(iso) {
       if (!iso) return "";
@@ -1264,11 +1285,11 @@ export default {
 
       <div
         v-if="detail || stageLoading"
-        ref="stage"
         class="gc-flow-stage"
-        :class="{ 'gc-flow-stage-stale': isStale }"
+        :class="{ 'gc-flow-stage-stale': isStale, 'gc-flow-stage-open': activeSpec }"
         :aria-busy="stageLoading ? 'true' : 'false'"
       >
+        <div ref="stage" class="gc-flow-canvas">
         <div v-if="stageLoading" class="gc-loading gc-flow-stage-loading">
           <span class="sr-only" role="status">Loading diagram</span>
           <div class="gc-loading-bar gc-loading-caption"></div>
@@ -1456,7 +1477,8 @@ export default {
                   class="gc-flow-node-group"
                   :class="{
                     'gc-flow-node-dimmed': hoveredNodeId && !connectedNodeSet.has(node.id),
-                    'gc-flow-node-highlighted': hoveredNodeId === node.id || focusedNodeIds.includes(node.id)
+                    'gc-flow-node-highlighted': hoveredNodeId === node.id || focusedNodeIds.includes(node.id),
+                    'gc-flow-node-selected': showsActiveSpec(node)
                   }"
                   @mouseenter="hoveredNodeId = node.id"
                   @mouseleave="hoveredNodeId = null"
@@ -1541,26 +1563,6 @@ export default {
           </g>
         </svg>
 
-        <Transition name="gc-popover-slide">
-          <div v-if="activeSpec" class="gc-flow-spec-popover" :style="{ '--gc-flow-docked': dockedPx + 'px' }" role="dialog" aria-label="Specification quick info">
-            <div class="gc-flow-overlay-row">
-              <strong class="gc-heading" style="font-size:0.88rem">{{ activeSpec.id }} · {{ activeSpec.kind }}</strong>
-              <action-button kind="cancel" icon-only label="Close specification popover" @click="activeSpec = null"/>
-            </div>
-            <div class="gc-heading" style="font-size:0.84rem;font-weight:700">{{ activeSpec.title }}</div>
-            <div class="gc-flow-meta">
-              Status: {{ activeSpec.status }} · Rev {{ activeSpec.revision }} · {{ activeSpec.binding_count }} binding(s)
-            </div>
-            <div class="gc-muted" style="font-size:0.78rem;line-height:1.4">{{ activeSpec.intent }}</div>
-            <ul v-if="activeSpec.reasons && activeSpec.reasons.length" style="margin:0;padding-left:1rem;font-size:0.73rem;color:var(--gc-danger-text)">
-              <li v-for="(r, i) in activeSpec.reasons" :key="i">{{ r }}</li>
-            </ul>
-            <a :href="activeSpec.url" class="gc-flow-btn gc-flow-btn-primary" style="text-align:center;text-decoration:none">
-              Open Full Specification
-            </a>
-          </div>
-        </Transition>
-
         <dialog ref="deleteDialog" class="gc-flow-dialog" aria-labelledby="gc-flow-delete-title">
           <h3 id="gc-flow-delete-title" style="margin:0 0 0.5rem;font-size:1rem;font-weight:700">Delete Project Flow?</h3>
           <p class="gc-muted" style="margin:0 0 1rem;font-size:0.85rem">
@@ -1572,6 +1574,10 @@ export default {
           </div>
         </dialog>
         </template>
+        </div>
+        <spec-descent
+          v-if="activeSpec" :key="activeSpec.id" ref="descent" :card="activeSpec" :rpc="rpc" @close="closeSpec"
+        />
       </div>
 
       <section v-if="comparison && comparison.changes.length" class="gc-flow-changes" aria-labelledby="gc-flow-changes-title">

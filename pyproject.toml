@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "groundcontrol"
-version = "0.2.0"
+version = "0.3.0"
 description = "Machine-first infrastructure for AI-driven software development with structured specs, Lean 4 formalization, continuous verification, and advisory governance."
 readme = "README.md"
 license = "MIT AND EPL-2.0"
@@ -12,6 +12,7 @@ license-files = [
     "LICENSE",
     "THIRD_PARTY_NOTICES.md",
     "src/groundcontrol/dashboard/assets/js/vendor/ELKJS_LICENSE.txt",
+    "src/groundcontrol/native/LICENSE.ds4",
 ]
 authors = [{ name = "DanieleFlo" }]
 requires-python = ">=3.12"
@@ -30,9 +31,15 @@ ui = [
 rag = [
     "google-genai>=1.0,<3",
 ]
+local = [
+    "huggingface-hub>=1.0,<3",
+    "tokenizers>=0.22,<1",
+]
 all = [
     "nicegui>=3.0,<4",
     "google-genai>=1.0,<3",
+    "huggingface-hub>=1.0,<3",
+    "tokenizers>=0.22,<1",
 ]
 
 [project.scripts]
@@ -41,4 +48,3 @@ groundcontrol = "groundcontrol.cli.app:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/groundcontrol"]
-

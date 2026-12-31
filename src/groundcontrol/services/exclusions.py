@@ -7,6 +7,8 @@ import fnmatch
 import io
 import re
 import tokenize
+from collections.abc import Callable
+from functools import lru_cache, wraps
 from pathlib import Path
 from typing import Any
 
@@ -24,6 +26,7 @@ from groundcontrol.ir.models import (
     utc_now,
 )
 from groundcontrol.services.approvals import ApprovalService
+from groundcontrol.storage.project_files import list_project_files
 from groundcontrol.storage.repository import SpecRepository
 
 _REGION_RE = re.compile(r"^(.+):(\d+)-(\d+)$")
@@ -52,7 +55,8 @@ def _matches_path_glob(rel_path: str, pattern: str) -> bool:
     norm_pat = _normalize_posix(pattern)
     if _targets_spec_meta(norm_rel):
         return False
-    if fnmatch.fnmatch(norm_rel, norm_pat):
+    # A name such as `[id]` is also a pattern, which does not match itself.
+    if norm_rel == norm_pat or fnmatch.fnmatch(norm_rel, norm_pat):
         return True
     if norm_pat.endswith("/**"):
         prefix = norm_pat[:-3].rstrip("/")
@@ -69,8 +73,21 @@ def _scope_applies(rule_scope: ExclusionScope, target_scope: ExclusionScope) -> 
     return rule_scope == ExclusionScope.all or target_scope == ExclusionScope.all or rule_scope == target_scope
 
 
+@lru_cache(maxsize=1024)
+def _comments(source: str) -> tuple[tuple[int, str], ...] | None:
+    """Return the line and the text of each comment, or None when Python cannot read the source."""
+    try:
+        tokens = list(tokenize.generate_tokens(io.StringIO(source).readline))
+    except (tokenize.TokenError, IndentationError):
+        return None
+    return tuple((token.start[0], token.string) for token in tokens if token.type == tokenize.COMMENT)
+
+
 def parse_inline_directives(rel_path: str, source: str) -> dict[str, Any]:
     """Parse real Python `# groundcontrol: ignore*` comments via `tokenize` (ignoring string literals)."""
+    nothing: dict[str, Any] = {"ignore_file": False, "ignored_lines": set(), "ignored_ranges": [], "directives": []}
+    if "groundcontrol:" not in source.lower():
+        return nothing  # Reading every comment is slow, and most files have no directive.
     lines = source.splitlines()
     ignore_file = False
     ignored_lines: set[int] = set()
@@ -78,18 +95,9 @@ def parse_inline_directives(rel_path: str, source: str) -> dict[str, Any]:
     directives: list[dict[str, Any]] = []
     open_start: int | None = None
 
-    comments: list[tuple[int, str]] = []
-    try:
-        for tok in tokenize.generate_tokens(io.StringIO(source).readline):
-            if tok.type == tokenize.COMMENT:
-                comments.append((tok.start[0], tok.string))
-    except (tokenize.TokenError, IndentationError):
-        return {
-            "ignore_file": False,
-            "ignored_lines": set(),
-            "ignored_ranges": [],
-            "directives": [],
-        }
+    comments = _comments(source)
+    if comments is None:
+        return nothing
 
     for idx, comment_text in comments:
         full_line = lines[idx - 1] if 1 <= idx <= len(lines) else comment_text
@@ -166,6 +174,17 @@ def _extract_public_symbols(rel_path: str, source: str) -> list[dict[str, Any]]:
                 }
             )
     return symbols
+
+
+def _one_at_a_time(change: Callable[..., dict[str, Any]]) -> Callable[..., dict[str, Any]]:
+    """Keep the changes that others make to the configuration at the same moment."""
+
+    @wraps(change)
+    def alone(self: ExclusionService, *args: Any, **options: Any) -> dict[str, Any]:
+        with self.repo.exclusive():
+            return change(self, *args, **options)
+
+    return alone
 
 
 class ExclusionService:
@@ -370,6 +389,7 @@ class ExclusionService:
         )
         return {"status": "pending_approval", "approval_id": req.id, "rule_id": rule_id}
 
+    @_one_at_a_time
     def execute_add_rule(self, payload: dict[str, Any]) -> dict[str, Any]:
         cfg = self.repo.load_config()
         kind = ExclusionKind(payload["kind"])
@@ -432,6 +452,7 @@ class ExclusionService:
             )
         return self.execute_add_rule(payload)
 
+    @_one_at_a_time
     def execute_toggle_rule(self, rule_id: str, *, enabled: bool) -> dict[str, Any]:
         cfg = self.repo.load_config()
         for rule in cfg.exclusions:
@@ -473,6 +494,7 @@ class ExclusionService:
             )
         return self.execute_toggle_rule(rule_id, enabled=enabled)
 
+    @_one_at_a_time
     def execute_remove_rule(self, rule_id: str) -> dict[str, Any]:
         cfg = self.repo.load_config()
         kept = [r for r in cfg.exclusions if r.id != rule_id]
@@ -527,7 +549,7 @@ class ExclusionService:
             folder = self.repo.resolve_project_path(rel_dir)
             if folder is None or not folder.exists():
                 continue
-            py_files = [folder] if folder.is_file() else sorted(folder.rglob("*.py"))
+            py_files = sorted(folder.rglob("*.py")) if folder.is_dir() else [folder] * (folder.suffix == ".py")
             for py_file in py_files:
                 if py_file.name.startswith("_"):
                     continue
@@ -585,7 +607,23 @@ class ExclusionService:
                             }
                         )
 
-        # 2. Scan Markdown docs for search-scoped path_glob exclusions
+        # 2. All other files: a rule can say that they do not change behavior (S076).
+        for rel in list_project_files(self.repo.project_root):
+            matched = self.matches_path(rel, scope=ExclusionScope.coverage, rules=rules)
+            if matched is not None and rel not in seen_files and not rel.endswith(".md"):
+                seen_files.add(rel)
+                rule_counts[matched.id]["files"] += 1
+                excluded_files.append(
+                    {
+                        "path": rel,
+                        "source": "rule",
+                        "rule_id": matched.id,
+                        "reason": matched.reason,
+                        "scope": matched.applies_to.value,
+                    }
+                )
+
+        # 3. Scan Markdown docs for search-scoped path_glob exclusions
         raw_md_files: list[Path] = list(sorted(self.repo.project_root.glob("*.md")))
         docs_dir = self.repo.project_root / cfg.docs_dir
         if docs_dir.is_dir():

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import io
 import json
 import os
 import re
@@ -10,19 +11,22 @@ import sqlite3
 import tempfile
 import threading
 import time
-from collections.abc import Iterator
+from collections.abc import Callable, Iterable, Iterator
 from contextlib import closing, contextmanager
+from functools import lru_cache
 from pathlib import Path
-from typing import Any, TypeVar
+from typing import TypeVar
 
 from pydantic import BaseModel
 
+from groundcontrol.config.project.behavior import holds_secrets
 from groundcontrol.ir.flows import ProjectFlowRecord
 from groundcontrol.ir.models import (
     ApprovalRequest,
     BindingRecord,
     InstructionRecord,
     Lockfile,
+    NeighborReview,
     NotificationEvent,
     ProjectConfig,
     RunRecord,
@@ -33,12 +37,17 @@ from groundcontrol.ir.models import (
     WorkflowDefinition,
 )
 from groundcontrol.ir.wiki import Guide
+from groundcontrol.native.library import resolve
 from groundcontrol.storage.canonical import canonical_dumps
+from groundcontrol.storage.file_state import RecordTexts, files_state, folder_state, tree_state
 from groundcontrol.storage.index import SearchIndex
+from groundcontrol.storage.project_files import list_project_files
 
 SKILL_FOLDERS = {"agents": ".agents/skills", "claude": ".claude/skills"}
 
 ModelT = TypeVar("ModelT", bound=BaseModel)
+ReadT = TypeVar("ReadT")
+SavedListener = Callable[[BaseModel | None, BaseModel | None], None]
 
 _UNSAFE_ID = re.compile(r'^$|^\.|[<>:"/\\|?*\x00-\x1f]|[. ]$')
 
@@ -53,6 +62,34 @@ _BINDING_OBSERVED_FIELDS = (
 )
 
 
+@lru_cache(maxsize=8)
+def _bound_files(root: Path, folder: Path, _state: str) -> tuple[str, ...]:
+    """Read which project files the bindings name, only when a binding has changed."""
+    texts = _RECORD_TEXTS.read(folder, SpecRepository._read_record)
+    named = {json.loads(text).get("path", "") for _, text in texts}
+    resolved = {(root / name).resolve() for name in named if name and not holds_secrets(name)}
+    return tuple(sorted(str(path) for path in resolved if path.is_relative_to(root)))
+
+
+# Shared by all repositories of a process: each command and page opens its own.
+_RECORD_TEXTS = RecordTexts()
+
+
+def decoded(data: bytes, encoding: str, errors: str = "strict") -> str:
+    """Return the text of a file as Python reads it, where every line ends with one character."""
+    with io.TextIOWrapper(io.BytesIO(data), encoding=encoding, errors=errors) as file:
+        return file.read()
+
+
+@lru_cache(maxsize=16_384)
+def _meaning(text: str, *, is_binding: bool) -> bytes:
+    """Return what a record says, without its dates and what was observed. The same text always gives the same answer."""
+    record = json.loads(text)
+    for field in ("updated_at", "created_at", *(_BINDING_OBSERVED_FIELDS if is_binding else ())):
+        record.pop(field, None)
+    return canonical_dumps(record).encode()
+
+
 class SpecRepository:
     """Manages authoritative JSON files in `<project_root>/.spec/`."""
 
@@ -60,6 +97,7 @@ class SpecRepository:
         "nodes",
         "edges",
         "bindings",
+        "reviews",
         "instructions",
         "workflows",
         "tasks",
@@ -74,6 +112,12 @@ class SpecRepository:
         self.cache_dir = self.spec_dir / "cache"
         self._index: SearchIndex | None = None
         self._lock = threading.local()
+        self._reading = threading.local()
+        self._on_saved: dict[type[BaseModel], SavedListener] = {}
+
+    def listen(self, kinds: Iterable[type[BaseModel]], listener: SavedListener) -> None:
+        """Tell `listener` about each saved or deleted record of these kinds: the text before and after."""
+        self._on_saved.update(dict.fromkeys(kinds, listener))
 
     @property
     def is_initialized(self) -> bool:
@@ -107,6 +151,35 @@ class SpecRepository:
         self._index = SearchIndex(path)
 
     @contextmanager
+    def one_reading(self) -> Iterator[None]:
+        """Read each record and each file at most once until the block ends, for a report that changes nothing.
+
+        Only this thread is affected, and nothing is remembered afterwards. Nested use is allowed.
+        """
+        if getattr(self._reading, "known", None) is not None:
+            yield
+            return
+        self._reading.known = {}
+        try:
+            yield
+        finally:
+            self._reading.known = None
+
+    def once(self, key: tuple[str, ...], read: Callable[[], ReadT]) -> ReadT:
+        """Return what `read` gives, and remember it while `one_reading` lasts. Do not change the answer."""
+        known = getattr(self._reading, "known", None)
+        if known is None:
+            return read()
+        if key not in known:
+            known[key] = read()
+        return known[key]
+
+    def _forget_reading(self) -> None:
+        """A write makes what was read before it old."""
+        if getattr(self._reading, "known", None):
+            self._reading.known.clear()
+
+    @contextmanager
     def exclusive(self) -> Iterator[None]:
         """Serialize a read followed by a write across threads and processes. Nested use is allowed."""
         if getattr(self._lock, "held", False):
@@ -125,7 +198,7 @@ class SpecRepository:
 
     def resolve_project_path(self, rel_path: str) -> Path | None:
         """Resolve a relative path strictly inside `project_root` (anti path-traversal)."""
-        candidate = (self.project_root / rel_path).resolve()
+        candidate = resolve(self.project_root / rel_path)
         try:
             candidate.relative_to(self.project_root)
         except ValueError:
@@ -180,8 +253,23 @@ class SpecRepository:
             is None
         ]
 
+    def search_sources_state(self) -> str:
+        """Identify the state of every file that the search by meaning reads, without reading them."""
+        folders = [self.spec_dir / name for name in ("nodes", "instructions", "workflows")]
+        paths = [path for folder in folders for path in sorted(folder.glob("*.json"))]
+        digest = hashlib.sha256()
+        for path in [*paths, *self.list_markdown_docs()]:
+            stat = path.stat()
+            digest.update(f"{path}:{stat.st_mtime_ns}:{stat.st_size};".encode())
+        return digest.hexdigest()
+
+    def lenient_text(self, rel_path: str) -> str:
+        """Return the text of a project file for a search of comments. Bytes that are not text are replaced."""
+        path = self.project_root / rel_path
+        return self.once(("text", rel_path), lambda: decoded(self.file_bytes(path), "utf-8-sig", errors="replace"))
+
     def relative_posix(self, path: Path) -> str:
-        return path.resolve().relative_to(self.project_root).as_posix()
+        return resolve(path).relative_to(self.project_root).as_posix()
 
     def ensure_dirs(self) -> None:
         self.spec_dir.mkdir(parents=True, exist_ok=True)
@@ -189,20 +277,28 @@ class SpecRepository:
         for col in self.COLLECTIONS:
             (self.spec_dir / col).mkdir(parents=True, exist_ok=True)
 
-    def _atomic_write_text(self, path: Path, content: str) -> None:
+    @staticmethod
+    def replace_file(source: Path, target: Path) -> None:
+        """Move a file over another one, waiting briefly while Windows has the target open."""
+        for delay in (0.01, 0.02, 0.04, 0.08, 0.16):
+            try:
+                source.replace(target)
+                return
+            except PermissionError as exc:
+                if getattr(exc, "winerror", None) not in {5, 32, 33}:
+                    raise
+                time.sleep(delay)
+        source.replace(target)
+
+    def write_text(self, path: Path, content: str) -> None:
+        """Replace a file completely, or leave the old one untouched if writing fails."""
+        self._forget_reading()
         path.parent.mkdir(parents=True, exist_ok=True)
         fd, tmp_name = tempfile.mkstemp(dir=path.parent, prefix=".tmp_", suffix=".tmp")
         try:
             with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as fh:
                 fh.write(content)
-            for attempt in range(4):
-                try:
-                    os.replace(tmp_name, path)
-                    break
-                except PermissionError as exc:
-                    if getattr(exc, "winerror", None) not in {5, 32, 33} or attempt == 3:
-                        raise
-                    time.sleep(0.01 * (2**attempt))
+            self.replace_file(Path(tmp_name), path)
         except Exception:
             if os.path.exists(tmp_name):
                 os.unlink(tmp_name)
@@ -215,41 +311,57 @@ class SpecRepository:
         return self.spec_dir / collection / f"{item_id}.json"
 
     @staticmethod
-    def _read_json(path: Path) -> Any:
+    def _read_record(path: Path) -> str:
         """Read a record, waiting briefly while Windows replaces its file."""
         for delay in (0.01, 0.02, 0.04):
             try:
-                return json.loads(path.read_text(encoding="utf-8"))
+                return path.read_text(encoding="utf-8")
             except PermissionError:
                 time.sleep(delay)
-        return json.loads(path.read_text(encoding="utf-8"))
+        return path.read_text(encoding="utf-8")
+
+    def _record_texts(self, collection: str) -> list[tuple[str, str]]:
+        """Return the file name and the text of each record."""
+        folder = self.spec_dir / collection
+        texts = self.once(("texts", collection), lambda: _RECORD_TEXTS.read(folder, self._read_record))
+        return [(name, text) for name, text in texts if not name.startswith(".")]
 
     def _save_model(self, path: Path | None, model: BaseModel) -> None:
         if path is None:
             raise ValueError(f"Invalid ID '{getattr(model, 'id', '')}': it cannot be used as a file name.")
         data = model.model_dump(mode="json")
         rendered = json.dumps(data, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
-        self._atomic_write_text(path, rendered)
+        listener = self._on_saved.get(type(model))
+        before = self._earlier(path, type(model)) if listener else None
+        self.write_text(path, rendered)
+        if listener:
+            listener(before, model)
+
+    def _earlier(self, path: Path, model_cls: type[ModelT]) -> ModelT | None:
+        """Return the record that is about to change, or None when its file cannot be read."""
+        try:
+            return self._load_model(path, model_cls)
+        except (OSError, ValueError):
+            return None
 
     def _load_model(self, path: Path | None, model_cls: type[ModelT]) -> ModelT | None:
         if path is None or not path.is_file():
             return None
-        return model_cls.model_validate(self._read_json(path))
+        return model_cls.model_validate_json(self._read_record(path))
 
     def _list_collection(self, name: str, model_cls: type[ModelT]) -> list[ModelT]:
-        folder = self.spec_dir / name
-        if not folder.is_dir():
-            return []
-        return [
-            model_cls.model_validate(self._read_json(path))
-            for path in sorted(folder.glob("*.json"))
-            if not path.name.startswith(".")
-        ]
+        texts = self._record_texts
+        return list(self.once(("records", name), lambda: [model_cls.model_validate_json(t) for _, t in texts(name)]))
 
-    def _delete_item(self, collection: str, item_id: str) -> bool:
+    def _delete_item(self, collection: str, item_id: str, model_cls: type[BaseModel] | None = None) -> bool:
         path = self._item_path(collection, item_id)
         if path is not None and path.is_file():
+            listener = self._on_saved.get(model_cls)
+            before = self._earlier(path, model_cls) if listener else None
             path.unlink()
+            self._forget_reading()
+            if before:
+                listener(before, None)
             return True
         return False
 
@@ -317,7 +429,7 @@ class SpecRepository:
         self._save_model(self._item_path("nodes", node.id), node)
 
     def delete_node(self, node_id: str) -> bool:
-        return self._delete_item("nodes", node_id)
+        return self._delete_item("nodes", node_id, SpecNode)
 
     # --- Edges ---
 
@@ -335,7 +447,7 @@ class SpecRepository:
         self._save_model(self._item_path("edges", edge.id), edge)
 
     def delete_edge(self, edge_id: str) -> bool:
-        return self._delete_item("edges", edge_id)
+        return self._delete_item("edges", edge_id, SpecEdge)
 
     # --- Bindings ---
 
@@ -353,7 +465,22 @@ class SpecRepository:
         self._save_model(self._item_path("bindings", binding.id), binding)
 
     def delete_binding(self, binding_id: str) -> bool:
-        return self._delete_item("bindings", binding_id)
+        return self._delete_item("bindings", binding_id, BindingRecord)
+
+    # --- Neighbor reviews ---
+
+    def list_reviews(self) -> list[NeighborReview]:
+        return self._list_collection("reviews", NeighborReview)
+
+    def get_review(self, spec_id: str) -> NeighborReview | None:
+        return self._load_model(self._item_path("reviews", spec_id), NeighborReview)
+
+    def save_review(self, review: NeighborReview) -> None:
+        self.ensure_dirs()
+        self._save_model(self._item_path("reviews", review.id), review)
+
+    def delete_review(self, spec_id: str) -> bool:
+        return self._delete_item("reviews", spec_id)
 
     # --- Instructions ---
 
@@ -489,7 +616,7 @@ class SpecRepository:
 
     def delete_flow(self, flow_id: str) -> bool:
         """Delete a Project Flow JSON file if it exists."""
-        return self._delete_item("flows", flow_id)
+        return self._delete_item("flows", flow_id, ProjectFlowRecord)
 
     # --- Wiki guides (outside the snapshot: they do not change the specifications) ---
 
@@ -542,8 +669,8 @@ class SpecRepository:
             self._replace_damaged_index()
             return self.index.rebuild(*records, documents=docs)
 
-    def _verification_files(self, *, declared: bool = True) -> list[Path]:
-        cfg = self.load_config()
+    def _verification_candidates(self, cfg: ProjectConfig) -> set[Path]:
+        """Return the files that tests and their settings usually have, inside the project or not."""
         roots = {self.project_root, self.resolve_project_path(cfg.testing.cwd) or self.project_root}
         paths = set()
         for root in roots:
@@ -553,15 +680,22 @@ class SpecRepository:
                             "tox.ini", "setup.cfg", "pyproject.toml", "*.lock", "requirements*.txt",
                             "formal/lean-toolchain", "formal/lake-manifest.json", "formal/lakefile.toml"):
                 paths.update(root.glob(pattern))
-        for node in self.list_nodes() if declared else ():
+        return paths
+
+    def _verification_files(self) -> list[Path]:
+        paths = self._verification_candidates(self.load_config())
+        for node in self.list_nodes():
             if node.kind.value == "test" and node.payload.get("path"):
                 paths.add(self.resolve_project_path(str(node.payload["path"])))
-        return sorted(p for p in paths if p and p.is_file() and p.resolve().is_relative_to(self.project_root))
+        return sorted(p for p in paths if p and p.is_file() and resolve(p).is_relative_to(self.project_root))
 
-    @staticmethod
-    def _portable_text(path: Path) -> bytes:
-        """Hash text as stored by Git irrespective of checkout line endings."""
-        return path.read_bytes().replace(b"\r\n", b"\n")
+    def file_bytes(self, path: Path) -> bytes:
+        """Read a file, or return what the present report already read from the same path."""
+        return self.once(("bytes", str(path)), path.read_bytes)
+
+    def _portable_text(self, path: Path) -> bytes:
+        """Return text as stored by Git irrespective of checkout line endings."""
+        return self.file_bytes(path).replace(b"\r\n", b"\n")
 
     def file_digest(self, path: Path) -> str:
         """Fingerprint one project file independently of its checkout line endings."""
@@ -588,25 +722,19 @@ class SpecRepository:
             )
 
         for col in ("nodes", "edges", "bindings", "instructions", "workflows"):
-            folder = self.spec_dir / col
-            if not folder.is_dir():
-                continue
-            for path in sorted(folder.glob("*.json")):
-                raw = json.loads(path.read_text(encoding="utf-8"))
-                raw.pop("updated_at", None)
-                raw.pop("created_at", None)
-                if col == "bindings":
-                    for obs_key in _BINDING_OBSERVED_FIELDS:
-                        raw.pop(obs_key, None)
-                hasher.update(f"{col}/{path.name}:".encode())
-                hasher.update(canonical_dumps(raw).encode())
+            for name, text in self._record_texts(col):
+                hasher.update(f"{col}/{name}:".encode())
+                hasher.update(_meaning(text, is_binding=col == "bindings"))
 
         seen_paths: set[Path] = set()
-        for binding in self.list_bindings():
-            target = self.resolve_project_path(binding.path)
+        # Many bindings name the same file, and resolving a path asks the operating system.
+        for bound_path in dict.fromkeys(binding.path for binding in self.list_bindings()):
+            if holds_secrets(bound_path):
+                continue
+            target = self.resolve_project_path(bound_path)
             if target is not None and target.is_file() and target not in seen_paths:
                 seen_paths.add(target)
-                hasher.update(f"src:{binding.path}:".encode())
+                hasher.update(f"src:{bound_path}:".encode())
                 hasher.update(self._portable_text(target))
 
         for lean_file in self.list_formal_files():
@@ -616,71 +744,35 @@ class SpecRepository:
         return hasher.hexdigest()[:12]
 
     def compute_state_token(self) -> str:
-        """Lightweight stat-only change token for UI live-sync (.spec/, Lean, docs, source, index)."""
-        hasher = hashlib.sha256()
+        """Lightweight stat-only change token for UI live-sync (.spec/, Lean, docs, source, tests, index)."""
         if not self.spec_dir.is_dir():
             return "uninitialized"
-        for col in self.COLLECTIONS:
-            folder = self.spec_dir / col
-            if not folder.is_dir():
-                continue
-            for path in sorted(folder.glob("*.json")):
-                st = path.stat()
-                hasher.update(f"{col}/{path.name}:{st.st_mtime_ns}:{st.st_size};".encode())
-        for fname in ("config.json", "spec.lock"):
-            f = self.spec_dir / fname
-            if f.is_file():
-                st = f.stat()
-                hasher.update(f"{fname}:{st.st_mtime_ns}:{st.st_size};".encode())
-        for cache_name in ("index.db", "vectors.db"):
-            cf = self.cache_dir / cache_name
-            if cf.is_file():
-                st = cf.stat()
-                hasher.update(f"cache/{cache_name}:{st.st_mtime_ns}:{st.st_size};".encode())
+        config = self.load_config()
+        root = self.project_root
+        collections = {name: folder_state(self.spec_dir / name, "*.json") for name in (*self.COLLECTIONS, "flows")}
+        # SQLite keeps its files open, and Windows updates their folder entry only when they are closed.
+        single = [
+            *(self.spec_dir / name for name in ("config.json", "spec.lock")),
+            *(self.cache_dir / name for name in ("index.db", "vectors.db")),
+            *(self.spec_dir / name for name in ("todos/todos.sqlite3", "todos/todos.sqlite3-wal", "audits/audits.sqlite3")),
+            *map(Path, _bound_files(root, self.spec_dir / "bindings", collections["bindings"])),
+            *self._verification_candidates(config),
+        ]
+        folders = [(config.docs_dir, "*.md"), *((name, "*") for name in SKILL_FOLDERS.values())]
+        required = [self.resolve_project_path(name) for name in config.required_coverage_paths]
+        parts = [
+            *collections.values(),
+            folder_state(root, "*.md"),
+            tree_state(root / config.formal_dir, "*.lean", hidden=False),
+            *(tree_state(root / name, pattern) for name, pattern in folders),
+            *(tree_state(path, "*") for path in required if path and path.is_dir()),
+            files_state([*single, *(path for path in required if path and path.is_file())]),
+        ]
+        return hashlib.sha256("|".join(parts).encode()).hexdigest()[:16]
 
-        # Track Lean 4 sources, docs/wiki markdown, and Python files under required_coverage_paths
-        for lean_file in self.list_formal_files():
-            st = lean_file.stat()
-            hasher.update(
-                f"lean:{self.relative_posix(lean_file)}:{st.st_mtime_ns}:{st.st_size};".encode()
-            )
-        docs_dir = self.project_root / self.load_config().docs_dir
-        md_paths: list[Path] = list(sorted(self.project_root.glob("*.md")))
-        if docs_dir.is_dir():
-            md_paths.extend(sorted(docs_dir.rglob("*.md")))
-        for md_file in md_paths:
-            if md_file.is_file():
-                st = md_file.stat()
-                hasher.update(
-                    f"doc:{self.relative_posix(md_file)}:{st.st_mtime_ns}:{st.st_size};".encode()
-                )
-        for rel_dir in self.load_config().required_coverage_paths:
-            folder = self.resolve_project_path(rel_dir)
-            if folder is None or not folder.exists():
-                continue
-            py_files = [folder] if folder.is_file() else sorted(folder.rglob("*.py"))
-            for py_file in py_files:
-                st = py_file.stat()
-                hasher.update(
-                    f"py:{self.relative_posix(py_file)}:{st.st_mtime_ns}:{st.st_size};".encode()
-                )
-        for local_db in ("todos/todos.sqlite3", "todos/todos.sqlite3-wal", "audits/audits.sqlite3"):
-            db_file = self.spec_dir / local_db
-            if db_file.is_file():
-                st = db_file.stat()
-                hasher.update(f"{local_db}:{st.st_mtime_ns}:{st.st_size};".encode())
-        flows_dir = self._flows_dir()
-        if flows_dir.is_dir():
-            for flow_file in sorted(flows_dir.glob("*.json")):
-                st = flow_file.stat()
-                hasher.update(f"flows/{flow_file.name}:{st.st_mtime_ns}:{st.st_size};".encode())
-        for name in SKILL_FOLDERS.values():
-            for base, folders, files in os.walk(self.project_root / name):
-                folders.sort()
-                for file in sorted(files):
-                    st = os.stat(os.path.join(base, file), follow_symlinks=False)
-                    hasher.update(f"skill:{base}/{file}:{st.st_mtime_ns}:{st.st_size};".encode())
-        for path in self._verification_files(declared=False):
-            st = path.stat()
-            hasher.update(f"test:{self.relative_posix(path)}:{st.st_mtime_ns}:{st.st_size};".encode())
-        return hasher.hexdigest()[:16]
+    def compute_reports_state(self) -> str:
+        """Identify all that a report can depend on: the state token, every project file and the Lean reading."""
+        files = [self.project_root / name for name in list_project_files(self.project_root)]
+        guides = folder_state(self.spec_dir / "wiki", "*.json")
+        parts = [self.compute_state_token(), guides, files_state([*files, self.cache_dir / "lean.json"])]
+        return hashlib.sha256("|".join(parts).encode()).hexdigest()

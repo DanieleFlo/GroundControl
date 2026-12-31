@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import asyncio
 import json
-from collections.abc import Callable
+import sqlite3
+from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass
+from functools import partial
 from typing import Any
 
 from nicegui import ui
@@ -18,6 +20,7 @@ from groundcontrol.dashboard.components.approval_changes import (
     render_entry,
     render_text,
 )
+from groundcontrol.dashboard.components.neighbor_texts import render_conflict
 from groundcontrol.dashboard.layout import local_time
 from groundcontrol.dashboard.state import get_context
 from groundcontrol.ir.models import ApprovalRequest, ApprovalStatus
@@ -28,7 +31,7 @@ from groundcontrol.services.approval_review import (
     revision_prompt,
     stale_reasons,
 )
-from groundcontrol.services.approvals import ApprovalError
+from groundcontrol.services.approvals import CONFLICT, ApprovalError
 
 STATUS_WORDS = {
     ApprovalStatus.pending: "Waiting for you",
@@ -44,15 +47,25 @@ _OPTION_BUTTONS = {
     "dismiss": (ActionKind.reject, "Dismiss"),
     "backlog": (ActionKind.postpone, "Defer"),
     "implement": (ActionKind.approve, "Implement"),
+    "reject_new": (ActionKind.reject, "Reject new"),
+    "change_existing": (ActionKind.revise, "Change existing"),
+}
+REJECT_QUESTION = "Why do you reject it?"
+# Choices that carry the text written in the form.
+_WRITTEN_OPTIONS = ("reject_new", "change_existing")
+_OPTION_WORDS = {
+    "backlog": "Deferred",
+    "dismiss": "Dismissed",
+    "approve_new": "New text approved",
+    "reject_new": "New text rejected",
+    "change_existing": "Existing text must change",
 }
 
 
 def status_words(req: ApprovalRequest) -> str:
-    """Name the state of a request, using the word of the button for a suggestion."""
+    """Name the state of a request, using the word of the button for a choice."""
     option = req.resolution.selected_option if req.resolution else None
-    if req.action.operation == "agent.decision" and option in ("backlog", "dismiss"):
-        return {"backlog": "Deferred", "dismiss": "Dismissed"}[option]
-    return STATUS_WORDS[req.status]
+    return _OPTION_WORDS.get(option or "", STATUS_WORDS[req.status])
 
 
 @dataclass(frozen=True)
@@ -75,6 +88,7 @@ class _DecisionBar:
         self.actions = actions
         self.buttons: list[ui.button] = []
         self.note = ""
+        self.selected: set[str] = set()
         self.bar = ui.element("div").classes("gc-review-bar").props('role="group" aria-label="Decision"')
         if req.status == ApprovalStatus.pending:
             self.show_buttons()
@@ -95,9 +109,12 @@ class _DecisionBar:
         options = [str(option.get("id")) for option in self.req.diff.options]
         with self._restart():
             self.message = ui.label("").classes("gc-review-say gc-muted").props('role="status"')
+            if self.req.action.operation == CONFLICT:
+                self._show_conflict_buttons()
+                return
             if "dismiss" not in options:
-                self._button(ActionKind.reject, lambda: self.show_form(ActionKind.reject), "Reject")
-                self._button(ActionKind.revise, lambda: self.show_form(ActionKind.revise), "Request changes")
+                self._button(ActionKind.reject, self._ask_reason, "Reject")
+                self._button(ActionKind.revise, self._ask_changes, "Request changes")
             if not options:
                 self._button(ActionKind.approve, lambda: self._approve(None), "Approve and apply")
             for option in reversed(self.req.diff.options):
@@ -105,38 +122,87 @@ class _DecisionBar:
                 kind, label = _OPTION_BUTTONS.get(key, (ActionKind.approve, str(option.get("label") or key)))
                 self._button(kind, lambda key=key: self._approve(key), label)
 
-    def show_form(self, kind: ActionKind) -> None:
-        """Ask for the text that the agent reads. Sending stays disabled while it is empty."""
-        reject = kind == ActionKind.reject
+    def _show_conflict_buttons(self) -> None:
+        """Offer the three decisions of a conflict. Two of them need a text."""
+        for option in sorted(self.req.diff.options, key=lambda option: option["id"] == "approve_new"):
+            key = str(option["id"])
+            kind, label = _OPTION_BUTTONS.get(key, (ActionKind.approve, str(option["label"])))
+            choices = option.get("choices") or []
+            if choices or option.get("refuses"):
+                question = "What must change in them?" if choices else REJECT_QUESTION
+                send = "Send to the agent" if choices else label
+                self._button(
+                    kind,
+                    lambda key=key, kind=kind, question=question, send=send, choices=choices: self.show_form(
+                        kind, question, send, partial(self._approve, key), choices
+                    ),
+                    label,
+                )
+            else:
+                self._button(kind, lambda key=key: self._approve(key), label)
+
+    def _ask_reason(self) -> None:
+        self.show_form(ActionKind.reject, REJECT_QUESTION, "Reject", self._reject)
+
+    def _ask_changes(self) -> None:
+        self.show_form(
+            ActionKind.revise, "What should the agent change?", "Send to the agent", self._request_changes
+        )
+
+    def show_form(
+        self,
+        kind: ActionKind,
+        question: str,
+        send_label: str,
+        submit: Callable[[], Awaitable[None]],
+        choices: Sequence[str] = (),
+    ) -> None:
+        """Ask for the text that the agent reads. Sending stays disabled while something is missing."""
+        titles = {entry.entity_id: entry.entity_title for entry in self.req.diff.entries}
+        if len(choices) == 1:
+            self.selected = set(choices)
+
+        def check() -> None:
+            send.set_enabled(bool(self.note.strip()) and (not choices or bool(self.selected)))
+
+        def choose(sid: str, chosen: bool) -> None:
+            (self.selected.add if chosen else self.selected.discard)(sid)
+            check()
+
+        def typed(event) -> None:
+            self.note = event.value or ""
+            check()
+
         with self._restart():
-            question = "Why do you reject it?" if reject else "What should the agent change?"
+            if choices:
+                ui.label("Which existing specifications must change?").classes("w-full font-bold text-sm")
+                for sid in choices:
+                    ui.checkbox(
+                        f"{sid}: {titles[sid]}",
+                        value=sid in self.selected,
+                        on_change=lambda event, sid=sid: choose(sid, event.value),
+                    ).classes("w-full")
             ui.label(question).classes("w-full font-bold text-sm")
-            field = (
-                ui.textarea(value=self.note, placeholder="The agent reads this text.")
-                .props(f'outlined dense autogrow autofocus aria-label="{question}"')
-                .classes("w-full")
-            )
+            ui.textarea(value=self.note, placeholder="The agent reads this text.", on_change=typed).props(
+                f'outlined dense autogrow autofocus aria-label="{question}"'
+            ).classes("w-full")
             self.message = ui.label("").classes("gc-review-say gc-muted").props('role="status"')
             self._button(ActionKind.cancel, self.show_buttons, "Cancel")
-            send = self._button(
-                kind, lambda: self._decline(kind), "Reject" if reject else "Send to the agent"
-            )
-
-            def typed() -> None:
-                self.note = field.value or ""
-                send.set_enabled(bool(self.note.strip()))
-
-            field.on_value_change(typed)
-            typed()
+            send = self._button(kind, submit, send_label)
+            check()
 
     async def _approve(self, option: str | None) -> None:
-        await self._decide(lambda service: service.approve(self.req.id, selected_option=option))
+        note = self.note if option in _WRITTEN_OPTIONS else ""
+        selected = sorted(self.selected) if option == "change_existing" else []
+        await self._decide(
+            lambda service: service.approve(self.req.id, note=note, selected_option=option, selected_ids=selected)
+        )
 
-    async def _decline(self, kind: ActionKind) -> None:
-        if kind == ActionKind.reject:
-            await self._decide(lambda service: service.reject(self.req.id, reason=self.note))
-        else:
-            await self._decide(lambda service: service.request_changes(self.req.id, feedback=self.note))
+    async def _reject(self) -> None:
+        await self._decide(lambda service: service.reject(self.req.id, reason=self.note))
+
+    async def _request_changes(self) -> None:
+        await self._decide(lambda service: service.request_changes(self.req.id, feedback=self.note))
 
     async def _decide(self, change: Callable[[Any], object]) -> None:
         """Apply one decision once, and keep the typed text if it fails."""
@@ -145,10 +211,10 @@ class _DecisionBar:
         self.message.set_text("Applying…")
         try:
             await asyncio.to_thread(change, self.ctx.engine().approvals)
-        except ApprovalError as exc:
+        except (ApprovalError, OSError, sqlite3.Error) as exc:
             for button in self.buttons:
                 button.enable()
-            self.message.set_text(f"Nothing was changed. {exc.message}")
+            self.message.set_text(f"Nothing was changed. {exc}")
             self.message.classes(add="gc-text-danger", remove="gc-muted")
         self.actions.refresh()
 
@@ -163,6 +229,10 @@ class _DecisionBar:
                     created = (resolution.execution_result or {}).get("created_spec_id")
                     if created:
                         ui.link(f"Open the new specification {created}", f"/specs/{created}").classes("gc-link text-sm")
+                    if resolution.selected_ids:
+                        ui.label(
+                            f"To change: {', '.join(resolution.selected_ids)}. You approve the new text before it applies."
+                        ).classes("text-sm")
                     if resolution.note:
                         render_text(resolution.note)
             if req.status in (ApprovalStatus.stale, ApprovalStatus.changes_requested):
@@ -267,7 +337,9 @@ def _render_body(req: ApprovalRequest, review: ApprovalReview) -> None:
             _section(title.capitalize())
             render_text(str(payload.get(title) or "Not stated."))
         return
-    if review.entries:
+    if req.action.operation == CONFLICT:
+        render_conflict(req)
+    elif review.entries:
         render_changes(review.entries)
     for option in req.diff.options:
         ui.label(f"{option.get('label') or option.get('id')}: {option.get('description', '')}").classes("text-sm")

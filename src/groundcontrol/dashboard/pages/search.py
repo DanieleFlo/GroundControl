@@ -1,4 +1,4 @@
-"""Unified Search & RAG page (`/search`): exact, FTS5, and Google Gemini Embedding 2 semantic RAG."""
+"""Unified Search & RAG page (`/search`): exact, by words, and by meaning."""
 
 from __future__ import annotations
 
@@ -10,8 +10,10 @@ from nicegui import ui
 from groundcontrol.config.conventions import ActionKind
 from groundcontrol.config.locales.preferences import SEARCH_MODES
 from groundcontrol.dashboard.actions import action_button
-from groundcontrol.dashboard.layout import app_shell, loading_page, status_badge
+from groundcontrol.dashboard.layout import ShownParts, app_shell, loading_page, status_badge
 from groundcontrol.dashboard.state import get_context
+from groundcontrol.retrieval.local.process import STARTING
+from groundcontrol.retrieval.text_vectors import IN_BACKGROUND
 
 
 def _route_for_result(item: dict, *, docs_dir: str = "docs") -> str:
@@ -52,7 +54,7 @@ def register_search_page() -> None:
                         "text-2xl font-bold gc-heading"
                     )
                     ui.label(
-                        "Combine deterministic exact/FTS5 lookup with semantic RAG powered by Google Gemini Embedding 2."
+                        "Combine deterministic exact/FTS5 lookup with search by meaning."
                     ).classes("text-xs gc-muted")
 
                 rag_status_box = ui.row().classes("items-center gap-2")
@@ -81,6 +83,8 @@ def register_search_page() -> None:
                             )
                         refresh_rag_banner()
                         run_search()
+                    except Exception as exc:
+                        ui.notify(f"The index could not be rebuilt: {exc}", type="negative")
                     finally:
                         rebuild_btn.enable()
 
@@ -142,8 +146,11 @@ def register_search_page() -> None:
 
             results_box = ui.column().classes("w-full gap-2")
 
+            shown = ShownParts()
+            waiting = False
+
             def run_search() -> None:
-                results_box.clear()
+                nonlocal waiting
                 eng = ctx.engine()
                 resp = eng.todos.search(
                     (q_in.value or "").strip(),
@@ -157,6 +164,10 @@ def register_search_page() -> None:
                     limit=50,
                 )
                 hits = resp["items"]
+                waiting = resp.get("fallback_reason") in (STARTING, IN_BACKGROUND)
+                if not shown.changed("results", resp):
+                    return  # The place in the list and the focus stay.
+                results_box.clear()
                 with results_box:
                     with ui.row().classes("items-center justify-between w-full"):
                         ui.label(
@@ -173,7 +184,7 @@ def register_search_page() -> None:
                     docs_dir = eng.get_config().docs_dir
                     for item in hits:
                         target_url = _route_for_result(item, docs_dir=docs_dir)
-                        with ui.card().classes("gc-card p-3 w-full"):
+                        with ui.card().classes("gc-card gc-search-result p-3 w-full"):
                             with ui.row().classes("items-center justify-between w-full gap-2"):
                                 with ui.row().classes("items-center gap-2 flex-wrap"):
                                     ui.badge(item["id"], color="indigo").classes("font-mono text-[10px]")
@@ -209,4 +220,13 @@ def register_search_page() -> None:
             state_sel.on_value_change(lambda _: run_search())
             pol_sel.on_value_change(lambda _: run_search())
             run_search()
+
+            def follow_model() -> None:
+                """Show the progress of the local model, and search again once it can answer."""
+                if shown.changed("model", ctx.engine().rag.status()):
+                    refresh_rag_banner()
+                if waiting:
+                    run_search()
+
+            ui.timer(3.0, follow_model, immediate=False)
             live.on_change(lambda: (refresh_rag_banner(), run_search()))

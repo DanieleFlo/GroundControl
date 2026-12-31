@@ -1,7 +1,16 @@
 """Default semantic search configuration."""
 
-PROVIDER = "google-genai"
-MODEL = "gemini-embedding-2-preview"
+LOCAL_PROVIDER = "local"
+LOCAL_MODEL = "google/embeddinggemma-2"
+LOCAL_REVISION = "f9972ac22e696a105c482202646979e33e4b5a1e"
+LOCAL_WEIGHTS_BYTES = 1_488_915_288
+LOCAL_DIMENSIONS = (128, 256, 512, 768)
+
+GEMINI_PROVIDER = "google-genai"
+GEMINI_MODEL = "gemini-embedding-2-preview"
+
+PROVIDER = LOCAL_PROVIDER
+MODEL = LOCAL_MODEL
 DIMENSIONS = 768
 CHUNK_SIZE = 1200
 CHUNK_OVERLAP = 200

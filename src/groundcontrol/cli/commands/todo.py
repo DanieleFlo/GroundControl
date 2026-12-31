@@ -39,6 +39,20 @@ def list_todos(
     _run(ctx, lambda s: s.search(states=state, limit=limit, offset=offset))
 
 
+@todo_app.command("export")
+def export(
+    ctx: typer.Context,
+    force: bool = typer.Option(False, "--force", help="Replace a TODO.md that was written by hand."),
+    dry_run: bool = typer.Option(False, "--dry-run", help="Return the text without writing the file."),
+):
+    """Write the Todos to TODO.md in the project root. Notes and media are left out."""
+    try:
+        data = get_runtime(ctx).engine().todo_file.export(force=force, dry_run=dry_run)
+    except (ValueError, OSError) as exc:
+        fail_command(ctx, "todo.export", str(exc), error_code="TODO_ERROR")
+    emit_ok(ctx, "todo.export", data)
+
+
 @todo_app.command("search")
 def search(
     ctx: typer.Context,

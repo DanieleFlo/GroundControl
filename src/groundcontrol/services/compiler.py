@@ -2,15 +2,13 @@
 
 from __future__ import annotations
 
-import os
 import re
-import shutil
 import subprocess
 import sys
 import time
 from collections.abc import Callable, Sequence
 from pathlib import Path
-from tempfile import TemporaryDirectory, TemporaryFile
+from tempfile import TemporaryDirectory
 from typing import Any
 
 from groundcontrol.ir.models import (
@@ -35,7 +33,9 @@ from groundcontrol.services.binding import BindingService
 from groundcontrol.services.complexity import measure_files
 from groundcontrol.services.evidence import conformance_evidence
 from groundcontrol.services.graph import GraphService
-from groundcontrol.services.lean_source import scan_lean_files
+from groundcontrol.services.lean_checks import LeanVerifier
+from groundcontrol.services.lean_project import LeanProject
+from groundcontrol.services.processes import join_output, run_captured
 from groundcontrol.services.specifications import SpecificationService
 from groundcontrol.storage.repository import SpecRepository
 from groundcontrol.storage.todos import TodoStore
@@ -97,34 +97,6 @@ def _parse_pytest_summary(output: str) -> dict[str, int]:
     return summary
 
 
-def _stop_tree(proc: subprocess.Popen) -> None:
-    """Stop a process and its children, such as the pytest that `uv run` started."""
-    if hasattr(os, "killpg"):
-        os.killpg(proc.pid, 9)
-    else:
-        subprocess.run(["taskkill", "/F", "/T", "/PID", str(proc.pid)], capture_output=True, check=False)
-    proc.kill()
-
-
-def _run_captured(cmd: Sequence[str], *, cwd: str, timeout: float) -> subprocess.CompletedProcess[str]:
-    """Run a command and return its output as UTF-8 text, whatever the console code page is.
-
-    Files collect the output because a pipe stays open until every grandchild has exited.
-    """
-    with TemporaryFile() as out, TemporaryFile() as err:
-        with subprocess.Popen(cmd, cwd=cwd, stdout=out, stderr=err, start_new_session=True) as proc:
-            try:
-                code = proc.wait(timeout)
-            except BaseException:
-                _stop_tree(proc)
-                raise
-        texts = []
-        for file in (out, err):
-            file.seek(0)
-            texts.append(file.read().decode("utf-8", errors="replace").replace("\r\n", "\n"))
-    return subprocess.CompletedProcess(cmd, code, *texts)
-
-
 class SpecCompiler:
     """Runs structure, binding, formal, conformance, and application test checks."""
 
@@ -135,15 +107,23 @@ class SpecCompiler:
         bindings: BindingService,
         approvals: ApprovalService,
         *,
+        lean: LeanVerifier | None = None,
         tracked_specs_provider: Callable[[], set[str]] | None = None,
         run_listener: Callable[..., None] | None = None,
+        complete_todos: Callable[[str], list[str]] | None = None,
+        review_diagnostics: Callable[[], list[Diagnostic]] = list,
+        behavior_diagnostics: Callable[[], list[Diagnostic]] = list,
     ) -> None:
         self.repo = repo
         self.graph = graph
         self.bindings = bindings
         self.approvals = approvals
+        self.lean = lean or LeanVerifier(repo, LeanProject(repo))
         self._tracked_specs_provider = tracked_specs_provider
         self._run_listener = run_listener
+        self._complete_todos = complete_todos or (lambda run_id: [])
+        self._review_diagnostics = review_diagnostics
+        self._behavior_diagnostics = behavior_diagnostics
 
     def _tracked_spec_ids(self) -> set[str]:
         if self._tracked_specs_provider is not None:
@@ -182,6 +162,21 @@ class SpecCompiler:
                 )
             ]
         return []
+
+    def _complete_waiting_todos(self, run_id: str) -> tuple[list[str], list[Diagnostic]]:
+        """Complete the Todos that only waited for this run. A failure never changes the outcome."""
+        try:
+            return self._complete_todos(run_id), []
+        except Exception as exc:
+            return [], [
+                Diagnostic(
+                    code="W702",
+                    severity="warning",
+                    reason="TODO_COMPLETION_FAILED",
+                    message=f"The Todos that waited for {run_id} were not completed: {exc}",
+                    suggested_action="Fix the cause, then complete them with `spec todo complete`.",
+                )
+            ]
 
     def _check_todo_traceability(
         self, cfg: ProjectConfig, invalidated_specs: list[str]
@@ -241,6 +236,12 @@ class SpecCompiler:
             )
         return diags
 
+    @staticmethod
+    def _review_status(cfg: ProjectConfig, problems: list[Diagnostic]) -> CheckStatus:
+        if not cfg.require_neighbor_review:
+            return CheckStatus.not_required
+        return CheckStatus.failed if problems else CheckStatus.passed
+
     def run(self, *, check_locked: bool = False) -> RunRecord:
         start_time = time.monotonic()
         cfg = self.repo.load_config()
@@ -292,6 +293,11 @@ class SpecCompiler:
             if not cfg.require_todo_traceability
             else (CheckStatus.failed if trace_diags else CheckStatus.passed)
         )
+
+        # 3c. Every new or changed specification has been compared with its neighbors (E507).
+        review_diags = self._review_diagnostics()
+        diagnostics.extend(review_diags)
+        checks["neighbor_review"] = self._review_status(cfg, review_diags)
 
         # 4. Check formal Lean models & proofs (explicitly distinguishing not_required vs failed).
         lean_build, req_proofs, axiom_policy, lean_diags = self._check_lean(cfg)
@@ -369,7 +375,11 @@ class SpecCompiler:
                 lock_updated=overall_ok,
             )
             self.repo.save_run(record)
-        if problems := self._notify_run_listener(run_id, overall_ok, invalidated, metrics):
+        problems = self._notify_run_listener(run_id, overall_ok, invalidated, metrics)
+        if overall_ok:
+            record.completed_todos, failures = self._complete_waiting_todos(run_id)
+            problems += failures
+        if problems or record.completed_todos:
             record.diagnostics.extend(problems)
             self.repo.save_run(record)
         self.approvals.emit_notification(
@@ -397,14 +407,20 @@ class SpecCompiler:
         diags.extend(complexity_errors)
         trace_diags = self._check_todo_traceability(cfg, invalidated)
         diags.extend(trace_diags)
+        review_diags = self._review_diagnostics()
+        diags.extend(review_diags)
 
         # Static Lean scan without invoking external `lake build`
-        lean_diags = scan_lean_files(self.repo)
+        lean_diags, kernel_checked = self.lean.inspect()
         diags.extend(lean_diags)
         lean_static = (
             CheckStatus.not_required
             if not self.repo.list_formal_files()
-            else (CheckStatus.failed if lean_diags else CheckStatus.passed)
+            else (
+                CheckStatus.failed
+                if any(d.severity == "error" for d in lean_diags)
+                else CheckStatus.passed
+            )
         )
         ok = not any(d.severity == "error" for d in diags)
         grounding = self.graph.compute_grounding_report()
@@ -418,12 +434,14 @@ class SpecCompiler:
                 "structure": struct_status.value,
                 "bindings": bind_status.value,
                 "lean_static": lean_static.value,
+                "lean_kernel": "passed" if kernel_checked else "not_checked",
                 "complexity": "failed" if complexity_errors else "passed",
                 "todo_traceability": (
                     "not_required"
                     if not cfg.require_todo_traceability
                     else ("failed" if trace_diags else "passed")
                 ),
+                "neighbor_review": self._review_status(cfg, review_diags).value,
             },
             "coverage": self.bindings.coverage_summary(),
             "grounding": {
@@ -481,7 +499,7 @@ class SpecCompiler:
                     )
                 )
         try:
-            proc = _run_captured(cmd, cwd=str(cwd), timeout=cfg.testing.timeout_seconds)
+            proc = run_captured(cmd, cwd=str(cwd), timeout=cfg.testing.timeout_seconds)
         except subprocess.TimeoutExpired as exc:
             diags.append(
                 Diagnostic(
@@ -492,7 +510,8 @@ class SpecCompiler:
                     suggested_action="Optimize slow tests or increase `testing.timeout_seconds`.",
                 )
             )
-            return CheckStatus.error, {}, cmd, str(exc), diags
+            output = join_output(exc.stdout, exc.stderr) or str(exc)
+            return CheckStatus.error, {}, cmd, output, diags
         except OSError as exc:
             diags.append(
                 Diagnostic(
@@ -505,7 +524,7 @@ class SpecCompiler:
             )
             return CheckStatus.error, {}, cmd, str(exc), diags
 
-        combined = (proc.stdout or "") + ("\n" + proc.stderr if proc.stderr else "")
+        combined = join_output(proc.stdout, proc.stderr)
         summary = _parse_pytest_summary(combined)
 
         # Only pytest uses exit code 5 for "no tests collected"
@@ -616,6 +635,17 @@ class SpecCompiler:
                     ),
                 )
             )
+        for sid, names in grounding["spec_grounding"]["specs_naming_code"].items():
+            diags.append(
+                Diagnostic(
+                    code="W509",
+                    severity="info",
+                    reason="CONCRETE_HIGH_LEVEL_SPEC",
+                    message=f"Specification '{sid}' has others below it and names code: {', '.join(names)}.",
+                    entity_refs=[sid],
+                    suggested_action="Say what must happen, and leave names of files and symbols to lower levels.",
+                )
+            )
         for fid in grounding["formal_grounding"]["ungrounded_formal"]:
             diags.append(
                 Diagnostic(
@@ -645,7 +675,8 @@ class SpecCompiler:
         nodes = {n.id: n for n in self.repo.list_nodes()}
         lock = self.repo.load_lockfile()
 
-        for binding in self.repo.list_bindings():
+        # Bindings of the same file follow each other, so that each file is parsed once.
+        for binding in sorted(self.repo.list_bindings(), key=lambda b: (b.path, b.id)):
             if binding.spec_id not in nodes:
                 diags.append(
                     Diagnostic(
@@ -674,7 +705,10 @@ class SpecCompiler:
                         ),
                         entity_refs=[resolved.id, resolved.spec_id],
                         location=resolved.path,
-                        suggested_action="Update candidate binding with `spec bind` or restore symbol.",
+                        suggested_action=(
+                            "Update candidate binding with `spec bind` or restore symbol. "
+                            f"Closest: {', '.join(resolved.candidates) or 'none'}."
+                        ),
                     )
                 )
                 invalidated.append(resolved.spec_id)
@@ -767,102 +801,16 @@ class SpecCompiler:
                 )
             )
 
+        diags.extend(self._behavior_diagnostics())
         status = CheckStatus.failed if any(d.severity == "error" for d in diags) else CheckStatus.passed
         return status, invalidated, diags
 
     def _check_lean(
         self, cfg: Any
     ) -> tuple[CheckStatus, CheckStatus, CheckStatus, list[Diagnostic]]:
-        diags: list[Diagnostic] = []
-        formal_nodes = [
-            n
-            for n in self.repo.list_nodes()
-            if n.kind in (NodeKind.formal_model, NodeKind.theorem)
-        ]
-        formal_root = self.repo.formal_root()
-        has_lakefile = self.repo.has_lakefile()
-
-        if not formal_nodes and not has_lakefile and not cfg.require_lean:
-            return (
-                CheckStatus.not_required,
-                CheckStatus.not_required,
-                CheckStatus.not_required,
-                diags,
-            )
-
-        if not has_lakefile:
-            if cfg.require_lean:
-                diags.append(
-                    Diagnostic(
-                        code="E701",
-                        severity="error",
-                        reason="REQUIRED_CHECK_NOT_CONFIGURED",
-                        message=f"Lean project not configured under '{cfg.formal_dir}'.",
-                        suggested_action="Initialize a Lake project or disable `require_lean`.",
-                    )
-                )
-                return (
-                    CheckStatus.not_configured,
-                    CheckStatus.blocked,
-                    CheckStatus.blocked,
-                    diags,
-                )
-            return (
-                CheckStatus.not_configured,
-                CheckStatus.not_required,
-                CheckStatus.not_required,
-                diags,
-            )
-
-        lake_bin = shutil.which("lake")
-        if lake_bin is None:
-            severity = "error" if cfg.require_lean else "warning"
-            diags.append(
-                Diagnostic(
-                    code="E301",
-                    severity=severity,
-                    reason="LEAN_BUILD_FAILED",
-                    message="Lean `lake` executable not found in PATH.",
-                    suggested_action="Install Lean 4 / elan toolchain to verify formal models.",
-                )
-            )
-            state = CheckStatus.error if cfg.require_lean else CheckStatus.not_configured
-            return state, CheckStatus.blocked, CheckStatus.blocked, diags
-
-        try:
-            proc = _run_captured([lake_bin, "build"], cwd=str(formal_root), timeout=300)
-        except (OSError, subprocess.TimeoutExpired) as exc:
-            diags.append(
-                Diagnostic(
-                    code="E301",
-                    severity="error",
-                    reason="LEAN_BUILD_FAILED",
-                    message=f"Lake build failed to execute: {exc}",
-                )
-            )
-            return CheckStatus.error, CheckStatus.blocked, CheckStatus.blocked, diags
-
-        if proc.returncode != 0:
-            diags.append(
-                Diagnostic(
-                    code="E301",
-                    severity="error",
-                    reason="LEAN_BUILD_FAILED",
-                    message=(proc.stderr or proc.stdout or "Lake build failed.").strip()[:1000],
-                )
-            )
-            return CheckStatus.failed, CheckStatus.blocked, CheckStatus.blocked, diags
-
-        found = scan_lean_files(self.repo)
-        diags.extend(found)
-        incomplete = any(d.code == "E302" for d in found)
-        # An incomplete proof rests on the axiom `sorryAx`, so it fails both checks.
-        return (
-            CheckStatus.passed,
-            CheckStatus.failed if incomplete else CheckStatus.passed,
-            CheckStatus.failed if found else CheckStatus.passed,
-            diags,
-        )
+        """Check the formal models and proofs. Kept apart from the conformance of the code."""
+        states, diagnostics = self.lean.verify(cfg)
+        return *states, diagnostics
 
     def _update_lockfile(self, run_id: str, snapshot: str, digest: str = "") -> None:
         nodes = {n.id: n for n in self.repo.list_nodes()}
@@ -890,5 +838,7 @@ class SpecCompiler:
             verified_snapshot=snapshot,
             entries=entries,
             spec_hashes=spec_hashes,
+            lean_hashes=self.lean.fingerprints(),
+            lean_toolchain=self.repo.read_lean_toolchain(),
         )
         self.repo.save_lockfile(lock)

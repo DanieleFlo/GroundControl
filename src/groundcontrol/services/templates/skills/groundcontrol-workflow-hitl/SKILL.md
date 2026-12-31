@@ -21,7 +21,7 @@ spec workflow show feature
 
 - Run `spec inspect` at `spec_compile_red` and confirm the expected missing-code failure.
 - Always confirm new tests fail at `test_run_red` before implementing production logic.
-- Always run a full review and `spec run` before completing a Todo plan.
+- Always run a full review and `spec run` before completing a Todo plan. With several Todos open, one review and one run at the end serve all the ready ones: see "Share the full checks between open Todos" in `groundcontrol-todos`.
 - Historical `TSK-###` records remain readable on `/tasks/{task_id}` for backwards compatibility.
 
 ## 2. Human-in-the-Loop (HITL) Approval Gates

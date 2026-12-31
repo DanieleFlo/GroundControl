@@ -7,6 +7,7 @@ from nicegui import ui
 from groundcontrol.config.locales.settings import APPROVAL_CATEGORIES, APPROVAL_WORDS
 from groundcontrol.config.project.defaults import APPROVAL_GATED
 from groundcontrol.dashboard.layout import (
+    ShownParts,
     app_shell,
     loading_page,
     preview_heading,
@@ -23,7 +24,10 @@ def register_instructions_page() -> None:
     def instructions_page() -> None:
         ctx = get_context()
         eng = ctx.engine()
-        instructions = eng.list_instructions()
+        shown = ShownParts()
+
+        def catalog_title() -> str:
+            return f"Instructions Catalog ({len(eng.list_instructions())})"
 
         with app_shell("/instructions", "Instructions & Governance") as live:
             with ui.column().classes("gap-0"):
@@ -33,7 +37,7 @@ def register_instructions_page() -> None:
                 ).classes("text-xs gc-muted")
 
             with ui.tabs().classes("w-full") as tabs:
-                t_cat = ui.tab(f"Instructions Catalog ({len(instructions)})")
+                t_cat = ui.tab("catalog", label=catalog_title())
                 t_gov = ui.tab("Protected Entities Map")
                 t_hitl = ui.tab("Approval Trigger Rules")
 
@@ -58,12 +62,14 @@ def register_instructions_page() -> None:
                         results_col = ui.column().classes("w-full gap-2 gc-scroll-pane")
 
                         def redraw_inst() -> None:
-                            results_col.clear()
                             items = ctx.engine().query_instructions(
                                 language=(lang_in.value or "").strip() or None,
                                 stage=(stage_in.value or "").strip() or None,
                                 category=(cat_in.value or "").strip() or None,
                             )
+                            if not shown.changed("instructions", items):
+                                return
+                            results_col.clear()
                             with results_col:
                                 if not items:
                                     ui.label("No active instructions match these filters.").classes(
@@ -106,25 +112,29 @@ def register_instructions_page() -> None:
                         prot_col = ui.column().classes("w-full gc-scroll-pane")
 
                         def redraw_protected() -> None:
-                            prot_col.clear()
                             fresh_eng = ctx.engine()
-                            protected_rows = []
-                            for n in fresh_eng.list_nodes():
-                                pol = fresh_eng.graph.resolve_effective_policy(n.id)
-                                if pol.effective in (PolicyMode.approval_required, PolicyMode.immutable):
-                                    protected_rows.append((n, pol))
+                            policies = fresh_eng.graph.effective_policies()
+                            protected_rows = [
+                                (n, policies[n.id])
+                                for n in fresh_eng.list_nodes()
+                                if n.id in policies  # A node may be created between the two reads.
+                                and policies[n.id].effective in (PolicyMode.approval_required, PolicyMode.immutable)
+                            ]
                             q = (prot_search.value or "").strip().lower()
-                            shown = [
+                            matches = [
                                 (n, pol)
                                 for n, pol in protected_rows
                                 if not q or q in n.id.lower() or q in n.title.lower()
                             ]
+                            if not shown.changed("protected", matches):
+                                return
+                            prot_col.clear()
                             with prot_col:
-                                if not shown:
+                                if not matches:
                                     ui.label("No protected specifications match this filter.").classes(
                                         "text-xs gc-muted italic"
                                     )
-                                for n, pol in shown:
+                                for n, pol in matches:
                                     with ui.row().classes(
                                         "items-center justify-between w-full py-2 gc-row-divider"
                                     ):
@@ -153,8 +163,10 @@ def register_instructions_page() -> None:
                         hitl_col = ui.column().classes("w-full")
 
                         def redraw_hitl() -> None:
-                            hitl_col.clear()
                             fresh_cfg = ctx.engine().get_config()
+                            if not shown.changed("rules", fresh_cfg):
+                                return
+                            hitl_col.clear()
                             with hitl_col:
                                 for category, (name, _) in APPROVAL_CATEGORIES.items():
                                     gated = setting_value(fresh_cfg, f"approval_modes.{category}") == APPROVAL_GATED
@@ -169,4 +181,10 @@ def register_instructions_page() -> None:
 
                         redraw_hitl()
 
-            live.on_change(lambda: (redraw_inst(), redraw_protected(), redraw_hitl()))
+            def refresh() -> None:
+                t_cat.props["label"] = catalog_title()
+                redraw_inst()
+                redraw_protected()
+                redraw_hitl()
+
+            live.on_change(refresh)

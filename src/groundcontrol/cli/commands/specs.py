@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import typer
+from pydantic import ValidationError
 
 from groundcontrol.cli.runtime import (
     REVISES_OPTION,
@@ -15,13 +16,24 @@ from groundcontrol.cli.runtime import (
     get_runtime,
     read_json_input,
 )
-from groundcontrol.ir.models import EdgeType, NodeKind, NodeStatus, PolicyConfig, PolicyMode
+from groundcontrol.ir.models import (
+    EdgeType,
+    NeighborAnswer,
+    NeighborVerdict,
+    NodeKind,
+    NodeStatus,
+    PolicyConfig,
+    PolicyMode,
+)
 from groundcontrol.ir.spec_schema import parse_cli_requirement, parse_cli_scenario
+from groundcontrol.services.config_files import place_of
+from groundcontrol.services.neighbors import Candidate
 
 node_app = typer.Typer(help="Create, inspect, update, and delete specification nodes.")
 edge_app = typer.Typer(help="Manage typed relationships between nodes.")
 bindings_app = typer.Typer(help="Inspect code bindings and symbol coverage.")
 formal_app = typer.Typer(help="Inspect Lean 4 formal models, theorems, and proof alignment.")
+_LINK_FIELDS = ("refines", "constrains", "depends_on")
 
 
 @node_app.command("create")
@@ -163,6 +175,7 @@ def node_create(
             parent_id=parent or body.get("parent"),
             strict_schema=True,
             linked_ids=[*refines, *constrains, *applies_to, *formalizes, *depends_on, *used_by],
+            paths=[place_of(path, symbol) for path, symbol in parsed_binds],
         )
         new_id = result["node"]["id"]
         extra_edges: list[dict[str, object]] = []
@@ -179,7 +192,8 @@ def node_create(
         for consumer_id in used_by:
             extra_edges.append(eng.add_edge(source=consumer_id, target=new_id, edge_type=EdgeType.depends_on))
         created_bindings: list[dict[str, object]] = []
-        for rel_path, sym_name in parsed_binds:
+        waits = result["node"]["status"] == NodeStatus.draft and effective_status == NodeStatus.active
+        for rel_path, sym_name in [] if waits else parsed_binds:
             rec = eng.bindings.register_binding(new_id, rel_path, sym_name)
             created_bindings.append(rec.model_dump(mode="json"))
     except ValueError as exc:
@@ -189,8 +203,88 @@ def node_create(
         result["extra_edges"] = extra_edges
     if created_bindings:
         result["bindings"] = created_bindings
+    if waits and parsed_binds:
+        result["bind_after_review"] = bind_specs
     result["grounding"] = eng.graph.node_grounding(result["node"]["id"])
-    emit_ok(ctx, "node.create", result)
+    emit_ok(ctx, "node.create", result, warnings=result.pop("warnings"))
+
+
+def _candidate(body: object) -> Candidate:
+    """Read a proposed specification from the same JSON that `spec node create --file` accepts."""
+    if not isinstance(body, dict) or not isinstance(body.get("payload"), dict):
+        raise ValueError("The JSON file must contain an object with a 'title' and a 'payload'.")
+    linked = [body.get("parent"), *(target for name in _LINK_FIELDS for target in body.get(name) or [])]
+    return Candidate(
+        title=str(body.get("title") or ""),
+        payload=body["payload"],
+        linked_ids=frozenset(str(target) for target in linked if target),
+        paths=frozenset(
+            place_of(path, symbol or path)
+            for path, _, symbol in (str(ref).partition(":") for ref in body.get("bind") or [])
+        ),
+    )
+
+
+@node_app.command("neighbors")
+def node_neighbors(
+    ctx: typer.Context,
+    node_id: str | None = typer.Argument(None, help="A saved specification."),
+    file: Path | None = typer.Option(None, "--file", help="JSON file of a specification that is not saved."),
+    limit: int | None = typer.Option(None, "--limit", min=1, help="Most matches by text to return."),
+) -> None:
+    """Return the full text of the specifications close to one, with the reason of each choice."""
+    if (node_id is None) == (file is None):
+        fail_command(ctx, "node.neighbors", "Give a specification ID or --file, not both.")
+    try:
+        target = node_id or _candidate(read_json_input(file))
+        result = get_runtime(ctx).engine().find_neighbors(target, limit=limit)
+    except ValueError as exc:
+        fail_command(ctx, "node.neighbors", str(exc))
+    emit_ok(ctx, "node.neighbors", result)
+
+
+def _answers(inline: list[str], file: Path | None) -> list[NeighborAnswer]:
+    """Read verdicts as 'S005|distinct|note', or as a JSON list with the same three fields."""
+    rows = read_json_input(file) if file else []
+    if not isinstance(rows, list):
+        raise ValueError("The JSON file must contain a list of answers.")
+    for text in inline:
+        parts = [part.strip() for part in text.split("|", 2)]
+        if len(parts) != 3:
+            raise ValueError(f"Write '{text}' as 'ID|verdict|note'.")
+        rows.append(dict(zip(("neighbor_id", "verdict", "note"), parts, strict=True)))
+    try:
+        return [NeighborAnswer.model_validate(row) for row in rows]
+    except ValidationError as exc:
+        verdicts = ", ".join(NeighborVerdict)
+        raise ValueError(f"Each answer needs neighbor_id, verdict ({verdicts}) and note.") from exc
+
+
+@node_app.command("review")
+def node_review(
+    ctx: typer.Context,
+    node_id: str,
+    answers: list[str] = typer.Option(
+        [], "--answer", help="'ID|distinct, refines, depends, duplicate or conflict|your own words'. Repeatable."
+    ),
+    file: Path | None = typer.Option(None, "--file", help="JSON list of {neighbor_id, verdict, note}."),
+    discard: bool = typer.Option(False, "--discard", help="Give up the new specification or the held text."),
+    todo_id: str | None = TODO_OPTION,
+) -> None:
+    """Read the neighbors of a specification, or answer all of them to make its text active."""
+    decisions = get_runtime(ctx).engine().review_decisions
+    try:
+        given = _answers(answers, file)
+        with approval_links(ctx, "node.review", None, todo_id):
+            if discard:
+                result = decisions.discard(node_id)
+            else:
+                result = decisions.answer(node_id, given) if given else decisions.start(node_id)
+    except ValueError as exc:
+        fail_command(ctx, "node.review", str(exc))
+    emit_ok(ctx, "node.review", result, warnings=result.pop("warnings", None))
+    if result.get("status") == "pending_approval":
+        raise typer.Exit(code=3)
 
 
 @node_app.command("update")
@@ -363,9 +457,7 @@ def bindings_get(
         "verified_lock": lock_entry.model_dump(mode="json") if lock_entry else None,
     }
     if preview:
-        data["source_preview"] = eng.bindings.read_source_preview(
-            binding.path, binding.line_start, binding.line_end
-        )
+        data["source_preview"] = eng.bindings.read_binding_preview(binding)
     emit_ok(ctx, "bindings.get", data)
 
 
@@ -400,7 +492,11 @@ def formal_list(
     ),
 ) -> None:
     """List registered Lean 4 formal models and theorems."""
-    emit_ok(ctx, "formal.list", get_runtime(ctx).engine().list_formal_artifacts(kind=kind))
+    try:
+        data = get_runtime(ctx).engine().list_formal_artifacts(kind=kind)
+    except ValueError as exc:
+        fail_command(ctx, "formal.list", str(exc))
+    emit_ok(ctx, "formal.list", data)
 
 
 @formal_app.command("get")
@@ -418,6 +514,24 @@ def formal_get(ctx: typer.Context, artifact_id: str) -> None:
     emit_ok(ctx, "formal.get", detail)
 
 
+@formal_app.command("neighbors")
+def formal_neighbors(
+    ctx: typer.Context,
+    node_id: str | None = typer.Argument(None, help="A specification or a theorem."),
+    file: Path | None = typer.Option(None, "--file", help="JSON file of a specification that is not saved."),
+    limit: int | None = typer.Option(None, "--limit", min=1, help="Most declarations to return."),
+) -> None:
+    """Return the Lean code to read before writing a proof, with the reason of each choice."""
+    if (node_id is None) == (file is None):
+        fail_command(ctx, "formal.neighbors", "Give a node ID or --file, not both.")
+    try:
+        target = node_id or _candidate(read_json_input(file))
+        result = get_runtime(ctx).engine().find_lean_neighbors(target, limit=limit)
+    except ValueError as exc:
+        fail_command(ctx, "formal.neighbors", str(exc))
+    emit_ok(ctx, "formal.neighbors", result)
+
+
 @formal_app.command("create")
 def formal_create(
     ctx: typer.Context,
@@ -430,7 +544,7 @@ def formal_create(
     lean_theorem: str = typer.Option(
         "",
         "--lean-theorem",
-        help="Fully qualified or short Lean 4 theorem declaration name (validated against --path).",
+        help="Full name of the Lean 4 theorem, such as `Shop.Cart.total_nonneg`.",
     ),
     parent: str | None = typer.Option(None, "--parent", help="Optional parent node ID."),
     formalizes: list[str] = typer.Option([], "--formalizes", help="Spec IDs formalized by this artifact."),

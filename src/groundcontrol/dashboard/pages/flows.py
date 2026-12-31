@@ -16,20 +16,26 @@ from groundcontrol.dashboard.state import get_context
 
 _TOKEN = secrets.token_urlsafe(32)
 _Token = Annotated[str, Header(alias="X-GC-Flow")]
+# Actions that change no project data.
+_READS = ("feed", "show", "below", "source", "toggle_favorite")
 _ELK_PATH = Path(__file__).resolve().parent.parent / "assets" / "js" / "vendor" / "elk.bundled.js"
 
 
 class _Flows(
     ui.element,
     component="../assets/js/flows.js",
-    dependencies=["../assets/js/action_button.js"],
+    dependencies=[
+        "../assets/js/action_button.js",
+        "../assets/js/near_end.js",
+        "../assets/js/spec_descent.js",
+    ],
 ):
     """Mounted interactive Project Flows component using vendored ELK compound layout."""
 
 
 def _authorize(token: str, action: str):
     ctx = get_context()
-    if token != _TOKEN or (ctx.read_only and action not in ("feed", "show", "toggle_favorite")):
+    if token != _TOKEN or (ctx.read_only and action not in _READS):
         raise HTTPException(403, "Dashboard is read-only or expired")
     return ctx.engine()
 
@@ -52,6 +58,10 @@ def _request(payload: dict, token: _Token):
                 version=int(ver) if ver is not None else None,
                 compare_to=int(other) if other is not None else None,
             )
+        if action == "below":
+            return eng.descent.step(str(payload["id"]))
+        if action == "source":
+            return eng.descent.source(str(payload["id"]))
         if action == "toggle_favorite":
             favs = eng.toggle_favorite_flow(str(payload["id"]))
             return {"favorite_flow_ids": favs}

@@ -31,8 +31,8 @@ When building software in a **fully agentic workflow**, several failure modes sh
 
 **GroundControl** is designed to mitigate these problems by turning project knowledge into **structured, code-grounded, verifiable artifacts** that both agents and humans share:
 
-1. **Specifications Anchored to Code (Trunk → Branch → Leaf):**
-   - High-level architectural rules, decisions, and invariants do not need a forced 1-to-1 link to a single function, but every active specification must connect transitively down to leaf specifications bound to real Python symbols via static AST bindings.
+1. **Specifications Anchored to Code (Trunk → Branch → Leaf, with as many levels as needed):**
+   - High-level architectural rules, decisions, and invariants do not need a forced 1-to-1 link to a single function, but every active specification must connect transitively down to leaf specifications bound to real code via static bindings. Values, configuration sections and web assets can be bound too, because they also change what the software does.
    - While code bindings cannot provide absolute mathematical certainty over every runtime behavior, they make specifications continuously checkable—so drift, missing bindings, or unimplemented approved specs immediately surface in coverage and audits.
 2. **Human-in-the-Loop (HITL) Approval Gates:**
    - Protected specifications (`approval_required` / `immutable`), workflow gates, and agent-submitted improvement proposals cannot be silently bypassed. They trigger notifications in the local dashboard with comparative **Before/After diffs** so you stay in control of architectural direction.
@@ -40,7 +40,7 @@ When building software in a **fully agentic workflow**, several failure modes sh
    - Modern LLMs are deeply trained on formal reasoning and theorem proving—it would be a waste not to take advantage of that strength.
    - With a dual **Lean 4** formalization tree alongside the specification tree, agents can model and prove core high-level invariants and state machines to catch subtle logical flaws that humans might not think of, while keeping *model proofs* and *Python code conformance* explicitly separated.
 4. **Structured LLM Wiki & Persistent Agent Memory:**
-   - Inspired by Andrej Karpathy's three-layer LLM Wiki pattern (`docs/raw/`, `docs/wiki/`, `docs/index.md`, `docs/log.md`) combined with hybrid search (SQLite FTS5 + optional Google Gemini Embedding 2) and deterministic `AGENTS.md` generation, agents query compact, structured knowledge instead of wading through unstructured prose.
+   - Inspired by Andrej Karpathy's three-layer LLM Wiki pattern (`docs/raw/`, `docs/wiki/`, `docs/index.md`, `docs/log.md`) combined with hybrid search (SQLite FTS5 + optional embeddings, computed on your computer or by Google Gemini) and deterministic `AGENTS.md` generation, agents query compact, structured knowledge instead of wading through unstructured prose.
 
 > **A candid note:** This repository is not perfect, and it was built entirely through automated agentic programming—**using GroundControl itself to build and govern itself** along the way. It is an active experiment in making agentic software engineering safer, clearer, and more predictable, and the hope is that it works well for you too.
 
@@ -50,11 +50,13 @@ When building software in a **fully agentic workflow**, several failure modes sh
 
 - **Machine-First JSON CLI (`spec`):** Compact JSON output on `stdout`, zero interactive prompts, single-call `spec bootstrap`, `--fields` projection, inline `--patch`/`--payload`/`--ops`, `--dry-run`, `spec schema --kind enums|commands`, `spec tree`, `spec coverage --suggest`, `spec inspect`, and `spec run`.
 - **Trunk-Branch-Leaf Grounding:** Tracks three separate coverage dimensions:
-  - **Code → Spec:** Public Python symbols bound via static AST inspection (`E501`).
+  - **Code → Spec:** Public Python symbols bound via static AST inspection (`E501`) and, if you turn on `require_behavior_coverage`, values and configuration too.
   - **Spec → Code Grounding:** Every active specification reaches code-bound leaf specs (`E502`).
   - **Lean 4 → Spec Dual Tree:** Every active formal model/theorem either formalizes a grounded spec or is used by a grounded Lean artifact (`E503`).
 - **Unified Verification Pipeline (`spec run`):** Executes application tests alongside IR structure checks, AST binding resolution, and—when configured—Lean 4 `lake build` + `sorry` scan and differential Python ↔ Lean conformance checks before sealing `.spec/spec.lock`.
-- **Optional Local NiceGUI Dashboard (`spec dashboard`):** pages for Approvals, Todos, Specifications, Project Flows, Lean, Code Bindings, Code Complexity, Agent Workflows, Skills, Audit Reminders, Instructions, Exclusions, Verification Runs, Search, Docs and [Settings](docs/usage.md#settings), with WCAG 2.1 AA contrast in Light and Dark themes. The [usage guide](docs/usage.md) describes them.
+- **Specifications Compared Before They Are Written:** `spec node neighbors` finds the existing specifications close to a new or changed one, so that copies and contradictions surface early. A contradiction waits for your decision in Approvals.
+- **Search by Meaning on Your Computer:** EmbeddingGemma 2 runs in a small C library, without PyTorch, and no text leaves your computer. Google Gemini is the alternative. Without either, search uses words. The [usage guide](docs/usage.md#local-model-and-c-code) lists the systems and graphics cards that were tested.
+- **Optional Local NiceGUI Dashboard (`spec dashboard`):** pages for Approvals, Activity Log, Todos, Specifications, Project Flows, Lean, Code Bindings, Code Complexity, Agent Workflows, Skills, Audit Reminders, Instructions, Exclusions, Verification Runs, Search, Docs and [Settings](docs/usage.md#settings), with WCAG 2.1 AA contrast in Light and Dark themes. [Live Activity](docs/usage.md#live-activity) shows what happens while it happens, on the Overview and on the Activity Log page, and a flow leads [from a specification to its code](docs/usage.md#from-a-flow-to-the-code). The [usage guide](docs/usage.md) describes them.
 - **Stateful Best-Practice Workflows:** Built-in `feature`, `bugfix`, `commit_and_push`, `refactor`, `hotfix`, `release`, and `security_audit` workflows with non-bypassable verified and human approval gates.
 
 ---
@@ -66,19 +68,20 @@ Requires Python `>= 3.12`. Optional Lean 4 verification uses [`elan` / `lake`](h
 The easiest way is the wheel, a single file with the whole package. You do not need Git or a copy of this repository. From the target project's activated virtual environment, run:
 
 ```bash
-python -m pip install "groundcontrol[ui] @ https://github.com/DanieleFlo/GroundControl/raw/main/dist/groundcontrol-0.2.0-py3-none-any.whl"
+python -m pip install "groundcontrol[ui] @ https://github.com/DanieleFlo/GroundControl/raw/main/dist/groundcontrol-0.3.0-py3-none-any.whl"
 spec version
 ```
 
-You can also download [`groundcontrol-0.2.0-py3-none-any.whl`](https://github.com/DanieleFlo/GroundControl/raw/main/dist/groundcontrol-0.2.0-py3-none-any.whl) and install it from the folder where you saved it:
+You can also download [`groundcontrol-0.3.0-py3-none-any.whl`](https://github.com/DanieleFlo/GroundControl/raw/main/dist/groundcontrol-0.3.0-py3-none-any.whl) and install it from the folder where you saved it:
 
 ```bash
-python -m pip install "./groundcontrol-0.2.0-py3-none-any.whl[ui]"
+python -m pip install "./groundcontrol-0.3.0-py3-none-any.whl[ui]"
 ```
 
 - Omit `[ui]` for the CLI only.
-- Use `[rag]` to include the optional Google Gemini Embedding 2 provider (requires `GEMINI_API_KEY`; keep credentials outside version control).
-- Use `[all]` to install both the dashboard and RAG extras.
+- Use `[local]` to search by meaning on your own computer. The model (about 1.5 GB) is downloaded in the background the first time; until then, search uses words only. It needs no compiler on Windows and Linux with Intel or AMD processors: see [Local model and C code](docs/usage.md#local-model-and-c-code).
+- Use `[rag]` to search by meaning through Google Gemini instead: choose it in Settings, under Semantic search (requires `GEMINI_API_KEY`; keep credentials outside version control).
+- Use `[all]` to install the dashboard and both providers.
 - `pip` downloads the dependencies, so the installation needs an internet connection.
 - `dist/` on `main` has only the latest version, and its file name changes with each release. For a reproducible installation, replace `main` in the address with a reviewed commit SHA.
 
@@ -224,7 +227,7 @@ formal/                 (Optional) Lean 4 Lake project for formal models & kerne
 **Branch layout of this repository:**
 
 - `main` contains the installable package (`src/groundcontrol/`), its wheel (`dist/`) and the documentation for its users.
-- `dev` contains GroundControl's own self-hosted specifications (`.spec/`), Lean 4 proofs (`formal/`), generated wiki (`docs/`), full test suite (`tests/`), and `uv` development setup.
+- `dev` contains GroundControl's own self-hosted specifications (`.spec/`), Lean 4 proofs (`formal/`), full test suite (`tests/`), and `uv` development setup.
 
 ---
 
@@ -234,4 +237,4 @@ GroundControl was built only through agentic programming with [Claude Code](http
 
 - [CREDITS.md](CREDITS.md) lists the tools, ideas and papers behind the project.
 - [CITATION.cff](CITATION.cff) has the details to cite GroundControl.
-- The code is released under the [MIT License](LICENSE). The bundled elkjs library keeps the Eclipse Public License 2.0: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+- The code is released under the [MIT License](LICENSE). The bundled elkjs library keeps the Eclipse Public License 2.0, and the code of the local model adapted from ds4 keeps its MIT License: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

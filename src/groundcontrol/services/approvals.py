@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import time
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
 from typing import Any
@@ -22,6 +22,7 @@ from groundcontrol.ir.models import (
     ApprovalTrigger,
     NotificationEvent,
 )
+from groundcontrol.services.activity import applying
 from groundcontrol.storage.repository import SpecRepository
 
 OperationHandler = Callable[[ApprovalRequest, str | None, str], dict[str, Any]]
@@ -29,6 +30,7 @@ RevisionResolver = Callable[[str], int | None]
 ApprovalListener = Callable[[ApprovalRequest], None]
 
 DISMISS = "dismiss"
+CONFLICT = "spec.conflict"
 # The earlier request and the Todo that new requests refer to, per thread and task.
 _LINKS: ContextVar[tuple[str | None, str | None]] = ContextVar("approval_links", default=(None, None))
 
@@ -360,6 +362,7 @@ class ApprovalService:
         *,
         note: str = "",
         selected_option: str | None = None,
+        selected_ids: Iterable[str] = (),
         decided_by: str = "user",
     ) -> ApprovalRequest:
         """Approve a pending request, verify freshness, and delegate execution to its owner.
@@ -368,12 +371,16 @@ class ApprovalService:
         """
         with self.repo.exclusive():
             req = self._require_pending(approval_id, "approve")
-            offered = {str(option.get("id")) for option in req.diff.options}
+            offered = {str(option.get("id")): option for option in req.diff.options}
             if selected_option is not None and selected_option not in offered:
                 names = ", ".join(sorted(offered)) or "none"
                 raise ApprovalError(
                     "VALIDATION_ERROR", f"{approval_id} does not offer '{selected_option}'. Options: {names}."
                 )
+            chosen = offered.get(selected_option or "", {})
+            selected = self._checked_choice(req, chosen, note, selected_ids)
+            if chosen.get("refuses"):
+                return self.reject(approval_id, reason=note, decided_by=decided_by, selected_option=selected_option)
             if req.action.operation == "agent.decision" and selected_option == DISMISS:
                 return self._decline(
                     approval_id,
@@ -389,15 +396,16 @@ class ApprovalService:
                     "Proposal is stale: " + "; ".join(freshness["conflicts"]),
                 )
 
-            exec_result = self._dispatch(req, selected_option=selected_option, note=note)
-            req.status = ApprovalStatus.approved
             req.resolution = ApprovalResolution(
                 decision=ApprovalStatus.approved,
                 decided_by=decided_by,
                 note=note,
                 selected_option=selected_option,
-                execution_result=exec_result,
+                selected_ids=selected,
             )
+            with applying(req.id):
+                req.resolution.execution_result = self._dispatch(req, selected_option=selected_option, note=note)
+            req.status = ApprovalStatus.approved
             self.repo.save_approval(req)
         self._mark_request_notifications_read(req.id)
         self.emit_notification(
@@ -418,11 +426,35 @@ class ApprovalService:
         *,
         reason: str,
         decided_by: str = "user",
+        selected_option: str | None = None,
     ) -> ApprovalRequest:
         """Refuse a pending request. The agent reads the reason, so it is mandatory."""
         return self._decline(
-            approval_id, ApprovalStatus.rejected, self._require_text(reason, "a reason"), decided_by=decided_by
+            approval_id,
+            ApprovalStatus.rejected,
+            self._require_text(reason, "a reason"),
+            decided_by=decided_by,
+            selected_option=selected_option,
         )
+
+    def _checked_choice(
+        self, req: ApprovalRequest, chosen: dict[str, Any], note: str, selected_ids: Iterable[str]
+    ) -> list[str]:
+        """Check what a choice asks for: a text, or some of the items that it offers."""
+        if req.action.operation == CONFLICT and not chosen:
+            names = ", ".join(str(option["id"]) for option in req.diff.options)
+            raise ApprovalError("VALIDATION_ERROR", f"Choose one decision for this conflict: {names}.")
+        selected = list(dict.fromkeys(selected_ids))
+        choices = chosen.get("choices") or []
+        if unknown := [item for item in selected if item not in choices]:
+            raise ApprovalError("VALIDATION_ERROR", f"This decision does not offer {', '.join(unknown)}.")
+        if choices and not selected:
+            raise ApprovalError(
+                "VALIDATION_ERROR", f"Select at least one specification to change: {', '.join(choices)}."
+            )
+        if chosen.get("needs_text"):
+            self._require_text(note, "what must change")
+        return selected
 
     def request_changes(
         self,
@@ -432,6 +464,11 @@ class ApprovalService:
         decided_by: str = "user",
     ) -> ApprovalRequest:
         """Return a pending request to the agent with what to change."""
+        request = self.repo.get_approval(approval_id)
+        if request is not None and request.action.operation == CONFLICT:
+            raise ApprovalError(
+                "VALIDATION_ERROR", "A conflict has three decisions. Reject the new text and write the reason."
+            )
         text = self._require_text(feedback, "what to change")
         return self._decline(approval_id, ApprovalStatus.changes_requested, text, decided_by=decided_by)
 

@@ -3,6 +3,7 @@ __pycache__/
 *.py[cod]
 *$py.class
 *.so
+!src/groundcontrol/native/built/*.so
 .Python
 build/
 develop-eggs/
@@ -42,6 +43,15 @@ htmlcov/
 .env.*
 !.env.example
 formal/.lake/
+
+# Local documentation: `spec wiki compile` writes the wiki, only docs/usage.md is published
+/TODO.md
+/docs/index.md
+/docs/log.md
+/docs/index/
+/docs/raw/
+/docs/wiki/
+/spec-engine-specifica-tecnica.md
 
 # OS / IDE
 .DS_Store

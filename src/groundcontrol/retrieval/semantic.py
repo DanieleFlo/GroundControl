@@ -1,54 +1,28 @@
-"""Semantic RAG indexing and hybrid search using Google Gemini Embedding 2 (`google-genai`)."""
+"""Semantic RAG indexing and hybrid search, with local or Google Gemini embeddings (S009)."""
 
 from __future__ import annotations
 
 import hashlib
 import json
-import math
 import os
 import sqlite3
 from array import array
 from collections.abc import Iterator, Sequence
 from contextlib import closing, contextmanager
 from pathlib import Path
-from typing import Any, Protocol
+from typing import Any
 
+from groundcontrol.config.project import embedding as defaults
 from groundcontrol.ir.models import EmbeddingConfig, utc_now
+from groundcontrol.retrieval.local.provider import LocalEmbeddingProvider
+from groundcontrol.retrieval.provider import (
+    EmbeddingProvider,
+    EmbeddingTask,
+    cosine_similarities,
+    l2_normalize,
+)
+from groundcontrol.retrieval.text_vectors import IN_BACKGROUND, TextVectors
 from groundcontrol.storage.repository import SpecRepository
-
-
-class EmbeddingProvider(Protocol):
-    """Protocol for embedding backends (Google Gemini Embedding 2 or test doubles)."""
-
-    @property
-    def model_name(self) -> str: ...
-
-    @property
-    def dimensions(self) -> int: ...
-
-    def is_available(self) -> tuple[bool, str]: ...
-
-    def embed_texts(self, texts: Sequence[str]) -> list[list[float]]: ...
-
-
-def l2_normalize(vector: Sequence[float]) -> list[float]:
-    """L2-normalize an embedding vector (recommended when using MRL truncated dimensions)."""
-    norm = math.sqrt(sum(x * x for x in vector))
-    if norm == 0.0:
-        return [0.0 for _ in vector]
-    return [float(x) / norm for x in vector]
-
-
-def cosine_similarity(a: Sequence[float], b: Sequence[float]) -> float:
-    """Compute cosine similarity between two equal-length vectors."""
-    if not a or len(a) != len(b):
-        return 0.0
-    dot = sum(x * y for x, y in zip(a, b, strict=True))
-    na = math.sqrt(sum(x * x for x in a))
-    nb = math.sqrt(sum(y * y for y in b))
-    if na == 0.0 or nb == 0.0:
-        return 0.0
-    return dot / (na * nb)
 
 
 def chunk_text(text: str, *, chunk_size: int = 1200, overlap: int = 200) -> list[str]:
@@ -83,7 +57,11 @@ def chunk_text(text: str, *, chunk_size: int = 1200, overlap: int = 200) -> list
     return chunks
 
 
-class GoogleEmbeddingProvider:
+_INDEX_BATCH = 64
+_EMPTY_INDEX = "Vector index is empty. Run `spec index rebuild --semantic` first."
+
+
+class GoogleEmbeddingProvider(EmbeddingProvider):
     """Embedding backend using the unified `google-genai` SDK and Gemini Embedding 2."""
 
     def __init__(self, config: EmbeddingConfig) -> None:
@@ -123,7 +101,9 @@ class GoogleEmbeddingProvider:
             self._client = genai.Client(api_key=api_key) if api_key else genai.Client()
         return self._client
 
-    def embed_texts(self, texts: Sequence[str]) -> list[list[float]]:
+    def embed_texts(
+        self, texts: Sequence[str], task: EmbeddingTask = EmbeddingTask.document
+    ) -> list[list[float]]:
         """Embed a batch of texts using `client.models.embed_content` with MRL dimensionality."""
         if not texts:
             return []
@@ -181,6 +161,7 @@ class VectorStore:
                     vector_blob BLOB NOT NULL,
                     updated_at TEXT NOT NULL
                 );
+                CREATE TABLE IF NOT EXISTS indexed_state (state TEXT NOT NULL);
                 """
             )
 
@@ -188,11 +169,16 @@ class VectorStore:
     def _pack(vector: Sequence[float]) -> bytes:
         return array("f", vector).tobytes()
 
-    @staticmethod
-    def _unpack(blob: bytes) -> list[float]:
-        arr = array("f")
-        arr.frombytes(blob)
-        return list(arr)
+    def indexed_state(self) -> str:
+        """Return the state of the sources that the vectors describe."""
+        with self._session() as conn:
+            row = conn.execute("SELECT state FROM indexed_state").fetchone()
+        return row["state"] if row else ""
+
+    def mark_indexed(self, state: str) -> None:
+        with self._session() as conn:
+            conn.execute("DELETE FROM indexed_state")
+            conn.execute("INSERT INTO indexed_state VALUES (?)", (state,))
 
     def existing_hashes(self, *, model: str, dimensions: int) -> dict[str, str]:
         with self._session() as conn:
@@ -248,6 +234,15 @@ class VectorStore:
                 ],
             )
 
+    def update_details(self, records: Sequence[dict[str, Any]]) -> None:
+        """Store what filters and lists use of the texts that did not change. Their vectors stay."""
+        with self._session() as conn:
+            conn.executemany(
+                "UPDATE vector_chunks SET kind = :kind, scope = :scope, policy = :policy, title = :title "
+                "WHERE chunk_id = :chunk_id AND (kind, scope, policy, title) <> (:kind, :scope, :policy, :title)",
+                records,
+            )
+
     def prune_missing(self, valid_chunk_ids: set[str]) -> int:
         with self._session() as conn:
             rows = conn.execute("SELECT chunk_id FROM vector_chunks").fetchall()
@@ -283,29 +278,31 @@ class VectorStore:
             sql += " AND entity_type = ?"
             params.append(entity_type)
 
-        scored: list[dict[str, Any]] = []
         with self._session() as conn:
-            for row in conn.execute(sql, params).fetchall():
-                vec = self._unpack(row["vector_blob"])
-                sim = cosine_similarity(query_vector, vec)
-                scored.append(
-                    {
-                        "id": row["entity_id"],
-                        "chunk_id": row["chunk_id"],
-                        "entity_type": row["entity_type"],
-                        "kind": row["kind"],
-                        "scope": row["scope"],
-                        "policy": row["policy"],
-                        "status": "active",
-                        "title": row["title"],
-                        "source_path": row["source_path"],
-                        "snippet": row["content"][:320],
-                        "match_engine": f"semantic:{model}",
-                        "score": round(sim, 4),
-                    }
-                )
-        scored.sort(key=lambda item: item["score"], reverse=True)
-        return scored[:limit]
+            rows = conn.execute(sql, params).fetchall()
+        found = cosine_similarities(query_vector, [row["vector_blob"] for row in rows])
+        scored = [(round(score, 4), row) for score, row in zip(found, rows, strict=True)]
+        scored.sort(key=lambda item: item[0], reverse=True)
+        best: dict[str, tuple[float, sqlite3.Row]] = {}
+        for score, row in scored:
+            best.setdefault(row["entity_id"], (score, row))  # A long text counts once, with its best part.
+        return [
+            {
+                "id": row["entity_id"],
+                "chunk_id": row["chunk_id"],
+                "entity_type": row["entity_type"],
+                "kind": row["kind"],
+                "scope": row["scope"],
+                "policy": row["policy"],
+                "status": "active",
+                "title": row["title"],
+                "source_path": row["source_path"],
+                "snippet": row["content"][:320],
+                "match_engine": f"semantic:{model}",
+                "score": score,
+            }
+            for score, row in list(best.values())[:limit]
+        ]
 
     def stats(self) -> dict[str, Any]:
         with self._session() as conn:
@@ -320,14 +317,17 @@ class VectorStore:
 
 
 class RAGService:
-    """Coordinates incremental Gemini Embedding 2 indexing and hybrid RRF documentation search."""
+    """Coordinates incremental embedding of documents and hybrid RRF search."""
 
     def __init__(
         self,
         repo: SpecRepository,
         provider: EmbeddingProvider | None = None,
+        *,
+        wait_for_model: bool = True,
     ) -> None:
         self.repo = repo
+        self._wait_for_model = wait_for_model
         self._provider = provider
         self._store: VectorStore | None = None
 
@@ -340,12 +340,31 @@ class RAGService:
     @property
     def provider(self) -> EmbeddingProvider:
         if self._provider is None:
-            self._provider = GoogleEmbeddingProvider(self.repo.load_config().embedding)
+            cfg = self.repo.load_config().embedding
+            if cfg.provider == defaults.GEMINI_PROVIDER:
+                self._provider = GoogleEmbeddingProvider(cfg)
+            else:
+                self._provider = LocalEmbeddingProvider(cfg, wait=self._wait_for_model)
         return self._provider
 
     @property
     def model_name(self) -> str:
         return self.provider.model_name
+
+    def text_vectors(self, path: Path, *, alike: bool = False) -> TextVectors:
+        """Return the vectors of a list of texts that has its own file."""
+        return TextVectors(path, self.provider, self.repo.project_root, alike=alike)
+
+    def start(self) -> None:
+        """Prepare the search by meaning in the background, unless everything is up to date."""
+        if self.provider.is_available()[0] and self._source_state() == self.store.indexed_state():
+            return
+        self.provider.start(self.repo.project_root)
+
+    def _source_state(self) -> str:
+        """Identify the indexed texts and the way they are embedded."""
+        cfg = self.repo.load_config().embedding
+        return f"{cfg.model_dump_json()}:{self.repo.search_sources_state()}"
 
     def status(self) -> dict[str, Any]:
         cfg = self.repo.load_config().embedding
@@ -357,6 +376,7 @@ class RAGService:
         )
         return {
             "provider": cfg.provider,
+            "private": self.provider.private,
             "model": self.provider.model_name,
             "dimensions": self.provider.dimensions,
             "enabled": cfg.enabled,
@@ -457,37 +477,36 @@ class RAGService:
             d["content_hash"] = hashlib.sha256(d["content"].encode("utf-8")).hexdigest()
         return docs
 
-    def rebuild_index(self, *, force: bool = False) -> dict[str, Any]:
-        """Incrementally embed changed IR and Markdown documentation chunks with Google Embedding 2."""
-        avail, reason = self.provider.is_available()
-        if not avail:
-            return {
-                "ok": False,
-                "indexed": 0,
-                "skipped_unchanged": 0,
-                "pruned": 0,
-                "model": self.provider.model_name,
-                "dimensions": self.provider.dimensions,
-                "reason": reason,
-            }
-
-        docs = self.collect_documents()
+    def rebuild_index(self, *, force: bool = False, only_few: bool = False) -> dict[str, Any]:
+        """Embed the changed texts. With `only_few`, leave a long update to the background."""
         model = self.provider.model_name
         dims = self.provider.dimensions
+        avail, reason = self.provider.is_available()
+        if not avail:
+            return self._not_indexed(reason)
+
+        state = self._source_state()
+        docs = self.collect_documents()
         existing = {} if force else self.store.existing_hashes(model=model, dimensions=dims)
 
         to_embed = [d for d in docs if existing.get(d["chunk_id"]) != d["content_hash"]]
         skipped = len(docs) - len(to_embed)
+        limit = self.provider.inline_limit
+        if only_few and limit is not None and len(to_embed) > limit:
+            self.provider.start(self.repo.project_root)
+            return self._not_indexed(IN_BACKGROUND)
 
-        if to_embed:
-            vectors = self.provider.embed_texts([d["content"] for d in to_embed])
-            records = [
-                d | {"model": model, "dimensions": dims, "vector": vec}
-                for d, vec in zip(to_embed, vectors, strict=True)
-            ]
-            self.store.upsert_chunks(records)
+        # Each batch is stored at once, so that an interrupted index continues from there.
+        for first in range(0, len(to_embed), _INDEX_BATCH):
+            batch = to_embed[first : first + _INDEX_BATCH]
+            vectors = self.provider.embed_texts([d["content"] for d in batch])
+            self.store.upsert_chunks(
+                [d | {"model": model, "dimensions": dims, "vector": vec} for d, vec in zip(batch, vectors, strict=True)]
+            )
 
+        self.store.update_details(docs)
         pruned = self.store.prune_missing({d["chunk_id"] for d in docs})
+        self.store.mark_indexed(state)
         return {
             "ok": True,
             "indexed": len(to_embed),
@@ -508,41 +527,50 @@ class RAGService:
         entity_type: str | None = None,
         limit: int = 10,
     ) -> dict[str, Any]:
+        filters = {"kind": kind, "scope": scope, "policy": policy, "entity_type": entity_type}
         avail, reason = self.provider.is_available()
         if not avail:
-            return {
-                "semantic_used": False,
-                "fallback_reason": reason,
-                "model": self.provider.model_name,
-                "dimensions": self.provider.dimensions,
-                "items": [],
-            }
-        stats = self.store.stats()
-        if stats["total_chunks"] == 0:
-            return {
-                "semantic_used": False,
-                "fallback_reason": "Vector index is empty. Run `spec index rebuild --semantic` first.",
-                "model": self.provider.model_name,
-                "dimensions": self.provider.dimensions,
-                "items": [],
-            }
-        q_vec = self.provider.embed_texts([query])[0]
+            return self._semantic_result([], reason)
+        try:
+            delay = self._catch_up()
+            if self.store.stats()["total_chunks"] == 0:
+                return self._semantic_result([], delay or _EMPTY_INDEX)
+            wanted = self.provider.embed_texts([query], EmbeddingTask.query)[0]
+        except ValueError as exc:  # The local model says why it cannot answer.
+            return self._semantic_result([], str(exc))
+        except Exception as exc:  # Each provider has its own errors, and BM25 still works.
+            return self._semantic_result([], f"Search by meaning failed: {exc}")
         hits = self.store.query(
-            q_vec,
-            model=self.provider.model_name,
-            dimensions=self.provider.dimensions,
-            kind=kind,
-            scope=scope,
-            policy=policy,
-            entity_type=entity_type,
-            limit=limit,
+            wanted, model=self.provider.model_name, dimensions=self.provider.dimensions, limit=limit, **filters
         )
+        return self._semantic_result(hits, delay, used=True)
+
+    def _catch_up(self) -> str | None:
+        """Update the vectors that a private provider may compute unasked, or say why it is late."""
+        if not self.provider.private or self._source_state() == self.store.indexed_state():
+            return None
+        return self.rebuild_index(only_few=True).get("reason")
+
+    def _semantic_result(
+        self, items: list[dict[str, Any]], reason: str | None, *, used: bool = False
+    ) -> dict[str, Any]:
         return {
-            "semantic_used": True,
-            "fallback_reason": None,
+            "semantic_used": used,
+            "fallback_reason": reason,
             "model": self.provider.model_name,
             "dimensions": self.provider.dimensions,
-            "items": hits,
+            "items": items,
+        }
+
+    def _not_indexed(self, reason: str) -> dict[str, Any]:
+        return {
+            "ok": False,
+            "indexed": 0,
+            "skipped_unchanged": 0,
+            "pruned": 0,
+            "model": self.provider.model_name,
+            "dimensions": self.provider.dimensions,
+            "reason": reason,
         }
 
     def hybrid_search(
@@ -556,7 +584,7 @@ class RAGService:
         entity_type: str | None = None,
         limit: int = 20,
     ) -> dict[str, Any]:
-        """Fuse deterministic exact/FTS5 results with Gemini Embedding 2 semantic hits via RRF."""
+        """Fuse deterministic exact/FTS5 results with semantic hits via RRF."""
         sem = self.semantic_search(
             query,
             kind=kind,
@@ -605,7 +633,7 @@ class RAGService:
         return {
             "mode": "hybrid",
             "semantic_used": True,
-            "fallback_reason": None,
+            "fallback_reason": sem["fallback_reason"],
             "model": sem["model"],
             "items": ranked[:limit],
         }

@@ -44,6 +44,9 @@ from groundcontrol.storage.repository import SpecRepository
 
 _REMOVED_STATUSES = frozenset({NodeStatus.archived, NodeStatus.deprecated, NodeStatus.superseded})
 
+# Specifications by ID, links, bindings by specification, and the parent of each specification.
+_GraphState = tuple[dict[str, SpecNode], list[Any], dict[str, list[Any]], dict[str, str]]
+
 
 class ProjectFlowService:
     """Domain service managing versioned Project Flows, sync drift, diffs, and HITL governance."""
@@ -146,9 +149,7 @@ class ProjectFlowService:
             bindings_hash=bindings_hash,
         )
 
-    def _current_graph_state(
-        self,
-    ) -> tuple[dict[str, SpecNode], list[Any], dict[str, list[Any]], dict[str, str]]:
+    def _current_graph_state(self) -> _GraphState:
         nodes = {n.id: n for n in self.repo.list_nodes()}
         edges = self.repo.list_edges()
         bindings_by_spec: dict[str, list[Any]] = {}
@@ -254,10 +255,14 @@ class ProjectFlowService:
         self,
         flow: ProjectFlowRecord,
         version_obj: FlowVersion | None = None,
+        graph_state: _GraphState | None = None,
     ) -> dict[str, Any]:
-        """Compare a flow version's baseline against live `.spec/` state and bindings."""
+        """Compare a flow version's baseline against live `.spec/` state and bindings.
+
+        `graph_state` avoids reading the same specifications again for each flow of a list.
+        """
         ver = version_obj or self._get_version(flow, flow.current_version)
-        spec_map, edges, bindings_by_spec, parent_map = self._current_graph_state()
+        spec_map, edges, bindings_by_spec, parent_map = graph_state or self._current_graph_state()
         baseline = ver.baseline
 
         spec_diffs: dict[str, str] = {}
@@ -431,34 +436,35 @@ class ProjectFlowService:
         summary: str = "Synchronized with specifications",
     ) -> ProjectFlowRecord:
         """Append a new immutable synced version (`v_{k+1}`) to an existing Project Flow."""
-        flow = self._require_flow(flow_id)
         parsed_nodes, parsed_edges = self._parse_nodes_edges(nodes, edges)
-        roots_to_use = tracked_roots if tracked_roots is not None else self._get_version(
-            flow, flow.current_version
-        ).tracked_roots
-        baseline = self._capture_baseline(parsed_nodes, roots_to_use)
-        next_ver = flow.current_version + 1
-        now = utc_now()
-        flow.versions.append(
-            FlowVersion(
-                version=next_ver,
-                created_at=now,
-                actor=actor,
-                summary=summary,
-                nodes=parsed_nodes,
-                edges=parsed_edges,
-                tracked_roots=baseline.tracked_roots,
-                baseline=baseline,
+        with self.repo.exclusive():
+            flow = self._require_flow(flow_id)
+            roots_to_use = tracked_roots if tracked_roots is not None else self._get_version(
+                flow, flow.current_version
+            ).tracked_roots
+            baseline = self._capture_baseline(parsed_nodes, roots_to_use)
+            next_ver = flow.current_version + 1
+            now = utc_now()
+            flow.versions.append(
+                FlowVersion(
+                    version=next_ver,
+                    created_at=now,
+                    actor=actor,
+                    summary=summary,
+                    nodes=parsed_nodes,
+                    edges=parsed_edges,
+                    tracked_roots=baseline.tracked_roots,
+                    baseline=baseline,
+                )
             )
-        )
-        if title is not None and title.strip():
-            flow.title = title.strip()
-        if description is not None:
-            flow.description = description.strip()
-        flow.current_version = next_ver
-        flow.revision += 1
-        flow.updated_at = now
-        self.repo.save_flow(flow)
+            if title is not None and title.strip():
+                flow.title = title.strip()
+            if description is not None:
+                flow.description = description.strip()
+            flow.current_version = next_ver
+            flow.revision += 1
+            flow.updated_at = now
+            self.repo.save_flow(flow)
         return flow
 
     def propose_flow(
@@ -672,11 +678,12 @@ class ProjectFlowService:
         `preview_ids` limits the costly preview rendering to those flows; None renders them all.
         """
         fav_set = set(favorite_ids)
-        spec_map, spec_edges, _, _ = self._current_graph_state()
+        state = self._current_graph_state()
+        spec_map, spec_edges, _, _ = state
         items: list[dict[str, Any]] = []
         for flow in self.repo.list_flows():
             ver = self._get_version(flow, flow.current_version)
-            sync = self.compute_sync_report(flow, ver)
+            sync = self.compute_sync_report(flow, ver, state)
             preview = ""
             if preview_ids is None or flow.id in preview_ids:
                 hierarchy = build_cluster_hierarchy(

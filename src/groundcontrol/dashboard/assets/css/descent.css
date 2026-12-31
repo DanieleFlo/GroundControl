@@ -1,0 +1,221 @@
+@layer components {
+  .gc-descent {
+    display: flex;
+    flex: 0 0 56%;
+    flex-direction: column;
+    min-block-size: 0;
+    border-block-start: 1px solid var(--gc-border-strong);
+    background: var(--gc-surface);
+    color: var(--gc-fg);
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    user-select: text;
+    container: descent / inline-size;
+    animation: gc-descent-enter 200ms ease-out;
+  }
+
+  @keyframes gc-descent-enter {
+    from {
+      opacity: 0;
+      transform: translateY(1rem);
+    }
+  }
+
+  .gc-descent-bar,
+  .gc-descent-path {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .gc-descent-bar {
+    justify-content: space-between;
+    padding: 0.3rem 0.5rem 0.3rem 0.75rem;
+    border-block-end: 1px solid var(--gc-border);
+  }
+
+  .gc-descent-path {
+    flex-wrap: wrap;
+    min-inline-size: 0;
+  }
+
+  .gc-descent-crumb {
+    min-block-size: 1.5rem;
+    padding: 0.1rem 0.3rem;
+    border: 0;
+    border-radius: var(--gc-radius-sm);
+    background: none;
+    color: var(--gc-link);
+    cursor: pointer;
+    overflow-wrap: anywhere;
+  }
+
+  .gc-descent-crumb[aria-current] {
+    color: var(--gc-fg);
+    font-weight: 700;
+  }
+
+  .gc-descent-notice {
+    margin: 0;
+    padding: 0.4rem 0.75rem;
+    background: var(--gc-warning-soft);
+    color: var(--gc-warning-text);
+  }
+
+  .gc-descent-columns {
+    display: flex;
+    flex: 1 1 0;
+    min-block-size: 0;
+    /* Only a very long path needs it: the last step is then scrolled into view. */
+    overflow-x: auto;
+  }
+
+  .gc-descent-column {
+    flex: 0 0 15.5rem;
+    min-inline-size: 0;
+    padding: 0.6rem 0.5rem;
+    overflow: auto;
+    overscroll-behavior: contain;
+    border-inline-end: 1px solid var(--gc-border);
+  }
+
+  .gc-descent-column.gc-descent-thin {
+    flex-basis: 8rem;
+  }
+
+  .gc-descent-column.gc-descent-code {
+    display: flex;
+    flex: 1 0 14rem;
+    flex-direction: column;
+    border: 0;
+  }
+
+  .gc-descent-head {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    padding: 0 0.4rem 0.4rem;
+    overflow-wrap: anywhere;
+  }
+
+  .gc-descent-head a,
+  .gc-descent-proofs {
+    color: var(--gc-link);
+    font-weight: 600;
+  }
+
+  .gc-descent-intent {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+    color: var(--gc-fg-muted);
+  }
+
+  .gc-descent-reasons {
+    margin: 0;
+    padding-inline-start: 1rem;
+    list-style: disc;
+    color: var(--gc-danger-text);
+  }
+
+  .gc-descent-group {
+    padding: 0.5rem 0.4rem 0.15rem;
+    color: var(--gc-fg-muted);
+    font-weight: 600;
+  }
+
+  .gc-descent-item {
+    display: block;
+    inline-size: 100%;
+    padding: 0.35rem 0.4rem;
+    border: 0;
+    border-radius: var(--gc-radius-sm);
+    background: none;
+    color: var(--gc-fg);
+    text-align: start;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+  }
+
+  .gc-descent-item:hover {
+    background: var(--gc-surface-subtle);
+  }
+
+  .gc-descent-item[aria-expanded="true"] {
+    background: var(--gc-primary-soft);
+    box-shadow: inset 3px 0 var(--gc-primary);
+  }
+
+  .gc-descent-item small {
+    display: block;
+    color: var(--gc-fg-muted);
+    font-size: 0.75rem;
+  }
+
+  .gc-descent-proofs {
+    display: block;
+    padding: 0.6rem 0.4rem 0;
+  }
+
+  .gc-descent-thin .gc-descent-extra,
+  .gc-descent-thin .gc-descent-item:not([aria-expanded="true"]) {
+    display: none;
+  }
+
+  .gc-descent-note {
+    margin: 0;
+    padding: 0.4rem;
+    color: var(--gc-fg-muted);
+  }
+
+  .gc-descent pre {
+    flex: 1 1 0;
+    min-block-size: 0;
+    margin: 0;
+    padding: 0.6rem;
+    overflow: auto;
+    border-radius: var(--gc-radius-sm);
+    background: var(--gc-bg);
+    font: 0.75rem/1.5 var(--gc-font-mono, ui-monospace, Consolas, monospace);
+    white-space: pre;
+  }
+
+  .gc-descent button:focus-visible,
+  .gc-descent a:focus-visible,
+  .gc-descent pre:focus-visible,
+  .gc-descent-column:focus-visible {
+    outline: 2px solid var(--gc-focus-ring);
+    outline-offset: -2px;
+  }
+
+  @container descent (max-width: 900px) {
+    .gc-descent-column {
+      flex-basis: 11rem;
+    }
+
+    .gc-descent-column.gc-descent-thin {
+      flex-basis: 6rem;
+      padding-inline: 0.2rem;
+    }
+  }
+
+  @container descent (max-width: 620px) {
+    /* One step at a time: the path above it shows the others. */
+    .gc-descent-column,
+    .gc-descent-column.gc-descent-code {
+      flex: 0 0 100%;
+      border: 0;
+    }
+
+    .gc-descent-column:not(:last-child) {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gc-descent {
+      animation: none;
+    }
+  }
+}

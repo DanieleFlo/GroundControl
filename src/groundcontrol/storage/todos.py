@@ -5,7 +5,7 @@ from pathlib import Path
 
 from groundcontrol.ir.todos import TodoRecord
 from groundcontrol.retrieval.semantic import chunk_text
-from groundcontrol.storage.local import LocalDatabase
+from groundcontrol.storage.local import LocalChange, LocalDatabase
 
 
 def _chunks(record):
@@ -46,6 +46,8 @@ class TodoStore(LocalDatabase):
 
     @staticmethod
     def archive(db, key):
+        title = TodoStore.read(db, key).title
+        db.changes.append(LocalChange(key, title, "delete"))
         db.execute("INSERT INTO deleted SELECT id, body FROM records WHERE id=?", (key,))
         db.execute("DELETE FROM chunks WHERE id=?", (key,))
         db.execute("DELETE FROM priorities WHERE id=?", (key,))
@@ -69,6 +71,8 @@ class TodoStore(LocalDatabase):
 
     @staticmethod
     def save(db, record):
+        if record.activity:
+            db.changes.append(LocalChange(record.id, record.title, record.activity[-1]["action"]))
         db.execute(
             "INSERT OR REPLACE INTO records VALUES (?,?,?,?)",
             (record.id, record.state, record.updated_at, record.model_dump_json()),

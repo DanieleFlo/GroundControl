@@ -1,36 +1,59 @@
-"""Read-only views of Lean artifacts, source excerpts and graph relationships."""
+"""Lean artifacts of a project: their code, their links and what a change in them reaches (S014, S077)."""
 
-import re
+from __future__ import annotations
+
+from collections.abc import Iterable, Sequence
 from typing import Any
 
-from groundcontrol.ir.models import BindingStatus, EdgeType, NodeKind, SpecNode
+from groundcontrol.ir.models import BindingStatus, EdgeType, NodeKind, NodeStatus, SpecNode
 from groundcontrol.services.graph import GraphService
+from groundcontrol.services.lean_advice import LeanAdvice
+from groundcontrol.services.lean_artifacts import FORMAL_KINDS, LeanArtifacts
+from groundcontrol.services.lean_checks import LeanVerifier
+from groundcontrol.services.lean_declarations import Declaration, LeanData
+from groundcontrol.services.lean_neighbors import LeanNeighborService
+from groundcontrol.services.lean_source import find_notes
 from groundcontrol.services.specifications import SpecificationService
 from groundcontrol.storage.repository import SpecRepository
 
 
-class FormalArtifactService:
-    """Assemble Lean explorer data for both adapters."""
+def _place(declaration: Declaration) -> str:
+    return f"{declaration.path}:{declaration.line}"
 
-    def __init__(self, repo: SpecRepository, specs: SpecificationService, graph: GraphService):
+
+class FormalArtifactService:
+    """Creates and describes the Lean artifacts for both adapters."""
+
+    def __init__(
+        self,
+        repo: SpecRepository,
+        specs: SpecificationService,
+        graph: GraphService,
+        lean: LeanVerifier,
+        neighbors: LeanNeighborService,
+    ) -> None:
         self.repo = repo
         self.specs = specs
         self.graph = graph
+        self.lean = lean
+        self.neighbors = neighbors
+
+    def _artifacts(self, data: LeanData) -> LeanArtifacts:
+        return LeanArtifacts(self.repo.list_nodes(), data)
 
     def list_formal_artifacts(self, *, kind: str | None = None) -> dict[str, Any]:
-        """List all registered Lean 4 formal models and theorems with linked specifications."""
+        """List the Lean models and theorems, and the declarations that no artifact stands for."""
+        if kind and kind not in FORMAL_KINDS:
+            raise ValueError(f"Unknown formal kind '{kind}'. Use {', '.join(FORMAL_KINDS)}.")
+        artifacts = self._artifacts(self.lean.lean.read())
+        links = artifacts.links()
         edges = self.specs.list_edges()
         policies = self.graph.effective_policies()
         items: list[dict[str, Any]] = []
         for node in self.specs.list_nodes():
-            if node.kind not in (NodeKind.formal_model, NodeKind.theorem):
+            if node.kind not in FORMAL_KINDS or (kind and node.kind.value != kind):
                 continue
-            if kind and node.kind.value != kind:
-                continue
-            pol = policies[node.id]
-            linked_specs = [
-                e.target for e in edges if e.source == node.id and e.type == EdgeType.formalizes
-            ]
+            declared = artifacts.declared.get(node.id)
             items.append(
                 {
                     "id": node.id,
@@ -38,180 +61,240 @@ class FormalArtifactService:
                     "title": node.title,
                     "scope": node.scope,
                     "revision": node.revision,
-                    "effective_policy": pol.effective.value,
+                    "effective_policy": policies[node.id].effective.value,
                     "path": node.payload.get("path", ""),
                     "module": node.payload.get("module", ""),
-                    "formalizes": linked_specs,
+                    "declaration": declared.name if declared else "",
+                    "uses": sorted(links.get(node.id, ())),
+                    "formalizes": [
+                        e.target for e in edges if e.source == node.id and e.type == EdgeType.formalizes
+                    ],
                 }
             )
         return {
             "lean_configured": self.repo.has_lakefile(),
             "toolchain": self.repo.read_lean_toolchain(),
+            "problem": artifacts.data.problem,
             "count": len(items),
             "items": items,
+            "without_artifact": [
+                {"name": d.name, "kind": d.kind, "location": _place(d), "used_by": len(artifacts.data.used_by.get(d.name, ()))}
+                for d in artifacts.data.declarations.values()
+                if d.name not in artifacts.by_name
+            ],
         }
 
-    def _extract_lean_source(self, node: SpecNode) -> dict[str, Any]:
-        """Extract formatted live Lean 4 source code, docstrings, line numbers, and imports."""
-        rel_path = str(node.payload.get("path", "")).strip()
-        fallback = str(node.payload.get("statement", "")).strip()
-        target = self.repo.resolve_project_path(rel_path) if rel_path else None
-        if target is None or not target.is_file():
-            return {
-                "lean_source": fallback,
-                "lean_source_line_start": None,
-                "lean_source_line_end": None,
-                "lean_docstring": str(node.payload.get("intent", "")).strip(),
-                "lean_imports": [],
-            }
+    # --- Creation ---
 
-        raw_text = target.read_text(encoding="utf-8")
-        lines = raw_text.splitlines()
-        lean_imports = [
-            ln.strip()[len("import ") :].strip() for ln in lines if ln.strip().startswith("import ")
-        ]
+    def _named_theorem(self, name: str, path: str) -> Declaration:
+        """Return the theorem with a full name, or say which full name was meant."""
+        target = self.repo.resolve_project_path(path) if path else None
+        if path and (target is None or not target.is_file()):
+            raise ValueError(f"Lean file '{path}' not found while validating --lean-theorem '{name}'.")
+        data = self.lean.lean.read()
+        found = data.declarations.get(name)
+        if found and found.is_theorem and (target is None or found.path == self.repo.relative_posix(target)):
+            return found
+        close = sorted(d.name for d in data.find(name.rsplit(".", 1)[-1]) if d.is_theorem)
+        meant = f" Write the full name: {' or '.join(close)}." if close else ""
+        raise ValueError(f"Lean theorem '{name}' not found in '{path or 'the Lean files'}'.{meant}")
 
-        # Extract module docstring `/-! ... -/`
-        mod_doc_match = re.search(r"/-!(.*?)-/", raw_text, re.DOTALL)
-        mod_doc = mod_doc_match.group(1).strip() if mod_doc_match else ""
-
-        if node.kind == NodeKind.formal_model:
-            return {
-                "lean_source": raw_text.rstrip(),
-                "lean_source_line_start": 1,
-                "lean_source_line_end": len(lines),
-                "lean_docstring": mod_doc or str(node.payload.get("intent", "")).strip(),
-                "lean_imports": lean_imports,
-            }
-
-        fq_thm = str(node.payload.get("lean_theorem", "")).strip()
-        short_name = fq_thm.rsplit(".", 1)[-1] if fq_thm else ""
-        if not short_name:
-            m = re.search(r"\btheorem\s+([A-Za-z0-9_']+)", fallback)
-            short_name = m.group(1) if m else ""
-
-        thm_idx: int | None = None
-        if short_name:
-            pat = re.compile(rf"^\s*theorem\s+{re.escape(short_name)}\b")
-            for idx, ln in enumerate(lines):
-                if pat.match(ln):
-                    thm_idx = idx
-                    break
-
-        if thm_idx is None:
-            return {
-                "lean_source": fallback,
-                "lean_source_line_start": None,
-                "lean_source_line_end": None,
-                "lean_docstring": str(node.payload.get("intent", "")).strip(),
-                "lean_imports": lean_imports,
-            }
-
-        return self._theorem_excerpt(lines, thm_idx, lean_imports, node)
-
-    @staticmethod
-    def _theorem_excerpt(
-        lines: list[str], thm_idx: int, lean_imports: list[str], node: SpecNode
+    def create(
+        self,
+        *,
+        kind: str,
+        title: str,
+        node_id: str | None = None,
+        path: str = "",
+        module: str = "",
+        statement: str = "",
+        lean_theorem: str = "",
+        parent_id: str | None = None,
+        formalizes: Sequence[str] = (),
+        depends_on: Sequence[str] = (),
+        used_by: Sequence[str] = (),
+        status: NodeStatus = NodeStatus.active,
     ) -> dict[str, Any]:
-        # Walk upward to include immediately preceding `/-- ... -/` docstring
-        start_idx = thm_idx
-        doc_lines: list[str] = []
-        if thm_idx > 0 and lines[thm_idx - 1].strip().endswith("-/"):
-            cur = thm_idx - 1
-            while cur >= 0:
-                if lines[cur].lstrip().startswith("/--"):
-                    start_idx = cur
-                    doc_lines = lines[cur:thm_idx]
-                    break
-                cur -= 1
-
-        # Walk downward until next top-level Lean declaration or section header
-        top_decl = re.compile(
-            r"^(?:(?:theorem|def|structure|inductive|private\s+theorem|end|namespace)\b|/-!|/--)"
+        """Create a Lean artifact, and return the Lean code close to it with the advice about sharing."""
+        if kind not in FORMAL_KINDS:
+            raise ValueError(f"Invalid formal kind '{kind}'. Expected formal_model|theorem.")
+        payload: dict[str, Any] = {"path": path, "module": module, "statement": statement}
+        if name := lean_theorem.strip():
+            found = self._named_theorem(name, path.strip())
+            payload["lean_theorem"] = name
+            payload["path"], payload["module"] = path or found.path, module or found.module
+        result = self.specs.create_node(
+            kind=NodeKind(kind),
+            title=title,
+            node_id=node_id,
+            status=status,
+            parent_id=parent_id,
+            payload=payload,
+            linked_ids=[*formalizes, *depends_on, *used_by],
         )
-        end_idx = len(lines) - 1
-        for idx in range(thm_idx + 1, len(lines)):
-            if top_decl.match(lines[idx]):
-                end_idx = idx - 1
-                break
-        while end_idx > thm_idx and not lines[end_idx].strip():
-            end_idx -= 1
+        key = result["node"]["id"]
+        links = [(key, target, EdgeType.formalizes) for target in formalizes]
+        links += [(key, target, EdgeType.depends_on) for target in depends_on]
+        links += [(user, key, EdgeType.depends_on) for user in used_by]
+        for source, target, edge_type in links:
+            self.specs.add_edge(source=source, target=target, edge_type=edge_type)
+        node = self.specs.get_node(key)
+        assert node is not None
+        close = self.neighbors.find(node)
+        result["grounding"] = self.graph.node_grounding(key)
+        result["lean_code"] = self.neighbors.describe(close)
+        result["advice"] = LeanAdvice(self._artifacts(close.data), self.repo.list_edges()).about(key)
+        return result
 
-        doc_clean = ""
-        if doc_lines:
-            joined = "\n".join(doc_lines).strip()
-            joined = re.sub(r"^/--\s*", "", joined)
-            joined = re.sub(r"\s*-/$", "", joined)
-            doc_clean = "\n".join(ln.strip() for ln in joined.splitlines()).strip()
+    # --- One artifact ---
 
-        return {
-            "lean_source": "\n".join(lines[start_idx : end_idx + 1]),
-            "lean_source_line_start": start_idx + 1,
-            "lean_source_line_end": end_idx + 1,
-            "lean_docstring": doc_clean or str(node.payload.get("intent", "")).strip(),
-            "lean_imports": lean_imports,
+    def _source(self, node: SpecNode, declared: Declaration | None) -> dict[str, Any]:
+        """Return the Lean code of an artifact, with its comment, lines and imports."""
+        path = declared.path if declared else str(node.payload.get("path", "")).strip()
+        intent = str(node.payload.get("intent", "")).strip()
+        target = self.repo.resolve_project_path(path) if path else None
+        lines = target.read_text(encoding="utf-8").splitlines() if target and target.is_file() else []
+        found = {
+            "lean_source": str(node.payload.get("statement", "")).strip() if not lines or not declared else "",
+            "lean_source_line_start": None,
+            "lean_source_line_end": None,
+            "lean_docstring": intent,
+            "lean_imports": [line.split()[1] for line in lines if line.startswith("import ")],
         }
+        if lines and declared:
+            first, last, comment = declared.first_line, declared.last_line, declared.comment
+        elif lines and node.kind == NodeKind.formal_model:
+            rest = "\n".join(lines).partition("/-!")[2]
+            first, last, comment = 1, len(lines), rest.partition("-/")[0].strip()
+        else:
+            return found
+        return found | {
+            "lean_source": "\n".join(lines[first - 1 : last]).rstrip(),
+            "lean_source_line_start": first,
+            "lean_source_line_end": last,
+            "lean_docstring": comment or intent,
+        }
+
+    def _connections(self, node: SpecNode, artifacts: LeanArtifacts, source: dict[str, Any]) -> dict[str, Any]:
+        """Return what the code of an artifact uses, what uses it, and the words it quotes."""
+        data, declared = artifacts.data, artifacts.declared.get(node.id)
+
+        def described(names: Iterable[str]) -> list[dict[str, Any]]:
+            return [
+                {
+                    "name": name,
+                    "kind": data.declarations[name].kind,
+                    "location": _place(data.declarations[name]),
+                    "artifacts": artifacts.by_name.get(name, []),
+                }
+                for name in sorted(names)
+            ]
+
+        found: dict[str, Any] = {
+            "name": declared.name if declared else "",
+            "problem": data.problem,
+            "uses": described(declared.uses) if declared else [],
+            "used_by": described(data.used_by.get(declared.name, ())) if declared else [],
+            "declares": [],
+            "quotations": [],
+            "notes": find_notes(source["lean_source"]),
+            "advice": LeanAdvice(artifacts, self.repo.list_edges()).about(node.id),
+        }
+        first, last = source["lean_source_line_start"], source["lean_source_line_end"]
+        path = declared.path if declared else node.payload.get("path")
+        if first:
+            found["quotations"] = [
+                {"spec_id": q.spec_id, "requirement": q.requirement, "words": q.words, "line": q.line}
+                for q in self.lean.quotations()
+                if q.path == path and first <= q.line <= last
+            ]
+        if node.kind == NodeKind.formal_model:
+            found["declares"] = described(name for name, d in data.declarations.items() if d.path == path)
+        return found
 
     def get_formal_artifact(self, artifact_id: str) -> dict[str, Any] | None:
-        """Inspect a single Lean 4 formal model or theorem artifact with live source & connections."""
+        """Describe one Lean model or theorem with its code and its connections."""
         node = self.specs.get_node(artifact_id)
-        if node is None or node.kind not in (NodeKind.formal_model, NodeKind.theorem):
+        if node is None or node.kind not in FORMAL_KINDS:
             return None
         detail = self.specs.get_node_detail(artifact_id)
         assert detail is not None
-        grounding_map = self.graph.compute_grounding_report()["nodes"]
-        all_nodes = {n.id: n for n in self.specs.list_nodes()}
-        bindings_by_spec: dict[str, int] = {}
-        for b in self.repo.list_bindings():
-            if b.status == BindingStatus.resolved:
-                bindings_by_spec[b.spec_id] = bindings_by_spec.get(b.spec_id, 0) + 1
+        artifacts = self._artifacts(self.lean.lean.current())
+        report = self.graph.compute_grounding_report()["nodes"]
+        nodes = {n.id: n for n in self.specs.list_nodes()}
+        counts: dict[str, int] = {}
+        for binding in self.repo.list_bindings():
+            if binding.status == BindingStatus.resolved:
+                counts[binding.spec_id] = counts.get(binding.spec_id, 0) + 1
 
-        formalizes_ids = [
+        def described(ids: Iterable[str]) -> list[dict[str, Any]]:
+            return [
+                {
+                    "id": key,
+                    "title": nodes[key].title,
+                    "kind": nodes[key].kind.value,
+                    "role": report.get(key, {}).get("role", "ungrounded"),
+                }
+                for key in ids
+                if key in nodes
+            ]
+
+        links = self.graph.formal_links()
+        formalizes = [
             e["target"] for e in detail["outgoing_edges"] if e["type"] == EdgeType.formalizes.value
         ]
-        depends_on = [
-            {
-                "id": e["target"],
-                "title": all_nodes[e["target"]].title,
-                "kind": all_nodes[e["target"]].kind.value,
-                "role": grounding_map.get(e["target"], {}).get("role", "ungrounded"),
-            }
-            for e in detail["outgoing_edges"]
-            if e["type"] == EdgeType.depends_on.value and e["target"] in all_nodes
-        ]
-        used_by = [
-            {
-                "id": e["source"],
-                "title": all_nodes[e["source"]].title,
-                "kind": all_nodes[e["source"]].kind.value,
-                "role": grounding_map.get(e["source"], {}).get("role", "ungrounded"),
-            }
-            for e in detail["incoming_edges"]
-            if e["type"] == EdgeType.depends_on.value and e["source"] in all_nodes
-        ]
-        formalizes_details = [
-            {
-                "id": sid,
-                "title": all_nodes[sid].title if sid in all_nodes else sid,
-                "kind": all_nodes[sid].kind.value if sid in all_nodes else "spec",
-                "role": grounding_map.get(sid, {}).get("role", "ungrounded"),
-                "binding_count": bindings_by_spec.get(sid, 0),
-                "nearest_code_leaves": grounding_map.get(sid, {}).get("nearest_code_leaves", []),
-            }
-            for sid in formalizes_ids
-        ]
-        detail["toolchain"] = self.repo.read_lean_toolchain()
-        detail["lean_configured"] = self.repo.has_lakefile()
-        detail["formalizes"] = formalizes_ids
-        detail["formalizes_details"] = formalizes_details
-        detail["depends_on"] = depends_on
-        detail["used_by"] = used_by
-        detail["conformance_tests"] = self._conformance_tests(
-            artifact_id, formalizes_ids, all_nodes
-        )
-        detail["grounding"] = grounding_map.get(artifact_id, {})
-        detail.update(self._extract_lean_source(node))
-        return detail
+        source = self._source(node, artifacts.declared.get(node.id))
+        return detail | source | {
+            "toolchain": self.repo.read_lean_toolchain(),
+            "lean_configured": self.repo.has_lakefile(),
+            "formalizes": formalizes,
+            "formalizes_details": [
+                item
+                | {
+                    "binding_count": counts.get(item["id"], 0),
+                    "nearest_code_leaves": report.get(item["id"], {}).get("nearest_code_leaves", []),
+                }
+                for item in described(formalizes)
+            ],
+            "depends_on": described(sorted(links.get(artifact_id, ()))),
+            "used_by": described(sorted(key for key, used in links.items() if artifact_id in used)),
+            "conformance_tests": self._conformance_tests(artifact_id, formalizes, nodes),
+            "grounding": report.get(artifact_id, {}),
+            "lean": self._connections(node, artifacts, source),
+        }
+
+    # --- Impact ---
+
+    def impact(self, entity_id: str, *, depth: int = 3) -> dict[str, Any]:
+        """Return what a change reaches, starting from a node or from the name of a Lean declaration."""
+        artifacts = self._artifacts(self.lean.lean.current())
+        data = artifacts.data
+        named = [] if self.repo.get_node(entity_id) else data.find(entity_id)
+        if len(named) != 1:
+            result = self.graph.impact_analysis(entity_id, depth=depth)
+            reached = {entity_id, *result["direct"], *result["transitive"]}
+            names = {d.name for key, d in artifacts.declared.items() if key in reached}
+            return result | {"lean_declarations": sorted(names)}
+        root = named[0].name
+        resting = {name for name in data.declarations if root in data.meaning(name)}
+        proofs = {name for name in data.declarations if root in data.reaches([name])}
+        theorems = sorted(key for key, d in artifacts.declared.items() if d.name in proofs | {root})
+        return {
+            "root": root,
+            "location": _place(named[0]),
+            "direct": sorted(data.used_by.get(root, ())),
+            "changes_meaning_of": sorted(resting),
+            "only_in_the_proof_of": sorted(proofs - resting),
+            "artifacts": theorems,
+            "specs": sorted(
+                {
+                    e.target
+                    for e in self.repo.list_edges()
+                    if e.type == EdgeType.formalizes and e.source in theorems
+                }
+            ),
+            "problem": data.problem,
+        }
 
     def _conformance_tests(
         self, artifact_id: str, formalizes_ids: list[str], all_nodes: dict[str, SpecNode]

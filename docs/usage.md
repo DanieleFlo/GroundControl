@@ -9,19 +9,20 @@ reviewers inspect the graph, read specifications and resolve approval requests.
 GroundControl requires Python 3.12 or later. The easiest way is the wheel, a single file with the whole package. You do not need Git or a copy of this repository. From the target project's activated virtual environment, run:
 
 ```bash
-python -m pip install "groundcontrol[ui] @ https://github.com/DanieleFlo/GroundControl/raw/main/dist/groundcontrol-0.2.0-py3-none-any.whl"
+python -m pip install "groundcontrol[ui] @ https://github.com/DanieleFlo/GroundControl/raw/main/dist/groundcontrol-0.3.0-py3-none-any.whl"
 spec version
 ```
 
-You can also download [`groundcontrol-0.2.0-py3-none-any.whl`](https://github.com/DanieleFlo/GroundControl/raw/main/dist/groundcontrol-0.2.0-py3-none-any.whl) and install it from the folder where you saved it:
+You can also download [`groundcontrol-0.3.0-py3-none-any.whl`](https://github.com/DanieleFlo/GroundControl/raw/main/dist/groundcontrol-0.3.0-py3-none-any.whl) and install it from the folder where you saved it:
 
 ```bash
-python -m pip install "./groundcontrol-0.2.0-py3-none-any.whl[ui]"
+python -m pip install "./groundcontrol-0.3.0-py3-none-any.whl[ui]"
 ```
 
 - Omit `[ui]` for the CLI only.
-- Use `[rag]` to include the optional Google Gemini Embedding 2 provider (requires `GEMINI_API_KEY`; keep credentials outside version control).
-- Use `[all]` to install both the dashboard and RAG extras.
+- Use `[local]` to search by meaning on your own computer. The dashboard or `spec bootstrap` downloads [EmbeddingGemma 2](https://huggingface.co/google/embeddinggemma-2) (about 1.5 GB) in the background the first time. Until then, search uses words only. The model runs in C, without PyTorch, and [needs no compiler on most computers](#local-model-and-c-code). After the download it works offline, and no text leaves your computer. To avoid the download, turn off Semantic search in Settings.
+- Use `[rag]` to search by meaning through Google Gemini instead: choose it in Settings, under Semantic search (requires `GEMINI_API_KEY`; keep credentials outside version control).
+- Use `[all]` to install the dashboard and both providers.
 - `pip` downloads the dependencies, so the installation needs an internet connection.
 - `dist/` on `main` has only the latest version, and its file name changes with each release. For a reproducible installation, replace `main` in the address with a reviewed commit SHA.
 
@@ -30,6 +31,31 @@ To install from the source code instead, with Git:
 ```bash
 python -m pip install "groundcontrol[ui] @ git+https://github.com/DanieleFlo/GroundControl.git@main"
 ```
+
+### Local model and C code
+
+The local model and some repeated reads run in a small C library. The package contains it, already compiled, for Windows and Linux on Intel and AMD processors (Linux with glibc 2.34 or later, such as Ubuntu 22.04 and Debian 12). `spec native status` says if a library is in use.
+
+On other computers GroundControl compiles it the first time it prepares the local model, and again after an update. `spec native build` does the same at once, also where you prefer your own copy to the one in the package. Restart the dashboard afterwards. The compiler must already be on your computer, because GroundControl does not install one:
+
+| System | Compiler |
+|---|---|
+| macOS | The developer tools: `xcode-select --install` |
+| Linux | `clang` or `gcc`, with the C library headers |
+| Windows | The one that comes with [Lean](https://lean-lang.org/install/) is enough, or `clang` |
+
+Without a library and a compiler, or with `GROUNDCONTROL_NATIVE=0`, searches use words only and say why. Everything else works the same way in Python.
+
+The model chooses the device by itself:
+
+| Device | Used for | Tested |
+|---|---|---|
+| Processor with AVX2 and FMA | Searches and short texts, and everything when there is no graphics card | Windows and Linux |
+| ARM processor with 64 bits | The same | Not yet: the code only compiles |
+| NVIDIA or AMD card, with OpenCL | Many or long texts. Its normal driver is enough | NVIDIA on Windows. AMD not yet |
+| Mac with Metal | Many or long texts | Not yet |
+
+If a graphics card fails, the processor does the work.
 
 ## Initialize the target repository
 
@@ -144,6 +170,35 @@ an update or a batch requires a rationale and a human decision, even on a
 mutable specification. Check the JSON status for `pending_approval` before
 assuming that any changes have been applied.
 
+## Live Activity
+
+The **Live Activity** box of the Overview, beside **Project Flows**, lists what happens in the project while it happens, newest first: what agents and you do with `spec` commands or in the dashboard, and local Git operations.
+
+| Filter | What it shows |
+|---|---|
+| Specifications | Specifications changed directly (yellow) or after an approval (green, with a link to the request), links to code and between specifications |
+| Approvals | Requests, and what was decided |
+| Checks | Each `spec run`, passed or failed |
+| Todos | Changes to Todos and their plans |
+| Docs | Wiki and generated files |
+| Project | Settings, flows, audit reminders, skills, and commands that changed nothing |
+| Reads | Commands that only read, such as `spec context` |
+| Git | Commits, merges, pulls, pushes and branch changes |
+
+- Equal events in a row share one line with a count. Scroll down for older events.
+- While you read older events, or after **Pause**, new ones wait behind a button and the list does not move.
+- A command that takes more than a second appears as **Running**. If its process is stopped, it becomes **Interrupted** after about half a minute.
+
+The arrow beside the title, or **Activity Log** in the menu, opens the same list on a page of its own. The menu at its top has one checkbox for each type of event, and **All types** checks or unchecks all of them. Your choice is saved at once on this computer and is still there the next time you start the dashboard. It does not change the box of the Overview. You also find it under **Settings → Default views**.
+
+The last 5000 events of the last 30 days are kept in the local, ignored `.spec/activity/` directory. An event holds IDs, titles, the command and its first argument, which for a search is the text that you searched. It never holds file contents, Todo notes or the author of a commit. Git events are read from Git's own local logs and are not copied.
+
+## From a flow to the code
+
+In **Project Flows**, select a specification in a diagram to see what is directly below it: its parts, the specifications that refine it, and its linked code. Each choice opens one more column, down to the source lines, while the diagram and the earlier steps stay visible. The path above the columns goes back to any step. With the keyboard, use the arrows and Enter to go down, and Escape to go back one step or to close the panel. On a narrow screen you see one step at a time.
+
+If the project changes meanwhile, the opened path stays as far as it still exists.
+
 ## Skills
 
 Open **Skills** at `/skills` to see the agent skills of the project. Each one is a folder with a `SKILL.md` in `.agents/skills/` or `.claude/skills/`; Claude Code reads the second one. The page shows whether a skill is custom, bundled with GroundControl, or bundled and modified, and names what makes a skill invalid. The list stays beside the selected skill; on a narrow screen you see one at a time.
@@ -218,10 +273,14 @@ spec todo plan show TD-0001
 spec todo search "keyboard" --state planned --mode hybrid
 spec todo complete TD-0001 --if-revision 2
 spec todo reopen TD-0001 --if-revision 3
+spec todo export --dry-run
+spec todo export
 ```
 
 Use the actual ID and most recent revision from the CLI. A conflict requires rereading and merging local changes. Use `spec todo plan save` for a partial draft. Publishing requires a problem, an outcome and at least one task with a workflow, acceptance criteria and verification checks. [Track a change](#track-a-change) shows a complete plan.
 
 Use **Cite in plan** or include an optional `evidence` array with objects containing a managed `path`, optional `caption`, `step`, `pin` and `seconds`. `spec todo attach TD-0001 --file photo.png --if-revision 1` copies a media file and returns its relative path. `spec todo edit` accepts a JSON object containing a title, the full ordered blocks array or both. Preserve block IDs. `spec todo plan withdraw` archives the publication and returns a planned item to new. Link work with repeatable `--task` and `--spec` flags at completion or via `spec todo link` and `spec todo unlink`. Links never advance task gates.
 
-Records and media live in the local, ignored `.spec/todos/` directory. Back up the entire directory while idle. No Todo content is included in the compiled wiki or verification snapshot. Search uses SQLite FTS5 locally. To allow transmission of eligible Todo text and queries to the configured embedding provider, explicitly set `GROUNDCONTROL_TODO_EMBEDDINGS=1` in the calling environment and configure the RAG extra. No binary media is embedded. Without opt-in or an available provider, the result reports lexical fallback. Use the Todos scope of Unified Search or repeat `--state` on the CLI to narrow retrieval.
+`spec todo export`, or **Generate TODO.md** on `/docs`, writes `TODO.md` in the project root: open Todos with their tasks as checkboxes, then new and completed Todos by title. Notes, media and evidence are left out. The file changes only when you ask for it, so run the command again after an update. A `TODO.md` that you wrote yourself is never replaced unless you confirm it on the page or pass `--force`. Git does not ignore the file by itself: add `/TODO.md` to `.gitignore` if the titles of your Todos are private.
+
+Records and media live in the local, ignored `.spec/todos/` directory. Back up the entire directory while idle. No Todo content is included in the compiled wiki or verification snapshot. Search uses SQLite FTS5 and the local model, so Todo text stays on your computer. With Google Gemini, Todo text and queries are sent only if you set `GROUNDCONTROL_TODO_EMBEDDINGS=1` in the calling environment. No binary media is embedded. Without an available provider, or without that variable for Gemini, the result reports lexical fallback. Use the Todos scope of Unified Search or repeat `--state` on the CLI to narrow retrieval.

@@ -308,6 +308,7 @@ class ApprovalResolution(BaseModel):
     decided_at: str = Field(default_factory=utc_now)
     note: str = ""
     selected_option: str | None = None
+    selected_ids: list[str] = Field(default_factory=list)
     execution_result: dict[str, Any] | None = None
 
 
@@ -371,6 +372,7 @@ class RunRecord(BaseModel):
     test_output: str = ""
     invalidated: list[str] = Field(default_factory=list)
     lock_updated: bool = False
+    completed_todos: list[str] = Field(default_factory=list)
 
 
 class LockEntry(BaseModel):
@@ -393,6 +395,8 @@ class Lockfile(BaseModel):
     updated_at: str = Field(default_factory=utc_now)
     entries: dict[str, LockEntry] = Field(default_factory=dict)
     spec_hashes: dict[str, str] = Field(default_factory=dict)
+    lean_hashes: dict[str, str] = Field(default_factory=dict)
+    lean_toolchain: str = ""
 
 
 class TestingConfig(BaseModel):
@@ -438,6 +442,65 @@ class ExclusionRule(BaseModel):
     created_at: str = Field(default_factory=utc_now)
 
 
+class NeighborVerdict(StrEnum):
+    """What an author says about one specification that is close to theirs (S075)."""
+
+    distinct = "distinct"
+    refines = "refines"
+    depends = "depends"
+    duplicate = "duplicate"
+    conflict = "conflict"
+
+
+class NeighborAnswer(BaseModel):
+    """One neighbor, with its text at the time of the review. No verdict means no answer yet."""
+
+    neighbor_id: str
+    neighbor_hash: str = ""
+    verdict: NeighborVerdict | None = None
+    note: str = ""
+    earlier_verdict: NeighborVerdict | None = None  # About a text that has changed since then (S078).
+    earlier_note: str = ""
+
+
+class HeldChange(BaseModel):
+    """A new text of an active specification that waits for its review."""
+
+    patch: dict[str, Any]
+    expected_revision: int
+    rationale: str = ""
+    task_id: str | None = None
+    batch: bool = False  # Applied by running the batch again, so that all of it changes at once.
+
+
+class NeighborReview(BaseModel):
+    """The answers about every neighbor of one text of a specification. Its ID is the specification's."""
+
+    schema_version: int = 1
+    id: str
+    spec_hash: str
+    answers: list[NeighborAnswer] = Field(default_factory=list)
+    text: dict[str, Any] | None = None  # What `spec_hash` stands for, until it is the saved text.
+    earlier_text: dict[str, Any] | None = None  # What the earlier verdicts were about.
+    draft: bool = False
+    held: HeldChange | None = None
+    approval_id: str | None = None
+    conflict_accepted: bool = False
+    changing_ids: list[str] = Field(default_factory=list)
+    instruction: str = ""
+    updated_at: str = Field(default_factory=utc_now)
+
+    @property
+    def is_answered(self) -> bool:
+        """Every neighbor has a verdict, so the verdicts were acted on or are about to be."""
+        return all(answer.verdict for answer in self.answers)
+
+    @property
+    def is_waiting(self) -> bool:
+        """A new specification or a new text is held until somebody decides."""
+        return self.draft or self.held is not None
+
+
 class ProjectConfig(BaseModel):
     complexity_limit: int = Field(default=project_defaults.COMPLEXITY_LIMIT, ge=1)
     schema_version: int = 1
@@ -450,6 +513,8 @@ class ProjectConfig(BaseModel):
     require_lean: bool = False
     require_sdd_schema: bool = False
     require_todo_traceability: bool = False
+    require_neighbor_review: bool = False
+    require_behavior_coverage: bool = False
     required_coverage_paths: list[str] = Field(default_factory=list)
     required_coverage_extensions: list[str] = Field(default_factory=lambda: [project_defaults.COVERAGE_EXTENSION])
     exclusions: list[ExclusionRule] = Field(default_factory=list)
@@ -468,6 +533,8 @@ class UiPreferences(BaseModel):
     search_mode: Literal["hybrid", "semantic", "lexical"] = ui_defaults.SEARCH_MODE
     report_view: str = ui_defaults.REPORT_VIEW
     report_format: Literal["markdown", "html", "mermaid", "dot"] = ui_defaults.REPORT_FORMAT
+    # Event types that the user unchecked. Unknown names are harmless, and new types are shown.
+    activity_hidden_types: list[str] = Field(default_factory=list)
     todo_prompt_create: str = ui_defaults.TODO_PROMPT_CREATE
     todo_prompt_modify: str = ui_defaults.TODO_PROMPT_MODIFY
     todo_prompt_implement: str = ui_defaults.TODO_PROMPT_IMPLEMENT

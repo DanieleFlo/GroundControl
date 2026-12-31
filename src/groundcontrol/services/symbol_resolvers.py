@@ -27,6 +27,9 @@ _C_KEYWORDS = frozenset(
     }
 )
 
+# Attributes take parentheses, as a function does, but stand before its name.
+_C_ATTRIBUTES = frozenset({"__declspec", "__attribute__", "__attribute", "alignas", "_Alignas"})
+
 _C_LANGUAGE_BY_EXT: dict[str, str] = {
     ".c": "c",
     ".h": "c",
@@ -60,7 +63,7 @@ _FUNC_NAME_RE = re.compile(r"([A-Za-z_~][\w:]*)\s*$")
 _ACCESS_LABEL_RE = re.compile(r"(?:public|private|protected)\s*:\s*")
 
 
-def _sha256_prefixed(text: str, *, prefix: str) -> str:
+def sha256_prefixed(text: str, *, prefix: str) -> str:
     return hashlib.sha256(f"{prefix}\0{text}".encode()).hexdigest()
 
 
@@ -157,7 +160,7 @@ def _extract_callable_name(header: str) -> str | None:
                 return None
             before = header[:idx].rstrip()
             match = _FUNC_NAME_RE.search(before) if "=" not in before else None
-            if match:
+            if match and match.group(1) not in _C_ATTRIBUTES:
                 raw_name = match.group(1)
                 break
             idx = close_idx + 1
@@ -329,9 +332,9 @@ class CFamilySymbolResolver:
         normalized_body = " ".join(_mask_c_source(snippet, mask_strings=False).split())
         normalized_sig = " ".join(str(symbol.get("signature", "")).split())
         return (
-            _sha256_prefixed(snippet, prefix="source-v1"),
-            _sha256_prefixed(normalized_body, prefix="c-ast-v1"),
-            _sha256_prefixed(normalized_sig, prefix="c-sig-v1"),
+            sha256_prefixed(snippet, prefix="source-v1"),
+            sha256_prefixed(normalized_body, prefix="c-ast-v1"),
+            sha256_prefixed(normalized_sig, prefix="c-sig-v1"),
         )
 
 
@@ -359,9 +362,9 @@ class WebAssetSymbolResolver:
     def fingerprint(self, snippet: str, symbol: dict[str, Any]) -> tuple[str, str, str]:
         normalized = "\n".join(line.strip() for line in snippet.splitlines() if line.strip())
         return (
-            _sha256_prefixed(snippet, prefix="source-v1"),
-            _sha256_prefixed(normalized, prefix="web-ast-v1"),
-            _sha256_prefixed(str(symbol.get("signature", "")), prefix="web-sig-v1"),
+            sha256_prefixed(snippet, prefix="source-v1"),
+            sha256_prefixed(normalized, prefix="web-ast-v1"),
+            sha256_prefixed(str(symbol.get("signature", "")), prefix="web-sig-v1"),
         )
 
 

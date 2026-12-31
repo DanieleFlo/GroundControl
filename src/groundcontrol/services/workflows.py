@@ -47,11 +47,23 @@ CLEAN_CODE_REVIEW_PROMPT = (
 )
 
 
+_REVIEW_WHEN_CHANGED = (
+    "When a specification changes too, read its neighbors and answer every one with `spec node review`: "
+    "same subject with different behavior is a conflict."
+)
+
+
+_SHARED_CHECKS = (
+    "With several Todos or tasks open, run only the tests of the changed code for each, then run the "
+    "full checks once for all the ready ones: one passing `spec run` completes every Todo whose tasks are done."
+)
+
+
 def default_workflows() -> list[WorkflowDefinition]:
     """Return built-in starter workflow definitions installed on `spec init`."""
     feature = WorkflowDefinition(
         id="feature",
-        revision=2,
+        revision=4,
         title="Feature Development (Spec -> Lean -> Red Compile -> TDD -> Code -> Verify -> Clean Code Review)",
         description=(
             "Disciplined spec-first, Lean-first, red/green TDD feature workflow ending with a "
@@ -77,11 +89,12 @@ def default_workflows() -> list[WorkflowDefinition]:
                 title="Insert New Specifications",
                 instructions=[
                     "Create or update structured specifications, contracts, invariants, and typed graph edges (`spec node create/update`, `spec edge add`).",
-                    "Register candidate code bindings (`spec bind`) for the planned public symbols.",
+                    "Read the full text of the neighbors (`spec node neighbors`) and compare: the same subject with different behavior is a conflict, and a near copy is an update of the existing specification. Answer every neighbor with `spec node review`.",
+                    "Register candidate code bindings (`spec bind`) for the planned public symbols, after the review.",
                     "Submit approval proposals for any protected (`approval_required`) specifications and await frontend consent.",
                 ],
                 context=["affected_specs", "applicable_instructions"],
-                expected_outputs=["updated_specs", "planned_bindings"],
+                expected_outputs=["updated_specs", "neighbor_reviews", "planned_bindings"],
                 transitions=[
                     WorkflowTransition(
                         to="formalization", when="agent_reported_done", gate="expected"
@@ -96,6 +109,7 @@ def default_workflows() -> list[WorkflowDefinition]:
             "formalization": WorkflowStage(
                 title="Insert Lean 4 Formalization",
                 instructions=[
+                    "Before writing a proof, run `spec formal neighbors <SPEC_ID>` and reuse the definitions that speak of the same thing, or record why the code is separate.",
                     "Create or update Lean 4 formal models and theorems (`formal_model` / `theorem` nodes linked via `formalizes` edges) for formalizable specifications.",
                     "Verify model assumptions and guarantee boundaries without conflating model proofs with implementation conformance.",
                     "If a specification is explicitly non-formalizable under project policy, document the justification before proceeding.",
@@ -175,6 +189,7 @@ def default_workflows() -> list[WorkflowDefinition]:
                 title="Run Tests & Specification Verification (Green Phase)",
                 instructions=[
                     "Run BOTH the application test suite with the project coverage settings AND full specification verification (`spec run`, `spec coverage`, `spec audit`, project lint checks).",
+                    _SHARED_CHECKS,
                     "Confirm the project test coverage threshold, 100% Spec-to-Code coverage, passing Lean/conformance checks, and updated `spec.lock`.",
                 ],
                 checks=["structure", "bindings", "lean_build", "application_tests"],
@@ -210,7 +225,7 @@ def default_workflows() -> list[WorkflowDefinition]:
 
     bugfix = WorkflowDefinition(
         id="bugfix",
-        revision=1,
+        revision=3,
         title="Bugfix",
         description="Reproduce defect, add regression test, fix code, and verify.",
         initial_stage="guidance",
@@ -231,6 +246,7 @@ def default_workflows() -> list[WorkflowDefinition]:
                 title="Fix & Regression Test",
                 instructions=[
                     "Fix the implementation without weakening protected specifications.",
+                    _REVIEW_WHEN_CHANGED,
                 ],
                 transitions=[
                     WorkflowTransition(
@@ -240,7 +256,7 @@ def default_workflows() -> list[WorkflowDefinition]:
             ),
             "verification": WorkflowStage(
                 title="Verification",
-                instructions=["Run `spec run` to confirm all tests and checks pass."],
+                instructions=["Run `spec run` to confirm all tests and checks pass.", _SHARED_CHECKS],
                 checks=["structure", "bindings", "application_tests"],
                 transitions=[
                     WorkflowTransition(
@@ -348,7 +364,7 @@ def default_workflows() -> list[WorkflowDefinition]:
 
     refactor = WorkflowDefinition(
         id="refactor",
-        revision=1,
+        revision=3,
         title="Safe Behavior-Preserving Refactoring",
         description=(
             "Baseline-verified refactoring workflow: lock in green baseline, add characterization "
@@ -402,6 +418,7 @@ def default_workflows() -> list[WorkflowDefinition]:
                 instructions=[
                     "Apply small, behavior-preserving refactorings (assign each method to its owning class, enforce public interfaces only, separate assets cleanly).",
                     "Update AST bindings (`spec bind`) whenever symbols are renamed or moved so Spec-to-Code coverage stays at 100%.",
+                    _REVIEW_WHEN_CHANGED,
                 ],
                 expected_outputs=["refactored_code", "updated_bindings"],
                 transitions=[
@@ -414,6 +431,7 @@ def default_workflows() -> list[WorkflowDefinition]:
                 title="Full Regression & Spec Verification",
                 instructions=[
                     "Run full tests with the project coverage settings, project lint checks, `spec coverage`, `spec audit`, and `spec run`.",
+                    _SHARED_CHECKS,
                 ],
                 checks=["structure", "bindings", "lean_build", "application_tests"],
                 expected_outputs=["verified_spec_run"],
