@@ -1,18 +1,18 @@
 {
-  "ast_hash": "e06a8e2adcc07943dc965359ff176d03fd8e1e1d3fa432676d8a10919d2dba98",
+  "ast_hash": "9944a65384033bb4a5b36ea94a6eaafa29592c419d5f513130bd86bd8a28c10e",
   "candidates": [],
   "coverage": "direct",
   "dependency_mode": "conservative",
   "id": "B720",
   "kind": "values",
   "language": "python",
-  "line_end": 60,
+  "line_end": 63,
   "line_start": 12,
   "path": "src/groundcontrol/services/symbol_resolvers.py",
   "qualified_name": "groundcontrol.services.symbol_resolvers:values",
   "signature_hash": "f3c4ee7999947e5e81c409a045aec248345c3768edbe69596c1d65d7e8d06582",
-  "source_hash": "50d0cbf22ed14adcb0d81198d75ac92bd13983a8da20847694f0f990269d80c8",
+  "source_hash": "52e9869d04e80257fb850ed93cb9516c3a80bcafc007ff44526763d99d3aca5e",
   "spec_id": "S043",
   "status": "resolved",
-  "updated_at": "2026-12-30T19:20:19.677127Z"
+  "updated_at": "2026-12-31T10:04:43.318602Z"
 }

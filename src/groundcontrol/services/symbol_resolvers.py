@@ -27,6 +27,9 @@ _C_KEYWORDS = frozenset(
     }
 )
 
+# Attributes take parentheses, as a function does, but stand before its name.
+_C_ATTRIBUTES = frozenset({"__declspec", "__attribute__", "__attribute", "alignas", "_Alignas"})
+
 _C_LANGUAGE_BY_EXT: dict[str, str] = {
     ".c": "c",
     ".h": "c",
@@ -157,7 +160,7 @@ def _extract_callable_name(header: str) -> str | None:
                 return None
             before = header[:idx].rstrip()
             match = _FUNC_NAME_RE.search(before) if "=" not in before else None
-            if match:
+            if match and match.group(1) not in _C_ATTRIBUTES:
                 raw_name = match.group(1)
                 break
             idx = close_idx + 1

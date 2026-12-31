@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-31T10:07:25.479668Z",
+  "id": "E539",
+  "origin": "declared",
+  "reason": "S043 resolves C functions by name. S082 says which words before the name are not the name.",
+  "revision": 1,
+  "source": "S082",
+  "target": "S043",
+  "type": "refines"
+}

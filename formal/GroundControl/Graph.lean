@@ -376,6 +376,40 @@ theorem multilang_binding_grounding_and_optin_sound
 
 /-! ## Behavior Inputs Beyond Code (`S076`) -/
 
+/-- The name of a C function, read from the names before a parenthesis in its header, in order. -/
+def callableName (isAttribute : String → Bool) : List String → Option String
+  | [] => none
+  | name :: rest => if isAttribute name then callableName isAttribute rest else some name
+
+/-- [S082 R01] «skip attributes such as __declspec(...) and __attribute__((...)) before the name of a C function»
+
+Not modelled: how the header is split into names. -/
+theorem attributes_never_name_a_function (isAttribute : String → Bool) :
+    (∀ (attributes rest : List String) (name : String),
+      (∀ a ∈ attributes, isAttribute a = true) → isAttribute name = false →
+      callableName isAttribute (attributes ++ name :: rest) = some name) ∧
+    (∀ (names : List String) (name : String),
+      callableName isAttribute names = some name → isAttribute name = false) := by
+  refine ⟨?_, ?_⟩
+  · intro attributes rest name skipped real
+    induction attributes with
+    | nil => simp [callableName, real]
+    | cons a more ih =>
+      have first : isAttribute a = true := skipped a (by simp)
+      simp only [List.cons_append, callableName, first, ite_true]
+      exact ih fun b mem => skipped b (by simp [mem])
+  · intro names name found
+    induction names with
+    | nil => simp [callableName] at found
+    | cons a more ih =>
+      by_cases h : isAttribute a = true
+      · simp only [callableName, h, ite_true] at found
+        exact ih found
+      · simp only [callableName, h] at found
+        simp at found
+        subst found
+        simpa using h
+
 /-- The one answer that each project file gets. -/
 inductive FileAnswer where
   | linked

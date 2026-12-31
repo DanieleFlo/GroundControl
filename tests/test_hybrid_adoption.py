@@ -536,3 +536,20 @@ def test_web_asset_symbol_resolver_coverage_and_vendor_exclusion(tmp_path: Path)
     assert cov["uncovered_symbols"] == []
     assert cov["excluded_files_count"] == 1
 
+
+
+def test_c_attributes_are_not_function_names():
+    from groundcontrol.services.symbol_resolvers import CFamilySymbolResolver
+
+    """THM117 conformance: the name is the first one with parentheses that is not an attribute (S082)."""
+    source = """
+__declspec(dllexport) int exported(int a) { return a; }
+extern __declspec(dllimport) int imported(int a);
+static __attribute__((noinline, aligned(16))) int hot(void) { return 1; }
+__declspec(dllexport) __attribute__((cold)) void both(void) { }
+int after(void) __attribute__((unused)) { return 2; }
+int plain(int alignas_like) { return 3; }
+"""
+    found = CFamilySymbolResolver().discover(source, "native/a.c")
+    assert [symbol["qualified_name"] for symbol in found] == ["exported", "imported", "hot", "both", "after", "plain"]
+    assert [symbol["lineno"] for symbol in found] == [2, 3, 4, 5, 6, 7]

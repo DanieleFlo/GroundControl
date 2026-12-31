@@ -1,0 +1,88 @@
+{
+  "answers": [
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "6d1d8096fb3044f057f0086cd212c192e8b7eed0fddaf2330a4efd936ba08833",
+      "neighbor_id": "S043",
+      "note": "S043 resolves C functions by name. S082 says which words before the name are not the name.",
+      "verdict": "refines"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "b15dfd67ced6c3a8a3af4873139779172d690c8734f1d237158ab93aaa567ee7",
+      "neighbor_id": "S004",
+      "note": "S004 is about reading Python files and safe previews. S082 is about the names in C headers.",
+      "verdict": "distinct"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "042e583392a41dff9b9c439ca7df14a30b107a615ba1f00cea0dc8263e2965b8",
+      "neighbor_id": "S081",
+      "note": "S081 is about building and loading C functions, not about reading their names.",
+      "verdict": "distinct"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "b607afee3aeb4bcb95ede95029943fff973efbf86b80b0065f9b05d35b6f0577",
+      "neighbor_id": "S057",
+      "note": "S057 is about which function the console command starts.",
+      "verdict": "distinct"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "21fcc4b785e71a7f73e86c38cdb8423668a97358bcd51c8d2774e1ccc7afc4b5",
+      "neighbor_id": "S076",
+      "note": "S076 lists the files that need a link. S082 lets the right function of a C file be linked.",
+      "verdict": "distinct"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "83be55e6369491beb792096d683a0210e035eb3ad753d4d57b1aabdcc975050a",
+      "neighbor_id": "S055",
+      "note": "S055 is about patterns typed on the command line.",
+      "verdict": "distinct"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "88c23c75e0f3fde4f021ccef690bd23c97f9af4b91901ca794ecddf1258b4dd7",
+      "neighbor_id": "S023",
+      "note": "S023 is about how specifications reach code through others.",
+      "verdict": "distinct"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "fdd21b3c474dc88b6617e469beb5bd38cebbf6fa2c2ae6961a65bd55dc74cd71",
+      "neighbor_id": "S068",
+      "note": "S068 is about axioms and unfinished proofs in Lean files, not C headers.",
+      "verdict": "distinct"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "aa7501d8653481d3cb1a4fa006568ec5c6b27eeb96c9ed0448b5f411266bdcdd",
+      "neighbor_id": "S070",
+      "note": "S070 is about the codes of two diagnostics.",
+      "verdict": "distinct"
+    }
+  ],
+  "approval_id": null,
+  "changing_ids": [],
+  "conflict_accepted": false,
+  "draft": false,
+  "earlier_text": null,
+  "held": null,
+  "id": "S082",
+  "instruction": "",
+  "schema_version": 1,
+  "spec_hash": "a0ddbc926155a29770c87a72f08d077ac3d9ce3aca83274ee036a38170024d6d",
+  "text": null,
+  "updated_at": "2026-12-31T10:06:51.766173Z"
+}

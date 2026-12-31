@@ -6,13 +6,13 @@
   "id": "B253",
   "kind": "function",
   "language": "python",
-  "line_end": 376,
-  "line_start": 368,
+  "line_end": 379,
+  "line_start": 371,
   "path": "src/groundcontrol/services/symbol_resolvers.py",
   "qualified_name": "groundcontrol.services.symbol_resolvers.build_symbol_resolver_registry",
   "signature_hash": "41b26c040064b04a37fb5de8ae0178e5ea0ed2496a58df8eda91ba7e96e533ec",
   "source_hash": "08577c7f2a101aff41c93c87dd6dba3d66ef092536550b582ab85f632ded385f",
   "spec_id": "S043",
   "status": "resolved",
-  "updated_at": "2026-12-30T19:13:24.671626Z"
+  "updated_at": "2026-12-31T10:04:43.311858Z"
 }

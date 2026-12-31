@@ -1,0 +1,46 @@
+{
+  "created_at": "2026-12-31T10:01:42.052130Z",
+  "history": [],
+  "id": "S082",
+  "kind": "spec",
+  "payload": {
+    "acceptance_criteria": [],
+    "assumptions": [],
+    "constraints": [],
+    "intent": "Skip attributes such as __declspec(...) and __attribute__((...)) before the name of a C function.",
+    "notes": {
+      "category": "dx",
+      "problem": "The reader of C files takes __declspec as the name of a function declared with __declspec(dllexport), so spec bind cannot find the real function.",
+      "source_approval": "APR-140"
+    },
+    "out_of_scope": [],
+    "requirements": [
+      {
+        "id": "R01",
+        "pattern": "ubiquitous",
+        "statement": "The system SHALL skip attributes such as __declspec(...) and __attribute__((...)) before the name of a C function.."
+      }
+    ],
+    "scenarios": [
+      {
+        "and_also": [],
+        "given": "The reader of C files takes __declspec as the name of a function declared with __declspec(dllexport), so spec bind cannot find the real function.",
+        "name": "Approved proposal: Recognize exported C functions",
+        "then": "Skip attributes such as __declspec(...) and __attribute__((...)) before the name of a C function.",
+        "when": "the behavior described by 'Recognize exported C functions' is executed"
+      }
+    ],
+    "spec_schema": "sdd-v1"
+  },
+  "policy": {
+    "mode": "mutable",
+    "reason": ""
+  },
+  "provenance": "approval:APR-140",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "groundcontrol.dx",
+  "status": "active",
+  "title": "Recognize exported C functions",
+  "updated_at": "2026-12-31T10:01:42.052143Z"
+}

@@ -1,0 +1,23 @@
+{
+  "created_at": "2026-12-31T10:05:55.584735Z",
+  "history": [],
+  "id": "THM117",
+  "kind": "theorem",
+  "payload": {
+    "lean_theorem": "GroundControl.Graph.attributes_never_name_a_function",
+    "module": "GroundControl.Graph",
+    "path": "formal/GroundControl/Graph.lean",
+    "statement": ""
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "",
+  "status": "active",
+  "title": "A C attribute is never the name of a function",
+  "updated_at": "2026-12-31T10:05:55.584743Z"
+}
