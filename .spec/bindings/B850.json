@@ -6,13 +6,13 @@
   "id": "B850",
   "kind": "function",
   "language": "python",
-  "line_end": 143,
-  "line_start": 135,
+  "line_end": 148,
+  "line_start": 140,
   "path": "src/groundcontrol/native/library.py",
   "qualified_name": "groundcontrol.native.library.cosines",
   "signature_hash": "b0ab46e388ce9002671db34f4599de3792f7feef22ce31349661530fabf1f060",
   "source_hash": "026153d97d1ce097efbf8c7e683b041688d15e65ebe528e0c592913ebf972a42",
   "spec_id": "S083",
   "status": "resolved",
-  "updated_at": "2026-12-31T11:21:14.091713Z"
+  "updated_at": "2026-12-31T16:17:45.660065Z"
 }

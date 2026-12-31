@@ -281,6 +281,10 @@ class SpecificationService:
         }
 
     def get_node_detail(self, node_id: str) -> dict[str, Any] | None:
+        with self.repo.one_reading():
+            return self._node_detail(node_id)
+
+    def _node_detail(self, node_id: str) -> dict[str, Any] | None:
         node = self.repo.get_node(node_id)
         if node is None:
             return None

@@ -6,13 +6,13 @@
   "id": "B367",
   "kind": "method",
   "language": "python",
-  "line_end": 475,
-  "line_start": 306,
+  "line_end": 479,
+  "line_start": 310,
   "path": "src/groundcontrol/services/specifications.py",
   "qualified_name": "SpecificationService.update_node",
   "signature_hash": "066e38fcb5a29a4050aca133f42c1542b8155d0cc525ff751dddf77312db9843",
   "source_hash": "a3b60162a9a34c97fbba0d2adc7952910935089c8fe7db2e25994d84d2e9426d",
   "spec_id": "S060",
   "status": "resolved",
-  "updated_at": "2026-12-31T13:56:14.846212Z"
+  "updated_at": "2026-12-31T16:19:50.804215Z"
 }

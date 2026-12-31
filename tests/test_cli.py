@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+import subprocess
+import sys
 from pathlib import Path
 
 from typer.testing import CliRunner
@@ -104,3 +106,11 @@ def test_main_disables_click_windows_expand_args(monkeypatch) -> None:
     monkeypatch.setattr(cli_app_mod, "app", lambda **kwargs: captured.update(kwargs))
     cli_app_mod.main()
     assert captured == {"windows_expand_args": False}
+
+
+def test_starting_a_command_loads_no_network_client():
+    """Every command pays for what the CLI imports. These modules took a tenth of its start."""
+    slow = {"http.client", "urllib.request", "multiprocessing", "ssl", "nicegui"}
+    code = "import sys, groundcontrol.cli.app; print(*sys.modules)"
+    loaded = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True).stdout
+    assert not slow & set(loaded.split())

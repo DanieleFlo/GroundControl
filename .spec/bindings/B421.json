@@ -6,13 +6,13 @@
   "id": "B421",
   "kind": "method",
   "language": "python",
-  "line_end": 922,
-  "line_start": 872,
+  "line_end": 926,
+  "line_start": 876,
   "path": "src/groundcontrol/services/specifications.py",
   "qualified_name": "SpecificationService.remove_edge",
   "signature_hash": "675c43b451b17073bfe6a75e58a51b04dc3db9fa949cc09e447fea653f1252e9",
   "source_hash": "607e4f0f6e4227401fc427732ef032e19419a8559ed3292379798e2eff1dd0ad",
   "spec_id": "S069",
   "status": "resolved",
-  "updated_at": "2026-12-31T13:56:14.851058Z"
+  "updated_at": "2026-12-31T16:19:50.807890Z"
 }

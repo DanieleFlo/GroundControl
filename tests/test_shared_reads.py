@@ -18,10 +18,10 @@ from nicegui.testing import user_simulation
 from groundcontrol.dashboard import app as dash_app
 from groundcontrol.dashboard.layout import loading_page, reload_with
 from groundcontrol.dashboard.state import configure_context
-from groundcontrol.ir.models import NodeKind
+from groundcontrol.ir.models import LockEntry, NodeKind
 from groundcontrol.services import shared_reads
 from groundcontrol.services.audits import AuditReminderService
-from groundcontrol.services.binding import _source_text
+from groundcontrol.services.binding import _PythonAstResolver, _source_text
 from groundcontrol.services.engine import GroundControlEngine
 from groundcontrol.services.shared_reads import LiveCheck, SharedReports
 from groundcontrol.storage.file_state import RecordTexts
@@ -367,6 +367,44 @@ def test_a_report_reads_each_record_once_and_changes_none(engine, monkeypatch, n
         assert make(engine) == alone
         assert [record.model_dump() for records in lists for record in records] == before
         assert len(folders) == len(set(folders))
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [GroundControlEngine.bootstrap, GroundControlEngine.flow_feed, lambda engine: engine.get_node_detail("S001")],
+    ids=["brief of an agent", "flow table", "one specification"],
+)
+def test_an_answer_reads_each_record_once(engine, monkeypatch, answer):
+    engine.create_flow("Main", [{"id": "a", "label": "A", "kind": "process", "spec_ids": ["S001"]}], [], tracked_roots=["S001"])
+    folders = []
+    read = RecordTexts.read
+    monkeypatch.setattr(RecordTexts, "read", lambda texts, folder, how: folders.append(folder) or read(texts, folder, how))
+    assert answer(engine)
+    assert folders and len(folders) == len(set(folders))
+
+
+@pytest.mark.parametrize("report", ["audit", "diff_against_verified", "inspect"])
+def test_a_report_parses_each_source_file_once(engine, monkeypatch, report):
+    """The bindings alternate between two files, and the coverage needs the same symbols again."""
+    names = ("a", "b", "c")
+    for file in ("one", "two"):
+        source = "\n".join(f"def {name}():\n    return 1\n" for name in names)
+        (engine.project_root / "src" / f"{file}.py").write_text(source, encoding="utf-8")
+    for name in names:
+        for file in ("one", "two"):
+            engine.bindings.register_binding("S001", f"src/{file}.py", f"{file}.{name}")
+    lock = engine.get_lockfile()
+    lock.entries = {b.id: LockEntry(spec_id="S001", spec_hash="old", ast_hash="old") for b in engine.list_bindings()}
+    engine.repo.save_lockfile(lock)
+    parsed = []
+    discover = _PythonAstResolver.discover
+    monkeypatch.setattr(
+        _PythonAstResolver, "discover", lambda self, text, path: parsed.append(path) or discover(self, text, path)
+    )
+    result = getattr(GroundControlEngine(engine.project_root), report)()
+    assert {"src/one.py", "src/two.py"} <= set(parsed) and len(parsed) == len(set(parsed))
+    if report == "diff_against_verified":
+        assert [change["binding_id"] for change in result["changed_bindings"]] == sorted(lock.entries)
 
 
 def test_one_reading_ends_with_its_block_and_sees_its_own_writes(engine):

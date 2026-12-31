@@ -7,8 +7,6 @@ import os
 import subprocess
 import sys
 import time
-from multiprocessing import AuthenticationError
-from multiprocessing.connection import Client
 from pathlib import Path
 from typing import Any
 
@@ -54,6 +52,10 @@ def request(message: dict[str, Any]) -> dict[str, Any] | None:
     """Send one message and return the answer, or None when no process can answer."""
     if not is_running():
         return None
+    # Only here: every command loads this module, and few of them ask the model.
+    from multiprocessing import AuthenticationError
+    from multiprocessing.connection import Client
+
     try:
         target = json.loads(address_file().read_text(encoding="utf-8"))
         with Client(("127.0.0.1", target["port"]), authkey=bytes.fromhex(target["key"])) as link:

@@ -62,10 +62,15 @@ def library_name(system: str, machine: str) -> str:
     return hashlib.sha256(b"|".join(parts)).hexdigest()[:16] + ending
 
 
+def _machine() -> str:
+    """Name the processor. On Windows `platform` asks a system service for it, which takes longer than all the rest."""
+    return (sys.platform == "win32" and os.environ.get("PROCESSOR_ARCHITECTURE")) or platform.machine()
+
+
 def library_file() -> Path:
     """Return where a library compiled on this computer belongs."""
     cache = os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache"
-    return Path(cache) / "groundcontrol" / "native" / library_name(sys.platform, platform.machine())
+    return Path(cache) / "groundcontrol" / "native" / library_name(sys.platform, _machine())
 
 
 def shipped_file() -> Path:

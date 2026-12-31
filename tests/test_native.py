@@ -142,6 +142,15 @@ def test_the_library_is_used_only_when_it_fits(monkeypatch, tmp_path):
     assert library.load() is None
 
 
+@pytest.mark.skipif(sys.platform != "win32", reason="Only Windows answers slowly")
+def test_windows_is_not_asked_for_the_processor(monkeypatch):
+    name = library.library_file().name
+    monkeypatch.setattr(library.platform, "machine", lambda: pytest.fail("This asks a system service"))
+    assert library.library_file().name == name
+    monkeypatch.undo()
+    assert name == library.library_name(sys.platform, library.platform.machine())
+
+
 def test_the_command_says_why_nothing_was_built(monkeypatch, tmp_path):
     def build():
         result = CliRunner().invoke(app, ["native", "build"])
