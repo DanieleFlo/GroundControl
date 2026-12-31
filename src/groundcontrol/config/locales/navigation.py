@@ -6,6 +6,7 @@ NAV_GROUPS: list[tuple[str, list[tuple[str, str, str]]]] = [
         [
             ("Overview", "/", "dashboard"),
             ("Approvals & Notifications", "/approvals", "fact_check"),
+            ("Activity Log", "/activity", "history"),
         ],
     ),
     (

@@ -1,18 +1,18 @@
 {
-  "ast_hash": "c9f18b45cec5e3db6b951e03c09e555da34067699581b0becbbd7eae1a9fd9e2",
+  "ast_hash": "16a5ed8a1f9eb90d4c4a040763b12a1766eba931fa23879ddf54559333c78d60",
   "candidates": [],
   "coverage": "direct",
   "dependency_mode": "conservative",
   "id": "B495",
   "kind": "function",
   "language": "python",
-  "line_end": 127,
-  "line_start": 99,
+  "line_end": 144,
+  "line_start": 113,
   "path": "src/groundcontrol/dashboard/pages/settings_personal.py",
   "qualified_name": "groundcontrol.dashboard.pages.settings_personal.render_views",
   "signature_hash": "db464d9d05f717c645562f0350ae9575daf6c0ca771bd41eb0218a01f7dbf072",
-  "source_hash": "02e5e03841c72b71b65141dece189669bfa09e7f7ce606efd14e34f738941037",
+  "source_hash": "5bd7c3fd182720ab8f1558b569f9df9b70dc90c287b35f391c017c311e9002de",
   "spec_id": "S072",
   "status": "resolved",
-  "updated_at": "2026-12-30T11:38:42.857389Z"
+  "updated_at": "2026-12-31T14:35:11.043006Z"
 }

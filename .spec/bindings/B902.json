@@ -1,0 +1,18 @@
+{
+  "ast_hash": "6f914e6c6ea554af53addd648863d5468c7364d14e76c54b6bf1067db4813518",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B902",
+  "kind": "function",
+  "language": "python",
+  "line_end": 50,
+  "line_start": 38,
+  "path": "src/groundcontrol/dashboard/components/live_activity.py",
+  "qualified_name": "groundcontrol.dashboard.components.live_activity.render_activity_log",
+  "signature_hash": "4f3e0c0dafcd3a6d9c21a288056b2bcddb246a552a6c35b3c08d2c118e9bf3f7",
+  "source_hash": "b18c77501d2ecee99a3c6937cfdc0e2f8fc80298d1575d8131c73f7a1f98561e",
+  "spec_id": "S084",
+  "status": "resolved",
+  "updated_at": "2026-12-31T14:35:09.056663Z"
+}

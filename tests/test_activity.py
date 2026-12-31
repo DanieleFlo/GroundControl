@@ -22,6 +22,7 @@ from groundcontrol.cli.app import app
 from groundcontrol.config.activity import COMMAND_TYPES, EVENT_LOOKS, EventGroup, EventType
 from groundcontrol.dashboard import app as dash_app
 from groundcontrol.dashboard.assets.loader import load_stylesheet
+from groundcontrol.dashboard.components import live_activity
 from groundcontrol.dashboard.state import configure_context
 from groundcontrol.ir.models import (
     ApprovalRequest,
@@ -398,56 +399,117 @@ def test_activity_changes_nothing_that_a_report_depends_on(engine) -> None:
     assert second.token == first.token and second.activity != first.activity
 
 
-def test_the_box_gets_new_events_from_the_shared_check(engine, monkeypatch) -> None:
-    from groundcontrol.dashboard.pages import overview_activity
+class _Browser:
+    """Stand in for the list in the browser: send its events and keep what it receives."""
 
-    sent: list[tuple[str, str, dict | None]] = []
+    def __init__(self, user, sent: list) -> None:
+        self.user, self.sent = user, sent
+        self.box = next(iter(user.find(live_activity._LiveActivity).elements))
+
+    async def emit(self, name: str, **args) -> None:
+        [listener] = [item for item in self.box._event_listeners.values() if item.type == name]
+        self.sent.clear()
+        with self.user.client:
+            answer = listener.handler(SimpleNamespace(args=args))
+            if answer is not None:
+                await answer
+
+
+def _browse(engine, monkeypatch, path: str, scenario) -> None:
+    sent: list[tuple] = []
     monkeypatch.setattr(
-        overview_activity._LiveActivity, "run_method", lambda self, *args: sent.append(args), raising=False
+        live_activity._LiveActivity, "run_method", lambda self, *args: sent.append(args), raising=False
     )
 
-    async def scenario() -> None:
+    async def run() -> None:
         async with user_simulation() as user:
             configure_context(engine.project_root, read_only=True)
             dash_app.register_all_pages(force=True)
-            await user.open("/")
-            box = next(iter(user.find(overview_activity._LiveActivity).elements))
-            [listener] = [item for item in box._event_listeners.values() if item.type == "load"]
+            await user.open(path)
+            await scenario(user, _Browser(user, sent), sent)
 
-            async def load(**choice) -> None:
-                sent.clear()
-                with user.client:
-                    await listener.handler(SimpleNamespace(args=choice))
+    asyncio.run(run())
 
-            await load(group="")
-            assert sent[0][:2] == ("replace", "") and sent[0][2]["events"]
-            last = sent[0][2]["events"][0]
-            await load(group="", before=[last["at"], last["id"]])
-            assert sent[0][0] == "append" and last not in sent[0][2]["events"]
 
-            await asyncio.to_thread(_cli, engine, "status")
-            sent.clear()
-            await tick(user)
-            assert sent[0][0] == "arrived" and sent[0][2]["events"][0]["title"] == "spec status"
+def test_the_box_gets_new_events_from_the_shared_check(engine, monkeypatch) -> None:
+    async def scenario(user, browser, sent) -> None:
+        await browser.emit("load", filter="")
+        assert sent[0][:2] == ("replace", "") and sent[0][2]["events"]
+        last = sent[0][2]["events"][0]
+        await browser.emit("load", filter="", before=[last["at"], last["id"]])
+        assert sent[0][0] == "append" and last not in sent[0][2]["events"]
 
-            # A running command is looked at again, because a killed one never says that it is over.
-            sent.clear()
-            await tick(user, only="look_for_interrupted")
-            assert not sent
-            await asyncio.to_thread(
-                engine.activity.save_event, Event(EventType.command, "", "spec run"), source="cli", state="running"
-            )
-            await tick(user)
-            sent.clear()
-            await tick(user, only="look_for_interrupted")
-            assert sent[0][0] == "arrived"
+        await asyncio.to_thread(_cli, engine, "status")
+        sent.clear()
+        await tick(user)
+        assert sent[0][0] == "arrived" and sent[0][2]["events"][0]["title"] == "spec status"
 
-            sent.clear()
-            with user.client:
-                await listener.handler(SimpleNamespace(args={"group": "Unknown"}))
-            assert not sent
+        # A running command is looked at again, because a killed one never says that it is over.
+        sent.clear()
+        await tick(user, only="look_for_interrupted")
+        assert not sent
+        await asyncio.to_thread(
+            engine.activity.save_event, Event(EventType.command, "", "spec run"), source="cli", state="running"
+        )
+        await tick(user)
+        sent.clear()
+        await tick(user, only="look_for_interrupted")
+        assert sent[0][0] == "arrived"
 
-    asyncio.run(scenario())
+        await browser.emit("load", filter="Unknown")
+        assert not sent
+        await browser.emit("load", filter="Git")
+        assert sent[0][:2] == ("replace", "Git")
+
+    _browse(engine, monkeypatch, "/", scenario)
+
+
+def test_the_log_page_stores_the_choice_and_finds_it_again(engine, monkeypatch) -> None:
+    assert _cli(engine, "status").exit_code == 0
+
+    async def choose(user, browser, sent) -> None:
+        assert browser.box.props["stored"] == []
+        assert set(browser.box.props["looks"]) == set(EventType)
+        await browser.emit("choose", hidden=["read", "docs", "unknown"])
+        assert engine.get_ui_preferences().activity_hidden_types == ["docs", "read"]
+        await browser.emit("load", filter="docs,read")
+        assert sent[0][:2] == ("replace", "docs,read") and sent[0][2]["events"]
+        assert not {event["type"] for event in sent[0][2]["events"]} & {"docs", "read"}
+        await asyncio.to_thread(_cli, engine, "status")
+        sent.clear()
+        await tick(user)
+        assert sent[0][:2] == ("arrived", "docs,read")
+        assert "read" not in {event["type"] for event in sent[0][2]["events"]}
+
+    async def find_again(_user, browser, _sent) -> None:
+        assert browser.box.props["stored"] == ["docs", "read"]
+
+    async def fail_to_store(user, browser, sent) -> None:
+        monkeypatch.setattr(
+            GroundControlEngine, "update_ui_preferences", lambda *_, **__: (_ for _ in ()).throw(OSError("disk full"))
+        )
+        await browser.emit("choose", hidden=[])
+        assert sent == [("restore", ["docs", "read"])]
+        assert user.notify.messages[-1] == "Not saved: disk full"
+
+    async def overview_is_unchanged(_user, browser, sent) -> None:
+        assert "stored" not in browser.box.props
+        await browser.emit("load", filter="")
+        assert "read" in {event["type"] for event in sent[0][2]["events"]}
+
+    # Each visit starts the dashboard again, as a restart does.
+    _browse(engine, monkeypatch, "/activity", choose)
+    _browse(engine, monkeypatch, "/activity", find_again)
+    _browse(engine, monkeypatch, "/", overview_is_unchanged)
+    _browse(engine, monkeypatch, "/activity", fail_to_store)
+
+
+def test_the_feed_leaves_out_the_hidden_types(engine) -> None:
+    _clear(engine)
+    engine.activity.add(Event(EventType.project, "", "One"))
+    engine.activity.add(Event(EventType.docs, "", "Two"))
+    assert [event["title"] for event in _events(engine, hidden=["project", "gone"])] == ["Two"]
+    assert _events(engine, hidden=list(EventType)) == []
 
 
 def test_the_wiki_log_and_the_feed_tell_the_same_operation(engine) -> None:

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import sqlite3
+from collections.abc import Collection
 from datetime import timedelta
 from pathlib import Path
 from typing import Any
@@ -55,9 +56,15 @@ class ActivityFeed:
             stored = ""
         return f"{stored}|{self._git.marker()}"
 
-    def page(self, *, group: str = "", before: tuple[str, str] | None = None) -> dict[str, Any]:
+    def page(
+        self, *, group: str = "", hidden: Collection[str] = (), before: tuple[str, str] | None = None
+    ) -> dict[str, Any]:
         """Return the newest events, or those older than the last one that a page shows."""
-        kinds = [kind for kind, look in EVENT_LOOKS.items() if not group or look.group == EventGroup(group)]
+        kinds = [
+            kind
+            for kind, look in EVENT_LOOKS.items()
+            if (not group or look.group == EventGroup(group)) and kind not in hidden
+        ]
         found = self._stored(kinds, before[0] if before else "")
         if EventType.git in kinds:
             oldest = now(ago=timedelta(days=KEPT_DAYS))

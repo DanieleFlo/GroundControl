@@ -189,6 +189,8 @@ The **Live Activity** box of the Overview, beside **Project Flows**, lists what 
 - While you read older events, or after **Pause**, new ones wait behind a button and the list does not move.
 - A command that takes more than a second appears as **Running**. If its process is stopped, it becomes **Interrupted** after about half a minute.
 
+The arrow beside the title, or **Activity Log** in the menu, opens the same list on a page of its own. The menu at its top has one checkbox for each type of event, and **All types** checks or unchecks all of them. Your choice is saved at once on this computer and is still there the next time you start the dashboard. It does not change the box of the Overview. You also find it under **Settings → Default views**.
+
 The last 5000 events of the last 30 days are kept in the local, ignored `.spec/activity/` directory. An event holds IDs, titles, the command and its first argument, which for a search is the text that you searched. It never holds file contents, Todo notes or the author of a commit. Git events are read from Git's own local logs and are not copied.
 
 ## From a flow to the code

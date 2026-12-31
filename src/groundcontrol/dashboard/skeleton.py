@@ -7,6 +7,7 @@ from groundcontrol.config.locales.settings import SETTINGS_PAGES
 # Route key, heading and ordered content regions. Detail routes share their parent layout.
 _LAYOUTS = {
     "/": ("Project Overview", "overview-kpis pair tasks chart"),
+    "/activity": ("Activity Log", "activity"),
     "/approvals": ("Approvals & Notifications", "approval"),
     "/specs": ("Specifications Explorer", "filters specification"),
     "/flows": ("Project Flows", "flow-table flow-strip diagram"),

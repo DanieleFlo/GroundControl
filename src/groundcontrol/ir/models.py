@@ -533,6 +533,8 @@ class UiPreferences(BaseModel):
     search_mode: Literal["hybrid", "semantic", "lexical"] = ui_defaults.SEARCH_MODE
     report_view: str = ui_defaults.REPORT_VIEW
     report_format: Literal["markdown", "html", "mermaid", "dot"] = ui_defaults.REPORT_FORMAT
+    # Event types that the user unchecked. Unknown names are harmless, and new types are shown.
+    activity_hidden_types: list[str] = Field(default_factory=list)
     todo_prompt_create: str = ui_defaults.TODO_PROMPT_CREATE
     todo_prompt_modify: str = ui_defaults.TODO_PROMPT_MODIFY
     todo_prompt_implement: str = ui_defaults.TODO_PROMPT_IMPLEMENT

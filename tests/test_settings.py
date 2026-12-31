@@ -290,9 +290,12 @@ def test_choices_are_confirmed_followed_and_restored(engine, monkeypatch):
         assert user.notify.messages == ["Saved"]
         await tick(user)
         await user.should_see("Before")
+        await _set(user, "Left out", ["read"])
+        assert engine.get_ui_preferences().activity_hidden_types == ["read"]
         # Another tab chooses, and an old file holds a choice that no longer exists.
-        engine.update_ui_preferences(diff_mode="raw", search_mode="lexical")
+        engine.update_ui_preferences(diff_mode="raw", search_mode="lexical", activity_hidden_types=["git", "gone"])
         await tick(user)
+        assert _named(user, "Left out").value == ["git"]
         assert _named(user, "Show edits").value == "unified"
         await user.should_not_see("Search by meaning is not available")
         assert engine.get_ui_preferences().diff_mode == "unified"

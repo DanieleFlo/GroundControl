@@ -30,7 +30,7 @@ inductive Page where
 
 inductive Setting where
   | darkMode
-  | diffMode | diffShowUnchanged | searchMode | reportView | reportFormat
+  | diffMode | diffShowUnchanged | searchMode | reportView | reportFormat | activityHiddenTypes
   | todoPromptCreate | todoPromptModify | todoPromptImplement
   | flowPromptSync | flowPromptCreate | flowPromptModify
   | projectName | description | docsDir | formalDir | manageAgentsMd | schemaVersion
@@ -44,7 +44,8 @@ inductive Setting where
 /-- The settings that a page shows, in reading order. -/
 def Page.settings : Page → List Setting
   | .appearance => [.darkMode]
-  | .views => [.diffMode, .diffShowUnchanged, .searchMode, .reportView, .reportFormat]
+  | .views => [.diffMode, .diffShowUnchanged, .searchMode, .reportView, .reportFormat,
+               .activityHiddenTypes]
   | .prompts => [.todoPromptCreate, .todoPromptModify, .todoPromptImplement,
                  .flowPromptSync, .flowPromptCreate, .flowPromptModify]
   | .general => [.projectName, .description, .docsDir, .formalDir, .manageAgentsMd, .schemaVersion]
@@ -62,7 +63,8 @@ def Page.personal : Page → Bool
 /-- The page on which the user finds a setting. -/
 def Setting.page : Setting → Page
   | .darkMode => .appearance
-  | .diffMode | .diffShowUnchanged | .searchMode | .reportView | .reportFormat => .views
+  | .diffMode | .diffShowUnchanged | .searchMode | .reportView | .reportFormat
+  | .activityHiddenTypes => .views
   | .todoPromptCreate | .todoPromptModify | .todoPromptImplement => .prompts
   | .flowPromptSync | .flowPromptCreate | .flowPromptModify => .prompts
   | .projectName | .description | .docsDir | .formalDir | .manageAgentsMd | .schemaVersion => .general

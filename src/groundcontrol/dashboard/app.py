@@ -10,6 +10,7 @@ from nicegui import app as nicegui_app
 from nicegui import ui
 
 from groundcontrol.dashboard.assets.loader import LOGO_FILE, LOGO_URL
+from groundcontrol.dashboard.pages.activity import register_activity_page
 from groundcontrol.dashboard.pages.approvals import register_approvals_pages
 from groundcontrol.dashboard.pages.audits import register_audits_pages
 from groundcontrol.dashboard.pages.bindings import register_bindings_pages
@@ -39,6 +40,7 @@ def register_all_pages(*, force: bool = False) -> None:
         return
     nicegui_app.add_static_file(local_file=LOGO_FILE, url_path=LOGO_URL)
     register_overview_page()
+    register_activity_page()
     register_approvals_pages()
     register_specifications_pages()
     register_flows_pages()

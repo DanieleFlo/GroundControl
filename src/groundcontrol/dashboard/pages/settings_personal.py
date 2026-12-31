@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from nicegui import ui
 
+from groundcontrol.config.activity import EVENT_LOOKS
 from groundcontrol.config.locales import preferences as labels
 from groundcontrol.dashboard.components.approval_changes import render_item
 from groundcontrol.dashboard.components.setting_rows import (
@@ -25,6 +26,9 @@ _EXAMPLE = ReviewItem(
     "The system SHALL write amounts with two decimals.",
     "The system SHALL write amounts with three decimals.",
 )
+_EVENT_TYPES = {kind.value: look.label for kind, look in EVENT_LOOKS.items()}
+# Preferences that hold several of their options.
+_LISTS = ("activity_hidden_types",)
 # Page, address, and its choices as (preference, name, effect, options). A switch has no options.
 _VIEWS = (
     (
@@ -47,6 +51,11 @@ _VIEWS = (
             ("report_view", "Report", "Selected when you open the reports.", labels.REPORT_VIEWS),
             ("report_format", "Format", "How the report is written.", labels.REPORT_FORMATS),
         ),
+    ),
+    (
+        "Activity Log",
+        "/activity",
+        (("activity_hidden_types", "Left out", "The types of event that the page does not show.", _EVENT_TYPES),),
     ),
 )
 
@@ -91,8 +100,13 @@ def _choice(name: str, title: str, hint: str, options: dict[str, str] | None) ->
                 control = ui.switch(on_change=store).props(f'dense aria-label="{title}"')
         else:
             with ui.element("div").classes("gc-setting-field"):
-                control = ui.select(options, value=next(iter(options)), on_change=store)
+                several = name in _LISTS
+                control = ui.select(
+                    options, value=[] if several else next(iter(options)), on_change=store, multiple=several
+                )
                 control.props(f'outlined dense aria-label="{title}"').classes("w-full")
+                if several:
+                    control.props("use-chips")
     return control
 
 
@@ -116,8 +130,11 @@ def render_views() -> None:
         for name, control in controls.items():
             value = getattr(preferences, name)
             # Earlier versions stored choices that no longer exist.
-            known = isinstance(control, ui.switch) or value in control.options
-            control.set_value(value if known else next(iter(control.options)))
+            if name in _LISTS:
+                value = [item for item in value if item in control.options]
+            elif not isinstance(control, ui.switch) and value not in control.options:
+                value = next(iter(control.options))
+            control.set_value(value)
         example.clear()
         with example:
             render_item(_EXAMPLE, controls["diff_mode"].value)

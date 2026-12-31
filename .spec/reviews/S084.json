@@ -5,7 +5,7 @@
       "earlier_verdict": null,
       "neighbor_hash": "e2ada8fb17e0402adc7ae2f4de3cb7a2eb40b8cdba078c2bbaca2b7fab1bc569",
       "neighbor_id": "S007",
-      "note": "Live Activity is a panel of the Overview page that S007 describes, with bounded height, read-only mode and live updates.",
+      "note": "The Activity Log is one more dashboard page: bounded list, skeleton, menu entry, usable in read-only mode and updated live, as S007 asks.",
       "verdict": "depends"
     },
     {
@@ -13,7 +13,7 @@
       "earlier_verdict": null,
       "neighbor_hash": "a8c4ac715f7936404869e9cc0e90c22befe969cbcf452afa021983e3cf90d863",
       "neighbor_id": "S054",
-      "note": "S054 REQ-07 now puts the flows table in one row with Live Activity. S054 owns the table, S084 the list of events.",
+      "note": "S054 REQ-07 places the flows table beside the box of Overview, which stays as it is. The new page shows no flows.",
       "verdict": "depends"
     },
     {
@@ -21,7 +21,7 @@
       "earlier_verdict": null,
       "neighbor_hash": "97a2bac1413454fd482c3d19f770d39fc98308061614c6645a94caabb513a0ab",
       "neighbor_id": "S005",
-      "note": "S005 decides when a request exists and when it is applied. S084 only shows it and uses the approval ID.",
+      "note": "S005 decides when a request exists and when it is applied. S084 only shows it and uses the approval ID, on both pages.",
       "verdict": "depends"
     },
     {
@@ -29,7 +29,7 @@
       "earlier_verdict": null,
       "neighbor_hash": "40f298138a32790f11e1e992f877855820300f0716c61aa9e71f2a656891720d",
       "neighbor_id": "S033",
-      "note": "S084 uses the shared check of S033 R05 with a marker of its own, so the reuse of reports in R03 stays as it is.",
+      "note": "The new page uses the same shared check of S033 R05 and the same marker, so no report is computed again.",
       "verdict": "depends"
     },
     {
@@ -37,7 +37,7 @@
       "earlier_verdict": null,
       "neighbor_hash": "370b9816df06a4b24ececb4950bc6729764b9f58dc0f2e006388d8b579a28681",
       "neighbor_id": "S008",
-      "note": "S008 REQ-06 records each command once when it ends, for the wiki summary. S084 adds the events shown to the user, in the same local store.",
+      "note": "S008 REQ-06 records each command once when it ends. The new page reads the same local store and records nothing more.",
       "verdict": "depends"
     },
     {
@@ -53,7 +53,7 @@
       "earlier_verdict": null,
       "neighbor_hash": "7351c1a2b89ad8425b5517b3ea1f705c9a8512e8c654709c0ab9a8b181ec3c52",
       "neighbor_id": "S011",
-      "note": "S011 forbids the text of queries in docs/log.md, which is shared. S084 keeps its events in a local ignored store and writes nothing to the wiki log.",
+      "note": "S011 is about docs/log.md, the log of the wiki. The Activity Log page shows the local events and writes nothing to the wiki log.",
       "verdict": "distinct"
     },
     {
@@ -61,7 +61,7 @@
       "earlier_verdict": null,
       "neighbor_hash": "c78336754526c9335a5fef15ac930478b32c9084593eb2fa07760f7cb5108921",
       "neighbor_id": "S061",
-      "note": "S061 owns reminders and their ledger of verified changes. S084 shows an event when a reminder changes, and counts nothing for audits.",
+      "note": "S061 owns reminders and their ledger. S084 shows an event when a reminder changes and counts nothing for audits.",
       "verdict": "distinct"
     },
     {
@@ -69,8 +69,8 @@
       "earlier_verdict": null,
       "neighbor_hash": "23b4f6ee0ae8553daa05f6acd24c2d1a65968292fa02a584893864a881b82b00",
       "neighbor_id": "S072",
-      "note": "S072 covers settings pages. The feed adds no setting.",
-      "verdict": "distinct"
+      "note": "The stored choice of types is a new personal preference, so by S072 R04 it also gets its row on Default views, stored and confirmed as R07 asks. No text of S072 changes.",
+      "verdict": "depends"
     },
     {
       "earlier_note": "",
@@ -85,7 +85,15 @@
       "earlier_verdict": null,
       "neighbor_hash": "4d0195ddc77c4859aeb537edb44fce688949afdf3a84dd4309907e2d084b0932",
       "neighbor_id": "S085",
-      "note": "S085 is the panel from a flow to the code on the flows page. S084 is the event list on the Overview.",
+      "note": "S085 is the panel from a flow to the code on the flows page. S084 is the list of events.",
+      "verdict": "distinct"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "21fcc4b785e71a7f73e86c38cdb8423668a97358bcd51c8d2774e1ccc7afc4b5",
+      "neighbor_id": "S076",
+      "note": "S076 says which files need a link to a specification. S084 only shows an event when such a link changes.",
       "verdict": "distinct"
     }
   ],
@@ -98,7 +106,7 @@
   "id": "S084",
   "instruction": "",
   "schema_version": 1,
-  "spec_hash": "c5dffe3eb9535bafaff60dec6f986c0b3beddbe66a4b166d4d4af5f34f2f3355",
+  "spec_hash": "2bf9b9cb0a1b7324e5b73f50ce0fd46940dd55ba85bddf1bec97aafad0b4d2b1",
   "text": null,
-  "updated_at": "2026-12-31T12:09:34.678088Z"
+  "updated_at": "2026-12-31T14:31:00.790484Z"
 }

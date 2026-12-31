@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from contextlib import contextmanager
 from pathlib import Path
 from urllib.request import urlopen
 
@@ -51,6 +52,28 @@ def seed(project):
     engine.repo.save_run(RunRecord(id="R001", ok=True, snapshot="a", test_summary={"passed": 12}))
     engine.repo.save_run(RunRecord(id="R002", ok=False, snapshot="a", checks={"lean_build": "failed"}))
     return engine
+
+
+@contextmanager
+def dashboard(directory):
+    """Run the dashboard in a process of its own and give its address."""
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        port = sock.getsockname()[1]
+    base = f"http://127.0.0.1:{port}"
+    code = f"from groundcontrol.dashboard.app import run_dashboard; run_dashboard(project_root='.',port={port},show=False)"
+    server = subprocess.Popen([str(PYTHON), "-c", code], cwd=directory)
+    try:
+        for _ in range(200):
+            try:
+                with urlopen(base + "/", timeout=1):
+                    break
+            except OSError:
+                time.sleep(0.1)
+        yield base
+    finally:
+        server.terminate()
+        server.wait(timeout=10)
 
 
 def rows(page):
@@ -148,39 +171,23 @@ def a_long_command_is_shown_and_then_interrupted(page, engine):
 
 def main():
     shots = Path(sys.argv[1]) if len(sys.argv) > 1 else None
-    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as directory, socket.socket() as sock:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as directory:
         engine = seed(Path(directory))
-        sock.bind(("127.0.0.1", 0))
-        port = sock.getsockname()[1]
-        sock.close()
-        base = f"http://127.0.0.1:{port}"
-        code = f"from groundcontrol.dashboard.app import run_dashboard; run_dashboard(project_root='.',port={port},show=False)"
-        server = subprocess.Popen([str(PYTHON), "-c", code], cwd=directory)
-        try:
-            for _ in range(200):
-                try:
-                    with urlopen(base + "/", timeout=1):
-                        break
-                except OSError:
-                    time.sleep(0.1)
-            with sync_playwright() as pw:
-                browser = pw.chromium.launch(channel="chrome", headless=True)
-                page = browser.new_page(viewport={"width": 1440, "height": 1000})
-                page.set_default_timeout(6000)
-                errors = []
-                page.on("pageerror", lambda exc: errors.append(str(exc)))
-                themes_and_sizes(page, base, engine, shots)
-                page.set_viewport_size({"width": 1440, "height": 1000})
-                changes_are_told_apart(page, base)
-                commands_appear_while_the_page_is_open(page, engine)
-                reading_older_events_is_not_disturbed(page, engine)
-                pause_and_filters(page, base, engine)
-                a_long_command_is_shown_and_then_interrupted(page, engine)
-                assert not errors, errors
-                browser.close()
-        finally:
-            server.terminate()
-            server.wait(timeout=10)
+        with dashboard(directory) as base, sync_playwright() as pw:
+            browser = pw.chromium.launch(channel="chrome", headless=True)
+            page = browser.new_page(viewport={"width": 1440, "height": 1000})
+            page.set_default_timeout(6000)
+            errors = []
+            page.on("pageerror", lambda exc: errors.append(str(exc)))
+            themes_and_sizes(page, base, engine, shots)
+            page.set_viewport_size({"width": 1440, "height": 1000})
+            changes_are_told_apart(page, base)
+            commands_appear_while_the_page_is_open(page, engine)
+            reading_older_events_is_not_disturbed(page, engine)
+            pause_and_filters(page, base, engine)
+            a_long_command_is_shown_and_then_interrupted(page, engine)
+            assert not errors, errors
+            browser.close()
     print("Live Activity checks passed")
 
 

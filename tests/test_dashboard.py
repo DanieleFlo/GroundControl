@@ -270,6 +270,7 @@ def test_skeletons_match_route_before_handshake(tmp_path: Path) -> None:
             dash_app.register_all_pages(force=True)
             layouts = {
                 "/": ["gc-overview-kpis", "gc-overview-pair", "gc-placeholder-activity", "gc-placeholder-tasks", "gc-placeholder-chart"],
+                "/activity": ["gc-placeholder-activity"],
                 "/settings/appearance": ["gc-placeholder-records"],
                 "/settings/verification": ["gc-placeholder-records"],
                 "/complexity": ["gc-placeholder-records"],
@@ -325,6 +326,7 @@ def test_dashboard_empty_project_and_read_only_pages(tmp_path: Path) -> None:
 
             for route in (
                 "/",
+                "/activity",
                 "/approvals",
                 "/specs",
                 "/specs/MISSING",

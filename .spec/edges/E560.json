@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-31T14:31:23.209534Z",
+  "id": "E560",
+  "origin": "declared",
+  "reason": "The stored choice of types is a new personal preference, so by S072 R04 it also gets its row on Default views, stored and confirmed as R07 asks. No text of S072 changes.",
+  "revision": 1,
+  "source": "S084",
+  "target": "S072",
+  "type": "depends_on"
+}

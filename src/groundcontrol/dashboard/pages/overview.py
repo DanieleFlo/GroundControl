@@ -6,6 +6,7 @@ from nicegui import ui
 
 from groundcontrol.config.conventions import ActionKind
 from groundcontrol.dashboard.actions import action_button
+from groundcontrol.dashboard.components.live_activity import render_activity_box
 from groundcontrol.dashboard.layout import (
     app_shell,
     loaded_data,
@@ -14,7 +15,6 @@ from groundcontrol.dashboard.layout import (
     reload_with,
     status_badge,
 )
-from groundcontrol.dashboard.pages.overview_activity import render_live_activity
 from groundcontrol.dashboard.pages.overview_flows import render_flows_overview
 from groundcontrol.dashboard.pages.overview_history import render_verification_history
 from groundcontrol.dashboard.pages.overview_todos import render_todo_feed
@@ -49,7 +49,7 @@ def register_overview_page() -> None:
 
             with ui.element("div").classes("gc-overview-pair"):
                 render_flows_overview(live)
-                render_live_activity(live)
+                render_activity_box(live)
 
             render_todo_feed(live)
 

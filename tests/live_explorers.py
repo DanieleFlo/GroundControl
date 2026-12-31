@@ -131,7 +131,11 @@ def consistent_previews(page, base, project):
         engine.update_ui_preferences(dark_mode=dark)
         page.set_viewport_size({"width": 430 if dark else 1560, "height": 870 if dark else 970})
         page.goto(base + "/")
-        expect(page.locator(".gc-preview-link")).to_have_count(len(headings), timeout=30000)
+        # Live Activity draws its own heading, and its page has another name.
+        expect(page.locator(".gc-preview-link")).to_have_count(len(headings) + 1, timeout=30000)
+        log = page.get_by_role("link", name="Open Activity Log", exact=True)
+        expect(log).to_have_attribute("href", "/activity")
+        assert log.evaluate("el => el.getBoundingClientRect().width") >= 32
         for title, route in headings.items():
             link = page.get_by_role("link", name=f"Open {title}", exact=True)
             expect(link).to_have_attribute("href", route)

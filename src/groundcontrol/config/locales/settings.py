@@ -300,7 +300,8 @@ SETTINGS_GROUPS: tuple[tuple[str, str, tuple[SettingsPage, ...]], ...] = (
                 "views", "Default views", "/settings/views", "tune",
                 "How other pages look when you open them. You can still change the view on each page; "
                 "the last choice is kept here.",
-                ("diff_mode", "diff_show_unchanged", "search_mode", "report_view", "report_format"),
+                ("diff_mode", "diff_show_unchanged", "search_mode", "report_view", "report_format",
+                 "activity_hidden_types"),
             ),
             SettingsPage(
                 "prompts", "Agent prompts", "/settings/prompts", "smart_toy",

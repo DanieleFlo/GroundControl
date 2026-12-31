@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-31T14:31:23.900156Z",
+  "id": "E561",
+  "origin": "declared",
+  "reason": "The choice of the types shown on the Activity Log page is a personal preference stored as S021 asks.",
+  "revision": 1,
+  "source": "S084",
+  "target": "S021",
+  "type": "depends_on"
+}

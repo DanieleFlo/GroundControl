@@ -6,13 +6,13 @@
   "id": "B890",
   "kind": "values",
   "language": "python",
-  "line_end": 16,
-  "line_start": 15,
+  "line_end": 17,
+  "line_start": 16,
   "path": "src/groundcontrol/services/activity_feed.py",
   "qualified_name": "groundcontrol.services.activity_feed:values",
   "signature_hash": "520afd952940e81be2d124d99b8ef49d5cfc2e0bb8306f860e09c4d8b1e834e3",
   "source_hash": "ee94b17c6194ace4dc6579ead59ccd40a200023d47c3f4d480dd32cf56944289",
   "spec_id": "S084",
   "status": "resolved",
-  "updated_at": "2026-12-31T11:56:18.437629Z"
+  "updated_at": "2026-12-31T14:35:11.195597Z"
 }

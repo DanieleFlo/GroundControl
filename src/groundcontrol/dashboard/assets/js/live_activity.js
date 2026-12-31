@@ -1,4 +1,4 @@
-/* Live Activity on Overview: what happens in the project, newest first (S084). */
+/* Live Activity on Overview and the Activity Log page: what happens in the project, newest first (S084). */
 import { ActionButton } from "action_button";
 import { nearEnd } from "near_end";
 
@@ -11,18 +11,32 @@ export default {
   props: {
     /* Label, icon, tone and group of each type. */
     looks: { type: Object, required: true },
-    groups: { type: Array, required: true },
+    /* The buttons of Overview: one filter for each group of types. */
+    groups: { type: Array, default: () => [] },
+    /* The types that the user left out. Only the Activity Log page has them, and a menu to change them. */
+    stored: { type: Array, default: null },
   },
-  template: `<section class="gc-activity" aria-label="Live Activity">
+  template: `<section class="gc-activity" :aria-label="stored ? 'Activity Log' : 'Live Activity'">
     <div class="gc-activity-bar">
-      <span class="gc-activity-heading">Live Activity</span>
+      <span v-if="!stored" class="gc-activity-heading">Live Activity
+        <a class="gc-preview-link" href="/activity" aria-label="Open Activity Log" title="Open Activity Log"
+          ><span class="material-icons" aria-hidden="true">arrow_forward</span></a></span>
+      <details v-else ref="menu" class="gc-activity-menu" @keydown.esc="closeMenu" @focusout="leaveMenu">
+        <summary><span class="material-icons" aria-hidden="true">filter_list</span><span class="sr-only">Show </span>{{menuLabel}}<span class="material-icons gc-activity-arrow" aria-hidden="true">expand_more</span></summary>
+        <div class="gc-activity-choices" role="group" aria-label="Types of event to show">
+          <label class="gc-activity-all"><input type="checkbox" :checked="!hidden.length"
+            :indeterminate="hidden.length > 0 && hidden.length < types.length" @change="hide($event.target.checked ? [] : types)">All types</label>
+          <label v-for="type in types" :key="type" :class="'gc-activity-' + looks[type].tone"><input type="checkbox"
+            :checked="!hidden.includes(type)" @change="toggle(type)"><span class="material-icons" aria-hidden="true">{{looks[type].icon}}</span>{{looks[type].label}}</label>
+        </div>
+      </details>
       <span class="gc-activity-status" :class="{'gc-activity-paused': paused}">
         <span class="material-icons" aria-hidden="true">{{paused ? "pause" : "sensors"}}</span>{{paused ? "Paused" : "Live"}}
       </span>
       <action-button :kind="paused ? 'resume' : 'pause'" @click="togglePause"/>
     </div>
-    <div class="gc-activity-filters" role="group" aria-label="Show">
-      <button v-for="name in ['', ...groups]" :key="name" type="button" class="gc-activity-filter" :aria-pressed="group === name"
+    <div v-if="!stored" class="gc-activity-filters" role="group" aria-label="Show">
+      <button v-for="name in ['', ...groups]" :key="name" type="button" class="gc-activity-filter" :aria-pressed="filter === name"
         @click="choose(name)">{{name || "All"}}</button>
     </div>
     <div class="gc-activity-pane">
@@ -32,7 +46,7 @@ export default {
         <p v-if="failed" role="alert" class="gc-activity-note">Could not load the activity.
           <action-button kind="retry" @click="retry"/></p>
         <p v-else-if="loading && !events.length" role="status" class="gc-activity-note">Loading…</p>
-        <p v-else-if="!events.length" class="gc-activity-note">{{group ? "No events of this type yet." : "Nothing has happened yet."}}</p>
+        <p v-else-if="!events.length" class="gc-activity-note">{{emptyText}}</p>
         <ol>
           <li v-for="row in rows" :key="row.key" :class="['gc-activity-row', 'gc-activity-' + looks[row.type].tone]">
             <time :datetime="row.at" :title="fullTime(row.at)">{{shortTime(row.at)}}</time>
@@ -52,9 +66,23 @@ export default {
   </section>`,
   data() {
     /* `waiting` holds what arrived while the user was reading or had paused. */
-    return { events: [], waiting: [], more: false, unread: false, paused: false, group: "", loading: true, failed: false };
+    // `filter` is the name of a group on Overview, and the types left out on the Activity Log page.
+    const hidden = (this.stored || []).filter((type) => this.looks[type]);
+    return { events: [], waiting: [], more: false, unread: false, paused: false, hidden, filter: hidden.join(), loading: true, failed: false };
   },
   computed: {
+    types() {
+      return Object.keys(this.looks);
+    },
+    menuLabel() {
+      const shown = this.types.length - this.hidden.length;
+      return this.hidden.length ? `${shown} of ${this.types.length} types` : "All types";
+    },
+    emptyText() {
+      if (this.stored && this.hidden.length === this.types.length) return "No type is checked. Choose what to show in the menu above.";
+      if (!this.filter) return "Nothing has happened yet.";
+      return this.stored ? "No events of the checked types yet." : "No events of this type yet.";
+    },
     newLabel() {
       return `${this.waiting.length}${this.unread ? "+" : ""} new ${this.waiting.length === 1 ? "event" : "events"}`;
     },
@@ -70,7 +98,11 @@ export default {
     },
   },
   mounted() {
-    this.$emit("load", { group: "" });
+    this.$emit("load", { filter: this.filter });
+    document.addEventListener("pointerdown", this.leaveMenuByPointer);
+  },
+  unmounted() {
+    document.removeEventListener("pointerdown", this.leaveMenuByPointer);
   },
   methods: {
     label(row) {
@@ -93,12 +125,35 @@ export default {
     fullTime(at) {
       return new Date(at).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "medium" });
     },
-    choose(group) {
-      Object.assign(this, { group, events: [], waiting: [], unread: false, loading: true, failed: false });
-      this.$emit("load", { group });
+    toggle(type) {
+      this.hide(this.types.filter((other) => this.hidden.includes(other) !== (other === type)));
+    },
+    /* The choice is stored at once. */
+    hide(types) {
+      this.$emit("choose", { hidden: types });
+      this.restore(types);
+    },
+    /* Also shows the stored choice again when a new one could not be stored. */
+    restore(types) {
+      this.hidden = types;
+      this.choose(types.join());
+    },
+    closeMenu() {
+      this.$refs.menu.open = false;
+      this.$refs.menu.querySelector("summary").focus();
+    },
+    leaveMenu(event) {
+      if (event.relatedTarget && !this.$refs.menu.contains(event.relatedTarget)) this.$refs.menu.open = false;
+    },
+    leaveMenuByPointer(event) {
+      if (this.$refs.menu && !this.$refs.menu.contains(event.target)) this.$refs.menu.open = false;
+    },
+    choose(filter) {
+      Object.assign(this, { filter, events: [], waiting: [], unread: false, loading: true, failed: false });
+      this.$emit("load", { filter });
     },
     retry() {
-      this.choose(this.group);
+      this.choose(this.filter);
     },
     togglePause() {
       this.paused = !this.paused;
@@ -107,7 +162,7 @@ export default {
     showNew() {
       this.paused = false;
       this.$refs.list.scrollTop = 0;
-      this.$emit("load", { group: this.group });
+      this.$emit("load", { filter: this.filter });
     },
     scrolled() {
       const list = this.$refs.list;
@@ -115,11 +170,11 @@ export default {
       if (this.loading || this.failed || !this.more || !nearEnd(list)) return;
       this.loading = true;
       const last = this.events.at(-1);
-      this.$emit("load", { group: this.group, before: [last.at, last.id] });
+      this.$emit("load", { filter: this.filter, before: [last.at, last.id] });
     },
     /* The first page of a filter, or the current one again. */
-    replace(group, page) {
-      if (group !== this.group) return;
+    replace(filter, page) {
+      if (filter !== this.filter) return;
       this.loading = false;
       this.failed = !page;
       if (!page) return;
@@ -132,8 +187,8 @@ export default {
       this.waiting = [];
       this.unread = false;
     },
-    append(group, page) {
-      if (group !== this.group) return;
+    append(filter, page) {
+      if (filter !== this.filter) return;
       this.loading = false;
       this.failed = !page;
       if (!page) return;
@@ -142,9 +197,9 @@ export default {
       this.more = page.more;
     },
     /* News from the shared check. It must not move what the user reads. */
-    arrived(group, page) {
-      if (group !== this.group || !page) return;
-      if (!this.paused && this.$refs.list.scrollTop === 0) return this.replace(group, page);
+    arrived(filter, page) {
+      if (filter !== this.filter || !page) return;
+      if (!this.paused && this.$refs.list.scrollTop === 0) return this.replace(filter, page);
       const newest = this.events[0] ? position(this.events[0]) : "";
       this.waiting = page.events.filter((event) => position(event) > newest);
       this.unread = page.more && this.waiting.length === page.events.length;
