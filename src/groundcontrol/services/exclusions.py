@@ -7,6 +7,7 @@ import fnmatch
 import io
 import re
 import tokenize
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -70,6 +71,16 @@ def _scope_applies(rule_scope: ExclusionScope, target_scope: ExclusionScope) -> 
     return rule_scope == ExclusionScope.all or target_scope == ExclusionScope.all or rule_scope == target_scope
 
 
+@lru_cache(maxsize=1024)
+def _comments(source: str) -> tuple[tuple[int, str], ...] | None:
+    """Return the line and the text of each comment, or None when Python cannot read the source."""
+    try:
+        tokens = list(tokenize.generate_tokens(io.StringIO(source).readline))
+    except (tokenize.TokenError, IndentationError):
+        return None
+    return tuple((token.start[0], token.string) for token in tokens if token.type == tokenize.COMMENT)
+
+
 def parse_inline_directives(rel_path: str, source: str) -> dict[str, Any]:
     """Parse real Python `# groundcontrol: ignore*` comments via `tokenize` (ignoring string literals)."""
     nothing: dict[str, Any] = {"ignore_file": False, "ignored_lines": set(), "ignored_ranges": [], "directives": []}
@@ -82,12 +93,8 @@ def parse_inline_directives(rel_path: str, source: str) -> dict[str, Any]:
     directives: list[dict[str, Any]] = []
     open_start: int | None = None
 
-    comments: list[tuple[int, str]] = []
-    try:
-        for tok in tokenize.generate_tokens(io.StringIO(source).readline):
-            if tok.type == tokenize.COMMENT:
-                comments.append((tok.start[0], tok.string))
-    except (tokenize.TokenError, IndentationError):
+    comments = _comments(source)
+    if comments is None:
         return nothing
 
     for idx, comment_text in comments:

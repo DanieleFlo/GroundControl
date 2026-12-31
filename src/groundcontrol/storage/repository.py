@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import io
 import json
 import os
 import re
@@ -70,6 +71,12 @@ def _bound_files(root: Path, folder: Path, _state: str) -> tuple[str, ...]:
 
 # Shared by all repositories of a process: each command and page opens its own.
 _RECORD_TEXTS = RecordTexts()
+
+
+def decoded(data: bytes, encoding: str, errors: str = "strict") -> str:
+    """Return the text of a file as Python reads it, where every line ends with one character."""
+    with io.TextIOWrapper(io.BytesIO(data), encoding=encoding, errors=errors) as file:
+        return file.read()
 
 
 @lru_cache(maxsize=16_384)
@@ -252,7 +259,7 @@ class SpecRepository:
     def lenient_text(self, rel_path: str) -> str:
         """Return the text of a project file for a search of comments. Bytes that are not text are replaced."""
         path = self.project_root / rel_path
-        return self.once(("text", rel_path), lambda: path.read_text(encoding="utf-8-sig", errors="replace"))
+        return self.once(("text", rel_path), lambda: decoded(self.file_bytes(path), "utf-8-sig", errors="replace"))
 
     def relative_posix(self, path: Path) -> str:
         return resolve(path).relative_to(self.project_root).as_posix()
@@ -659,10 +666,13 @@ class SpecRepository:
                 paths.add(self.resolve_project_path(str(node.payload["path"])))
         return sorted(p for p in paths if p and p.is_file() and resolve(p).is_relative_to(self.project_root))
 
-    @staticmethod
-    def _portable_text(path: Path) -> bytes:
-        """Hash text as stored by Git irrespective of checkout line endings."""
-        return path.read_bytes().replace(b"\r\n", b"\n")
+    def file_bytes(self, path: Path) -> bytes:
+        """Read a file, or return what the present report already read from the same path."""
+        return self.once(("bytes", str(path)), path.read_bytes)
+
+    def _portable_text(self, path: Path) -> bytes:
+        """Return text as stored by Git irrespective of checkout line endings."""
+        return self.file_bytes(path).replace(b"\r\n", b"\n")
 
     def file_digest(self, path: Path) -> str:
         """Fingerprint one project file independently of its checkout line endings."""

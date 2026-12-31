@@ -5,6 +5,7 @@ from __future__ import annotations
 import ast
 import difflib
 import hashlib
+import io
 import posixpath
 import textwrap
 import tokenize
@@ -24,7 +25,7 @@ from groundcontrol.services.symbol_resolvers import (
     SymbolResolver,
     build_symbol_resolver_registry,
 )
-from groundcontrol.storage.repository import SpecRepository
+from groundcontrol.storage.repository import SpecRepository, decoded
 
 VALUE_KINDS = frozenset({"values", "value"})
 _CONTENT = ("node", "value")
@@ -44,12 +45,10 @@ def _tree_fingerprint(tree: ast.AST) -> str:
     return sha256_text(ast.dump(tree, include_attributes=False), prefix="python-ast-v1")
 
 
-def _read_source(path: Path) -> str:
-    """Read source text. Python files may start with a BOM or declare their encoding."""
-    if path.suffix.lower() == ".py":
-        with tokenize.open(path) as file:
-            return file.read()
-    return path.read_text(encoding="utf-8")
+def _source_text(path: Path, data: bytes) -> str:
+    """Return source text. Python files may start with a BOM or declare their encoding."""
+    is_python = path.suffix.lower() == ".py"
+    return decoded(data, tokenize.detect_encoding(io.BytesIO(data).readline)[0] if is_python else "utf-8")
 
 
 def signature_fingerprint(node: ast.AST) -> str:
@@ -232,7 +231,7 @@ class BindingService:
         if target is None:
             return []
         try:
-            source = _read_source(target)
+            source = _source_text(target, self.repo.file_bytes(target))
             known = self._listed.get(rel_path)
             if known is None or known[0] != source:
                 symbols = self._discover(source, rel_path)
@@ -258,7 +257,7 @@ class BindingService:
             return binding
 
         try:
-            full_source = _read_source(target)
+            full_source = _source_text(target, self.repo.file_bytes(target))
             # Python counts only line feeds, while splitlines() also breaks at form feeds and others.
             is_python = target.suffix.lower() == ".py"
             lines = full_source.split("\n") if is_python else full_source.splitlines()
@@ -380,7 +379,8 @@ class BindingService:
         preview = self.read_source_preview(binding.path, binding.line_start, binding.line_end)
         if not preview["ok"] or binding.kind != "values":
             return preview
-        source = _read_source(self.repo.project_root / binding.path)
+        path = self.repo.project_root / binding.path
+        source = _source_text(path, self.repo.file_bytes(path))
         lines = source.split("\n")
         shown: list[str] = []
         try:

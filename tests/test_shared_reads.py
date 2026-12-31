@@ -7,6 +7,7 @@ import os
 import re
 import threading
 import time
+import tokenize
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -20,6 +21,7 @@ from groundcontrol.dashboard.state import configure_context
 from groundcontrol.ir.models import NodeKind
 from groundcontrol.services import shared_reads
 from groundcontrol.services.audits import AuditReminderService
+from groundcontrol.services.binding import _source_text
 from groundcontrol.services.engine import GroundControlEngine
 from groundcontrol.services.shared_reads import LiveCheck, SharedReports
 from groundcontrol.storage.file_state import RecordTexts
@@ -390,3 +392,34 @@ def test_one_reading_ends_with_its_block_and_sees_its_own_writes(engine):
         raise RuntimeError
     (repo.spec_dir / "nodes" / "S001.json").unlink()
     assert repo.list_nodes() == []
+
+
+@pytest.mark.parametrize(
+    ("name", "data"),
+    [
+        ("plain.py", b"a = 1\r\nb = 2\rc = 3\n"),
+        ("mark.py", b"\xef\xbb\xbfa = 'x'\r\n"),
+        ("latin.py", b"# -*- coding: latin-1 -*-\na = '\xe8'\n"),
+        ("utf8.js", "let a = 'è';\r\n".encode()),
+        ("empty.py", b""),
+    ],
+)
+def test_text_from_kept_bytes_is_what_python_reads(tmp_path, name, data):
+    path = tmp_path / name
+    path.write_bytes(data)
+    if name.endswith(".py"):
+        with tokenize.open(path) as file:
+            expected = file.read()
+    else:
+        expected = path.read_text(encoding="utf-8")
+    assert _source_text(path, data) == expected
+    assert SpecRepository(tmp_path).lenient_text(name) == path.read_text(encoding="utf-8-sig", errors="replace")
+
+
+def test_a_report_opens_each_source_once(engine, monkeypatch):
+    opened = []
+    read = Path.read_bytes
+    monkeypatch.setattr(Path, "read_bytes", lambda path: opened.append(path) or read(path))
+    engine.overview(include_grounding=True)
+    assert opened
+    assert len(opened) == len(set(opened))

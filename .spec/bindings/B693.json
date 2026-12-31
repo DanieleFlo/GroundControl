@@ -6,13 +6,13 @@
   "id": "B693",
   "kind": "values",
   "language": "python",
-  "line_end": 31,
-  "line_start": 29,
+  "line_end": 32,
+  "line_start": 30,
   "path": "src/groundcontrol/services/binding.py",
   "qualified_name": "groundcontrol.services.binding:values",
   "signature_hash": "a43babdd29eaa6904227509c307498bb7b9ac98f88e1abc3d99a33dff1c6836d",
   "source_hash": "799adac1406aaf0c7029ac7443e479ded1d2dde90ecbda55327355ebf381a7d9",
   "spec_id": "S004",
   "status": "resolved",
-  "updated_at": "2026-12-30T19:20:19.397641Z"
+  "updated_at": "2026-12-31T10:25:52.686429Z"
 }
