@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import ast
 import json
 import re
+import sys
 import tomllib
 from pathlib import Path
 
@@ -21,6 +23,7 @@ from groundcontrol.services.skills import (
     parse_skill_frontmatter,
 )
 
+ROOT = Path(__file__).resolve().parents[1]
 runner = CliRunner()
 
 
@@ -457,3 +460,20 @@ def test_consumer_init_keeps_maintainer_policy_local(tmp_path: Path) -> None:
             assert marker not in text, path
     assert not engine.list_tasks()
     assert not engine.list_nodes()
+
+
+def test_the_command_line_imports_only_declared_packages() -> None:
+    """A package that another one happens to install can disappear with its next version."""
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    declared = {re.split(r"[^\w-]", line)[0].replace("-", "_") for line in project["dependencies"]}
+    package = ROOT / "src" / "groundcontrol"
+    imported = {
+        (name.split(".")[0], path.relative_to(package).as_posix())
+        for path in package.rglob("*.py")
+        if "dashboard" not in path.relative_to(package).parts
+        for node in ast.parse(path.read_text(encoding="utf-8")).body
+        if isinstance(node, ast.Import | ast.ImportFrom)
+        for name in ([node.module or ""] if isinstance(node, ast.ImportFrom) else [a.name for a in node.names])
+    }
+    known = declared | set(sys.stdlib_module_names) | {"groundcontrol"}
+    assert not {entry for entry in imported if entry[0] not in known}

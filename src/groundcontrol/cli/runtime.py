@@ -10,7 +10,6 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-import click
 import typer
 from typer.core import TyperGroup
 
@@ -46,7 +45,7 @@ def get_runtime(ctx: typer.Context) -> CliRuntime:
 class RecordedGroup(TyperGroup):
     """The root group. It tells the callback which command follows, also inside nested groups."""
 
-    def resolve_command(self, ctx: click.Context, args: list[str]) -> Any:
+    def resolve_command(self, ctx: typer.Context, args: list[str]) -> Any:
         name, command, rest = super().resolve_command(ctx, args)
         leaf, names, left = command, [name], list(rest)
         while left and left[0] in getattr(leaf, "commands", {}):

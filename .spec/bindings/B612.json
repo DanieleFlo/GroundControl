@@ -6,13 +6,13 @@
   "id": "B612",
   "kind": "values",
   "language": "python",
-  "line_end": 27,
-  "line_start": 24,
+  "line_end": 26,
+  "line_start": 23,
   "path": "src/groundcontrol/cli/runtime.py",
   "qualified_name": "groundcontrol.cli.runtime:values",
   "signature_hash": "a44e2a2f05a17f0be0d28637a3d4e1cf44e94cf0cfdfacb2282785dec6a3011a",
   "source_hash": "34374d5a4b67955fd00ad14dec88db074cc9f82cd356a45468edae534152ca8f",
   "spec_id": "S008",
   "status": "resolved",
-  "updated_at": "2026-12-31T11:55:49.703708Z"
+  "updated_at": "2026-12-31T14:07:28.990356Z"
 }
