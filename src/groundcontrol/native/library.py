@@ -26,16 +26,15 @@ _SYSTEMS = {
     ),
     "linux": (_ALL, ("-fvisibility=hidden", "-fPIC"), ("-lpthread", "-ldl"), ".so"),
 }
-_SOURCES, _EXTRA, LINK_OPTIONS, _ENDING = _SYSTEMS.get(sys.platform, _SYSTEMS["linux"])
+_SOURCES, _EXTRA, LINK_OPTIONS, _ = _SYSTEMS.get(sys.platform, _SYSTEMS["linux"])
 SOURCES = tuple(_FOLDER / name for name in _SOURCES)
-_HEADERS = tuple(_FOLDER / name for name in ("platform.h", "model.h", "gpu.h"))
 BUILD_OPTIONS = (*_OPTIONS, *_EXTRA)
+_HEADERS = ("platform.h", "model.h", "gpu.h")
+_SHIPPED = _FOLDER / "built"  # Libraries that come with the package, one for each common kind of computer.
 SWITCH = "GROUNDCONTROL_NATIVE"
 _LONGEST_PATH = 32_767
 _PLAIN_PATH = ctypes.c_wchar * 300
 _PREFIX = 4 * ctypes.sizeof(ctypes.c_wchar)  # The system puts four characters before a path.
-
-
 _ADDRESS, _TEXT, _NUMBER = ctypes.c_void_p, ctypes.c_wchar_p, ctypes.c_uint32
 _FUNCTIONS = {  # The result and then the arguments.
     "gc_cosines": (None, _ADDRESS, ctypes.c_char_p, _NUMBER, _NUMBER, _ADDRESS),
@@ -54,32 +53,60 @@ if _READS_FILES:
     }
 
 
-def library_file() -> Path:
-    """Return where the library of the present sources belongs. Other sources give another name."""
+def library_name(system: str, machine: str) -> str:
+    """Name the library of the present sources for one kind of computer. Other sources give another name."""
+    names, extra, link_options, ending = _SYSTEMS.get(system, _SYSTEMS["linux"])
     # Git may write other line endings at each checkout, and they change nothing.
-    sources = (source.read_bytes().replace(b"\r\n", b"\n") for source in (*SOURCES, *_HEADERS))
-    parts = [*sources, *map(str.encode, (*BUILD_OPTIONS, *LINK_OPTIONS, sys.platform, platform.machine()))]
+    sources = ((_FOLDER / name).read_bytes().replace(b"\r\n", b"\n") for name in (*names, *_HEADERS))
+    parts = [*sources, *map(str.encode, (*_OPTIONS, *extra, *link_options, system, machine))]
+    return hashlib.sha256(b"|".join(parts)).hexdigest()[:16] + ending
+
+
+def library_file() -> Path:
+    """Return where a library compiled on this computer belongs."""
     cache = os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache"
-    return Path(cache) / "groundcontrol" / "native" / f"{hashlib.sha256(b'|'.join(parts)).hexdigest()[:16]}{_ENDING}"
+    return Path(cache) / "groundcontrol" / "native" / library_name(sys.platform, platform.machine())
+
+
+def shipped_file() -> Path:
+    """Return where the package keeps the library for this kind of computer, if it has one."""
+    return _SHIPPED / library_file().name
 
 
 def is_switched_off() -> bool:
     return os.environ.get(SWITCH) == "0"
 
 
-@lru_cache(maxsize=1)
-def load() -> ctypes.CDLL | None:
-    """Open the library of the present sources, or return None when Python has to do the work."""
-    if is_switched_off() or not library_file().is_file():
-        return None
+@lru_cache
+def _open(file: Path) -> ctypes.CDLL | None:
+    """Open a library, or return None when this computer cannot use it, for example because its system is older."""
     try:
-        library = ctypes.CDLL(str(library_file()))
+        library = ctypes.CDLL(str(file))
         for name, (result, *arguments) in _FUNCTIONS.items():
             function = getattr(library, name)
             function.restype, function.argtypes = result, arguments
     except (OSError, AttributeError):
         return None
     return library
+
+
+def find() -> ctypes.CDLL | None:
+    """Look for a library that works here: first the one compiled on this computer, then the one of the package."""
+    if is_switched_off():
+        return None
+    return next((opened for file in (library_file(), shipped_file()) if file.is_file() and (opened := _open(file))), None)
+
+
+@lru_cache(maxsize=1)
+def load() -> ctypes.CDLL | None:
+    """Return the library, or None when Python has to do the work. The answer is kept, because it is asked often."""
+    return find()
+
+
+def forget() -> None:
+    """Look for the library again at the next use."""
+    _open.cache_clear()
+    load.cache_clear()
 
 
 def scan(folder: Path | str, ending: str, *, deep: bool, hidden: bool) -> str | None:

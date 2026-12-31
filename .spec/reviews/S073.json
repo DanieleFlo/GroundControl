@@ -35,9 +35,9 @@
     {
       "earlier_note": "",
       "earlier_verdict": null,
-      "neighbor_hash": "26b28d0286073127d071b6fdb21710011b6cf78f02b943ed3950a9d1a3cafe13",
+      "neighbor_hash": "4b84aaaee6e8788593f238b6d5fd440bd4781705b1179885326e5ac7e764fec2",
       "neighbor_id": "S081",
-      "note": "The approved S081 compiles when the local model is prepared, which is the moment that S073 REQ-03 names.",
+      "note": "With the approved R06 of S081, the C library is missing only where the package has none that works. S073 REQ-03 compiles in exactly that case.",
       "verdict": "distinct"
     },
     {
@@ -84,5 +84,5 @@
   "schema_version": 1,
   "spec_hash": "9fa6a95977d28992f167c05be6dc79732526a74b3aaa0fb5b39e22fa5c732b9b",
   "text": null,
-  "updated_at": "2026-12-31T11:15:24.953953Z"
+  "updated_at": "2026-12-31T11:23:36.620359Z"
 }

@@ -36,11 +36,11 @@ def own_library(tmp_path_factory):
     with pytest.MonkeyPatch.context() as patch:
         patch.setenv("XDG_CACHE_HOME", str(tmp_path_factory.mktemp("cache")))
         patch.delenv(library.SWITCH, raising=False)
-        library.load.cache_clear()
+        library.forget()
         if any(native_build._compilers()):
             native_build.build_native_library()
         yield
-    library.load.cache_clear()
+    library.forget()
 
 
 @pytest.fixture(scope="module")

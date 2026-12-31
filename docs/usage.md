@@ -20,7 +20,7 @@ python -m pip install "./groundcontrol-0.2.0-py3-none-any.whl[ui]"
 ```
 
 - Omit `[ui]` for the CLI only.
-- Use `[local]` to search by meaning on your own computer. The dashboard or `spec bootstrap` downloads [EmbeddingGemma 2](https://huggingface.co/google/embeddinggemma-2) (about 1.5 GB) in the background the first time. Until then, search uses words only. The model runs in C, without PyTorch, and [needs a C compiler](#local-model-and-c-code). After the download it works offline, and no text leaves your computer. To avoid the download, turn off Semantic search in Settings.
+- Use `[local]` to search by meaning on your own computer. The dashboard or `spec bootstrap` downloads [EmbeddingGemma 2](https://huggingface.co/google/embeddinggemma-2) (about 1.5 GB) in the background the first time. Until then, search uses words only. The model runs in C, without PyTorch, and [needs no compiler on most computers](#local-model-and-c-code). After the download it works offline, and no text leaves your computer. To avoid the download, turn off Semantic search in Settings.
 - Use `[rag]` to search by meaning through Google Gemini instead: choose it in Settings, under Semantic search (requires `GEMINI_API_KEY`; keep credentials outside version control).
 - Use `[all]` to install the dashboard and both providers.
 - `pip` downloads the dependencies, so the installation needs an internet connection.
@@ -34,17 +34,17 @@ python -m pip install "groundcontrol[ui] @ git+https://github.com/DanieleFlo/Gro
 
 ### Local model and C code
 
-The local model and some repeated reads run in a small C library. GroundControl compiles it the first time it prepares the local model, and again after an update. `spec native build` does the same at once, and `spec native status` says if the library is in use. Restart the dashboard afterwards.
+The local model and some repeated reads run in a small C library. The package contains it, already compiled, for Windows and Linux on Intel and AMD processors (Linux with glibc 2.34 or later, such as Ubuntu 22.04 and Debian 12). `spec native status` says if a library is in use.
 
-The compiler must already be on your computer. GroundControl does not install one:
+On other computers GroundControl compiles it the first time it prepares the local model, and again after an update. `spec native build` does the same at once, also where you prefer your own copy to the one in the package. Restart the dashboard afterwards. The compiler must already be on your computer, because GroundControl does not install one:
 
 | System | Compiler |
 |---|---|
-| Windows | The one that comes with [Lean](https://lean-lang.org/install/) is enough, or `clang` |
 | macOS | The developer tools: `xcode-select --install` |
 | Linux | `clang` or `gcc`, with the C library headers |
+| Windows | The one that comes with [Lean](https://lean-lang.org/install/) is enough, or `clang` |
 
-Without a compiler, or with `GROUNDCONTROL_NATIVE=0`, searches use words only and say why. Everything else works the same way in Python.
+Without a library and a compiler, or with `GROUNDCONTROL_NATIVE=0`, searches use words only and say why. Everything else works the same way in Python.
 
 The model chooses the device by itself:
 

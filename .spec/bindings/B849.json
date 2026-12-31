@@ -6,13 +6,13 @@
   "id": "B849",
   "kind": "function",
   "language": "python",
-  "line_end": 67,
-  "line_start": 66,
+  "line_end": 77,
+  "line_start": 76,
   "path": "src/groundcontrol/native/library.py",
   "qualified_name": "groundcontrol.native.library.is_switched_off",
   "signature_hash": "d2679c4c9f13b93c3ae31be0cdb27d246c6db814af669e7ddc1ad10d33448b42",
   "source_hash": "83da0cc6958ab899efea8f9dd6e116bd10ab32545d3b99710091c9be1eaf6005",
   "spec_id": "S081",
   "status": "resolved",
-  "updated_at": "2026-12-31T11:08:35.277229Z"
+  "updated_at": "2026-12-31T11:21:14.089828Z"
 }

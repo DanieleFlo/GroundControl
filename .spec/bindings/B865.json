@@ -1,0 +1,18 @@
+{
+  "ast_hash": "87559da9d2212eb83ef8ad1a30e77e843a2ae7c77bf0b7cd162ef36f05684427",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B865",
+  "kind": "function",
+  "language": "python",
+  "line_end": 109,
+  "line_start": 106,
+  "path": "src/groundcontrol/native/library.py",
+  "qualified_name": "groundcontrol.native.library.forget",
+  "signature_hash": "77068de49a5d45aa36e3cb136804a9630289525d9cdb419d96160d9ac7b5ebbf",
+  "source_hash": "48a0b01206f063529986f2a12a24eb372a7de7240c2ab9bca129f61b8215bbae",
+  "spec_id": "S081",
+  "status": "resolved",
+  "updated_at": "2026-12-31T11:20:07.201865Z"
+}

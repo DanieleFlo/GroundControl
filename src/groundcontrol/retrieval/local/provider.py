@@ -70,7 +70,7 @@ class LocalEmbeddingProvider(EmbeddingProvider):
     def is_available(self) -> tuple[bool, str]:
         if problem := self._problem():
             return False, problem
-        downloaded, built = weights.weights_folder() is not None, library.library_file().is_file()
+        downloaded, built = weights.weights_folder() is not None, library.find() is not None
         if downloaded and built:
             return True, "Ready"
         if process.is_running():

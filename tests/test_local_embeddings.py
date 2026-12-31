@@ -49,11 +49,10 @@ def write_weights():
 
 
 @pytest.fixture
-def installed(monkeypatch, tmp_path_factory):
+def installed(monkeypatch):
     """The libraries are installed, the C library is built, and the weights are five bytes long."""
-    built = tmp_path_factory.mktemp("native") / "library"
-    built.touch()
-    monkeypatch.setattr(library, "library_file", lambda: built)
+    monkeypatch.setattr(library, "find", lambda: True)
+    monkeypatch.setattr(library, "load", lambda: None)
     monkeypatch.delenv(library.SWITCH, raising=False)
     monkeypatch.setattr(weights, "missing_libraries", list)
     monkeypatch.setattr(defaults, "LOCAL_WEIGHTS_BYTES", 5)
@@ -162,7 +161,7 @@ def test_the_provider_says_why_it_cannot_answer(monkeypatch, tmp_path, started_p
     monkeypatch.setattr(process, "is_running", lambda: True)
     assert "downloaded (0%)" in reason()
     monkeypatch.setattr(weights, "weights_folder", lambda: tmp_path)
-    monkeypatch.setattr(library, "library_file", lambda: tmp_path / "missing")
+    monkeypatch.setattr(library, "find", lambda: None)
     assert "being compiled" in reason()
     monkeypatch.setenv(library.SWITCH, "0")
     assert "switches off" in reason()
@@ -320,9 +319,9 @@ def test_a_failed_download_is_reported_and_tried_again(serving, monkeypatch):
     assert not process.failure_file().exists()
 
 
-def test_the_process_compiles_before_it_downloads(serving, monkeypatch, tmp_path):
-    missing = tmp_path / "library"
-    monkeypatch.setattr(library, "library_file", lambda: missing)
+def test_the_process_compiles_before_it_downloads(serving, monkeypatch):
+    built = []
+    monkeypatch.setattr(library, "find", lambda: built or None)
     monkeypatch.setattr(weights, "download_weights", lambda: pytest.fail("Useless without the C library"))
 
     def no_compiler():
@@ -332,7 +331,7 @@ def test_the_process_compiles_before_it_downloads(serving, monkeypatch, tmp_path
     serving()[1].join(10)
     provider = LocalEmbeddingProvider(EmbeddingConfig())
     assert "could not be prepared: No C compiler was found. The next" in provider.is_available()[1]
-    monkeypatch.setattr(embedding_server, "build_native_library", missing.touch)
+    monkeypatch.setattr(embedding_server, "build_native_library", lambda: built.append(1))
     monkeypatch.setattr(weights, "download_weights", write_weights)
     serving()
     wait_for(lambda: provider.is_available()[0])

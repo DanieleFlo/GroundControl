@@ -11,9 +11,9 @@
     {
       "earlier_note": "",
       "earlier_verdict": null,
-      "neighbor_hash": "26b28d0286073127d071b6fdb21710011b6cf78f02b943ed3950a9d1a3cafe13",
+      "neighbor_hash": "4b84aaaee6e8788593f238b6d5fd440bd4781705b1179885326e5ac7e764fec2",
       "neighbor_id": "S081",
-      "note": "S083 runs in the library that S081 builds and loads, and is its only function without a Python version.",
+      "note": "S083 runs in the library that S081 ships or compiles, and is its only function without a Python version.",
       "verdict": "depends"
     },
     {
@@ -76,5 +76,5 @@
   "schema_version": 1,
   "spec_hash": "3404e2da39a238edd32cb9753ebc468c0d491717259d063a9da3e293c7ee46ef",
   "text": null,
-  "updated_at": "2026-12-31T11:15:25.928630Z"
+  "updated_at": "2026-12-31T11:23:37.562072Z"
 }

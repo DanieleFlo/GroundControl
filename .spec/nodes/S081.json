@@ -66,6 +66,72 @@
       "status": "active",
       "timestamp": "2026-12-31T11:14:13.049623Z",
       "title": "Optional native functions with the same results as Python"
+    },
+    {
+      "approval_id": "APR-144",
+      "note": "",
+      "payload": {
+        "acceptance_criteria": [],
+        "assumptions": [],
+        "constraints": [],
+        "intent": "Make the slowest repeated work faster with C functions, without changing any result. Without C, only the local model is missing.",
+        "notes": {},
+        "out_of_scope": [
+          "Downloading compiled libraries."
+        ],
+        "requirements": [
+          {
+            "id": "R01",
+            "pattern": "ubiquitous",
+            "statement": "Every native function that has a Python version SHALL give the same result. The model of S083 has no Python version. When no native library is present, everything else in GroundControl MUST work completely, and searches SHALL use words."
+          },
+          {
+            "id": "R02",
+            "pattern": "event_driven",
+            "statement": "WHEN the user runs `spec native build`, or the local model is prepared and the library is missing, the system SHALL compile the C sources of the package with a compiler that is already on the computer. It MUST NOT download or install anything."
+          },
+          {
+            "id": "R03",
+            "pattern": "ubiquitous",
+            "statement": "The compiled library SHALL be kept in a folder of the user, outside every project, and MUST be loaded only when it was built from the present C sources."
+          },
+          {
+            "id": "R04",
+            "pattern": "unwanted",
+            "statement": "IF the library is missing, outdated, disabled with `GROUNDCONTROL_NATIVE=0` or cannot be loaded, THEN the system SHALL use the Python version without an error."
+          },
+          {
+            "id": "R05",
+            "pattern": "ubiquitous",
+            "statement": "A native function that replaces a Python one SHALL enter the package only when tests compare it with the Python version on the same data and its median time is at least 10% lower."
+          }
+        ],
+        "scenarios": [
+          {
+            "and_also": [],
+            "given": "a computer without a C compiler",
+            "name": "No compiler",
+            "then": "the command says that no compiler was found and the dashboard works with Python",
+            "when": "the user runs `spec native build` and then opens the dashboard"
+          },
+          {
+            "and_also": [],
+            "given": "a library built from older C sources",
+            "name": "Changed sources",
+            "then": "the library is ignored and the Python version is used",
+            "when": "GroundControl starts"
+          }
+        ],
+        "spec_schema": "sdd-v1"
+      },
+      "policy": {
+        "mode": "mutable",
+        "reason": ""
+      },
+      "revision": 2,
+      "status": "active",
+      "timestamp": "2026-12-31T11:21:27.727653Z",
+      "title": "Optional native functions with the same results as Python"
     }
   ],
   "id": "S081",
@@ -88,12 +154,12 @@
       {
         "id": "R02",
         "pattern": "event_driven",
-        "statement": "WHEN the user runs `spec native build`, or the local model is prepared and the library is missing, the system SHALL compile the C sources of the package with a compiler that is already on the computer. It MUST NOT download or install anything."
+        "statement": "WHEN the user runs `spec native build`, or the local model is prepared and no library works on this computer, the system SHALL compile the C sources of the package with a compiler that is already on the computer. It MUST NOT download or install anything."
       },
       {
         "id": "R03",
         "pattern": "ubiquitous",
-        "statement": "The compiled library SHALL be kept in a folder of the user, outside every project, and MUST be loaded only when it was built from the present C sources."
+        "statement": "A library SHALL be loaded only when it was built from the present C sources. One compiled on the computer SHALL be kept in a folder of the user, outside every project, and SHALL be preferred to the one of the package."
       },
       {
         "id": "R04",
@@ -104,12 +170,17 @@
         "id": "R05",
         "pattern": "ubiquitous",
         "statement": "A native function that replaces a Python one SHALL enter the package only when tests compare it with the Python version on the same data and its median time is at least 10% lower."
+      },
+      {
+        "id": "R06",
+        "pattern": "ubiquitous",
+        "statement": "The package SHALL contain the compiled library for Windows and for Linux on x86-64, so that these computers need no compiler. The tests SHALL fail when one of them was not built from the present C sources."
       }
     ],
     "scenarios": [
       {
         "and_also": [],
-        "given": "a computer without a C compiler",
+        "given": "a computer without a C compiler, for which the package has no library",
         "name": "No compiler",
         "then": "the command says that no compiler was found and the dashboard works with Python",
         "when": "the user runs `spec native build` and then opens the dashboard"
@@ -120,6 +191,13 @@
         "name": "Changed sources",
         "then": "the library is ignored and the Python version is used",
         "when": "GroundControl starts"
+      },
+      {
+        "and_also": [],
+        "given": "Windows or a recent Linux on x86-64, without a C compiler",
+        "name": "Computer without a compiler",
+        "then": "the library of the package is used",
+        "when": "the local model is prepared"
       }
     ],
     "spec_schema": "sdd-v1"
@@ -129,10 +207,10 @@
     "reason": ""
   },
   "provenance": "agent",
-  "revision": 2,
+  "revision": 3,
   "schema_version": 1,
   "scope": "groundcontrol.native",
   "status": "active",
   "title": "Optional native functions with the same results as Python",
-  "updated_at": "2026-12-31T11:14:13.049642Z"
+  "updated_at": "2026-12-31T11:21:27.727663Z"
 }

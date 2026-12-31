@@ -26,10 +26,11 @@ needs_compiler = pytest.mark.skipif(
 def own_library(tmp_path_factory, monkeypatch):
     """Keep the library of the user out of the tests."""
     monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path_factory.mktemp("cache")))
+    monkeypatch.setattr(library, "_SHIPPED", tmp_path_factory.mktemp("package"))
     monkeypatch.delenv(library.SWITCH, raising=False)
-    library.load.cache_clear()
+    library.forget()
     yield
-    library.load.cache_clear()
+    library.forget()
 
 
 @pytest.fixture
@@ -123,20 +124,21 @@ def test_the_library_is_used_only_when_it_fits(monkeypatch, tmp_path):
     first = native_build.build_native_library()
     assert native_build.build_native_library() == first and library.load() is not None
     monkeypatch.setenv(library.SWITCH, "0")
-    library.load.cache_clear()
+    library.forget()
     assert library.load() is None
     monkeypatch.delenv(library.SWITCH)
-    other = tmp_path / "scan.c"
-    text = library.SOURCES[0].read_bytes().replace(b"\r\n", b"\n")
-    monkeypatch.setattr(library, "SOURCES", (other, *library.SOURCES[1:]))
-    other.write_bytes(text.replace(b"\n", b"\r\n"))
-    library.load.cache_clear()
+    sources = tmp_path / "sources"
+    shutil.copytree(library._FOLDER, sources, ignore=shutil.ignore_patterns("built", "__pycache__"))
+    monkeypatch.setattr(library, "_FOLDER", sources)
+    text = (sources / "scan.c").read_bytes().replace(b"\r\n", b"\n")
+    (sources / "scan.c").write_bytes(text.replace(b"\n", b"\r\n"))
+    library.forget()
     assert library.load() is not None
-    other.write_bytes(text + b"\n")
-    library.load.cache_clear()
+    (sources / "scan.c").write_bytes(text + b"\n")
+    library.forget()
     assert library.load() is None
     library.library_file().write_bytes(b"not a library")
-    library.load.cache_clear()
+    library.forget()
     assert library.load() is None
 
 
@@ -165,6 +167,29 @@ def test_a_mac_without_developer_tools_is_not_asked_to_install_them(monkeypatch,
         native_build.subprocess, "run", lambda command, **options: SimpleNamespace(returncode=0 if has_tools else 2)
     )
     assert [str(compiler) for compiler, _ in native_build._compilers()] == ["clang", "gcc"] * has_tools
+
+
+@needs_compiler
+def test_a_library_of_the_package_needs_no_compiler():
+    old = library.shipped_file().with_name("old" + library.shipped_file().suffix)
+    old.touch()
+    result = CliRunner().invoke(app, ["native", "build", "--package"])
+    assert json.loads(result.stdout)["data"]["library"] == str(library.shipped_file())
+    assert not old.exists() and not library.library_file().exists()
+    status = json.loads(CliRunner().invoke(app, ["native", "status"]).stdout)["data"]
+    assert status == {"in_use": True, "library": str(library.shipped_file())}
+    # One that this computer cannot open is ignored, and the one compiled here comes first.
+    native_build.build_native_library()
+    assert Path(library.load()._name) == library.library_file()
+    library.shipped_file().with_name("broken").write_bytes(b"not a library")
+    assert library._open(library.shipped_file().with_name("broken")) is None
+
+
+def test_the_package_has_the_libraries_of_the_present_sources():
+    """After a change of the C code: `spec native build --package` on Windows and on Linux."""
+    folder = Path(library.__file__).parent / "built"
+    computers = (("win32", "AMD64"), ("linux", "x86_64"))
+    assert {file.name for file in folder.iterdir()} == {library.library_name(*one) for one in computers}
 
 
 @needs_compiler
@@ -213,7 +238,7 @@ def test_thm_native_scan_ignores_order_and_is_optional(tmp_path, monkeypatch):
     assert digest("a", "b", "c") == digest("c", "a", "b")
     assert digest("a", "b", "c") == [sum(column) % 2**64 for column in zip(*alone, strict=True)]
     monkeypatch.setenv(library.SWITCH, "0")
-    library.load.cache_clear()
+    library.forget()
     assert library.scan(tmp_path, "", deep=True, hidden=True) is None
 
 

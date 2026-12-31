@@ -30,6 +30,16 @@
       "kind": "path_glob",
       "pattern": "src/groundcontrol/dashboard/assets/js/vendor/**",
       "reason": "TD-0022: Exclude third-party vendored ELK layout bundle (elk.bundled.js) from frontend asset coverage and search"
+    },
+    {
+      "applies_to": "coverage",
+      "created_at": "2026-12-31T11:21:15.245741Z",
+      "created_by": "agent",
+      "enabled": true,
+      "id": "EXC-002",
+      "kind": "path_glob",
+      "pattern": "src/groundcontrol/native/built/*",
+      "reason": "Compiled from the C sources in the folder above, which are linked. A test checks that they match."
     }
   ],
   "formal_dir": "formal",

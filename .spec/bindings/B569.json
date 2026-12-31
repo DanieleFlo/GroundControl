@@ -1,5 +1,5 @@
 {
-  "ast_hash": "4158189552eaed4f613fa49817dfca1442479cec4de66a40f7f4fa597199a643",
+  "ast_hash": "766c9ccf220fbb3ed371069ad973135bd17d6901f47c983a32c8741bcbb9f7f3",
   "candidates": [],
   "coverage": "direct",
   "dependency_mode": "conservative",
@@ -11,8 +11,8 @@
   "path": "src/groundcontrol/services/embedding_server.py",
   "qualified_name": "EmbeddingServer",
   "signature_hash": "4142fb51f673a94d1b25e42cf9415b57bc3ecd00e595de22c8102da501265ed3",
-  "source_hash": "c263bfde4faf9b9a2aa87f95ae09d19606606de828d6242e453d4cf3ca1c0f14",
+  "source_hash": "fedc1db112be36ea7400f578acdd0387abe738df5d81c09ce03befd4f120ea4b",
   "spec_id": "S080",
   "status": "resolved",
-  "updated_at": "2026-12-31T11:13:05.191643Z"
+  "updated_at": "2026-12-31T11:21:14.209581Z"
 }

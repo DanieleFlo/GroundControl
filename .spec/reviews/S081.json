@@ -5,7 +5,7 @@
       "earlier_verdict": null,
       "neighbor_hash": "40f298138a32790f11e1e992f877855820300f0716c61aa9e71f2a656891720d",
       "neighbor_id": "S033",
-      "note": "S033 decides when dashboard reports are computed and reused. S081 decides how one computation may run in C.",
+      "note": "S033 decides when dashboard reports are computed and reused. S081 only offers faster reads to them.",
       "verdict": "distinct"
     },
     {
@@ -13,7 +13,7 @@
       "earlier_verdict": null,
       "neighbor_hash": "6d1d8096fb3044f057f0086cd212c192e8b7eed0fddaf2330a4efd936ba08833",
       "neighbor_id": "S043",
-      "note": "S043 links C symbols to specifications. S081 compiles and loads the C code of this package.",
+      "note": "S043 links C symbols to specifications. S081 builds, ships and loads the C code.",
       "verdict": "distinct"
     },
     {
@@ -21,7 +21,7 @@
       "earlier_verdict": null,
       "neighbor_hash": "b044fbe456bab726816e504b45ec7284c8ee4828ad3709af1eabc41a9340d836",
       "neighbor_id": "S015",
-      "note": "S015 keeps the build in the service layer, where it is. S081 does not change the layers.",
+      "note": "S015 keeps the build in the service layer, where it stays. Shipping a compiled file changes no layer.",
       "verdict": "distinct"
     },
     {
@@ -29,7 +29,7 @@
       "earlier_verdict": null,
       "neighbor_hash": "3404e2da39a238edd32cb9753ebc468c0d491717259d063a9da3e293c7ee46ef",
       "neighbor_id": "S083",
-      "note": "The approved S083 needs C and falls back to words. S081 R01 names that model as the one function without a Python version, so the two agree.",
+      "note": "S083 needs a library that works and says what happens without one. S081 now also supplies one with the package.",
       "verdict": "distinct"
     },
     {
@@ -37,7 +37,15 @@
       "earlier_verdict": null,
       "neighbor_hash": "9fa6a95977d28992f167c05be6dc79732526a74b3aaa0fb5b39e22fa5c732b9b",
       "neighbor_id": "S073",
-      "note": "The approved S073 says when the library is compiled and that the weights wait for it. S081 R02 says how, without downloads.",
+      "note": "S073 compiles only when the C library is missing. With the library of the package it is not missing, so the two agree.",
+      "verdict": "distinct"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "21fcc4b785e71a7f73e86c38cdb8423668a97358bcd51c8d2774e1ccc7afc4b5",
+      "neighbor_id": "S076",
+      "note": "S076 lists files that change behavior. The compiled files come from sources that are linked, and R06 checks that they match.",
       "verdict": "distinct"
     },
     {
@@ -51,9 +59,9 @@
     {
       "earlier_note": "",
       "earlier_verdict": null,
-      "neighbor_hash": "21fcc4b785e71a7f73e86c38cdb8423668a97358bcd51c8d2774e1ccc7afc4b5",
-      "neighbor_id": "S076",
-      "note": "S076 finds files that change behavior, the C sources included. S081 is about building them.",
+      "neighbor_hash": "cebd332566b666923f3925add4ca8d1c693af1ffb75b29a7aa36644bd1e0c19e",
+      "neighbor_id": "S014",
+      "note": "S014 tracks proofs in Lean. S081 only borrows the compiler that comes with Lean.",
       "verdict": "distinct"
     },
     {
@@ -62,14 +70,6 @@
       "neighbor_hash": "af999eab1c4d4aef1c2b9d25188f596adb24af7e2c767ac52556021bf801c7dd",
       "neighbor_id": "S080",
       "note": "S080 keeps browser checks away from the model process. S081 does not start it.",
-      "verdict": "distinct"
-    },
-    {
-      "earlier_note": "",
-      "earlier_verdict": null,
-      "neighbor_hash": "cebd332566b666923f3925add4ca8d1c693af1ffb75b29a7aa36644bd1e0c19e",
-      "neighbor_id": "S014",
-      "note": "S014 tracks proofs in Lean. S081 only borrows the compiler that comes with Lean.",
       "verdict": "distinct"
     }
   ],
@@ -82,7 +82,74 @@
   "id": "S081",
   "instruction": "",
   "schema_version": 1,
-  "spec_hash": "26b28d0286073127d071b6fdb21710011b6cf78f02b943ed3950a9d1a3cafe13",
-  "text": null,
-  "updated_at": "2026-12-31T11:15:23.939584Z"
+  "spec_hash": "4b84aaaee6e8788593f238b6d5fd440bd4781705b1179885326e5ac7e764fec2",
+  "text": {
+    "acceptance_criteria": [],
+    "assumptions": [],
+    "constraints": [],
+    "intent": "Make the slowest repeated work faster with C functions, without changing any result. Without C, only the local model is missing.",
+    "notes": {},
+    "out_of_scope": [
+      "Downloading compiled libraries."
+    ],
+    "requirements": [
+      {
+        "id": "R01",
+        "pattern": "ubiquitous",
+        "statement": "Every native function that has a Python version SHALL give the same result. The model of S083 has no Python version. When no native library is present, everything else in GroundControl MUST work completely, and searches SHALL use words."
+      },
+      {
+        "id": "R02",
+        "pattern": "event_driven",
+        "statement": "WHEN the user runs `spec native build`, or the local model is prepared and no library works on this computer, the system SHALL compile the C sources of the package with a compiler that is already on the computer. It MUST NOT download or install anything."
+      },
+      {
+        "id": "R03",
+        "pattern": "ubiquitous",
+        "statement": "A library SHALL be loaded only when it was built from the present C sources. One compiled on the computer SHALL be kept in a folder of the user, outside every project, and SHALL be preferred to the one of the package."
+      },
+      {
+        "id": "R04",
+        "pattern": "unwanted",
+        "statement": "IF the library is missing, outdated, disabled with `GROUNDCONTROL_NATIVE=0` or cannot be loaded, THEN the system SHALL use the Python version without an error."
+      },
+      {
+        "id": "R05",
+        "pattern": "ubiquitous",
+        "statement": "A native function that replaces a Python one SHALL enter the package only when tests compare it with the Python version on the same data and its median time is at least 10% lower."
+      },
+      {
+        "id": "R06",
+        "pattern": "ubiquitous",
+        "statement": "The package SHALL contain the compiled library for Windows and for Linux on x86-64, so that these computers need no compiler. The tests SHALL fail when one of them was not built from the present C sources."
+      }
+    ],
+    "scenarios": [
+      {
+        "and_also": [],
+        "given": "a computer without a C compiler, for which the package has no library",
+        "name": "No compiler",
+        "then": "the command says that no compiler was found and the dashboard works with Python",
+        "when": "the user runs `spec native build` and then opens the dashboard"
+      },
+      {
+        "and_also": [],
+        "given": "a library built from older C sources",
+        "name": "Changed sources",
+        "then": "the library is ignored and the Python version is used",
+        "when": "GroundControl starts"
+      },
+      {
+        "and_also": [],
+        "given": "Windows or a recent Linux on x86-64, without a C compiler",
+        "name": "Computer without a compiler",
+        "then": "the library of the package is used",
+        "when": "the local model is prepared"
+      }
+    ],
+    "scope": "groundcontrol.native",
+    "spec_schema": "sdd-v1",
+    "title": "Optional native functions with the same results as Python"
+  },
+  "updated_at": "2026-12-31T11:20:09.449675Z"
 }

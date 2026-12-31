@@ -1,18 +1,18 @@
 {
-  "ast_hash": "af9bced49b6be06a6a9e6d648c2ae49aeb85ca391016401ebf06e05436367fc2",
+  "ast_hash": "8e9a4e57503010a0c0d1f613dc6ba58d8c3922d83b19174fb29833d2c1e59695",
   "candidates": [],
   "coverage": "direct",
   "dependency_mode": "conservative",
   "id": "B836",
   "kind": "values",
   "language": "python",
-  "line_end": 54,
+  "line_end": 53,
   "line_start": 15,
   "path": "src/groundcontrol/native/library.py",
   "qualified_name": "groundcontrol.native.library:values",
   "signature_hash": "2ebb968be66f3ba59dad9bd23b7865594143eec3155a64f108f6d0a9decffee9",
-  "source_hash": "825181ce28493fe18f5be5b12c3f4fcc03b18d0ce662469fcc1c51a74ba2bb03",
+  "source_hash": "8dd74f50c27d54a934c92f205e69c2fa80d5a180b0f4f113dd0249e7793c4ba6",
   "spec_id": "S081",
   "status": "resolved",
-  "updated_at": "2026-12-31T11:13:05.058668Z"
+  "updated_at": "2026-12-31T11:21:14.085201Z"
 }

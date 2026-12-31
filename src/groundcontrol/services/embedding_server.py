@@ -148,7 +148,7 @@ class EmbeddingServer:
             threading.Thread(target=self._listen, args=(listener,), daemon=True).start()
             process.failure_file().unlink(missing_ok=True)
             try:
-                if not library.library_file().is_file():
+                if library.find() is None:
                     build_native_library()  # First, because without it the download is useless.
                 if weights.weights_folder() is None:
                     weights.download_weights()
