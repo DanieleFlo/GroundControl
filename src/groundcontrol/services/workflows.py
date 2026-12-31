@@ -53,11 +53,17 @@ _REVIEW_WHEN_CHANGED = (
 )
 
 
+_SHARED_CHECKS = (
+    "With several Todos or tasks open, run only the tests of the changed code for each, then run the "
+    "full checks once for all the ready ones: one passing `spec run` completes every Todo whose tasks are done."
+)
+
+
 def default_workflows() -> list[WorkflowDefinition]:
     """Return built-in starter workflow definitions installed on `spec init`."""
     feature = WorkflowDefinition(
         id="feature",
-        revision=3,
+        revision=4,
         title="Feature Development (Spec -> Lean -> Red Compile -> TDD -> Code -> Verify -> Clean Code Review)",
         description=(
             "Disciplined spec-first, Lean-first, red/green TDD feature workflow ending with a "
@@ -183,6 +189,7 @@ def default_workflows() -> list[WorkflowDefinition]:
                 title="Run Tests & Specification Verification (Green Phase)",
                 instructions=[
                     "Run BOTH the application test suite with the project coverage settings AND full specification verification (`spec run`, `spec coverage`, `spec audit`, project lint checks).",
+                    _SHARED_CHECKS,
                     "Confirm the project test coverage threshold, 100% Spec-to-Code coverage, passing Lean/conformance checks, and updated `spec.lock`.",
                 ],
                 checks=["structure", "bindings", "lean_build", "application_tests"],
@@ -218,7 +225,7 @@ def default_workflows() -> list[WorkflowDefinition]:
 
     bugfix = WorkflowDefinition(
         id="bugfix",
-        revision=2,
+        revision=3,
         title="Bugfix",
         description="Reproduce defect, add regression test, fix code, and verify.",
         initial_stage="guidance",
@@ -249,7 +256,7 @@ def default_workflows() -> list[WorkflowDefinition]:
             ),
             "verification": WorkflowStage(
                 title="Verification",
-                instructions=["Run `spec run` to confirm all tests and checks pass."],
+                instructions=["Run `spec run` to confirm all tests and checks pass.", _SHARED_CHECKS],
                 checks=["structure", "bindings", "application_tests"],
                 transitions=[
                     WorkflowTransition(
@@ -357,7 +364,7 @@ def default_workflows() -> list[WorkflowDefinition]:
 
     refactor = WorkflowDefinition(
         id="refactor",
-        revision=2,
+        revision=3,
         title="Safe Behavior-Preserving Refactoring",
         description=(
             "Baseline-verified refactoring workflow: lock in green baseline, add characterization "
@@ -424,6 +431,7 @@ def default_workflows() -> list[WorkflowDefinition]:
                 title="Full Regression & Spec Verification",
                 instructions=[
                     "Run full tests with the project coverage settings, project lint checks, `spec coverage`, `spec audit`, and `spec run`.",
+                    _SHARED_CHECKS,
                 ],
                 checks=["structure", "bindings", "lean_build", "application_tests"],
                 expected_outputs=["verified_spec_run"],

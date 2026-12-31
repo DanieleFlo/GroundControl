@@ -372,6 +372,7 @@ class RunRecord(BaseModel):
     test_output: str = ""
     invalidated: list[str] = Field(default_factory=list)
     lock_updated: bool = False
+    completed_todos: list[str] = Field(default_factory=list)
 
 
 class LockEntry(BaseModel):

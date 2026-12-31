@@ -402,8 +402,9 @@ class WikiService(WikiLayout):
             "related_ids": related_ids or [],
         }
 
-    def stale_pages(self) -> list[str]:
+    def stale_pages(self, snapshot: str | None = None) -> list[str]:
         """Return the compiled pages whose text would change, and the extra ones."""
+        snapshot = snapshot or self.repo.compute_snapshot()
         fresh = {**self._node_pages(), **self._guide_pages()}
         folders = {category: self.wiki_dir() / category for category in ("guides", *GENERATED_CATEGORIES)}
         overviews = {f"overviews/{slug}.md" for slug, *_ in OVERVIEW_VIEWS}
@@ -413,7 +414,7 @@ class WikiService(WikiLayout):
             for page in sorted(folder.glob("*.md"))
         }
         # Reports also show runs and approvals, so only a new snapshot makes them stale.
-        outdated = overviews if self.index.snapshot() != self.repo.compute_snapshot() else set()
+        outdated = overviews if self.index.snapshot() != snapshot else set()
         return [
             self.repo.relative_posix(self.wiki_dir() / path)
             for path in sorted({*published, *fresh})
@@ -422,12 +423,13 @@ class WikiService(WikiLayout):
             and (path not in published or published[path].read_text(encoding="utf-8") != fresh.get(path))
         ]
 
-    def stale_pages_count(self) -> int:
+    def stale_pages_count(self, snapshot: str | None = None) -> int:
         """Count the stale pages, without rendering them while the last compile is still current."""
+        snapshot = snapshot or self.repo.compute_snapshot()
         compiled = self.index.snapshot()
-        if compiled is None or compiled == self.repo.compute_snapshot():
+        if compiled is None or compiled == snapshot:
             return 0
-        return len(self.stale_pages())
+        return len(self.stale_pages(snapshot))
 
     def lint_wiki(self, *, log_event: bool = True) -> dict[str, Any]:
         """Health-check the LLM Wiki for broken links, orphans, unindexed pages, missing raw summaries, staleness, and contradictions."""

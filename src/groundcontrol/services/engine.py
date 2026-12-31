@@ -93,6 +93,23 @@ from groundcontrol.services.workflows import WorkflowService
 from groundcontrol.storage.repository import SpecRepository
 
 
+def _shared_run(active_todos: list[dict[str, Any]]) -> dict[str, Any] | None:
+    """Name the Todos that one `spec run` can complete, and the work that could still join it (S044)."""
+    ready = [todo["id"] for todo in active_todos if todo["waits_for_run"]]
+    if not ready:
+        return None
+    in_progress = [todo["id"] for todo in active_todos if todo["in_progress_tasks"]]
+    return {
+        "ready": ready,
+        "in_progress": in_progress,
+        "advice": (
+            "Finish the work in progress first if it is almost done, then run `spec run` once for all."
+            if in_progress
+            else "Run `spec run` once: it completes all of them."
+        ),
+    }
+
+
 class GroundControlEngine:
     """Single public entry point shared by the CLI and NiceGUI dashboard."""
 
@@ -145,6 +162,7 @@ class GroundControlEngine:
             lean=self.lean,
             tracked_specs_provider=self.todos.tracked_spec_ids,
             run_listener=self.audits.after_run,
+            complete_todos=self.todos.complete_after_run,
             review_diagnostics=self.reviews.diagnostics,
             behavior_diagnostics=self.behavior.diagnostics,
         )
@@ -424,6 +442,9 @@ class GroundControlEngine:
     def state_token(self) -> str:
         return self.repo.compute_state_token()
 
+    def reports_state(self) -> str:
+        return self.repo.compute_reports_state()
+
     def lean_toolchain(self) -> str:
         return self.repo.read_lean_toolchain()
 
@@ -691,6 +712,8 @@ class GroundControlEngine:
                 "progress_pct": item["progress_pct"],
                 "done_tasks": item["done_tasks"],
                 "total_tasks": item["total_tasks"],
+                "in_progress_tasks": item["in_progress_tasks"],
+                "waits_for_run": item["completion_blocked"] is not None,
             }
             for item in self.todos.overview_feed(include_new=False, limit=100)["items"]
             if item["section"] == "in_progress"
@@ -788,7 +811,7 @@ class GroundControlEngine:
                 else None
             ),
             "pending_approvals": self.approvals.pending_count(),
-            "wiki_stale_pages": self.wiki.stale_pages_count(),
+            "wiki_stale_pages": self.wiki.stale_pages_count(current_snapshot),
         }
 
     def overview(self, *, include_grounding: bool = False) -> dict[str, Any]:
@@ -1564,6 +1587,7 @@ class GroundControlEngine:
         due_audits = self.audits.due_summary()
         if due_audits:
             next_actions.append("spec reminder list --due")
+        shared_run = _shared_run(g["active_todos"])
         return {
             "project": g["project"],
             "snapshot": st["current_snapshot"],
@@ -1573,6 +1597,7 @@ class GroundControlEngine:
             "wiki_unanswered_questions": self.activity.unanswered_questions(),
             "search_by_meaning": self.rag.provider.is_available()[1],
             "active_todos": g["active_todos"],
+            **({"shared_run": shared_run} if shared_run else {}),
             "active_tasks": g["active_tasks"],
             "due_audits": due_audits,
             "mandatory_instructions": g["instructions"],

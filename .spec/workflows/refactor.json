@@ -3,7 +3,7 @@
   "id": "refactor",
   "initial_stage": "guidance",
   "policy": "mutable",
-  "revision": 2,
+  "revision": 3,
   "stages": {
     "baseline_green": {
       "checks": [
@@ -138,7 +138,8 @@
         "verified_spec_run"
       ],
       "instructions": [
-        "Run full tests (`pytest --cov=src/groundcontrol --cov-fail-under=100 -W error::ResourceWarning`), `ruff check .`, `spec coverage`, `spec audit`, and `spec run`."
+        "Run full tests (`pytest --cov=src/groundcontrol --cov-fail-under=100 -W error::ResourceWarning`), `ruff check .`, `spec coverage`, `spec audit`, and `spec run`.",
+        "With several Todos or tasks open, run only the tests of the changed code for each, then run the full checks once for all the ready ones: one passing `spec run` completes every Todo whose tasks are done."
       ],
       "title": "Full Regression & Spec Verification",
       "transitions": [

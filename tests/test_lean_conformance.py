@@ -683,7 +683,9 @@ def test_thm063_backward_chaining_traceability_conformance(tmp_path: Path):
     assert any(d["code"] == "E504" and "S002" in d["entity_refs"] for d in diags_spec_add)
 
     # Remove S001 from active specs while untracked (revert T1 to pending) to test removed/deactivated path + newly added binding
-    rev = eng.todos.show(tid)["revision"]
+    completed = eng.todos.show(tid)
+    assert completed["state"] == "completed"  # The passing run above completed it.
+    rev = eng.todos.change(tid, "reopen", completed["revision"])["revision"]
     eng.todos.change(tid, "task_status", rev, task_ids=[f"{tid}-T1"], status="pending")
     s001 = eng.repo.get_node("S001")
     s001.status = s001.status.deprecated

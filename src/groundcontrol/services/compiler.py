@@ -110,6 +110,7 @@ class SpecCompiler:
         lean: LeanVerifier | None = None,
         tracked_specs_provider: Callable[[], set[str]] | None = None,
         run_listener: Callable[..., None] | None = None,
+        complete_todos: Callable[[str], list[str]] | None = None,
         review_diagnostics: Callable[[], list[Diagnostic]] = list,
         behavior_diagnostics: Callable[[], list[Diagnostic]] = list,
     ) -> None:
@@ -120,6 +121,7 @@ class SpecCompiler:
         self.lean = lean or LeanVerifier(repo, LeanProject(repo))
         self._tracked_specs_provider = tracked_specs_provider
         self._run_listener = run_listener
+        self._complete_todos = complete_todos or (lambda run_id: [])
         self._review_diagnostics = review_diagnostics
         self._behavior_diagnostics = behavior_diagnostics
 
@@ -160,6 +162,21 @@ class SpecCompiler:
                 )
             ]
         return []
+
+    def _complete_waiting_todos(self, run_id: str) -> tuple[list[str], list[Diagnostic]]:
+        """Complete the Todos that only waited for this run. A failure never changes the outcome."""
+        try:
+            return self._complete_todos(run_id), []
+        except Exception as exc:
+            return [], [
+                Diagnostic(
+                    code="W702",
+                    severity="warning",
+                    reason="TODO_COMPLETION_FAILED",
+                    message=f"The Todos that waited for {run_id} were not completed: {exc}",
+                    suggested_action="Fix the cause, then complete them with `spec todo complete`.",
+                )
+            ]
 
     def _check_todo_traceability(
         self, cfg: ProjectConfig, invalidated_specs: list[str]
@@ -358,7 +375,11 @@ class SpecCompiler:
                 lock_updated=overall_ok,
             )
             self.repo.save_run(record)
-        if problems := self._notify_run_listener(run_id, overall_ok, invalidated, metrics):
+        problems = self._notify_run_listener(run_id, overall_ok, invalidated, metrics)
+        if overall_ok:
+            record.completed_todos, failures = self._complete_waiting_todos(run_id)
+            problems += failures
+        if problems or record.completed_todos:
             record.diagnostics.extend(problems)
             self.repo.save_run(record)
         self.approvals.emit_notification(

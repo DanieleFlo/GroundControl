@@ -1217,3 +1217,86 @@ def test_priority_dashboard_transport(engine):
         run("priority", id=key, priority="normal")
     assert exc.value.status_code == 403
     assert run("list")["sections"][0]["items"][0]["priority"] == "low"
+
+
+def _publish_tasks(engine, title, *statuses):
+    todo = engine.todos.create(title)
+    tasks = [
+        {
+            "id": f"{todo['id']}-T{n}", "title": f"Task {n}", "workflow_id": "feature", "status": status,
+            "acceptance": ["AC"], "verification": ["VF"], "subtasks": [],
+        }
+        for n, status in enumerate(statuses, 1)
+    ]
+    plan = {"problem": "P", "outcome": "O", "tasks": tasks}
+    return engine.todos.change(todo["id"], "publish", 1, plan=plan)["id"]
+
+
+def _finish_run(engine, monkeypatch, status):
+    """Run the real pipeline with a fixed result for the application tests."""
+    monkeypatch.setattr(
+        engine.compiler, "_run_application_tests", lambda *_: (status, {"passed": 1}, ["pytest"], "", [])
+    )
+    return engine.compiler.run()
+
+
+def test_one_passing_run_completes_every_waiting_todo(engine, monkeypatch):
+    from groundcontrol.ir.models import CheckStatus, Lockfile
+
+    engine.repo.save_lockfile(Lockfile())
+    first = _publish_tasks(engine, "First", "done")
+    second = _publish_tasks(engine, "Second", "done", "cancelled")
+    others = [
+        _publish_tasks(engine, "Working", "done", "in_progress"),
+        _publish_tasks(engine, "Not started", "pending"),
+        _publish_tasks(engine, "Blocked", "done", "blocked"),
+        _publish_tasks(engine, "Broken", "done", "failed"),
+        _publish_tasks(engine, "Dropped", "cancelled"),
+    ]
+    before = {key: engine.todos.show(key) for key in others}
+
+    brief = engine.bootstrap()
+    assert brief["shared_run"]["ready"] == [second, first] or brief["shared_run"]["ready"] == [first, second]
+    assert brief["shared_run"]["in_progress"] == [others[0]]
+    assert brief["next_actions"].count("spec run") == 1
+
+    failed = _finish_run(engine, monkeypatch, CheckStatus.failed)
+    assert not failed.ok and failed.completed_todos == []
+    assert engine.todos.show(first)["state"] == "planned"
+
+    passed = _finish_run(engine, monkeypatch, CheckStatus.passed)
+    assert passed.ok and passed.completed_todos == [first, second]
+    assert engine.repo.get_run(passed.id).completed_todos == [first, second]
+    for key in (first, second):
+        shown = engine.todos.show(key)
+        assert shown["state"] == "completed" and shown["completed_at"]
+        assert (shown["activity"][-1]["actor"], shown["activity"][-1]["action"]) == (passed.id, "complete")
+    assert {key: engine.todos.show(key) for key in others} == before
+    assert "shared_run" not in engine.bootstrap()
+
+    revision = engine.todos.show(first)["revision"]
+    assert _finish_run(engine, monkeypatch, CheckStatus.passed).completed_todos == []
+    assert engine.todos.show(first)["revision"] == revision
+
+
+def test_waiting_todos_without_other_work_need_one_run(engine):
+    from groundcontrol.ir.models import Lockfile
+
+    engine.repo.save_lockfile(Lockfile())
+    key = _publish_tasks(engine, "Alone", "done")
+    shared = engine.bootstrap()["shared_run"]
+    assert shared["ready"] == [key] and shared["in_progress"] == []
+    assert "once" in shared["advice"]
+
+
+def test_a_failed_completion_does_not_change_the_run(engine, monkeypatch):
+    from groundcontrol.ir.models import CheckStatus
+
+    def fail(_run_id):
+        raise OSError("disk full")
+
+    monkeypatch.setattr(engine.compiler, "_complete_todos", fail)
+    run = _finish_run(engine, monkeypatch, CheckStatus.passed)
+    assert run.ok and run.lock_updated and run.completed_todos == []
+    (warning,) = [d for d in run.diagnostics if d.reason == "TODO_COMPLETION_FAILED"]
+    assert warning.code == "W702" and "disk full" in warning.message

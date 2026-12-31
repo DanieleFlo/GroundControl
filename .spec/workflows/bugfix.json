@@ -3,7 +3,7 @@
   "id": "bugfix",
   "initial_stage": "guidance",
   "policy": "mutable",
-  "revision": 2,
+  "revision": 3,
   "stages": {
     "cancelled": {
       "checks": [],
@@ -63,7 +63,8 @@
       "context": [],
       "expected_outputs": [],
       "instructions": [
-        "Run `spec run` to confirm all tests and checks pass."
+        "Run `spec run` to confirm all tests and checks pass.",
+        "With several Todos or tasks open, run only the tests of the changed code for each, then run the full checks once for all the ready ones: one passing `spec run` completes every Todo whose tasks are done."
       ],
       "title": "Verification",
       "transitions": [

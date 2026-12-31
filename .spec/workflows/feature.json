@@ -3,7 +3,7 @@
   "id": "feature",
   "initial_stage": "guidance",
   "policy": "mutable",
-  "revision": 3,
+  "revision": 4,
   "stages": {
     "cancelled": {
       "checks": [],
@@ -239,6 +239,7 @@
       ],
       "instructions": [
         "Run BOTH the application test suite (`pytest --cov=src/groundcontrol --cov-fail-under=100 -W error::ResourceWarning`) AND full specification verification (`spec run`, `spec coverage`, `spec audit`, `ruff check .`).",
+        "With several Todos or tasks open, run only the tests of the changed code for each, then run the full checks once for all the ready ones: one passing `spec run` completes every Todo whose tasks are done.",
         "Confirm 100% test coverage, 100% Spec-to-Code coverage, passing Lean/conformance checks, and updated `spec.lock`."
       ],
       "title": "Run Tests & Specification Verification (Green Phase)",

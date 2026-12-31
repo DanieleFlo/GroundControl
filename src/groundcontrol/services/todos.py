@@ -93,11 +93,16 @@ def plan_progress(plan) -> dict:
     }
 
 
-def _completion_blocked_reason(todo: TodoRecord, *, verified: bool) -> str | None:
+def _waits_for_run(todo: TodoRecord) -> bool:
+    """Tell whether every task is done, so that only a verified snapshot is missing."""
     if todo.plan is None or todo.state != "planned":
-        return None
+        return False
     active = [t for t in todo.plan.tasks if t.status != "cancelled"]
-    if active and all(t.status == "done" for t in active) and not verified:
+    return bool(active) and all(t.status == "done" for t in active)
+
+
+def _completion_blocked_reason(todo: TodoRecord, *, verified: bool) -> str | None:
+    if _waits_for_run(todo) and not verified:
         return "Run 'spec run' to verify the current snapshot before completing this Todo."
     return None
 
@@ -460,10 +465,14 @@ class TodoService:
         view["assets"] = {p: mime for p, mime in data["assets"].items() if p in paths}
         return view
 
+    def _verified_for(self, todos: list[TodoRecord]) -> bool:
+        """Check the snapshot, which reads the whole project, only if one of the Todos depends on it."""
+        return not any(map(_waits_for_run, todos)) or _is_snapshot_verified(self.repo)
+
     def show(self, key, *, plan_only=False):
-        verified = _is_snapshot_verified(self.repo)
         with self.store.session() as db:
             todo = self.store.read(db, key)
+        verified = self._verified_for([todo])
         if not plan_only:
             return _dump(todo, verified=verified)
         result = todo.model_dump(
@@ -534,9 +543,9 @@ class TodoService:
         """Inspect tasks, subtasks, and computed completion progress for a planned Todo."""
         if status is not None and status not in TaskStatuses:
             raise ValueError(f"Invalid task status: {status}")
-        verified = _is_snapshot_verified(self.repo)
         with self.store.session() as db:
             todo = self.store.read(db, key)
+        verified = self._verified_for([todo])
         if not todo.plan:
             raise ValueError(f"Todo {key} has no published plan")
         if task_id is not None and all(t.id != task_id for t in todo.plan.tasks):
@@ -583,9 +592,9 @@ class TodoService:
 
     def next_plan_task(self, key: str) -> dict:
         """Return the active in_progress task, blocked task, or first pending task."""
-        verified = _is_snapshot_verified(self.repo)
         with self.store.session() as db:
             todo = self.store.read(db, key)
+        verified = self._verified_for([todo])
         if not todo.plan:
             raise ValueError(f"Todo {key} has no published plan")
         progress = plan_progress(todo.plan)
@@ -648,11 +657,9 @@ class TodoService:
             return {"items": [], "offset": 0, "total": 0, "new_count": 0, "counts": empty_counts}
         with self.store.session() as db:
             rows = db.execute("SELECT body FROM records ORDER BY updated DESC, id DESC").fetchall()
-        verified = _is_snapshot_verified(self.repo)
-        entries = [
-            _overview_entry(TodoRecord.model_validate_json(row["body"]), verified=verified)
-            for row in rows
-        ]
+        todos = [TodoRecord.model_validate_json(row["body"]) for row in rows]
+        verified = self._verified_for(todos)
+        entries = [_overview_entry(todo, verified=verified) for todo in todos]
         counts = dict(empty_counts)
         for entry in entries:
             counts[entry["section"]] += 1
@@ -694,6 +701,22 @@ class TodoService:
                 if task.status in ("in_progress", "done"):
                     tracked.update(task.spec_ids)
         return tracked
+
+    def complete_after_run(self, run_id: str) -> list[str]:
+        """Complete every Todo that only waited for this passing run and return their IDs."""
+        if not self.store.path.exists():
+            return []
+        completed: list[str] = []
+        with self.store.session(write=True) as db:
+            rows = db.execute("SELECT body FROM records WHERE state = 'planned' ORDER BY id").fetchall()
+            for row in rows:
+                todo = TodoRecord.model_validate_json(row["body"])
+                if not _waits_for_run(todo):
+                    continue
+                _sync_todo_state(todo, verified=True)
+                self._commit(db, todo, "complete", run_id)
+                completed.append(todo.id)
+        return completed
 
     def unblock_for_approval(self, approval_id: str, *, actor: str = "approval") -> list[dict]:
         """Auto-unblock blocked plan tasks in open Todos matching an approved APR-### ID."""
@@ -837,7 +860,7 @@ class TodoService:
         checked = TodoRecord.model_validate(todo.model_dump(warnings=False))
         if not dry_run:
             self.store.save(db, checked)
-        return _dump(checked, verified=_is_snapshot_verified(self.repo))
+        return _dump(checked, verified=self._verified_for([checked]))
 
     def upload(
         self, key, revision, operation, name, stream, *, replace="", actor="dashboard", layers="[]"

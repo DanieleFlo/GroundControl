@@ -21,7 +21,7 @@ Before editing code or specifications, run the CLI to load protocol rules, check
 - **Audit reminders only suggest (`spec reminder`):** When `spec bootstrap` lists `due_audits`, tell the user and wait for their request. Given an `AUD-####` ID, read it with `spec reminder show`, track the audit in a Todo with its workflows, finish with a passing `spec run`, then restart the timer with `spec reminder reset`.
 - **Compare specifications before you write (`spec node neighbors`, `spec node review`):** Read the full text of the close ones. The same subject with different behavior is a conflict for the user, and a near copy is an update of the existing specification.
 - **Respect HITL approval gates:** Never bypass approval gates on protected (`approval_required` / `immutable`) specifications; submit structured proposals (`spec node update`) with clear rationale and await user decision in `/approvals` (`spec dashboard`).
-- **Verification & Docs:** Use `spec inspect` for fast static diagnostics during development, ALWAYS finish with `spec run` (application tests + bindings + Lean 4 + conformance), and regenerate docs & this file via `spec wiki compile` followed by `spec wiki lint`.
+- **Verification & Docs:** Use `spec inspect` for fast static diagnostics during development, ALWAYS finish with `spec run` (application tests + bindings + Lean 4 + conformance), and regenerate docs & this file via `spec wiki compile` followed by `spec wiki lint`. With several Todos open, run these full checks once for all the ready ones: one passing `spec run` completes every Todo whose tasks are done (`groundcontrol-todos` skill).
 
 ## Agent Skills
 
