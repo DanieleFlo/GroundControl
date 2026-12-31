@@ -1,4 +1,5 @@
 """Defaults of the neighbor review (S075)."""
 
-# Three contradictory requests found their original in place 1, 3 and 5, so 5 would leave no margin.
-TEXT_MATCHES = 8
+# Without the local model, a contradictory request must still find its original by words alone. With 80
+# specifications the worst of the 20 cases in tests/neighbor_cases.py is in place 9.
+TEXT_MATCHES = 10
