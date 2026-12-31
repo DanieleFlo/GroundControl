@@ -6,13 +6,13 @@
   "id": "B745",
   "kind": "section",
   "language": "toml",
-  "line_end": 56,
-  "line_start": 48,
+  "line_end": 57,
+  "line_start": 49,
   "path": "pyproject.toml",
   "qualified_name": "dependency-groups",
   "signature_hash": "2709cd45279a3482e15b49b3e95f6fc3b39e12a255204219225d1c27acc744ce",
   "source_hash": "5f7a70081f0b5ef1ff433dbb0efb6859154026b548037d1e8b12bcaa77448d22",
   "spec_id": "S016",
   "status": "resolved",
-  "updated_at": "2026-12-30T19:20:18.839392Z"
+  "updated_at": "2026-12-31T11:13:04.751662Z"
 }

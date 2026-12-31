@@ -1,0 +1,23 @@
+{
+  "created_at": "2026-12-31T11:08:37.897702Z",
+  "history": [],
+  "id": "THM118",
+  "kind": "theorem",
+  "payload": {
+    "lean_theorem": "GroundControl.RetrievalWiki.text_groups_keep_every_text",
+    "module": "GroundControl.RetrievalWiki",
+    "path": "formal/GroundControl/RetrievalWiki.lean",
+    "statement": ""
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "",
+  "status": "active",
+  "title": "Texts computed in groups are neither lost nor reordered",
+  "updated_at": "2026-12-31T11:08:37.897710Z"
+}

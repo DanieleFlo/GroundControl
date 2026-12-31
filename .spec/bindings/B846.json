@@ -1,0 +1,18 @@
+{
+  "ast_hash": "dcbae647427beb56251b7636f9ffa8bf1cdf30e984cd8347f8f4704d01ef32d7",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B846",
+  "kind": "class",
+  "language": "python",
+  "line_end": 140,
+  "line_start": 116,
+  "path": "src/groundcontrol/native/embedder.py",
+  "qualified_name": "groundcontrol.native.embedder.Embedder",
+  "signature_hash": "0644d3e41d822ad1b80ece9d1c89ab4cc44f449b2386c73d72ee2f56641568b1",
+  "source_hash": "8e67efe9c2e374096e5291f0d545f6585bb77ccbf40fa2f739aafec697e87ffe",
+  "spec_id": "S083",
+  "status": "resolved",
+  "updated_at": "2026-12-31T11:08:33.269122Z"
+}

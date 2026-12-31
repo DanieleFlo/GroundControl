@@ -1,0 +1,18 @@
+{
+  "ast_hash": "a384f3a7df8028f9ab92d85f995d21946690e88582f3af62d951789c1c72952d",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B856",
+  "kind": "function",
+  "language": "c",
+  "line_end": 152,
+  "line_start": 140,
+  "path": "src/groundcontrol/native/opencl.c",
+  "qualified_name": "run_kernel",
+  "signature_hash": "faacc277c7e3663be629ddb46e6c233bb1f7ccb584e05dfa916f225e7142128f",
+  "source_hash": "e8a7916c4f2dd1003914e28af024420a55d1aa6b6a9316a6b4b74819adf2460c",
+  "spec_id": "S083",
+  "status": "resolved",
+  "updated_at": "2026-12-31T11:08:47.993133Z"
+}

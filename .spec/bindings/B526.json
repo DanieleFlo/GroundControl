@@ -6,13 +6,13 @@
   "id": "B526",
   "kind": "function",
   "language": "python",
-  "line_end": 164,
-  "line_start": 161,
+  "line_end": 169,
+  "line_start": 166,
   "path": "src/groundcontrol/services/embedding_server.py",
   "qualified_name": "groundcontrol.services.embedding_server.main",
   "signature_hash": "500768336b482a0b5027bb91a32b6f3c36e34ed38516aafa830b708082efd81e",
   "source_hash": "12fd6ec74c87ab4edf518c3e81131c6177840d52de4dd5b74ec733777f0eb091",
   "spec_id": "S073",
   "status": "resolved",
-  "updated_at": "2026-12-30T22:43:58.728695Z"
+  "updated_at": "2026-12-31T11:13:05.188633Z"
 }

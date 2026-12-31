@@ -1,0 +1,18 @@
+{
+  "ast_hash": "86e2ac117d54f0a7664f43c1fd4e31ea91d9b2a117d1fd8a69590cfa7f621c8d",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B854",
+  "kind": "function",
+  "language": "c",
+  "line_end": 656,
+  "line_start": 643,
+  "path": "src/groundcontrol/native/embed.c",
+  "qualified_name": "gc_embed_run",
+  "signature_hash": "1450f456391682810da21597508e32808709c414c0aee19f724f44ed5f1917c1",
+  "source_hash": "a4c6f9e33992427c317f2680ad187eef27a1d47e452cfb5f9c1a878486d0efb0",
+  "spec_id": "S083",
+  "status": "resolved",
+  "updated_at": "2026-12-31T11:13:05.044242Z"
+}

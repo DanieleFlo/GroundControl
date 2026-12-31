@@ -1,0 +1,18 @@
+{
+  "ast_hash": "b208515982e48635073865c0f9f382dca5cdb6ef8309051d381e0c98f17c8493",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B852",
+  "kind": "file",
+  "language": "cl",
+  "line_end": 164,
+  "line_start": 1,
+  "path": "src/groundcontrol/native/embed.cl",
+  "qualified_name": "src/groundcontrol/native/embed.cl",
+  "signature_hash": "8383e4bbb30e5bbb6138e33b49f860c294d386da49f18b01d7bf4605afbfbbb4",
+  "source_hash": "181e31c4f4fe5175c2b6292504e18086aea86bdb116b464a751e2bcc6a53f0a6",
+  "spec_id": "S083",
+  "status": "resolved",
+  "updated_at": "2026-12-31T11:08:37.302838Z"
+}

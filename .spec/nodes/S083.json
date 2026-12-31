@@ -1,0 +1,177 @@
+{
+  "created_at": "2026-12-31T10:53:38.939032Z",
+  "history": [
+    {
+      "approval_id": "APR-143",
+      "note": "",
+      "payload": {
+        "acceptance_criteria": [],
+        "assumptions": [],
+        "constraints": [],
+        "intent": "Make search by meaning start at once and answer faster on computers without a usable graphics card, with vectors that match those of PyTorch.",
+        "notes": {},
+        "out_of_scope": [
+          "Images, audio and video.",
+          "Graphics cards.",
+          "How the library is compiled, kept and loaded, which S081 decides.",
+          "How the weights are downloaded, which S073 decides."
+        ],
+        "requirements": [
+          {
+            "id": "R01",
+            "pattern": "state_driven",
+            "statement": "WHILE the native library is loaded, the processor has AVX2 and FMA, and the installed PyTorch has no support for graphics cards, the local model SHALL compute its vectors in C. In every other case it SHALL use PyTorch without an error."
+          },
+          {
+            "id": "R02",
+            "pattern": "ubiquitous",
+            "statement": "For the same text, the vectors of C and PyTorch SHALL have a cosine of at least 0.999999, so that stored vectors stay valid when the version that computes them changes."
+          },
+          {
+            "id": "R03",
+            "pattern": "ubiquitous",
+            "statement": "The C version SHALL read the weights in place from the downloaded file, and MUST NOT open a file whose weights have other names, types or shapes."
+          },
+          {
+            "id": "R04",
+            "pattern": "ubiquitous",
+            "statement": "Texts SHALL be computed in groups without padding. Every text SHALL give one vector, in the order of the texts, and a group SHALL exceed 512 tokens only when it holds a single text."
+          },
+          {
+            "id": "R05",
+            "pattern": "ubiquitous",
+            "statement": "The comparison of a vector with the stored ones SHALL give the same ranking in C and in Python."
+          },
+          {
+            "id": "R06",
+            "pattern": "ubiquitous",
+            "statement": "The package SHALL contain the license of the project from which the C code of the model is adapted."
+          }
+        ],
+        "scenarios": [
+          {
+            "and_also": [],
+            "given": "the library is built and no process holds the model",
+            "name": "First search",
+            "then": "the model answers without importing PyTorch",
+            "when": "an agent searches by meaning"
+          },
+          {
+            "and_also": [],
+            "given": "a processor without AVX2",
+            "name": "Old processor",
+            "then": "PyTorch computes the vectors",
+            "when": "the local model is loaded"
+          }
+        ],
+        "spec_schema": "sdd-v1"
+      },
+      "policy": {
+        "mode": "mutable",
+        "reason": ""
+      },
+      "revision": 1,
+      "status": "active",
+      "timestamp": "2026-12-31T11:14:08.283406Z",
+      "title": "Local embeddings and comparisons computed in C"
+    }
+  ],
+  "id": "S083",
+  "kind": "spec",
+  "payload": {
+    "acceptance_criteria": [],
+    "assumptions": [
+      "Metal, AMD cards and ARM processors were not available when this was written: their code compiles or passes a syntax check, and nobody has run it."
+    ],
+    "constraints": [],
+    "intent": "Make search by meaning start at once and answer faster on every kind of computer, without a large machine learning library, with the vectors that the PyTorch version of the model gives.",
+    "notes": {},
+    "out_of_scope": [
+      "Images, audio and video.",
+      "How the library is compiled, kept and loaded, which S081 decides.",
+      "How the weights are downloaded, which S073 decides."
+    ],
+    "requirements": [
+      {
+        "id": "R01",
+        "pattern": "state_driven",
+        "statement": "The local model SHALL compute its vectors only in C. It MUST NOT need PyTorch or another machine learning library."
+      },
+      {
+        "id": "R02",
+        "pattern": "ubiquitous",
+        "statement": "On every device, the vectors SHALL have a cosine of at least 0.999999 with those that PyTorch computes in float32 from the same tokens, so that stored vectors stay valid when the device changes."
+      },
+      {
+        "id": "R03",
+        "pattern": "ubiquitous",
+        "statement": "The C version SHALL read the weights in place from the downloaded file, and MUST NOT open a file whose weights have other names, types or shapes."
+      },
+      {
+        "id": "R04",
+        "pattern": "ubiquitous",
+        "statement": "Texts SHALL be computed in groups without padding. Every text SHALL give one vector, in the order of the texts, and a group SHALL exceed 512 tokens only when it holds a single text."
+      },
+      {
+        "id": "R05",
+        "pattern": "ubiquitous",
+        "statement": "The comparison of a vector with the stored ones SHALL give the same ranking in C and in Python."
+      },
+      {
+        "id": "R06",
+        "pattern": "ubiquitous",
+        "statement": "The package SHALL contain the license of the project from which the C code of the model is adapted."
+      },
+      {
+        "id": "R07",
+        "pattern": "event_driven",
+        "statement": "WHEN a group of texts has at least 256 tokens and the computer has a graphics card with its own memory, or a Mac with Metal, the local model SHALL compute it on the card, with OpenCL or Metal. The card SHALL be opened at the first such group."
+      },
+      {
+        "id": "R08",
+        "pattern": "unwanted",
+        "statement": "IF there is no usable card, or the card fails, THEN the processor SHALL compute the same vectors without an error."
+      },
+      {
+        "id": "R09",
+        "pattern": "unwanted",
+        "statement": "IF the C library is missing or the processor has neither AVX2 with FMA nor 64-bit ARM, THEN searches SHALL use words only and report the reason."
+      }
+    ],
+    "scenarios": [
+      {
+        "and_also": [],
+        "given": "the library is built and no process holds the model",
+        "name": "First search",
+        "then": "the model answers in about one second",
+        "when": "an agent searches by meaning"
+      },
+      {
+        "and_also": [],
+        "given": "a processor without AVX2",
+        "name": "Old processor",
+        "then": "the search uses words and says which processor the model needs",
+        "when": "the local model is loaded"
+      },
+      {
+        "and_also": [],
+        "given": "a graphics card whose memory is full",
+        "name": "Card without free memory",
+        "then": "the processor computes their vectors",
+        "when": "many texts are computed"
+      }
+    ],
+    "spec_schema": "sdd-v1"
+  },
+  "policy": {
+    "mode": "mutable",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 2,
+  "schema_version": 1,
+  "scope": "groundcontrol.native",
+  "status": "active",
+  "title": "Local embeddings and comparisons computed in C",
+  "updated_at": "2026-12-31T11:14:08.283440Z"
+}

@@ -6,13 +6,13 @@
   "id": "B839",
   "kind": "values",
   "language": "python",
-  "line_end": 15,
-  "line_start": 15,
+  "line_end": 16,
+  "line_start": 16,
   "path": "src/groundcontrol/services/native_build.py",
   "qualified_name": "groundcontrol.services.native_build:values",
   "signature_hash": "773540f31e5c12a30e9abcd3450202f64c591ae6efa59874ccd4fc9155266a85",
   "source_hash": "e244c2fe55d1bcfe60b94aff40728411ed79117333da0f0e3e3d60016b8fc16b",
   "spec_id": "S081",
   "status": "resolved",
-  "updated_at": "2026-12-31T09:51:17.638120Z"
+  "updated_at": "2026-12-31T11:13:05.317574Z"
 }

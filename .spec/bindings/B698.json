@@ -6,13 +6,13 @@
   "id": "B698",
   "kind": "values",
   "language": "python",
-  "line_end": 168,
-  "line_start": 24,
+  "line_end": 173,
+  "line_start": 26,
   "path": "src/groundcontrol/services/embedding_server.py",
   "qualified_name": "groundcontrol.services.embedding_server:values",
   "signature_hash": "caaa4b653531975ef83155b60359bbd8b903fe85b225097d68ba2ab622db7f6a",
   "source_hash": "e6805fc43eeb6b93b76f22bb39dd1efe591e991df189c98d8f1e5089686a6a0e",
   "spec_id": "S073",
   "status": "resolved",
-  "updated_at": "2026-12-31T08:35:15.379279Z"
+  "updated_at": "2026-12-31T11:13:05.193329Z"
 }

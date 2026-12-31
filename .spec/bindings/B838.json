@@ -1,18 +1,18 @@
 {
-  "ast_hash": "31aa10c41baaa7b60fc8ff64edcef4d7cdb1e5566a8213a7d639b4c2d1cd2021",
+  "ast_hash": "162d7650f79014a0a59b47bbc9f4caf199bc042ded24f252357e2fa8b9fb66b2",
   "candidates": [],
   "coverage": "direct",
   "dependency_mode": "conservative",
   "id": "B838",
   "kind": "function",
   "language": "python",
-  "line_end": 51,
-  "line_start": 31,
+  "line_end": 57,
+  "line_start": 36,
   "path": "src/groundcontrol/services/native_build.py",
   "qualified_name": "groundcontrol.services.native_build.build_native_library",
   "signature_hash": "2fcd049ddcd121cca688d4f1423bd1b5be520d5152601e278537753c2806cf09",
-  "source_hash": "2e1bb3e4b01202df697470729a3a75c941635c92e14b427664520fb839f5481f",
+  "source_hash": "067164915b1c0a76b07b234e0f46c5e78dade01de3700dfe2d9167197db81242",
   "spec_id": "S081",
   "status": "resolved",
-  "updated_at": "2026-12-31T10:01:30.755946Z"
+  "updated_at": "2026-12-31T11:13:05.315863Z"
 }

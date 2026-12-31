@@ -6,6 +6,7 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from typer.testing import CliRunner
@@ -15,8 +16,10 @@ from groundcontrol.native import library
 from groundcontrol.services import native_build
 from groundcontrol.storage import file_state, project_files
 
-HAS_COMPILER = sys.platform == "win32" and any(native_build._compilers())
-needs_compiler = pytest.mark.skipif(not HAS_COMPILER, reason="No C compiler for Windows on this computer")
+HAS_COMPILER = any(native_build._compilers())
+needs_compiler = pytest.mark.skipif(
+    not HAS_COMPILER or sys.platform != "win32", reason="These functions need Windows and a C compiler"
+)
 
 
 @pytest.fixture(autouse=True)
@@ -143,15 +146,25 @@ def test_the_command_says_why_nothing_was_built(monkeypatch, tmp_path):
         assert result.exit_code == 1
         return json.loads(result.stdout)["data"]["message"]
 
-    monkeypatch.setattr(sys, "platform", "linux")
-    assert "only for Windows" in build()
-    monkeypatch.setattr(sys, "platform", "win32")
     monkeypatch.setenv("ELAN_HOME", str(tmp_path))
     monkeypatch.setattr(shutil, "which", lambda name: None)
-    assert "No C compiler was found" in build()
+    for system in ("win32", "linux"):
+        monkeypatch.setattr(sys, "platform", system)
+        assert "No C compiler was found" in build()
     monkeypatch.setattr(shutil, "which", lambda name: sys.executable)
     assert "unknown option" in build().lower()
     assert json.loads(CliRunner().invoke(app, ["native", "status"]).stdout)["data"]["in_use"] is False
+
+
+@pytest.mark.parametrize("has_tools", [True, False])
+def test_a_mac_without_developer_tools_is_not_asked_to_install_them(monkeypatch, has_tools):
+    """There, the command `clang` exists and only opens a window that offers the tools."""
+    monkeypatch.setattr(sys, "platform", "darwin")
+    monkeypatch.setattr(shutil, "which", lambda name: name)
+    monkeypatch.setattr(
+        native_build.subprocess, "run", lambda command, **options: SimpleNamespace(returncode=0 if has_tools else 2)
+    )
+    assert [str(compiler) for compiler, _ in native_build._compilers()] == ["clang", "gcc"] * has_tools
 
 
 @needs_compiler

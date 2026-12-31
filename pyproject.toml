@@ -12,6 +12,7 @@ license-files = [
     "LICENSE",
     "THIRD_PARTY_NOTICES.md",
     "src/groundcontrol/dashboard/assets/js/vendor/ELKJS_LICENSE.txt",
+    "src/groundcontrol/native/LICENSE.ds4",
 ]
 authors = [{ name = "DanieleFlo" }]
 requires-python = ">=3.12"
@@ -31,14 +32,14 @@ rag = [
     "google-genai>=1.0,<3",
 ]
 local = [
-    "torch>=2.6,<3",
-    "transformers>=5.27,<6",
+    "huggingface-hub>=1.0,<3",
+    "tokenizers>=0.22,<1",
 ]
 all = [
     "nicegui>=3.0,<4",
     "google-genai>=1.0,<3",
-    "torch>=2.6,<3",
-    "transformers>=5.27,<6",
+    "huggingface-hub>=1.0,<3",
+    "tokenizers>=0.22,<1",
 ]
 
 [project.scripts]

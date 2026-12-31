@@ -10,13 +10,13 @@ from types import SimpleNamespace
 import pytest
 
 from groundcontrol.ir.models import EmbeddingConfig, NodeKind
+from groundcontrol.retrieval.provider import cosine_similarity
 from groundcontrol.retrieval.semantic import (
     EmbeddingProvider,
     GoogleEmbeddingProvider,
     RAGService,
     VectorStore,
     chunk_text,
-    cosine_similarity,
     l2_normalize,
 )
 from groundcontrol.services.engine import GroundControlEngine

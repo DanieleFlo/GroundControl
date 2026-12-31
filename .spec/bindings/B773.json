@@ -6,13 +6,13 @@
   "id": "B773",
   "kind": "section",
   "language": "toml",
-  "line_end": 17,
-  "line_start": 17,
+  "line_end": 18,
+  "line_start": 18,
   "path": "pyproject.toml",
   "qualified_name": "project.requires-python",
   "signature_hash": "9e2a8f69e97504c812e4c8207eabf965a02f3bde6b6c700561e7847fd327048c",
   "source_hash": "f74911d44db0c8f37a63cfcf1341cb8209e26fbb2e93b5df49e35899d63d5fd2",
   "spec_id": "S008",
   "status": "resolved",
-  "updated_at": "2026-12-30T19:20:18.853249Z"
+  "updated_at": "2026-12-31T11:13:04.760513Z"
 }

@@ -1,0 +1,18 @@
+{
+  "ast_hash": "7508cd28bee49c2516853603639e4e2315c4cfdab2b6ae7c420fcddbb6fda9fa",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B848",
+  "kind": "values",
+  "language": "python",
+  "line_end": 19,
+  "line_start": 13,
+  "path": "src/groundcontrol/native/embedder.py",
+  "qualified_name": "groundcontrol.native.embedder:values",
+  "signature_hash": "0bb7f63921ee3507465102a10830cb84653a22559dddf1e95db28d95cd5407aa",
+  "source_hash": "f99eb136ac0ed25356e0f9cca522fbeec7463d7e55d25d4fccc5f79745dca4fa",
+  "spec_id": "S083",
+  "status": "resolved",
+  "updated_at": "2026-12-31T11:08:34.609990Z"
+}

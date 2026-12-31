@@ -1,0 +1,18 @@
+{
+  "ast_hash": "d325ed5707dffc913cdbd99f3ba7dc98329bfd146c87ac878002b70752bebb61",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B851",
+  "kind": "function",
+  "language": "python",
+  "line_end": 66,
+  "line_start": 61,
+  "path": "src/groundcontrol/retrieval/provider.py",
+  "qualified_name": "groundcontrol.retrieval.provider.cosine_similarities",
+  "signature_hash": "56e3a8dda1ff6773ccee6ccd92f6d0b6e4a36bf528036d87d209674d451a5f51",
+  "source_hash": "89fa2ab034912ddaec2ba2d30a53c645d84bef79d34dc711b5220bb2640041a8",
+  "spec_id": "S083",
+  "status": "resolved",
+  "updated_at": "2026-12-31T11:08:36.628416Z"
+}

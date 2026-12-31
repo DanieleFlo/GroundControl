@@ -8,7 +8,7 @@ from pathlib import Path
 
 from groundcontrol.config.project import embedding as defaults
 
-LIBRARIES = ("torch", "transformers", "huggingface_hub")
+LIBRARIES = ("tokenizers", "huggingface_hub")
 _WEIGHTS = "model.safetensors"
 _FILES = ("config.json", "tokenizer.json", "tokenizer_config.json", _WEIGHTS)
 _SPARE_BYTES = 500_000_000

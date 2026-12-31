@@ -1,0 +1,18 @@
+{
+  "ast_hash": "a0336e73484445b2680bbfb77fb3c2203b51e8c770b5a2d387a4e4bad1ba9f76",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B860",
+  "kind": "struct",
+  "language": "c",
+  "line_end": 31,
+  "line_start": 21,
+  "path": "src/groundcontrol/native/gpu.h",
+  "qualified_name": "Interface",
+  "signature_hash": "856210c509da7e67aed7909c47900126cfe87e493419bc8f70c215127d8d65e1",
+  "source_hash": "7ccf41edd397f293ac2537a04b5a2b986bf80f1f848b10d7cf0e25418bacd16c",
+  "spec_id": "S083",
+  "status": "resolved",
+  "updated_at": "2026-12-31T11:08:50.645946Z"
+}

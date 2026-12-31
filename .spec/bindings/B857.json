@@ -1,0 +1,18 @@
+{
+  "ast_hash": "4f0caf3bb276ef68f60930956aba66dbfa4b0be0b492f138c7ebeedf317fe7fc",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B857",
+  "kind": "function",
+  "language": "objc",
+  "line_end": 140,
+  "line_start": 114,
+  "path": "src/groundcontrol/native/metal.m",
+  "qualified_name": "run_kernel",
+  "signature_hash": "faacc277c7e3663be629ddb46e6c233bb1f7ccb584e05dfa916f225e7142128f",
+  "source_hash": "4db2cf2ad224b68adeaaa7f351e51c1a672ac363d025264c9b3a3dff7126303b",
+  "spec_id": "S083",
+  "status": "resolved",
+  "updated_at": "2026-12-31T11:08:48.643645Z"
+}

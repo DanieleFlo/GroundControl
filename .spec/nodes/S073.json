@@ -1,6 +1,118 @@
 {
   "created_at": "2026-12-30T16:21:34.967714Z",
-  "history": [],
+  "history": [
+    {
+      "approval_id": "APR-142",
+      "note": "",
+      "payload": {
+        "acceptance_criteria": [],
+        "assumptions": [
+          "The weights are shared with other programs through the Hugging Face cache."
+        ],
+        "constraints": [],
+        "errors": [
+          "ValueError when the local process cannot answer; searches fall back to BM25"
+        ],
+        "inputs": [
+          "texts: list[str]",
+          "task: query|document|similarity",
+          "embedding settings of the project"
+        ],
+        "intent": "Compute embeddings on the user's computer with google/embeddinggemma-2, so that search by meaning needs no key and sends no text outside.",
+        "notes": {},
+        "out_of_scope": [
+          "Images, audio and video.",
+          "Other local models."
+        ],
+        "outputs": [
+          "One normalized vector for each text",
+          "Availability with a reason"
+        ],
+        "postconditions": [
+          "Texts and vectors stay on the computer."
+        ],
+        "preconditions": [
+          "The optional `local` libraries are installed."
+        ],
+        "requirements": [
+          {
+            "id": "REQ-01",
+            "pattern": "ubiquitous",
+            "statement": "The local provider SHALL load one fixed revision of google/embeddinggemma-2, only its text part, in float32 or bfloat16, and MUST NOT execute code from the model repository."
+          },
+          {
+            "id": "REQ-02",
+            "pattern": "ubiquitous",
+            "statement": "The local provider SHALL prepend the task prefix of the model for a query, a document or a similarity comparison, and SHALL return L2-normalized vectors of the configured size."
+          },
+          {
+            "id": "REQ-03",
+            "pattern": "event_driven",
+            "statement": "WHEN the dashboard starts or `spec bootstrap` runs, search by meaning is on, the libraries are installed and the weights are missing, the system SHALL download them in a background process without a question and without delaying the dashboard or the command."
+          },
+          {
+            "id": "REQ-04",
+            "pattern": "ubiquitous",
+            "statement": "At most one download SHALL run for each user. An interrupted download SHALL resume at the next start, and incomplete weights MUST NOT be loaded."
+          },
+          {
+            "id": "REQ-05",
+            "pattern": "unwanted",
+            "statement": "IF the libraries, the weights, the network or the disk space are missing, THEN searches SHALL use BM25 and report the reason or the download progress."
+          },
+          {
+            "id": "REQ-06",
+            "pattern": "ubiquitous",
+            "statement": "The model SHALL run in one local process for each user, which accepts only authenticated connections from the same computer, loads the model at the first text and ends after a period without requests."
+          },
+          {
+            "id": "REQ-07",
+            "pattern": "event_driven",
+            "statement": "WHEN a searched text has changed, the local provider SHALL update its vector before ranking; IF many texts have changed, THEN the background process SHALL update them and the search SHALL say so."
+          },
+          {
+            "id": "REQ-08",
+            "pattern": "ubiquitous",
+            "statement": "After the download, the local provider MUST NOT use the network."
+          }
+        ],
+        "scenarios": [
+          {
+            "and_also": [
+              "searches use BM25 and show the progress"
+            ],
+            "given": "the libraries are installed and the weights are missing",
+            "name": "First start",
+            "then": "the page opens at once and the download runs in the background",
+            "when": "the user opens the dashboard"
+          },
+          {
+            "and_also": [],
+            "given": "a download is running",
+            "name": "Two starts together",
+            "then": "no second download starts",
+            "when": "an agent runs `spec bootstrap`"
+          },
+          {
+            "and_also": [],
+            "given": "the weights are present and the network is off",
+            "name": "Private search",
+            "then": "the matching specification is found by meaning",
+            "when": "a user searches with words that the text does not contain"
+          }
+        ],
+        "spec_schema": "sdd-v1"
+      },
+      "policy": {
+        "mode": "inherit",
+        "reason": ""
+      },
+      "revision": 1,
+      "status": "active",
+      "timestamp": "2026-12-31T11:14:11.011116Z",
+      "title": "Local embeddings with an automatic model download"
+    }
+  ],
   "id": "S073",
   "kind": "contract",
   "payload": {
@@ -37,7 +149,7 @@
       {
         "id": "REQ-01",
         "pattern": "ubiquitous",
-        "statement": "The local provider SHALL load one fixed revision of google/embeddinggemma-2, only its text part, in float32 or bfloat16, and MUST NOT execute code from the model repository."
+        "statement": "The local provider SHALL load one fixed revision of google/embeddinggemma-2, only its text part, and MUST NOT execute code from the model repository."
       },
       {
         "id": "REQ-02",
@@ -47,7 +159,7 @@
       {
         "id": "REQ-03",
         "pattern": "event_driven",
-        "statement": "WHEN the dashboard starts or `spec bootstrap` runs, search by meaning is on, the libraries are installed and the weights are missing, the system SHALL download them in a background process without a question and without delaying the dashboard or the command."
+        "statement": "WHEN the dashboard starts or `spec bootstrap` runs, search by meaning is on, the libraries are installed and the C library or the weights are missing, the system SHALL compile the one and download the other in a background process, without a question and without delaying the dashboard or the command. It SHALL NOT download the weights when the C library cannot be compiled."
       },
       {
         "id": "REQ-04",
@@ -57,7 +169,7 @@
       {
         "id": "REQ-05",
         "pattern": "unwanted",
-        "statement": "IF the libraries, the weights, the network or the disk space are missing, THEN searches SHALL use BM25 and report the reason or the download progress."
+        "statement": "IF the libraries, a C compiler, the weights, the network or the disk space are missing, THEN searches SHALL use BM25 and report the reason or the progress."
       },
       {
         "id": "REQ-06",
@@ -107,10 +219,10 @@
     "reason": ""
   },
   "provenance": "agent",
-  "revision": 1,
+  "revision": 2,
   "schema_version": 1,
   "scope": "groundcontrol.retrieval.local",
   "status": "active",
   "title": "Local embeddings with an automatic model download",
-  "updated_at": "2026-12-30T16:21:34.967723Z"
+  "updated_at": "2026-12-31T11:14:11.011135Z"
 }

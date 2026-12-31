@@ -17,6 +17,7 @@ from typer.testing import CliRunner
 from groundcontrol.cli.app import app
 from groundcontrol.config.project import embedding as defaults
 from groundcontrol.ir.models import EmbeddingConfig, NodeKind
+from groundcontrol.native import library
 from groundcontrol.retrieval.local import model, process, weights
 from groundcontrol.retrieval.local.provider import LocalEmbeddingProvider
 from groundcontrol.retrieval.provider import EmbeddingTask
@@ -24,6 +25,7 @@ from groundcontrol.retrieval.text_vectors import IN_BACKGROUND
 from groundcontrol.services import embedding_server
 from groundcontrol.services.embedding_server import EmbeddingServer
 from groundcontrol.services.engine import GroundControlEngine
+from groundcontrol.services.native_build import NativeBuildError
 from tests.dashboard_tick import tick
 
 MEANINGS = (("money", "payment", "transfer"), ("password", "login", "secret"), ("refund", "giveback"))
@@ -47,8 +49,12 @@ def write_weights():
 
 
 @pytest.fixture
-def installed(monkeypatch):
-    """The libraries are installed, and the weights are five bytes long."""
+def installed(monkeypatch, tmp_path_factory):
+    """The libraries are installed, the C library is built, and the weights are five bytes long."""
+    built = tmp_path_factory.mktemp("native") / "library"
+    built.touch()
+    monkeypatch.setattr(library, "library_file", lambda: built)
+    monkeypatch.delenv(library.SWITCH, raising=False)
     monkeypatch.setattr(weights, "missing_libraries", list)
     monkeypatch.setattr(defaults, "LOCAL_WEIGHTS_BYTES", 5)
     monkeypatch.setattr(embedding_server, "load_encoder", lambda folder: encode)
@@ -140,7 +146,7 @@ def test_the_provider_says_why_it_cannot_answer(monkeypatch, tmp_path, started_p
         assert not available
         return why
 
-    monkeypatch.setattr(weights, "missing_libraries", lambda: ["torch"])
+    monkeypatch.setattr(weights, "missing_libraries", lambda: ["tokenizers"])
     assert "groundcontrol[local]" in reason()
     assert "disabled" in reason(enabled=False)
     assert defaults.LOCAL_MODEL in reason(model="other")
@@ -152,14 +158,19 @@ def test_the_provider_says_why_it_cannot_answer(monkeypatch, tmp_path, started_p
     local().start(tmp_path)
     assert started_processes == [[str(tmp_path)]]
     process.failure_file().write_text("no network", encoding="utf-8")
-    assert "failed: no network" in reason()
+    assert "could not be prepared: no network" in reason()
     monkeypatch.setattr(process, "is_running", lambda: True)
     assert "downloaded (0%)" in reason()
+    monkeypatch.setattr(weights, "weights_folder", lambda: tmp_path)
+    monkeypatch.setattr(library, "library_file", lambda: tmp_path / "missing")
+    assert "being compiled" in reason()
+    monkeypatch.setenv(library.SWITCH, "0")
+    assert "switches off" in reason()
 
 
 def test_libraries_are_found_without_importing_them(monkeypatch):
-    monkeypatch.setattr(weights.importlib.util, "find_spec", lambda name: None if name == "torch" else name)
-    assert weights.missing_libraries() == ["torch"]
+    monkeypatch.setattr(weights.importlib.util, "find_spec", lambda name: None if name == "tokenizers" else name)
+    assert weights.missing_libraries() == ["tokenizers"]
 
 
 def test_each_task_has_its_prefix_and_vectors_are_cut_and_normalized():
@@ -182,48 +193,24 @@ def test_each_task_has_its_prefix_and_vectors_are_cut_and_normalized():
     ]
 
 
-@pytest.mark.parametrize("gpu", [False, True])
-def test_the_model_loads_only_text_from_local_files(monkeypatch, tmp_path, gpu):
-    torch = pytest.importorskip("torch")
-    import transformers
+def test_the_model_reads_only_local_files_and_cuts_long_texts(monkeypatch, tmp_path):
+    from tokenizers import Tokenizer, models, pre_tokenizers
 
-    config = SimpleNamespace(vision_config=1, audio_config=1)
-    used = {}
+    words = Tokenizer(models.WordLevel({"money": 0, "login": 1, "?": 2}, unk_token="?"))
+    words.pre_tokenizer = pre_tokenizers.Whitespace()
+    words.enable_padding()
+    words.save(str(tmp_path / "tokenizer.json"))
+    opened = []
 
-    class Batch(dict):
-        def to(self, device):
-            used["batch"] = device
-            return self
+    def open_embedder(file, threads):
+        opened.append((file, threads))
+        return SimpleNamespace(embed=lambda texts: [[float(token) for token in text] for text in texts])
 
-    class Net:
-        def to(self, device):
-            return self
-
-        def eval(self):
-            return self
-
-        def __call__(self, input_ids, attention_mask):
-            return SimpleNamespace(last_hidden_state=torch.tensor([[[3.0, 4.0], [9.0, 9.0]]]))
-
-    def tokenizer(texts, **options):
-        assert options["truncation"]
-        return Batch(input_ids=torch.tensor([[1, 0]]), attention_mask=torch.tensor([[1, 0]]))
-
-    def load(folder, **options):
-        used.update(options)
-        return Net()
-
-    monkeypatch.setattr(torch.cuda, "is_available", lambda: gpu)
-    monkeypatch.setattr(torch.cuda, "is_bf16_supported", lambda: True)
-    monkeypatch.setattr(torch, "set_num_threads", lambda count: used.update(threads=count))
-    monkeypatch.setattr(transformers.AutoConfig, "from_pretrained", lambda *a, **k: config)
-    monkeypatch.setattr(transformers.AutoModel, "from_pretrained", load)
-    monkeypatch.setattr(transformers.PreTrainedTokenizerFast, "from_pretrained", lambda *a, **k: tokenizer)
-    assert model.load_encoder(tmp_path)(["text"])[0] == pytest.approx([0.6, 0.8])
-    assert config.vision_config is config.audio_config is None
-    assert used["local_files_only"] and "trust_remote_code" not in used
-    assert used["dtype"] == (torch.bfloat16 if gpu else torch.float32)
-    assert ("threads" in used) != gpu
+    monkeypatch.setattr(model, "open_embedder", open_embedder)
+    encoder = model.load_encoder(tmp_path)
+    assert encoder(["login money login", "other"]) == [[1, 0, 1], [2]]
+    assert len(encoder(["money " * 3000])[0]) == model.LONGEST_TEXT
+    assert opened[0][0] == tmp_path / "model.safetensors" and opened[0][1] >= 1
 
 
 def test_the_process_answers_only_with_its_key(serving, ready, tmp_path):
@@ -323,14 +310,32 @@ def test_a_failed_download_is_reported_and_tried_again(serving, monkeypatch):
 
     monkeypatch.setattr(weights, "download_weights", offline)
     serving()[1].join(10)
-    assert "failed: no network." in LocalEmbeddingProvider(EmbeddingConfig()).is_available()[1]
+    assert "could not be prepared: no network." in LocalEmbeddingProvider(EmbeddingConfig()).is_available()[1]
     monkeypatch.setattr(weights, "download_weights", lambda: (_ for _ in ()).throw(MemoryError()))
     serving()[1].join(10)
-    assert "failed: MemoryError()." in LocalEmbeddingProvider(EmbeddingConfig()).is_available()[1]
+    assert "could not be prepared: MemoryError()." in LocalEmbeddingProvider(EmbeddingConfig()).is_available()[1]
     monkeypatch.setattr(weights, "download_weights", write_weights)
     serving()
     wait_for(lambda: LocalEmbeddingProvider(EmbeddingConfig()).is_available()[0])
     assert not process.failure_file().exists()
+
+
+def test_the_process_compiles_before_it_downloads(serving, monkeypatch, tmp_path):
+    missing = tmp_path / "library"
+    monkeypatch.setattr(library, "library_file", lambda: missing)
+    monkeypatch.setattr(weights, "download_weights", lambda: pytest.fail("Useless without the C library"))
+
+    def no_compiler():
+        raise NativeBuildError("No C compiler was found.")
+
+    monkeypatch.setattr(embedding_server, "build_native_library", no_compiler)
+    serving()[1].join(10)
+    provider = LocalEmbeddingProvider(EmbeddingConfig())
+    assert "could not be prepared: No C compiler was found. The next" in provider.is_available()[1]
+    monkeypatch.setattr(embedding_server, "build_native_library", missing.touch)
+    monkeypatch.setattr(weights, "download_weights", write_weights)
+    serving()
+    wait_for(lambda: provider.is_available()[0])
 
 
 def test_the_listener_survives_strangers():

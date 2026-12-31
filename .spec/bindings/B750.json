@@ -6,13 +6,13 @@
   "id": "B750",
   "kind": "section",
   "language": "toml",
-  "line_end": 32,
-  "line_start": 30,
+  "line_end": 33,
+  "line_start": 31,
   "path": "pyproject.toml",
   "qualified_name": "project.optional-dependencies.rag",
   "signature_hash": "b2f8cceab78059297431c4903d6bf22be85f752ab7e86b38bac63c4c60f870cc",
   "source_hash": "31077e73a7d79a628d3844638317e7577373723a55da75d7edbbddf57728c158",
   "spec_id": "S009",
   "status": "resolved",
-  "updated_at": "2026-12-30T19:20:18.848208Z"
+  "updated_at": "2026-12-31T11:13:04.756932Z"
 }

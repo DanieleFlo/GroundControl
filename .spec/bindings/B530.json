@@ -6,13 +6,13 @@
   "id": "B530",
   "kind": "function",
   "language": "python",
-  "line_end": 55,
-  "line_start": 50,
+  "line_end": 58,
+  "line_start": 53,
   "path": "src/groundcontrol/retrieval/provider.py",
   "qualified_name": "groundcontrol.retrieval.provider.cosine_similarity",
   "signature_hash": "83616fec122d6761eb2b3dad43b9021a62fc8af69524d76f784062f6e0e54ed5",
   "source_hash": "5db185fac46f0aee838c4f049744e3fe963673740349caeb1cd90341de6a3d05",
   "spec_id": "S009",
   "status": "resolved",
-  "updated_at": "2026-12-30T16:36:53.857887Z"
+  "updated_at": "2026-12-31T11:13:05.089302Z"
 }

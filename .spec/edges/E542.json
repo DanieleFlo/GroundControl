@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-31T10:54:13.115340Z",
+  "id": "E542",
+  "origin": "declared",
+  "reason": "S009 decides how results are fused and that sizes are never mixed. S083 only computes the scores of vectors of one model and size.",
+  "revision": 1,
+  "source": "S083",
+  "target": "S009",
+  "type": "depends_on"
+}

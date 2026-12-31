@@ -3,49 +3,17 @@
     {
       "earlier_note": "",
       "earlier_verdict": null,
-      "neighbor_hash": "57664edb9151a66371dfda3c80001d489a99e7a88663ad3db8130bdda66844b7",
-      "neighbor_id": "S073",
-      "note": "S073 is about the local embedding model. It shares the idea of an optional part with a fallback, but it downloads its model, while S081 forbids any download of compiled code.",
-      "verdict": "distinct"
-    },
-    {
-      "earlier_note": "",
-      "earlier_verdict": null,
       "neighbor_hash": "40f298138a32790f11e1e992f877855820300f0716c61aa9e71f2a656891720d",
       "neighbor_id": "S033",
-      "note": "S033 asks for a shared check for changes and reports kept by state. S081 only makes the reading behind them faster.",
-      "verdict": "depends"
+      "note": "S033 decides when dashboard reports are computed and reused. S081 decides how one computation may run in C.",
+      "verdict": "distinct"
     },
     {
       "earlier_note": "",
       "earlier_verdict": null,
       "neighbor_hash": "6d1d8096fb3044f057f0086cd212c192e8b7eed0fddaf2330a4efd936ba08833",
       "neighbor_id": "S043",
-      "note": "S043 resolves C symbols, so the native sources can be linked to S081. It does not say how C code is built or loaded.",
-      "verdict": "depends"
-    },
-    {
-      "earlier_note": "",
-      "earlier_verdict": null,
-      "neighbor_hash": "b15dfd67ced6c3a8a3af4873139779172d690c8734f1d237158ab93aaa567ee7",
-      "neighbor_id": "S004",
-      "note": "S004 parses Python without running it. No native function takes part in binding resolution.",
-      "verdict": "distinct"
-    },
-    {
-      "earlier_note": "",
-      "earlier_verdict": null,
-      "neighbor_hash": "21fcc4b785e71a7f73e86c38cdb8423668a97358bcd51c8d2774e1ccc7afc4b5",
-      "neighbor_id": "S076",
-      "note": "S076 decides which files need a link. It keeps its list of files, which S081 may compute faster with the same result.",
-      "verdict": "distinct"
-    },
-    {
-      "earlier_note": "",
-      "earlier_verdict": null,
-      "neighbor_hash": "2a8752d636907421d62f4c66a89ea14b1b82fc095e0680718af0c30b2b39b12a",
-      "neighbor_id": "S041",
-      "note": "S041 is about recognizing pytest commands.",
+      "note": "S043 links C symbols to specifications. S081 compiles and loads the C code of this package.",
       "verdict": "distinct"
     },
     {
@@ -53,15 +21,55 @@
       "earlier_verdict": null,
       "neighbor_hash": "b044fbe456bab726816e504b45ec7284c8ee4828ad3709af1eabc41a9340d836",
       "neighbor_id": "S015",
-      "note": "Validation, policies and changes stay in the Python service layer. Native functions only read files and compute digests for the storage layer.",
-      "verdict": "depends"
+      "note": "S015 keeps the build in the service layer, where it is. S081 does not change the layers.",
+      "verdict": "distinct"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "3404e2da39a238edd32cb9753ebc468c0d491717259d063a9da3e293c7ee46ef",
+      "neighbor_id": "S083",
+      "note": "The approved S083 needs C and falls back to words. S081 R01 names that model as the one function without a Python version, so the two agree.",
+      "verdict": "distinct"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "9fa6a95977d28992f167c05be6dc79732526a74b3aaa0fb5b39e22fa5c732b9b",
+      "neighbor_id": "S073",
+      "note": "The approved S073 says when the library is compiled and that the weights wait for it. S081 R02 says how, without downloads.",
+      "verdict": "distinct"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "a0ddbc926155a29770c87a72f08d077ac3d9ce3aca83274ee036a38170024d6d",
+      "neighbor_id": "S082",
+      "note": "S082 reads the names of C functions for links. S081 runs the functions.",
+      "verdict": "distinct"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "21fcc4b785e71a7f73e86c38cdb8423668a97358bcd51c8d2774e1ccc7afc4b5",
+      "neighbor_id": "S076",
+      "note": "S076 finds files that change behavior, the C sources included. S081 is about building them.",
+      "verdict": "distinct"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "af999eab1c4d4aef1c2b9d25188f596adb24af7e2c767ac52556021bf801c7dd",
+      "neighbor_id": "S080",
+      "note": "S080 keeps browser checks away from the model process. S081 does not start it.",
+      "verdict": "distinct"
     },
     {
       "earlier_note": "",
       "earlier_verdict": null,
       "neighbor_hash": "cebd332566b666923f3925add4ca8d1c693af1ffb75b29a7aa36644bd1e0c19e",
       "neighbor_id": "S014",
-      "note": "S014 keeps proof and conformance apart. S081 only uses the compiler that the Lean toolchain contains and proves nothing.",
+      "note": "S014 tracks proofs in Lean. S081 only borrows the compiler that comes with Lean.",
       "verdict": "distinct"
     }
   ],
@@ -74,7 +82,7 @@
   "id": "S081",
   "instruction": "",
   "schema_version": 1,
-  "spec_hash": "042e583392a41dff9b9c439ca7df14a30b107a615ba1f00cea0dc8263e2965b8",
+  "spec_hash": "26b28d0286073127d071b6fdb21710011b6cf78f02b943ed3950a9d1a3cafe13",
   "text": null,
-  "updated_at": "2026-12-31T09:48:15.705569Z"
+  "updated_at": "2026-12-31T11:15:23.939584Z"
 }

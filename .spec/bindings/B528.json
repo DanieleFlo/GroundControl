@@ -6,13 +6,13 @@
   "id": "B528",
   "kind": "class",
   "language": "python",
-  "line_end": 39,
-  "line_start": 20,
+  "line_end": 42,
+  "line_start": 23,
   "path": "src/groundcontrol/retrieval/provider.py",
   "qualified_name": "groundcontrol.retrieval.provider.EmbeddingProvider",
   "signature_hash": "a62f4d4a24f12d2a1f02c8346911e190949d0a3a302cfb996b7ad818da640c14",
   "source_hash": "a5a0d3f42c1da7825e4bd58d453052a92a5e0af7bec015207d61d24c03dc5fb6",
   "spec_id": "S009",
   "status": "resolved",
-  "updated_at": "2026-12-30T16:36:53.702803Z"
+  "updated_at": "2026-12-31T11:13:05.085776Z"
 }

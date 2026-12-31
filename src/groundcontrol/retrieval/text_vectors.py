@@ -9,7 +9,7 @@ from collections.abc import Sequence
 from contextlib import closing
 from pathlib import Path
 
-from groundcontrol.retrieval.provider import EmbeddingProvider, EmbeddingTask, cosine_similarity
+from groundcontrol.retrieval.provider import EmbeddingProvider, EmbeddingTask, cosine_similarities
 
 IN_BACKGROUND = "Many texts have changed. Their vectors are being updated in the background."
 
@@ -42,7 +42,7 @@ class TextVectors:
         db.execute("CREATE TABLE IF NOT EXISTS text_vectors(key TEXT PRIMARY KEY, vector BLOB)")
         return db
 
-    def _current(self, texts: Sequence[str]) -> list[array | None]:
+    def _current(self, texts: Sequence[str]) -> list[bytes | None]:
         """Return the vector of each text, or None for new texts that are left to the background."""
         keys = [self._key(text) for text in texts]
         with closing(self._open()) as db:
@@ -51,13 +51,13 @@ class TextVectors:
             limit = self.provider.inline_limit
             if limit is not None and len(missing) > limit:
                 self.provider.start(self.project_root)
-                return [array("f", known[key]) if key in known else None for key in keys]
+                return [known.get(key) for key in keys]
             vectors = self.provider.embed_texts(list(missing.values()), self._stored)
             new = {key: array("f", vector).tobytes() for key, vector in zip(missing, vectors, strict=True)}
             with db:
                 db.executemany("INSERT OR REPLACE INTO text_vectors VALUES (?, ?)", new.items())
         known |= new
-        return [array("f", known[key]) for key in keys]
+        return [known[key] for key in keys]
 
     def rank(self, query: str, texts: Sequence[str], *, limit: int) -> tuple[list[int], str]:
         """Return the positions of the texts, the closest in meaning first, and why some are missing."""
@@ -66,8 +66,10 @@ class TextVectors:
             raise ValueError(reason)
         vectors = self._current(texts)
         wanted = self.provider.embed_texts([query], self._asked)[0]
-        scores = [cosine_similarity(wanted, vector) if vector else 0.0 for vector in vectors]
-        ranked = sorted((i for i, score in enumerate(scores) if score > 0), key=lambda i: -scores[i])
+        positions = [position for position, vector in enumerate(vectors) if vector is not None]
+        found = cosine_similarities(wanted, [vectors[position] for position in positions])
+        scores = {position: score for position, score in zip(positions, found, strict=True) if score > 0}
+        ranked = sorted(scores, key=lambda position: -scores[position])
         return ranked[:limit], IN_BACKGROUND if None in vectors else ""
 
     def update(self, texts: Sequence[str]) -> None:

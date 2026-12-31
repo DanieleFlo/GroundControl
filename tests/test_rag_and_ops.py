@@ -12,11 +12,11 @@ from typer.testing import CliRunner
 from groundcontrol.cli.app import app
 from groundcontrol.dashboard.styles import get_dashboard_css
 from groundcontrol.ir.models import EmbeddingConfig, NodeKind, PolicyConfig, PolicyMode
+from groundcontrol.retrieval.provider import cosine_similarity
 from groundcontrol.retrieval.semantic import (
     EmbeddingProvider,
     GoogleEmbeddingProvider,
     chunk_text,
-    cosine_similarity,
     l2_normalize,
 )
 from groundcontrol.services.engine import GroundControlEngine

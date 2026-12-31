@@ -1,0 +1,18 @@
+{
+  "ast_hash": "9ad0b0ed95dcb15e326b96c125e7ee6402262ce66505b586468fbf129079568f",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B861",
+  "kind": "function",
+  "language": "c",
+  "line_end": 22,
+  "line_start": 16,
+  "path": "src/groundcontrol/native/platform.h",
+  "qualified_name": "relax",
+  "signature_hash": "cda042026544e45b7a837405a8269388e0bbf47fa8679a01dbbb59664b48382d",
+  "source_hash": "109c40632cd070ee3c03d49ce11b6d30e6c74079da2f0ba0c6ab0dfe4badb761",
+  "spec_id": "S081",
+  "status": "resolved",
+  "updated_at": "2026-12-31T11:09:12.830657Z"
+}

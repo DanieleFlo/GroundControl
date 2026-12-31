@@ -1,0 +1,18 @@
+{
+  "ast_hash": "c7d23d927225bb51bb38376c71245487f5f19907454147080a5f2509bc66348a",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B845",
+  "kind": "class",
+  "language": "python",
+  "line_end": 85,
+  "line_start": 84,
+  "path": "src/groundcontrol/native/embedder.py",
+  "qualified_name": "groundcontrol.native.embedder.CardError",
+  "signature_hash": "67315773896155150f30cae8cb660b6bbfef6b7dad73b1dbdb1beb2ae4ec0184",
+  "source_hash": "f05c0fae3e6d9a5fd26e6d5f917aed87e1009cfd46d1853ecdf1b84c5512f7f9",
+  "spec_id": "S083",
+  "status": "resolved",
+  "updated_at": "2026-12-31T11:08:32.625002Z"
+}

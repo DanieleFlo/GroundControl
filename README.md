@@ -104,7 +104,7 @@ uv sync
 # Install with the optional NiceGUI dashboard
 uv sync --extra ui
 
-# Install with search by meaning on your computer (downloads a 1.5 GB model at the first start)
+# Install with search by meaning on your computer (needs a C compiler, downloads a 1.5 GB model at the first start)
 uv sync --extra local
 
 # Install with search by meaning through Google Gemini (requires GEMINI_API_KEY)
@@ -140,6 +140,9 @@ uv run spec wiki lint
 
 # Launch the local human-in-the-loop NiceGUI dashboard (127.0.0.1)
 uv run spec dashboard
+
+# Compile the C code again after changing it (the local model also does it by itself)
+uv run spec native build
 ```
 
 ---
@@ -188,6 +191,7 @@ src/groundcontrol/
   storage/              Canonical JSON repository & derived SQLite FTS5 index
   services/             Shared domain Service Layer (Engine, Graph, Binding, Compiler, Approvals, Workflows, Wiki, Renderer)
   retrieval/            Hybrid search, local model & vector store
+  native/               C code: the local model for processors, OpenCL and Metal, and faster repeated reads
   cli/                  Machine-first Typer CLI adapter (`spec`)
   dashboard/            Optional NiceGUI web dashboard & Baseline CSS/JS/HTML assets
 docs/                   Usage guide, and the local LLM Wiki (`raw/`, `wiki/`, `index.md`, `log.md`), which Git ignores

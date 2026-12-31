@@ -6,13 +6,13 @@
   "id": "B007",
   "kind": "method",
   "language": "python",
-  "line_end": 633,
-  "line_start": 570,
+  "line_end": 626,
+  "line_start": 563,
   "path": "src/groundcontrol/retrieval/semantic.py",
   "qualified_name": "groundcontrol.retrieval.semantic.RAGService.hybrid_search",
   "signature_hash": "2380f8eeff3be884787d5cc325c02c497905eadb7678807d1c5720683313af93",
   "source_hash": "1ed8fc8e23bfa78b32e324e3a1ebe9166e8c80f7d57a6b34f4781d1775cd8b3c",
   "spec_id": "S009",
   "status": "resolved",
-  "updated_at": "2026-12-30T16:37:12.231554Z"
+  "updated_at": "2026-12-31T11:13:05.096140Z"
 }

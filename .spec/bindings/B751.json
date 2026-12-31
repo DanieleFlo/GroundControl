@@ -1,18 +1,18 @@
 {
-  "ast_hash": "89f0180501a69972cdac31594207a9849e9d82ec18d83a19573cd34485a2bf6e",
+  "ast_hash": "deede7f631364cce9646f0c2df18f49d705b2f0490704289806e75501e58b19b",
   "candidates": [],
   "coverage": "direct",
   "dependency_mode": "conservative",
   "id": "B751",
   "kind": "section",
   "language": "toml",
-  "line_end": 36,
-  "line_start": 33,
+  "line_end": 37,
+  "line_start": 34,
   "path": "pyproject.toml",
   "qualified_name": "project.optional-dependencies.local",
   "signature_hash": "cf819525ffd32b526f5aaf5147a669877c29a0080f8b93a136e664ca544020ab",
-  "source_hash": "de0c75a02307357392aa4c4644ce79009ef32600bfc6a9f93ea4a7f9d48bb621",
+  "source_hash": "704af0a2eace1574f785fa0efc71a664ac9d56837cb3b2b5f6381c5b80982f8f",
   "spec_id": "S073",
   "status": "resolved",
-  "updated_at": "2026-12-30T19:20:18.849916Z"
+  "updated_at": "2026-12-31T11:13:04.758648Z"
 }

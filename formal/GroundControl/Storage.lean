@@ -378,7 +378,7 @@ def folderDigest {File : Type} (hash : File → UInt64) : List File → UInt64
 def answeredBy {Answer : Type} (library : NativeLibrary) (native python : Answer) : Answer :=
   if library = .fits then native else python
 
-/-- [S081 R01] «Every native function SHALL have a Python version with the same result»
+/-- [S081 R01] «Every native function that has a Python version SHALL give the same result»
 [S081 R04] «IF the library is missing, outdated, disabled […] or cannot be loaded, THEN the system SHALL use the Python version»
 
 Reading adopted: the result of a scan is the set of files that it describes, so the order in which the

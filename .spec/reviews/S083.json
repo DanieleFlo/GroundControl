@@ -1,0 +1,80 @@
+{
+  "answers": [
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "9fa6a95977d28992f167c05be6dc79732526a74b3aaa0fb5b39e22fa5c732b9b",
+      "neighbor_id": "S073",
+      "note": "S083 computes the vectors of the model that S073 chooses and prepares. Both answer with words when something is missing.",
+      "verdict": "depends"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "26b28d0286073127d071b6fdb21710011b6cf78f02b943ed3950a9d1a3cafe13",
+      "neighbor_id": "S081",
+      "note": "S083 runs in the library that S081 builds and loads, and is its only function without a Python version.",
+      "verdict": "depends"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "7f0273bab6861c0a3fced8ec2a00373e051082ab5cf64639afbc9040fee1b1bc",
+      "neighbor_id": "S009",
+      "note": "S009 decides how results are fused, that sizes are never mixed and that a missing model means words with a reason, as R09 repeats for its own causes.",
+      "verdict": "depends"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "af999eab1c4d4aef1c2b9d25188f596adb24af7e2c767ac52556021bf801c7dd",
+      "neighbor_id": "S080",
+      "note": "S080 is about browser checks and removed projects, not about the computation.",
+      "verdict": "distinct"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "da9a519ed59180562ed08ff1fd21a2a4e3f0548a16880cc53d1f1b59fbec4c2b",
+      "neighbor_id": "S018",
+      "note": "S018 stores records and the word index. S083 has no storage.",
+      "verdict": "distinct"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "7351c1a2b89ad8425b5517b3ea1f705c9a8512e8c654709c0ab9a8b181ec3c52",
+      "neighbor_id": "S011",
+      "note": "S011 organizes the wiki pages. S083 does not read them.",
+      "verdict": "distinct"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "40f298138a32790f11e1e992f877855820300f0716c61aa9e71f2a656891720d",
+      "neighbor_id": "S033",
+      "note": "S033 is about dashboard reports. S083 runs in the model process.",
+      "verdict": "distinct"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "6d1d8096fb3044f057f0086cd212c192e8b7eed0fddaf2330a4efd936ba08833",
+      "neighbor_id": "S043",
+      "note": "S043 resolves C, CUDA and Metal symbols for links. S083 is about what these sources compute.",
+      "verdict": "distinct"
+    }
+  ],
+  "approval_id": null,
+  "changing_ids": [],
+  "conflict_accepted": false,
+  "draft": false,
+  "earlier_text": null,
+  "held": null,
+  "id": "S083",
+  "instruction": "",
+  "schema_version": 1,
+  "spec_hash": "3404e2da39a238edd32cb9753ebc468c0d491717259d063a9da3e293c7ee46ef",
+  "text": null,
+  "updated_at": "2026-12-31T11:15:25.928630Z"
+}

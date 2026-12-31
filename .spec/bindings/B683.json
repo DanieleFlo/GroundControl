@@ -6,13 +6,13 @@
   "id": "B683",
   "kind": "values",
   "language": "python",
-  "line_end": 20,
-  "line_start": 15,
+  "line_end": 21,
+  "line_start": 16,
   "path": "src/groundcontrol/retrieval/local/provider.py",
   "qualified_name": "groundcontrol.retrieval.local.provider:values",
   "signature_hash": "a0e82e03f00ffcd54d1bd418243273b30a12e1399b90021f4f74927853f707c3",
   "source_hash": "a85eafee406b9d0d3aebcd2a2536e1d5cc0ef233c3e164cb5f441e06293209ee",
   "spec_id": "S073",
   "status": "resolved",
-  "updated_at": "2026-12-30T19:20:19.309411Z"
+  "updated_at": "2026-12-31T11:13:05.078785Z"
 }

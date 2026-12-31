@@ -1,0 +1,18 @@
+{
+  "ast_hash": "77749d6430fd88cec0cdb11959df2c88cc7ed6606424458c7a99a7556e3552ce",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B858",
+  "kind": "function",
+  "language": "c",
+  "line_end": 67,
+  "line_start": 58,
+  "path": "src/groundcontrol/native/model.h",
+  "qualified_name": "count_tokens",
+  "signature_hash": "e34b7940154af1f7d316389b300a2fcbea8ead49b852991ea2b9b989cd3566aa",
+  "source_hash": "e557421f3d2dc1b0f3d53acfdd9a91d65cb417fcd8f8ec680e717d3dfe4cd511",
+  "spec_id": "S083",
+  "status": "resolved",
+  "updated_at": "2026-12-31T11:08:49.294934Z"
+}

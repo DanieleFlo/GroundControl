@@ -1,0 +1,18 @@
+{
+  "ast_hash": "0296151a1757bcba7e42486ed1a50ce1b3c4a7638b2285488ee7e5fc53841e16",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B847",
+  "kind": "function",
+  "language": "python",
+  "line_end": 170,
+  "line_start": 143,
+  "path": "src/groundcontrol/native/embedder.py",
+  "qualified_name": "groundcontrol.native.embedder.open_embedder",
+  "signature_hash": "aa457b25902282d21ba7e24169ce02fc5105fdb438009b01cd1bacfa765a64d7",
+  "source_hash": "4ff4bab52592899f7b94a412f9a2d53c4da039fd3646f920566ada2b2d822b94",
+  "spec_id": "S083",
+  "status": "resolved",
+  "updated_at": "2026-12-31T11:08:33.931377Z"
+}

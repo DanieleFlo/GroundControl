@@ -1,4 +1,4 @@
-"""The one local process of a user that downloads and holds the embedding model (S073)."""
+"""The one local process of a user that prepares and holds the embedding model (S073)."""
 
 from __future__ import annotations
 
@@ -15,10 +15,12 @@ from multiprocessing.connection import Connection, Listener
 from pathlib import Path
 from typing import Any
 
+from groundcontrol.native import library
 from groundcontrol.retrieval.local import process, weights
 from groundcontrol.retrieval.local.model import Encoder, load_encoder
 from groundcontrol.retrieval.local.provider import LocalEmbeddingProvider
 from groundcontrol.services.engine import GroundControlEngine
+from groundcontrol.services.native_build import build_native_library
 from groundcontrol.storage.repository import SpecRepository
 
 IDLE_SECONDS = 15 * 60
@@ -146,11 +148,14 @@ class EmbeddingServer:
             threading.Thread(target=self._listen, args=(listener,), daemon=True).start()
             process.failure_file().unlink(missing_ok=True)
             try:
+                if not library.library_file().is_file():
+                    build_native_library()  # First, because without it the download is useless.
                 if weights.weights_folder() is None:
                     weights.download_weights()
             except Exception as exc:
-                _log.exception("Model not downloaded")
-                process.failure_file().write_text((str(exc) or repr(exc)).splitlines()[0], encoding="utf-8")
+                _log.exception("Model not prepared")
+                reason = (str(exc) or repr(exc)).splitlines()[0].rstrip(".") + "."
+                process.failure_file().write_text(reason, encoding="utf-8")
                 return
             self._last_use = time.monotonic()
             for project in projects:

@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-31T10:54:13.096373Z",
+  "id": "E540",
+  "origin": "declared",
+  "reason": "S073 decides which model is used, its download, its process and its settings. S083 only says how the same vectors are computed, in 32-bit numbers as S073 allows.",
+  "revision": 1,
+  "source": "S083",
+  "target": "S073",
+  "type": "depends_on"
+}

@@ -18,7 +18,7 @@ from groundcontrol.retrieval.local.provider import LocalEmbeddingProvider
 from groundcontrol.retrieval.provider import (
     EmbeddingProvider,
     EmbeddingTask,
-    cosine_similarity,
+    cosine_similarities,
     l2_normalize,
 )
 from groundcontrol.retrieval.text_vectors import IN_BACKGROUND, TextVectors
@@ -169,12 +169,6 @@ class VectorStore:
     def _pack(vector: Sequence[float]) -> bytes:
         return array("f", vector).tobytes()
 
-    @staticmethod
-    def _unpack(blob: bytes) -> list[float]:
-        arr = array("f")
-        arr.frombytes(blob)
-        return list(arr)
-
     def indexed_state(self) -> str:
         """Return the state of the sources that the vectors describe."""
         with self._session() as conn:
@@ -275,29 +269,28 @@ class VectorStore:
             sql += " AND entity_type = ?"
             params.append(entity_type)
 
-        scored: list[dict[str, Any]] = []
         with self._session() as conn:
-            for row in conn.execute(sql, params).fetchall():
-                vec = self._unpack(row["vector_blob"])
-                sim = cosine_similarity(query_vector, vec)
-                scored.append(
-                    {
-                        "id": row["entity_id"],
-                        "chunk_id": row["chunk_id"],
-                        "entity_type": row["entity_type"],
-                        "kind": row["kind"],
-                        "scope": row["scope"],
-                        "policy": row["policy"],
-                        "status": "active",
-                        "title": row["title"],
-                        "source_path": row["source_path"],
-                        "snippet": row["content"][:320],
-                        "match_engine": f"semantic:{model}",
-                        "score": round(sim, 4),
-                    }
-                )
-        scored.sort(key=lambda item: item["score"], reverse=True)
-        return scored[:limit]
+            rows = conn.execute(sql, params).fetchall()
+        found = cosine_similarities(query_vector, [row["vector_blob"] for row in rows])
+        scored = [(round(score, 4), row) for score, row in zip(found, rows, strict=True)]
+        scored.sort(key=lambda item: item[0], reverse=True)
+        return [
+            {
+                "id": row["entity_id"],
+                "chunk_id": row["chunk_id"],
+                "entity_type": row["entity_type"],
+                "kind": row["kind"],
+                "scope": row["scope"],
+                "policy": row["policy"],
+                "status": "active",
+                "title": row["title"],
+                "source_path": row["source_path"],
+                "snippet": row["content"][:320],
+                "match_engine": f"semantic:{model}",
+                "score": score,
+            }
+            for score, row in scored[:limit]
+        ]
 
     def stats(self) -> dict[str, Any]:
         with self._session() as conn:

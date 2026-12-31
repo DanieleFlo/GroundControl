@@ -8,6 +8,7 @@ from pathlib import Path
 
 from groundcontrol.config.project import embedding as defaults
 from groundcontrol.ir.models import EmbeddingConfig
+from groundcontrol.native import library
 from groundcontrol.retrieval.local import process, weights
 from groundcontrol.retrieval.local.model import Encoder
 from groundcontrol.retrieval.provider import EmbeddingProvider, EmbeddingTask, l2_normalize
@@ -62,23 +63,28 @@ class LocalEmbeddingProvider(EmbeddingProvider):
             return f"The local model supports these vector sizes: {sizes}."
         if weights.missing_libraries():
             return "The local model needs optional libraries (install `groundcontrol[local]`)."
+        if library.is_switched_off():
+            return f"The local model needs the C library, which `{library.SWITCH}=0` switches off."
         return ""
 
     def is_available(self) -> tuple[bool, str]:
         if problem := self._problem():
             return False, problem
-        if weights.weights_folder() is not None:
+        downloaded, built = weights.weights_folder() is not None, library.library_file().is_file()
+        if downloaded and built:
             return True, "Ready"
         if process.is_running():
+            if downloaded:
+                return False, "The local model is being compiled."
             return False, f"The local model is being downloaded ({weights.downloaded_percent()}%)."
         try:
             reason = process.failure_file().read_text(encoding="utf-8")
         except OSError:
-            return False, "The local model will be downloaded at the next start of the dashboard."
-        return False, f"The download of the local model failed: {reason}. The next start tries again."
+            return False, "The local model will be prepared at the next start of the dashboard."
+        return False, f"The local model could not be prepared: {reason} The next start tries again."
 
     def start(self, project_root: Path) -> None:
-        """Download what is missing and update the vectors in the background."""
+        """Prepare what is missing and update the vectors in the background."""
         if not self._problem():
             process.start(project_root)
 

@@ -1,4 +1,4 @@
-"""CLI subcommands for the optional C functions (`spec native`)."""
+"""CLI subcommands for the C functions (`spec native`)."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from groundcontrol.cli.runtime import emit_ok, fail_command
 from groundcontrol.native.library import library_file, load
 from groundcontrol.services.native_build import NativeBuildError, build_native_library
 
-native_app = typer.Typer(help="Build the optional C functions that make repeated reads faster (`S081`).")
+native_app = typer.Typer(help="Build the C functions of the local model and of repeated reads (`S081`, `S083`).")
 
 
 @native_app.command("build")

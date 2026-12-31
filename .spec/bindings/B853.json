@@ -1,0 +1,18 @@
+{
+  "ast_hash": "da254af07d6835daf20261b5a57b8858fcba4a3147a5e00bfb8c1b800a7f8652",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B853",
+  "kind": "function",
+  "language": "c",
+  "line_end": 31,
+  "line_start": 10,
+  "path": "src/groundcontrol/native/cosines.c",
+  "qualified_name": "gc_cosines",
+  "signature_hash": "66200ce32a316a7a68599c66932199d03494664e92204dad324956ed5e6a255d",
+  "source_hash": "a795d3dac97d6eb3bdde2cb5fd1a99d5dc1d443a33db40aa210254793aa7aabe",
+  "spec_id": "S083",
+  "status": "resolved",
+  "updated_at": "2026-12-31T11:08:45.983173Z"
+}

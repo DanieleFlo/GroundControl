@@ -10,6 +10,9 @@ Formal models and proofs for GroundControl's retrieval engine and documentation 
 - **Local embeddings (`THM095` -> `S073`)**:
   Proves that only a project that chose Gemini sends texts outside, that the model is loaded only
   from complete weights, and that a second start and an interruption lose no work.
+- **Groups of texts (`THM118` -> `S083`)**:
+  Proves that texts computed in groups are neither lost, repeated nor reordered, and that only a
+  text alone can exceed the limit of a group.
 - **Three-Layer Karpathy LLM Wiki & Progressive Disclosure (`THM011` -> `S011`)**:
   Proves by induction over an ARBITRARY sequence of `spec wiki compile` runs that Layer 1
   (`docs/raw/` and `docs/wiki/summaries/`) is strictly immutable, proves the full 6-counter
@@ -21,7 +24,7 @@ Formal models and proofs for GroundControl's retrieval engine and documentation 
 
 ## Module Connections
 - Imports: `GroundControl.Core` (`FM001`)
-- Formalizes: `S009`, `S011`, `S073`, `S080`
+- Formalizes: `S009`, `S011`, `S073`, `S080`, `S083`
 -/
 
 namespace GroundControl.RetrievalWiki
@@ -199,6 +202,62 @@ theorem removed_and_words_only_projects_cost_nothing (requests : List IndexReque
     cases none r member with
     | inl h => simp [h]
     | inr h => simp [h]
+
+/-- Adds texts to the open group while they fit, and opens another one when they do not. -/
+def fillGroup {Text : Type} (tokens : Text → Nat) (limit most : Nat) (opened : List Text) :
+    List Text → List (List Text)
+  | [] => [opened]
+  | text :: rest =>
+    if (opened.map tokens).sum + tokens text ≤ limit ∧ opened.length < most then
+      fillGroup tokens limit most (opened ++ [text]) rest
+    else opened :: fillGroup tokens limit most [text] rest
+
+/-- The groups of texts that are computed together. -/
+def textGroups {Text : Type} (tokens : Text → Nat) (limit most : Nat) : List Text → List (List Text)
+  | [] => []
+  | text :: rest => fillGroup tokens limit most [text] rest
+
+/-- `THM118` (`S083`):
+    1. The groups, one after the other, are the texts in their order: none is lost or repeated;
+    2. A group holds a single text, or its tokens and its texts are within the limits.
+
+[S083 R04] «Every text SHALL give one vector, in the order of the texts, and a group SHALL exceed 512
+tokens only when it holds a single text»
+
+Not modelled: the numbers of the vectors, which the tests compare with PyTorch.
+
+Kept separate: the model of S073 describes the download and the process, this one the order of the work. -/
+theorem text_groups_keep_every_text {Text : Type} (tokens : Text → Nat) (limit most : Nat)
+    (texts : List Text) :
+    (textGroups tokens limit most texts).flatten = texts ∧
+    ∀ group ∈ textGroups tokens limit most texts,
+      group.length = 1 ∨ ((group.map tokens).sum ≤ limit ∧ group.length ≤ most) := by
+  have filled : ∀ (rest opened : List Text),
+      (opened.length = 1 ∨ ((opened.map tokens).sum ≤ limit ∧ opened.length ≤ most)) →
+      (fillGroup tokens limit most opened rest).flatten = opened ++ rest ∧
+      ∀ group ∈ fillGroup tokens limit most opened rest,
+        group.length = 1 ∨ ((group.map tokens).sum ≤ limit ∧ group.length ≤ most) := by
+    intro rest
+    induction rest with
+    | nil => intro opened fits; simpa [fillGroup] using fits
+    | cons text rest ih =>
+      intro opened fits
+      simp only [fillGroup]
+      split
+      · rename_i room
+        have next := ih (opened ++ [text]) (Or.inr (by
+          simp only [List.map_append, List.sum_append, List.length_append]
+          simp
+          omega))
+        exact ⟨by simpa using next.1, next.2⟩
+      · have next := ih [text] (Or.inl rfl)
+        refine ⟨by simp [next.1], fun group member => ?_⟩
+        cases List.mem_cons.mp member with
+        | inl same => exact same ▸ fits
+        | inr later => exact next.2 group later
+  cases texts with
+  | nil => simp [textGroups]
+  | cons text rest => exact filled rest [text] (Or.inl rfl)
 
 /-! ## 2. Three-Layer Karpathy LLM Wiki & Progressive Disclosure (`S011`) -/
 

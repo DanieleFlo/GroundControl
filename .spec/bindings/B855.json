@@ -1,0 +1,18 @@
+{
+  "ast_hash": "90455b78570cb98d0ec4ab0f53aa58c54836affc03e55218f491b79a4b53a8c7",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B855",
+  "kind": "function",
+  "language": "c",
+  "line_end": 227,
+  "line_start": 215,
+  "path": "src/groundcontrol/native/gpu.c",
+  "qualified_name": "gc_gpu_run",
+  "signature_hash": "9eaf7049475770832e6cf100664d4228f9bfd4e153e6db55220c103d0914b9e4",
+  "source_hash": "eb0720b5ece2673e89980ea1919cb92de835383973a140e2ebb445dbcbe0963b",
+  "spec_id": "S083",
+  "status": "resolved",
+  "updated_at": "2026-12-31T11:08:47.316541Z"
+}

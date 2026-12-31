@@ -1,51 +1,75 @@
 {
   "answers": [
     {
+      "earlier_note": "",
+      "earlier_verdict": null,
       "neighbor_hash": "7f0273bab6861c0a3fced8ec2a00373e051082ab5cf64639afbc9040fee1b1bc",
       "neighbor_id": "S009",
-      "note": "S009 builds on this one. The default provider named here is the local model of S073.",
+      "note": "S009 fuses results and falls back to words with a reason. S073 supplies that reason, also when C cannot be compiled.",
       "verdict": "distinct"
     },
     {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "af999eab1c4d4aef1c2b9d25188f596adb24af7e2c767ac52556021bf801c7dd",
+      "neighbor_id": "S080",
+      "note": "S080 limits which temporary projects use the process of S073. Neither changes the other.",
+      "verdict": "distinct"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "3404e2da39a238edd32cb9753ebc468c0d491717259d063a9da3e293c7ee46ef",
+      "neighbor_id": "S083",
+      "note": "The approved S083 describes the computation and its devices. S073 keeps the choice of the model, the preparation and the process.",
+      "verdict": "distinct"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "e2ada8fb17e0402adc7ae2f4de3cb7a2eb40b8cdba078c2bbaca2b7fab1bc569",
+      "neighbor_id": "S007",
+      "note": "S007 describes the dashboard pages. S073 only starts its preparation in the background when the dashboard starts.",
+      "verdict": "distinct"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "26b28d0286073127d071b6fdb21710011b6cf78f02b943ed3950a9d1a3cafe13",
+      "neighbor_id": "S081",
+      "note": "The approved S081 compiles when the local model is prepared, which is the moment that S073 REQ-03 names.",
+      "verdict": "distinct"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "40f298138a32790f11e1e992f877855820300f0716c61aa9e71f2a656891720d",
+      "neighbor_id": "S033",
+      "note": "S033 keeps slow reads off the event loop. S073 already works in another process.",
+      "verdict": "distinct"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
       "neighbor_hash": "da9a519ed59180562ed08ff1fd21a2a4e3f0548a16880cc53d1f1b59fbec4c2b",
       "neighbor_id": "S018",
-      "note": "S073 rules the local embedding model; S018 rules atomic files, snapshots and the search index. No requirement of one changes the other.",
+      "note": "S018 stores records and the word index. S073 is used when words are not enough.",
       "verdict": "distinct"
     },
     {
+      "earlier_note": "",
+      "earlier_verdict": null,
       "neighbor_hash": "7351c1a2b89ad8425b5517b3ea1f705c9a8512e8c654709c0ab9a8b181ec3c52",
       "neighbor_id": "S011",
-      "note": "S073 rules the local embedding model; S011 rules how the wiki is written, compiled and read. No requirement of one changes the other.",
+      "note": "S011 organizes the wiki. S073 only computes vectors of its chapters.",
       "verdict": "distinct"
     },
     {
-      "neighbor_hash": "370b9816df06a4b24ececb4950bc6729764b9f58dc0f2e006388d8b579a28681",
-      "neighbor_id": "S008",
-      "note": "S073 rules the local embedding model; S008 rules the envelope, options and exit codes of the CLI. No requirement of one changes the other.",
-      "verdict": "distinct"
-    },
-    {
-      "neighbor_hash": "cc929dd131f690ef77862180cc0a9eef7f785b04cb618a99fba742204cc7262b",
-      "neighbor_id": "S075",
-      "note": "S073 rules the local embedding model; S075 rules the comparison with close specifications. No requirement of one changes the other.",
-      "verdict": "distinct"
-    },
-    {
-      "neighbor_hash": "1e24239c97213bb12d4c9af2601925d853f685bc871d8f163216808f5c094692",
-      "neighbor_id": "S019",
-      "note": "S073 rules the local embedding model; S019 rules revisions, instructions and rendered documents. No requirement of one changes the other.",
-      "verdict": "distinct"
-    },
-    {
-      "neighbor_hash": "201f7d66b402482f38ee55d83a2db4465f9be1fd35d0efb50bd573534fd4605f",
-      "neighbor_id": "S032",
-      "note": "S073 rules the local embedding model; S032 rules the placeholders while a page loads. No requirement of one changes the other.",
-      "verdict": "distinct"
-    },
-    {
-      "neighbor_hash": "362de3519a4b2e630a1d57a15f8e513375def077109191eacf01b4fbd0174e84",
-      "neighbor_id": "S022",
-      "note": "S073 rules the local embedding model; S022 rules how an agent sends a suggestion and what its approval creates. No requirement of one changes the other.",
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "f933d52aa405f9b7bfc3009d4a83e29dcfc3006cb972a24a8e4b1928d7aaf42a",
+      "neighbor_id": "S077",
+      "note": "S077 ranks Lean code and may use vectors. S073 computes them.",
       "verdict": "distinct"
     }
   ],
@@ -53,10 +77,12 @@
   "changing_ids": [],
   "conflict_accepted": false,
   "draft": false,
+  "earlier_text": null,
   "held": null,
   "id": "S073",
   "instruction": "",
   "schema_version": 1,
-  "spec_hash": "57664edb9151a66371dfda3c80001d489a99e7a88663ad3db8130bdda66844b7",
-  "updated_at": "2026-12-30T17:31:01.645969Z"
+  "spec_hash": "9fa6a95977d28992f167c05be6dc79732526a74b3aaa0fb5b39e22fa5c732b9b",
+  "text": null,
+  "updated_at": "2026-12-31T11:15:24.953953Z"
 }
