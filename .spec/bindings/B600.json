@@ -1,5 +1,5 @@
 {
-  "ast_hash": "1d8018139d68ca08d04338eb19b869e37ca3ebe9f0376b6406557b5c22a29dd9",
+  "ast_hash": "2a947bf127449d68fae72a68e5676188fbd5dfba600bb657f964a12f988fe4a3",
   "candidates": [],
   "coverage": "direct",
   "dependency_mode": "conservative",
@@ -11,8 +11,8 @@
   "path": "src/groundcontrol/__init__.py",
   "qualified_name": "groundcontrol:values",
   "signature_hash": "14cacf24fea139a7a633e0324dc9c331f73346000d96976ce8d519bee8371bdc",
-  "source_hash": "8135a70e457b8227e9dececf882c15dfe4a2dda0bec3445a996e0eadf41c94dd",
+  "source_hash": "379bb325ccec7766bd28e740888f804af5c2d4538cf8958fe41974101b9fdb47",
   "spec_id": "S008",
   "status": "resolved",
-  "updated_at": "2026-12-31T16:26:51.306849Z"
+  "updated_at": "2026-12-31T17:14:53.883179Z"
 }

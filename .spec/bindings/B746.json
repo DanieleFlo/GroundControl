@@ -1,5 +1,5 @@
 {
-  "ast_hash": "afe8cd90adc9faea4cff1a682f8527b39c33f6c49ae98c57c8775397265bb4a9",
+  "ast_hash": "264b239c5ed0b4313f196a7dbab5dca325ed25e4da71ebf2053d941944285f60",
   "candidates": [],
   "coverage": "direct",
   "dependency_mode": "conservative",
@@ -11,8 +11,8 @@
   "path": "pyproject.toml",
   "qualified_name": "project.version",
   "signature_hash": "d17fa34b702ceded77be9fd3c326564e299f5d30a4744979bc2fdb347f83f79e",
-  "source_hash": "3ad60b187952fb0a8ff4358e489039c3b2cc661aa559399caeb8094335b8f93d",
+  "source_hash": "2eab52b4bff4bac9e3d74bd1f7e8c7b9ea3dc27ea02a49b20f2526e1a5d44f69",
   "spec_id": "S008",
   "status": "resolved",
-  "updated_at": "2026-12-31T16:26:51.302228Z"
+  "updated_at": "2026-12-31T17:14:53.878804Z"
 }
