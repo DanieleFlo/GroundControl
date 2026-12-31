@@ -14,7 +14,7 @@ from collections.abc import Iterator
 from contextlib import closing, contextmanager
 from functools import lru_cache
 from pathlib import Path
-from typing import Any, TypeVar
+from typing import TypeVar
 
 from pydantic import BaseModel
 
@@ -69,6 +69,15 @@ def _bound_files(root: Path, folder: Path, _state: str) -> tuple[str, ...]:
 
 # Shared by all repositories of a process: each command and page opens its own.
 _RECORD_TEXTS = RecordTexts()
+
+
+@lru_cache(maxsize=16_384)
+def _meaning(text: str, *, is_binding: bool) -> bytes:
+    """Return what a record says, without its dates and what was observed. The same text always gives the same answer."""
+    record = json.loads(text)
+    for field in ("updated_at", "created_at", *(_BINDING_OBSERVED_FIELDS if is_binding else ())):
+        record.pop(field, None)
+    return canonical_dumps(record).encode()
 
 
 class SpecRepository:
@@ -259,10 +268,10 @@ class SpecRepository:
                 time.sleep(delay)
         return path.read_text(encoding="utf-8")
 
-    def _records(self, collection: str) -> list[tuple[str, Any]]:
-        """Return the file name and the content of each record. The caller may change the content."""
+    def _record_texts(self, collection: str) -> list[tuple[str, str]]:
+        """Return the file name and the text of each record."""
         texts = _RECORD_TEXTS.read(self.spec_dir / collection, self._read_record)
-        return [(name, json.loads(text)) for name, text in texts if not name.startswith(".")]
+        return [(name, text) for name, text in texts if not name.startswith(".")]
 
     def _save_model(self, path: Path | None, model: BaseModel) -> None:
         if path is None:
@@ -274,10 +283,10 @@ class SpecRepository:
     def _load_model(self, path: Path | None, model_cls: type[ModelT]) -> ModelT | None:
         if path is None or not path.is_file():
             return None
-        return model_cls.model_validate(json.loads(self._read_record(path)))
+        return model_cls.model_validate_json(self._read_record(path))
 
     def _list_collection(self, name: str, model_cls: type[ModelT]) -> list[ModelT]:
-        return [model_cls.model_validate(record) for _, record in self._records(name)]
+        return [model_cls.model_validate_json(text) for _, text in self._record_texts(name)]
 
     def _delete_item(self, collection: str, item_id: str) -> bool:
         path = self._item_path(collection, item_id)
@@ -640,14 +649,9 @@ class SpecRepository:
             )
 
         for col in ("nodes", "edges", "bindings", "instructions", "workflows"):
-            for name, raw in self._records(col):
-                raw.pop("updated_at", None)
-                raw.pop("created_at", None)
-                if col == "bindings":
-                    for obs_key in _BINDING_OBSERVED_FIELDS:
-                        raw.pop(obs_key, None)
+            for name, text in self._record_texts(col):
                 hasher.update(f"{col}/{name}:".encode())
-                hasher.update(canonical_dumps(raw).encode())
+                hasher.update(_meaning(text, is_binding=col == "bindings"))
 
         seen_paths: set[Path] = set()
         # Many bindings name the same file, and resolving a path asks the operating system.

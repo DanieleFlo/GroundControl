@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import os
+import re
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -321,3 +322,29 @@ def test_todos_check_the_snapshot_only_when_one_waits_for_a_run(engine, monkeypa
     engine.repo.save_lockfile(engine.repo.load_lockfile().model_copy(update={"verified_run": "R001"}))
     calls.clear()
     assert "spec run" in engine.todo_feed()["items"][0]["completion_blocked"] and len(calls) == 1
+
+
+def test_records_read_from_the_same_text_are_independent(tmp_path):
+    """The fingerprint remembers what a text says, and a changed record never reaches another reader (S018)."""
+    engine = GroundControlEngine(tmp_path)
+    engine.init_project()
+    repo = engine.repo
+    node_id = "S001"
+    engine.create_node(node_id=node_id, kind=NodeKind.spec, title="First")
+    before = repo.compute_snapshot()
+    changed = next(n for n in repo.list_nodes() if n.id == node_id)
+    changed.title = "Changed by a reader"
+    changed.payload["extra"] = True
+    assert repo.get_node(node_id).title == "First"
+    assert "extra" not in next(n for n in repo.list_nodes() if n.id == node_id).payload
+    assert repo.compute_snapshot() == before
+
+    path = repo.spec_dir / "nodes" / f"{node_id}.json"
+    text = path.read_text(encoding="utf-8")
+    path.write_text(re.sub(r'("updated_at": )"[^"]+"', r'\1"2030-01-01T00:00:00Z"', text), encoding="utf-8")
+    assert repo.compute_snapshot() == before
+    path.write_text(text.replace('"First"', '"Second"'), encoding="utf-8")
+    assert repo.compute_snapshot() != before
+    path.write_text("{ damaged", encoding="utf-8")
+    with pytest.raises(ValueError, match="JSON"):
+        repo.get_node(node_id)
