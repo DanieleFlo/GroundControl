@@ -1,5 +1,5 @@
 {
-  "ast_hash": "ad7b372919fa7a2d25658915b88d012b47d0f9fdaad3830e300d0260fb4f3c07",
+  "ast_hash": "1abd4a596c8b4b10b99ccb78decb15b08b2355c13355604e99634bb912212c9d",
   "candidates": [],
   "coverage": "direct",
   "dependency_mode": "conservative",
@@ -11,8 +11,8 @@
   "path": "src/groundcontrol/dashboard/pages/settings_personal.py",
   "qualified_name": "groundcontrol.dashboard.pages.settings_personal:values",
   "signature_hash": "e08f1220934bababd986229a5208f9eca99397450322ff13758a4b436765fb24",
-  "source_hash": "fe00321adca58f426f0edddf63e3934b886ae0628ec4baec5ca8673ea8c410bb",
+  "source_hash": "636d3343eeeec58937b31076e48df5e6dfa7eba4ec282f2e3403802c3739dccf",
   "spec_id": "S072",
   "status": "resolved",
-  "updated_at": "2026-12-31T14:35:11.045367Z"
+  "updated_at": "2026-12-31T15:50:42.489663Z"
 }

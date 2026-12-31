@@ -1,18 +1,18 @@
 {
-  "ast_hash": "22da4347ad514517ba3a75ce5fcb372183e34a77524847a9bcf82013d3ffab28",
+  "ast_hash": "5630ffe80979bcfe1d9138a29bd549af9f996dac292a8063338dedddcc8828c2",
   "candidates": [],
   "coverage": "direct",
   "dependency_mode": "conservative",
   "id": "B888",
   "kind": "class",
   "language": "python",
-  "line_end": 96,
+  "line_end": 90,
   "line_start": 43,
   "path": "src/groundcontrol/services/activity_feed.py",
   "qualified_name": "groundcontrol.services.activity_feed.ActivityFeed",
   "signature_hash": "92362a4947b133a677f92b88b8564f0d601a3b2280828a00f889601f750edc44",
-  "source_hash": "789198f4f1de183f383af228e663500e562360390e7b3c0dfb20cd220c02bbc8",
+  "source_hash": "32cdf3eae78322c90905d61e38ad4a4d4f84f84e82896e4ccf346bb495521cde",
   "spec_id": "S084",
   "status": "resolved",
-  "updated_at": "2026-12-31T14:35:11.191002Z"
+  "updated_at": "2026-12-31T15:50:42.637185Z"
 }

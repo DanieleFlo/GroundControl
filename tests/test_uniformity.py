@@ -33,7 +33,6 @@ LEAN_CLI = (ROOT / "formal/GroundControl/Cli.lean").read_text(encoding="utf-8")
 # Controls that S064 excludes by name, because they are not actions of the catalog: selectable rows and
 # cards, favorites, tabs, plan dots, the diagram viewport, drop zone, pins, search results and drawing handles.
 STRUCTURAL_CLASSES = {
-    "gc-activity-filter",
     "gc-descent-crumb",
     "gc-descent-item",
     "gc-flow-btn",

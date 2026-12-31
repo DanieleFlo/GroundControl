@@ -19,7 +19,7 @@ from nicegui.testing import user_simulation
 from typer.testing import CliRunner
 
 from groundcontrol.cli.app import app
-from groundcontrol.config.activity import COMMAND_TYPES, EVENT_LOOKS, EventGroup, EventType
+from groundcontrol.config.activity import COMMAND_TYPES, EVENT_LOOKS, EventType
 from groundcontrol.dashboard import app as dash_app
 from groundcontrol.dashboard.assets.loader import load_stylesheet
 from groundcontrol.dashboard.components import live_activity
@@ -85,7 +85,6 @@ def test_every_command_has_a_type_and_every_type_a_look() -> None:
 
     assert leaves(typer.main.get_command(app)) == set(COMMAND_TYPES)
     assert set(EVENT_LOOKS) == set(EventType)
-    assert {look.group for look in EVENT_LOOKS.values()} == set(EventGroup)
     styles = load_stylesheet("activity.css")
     assert all(look.tone == "plain" or f".gc-activity-{look.tone} {{" in styles for look in EVENT_LOOKS.values())
 
@@ -99,12 +98,13 @@ def test_direct_and_approved_changes_have_different_types(engine) -> None:
     engine.update_node("S001", {"title": "Free again"})
     request = engine.update_node("S002", {"title": "Protected again"})["approval_id"]
     engine.approvals.approve(request)
-    specs = _events(engine, group="Specifications")
+    told = _events(engine)
+    specs = [event for event in told if event["type"].startswith("spec_")]
     assert [(e["type"], e["target"], e["approval_id"]) for e in specs] == [
         ("spec_direct", "S001", None), ("spec_approved", "S002", request),
     ]
     assert specs[0]["result"] == "r1 to r2" and specs[0]["url"] == "/specs/S001"
-    approvals = [(e["type"], e["target"], e["url"]) for e in _events(engine, group="Approvals")]
+    approvals = [(e["type"], e["target"], e["url"]) for e in told if e["type"].startswith("approval_")]
     assert approvals == [
         ("approval_requested", request, f"/approvals/{request}"), ("approval_given", request, f"/approvals/{request}"),
     ]
@@ -382,9 +382,9 @@ def test_git_events_are_part_of_the_feed(engine) -> None:
     path = engine.project_root / ".git/logs/HEAD"
     path.parent.mkdir(parents=True)
     path.write_text(_line(1, "commit: Now").replace("1800000001", str(int(time.time()))), encoding="utf-8")
-    event = _events(engine, group="Git")[0]
+    event = _events(engine)[0]
     assert (event["title"], event["result"], event["url"]) == ("Now", "commit", "")
-    assert _events(engine, group="Todos") == []
+    assert _events(engine, hidden=["git"]) == []
 
 
 # --- Open pages ---
@@ -433,10 +433,10 @@ def _browse(engine, monkeypatch, path: str, scenario) -> None:
 
 def test_the_box_gets_new_events_from_the_shared_check(engine, monkeypatch) -> None:
     async def scenario(user, browser, sent) -> None:
-        await browser.emit("load", filter="")
+        await browser.emit("load", hidden="")
         assert sent[0][:2] == ("replace", "") and sent[0][2]["events"]
         last = sent[0][2]["events"][0]
-        await browser.emit("load", filter="", before=[last["at"], last["id"]])
+        await browser.emit("load", hidden="", before=[last["at"], last["id"]])
         assert sent[0][0] == "append" and last not in sent[0][2]["events"]
 
         await asyncio.to_thread(_cli, engine, "status")
@@ -456,15 +456,10 @@ def test_the_box_gets_new_events_from_the_shared_check(engine, monkeypatch) -> N
         await tick(user, only="look_for_interrupted")
         assert sent[0][0] == "arrived"
 
-        await browser.emit("load", filter="Unknown")
-        assert not sent
-        await browser.emit("load", filter="Git")
-        assert sent[0][:2] == ("replace", "Git")
-
     _browse(engine, monkeypatch, "/", scenario)
 
 
-def test_the_log_page_stores_the_choice_and_finds_it_again(engine, monkeypatch) -> None:
+def test_the_choice_is_stored_and_found_again_on_both_pages(engine, monkeypatch) -> None:
     assert _cli(engine, "status").exit_code == 0
 
     async def choose(user, browser, sent) -> None:
@@ -472,7 +467,7 @@ def test_the_log_page_stores_the_choice_and_finds_it_again(engine, monkeypatch) 
         assert set(browser.box.props["looks"]) == set(EventType)
         await browser.emit("choose", hidden=["read", "docs", "unknown"])
         assert engine.get_ui_preferences().activity_hidden_types == ["docs", "read"]
-        await browser.emit("load", filter="docs,read")
+        await browser.emit("load", hidden="docs,read")
         assert sent[0][:2] == ("replace", "docs,read") and sent[0][2]["events"]
         assert not {event["type"] for event in sent[0][2]["events"]} & {"docs", "read"}
         await asyncio.to_thread(_cli, engine, "status")
@@ -492,15 +487,10 @@ def test_the_log_page_stores_the_choice_and_finds_it_again(engine, monkeypatch) 
         assert sent == [("restore", ["docs", "read"])]
         assert user.notify.messages[-1] == "Not saved: disk full"
 
-    async def overview_is_unchanged(_user, browser, sent) -> None:
-        assert "stored" not in browser.box.props
-        await browser.emit("load", filter="")
-        assert "read" in {event["type"] for event in sent[0][2]["events"]}
-
     # Each visit starts the dashboard again, as a restart does.
     _browse(engine, monkeypatch, "/activity", choose)
     _browse(engine, monkeypatch, "/activity", find_again)
-    _browse(engine, monkeypatch, "/", overview_is_unchanged)
+    _browse(engine, monkeypatch, "/", find_again)  # Overview shares the choice.
     _browse(engine, monkeypatch, "/activity", fail_to_store)
 
 

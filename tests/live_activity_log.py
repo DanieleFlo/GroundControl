@@ -5,19 +5,11 @@ import sys
 import tempfile
 from pathlib import Path
 
-from live_activity import FIRST_ROW, dashboard, rows, seed, spec
+from live_activity import FIRST_ROW, box, dashboard, menu, menu_fits, rows, seed, spec
 from live_audits import LOW_CONTRAST, SIZES, button
 from playwright.sync_api import expect, sync_playwright
 
 from groundcontrol.config.activity import EVENT_LOOKS
-
-
-def menu(page):
-    return page.locator(".gc-activity-menu > summary")
-
-
-def box(page, label):
-    return page.get_by_role("checkbox", name=label, exact=True)
 
 
 def themes_and_sizes(page, base, engine, shots):
@@ -29,9 +21,7 @@ def themes_and_sizes(page, base, engine, shots):
             expect(rows(page).first).to_be_visible()
             for opened in (False, True):
                 if opened:
-                    menu(page).click()
-                    choices = page.locator(".gc-activity-choices").bounding_box()
-                    assert choices["x"] >= 0 and choices["x"] + choices["width"] <= width, (width, choices)
+                    menu_fits(page, width)
                 page.wait_for_timeout(400)
                 assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), width
                 assert not (low := page.evaluate(LOW_CONTRAST)), (dark, width, low)
@@ -96,8 +86,16 @@ def the_choice_is_found_again(page, base):
     for look in EVENT_LOOKS.values():
         expect(box(page, look.label)).to_be_checked(checked=look.label in ("Git", "Read"))
     expect(rows(page).filter(has_text="Add the login page")).to_have_count(1)
+    # Overview shares the choice, in both directions.
     page.goto(base)
-    expect(rows(page).filter(has_text="accounts.login").first).to_be_attached()
+    expect(menu(page)).to_contain_text(f"2 of {len(EVENT_LOOKS)} types")
+    expect(rows(page).filter(has_text="Add the login page")).to_have_count(1)
+    expect(rows(page).filter(has_text="accounts.login")).to_have_count(0)
+    menu(page).click()
+    box(page, "Todo").check()
+    expect(rows(page).filter(has_text="Ship the first version")).to_have_count(1)
+    page.goto(base + "/activity")
+    expect(menu(page)).to_contain_text(f"3 of {len(EVENT_LOOKS)} types")
     page.goto(base + "/settings/views")
     expect(page.get_by_label("Left out").first).to_be_visible()
 

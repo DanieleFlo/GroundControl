@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from nicegui import ui
 
-from groundcontrol.dashboard.components.live_activity import render_activity_log
+from groundcontrol.dashboard.components.live_activity import render_live_activity
 from groundcontrol.dashboard.layout import app_shell, loading_page
 
 
@@ -16,4 +16,4 @@ def register_activity_page() -> None:
             with ui.column().classes("gap-0"):
                 ui.label("Activity Log").classes("text-2xl font-bold gc-heading")
                 ui.label("What agents and you do in this project, newest first.").classes("text-xs gc-muted")
-            render_activity_log(live)
+            render_live_activity(live, whole_page=True)

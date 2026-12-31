@@ -1,5 +1,5 @@
 {
-  "ast_hash": "bee69c9c2f1efb663e26ddb9041ff6f320579fee20b96711be94ab4a444e711b",
+  "ast_hash": "5b2bce31d7b23320bf54ab4b61109f356cadf45b4276fa6a6791f34a3d3ea135",
   "candidates": [],
   "coverage": "direct",
   "dependency_mode": "conservative",
@@ -11,8 +11,8 @@
   "path": "src/groundcontrol/dashboard/pages/overview.py",
   "qualified_name": "groundcontrol.dashboard.pages.overview.register_overview_page",
   "signature_hash": "268818ef593287914260f5badd3356f776bf7acca55ab15798529008ecc8f4c1",
-  "source_hash": "cc413ccf4ed7060826d65cf460f4c9e777d7a2c9dcdabfb53d722b928f6da9f4",
+  "source_hash": "11095c60493c1f89a48e19ac5c876c054593746e5fa33279da5d9ede74ea20f7",
   "spec_id": "S007",
   "status": "resolved",
-  "updated_at": "2026-12-31T14:35:11.020936Z"
+  "updated_at": "2026-12-31T15:50:42.460984Z"
 }

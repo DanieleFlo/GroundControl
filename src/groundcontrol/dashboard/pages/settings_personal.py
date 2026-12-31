@@ -55,7 +55,7 @@ _VIEWS = (
     (
         "Activity Log",
         "/activity",
-        (("activity_hidden_types", "Left out", "The types of event that the page does not show.", _EVENT_TYPES),),
+        (("activity_hidden_types", "Left out", "The types of event that the page and the box of Overview do not show.", _EVENT_TYPES),),
     ),
 )
 

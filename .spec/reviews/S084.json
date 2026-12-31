@@ -5,7 +5,7 @@
       "earlier_verdict": null,
       "neighbor_hash": "e2ada8fb17e0402adc7ae2f4de3cb7a2eb40b8cdba078c2bbaca2b7fab1bc569",
       "neighbor_id": "S007",
-      "note": "The Activity Log is one more dashboard page: bounded list, skeleton, menu entry, usable in read-only mode and updated live, as S007 asks.",
+      "note": "The box of Overview stays a bounded panel of the page that S007 describes. Only its filter changes, and it works in read-only mode.",
       "verdict": "depends"
     },
     {
@@ -13,7 +13,7 @@
       "earlier_verdict": null,
       "neighbor_hash": "a8c4ac715f7936404869e9cc0e90c22befe969cbcf452afa021983e3cf90d863",
       "neighbor_id": "S054",
-      "note": "S054 REQ-07 places the flows table beside the box of Overview, which stays as it is. The new page shows no flows.",
+      "note": "S054 REQ-07 places the flows table beside the box. Position and size of the box stay the same.",
       "verdict": "depends"
     },
     {
@@ -21,7 +21,7 @@
       "earlier_verdict": null,
       "neighbor_hash": "97a2bac1413454fd482c3d19f770d39fc98308061614c6645a94caabb513a0ab",
       "neighbor_id": "S005",
-      "note": "S005 decides when a request exists and when it is applied. S084 only shows it and uses the approval ID, on both pages.",
+      "note": "S005 decides when a request exists and when it is applied. S084 only shows it.",
       "verdict": "depends"
     },
     {
@@ -29,7 +29,7 @@
       "earlier_verdict": null,
       "neighbor_hash": "40f298138a32790f11e1e992f877855820300f0716c61aa9e71f2a656891720d",
       "neighbor_id": "S033",
-      "note": "The new page uses the same shared check of S033 R05 and the same marker, so no report is computed again.",
+      "note": "The filter does not change the shared check of S033 R05, and no report is computed again.",
       "verdict": "depends"
     },
     {
@@ -37,7 +37,7 @@
       "earlier_verdict": null,
       "neighbor_hash": "370b9816df06a4b24ececb4950bc6729764b9f58dc0f2e006388d8b579a28681",
       "neighbor_id": "S008",
-      "note": "S008 REQ-06 records each command once when it ends. The new page reads the same local store and records nothing more.",
+      "note": "S008 REQ-06 records each command once. The filter only changes what is shown.",
       "verdict": "depends"
     },
     {
@@ -45,7 +45,23 @@
       "earlier_verdict": null,
       "neighbor_hash": "edc0430bd21e6b1fda5b6311f7839112bb8397b70b4b92d33c11656f319e8910",
       "neighbor_id": "S006",
-      "note": "S006 owns the approval requests. S084 only shows that a request was made or decided, with its ID.",
+      "note": "S006 owns the approval requests. S084 only shows that one was made or decided.",
+      "verdict": "depends"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "23b4f6ee0ae8553daa05f6acd24c2d1a65968292fa02a584893864a881b82b00",
+      "neighbor_id": "S072",
+      "note": "The choice is still one personal preference with its row on Default views, which now names both places.",
+      "verdict": "depends"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "075e7dd0a24c398de234ad84a55b11b36db22fd20ac275cb5a1ec96b5183ee81",
+      "neighbor_id": "S021",
+      "note": "The one choice shared by the box and the page is a personal preference stored as S021 asks.",
       "verdict": "depends"
     },
     {
@@ -53,7 +69,7 @@
       "earlier_verdict": null,
       "neighbor_hash": "7351c1a2b89ad8425b5517b3ea1f705c9a8512e8c654709c0ab9a8b181ec3c52",
       "neighbor_id": "S011",
-      "note": "S011 is about docs/log.md, the log of the wiki. The Activity Log page shows the local events and writes nothing to the wiki log.",
+      "note": "S011 is about docs/log.md, the log of the wiki. Nothing here writes to it.",
       "verdict": "distinct"
     },
     {
@@ -61,16 +77,8 @@
       "earlier_verdict": null,
       "neighbor_hash": "c78336754526c9335a5fef15ac930478b32c9084593eb2fa07760f7cb5108921",
       "neighbor_id": "S061",
-      "note": "S061 owns reminders and their ledger. S084 shows an event when a reminder changes and counts nothing for audits.",
+      "note": "S061 owns reminders. S084 only shows an event when one changes.",
       "verdict": "distinct"
-    },
-    {
-      "earlier_note": "",
-      "earlier_verdict": null,
-      "neighbor_hash": "23b4f6ee0ae8553daa05f6acd24c2d1a65968292fa02a584893864a881b82b00",
-      "neighbor_id": "S072",
-      "note": "The stored choice of types is a new personal preference, so by S072 R04 it also gets its row on Default views, stored and confirmed as R07 asks. No text of S072 changes.",
-      "verdict": "depends"
     },
     {
       "earlier_note": "",
@@ -93,7 +101,7 @@
       "earlier_verdict": null,
       "neighbor_hash": "21fcc4b785e71a7f73e86c38cdb8423668a97358bcd51c8d2774e1ccc7afc4b5",
       "neighbor_id": "S076",
-      "note": "S076 says which files need a link to a specification. S084 only shows an event when such a link changes.",
+      "note": "S076 says which files need a link to a specification. S084 only shows an event when a link changes.",
       "verdict": "distinct"
     }
   ],
@@ -106,7 +114,131 @@
   "id": "S084",
   "instruction": "",
   "schema_version": 1,
-  "spec_hash": "2bf9b9cb0a1b7324e5b73f50ce0fd46940dd55ba85bddf1bec97aafad0b4d2b1",
-  "text": null,
-  "updated_at": "2026-12-31T14:31:00.790484Z"
+  "spec_hash": "8071659aa61233f68c77156d0435e5c566e4d990ce52da4aa58acd22d885c328",
+  "text": {
+    "acceptance_criteria": [],
+    "assumptions": [],
+    "constraints": [
+      "Installs no Git hook and starts no second watcher of files."
+    ],
+    "intent": "Show on Overview, while it happens, everything that agents and users do through GroundControl, so that the user can follow the work and notice at once which specifications changed with or without an approval.",
+    "notes": {},
+    "out_of_scope": [
+      "Changes of files that are not committed."
+    ],
+    "requirements": [
+      {
+        "id": "R01",
+        "pattern": "event_driven",
+        "statement": "WHEN a saved specification, approval request, verification run, Todo, code link, documentation page, project rule or flow changes, the system SHALL record one event with its time, type, target, short title and result, whether the change came from the CLI or the dashboard."
+      },
+      {
+        "id": "R02",
+        "pattern": "ubiquitous",
+        "statement": "The system SHALL give a specification change applied by an approval another type than a change made without one, and SHALL keep the approval ID with the event. A protected specification MUST NOT appear as changed directly by an update that needed an approval."
+      },
+      {
+        "id": "R03",
+        "pattern": "event_driven",
+        "statement": "WHEN a CLI command ends, the system SHALL record one event with the type of the command, unless the command already caused another event. Every CLI command SHALL have a type."
+      },
+      {
+        "id": "R04",
+        "pattern": "state_driven",
+        "statement": "WHILE a CLI command has been running for more than one second, the system SHALL show it as running. A command that stopped without an answer SHALL be shown as interrupted within one minute."
+      },
+      {
+        "id": "R05",
+        "pattern": "unwanted",
+        "statement": "IF the activity cannot be recorded, THEN the system SHALL go on with the operation, and its output and exit code MUST NOT change."
+      },
+      {
+        "id": "R06",
+        "pattern": "ubiquitous",
+        "statement": "The activity store SHALL stay outside Git and the snapshot, SHALL keep at most the latest 5,000 events of the last 30 days, and MUST NOT hold the text of specifications, Todos, documents or files."
+      },
+      {
+        "id": "R07",
+        "pattern": "optional",
+        "statement": "WHERE the project is a Git repository, the feed SHALL also show commits, merges, branch switches, resets and pushes, read from the local logs of Git, without a hook, without a Git command and without names or email addresses."
+      },
+      {
+        "id": "R08",
+        "pattern": "event_driven",
+        "statement": "WHEN the activity changes, the open Overview pages SHALL show the new events within two shared checks, and the change MUST NOT make any report or other panel compute again."
+      },
+      {
+        "id": "R09",
+        "pattern": "ubiquitous",
+        "statement": "The Overview SHALL show Live Activity beside Project Flows, each with half of the width and the same height, or below it when the page is narrow, with the newest events first. Each type SHALL have a color, an icon and a text, and equal consecutive events SHALL share one row with a count."
+      },
+      {
+        "id": "R10",
+        "pattern": "state_driven",
+        "statement": "WHILE the user reads older events, new events MUST NOT move the list: a button SHALL say how many arrived and lead to them. The box SHALL offer a Pause that stops the updates, filters by type, and older events while scrolling."
+      },
+      {
+        "id": "R11",
+        "pattern": "ubiquitous",
+        "statement": "The dashboard SHALL have an Activity Log page, reached from the navigation menu and from the box of Overview, that shows the same events as Live Activity in a list as tall as the window allows, with the same Pause, filter, older events and notice of new ones."
+      },
+      {
+        "id": "R12",
+        "pattern": "event_driven",
+        "statement": "WHEN the user opens the filter menu at the top of the box of Overview or of the Activity Log page, it SHALL offer one checkbox for each type of event and one for all of them. The list SHALL show exactly the checked types, and a type that the user never unchecked SHALL be shown, also when a later version adds it."
+      },
+      {
+        "id": "R13",
+        "pattern": "event_driven",
+        "statement": "WHEN the user changes a checkbox, the system SHALL store the choice at once as a personal preference, without a save button, and SHALL show it again after a restart of the browser or of the dashboard. Overview and the Activity Log page SHALL share one choice."
+      }
+    ],
+    "scenarios": [
+      {
+        "and_also": [
+          "The approval request has its own event."
+        ],
+        "given": "a free specification and a protected one",
+        "name": "Direct and approved changes",
+        "then": "the feed shows the first as changed directly and the second as changed after approval, with the approval ID",
+        "when": "an agent updates the first and the user approves the update of the second"
+      },
+      {
+        "and_also": [
+          "No report is computed again."
+        ],
+        "given": "an open Overview page",
+        "name": "A command that changes nothing",
+        "then": "the feed shows the query within two checks",
+        "when": "an agent runs `spec wiki query` in a terminal"
+      },
+      {
+        "and_also": [],
+        "given": "a long `spec run` shown as running",
+        "name": "A command that is killed",
+        "then": "the feed shows it as interrupted within one minute",
+        "when": "its process is killed"
+      },
+      {
+        "and_also": [],
+        "given": "a user who scrolled down in the feed",
+        "name": "Reading older events",
+        "then": "the rows on screen stay where they are and a button says how many events arrived",
+        "when": "new events arrive"
+      },
+      {
+        "and_also": [
+          "The box of Overview shows no reads either."
+        ],
+        "given": "a user who unchecked Read on the Activity Log page",
+        "name": "The choice is still there after a restart",
+        "then": "Read is still unchecked and the list holds no reads",
+        "when": "the dashboard is stopped and started again, and the page is opened"
+      }
+    ],
+    "scope": "groundcontrol.ui",
+    "spec_schema": "sdd-v1",
+    "title": "Live Activity on Overview and in the Activity Log"
+  },
+  "updated_at": "2026-12-31T15:46:53.602572Z"
 }

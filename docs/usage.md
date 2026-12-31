@@ -174,22 +174,26 @@ assuming that any changes have been applied.
 
 The **Live Activity** box of the Overview, beside **Project Flows**, lists what happens in the project while it happens, newest first: what agents and you do with `spec` commands or in the dashboard, and local Git operations.
 
-| Filter | What it shows |
+The menu at its top has one checkbox for each type of event, and **All types** checks or unchecks all of them:
+
+| Types | What they show |
 |---|---|
-| Specifications | Specifications changed directly (yellow) or after an approval (green, with a link to the request), links to code and between specifications |
-| Approvals | Requests, and what was decided |
-| Checks | Each `spec run`, passed or failed |
-| Todos | Changes to Todos and their plans |
-| Docs | Wiki and generated files |
-| Project | Settings, flows, audit reminders, skills, and commands that changed nothing |
-| Reads | Commands that only read, such as `spec context` |
+| Changed directly, Changed after approval | Specifications changed without a request (yellow), or after an approval (green, with a link to the request) |
+| Link | Links to code and between specifications |
+| Approval requested, Approved, Not approved | Requests, and what was decided |
+| Check passed, Check failed | Each `spec run` |
+| Todo | Changes to Todos and their plans |
+| Documentation | Wiki and generated files |
+| Project | Settings, flows, audit reminders and skills |
+| Command | Commands that changed nothing |
+| Read | Commands that only read, such as `spec context` |
 | Git | Commits, merges, pulls, pushes and branch changes |
 
 - Equal events in a row share one line with a count. Scroll down for older events.
 - While you read older events, or after **Pause**, new ones wait behind a button and the list does not move.
 - A command that takes more than a second appears as **Running**. If its process is stopped, it becomes **Interrupted** after about half a minute.
 
-The arrow beside the title, or **Activity Log** in the menu, opens the same list on a page of its own. The menu at its top has one checkbox for each type of event, and **All types** checks or unchecks all of them. Your choice is saved at once on this computer and is still there the next time you start the dashboard. It does not change the box of the Overview. You also find it under **Settings → Default views**.
+The arrow beside the title, or **Activity Log** in the menu, opens the same list on a page of its own. The box and the page share one choice of types. It is saved at once on this computer and is still there the next time you start the dashboard. You also find it under **Settings → Default views**.
 
 The last 5000 events of the last 30 days are kept in the local, ignored `.spec/activity/` directory. An event holds IDs, titles, the command and its first argument, which for a search is the text that you searched. It never holds file contents, Todo notes or the author of a commit. Git events are read from Git's own local logs and are not copied.
 

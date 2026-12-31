@@ -1,18 +1,18 @@
 {
-  "ast_hash": "6224878b91468602f78129f267aa3f1b6a0d91e4ef85dc69fba39e767b0826d7",
+  "ast_hash": "9e25df511c52e7b9ad9d836c6cd7c4859bb3b5399861f15d74f0d9404f3d2f33",
   "candidates": [],
   "coverage": "direct",
   "dependency_mode": "conservative",
   "id": "B876",
   "kind": "class",
   "language": "python",
-  "line_end": 45,
-  "line_start": 39,
+  "line_end": 31,
+  "line_start": 26,
   "path": "src/groundcontrol/config/activity.py",
   "qualified_name": "groundcontrol.config.activity.EventLook",
   "signature_hash": "1c2ad04200b853c8f2e59d2423c7fcabbac1769da64682ec0b779a65d3e372e9",
-  "source_hash": "cee115b3fd5a3b6c966164d38c187094031352bc19586930f792961ce935d54d",
+  "source_hash": "19c9cd39a796561e3aac5fb2e59ec4c848d794761ab7604506e493b8ce705745",
   "spec_id": "S084",
   "status": "resolved",
-  "updated_at": "2026-12-31T11:56:09.058040Z"
+  "updated_at": "2026-12-31T15:50:42.328626Z"
 }

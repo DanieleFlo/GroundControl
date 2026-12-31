@@ -111,6 +111,141 @@
       "status": "active",
       "timestamp": "2026-12-31T14:31:23.296342Z",
       "title": "Live Activity on Overview"
+    },
+    {
+      "approval_id": "APR-149",
+      "note": "",
+      "payload": {
+        "acceptance_criteria": [],
+        "assumptions": [],
+        "constraints": [
+          "Installs no Git hook and starts no second watcher of files."
+        ],
+        "intent": "Show on Overview, while it happens, everything that agents and users do through GroundControl, so that the user can follow the work and notice at once which specifications changed with or without an approval.",
+        "notes": {},
+        "out_of_scope": [
+          "Changes of files that are not committed."
+        ],
+        "requirements": [
+          {
+            "id": "R01",
+            "pattern": "event_driven",
+            "statement": "WHEN a saved specification, approval request, verification run, Todo, code link, documentation page, project rule or flow changes, the system SHALL record one event with its time, type, target, short title and result, whether the change came from the CLI or the dashboard."
+          },
+          {
+            "id": "R02",
+            "pattern": "ubiquitous",
+            "statement": "The system SHALL give a specification change applied by an approval another type than a change made without one, and SHALL keep the approval ID with the event. A protected specification MUST NOT appear as changed directly by an update that needed an approval."
+          },
+          {
+            "id": "R03",
+            "pattern": "event_driven",
+            "statement": "WHEN a CLI command ends, the system SHALL record one event with the type of the command, unless the command already caused another event. Every CLI command SHALL have a type."
+          },
+          {
+            "id": "R04",
+            "pattern": "state_driven",
+            "statement": "WHILE a CLI command has been running for more than one second, the system SHALL show it as running. A command that stopped without an answer SHALL be shown as interrupted within one minute."
+          },
+          {
+            "id": "R05",
+            "pattern": "unwanted",
+            "statement": "IF the activity cannot be recorded, THEN the system SHALL go on with the operation, and its output and exit code MUST NOT change."
+          },
+          {
+            "id": "R06",
+            "pattern": "ubiquitous",
+            "statement": "The activity store SHALL stay outside Git and the snapshot, SHALL keep at most the latest 5,000 events of the last 30 days, and MUST NOT hold the text of specifications, Todos, documents or files."
+          },
+          {
+            "id": "R07",
+            "pattern": "optional",
+            "statement": "WHERE the project is a Git repository, the feed SHALL also show commits, merges, branch switches, resets and pushes, read from the local logs of Git, without a hook, without a Git command and without names or email addresses."
+          },
+          {
+            "id": "R08",
+            "pattern": "event_driven",
+            "statement": "WHEN the activity changes, the open Overview pages SHALL show the new events within two shared checks, and the change MUST NOT make any report or other panel compute again."
+          },
+          {
+            "id": "R09",
+            "pattern": "ubiquitous",
+            "statement": "The Overview SHALL show Live Activity beside Project Flows, each with half of the width and the same height, or below it when the page is narrow, with the newest events first. Each type SHALL have a color, an icon and a text, and equal consecutive events SHALL share one row with a count."
+          },
+          {
+            "id": "R10",
+            "pattern": "state_driven",
+            "statement": "WHILE the user reads older events, new events MUST NOT move the list: a button SHALL say how many arrived and lead to them. The box SHALL offer a Pause that stops the updates, filters by type, and older events while scrolling."
+          },
+          {
+            "id": "R11",
+            "pattern": "ubiquitous",
+            "statement": "The dashboard SHALL have an Activity Log page, reached from the navigation menu, that shows the same events as Live Activity in a list as tall as the window allows, with the same Pause, older events and notice of new ones."
+          },
+          {
+            "id": "R12",
+            "pattern": "event_driven",
+            "statement": "WHEN the user opens the menu at the top of the Activity Log page, it SHALL offer one checkbox for each type of event and one for all of them. The list SHALL show exactly the checked types, and a type that the user never unchecked SHALL be shown, also when a later version adds it."
+          },
+          {
+            "id": "R13",
+            "pattern": "event_driven",
+            "statement": "WHEN the user changes a checkbox, the system SHALL store the choice at once as a personal preference, without a save button, and SHALL show it again after a restart of the browser or of the dashboard. The choice MUST NOT change what Overview shows."
+          }
+        ],
+        "scenarios": [
+          {
+            "and_also": [
+              "The approval request has its own event."
+            ],
+            "given": "a free specification and a protected one",
+            "name": "Direct and approved changes",
+            "then": "the feed shows the first as changed directly and the second as changed after approval, with the approval ID",
+            "when": "an agent updates the first and the user approves the update of the second"
+          },
+          {
+            "and_also": [
+              "No report is computed again."
+            ],
+            "given": "an open Overview page",
+            "name": "A command that changes nothing",
+            "then": "the feed shows the query within two checks",
+            "when": "an agent runs `spec wiki query` in a terminal"
+          },
+          {
+            "and_also": [],
+            "given": "a long `spec run` shown as running",
+            "name": "A command that is killed",
+            "then": "the feed shows it as interrupted within one minute",
+            "when": "its process is killed"
+          },
+          {
+            "and_also": [],
+            "given": "a user who scrolled down in the feed",
+            "name": "Reading older events",
+            "then": "the rows on screen stay where they are and a button says how many events arrived",
+            "when": "new events arrive"
+          },
+          {
+            "and_also": [
+              "Overview still shows the reads."
+            ],
+            "given": "a user who unchecked Read on the Activity Log page",
+            "name": "The choice is still there after a restart",
+            "then": "Read is still unchecked and the list holds no reads",
+            "when": "the dashboard is stopped and started again, and the page is opened"
+          }
+        ],
+        "spec_schema": "sdd-v1"
+      },
+      "policy": {
+        "mode": "inherit",
+        "reason": ""
+      },
+      "revision": 2,
+      "status": "active",
+      "timestamp": "2026-12-31T15:48:30.750267Z",
+      "title": "Live Activity on Overview and in the Activity Log"
     }
   ],
   "id": "S084",
@@ -180,17 +315,17 @@
       {
         "id": "R11",
         "pattern": "ubiquitous",
-        "statement": "The dashboard SHALL have an Activity Log page, reached from the navigation menu, that shows the same events as Live Activity in a list as tall as the window allows, with the same Pause, older events and notice of new ones."
+        "statement": "The dashboard SHALL have an Activity Log page, reached from the navigation menu and from the box of Overview, that shows the same events as Live Activity in a list as tall as the window allows, with the same Pause, filter, older events and notice of new ones."
       },
       {
         "id": "R12",
         "pattern": "event_driven",
-        "statement": "WHEN the user opens the menu at the top of the Activity Log page, it SHALL offer one checkbox for each type of event and one for all of them. The list SHALL show exactly the checked types, and a type that the user never unchecked SHALL be shown, also when a later version adds it."
+        "statement": "WHEN the user opens the filter menu at the top of the box of Overview or of the Activity Log page, it SHALL offer one checkbox for each type of event and one for all of them. The list SHALL show exactly the checked types, and a type that the user never unchecked SHALL be shown, also when a later version adds it."
       },
       {
         "id": "R13",
         "pattern": "event_driven",
-        "statement": "WHEN the user changes a checkbox, the system SHALL store the choice at once as a personal preference, without a save button, and SHALL show it again after a restart of the browser or of the dashboard. The choice MUST NOT change what Overview shows."
+        "statement": "WHEN the user changes a checkbox, the system SHALL store the choice at once as a personal preference, without a save button, and SHALL show it again after a restart of the browser or of the dashboard. Overview and the Activity Log page SHALL share one choice."
       }
     ],
     "scenarios": [
@@ -228,7 +363,7 @@
       },
       {
         "and_also": [
-          "Overview still shows the reads."
+          "The box of Overview shows no reads either."
         ],
         "given": "a user who unchecked Read on the Activity Log page",
         "name": "The choice is still there after a restart",
@@ -243,10 +378,10 @@
     "reason": ""
   },
   "provenance": "agent",
-  "revision": 2,
+  "revision": 3,
   "schema_version": 1,
   "scope": "groundcontrol.ui",
   "status": "active",
   "title": "Live Activity on Overview and in the Activity Log",
-  "updated_at": "2026-12-31T14:31:23.296355Z"
+  "updated_at": "2026-12-31T15:48:30.750288Z"
 }

@@ -44,7 +44,10 @@
   }
 
   .gc-activity-bar {
+    /* The open menu starts at its left edge, wherever the button is. */
+    position: relative;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 0.75rem;
   }
@@ -80,10 +83,6 @@
 
   .gc-activity-paused {
     color: var(--gc-warning-text);
-  }
-
-  .gc-activity-menu {
-    position: relative;
   }
 
   .gc-activity-menu > summary {
@@ -155,30 +154,6 @@
     grid-column: 1 / -1;
     border-block-end: 1px solid var(--gc-border);
     border-radius: 0;
-    font-weight: 600;
-  }
-
-  .gc-activity-filters {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.3rem;
-  }
-
-  .gc-activity-filter {
-    min-block-size: 1.5rem;
-    padding: 0.1rem 0.5rem;
-    border: 1px solid var(--gc-border-strong);
-    border-radius: var(--gc-radius-sm);
-    background: var(--gc-surface);
-    color: var(--gc-fg);
-    font-size: 0.75rem;
-    cursor: pointer;
-  }
-
-  .gc-activity-filter[aria-pressed="true"] {
-    border-color: var(--gc-primary);
-    background: var(--gc-primary);
-    color: var(--gc-on-primary);
     font-weight: 600;
   }
 

@@ -76,6 +76,30 @@ def dashboard(directory):
         server.wait(timeout=10)
 
 
+def menu(page):
+    return page.locator(".gc-activity-menu > summary")
+
+
+def box(page, label):
+    return page.get_by_role("checkbox", name=label, exact=True)
+
+
+def menu_fits(page, width):
+    """Open the menu and check that all of it is on the screen from left to right."""
+    menu(page).click()
+    choices = page.locator(".gc-activity-choices").bounding_box()
+    assert choices["x"] >= 0 and choices["x"] + choices["width"] <= width, (width, choices)
+
+
+def choose(page, label):
+    """Show one type only."""
+    if not page.locator(".gc-activity-choices").is_visible():
+        menu(page).click()
+    box(page, "All types").check()
+    box(page, "All types").uncheck()
+    box(page, label).check()
+
+
 def rows(page):
     return page.locator(".gc-activity-row")
 
@@ -96,6 +120,11 @@ def themes_and_sizes(page, base, engine, shots):
             if shots:
                 page.locator(".gc-activity").scroll_into_view_if_needed()
                 page.screenshot(path=shots / f"activity-{'dark' if dark else 'light'}-{width}.png")
+            menu_fits(page, width)
+            page.wait_for_timeout(200)
+            assert not (low := page.evaluate(LOW_CONTRAST)), (dark, width, low)
+            if shots:
+                page.screenshot(path=shots / f"activity-{'dark' if dark else 'light'}-{width}-menu.png")
 
 
 def changes_are_told_apart(page, base):
@@ -142,16 +171,17 @@ def pause_and_filters(page, base, engine):
     expect(rows(page).first).not_to_contain_text("Accounts and roles")
     button(page, "Resume").click()
     expect(rows(page).first).to_contain_text("Accounts and roles")
-    button(page, "Git").click()
+    choose(page, "Git")
     expect(rows(page)).to_have_count(1)
     expect(rows(page)).to_contain_text("Add the login page")
-    button(page, "Reads").click()
+    choose(page, "Read")
     expect(rows(page).first).to_contain_text("spec status")
     # An event of another type does not enter a filtered list.
     engine.update_node("D001", {"title": "Accounts"})
     page.wait_for_timeout(3000)
-    expect(page.locator(".gc-activity-direct")).to_have_count(0)
-    button(page, "All").click()
+    expect(page.locator(".gc-activity-row.gc-activity-direct")).to_have_count(0)
+    box(page, "All types").check()
+    page.keyboard.press("Escape")
     expect(rows(page).first).to_contain_text("Changed directly")
 
 

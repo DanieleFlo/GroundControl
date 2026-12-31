@@ -6,19 +6,6 @@ from enum import StrEnum
 from typing import NamedTuple
 
 
-class EventGroup(StrEnum):
-    """Filter of the Live Activity box."""
-
-    specifications = "Specifications"
-    approvals = "Approvals"
-    checks = "Checks"
-    todos = "Todos"
-    docs = "Docs"
-    project = "Project"
-    reads = "Reads"
-    git = "Git"
-
-
 class EventType(StrEnum):
     spec_direct = "spec_direct"
     spec_approved = "spec_approved"
@@ -42,26 +29,23 @@ class EventLook(NamedTuple):
     label: str
     icon: str
     tone: str
-    group: EventGroup
 
 
 EVENT_LOOKS: dict[EventType, EventLook] = {
-    EventType.spec_direct: EventLook("Changed directly", "edit", "direct", EventGroup.specifications),
-    EventType.spec_approved: EventLook(
-        "Changed after approval", "verified_user", "approved", EventGroup.specifications
-    ),
-    EventType.link: EventLook("Link", "link", "plain", EventGroup.specifications),
-    EventType.approval_requested: EventLook("Approval requested", "help", "asked", EventGroup.approvals),
-    EventType.approval_given: EventLook("Approved", "how_to_reg", "good", EventGroup.approvals),
-    EventType.approval_refused: EventLook("Not approved", "block", "bad", EventGroup.approvals),
-    EventType.check_passed: EventLook("Check passed", "check_circle", "good", EventGroup.checks),
-    EventType.check_failed: EventLook("Check failed", "cancel", "bad", EventGroup.checks),
-    EventType.todo: EventLook("Todo", "checklist", "todo", EventGroup.todos),
-    EventType.docs: EventLook("Documentation", "article", "docs", EventGroup.docs),
-    EventType.project: EventLook("Project", "tune", "plain", EventGroup.project),
-    EventType.command: EventLook("Command", "terminal", "plain", EventGroup.project),
-    EventType.read: EventLook("Read", "search", "quiet", EventGroup.reads),
-    EventType.git: EventLook("Git", "commit", "plain", EventGroup.git),
+    EventType.spec_direct: EventLook("Changed directly", "edit", "direct"),
+    EventType.spec_approved: EventLook("Changed after approval", "verified_user", "approved"),
+    EventType.link: EventLook("Link", "link", "plain"),
+    EventType.approval_requested: EventLook("Approval requested", "help", "asked"),
+    EventType.approval_given: EventLook("Approved", "how_to_reg", "good"),
+    EventType.approval_refused: EventLook("Not approved", "block", "bad"),
+    EventType.check_passed: EventLook("Check passed", "check_circle", "good"),
+    EventType.check_failed: EventLook("Check failed", "cancel", "bad"),
+    EventType.todo: EventLook("Todo", "checklist", "todo"),
+    EventType.docs: EventLook("Documentation", "article", "docs"),
+    EventType.project: EventLook("Project", "tune", "plain"),
+    EventType.command: EventLook("Command", "terminal", "plain"),
+    EventType.read: EventLook("Read", "search", "quiet"),
+    EventType.git: EventLook("Git", "commit", "plain"),
 }
 
 _COMMANDS: dict[EventType, str] = {
