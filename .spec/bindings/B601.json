@@ -6,7 +6,7 @@
   "id": "B601",
   "kind": "values",
   "language": "python",
-  "line_end": 601,
+  "line_end": 603,
   "line_start": 41,
   "path": "src/groundcontrol/cli/app.py",
   "qualified_name": "groundcontrol.cli.app:values",
@@ -14,5 +14,5 @@
   "source_hash": "8d3adb37e3484dba906eaf514912d46d022d3c3ec5cea9d1f0d7555147ee790d",
   "spec_id": "S008",
   "status": "resolved",
-  "updated_at": "2026-12-31T11:55:49.631092Z"
+  "updated_at": "2026-12-31T13:56:14.140382Z"
 }

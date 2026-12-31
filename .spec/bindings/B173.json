@@ -1,18 +1,18 @@
 {
-  "ast_hash": "a2b41ba8d9389d2bbc13e5574bfe96deb9ff43efe8dfc99637e61506dcbf614c",
+  "ast_hash": "fb28882e6b2bfea2ed3f8e1f415a00c80243b4e545885f0f8bf430acbfd68f69",
   "candidates": [],
   "coverage": "direct",
   "dependency_mode": "conservative",
   "id": "B173",
   "kind": "class",
   "language": "python",
-  "line_end": 917,
-  "line_start": 78,
+  "line_end": 928,
+  "line_start": 82,
   "path": "src/groundcontrol/services/specifications.py",
   "qualified_name": "groundcontrol.services.specifications.SpecificationService",
   "signature_hash": "156c6d10f5b488445fdd5b4df633602338d4ebcbf496b6ab1492908550a1210a",
-  "source_hash": "f55e9f64bfa6520d8f201cc220699039496412c91928007738837af33ace69d0",
+  "source_hash": "9db2b6383cf1b0ef003e4753d785e5527455437f8aa5dfc64cf5d67cd10962a9",
   "spec_id": "S019",
   "status": "resolved",
-  "updated_at": "2026-12-30T17:09:09.551123Z"
+  "updated_at": "2026-12-31T13:56:14.840426Z"
 }

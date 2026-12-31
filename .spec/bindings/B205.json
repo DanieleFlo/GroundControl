@@ -1,18 +1,18 @@
 {
-  "ast_hash": "9260593e1b6a972c84342dac9a1f934f8a416c79a537e17d0dcad9b807733a56",
+  "ast_hash": "0319d732ab1949b4495d2e6a12fe535ffa5f8082583ae00d2e737636d6a1e12b",
   "candidates": [],
   "coverage": "direct",
   "dependency_mode": "conservative",
   "id": "B205",
   "kind": "class",
   "language": "python",
-  "line_end": 647,
-  "line_start": 177,
+  "line_end": 663,
+  "line_start": 190,
   "path": "src/groundcontrol/services/exclusions.py",
   "qualified_name": "groundcontrol.services.exclusions.ExclusionService",
   "signature_hash": "1f5e6ce394fb43b96a863dd8c97c6cb99bde51d883089659c7a7018675bd3082",
-  "source_hash": "b16c1e37766f684d4584474c4dad8b10e22b1843ed9a8b1673557c5c083432a8",
+  "source_hash": "b81ada9e16869bf59f89b5ae9f53fb30e7fd0f53ebbfbc47a1896760d81db5d4",
   "spec_id": "S026",
   "status": "resolved",
-  "updated_at": "2026-12-31T10:25:52.760414Z"
+  "updated_at": "2026-12-31T13:56:14.652073Z"
 }

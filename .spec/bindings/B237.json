@@ -6,13 +6,13 @@
   "id": "B237",
   "kind": "method",
   "language": "python",
-  "line_end": 828,
-  "line_start": 826,
+  "line_end": 832,
+  "line_start": 830,
   "path": "src/groundcontrol/services/engine.py",
   "qualified_name": "groundcontrol.services.engine.GroundControlEngine.overview",
   "signature_hash": "6cf3b28ca14609d94d7cc3045b303d8dcf0cf74528e02a6bde5b9341643cfbdd",
   "source_hash": "509199afea1b71b990ce7b3a7f54639faddd633b5e13a054773c6ca72320c6c6",
   "spec_id": "S033",
   "status": "resolved",
-  "updated_at": "2026-12-31T12:08:53.116889Z"
+  "updated_at": "2026-12-31T13:56:14.637385Z"
 }

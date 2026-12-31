@@ -6,13 +6,13 @@
   "id": "B453",
   "kind": "class",
   "language": "python",
-  "line_end": 23,
-  "line_start": 14,
+  "line_end": 25,
+  "line_start": 16,
   "path": "src/groundcontrol/storage/chapters.py",
   "qualified_name": "groundcontrol.storage.chapters.ChapterRow",
   "signature_hash": "f6c7625fb598cdd43a214c85acc8c0aff0078f00afab9cf3fad14ee4a5986aa1",
   "source_hash": "e3e2342655befd46206ccb90275e666ee3cf33b5ebaee62f718c3c59e9892ec0",
   "spec_id": "S018",
   "status": "resolved",
-  "updated_at": "2026-12-29T15:53:38.049231Z"
+  "updated_at": "2026-12-31T13:56:14.950140Z"
 }

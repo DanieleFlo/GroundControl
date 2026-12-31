@@ -6,13 +6,13 @@
   "id": "B196",
   "kind": "function",
   "language": "python",
-  "line_end": 140,
-  "line_start": 84,
+  "line_end": 142,
+  "line_start": 86,
   "path": "src/groundcontrol/services/exclusions.py",
   "qualified_name": "groundcontrol.services.exclusions.parse_inline_directives",
   "signature_hash": "43a83d7aa258992cc42712a086de53bbe6d6f2af6c589019608186699c22c6ae",
   "source_hash": "9458b61ea57cb140b4cfd3ea579f6b73241cbeeb24d606a4f68b4f6bdaba8189",
   "spec_id": "S026",
   "status": "resolved",
-  "updated_at": "2026-12-31T10:25:52.753548Z"
+  "updated_at": "2026-12-31T13:56:14.646093Z"
 }

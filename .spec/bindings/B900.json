@@ -1,0 +1,18 @@
+{
+  "ast_hash": "a6f596a36941286e56ea21da597c46d3f85232a8aded7eb8e57c4c5a3f0008f7",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B900",
+  "kind": "values",
+  "language": "python",
+  "line_end": 13,
+  "line_start": 13,
+  "path": "src/groundcontrol/storage/chapters.py",
+  "qualified_name": "groundcontrol.storage.chapters:values",
+  "signature_hash": "18d2e081e82c49efb0b4a7d3c7b43af4330adc293f7e51b4630c5931c915d3fd",
+  "source_hash": "2ab410fc41aac06ba545432780eba19563c81f3b2e9da10839e14c64c88d6826",
+  "spec_id": "S018",
+  "status": "resolved",
+  "updated_at": "2026-12-31T13:56:59.959925Z"
+}

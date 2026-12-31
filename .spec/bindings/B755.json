@@ -6,13 +6,13 @@
   "id": "B755",
   "kind": "method",
   "language": "python",
-  "line_end": 156,
-  "line_start": 149,
+  "line_end": 155,
+  "line_start": 148,
   "path": "src/groundcontrol/services/behavior.py",
   "qualified_name": "groundcontrol.services.behavior.BehaviorService.results",
   "signature_hash": "5cd8282032caa580de75dc7105d758fd664c75683dc889c04f5544ccfb27d2da",
   "source_hash": "f38c13f6f031bf96e997dcd1ea8d0fd1093d0fb52230dd3e0301c510e9aebf4e",
   "spec_id": "S076",
   "status": "resolved",
-  "updated_at": "2026-12-30T19:18:39.712438Z"
+  "updated_at": "2026-12-31T13:56:14.554561Z"
 }

@@ -1,18 +1,18 @@
 {
-  "ast_hash": "baa7cd0ffc4d27ecdaa14d405e071307c0e95e90142cbd9cbc19b72bcc2cb9d0",
+  "ast_hash": "2161d0aacc6b9016a76c14f11b27f9edc6b44f0fa288133074b977e41610c76d",
   "candidates": [],
   "coverage": "direct",
   "dependency_mode": "conservative",
   "id": "B496",
   "kind": "class",
   "language": "python",
-  "line_end": 235,
+  "line_end": 239,
   "line_start": 33,
   "path": "src/groundcontrol/dashboard/pages/settings_project.py",
   "qualified_name": "groundcontrol.dashboard.pages.settings_project.ProjectSettings",
   "signature_hash": "d8be093debc7853b997131aea9113548b0b2fff8a55ab394f89c6606f0b9d12a",
-  "source_hash": "327273d874d6c087a9064574a87c03ad7716951b2af6974dc353af765471b4a6",
+  "source_hash": "4f17af3beaa3269792f52e8a79ea0ea77625621f6bef4a432415bb8f71979d90",
   "spec_id": "S072",
   "status": "resolved",
-  "updated_at": "2026-12-30T16:37:15.474699Z"
+  "updated_at": "2026-12-31T13:56:14.364576Z"
 }

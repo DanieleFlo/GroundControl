@@ -6,13 +6,13 @@
   "id": "B767",
   "kind": "function",
   "language": "python",
-  "line_end": 108,
-  "line_start": 87,
+  "line_end": 109,
+  "line_start": 88,
   "path": "src/groundcontrol/services/python_values.py",
   "qualified_name": "groundcontrol.services.python_values.module_values",
   "signature_hash": "6957c3ff57188e2111a252944511f3ac87b6c23118185967e2ae77e8d1230486",
   "source_hash": "9ad1f90e128c65dfaba1fb127543b4c0cf2dd2c44c4c56a5d939ce950d2dfdde",
   "spec_id": "S076",
   "status": "resolved",
-  "updated_at": "2026-12-30T19:05:29.723773Z"
+  "updated_at": "2026-12-31T13:56:14.775432Z"
 }
