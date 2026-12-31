@@ -68,14 +68,14 @@ Requires Python `>= 3.12`. Optional Lean 4 verification uses [`elan` / `lake`](h
 The easiest way is the wheel, a single file with the whole package. You do not need Git or a copy of this repository. From the target project's activated virtual environment, run:
 
 ```bash
-python -m pip install "groundcontrol[ui] @ https://github.com/DanieleFlo/GroundControl/raw/main/dist/groundcontrol-0.3.1-py3-none-any.whl"
+python -m pip install "groundcontrol[ui] @ https://github.com/DanieleFlo/GroundControl/raw/main/dist/groundcontrol-0.3.2-py3-none-any.whl"
 spec version
 ```
 
-You can also download [`groundcontrol-0.3.1-py3-none-any.whl`](https://github.com/DanieleFlo/GroundControl/raw/main/dist/groundcontrol-0.3.1-py3-none-any.whl) and install it from the folder where you saved it:
+You can also download [`groundcontrol-0.3.2-py3-none-any.whl`](https://github.com/DanieleFlo/GroundControl/raw/main/dist/groundcontrol-0.3.2-py3-none-any.whl) and install it from the folder where you saved it:
 
 ```bash
-python -m pip install "./groundcontrol-0.3.1-py3-none-any.whl[ui]"
+python -m pip install "./groundcontrol-0.3.2-py3-none-any.whl[ui]"
 ```
 
 - Omit `[ui]` for the CLI only.

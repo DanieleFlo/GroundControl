@@ -52,14 +52,14 @@
     gap: 0.75rem;
   }
 
-  .gc-activity-bar > .gc-action {
+  .gc-activity-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
     margin-inline-start: auto;
   }
 
   .gc-activity-heading {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
     font-size: 0.875rem;
     font-weight: 700;
   }
@@ -78,6 +78,8 @@
   }
 
   .gc-activity-status {
+    /* Room for "Paused", so that the button before it stays under the pointer. */
+    min-inline-size: 4.5rem;
     color: var(--gc-success-text);
   }
 
