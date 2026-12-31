@@ -7,7 +7,10 @@ from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
+from groundcontrol.config.activity import EventType
 from groundcontrol.ir.todos import PlanTask, TodoRecord
+from groundcontrol.services.activity import ActivityService
+from groundcontrol.services.activity_events import Event
 from groundcontrol.services.todos import plan_progress
 from groundcontrol.storage.repository import SpecRepository
 from groundcontrol.storage.todos import TodoStore
@@ -79,8 +82,9 @@ def render_todos(todos: Iterable[TodoRecord], priorities: dict[str, str]) -> str
 class TodoExportService:
     """Owns TODO.md: its text, and the rule that a file written by hand is not replaced silently."""
 
-    def __init__(self, repo: SpecRepository) -> None:
+    def __init__(self, repo: SpecRepository, activity: ActivityService) -> None:
         self._repo = repo
+        self._activity = activity
         self._store = TodoStore(repo.project_root)
 
     def _path(self) -> Path:
@@ -119,5 +123,6 @@ class TodoExportService:
         changed = current != text
         if changed and not dry_run:
             self._repo.write_text(path, text)
+            self._activity.add(Event(EventType.docs, "", path.name, "generated"))
         result = {"path": path.name, "changed": changed, "written": changed and not dry_run, "count": len(todos)}
         return {**result, "content": text} if dry_run else result

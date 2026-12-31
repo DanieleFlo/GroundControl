@@ -19,8 +19,10 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import quote
 
+from groundcontrol.config.activity import EventType
 from groundcontrol.ir.models import EdgeType, NodeKind, SpecNode
 from groundcontrol.services.activity import ActivityService
+from groundcontrol.services.activity_events import Event
 from groundcontrol.services.graph import GraphService
 from groundcontrol.services.renderer import RenderingService
 from groundcontrol.services.todo_export import TODO_FILE, TodoExportService
@@ -123,6 +125,7 @@ class WikiService(WikiLayout):
         lines.append("")
         with log_file.open("a", encoding="utf-8", newline="\n") as fh:
             fh.write("\n".join(lines) + "\n")
+        self.activity.add(Event(EventType.docs, "", title, action.replace("_", " ")))
 
     def read_log(self, *, limit: int | None = 50) -> list[dict[str, Any]]:
         """Parse chronological entries from `docs/log.md` (newest first)."""

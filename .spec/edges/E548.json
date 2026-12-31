@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-31T11:43:43.806712Z",
+  "id": "E548",
+  "origin": "declared",
+  "reason": "S054 REQ-07 now puts the flows table in one row with this panel; S054 owns the table and S084 the activity.",
+  "revision": 1,
+  "source": "S084",
+  "target": "S054",
+  "type": "depends_on"
+}

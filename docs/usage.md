@@ -170,6 +170,27 @@ an update or a batch requires a rationale and a human decision, even on a
 mutable specification. Check the JSON status for `pending_approval` before
 assuming that any changes have been applied.
 
+## Live Activity
+
+The **Live Activity** box of the Overview, beside **Project Flows**, lists what happens in the project while it happens, newest first: what agents and you do with `spec` commands or in the dashboard, and local Git operations.
+
+| Filter | What it shows |
+|---|---|
+| Specifications | Specifications changed directly (yellow) or after an approval (green, with a link to the request), links to code and between specifications |
+| Approvals | Requests, and what was decided |
+| Checks | Each `spec run`, passed or failed |
+| Todos | Changes to Todos and their plans |
+| Docs | Wiki and generated files |
+| Project | Settings, flows, audit reminders, skills, and commands that changed nothing |
+| Reads | Commands that only read, such as `spec context` |
+| Git | Commits, merges, pulls, pushes and branch changes |
+
+- Equal events in a row share one line with a count. Scroll down for older events.
+- While you read older events, or after **Pause**, new ones wait behind a button and the list does not move.
+- A command that takes more than a second appears as **Running**. If its process is stopped, it becomes **Interrupted** after about half a minute.
+
+The last 5000 events of the last 30 days are kept in the local, ignored `.spec/activity/` directory. An event holds IDs, titles, the command and its first argument, which for a search is the text that you searched. It never holds file contents, Todo notes or the author of a commit. Git events are read from Git's own local logs and are not copied.
+
 ## Skills
 
 Open **Skills** at `/skills` to see the agent skills of the project. Each one is a folder with a `SKILL.md` in `.agents/skills/` or `.claude/skills/`; Claude Code reads the second one. The page shows whether a skill is custom, bundled with GroundControl, or bundled and modified, and names what makes a skill invalid. The list stays beside the selected skill; on a narrow screen you see one at a time.

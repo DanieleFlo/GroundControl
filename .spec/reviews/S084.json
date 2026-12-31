@@ -1,0 +1,104 @@
+{
+  "answers": [
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "e2ada8fb17e0402adc7ae2f4de3cb7a2eb40b8cdba078c2bbaca2b7fab1bc569",
+      "neighbor_id": "S007",
+      "note": "Live Activity is a panel of the Overview page that S007 describes, with bounded height, read-only mode and live updates.",
+      "verdict": "depends"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "a8c4ac715f7936404869e9cc0e90c22befe969cbcf452afa021983e3cf90d863",
+      "neighbor_id": "S054",
+      "note": "S054 REQ-07 now puts the flows table in one row with Live Activity. S054 owns the table, S084 the list of events.",
+      "verdict": "depends"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "97a2bac1413454fd482c3d19f770d39fc98308061614c6645a94caabb513a0ab",
+      "neighbor_id": "S005",
+      "note": "S005 decides when a request exists and when it is applied. S084 only shows it and uses the approval ID.",
+      "verdict": "depends"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "40f298138a32790f11e1e992f877855820300f0716c61aa9e71f2a656891720d",
+      "neighbor_id": "S033",
+      "note": "S084 uses the shared check of S033 R05 with a marker of its own, so the reuse of reports in R03 stays as it is.",
+      "verdict": "depends"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "370b9816df06a4b24ececb4950bc6729764b9f58dc0f2e006388d8b579a28681",
+      "neighbor_id": "S008",
+      "note": "S008 REQ-06 records each command once when it ends, for the wiki summary. S084 adds the events shown to the user, in the same local store.",
+      "verdict": "depends"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "edc0430bd21e6b1fda5b6311f7839112bb8397b70b4b92d33c11656f319e8910",
+      "neighbor_id": "S006",
+      "note": "S006 owns the approval requests. S084 only shows that a request was made or decided, with its ID.",
+      "verdict": "depends"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "7351c1a2b89ad8425b5517b3ea1f705c9a8512e8c654709c0ab9a8b181ec3c52",
+      "neighbor_id": "S011",
+      "note": "S011 forbids the text of queries in docs/log.md, which is shared. S084 keeps its events in a local ignored store and writes nothing to the wiki log.",
+      "verdict": "distinct"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "c78336754526c9335a5fef15ac930478b32c9084593eb2fa07760f7cb5108921",
+      "neighbor_id": "S061",
+      "note": "S061 owns reminders and their ledger of verified changes. S084 shows an event when a reminder changes, and counts nothing for audits.",
+      "verdict": "distinct"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "23b4f6ee0ae8553daa05f6acd24c2d1a65968292fa02a584893864a881b82b00",
+      "neighbor_id": "S072",
+      "note": "S072 covers settings pages. The feed adds no setting.",
+      "verdict": "distinct"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "20345769c23da9c72f3f914e8c695d0a19adeed45b1ae70cc21c6553479948da",
+      "neighbor_id": "S044",
+      "note": "S044 keeps the history of each Todo. S084 shows that a Todo changed, with ID and title only.",
+      "verdict": "distinct"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "4d0195ddc77c4859aeb537edb44fce688949afdf3a84dd4309907e2d084b0932",
+      "neighbor_id": "S085",
+      "note": "S085 is the panel from a flow to the code on the flows page. S084 is the event list on the Overview.",
+      "verdict": "distinct"
+    }
+  ],
+  "approval_id": null,
+  "changing_ids": [],
+  "conflict_accepted": false,
+  "draft": false,
+  "earlier_text": null,
+  "held": null,
+  "id": "S084",
+  "instruction": "",
+  "schema_version": 1,
+  "spec_hash": "c5dffe3eb9535bafaff60dec6f986c0b3beddbe66a4b166d4d4af5f34f2f3355",
+  "text": null,
+  "updated_at": "2026-12-31T12:09:34.678088Z"
+}

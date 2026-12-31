@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import io
 import json
+import shutil
 import sqlite3
 import sys
 from contextlib import closing
@@ -432,6 +433,7 @@ def test_commands_are_recorded_once_with_their_outcome(engine):
 
 def test_a_recording_failure_does_not_reach_the_command(engine):
     folder = engine.project_root / ".spec" / "activity"
+    shutil.rmtree(folder)
     folder.write_text("not a folder", encoding="utf-8")
     assert _cli(engine, "status")[0] == 0
     (folder).unlink()

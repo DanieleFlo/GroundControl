@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
+from groundcontrol.services.activity_feed import ActivityFeed
 from groundcontrol.services.engine import GroundControlEngine
 from groundcontrol.services.shared_reads import LiveCheck, SharedReports
 
@@ -15,7 +16,8 @@ class DashboardContext:
     read_only: bool = False
 
     def __post_init__(self) -> None:
-        self.live = LiveCheck(self.engine, read_only=self.read_only)
+        self.activity = ActivityFeed(self.project_root)
+        self.live = LiveCheck(self.engine, read_only=self.read_only, activity=self.activity.marker)
         self.reports = SharedReports(self.engine)
 
     def engine(self) -> GroundControlEngine:

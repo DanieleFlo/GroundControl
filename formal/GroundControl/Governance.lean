@@ -28,10 +28,13 @@ Formal models and proofs for Human-in-the-Loop governance and workflow safety:
 - **Repeated Neighbor Review (`THM113` -> `S078`)**:
   Proves that a repeated review asks exactly about the neighbors without an answer on their present
   text, and that a verdict about another text never counts.
+- **Recorded Changes (`THM120` -> `S084`)**:
+  Proves that Live Activity shows a change as direct exactly when the specification was free and no
+  approval applied it, so a protected specification never appears as changed directly.
 
 ## Module Connections
 - Imports: `GroundControl.Core` (`FM001`)
-- Formalizes: `S005`, `S006`, `S013`, `S022`, `S062`, `S074`, `S075`, `S078`
+- Formalizes: `S005`, `S006`, `S013`, `S022`, `S062`, `S074`, `S075`, `S078`, `S084`
 - Conformance tests: `tests/test_lean_conformance.py` (`T001`)
 -/
 
@@ -482,5 +485,33 @@ theorem repeated_review_asks_only_what_changed (text : Nat) (neighbors : List Sp
     · cases neighbors with
       | nil => exact absurd rfl some_neighbor
       | cons n rest => simp [mayActivate, repeated, settled, same] at active
+
+/-! ## 8. Recorded Changes (`S084`) -/
+
+/-- The two types that Live Activity gives to a change of a specification. -/
+inductive RecordedChange where
+  | direct
+  | approved
+  deriving DecidableEq, Repr
+
+/-- The event of a requested change. A change that only asks for an approval has none. -/
+def recordedChange (policy : PolicyMode) (byApproval : Bool) : Option RecordedChange :=
+  match evaluateSpecMutation policy byApproval with
+  | .applied => some (if byApproval then .approved else .direct)
+  | _ => none
+
+/-- `THM120` (`S084`): a change is shown as direct exactly when the specification was free and no
+    approval applied it, and as approved exactly when an approval applied it. A protected
+    specification without an approval has no change to show.
+
+[S084 R02] «A protected specification MUST NOT appear as changed directly by an update that needed
+an approval.» -/
+theorem protected_change_never_recorded_as_direct (policy : PolicyMode) (byApproval : Bool) :
+    (recordedChange policy byApproval = some .direct ↔
+      isProtected policy = false ∧ byApproval = false) ∧
+    (recordedChange policy byApproval = some .approved ↔ byApproval = true) ∧
+    (recordedChange policy byApproval = none ↔ isProtected policy = true ∧ byApproval = false) := by
+  unfold recordedChange evaluateSpecMutation
+  cases isProtected policy <;> cases byApproval <;> simp
 
 end GroundControl.Governance

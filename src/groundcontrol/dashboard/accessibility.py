@@ -427,6 +427,12 @@ CONTRAST_REQUIREMENTS: list[tuple[str, str, str, float, str]] = [
     ("Badge neutral text on bg", "--gc-badge-neutral-fg", "--gc-badge-neutral-bg", WCAG_AA_NORMAL_TEXT, "EN 301 549 / WCAG 2.1 AA (1.4.3)"),
     ("Badge protected text on bg", "--gc-badge-protected-fg", "--gc-badge-protected-bg", WCAG_AA_NORMAL_TEXT, "EN 301 549 / WCAG 2.1 AA (1.4.3)"),
     ("Badge mutable text on bg", "--gc-badge-mutable-fg", "--gc-badge-mutable-bg", WCAG_AA_NORMAL_TEXT, "EN 301 549 / WCAG 2.1 AA (1.4.3)"),
+    # Live Activity: links and type names on the background of their row
+    ("Link text on warning-soft", "--gc-link", "--gc-warning-soft", WCAG_AA_NORMAL_TEXT, "EN 301 549 / WCAG 2.1 AA (1.4.3)"),
+    ("Link text on success-soft", "--gc-link", "--gc-success-soft", WCAG_AA_NORMAL_TEXT, "EN 301 549 / WCAG 2.1 AA (1.4.3)"),
+    ("Approval event text on card surface", "--gc-pending-text", "--gc-surface", WCAG_AA_NORMAL_TEXT, "EN 301 549 / WCAG 2.1 AA (1.4.3)"),
+    ("Documentation event text on card surface", "--gc-badge-mutable-bg", "--gc-surface", WCAG_AA_NORMAL_TEXT, "EN 301 549 / WCAG 2.1 AA (1.4.3)"),
+    ("Todo event text on card surface", "--gc-primary-text", "--gc-surface", WCAG_AA_NORMAL_TEXT, "EN 301 549 / WCAG 2.1 AA (1.4.3)"),
     # Non-text UI components & focus indicators (WCAG 2.1 SC 1.4.11 >= 3.0:1)
     ("Strong border on card surface", "--gc-border-strong", "--gc-surface", WCAG_AA_UI_COMPONENT, "EN 301 549 / WCAG 2.1 AA (1.4.11)"),
     ("Focus ring on card surface", "--gc-focus-ring", "--gc-surface", WCAG_AA_UI_COMPONENT, "EN 301 549 / WCAG 2.1 AA (1.4.11)"),

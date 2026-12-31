@@ -1,0 +1,18 @@
+{
+  "ast_hash": "76a172103a5445dcc3c4bd0353a51035afea9ff7b11efb33c4a638ee382aaee0",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B894",
+  "kind": "class",
+  "language": "python",
+  "line_end": 16,
+  "line_start": 11,
+  "path": "src/groundcontrol/storage/local.py",
+  "qualified_name": "groundcontrol.storage.local.LocalChange",
+  "signature_hash": "f5370d72537bbee4b34b906bde53238e14f3f9bccef5480862f7ae2de8f40173",
+  "source_hash": "61f11fd58e5abf64613b292c01747d5b30c8c471b3d002c2bee9e4c69ef152d8",
+  "spec_id": "S084",
+  "status": "resolved",
+  "updated_at": "2026-12-31T11:56:21.094719Z"
+}

@@ -1,0 +1,18 @@
+{
+  "ast_hash": "1cbcf746d57e786a54a07c6a52f52fa5093d0bf3f423cfb59929d17a153c1fc3",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B885",
+  "kind": "class",
+  "language": "python",
+  "line_end": 36,
+  "line_start": 31,
+  "path": "src/groundcontrol/services/activity_events.py",
+  "qualified_name": "groundcontrol.services.activity_events.Event",
+  "signature_hash": "41e74397c3b1ff3344fbe89780030c8fab5e9ff50a88a407af2213aa13698c03",
+  "source_hash": "4bb65fdbaeda2b30b5b72ec9e7fbf4614d01e0a3898181567e2e3530ddcce2a7",
+  "spec_id": "S084",
+  "status": "resolved",
+  "updated_at": "2026-12-31T11:56:15.096077Z"
+}

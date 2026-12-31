@@ -1,0 +1,18 @@
+{
+  "ast_hash": "4cc81b3a65227dce2837ea9077ea81a798d940babcbdbfd8d73954abc8cfe6ae",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B879",
+  "kind": "asset",
+  "language": "javascript",
+  "line_end": 157,
+  "line_start": 1,
+  "path": "src/groundcontrol/dashboard/assets/js/live_activity.js",
+  "qualified_name": "src/groundcontrol/dashboard/assets/js/live_activity.js",
+  "signature_hash": "63aee43119bdd4d25552532dc606b4e6e3826d1f2443921247cf3cb6e68eabf9",
+  "source_hash": "a4aada18ab9b387cbd72b18e4e530402ec37d45e9de283cebd5eca035fb6093b",
+  "spec_id": "S084",
+  "status": "resolved",
+  "updated_at": "2026-12-31T12:08:52.783849Z"
+}

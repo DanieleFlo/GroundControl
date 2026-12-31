@@ -10,16 +10,21 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+import click
 import typer
+from typer.core import TyperGroup
 
 from groundcontrol.cli.output import emit_json, make_envelope
 from groundcontrol.config.conventions import ERROR_OUTCOMES, EXIT_CODES
+from groundcontrol.services.activity import ActivityService
 from groundcontrol.services.approvals import ApprovalError
 from groundcontrol.services.engine import GroundControlEngine
 
 # Options of every command that can queue an approval request (S006).
 REVISES_OPTION = typer.Option(None, "--revises", help="Earlier APR-### that this proposal revises.")
 TODO_OPTION = typer.Option(None, "--todo", help="TD-#### that this proposal serves.")
+
+_STARTED = "groundcontrol.started"
 
 
 @dataclass(frozen=True)
@@ -38,6 +43,35 @@ def get_runtime(ctx: typer.Context) -> CliRuntime:
     return CliRuntime(project_root=Path.cwd().resolve(), pretty=False)
 
 
+class RecordedGroup(TyperGroup):
+    """The root group. It tells the callback which command follows, also inside nested groups."""
+
+    def resolve_command(self, ctx: click.Context, args: list[str]) -> Any:
+        name, command, rest = super().resolve_command(ctx, args)
+        leaf, names, left = command, [name], list(rest)
+        while left and left[0] in getattr(leaf, "commands", {}):
+            names.append(left[0])
+            leaf = leaf.commands[left.pop(0)]
+        if not hasattr(leaf, "commands") and "--help" not in left:
+            ctx.meta[_STARTED] = (".".join(map(str, names)), left[0] if left and left[0][0:1] != "-" else "")
+        return name, command, rest
+
+
+@contextmanager
+def followed(ctx: typer.Context, project_root: Path) -> Iterator[None]:
+    """Record that a command started, and how it ended when it gives no answer of its own."""
+    started = ctx.meta.get(_STARTED)
+    activity = ActivityService(project_root)
+    if started:
+        activity.begin(*started)
+    try:
+        yield
+    except BaseException as error:
+        activity.close(ok=getattr(error, "exit_code", 1) == 0)
+        raise
+    activity.close(ok=True)
+
+
 def _project_fields(data: Any, fields: tuple[str, ...]) -> Any:
     if not fields or not isinstance(data, dict):
         return data
@@ -51,8 +85,6 @@ def _project_fields(data: Any, fields: tuple[str, ...]) -> Any:
 
 def _record_activity(ctx: typer.Context, rt: CliRuntime, command: str, data: Any, *, ok: bool) -> None:
     """Record the command that is ending, with its first argument and number of results."""
-    if not rt.engine().repo.is_initialized:
-        return
     names = [param.name for param in ctx.command.params if param.param_type_name == "argument"]
     target = ctx.params.get(names[0]) if names else None
     results = data.get("count") if isinstance(data, dict) else None

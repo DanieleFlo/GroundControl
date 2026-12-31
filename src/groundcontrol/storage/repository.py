@@ -11,7 +11,7 @@ import sqlite3
 import tempfile
 import threading
 import time
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from contextlib import closing, contextmanager
 from functools import lru_cache
 from pathlib import Path
@@ -47,6 +47,7 @@ SKILL_FOLDERS = {"agents": ".agents/skills", "claude": ".claude/skills"}
 
 ModelT = TypeVar("ModelT", bound=BaseModel)
 ReadT = TypeVar("ReadT")
+SavedListener = Callable[[BaseModel | None, BaseModel | None], None]
 
 _UNSAFE_ID = re.compile(r'^$|^\.|[<>:"/\\|?*\x00-\x1f]|[. ]$')
 
@@ -111,6 +112,11 @@ class SpecRepository:
         self._index: SearchIndex | None = None
         self._lock = threading.local()
         self._reading = threading.local()
+        self._on_saved: dict[type[BaseModel], SavedListener] = {}
+
+    def listen(self, kinds: Iterable[type[BaseModel]], listener: SavedListener) -> None:
+        """Tell `listener` about each saved or deleted record of these kinds: the text before and after."""
+        self._on_saved.update(dict.fromkeys(kinds, listener))
 
     @property
     def is_initialized(self) -> bool:
@@ -324,7 +330,18 @@ class SpecRepository:
             raise ValueError(f"Invalid ID '{getattr(model, 'id', '')}': it cannot be used as a file name.")
         data = model.model_dump(mode="json")
         rendered = json.dumps(data, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
+        listener = self._on_saved.get(type(model))
+        before = self._earlier(path, type(model)) if listener else None
         self.write_text(path, rendered)
+        if listener:
+            listener(before, model)
+
+    def _earlier(self, path: Path, model_cls: type[ModelT]) -> ModelT | None:
+        """Return the record that is about to change, or None when its file cannot be read."""
+        try:
+            return self._load_model(path, model_cls)
+        except (OSError, ValueError):
+            return None
 
     def _load_model(self, path: Path | None, model_cls: type[ModelT]) -> ModelT | None:
         if path is None or not path.is_file():
@@ -335,11 +352,15 @@ class SpecRepository:
         texts = self._record_texts
         return list(self.once(("records", name), lambda: [model_cls.model_validate_json(t) for _, t in texts(name)]))
 
-    def _delete_item(self, collection: str, item_id: str) -> bool:
+    def _delete_item(self, collection: str, item_id: str, model_cls: type[BaseModel] | None = None) -> bool:
         path = self._item_path(collection, item_id)
         if path is not None and path.is_file():
+            listener = self._on_saved.get(model_cls)
+            before = self._earlier(path, model_cls) if listener else None
             path.unlink()
             self._forget_reading()
+            if before:
+                listener(before, None)
             return True
         return False
 
@@ -407,7 +428,7 @@ class SpecRepository:
         self._save_model(self._item_path("nodes", node.id), node)
 
     def delete_node(self, node_id: str) -> bool:
-        return self._delete_item("nodes", node_id)
+        return self._delete_item("nodes", node_id, SpecNode)
 
     # --- Edges ---
 
@@ -425,7 +446,7 @@ class SpecRepository:
         self._save_model(self._item_path("edges", edge.id), edge)
 
     def delete_edge(self, edge_id: str) -> bool:
-        return self._delete_item("edges", edge_id)
+        return self._delete_item("edges", edge_id, SpecEdge)
 
     # --- Bindings ---
 
@@ -443,7 +464,7 @@ class SpecRepository:
         self._save_model(self._item_path("bindings", binding.id), binding)
 
     def delete_binding(self, binding_id: str) -> bool:
-        return self._delete_item("bindings", binding_id)
+        return self._delete_item("bindings", binding_id, BindingRecord)
 
     # --- Neighbor reviews ---
 
@@ -594,7 +615,7 @@ class SpecRepository:
 
     def delete_flow(self, flow_id: str) -> bool:
         """Delete a Project Flow JSON file if it exists."""
-        return self._delete_item("flows", flow_id)
+        return self._delete_item("flows", flow_id, ProjectFlowRecord)
 
     # --- Wiki guides (outside the snapshot: they do not change the specifications) ---
 

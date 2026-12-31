@@ -8,7 +8,7 @@ import threading
 import time
 from collections.abc import Callable
 from concurrent.futures import Future
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import cache as cached
 from typing import Any
 
@@ -61,9 +61,10 @@ class SharedReports:
 
 @dataclass(frozen=True)
 class LiveState:
-    """What the header of every page shows, and the token that tells whether anything changed."""
+    """What the header of every page shows, and two texts that tell whether the project or its activity changed."""
 
     token: str
+    activity: str
     pending_approvals: int
     due_audits: int
     notifications: tuple[NotificationEvent, ...]
@@ -72,8 +73,15 @@ class LiveState:
 class LiveCheck:
     """One check for changes that all tabs share. A caller waits for a check that is running."""
 
-    def __init__(self, open_engine: Callable[[], GroundControlEngine], *, read_only: bool) -> None:
+    def __init__(
+        self,
+        open_engine: Callable[[], GroundControlEngine],
+        *,
+        read_only: bool,
+        activity: Callable[[], str] = lambda: "",
+    ) -> None:
         self._open_engine = open_engine
+        self._activity = activity
         self._read_only = read_only
         self._lock = threading.Lock()
         self._known: LiveState | None = None
@@ -107,13 +115,18 @@ class LiveCheck:
         started = time.perf_counter()
         engine = self._open_engine()
         token = engine.state_token()
+        activity = self._activity()
         if self._known is None or self._known.token != token:
             self._known = LiveState(
                 token,
+                activity,
                 engine.approvals.pending_count(),
                 len(engine.audits.list_reminders(due_only=True)),
                 tuple(engine.approvals.list_notifications()),
             )
+        elif self._known.activity != activity:
+            # Commands that only read change the activity and nothing that a report depends on (S084).
+            self._known = replace(self._known, activity=activity)
         # Only now: a check that failed is made again.
         self._started = started
         return self._known

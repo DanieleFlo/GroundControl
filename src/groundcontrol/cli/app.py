@@ -28,9 +28,11 @@ from groundcontrol.cli.runtime import (
     REVISES_OPTION,
     TODO_OPTION,
     CliRuntime,
+    RecordedGroup,
     approval_links,
     emit_ok,
     fail_command,
+    followed,
     get_runtime,
     read_json_input,
 )
@@ -38,6 +40,7 @@ from groundcontrol.ir.models import PolicyMode
 
 app = typer.Typer(
     name="spec",
+    cls=RecordedGroup,
     help="GroundControl: machine-first CLI for specs, verification, workflows, and approvals.",
     no_args_is_help=True,
     add_completion=False,
@@ -86,6 +89,7 @@ def cli(
     """GroundControl command group."""
     parsed_fields = tuple(part.strip() for part in (fields or "").split(",") if part.strip())
     ctx.obj = CliRuntime(project_root=project.resolve(), pretty=pretty, fields=parsed_fields)
+    ctx.with_resource(followed(ctx, ctx.obj.project_root))
 
 
 @app.command()

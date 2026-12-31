@@ -1,0 +1,18 @@
+{
+  "ast_hash": "afe97b84c81ba3109a87e4def67343db8ba8bbc47e86b1ac781ccc818bfe17bd",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B893",
+  "kind": "values",
+  "language": "python",
+  "line_end": 22,
+  "line_start": 10,
+  "path": "src/groundcontrol/storage/git_log.py",
+  "qualified_name": "groundcontrol.storage.git_log:values",
+  "signature_hash": "9ccfe191a8028cc84caafc200ab905e33f284d2ea01b7fcd7823c433186b9114",
+  "source_hash": "448a7147560771d5c66321dab820e5da2aa4a6f8bb6ab5a49ad095cb387f3b2c",
+  "spec_id": "S084",
+  "status": "resolved",
+  "updated_at": "2026-12-31T11:56:20.442131Z"
+}

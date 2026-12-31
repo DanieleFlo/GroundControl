@@ -1,0 +1,23 @@
+{
+  "created_at": "2026-12-31T11:55:46.548827Z",
+  "history": [],
+  "id": "THM120",
+  "kind": "theorem",
+  "payload": {
+    "lean_theorem": "GroundControl.Governance.protected_change_never_recorded_as_direct",
+    "module": "GroundControl.Governance",
+    "path": "formal/GroundControl/Governance.lean",
+    "statement": "Live Activity shows a change as direct exactly when the specification was free and no approval applied it, and as approved exactly when an approval applied it."
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "",
+  "status": "active",
+  "title": "A protected specification is never shown as changed directly",
+  "updated_at": "2026-12-31T11:55:46.548834Z"
+}

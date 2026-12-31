@@ -5,7 +5,7 @@ import json
 import os
 import re
 import tempfile
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from pathlib import Path
 
 from groundcontrol.services.skills import (
@@ -15,6 +15,7 @@ from groundcontrol.services.skills import (
     parse_skill_frontmatter,
     split_skill,
 )
+from groundcontrol.storage.local import LocalChange
 
 MAX_NAME = 64
 MAX_DESCRIPTION = 1024
@@ -90,7 +91,8 @@ def _digest(files: list[tuple[str, Path]]) -> str:
 class SkillLibraryService:
     """Reads installed skills and changes them one at a time, each by destination and folder."""
 
-    def __init__(self, skills: SkillService) -> None:
+    def __init__(self, skills: SkillService, on_change: Callable[[LocalChange], None] = lambda _change: None) -> None:
+        self._on_change = on_change
         self.skills = skills
         self._bundled = {item["name"]: item for item in skills.list_bundled_skills()}
 
@@ -181,6 +183,7 @@ class SkillLibraryService:
             staged = Path(stage) / SKILL_FILE
             staged.write_text(text, encoding="utf-8", newline="\n")
             os.replace(staged, folder / SKILL_FILE)
+        self._on_change(LocalChange(folder.name, f"Skill {folder.name}", "edit"))
 
     def add(self, target: str, files: Mapping[str, bytes]) -> dict:
         """Install a new skill from its files, all or nothing, under the name in its frontmatter."""
@@ -202,6 +205,7 @@ class SkillLibraryService:
                 file.parent.mkdir(parents=True, exist_ok=True)
                 file.write_bytes(data)
             os.rename(staged, folder)
+        self._on_change(LocalChange(name, f"Skill {name}", "create"))
         return self.show(target, name)
 
     def create(self, target: str, name: str, description: str, instructions: str) -> dict:
@@ -237,3 +241,4 @@ class SkillLibraryService:
         folder = self._seen(target, name, digest)
         with self._staging(folder.parent) as stage:
             os.rename(folder, Path(stage) / name)
+        self._on_change(LocalChange(name, f"Skill {name}", "delete"))

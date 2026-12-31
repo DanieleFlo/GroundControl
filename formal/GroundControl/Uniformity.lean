@@ -36,7 +36,7 @@ inductive ActionKind where
   | create | save | run | approve | publish | search
   | add | edit | revise | upload | reset | toggle | postpone | check | complete
   | view | preview | download
-  | copy | retry | cancel | previous | next | expand | collapse
+  | copy | retry | cancel | previous | next | expand | collapse | pause | resume
   | delete | reject | withdraw
   deriving DecidableEq, Repr
 
@@ -45,7 +45,7 @@ def ActionKind.role : ActionKind → ActionRole
   | .add | .edit | .revise | .upload | .reset | .toggle | .postpone => .secondary
   | .check | .complete => .secondary
   | .view | .preview | .download => .secondary
-  | .copy | .retry | .cancel | .previous | .next | .expand | .collapse => .quiet
+  | .copy | .retry | .cancel | .previous | .next | .expand | .collapse | .pause | .resume => .quiet
   | .delete | .reject | .withdraw => .danger
 
 def ActionKind.icon : ActionKind → String
@@ -74,6 +74,8 @@ def ActionKind.icon : ActionKind → String
   | .next => "chevron_right"
   | .expand => "unfold_more"
   | .collapse => "unfold_less"
+  | .pause => "pause"
+  | .resume => "play_circle"
   | .delete => "delete_outline"
   | .reject => "block"
   | .withdraw => "unpublished"
@@ -81,7 +83,7 @@ def ActionKind.icon : ActionKind → String
 /-- What an action does to the project, in the terms of the read-only guard (`THM007`). -/
 def ActionKind.effect : ActionKind → DashboardAction
   | .search | .view | .preview | .download => .readView
-  | .copy | .retry | .cancel | .previous | .next | .expand | .collapse => .readView
+  | .copy | .retry | .cancel | .previous | .next | .expand | .collapse | .pause | .resume => .readView
   | _ => .mutateState
 
 /-- What a user sees of a button, whatever page and toolkit (NiceGUI or JavaScript) drew it. -/

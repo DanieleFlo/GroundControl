@@ -142,7 +142,7 @@ def test_dashboard_tokens_comply_with_eu_en_301_549_wcag_21_aa() -> None:
         for f in report["failures"]
     )
     assert report["ok"] is True, f"EN 301 549 / WCAG 2.1 AA contrast failures:\n{failures_summary}"
-    assert report["total_checks"] == 76
+    assert report["total_checks"] == 86
     assert report["failed_count"] == 0
 
 

@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-31T11:43:43.833319Z",
+  "id": "E551",
+  "origin": "declared",
+  "reason": "S008 REQ-06 records each command once when it ends, for the wiki summary. S084 adds the events shown to the user, in the same local store.",
+  "revision": 1,
+  "source": "S084",
+  "target": "S008",
+  "type": "depends_on"
+}

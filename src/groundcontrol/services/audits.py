@@ -15,6 +15,7 @@ from groundcontrol.services.approvals import ApprovalService
 from groundcontrol.services.change_points import fingerprint_sources, score_changes
 from groundcontrol.services.graph import GraphService
 from groundcontrol.storage.audits import AuditStore
+from groundcontrol.storage.local import LocalChange
 from groundcontrol.storage.repository import SpecRepository
 
 NOTIFICATION_KIND = "audit_due"
@@ -210,6 +211,7 @@ class AuditReminderService:
             )
             if not dry_run:
                 self.store.save(db, reminder)
+                db.changes.append(LocalChange(reminder.id, reminder.title, "create"))
         return self._view(reminder, now, total)
 
     def _change(
@@ -237,6 +239,7 @@ class AuditReminderService:
                 reminder.notified_at = None
             if not dry_run:
                 self.store.save(db, reminder)
+                db.changes.append(LocalChange(reminder.id, reminder.title, action))
         if not still_due and not dry_run:
             self.approvals.mark_entity_notifications_read(NOTIFICATION_KIND, reminder.id)
         return self._view(reminder, now, total)
@@ -275,5 +278,6 @@ class AuditReminderService:
         with self.store.session(write=True) as db:
             reminder = self._current(db, key, revision)
             self.store.delete(db, key)
+            db.changes.append(LocalChange(reminder.id, reminder.title, "delete"))
         self.approvals.mark_entity_notifications_read(NOTIFICATION_KIND, reminder.id)
         return {"id": reminder.id, "deleted": True}

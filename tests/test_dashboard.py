@@ -269,7 +269,7 @@ def test_skeletons_match_route_before_handshake(tmp_path: Path) -> None:
             configure_context(tmp_path, read_only=True)
             dash_app.register_all_pages(force=True)
             layouts = {
-                "/": ["gc-overview-kpis", "gc-placeholder-tasks", "gc-placeholder-chart", "gc-placeholder-activity"],
+                "/": ["gc-overview-kpis", "gc-overview-pair", "gc-placeholder-activity", "gc-placeholder-tasks", "gc-placeholder-chart"],
                 "/settings/appearance": ["gc-placeholder-records"],
                 "/settings/verification": ["gc-placeholder-records"],
                 "/complexity": ["gc-placeholder-records"],

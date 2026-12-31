@@ -1,0 +1,18 @@
+{
+  "ast_hash": "0e65622d696280ef8f7d349d80ded1e636e9dad25f08c3ed316359d671076965",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B891",
+  "kind": "class",
+  "language": "python",
+  "line_end": 29,
+  "line_start": 25,
+  "path": "src/groundcontrol/storage/git_log.py",
+  "qualified_name": "groundcontrol.storage.git_log.GitEvent",
+  "signature_hash": "08f777f53c580fdf34fdd3691b4e67ed52aa468792f5e2488ca49c3511efec3c",
+  "source_hash": "acfd4ecbe09820478dc807fb5eb04c18eac5f1b48ec14397fd072c0cf0bfd22f",
+  "spec_id": "S084",
+  "status": "resolved",
+  "updated_at": "2026-12-31T11:56:19.104091Z"
+}

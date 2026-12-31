@@ -1,0 +1,18 @@
+{
+  "ast_hash": "c93999dc71260b6ebfc5242735e0a1da4f5afd40c5d9c703ffe636d1fb432535",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B872",
+  "kind": "class",
+  "language": "python",
+  "line_end": 57,
+  "line_start": 46,
+  "path": "src/groundcontrol/cli/runtime.py",
+  "qualified_name": "groundcontrol.cli.runtime.RecordedGroup",
+  "signature_hash": "743b1eef96136be91ceed5b670933bb39fdac52014104f7ef155eb92ce8fae2f",
+  "source_hash": "3339ffdb409f90b5b2556e1b56193acb403cbfa60589a5af158bc96311486048",
+  "spec_id": "S084",
+  "status": "resolved",
+  "updated_at": "2026-12-31T11:56:06.464397Z"
+}

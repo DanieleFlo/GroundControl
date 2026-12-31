@@ -14,6 +14,7 @@ from groundcontrol.dashboard.layout import (
     reload_with,
     status_badge,
 )
+from groundcontrol.dashboard.pages.overview_activity import render_live_activity
 from groundcontrol.dashboard.pages.overview_flows import render_flows_overview
 from groundcontrol.dashboard.pages.overview_history import render_verification_history
 from groundcontrol.dashboard.pages.overview_todos import render_todo_feed
@@ -46,7 +47,9 @@ def register_overview_page() -> None:
 
             body_box = ui.column().classes("w-full gap-3")
 
-            render_flows_overview(live)
+            with ui.element("div").classes("gc-overview-pair"):
+                render_flows_overview(live)
+                render_live_activity(live)
 
             render_todo_feed(live)
 

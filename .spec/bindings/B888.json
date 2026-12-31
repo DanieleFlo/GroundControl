@@ -1,0 +1,18 @@
+{
+  "ast_hash": "83529bcc0d89bd55d9fe755c622643eeaead9a02e033c39634e0516faf350f90",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B888",
+  "kind": "class",
+  "language": "python",
+  "line_end": 89,
+  "line_start": 42,
+  "path": "src/groundcontrol/services/activity_feed.py",
+  "qualified_name": "groundcontrol.services.activity_feed.ActivityFeed",
+  "signature_hash": "92362a4947b133a677f92b88b8564f0d601a3b2280828a00f889601f750edc44",
+  "source_hash": "406ff398b1442fdd4920414c92191cb57dd92cf780d19dc93ab1e05327c8aa7b",
+  "spec_id": "S084",
+  "status": "resolved",
+  "updated_at": "2026-12-31T11:56:17.108914Z"
+}

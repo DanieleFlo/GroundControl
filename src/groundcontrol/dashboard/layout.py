@@ -193,12 +193,24 @@ class _LiveSyncHandle:
 
     def __init__(self) -> None:
         self._callbacks: list[Callable[[], None]] = []
+        self._activity_callbacks: list[Callable[[], None]] = []
 
     def on_change(self, callback: Callable[[], None]) -> None:
         self._callbacks.append(callback)
 
+    def on_activity(self, callback: Callable[[], None]) -> None:
+        """Subscribe to new events of Live Activity, which leave every other panel as it is."""
+        self._activity_callbacks.append(callback)
+
     def notify(self) -> None:
-        for cb in list(self._callbacks):
+        self._call(self._callbacks)
+
+    def notify_activity(self) -> None:
+        self._call(self._activity_callbacks)
+
+    @staticmethod
+    def _call(callbacks: list[Callable[[], None]]) -> None:
+        for cb in list(callbacks):
             try:
                 result = cb()
             except Exception:
@@ -386,9 +398,13 @@ def app_shell(
     async def poll_updates() -> None:
         nonlocal known
         current = await asyncio.to_thread(ctx.live.periodic)
-        if client.is_deleted or current.token == known.token:
+        if client.is_deleted or current == known:
             return
-        known = current
+        earlier, known = known, current
+        if current.activity != earlier.activity:
+            live_handle.notify_activity()
+        if current.token == earlier.token:
+            return
         _show_count(navigation.approval_badge, current.pending_approvals)
         _show_count(navigation.audit_badge, current.due_audits)
 

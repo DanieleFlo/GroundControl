@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-31T11:43:43.815436Z",
+  "id": "E549",
+  "origin": "declared",
+  "reason": "S005 decides when a request exists and when it is applied. S084 only shows it and uses the approval ID.",
+  "revision": 1,
+  "source": "S084",
+  "target": "S005",
+  "type": "depends_on"
+}

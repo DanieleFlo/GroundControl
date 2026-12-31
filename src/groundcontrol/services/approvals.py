@@ -22,6 +22,7 @@ from groundcontrol.ir.models import (
     ApprovalTrigger,
     NotificationEvent,
 )
+from groundcontrol.services.activity import applying
 from groundcontrol.storage.repository import SpecRepository
 
 OperationHandler = Callable[[ApprovalRequest, str | None, str], dict[str, Any]]
@@ -402,7 +403,8 @@ class ApprovalService:
                 selected_option=selected_option,
                 selected_ids=selected,
             )
-            req.resolution.execution_result = self._dispatch(req, selected_option=selected_option, note=note)
+            with applying(req.id):
+                req.resolution.execution_result = self._dispatch(req, selected_option=selected_option, note=note)
             req.status = ApprovalStatus.approved
             self.repo.save_approval(req)
         self._mark_request_notifications_read(req.id)

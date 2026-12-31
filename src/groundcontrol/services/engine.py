@@ -9,6 +9,7 @@ from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
+from groundcontrol.config.activity import EventType
 from groundcontrol.config.ui.preferences import PROMPT_DEFAULTS, TASK_BATCH_SIZE
 from groundcontrol.ir.audits import AuditReminder
 from groundcontrol.ir.flows import FlowEdge, FlowNode, ProjectFlowRecord, get_flow_schema_info
@@ -52,6 +53,7 @@ from groundcontrol.ir.spec_schema import (
 from groundcontrol.ir.todos import TodoPlan, TodoRecord
 from groundcontrol.retrieval.semantic import EmbeddingProvider, RAGService
 from groundcontrol.services.activity import ActivityService
+from groundcontrol.services.activity_events import DESCRIBED
 from groundcontrol.services.approvals import CONFLICT, ApprovalService
 from groundcontrol.services.audits import AuditReminderService
 from groundcontrol.services.behavior import BehaviorService
@@ -123,6 +125,8 @@ class GroundControlEngine:
     ) -> None:
         self.project_root = Path(project_root or Path.cwd()).resolve()
         self.repo = SpecRepository(self.project_root)
+        self.activity = ActivityService(self.project_root)
+        self.repo.listen(DESCRIBED, self.activity.saved)
         self.lean_project = LeanProject(self.repo)
         self.lean = LeanVerifier(self.repo, self.lean_project)
         self.graph = GraphService(self.repo, lean_links=self.lean.links)
@@ -144,10 +148,9 @@ class GroundControlEngine:
         self.instructions = InstructionService(self.repo, self.approvals)
         self.workflows = WorkflowService(self.repo, self.approvals)
         self.skills = SkillService(self.project_root)
-        self.skill_library = SkillLibraryService(self.skills)
+        self.skill_library = SkillLibraryService(self.skills, self.activity.listener(EventType.project))
         self.renderer = RenderingService(self.repo, self.graph, self.workflows, skills=self.skills)
-        self.activity = ActivityService(self.project_root)
-        self.todo_file = TodoExportService(self.repo)
+        self.todo_file = TodoExportService(self.repo, self.activity)
         self.wiki = WikiService(self.repo, self.graph, self.renderer, self.activity, self.todo_file)
         self.chapters = ChapterService(self.repo, self.wiki.publish_guides)
         self.wiki_queries = WikiQueryService(self.repo, self.wiki, self.search_advanced, self.rag)
@@ -155,7 +158,9 @@ class GroundControlEngine:
             self.repo, self.skills, self.workflows, self.wiki, self.renderer
         )
         self.todos = TodoService(self.repo, self.rag)
+        self.todos.store.on_change = self.activity.listener(EventType.todo)
         self.audits = AuditReminderService(self.repo, self.graph, self.approvals)
+        self.audits.store.on_change = self.activity.listener(EventType.project)
         self.compiler = SpecCompiler(
             self.repo,
             self.graph,

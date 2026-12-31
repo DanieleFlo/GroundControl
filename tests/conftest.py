@@ -47,6 +47,19 @@ def patient_user(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def own_activity(monkeypatch, tmp_path_factory):
+    """Keep the commands of tests about this repository out of its Live Activity."""
+    from groundcontrol.storage.activity import ActivityStore
+
+    repository, create = Path(__file__).resolve().parent.parent, ActivityStore.__init__
+
+    def create_store(self, root: Path) -> None:
+        create(self, tmp_path_factory.mktemp("activity") if Path(root).resolve() == repository else root)
+
+    monkeypatch.setattr(ActivityStore, "__init__", create_store)
+
+
+@pytest.fixture(autouse=True)
 def started_processes(monkeypatch, tmp_path_factory):
     """Record the starts of the embedding process instead of performing them."""
     from groundcontrol.retrieval.local import process, weights

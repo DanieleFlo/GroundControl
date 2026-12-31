@@ -75,7 +75,7 @@ def fresh_mobile_navigation(page, base, project):
     page.goto(base + "/")
     menu = page.get_by_role("button", name="Toggle navigation")
     expect(menu).to_be_visible(timeout=30000)
-    expect(page.get_by_role("main").get_by_text("Todos", exact=True)).to_be_visible(timeout=30000)
+    expect(page.locator(".gc-preview-title").get_by_text("Todos", exact=True)).to_be_visible(timeout=30000)
     sidebar = page.locator(".gc-sidebar")
     expect(sidebar).not_to_be_in_viewport()
     menu.click()

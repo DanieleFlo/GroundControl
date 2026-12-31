@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-31T11:43:43.824484Z",
+  "id": "E550",
+  "origin": "declared",
+  "reason": "S084 uses the shared check of S033 R05 with a marker of its own, so the reuse of reports in R03 stays as it is.",
+  "revision": 1,
+  "source": "S084",
+  "target": "S033",
+  "type": "depends_on"
+}

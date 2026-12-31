@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-31T12:09:48.030769Z",
+  "id": "E559",
+  "origin": "declared",
+  "reason": "S006 owns the approval requests. S084 only shows that a request was made or decided, with its ID.",
+  "revision": 1,
+  "source": "S084",
+  "target": "S006",
+  "type": "depends_on"
+}
