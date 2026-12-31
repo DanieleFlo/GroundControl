@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import sqlite3
 from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass
 from functools import partial
@@ -210,10 +211,10 @@ class _DecisionBar:
         self.message.set_text("Applying…")
         try:
             await asyncio.to_thread(change, self.ctx.engine().approvals)
-        except ApprovalError as exc:
+        except (ApprovalError, OSError, sqlite3.Error) as exc:
             for button in self.buttons:
                 button.enable()
-            self.message.set_text(f"Nothing was changed. {exc.message}")
+            self.message.set_text(f"Nothing was changed. {exc}")
             self.message.classes(add="gc-text-danger", remove="gc-muted")
         self.actions.refresh()
 

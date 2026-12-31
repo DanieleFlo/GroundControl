@@ -106,7 +106,14 @@ def register_docs_page() -> None:
                         if ctx.read_only:
                             ui.notify("Wiki lint logging is disabled in --read-only mode.", type="warning")
                             return
-                        rep = await ng_run.io_bound(ctx.engine().wiki.lint_wiki)
+                        lint_btn.disable()
+                        try:
+                            rep = await ng_run.io_bound(ctx.engine().wiki.lint_wiki)
+                        except Exception as exc:
+                            ui.notify(f"The wiki could not be checked: {exc}", type="negative")
+                            return
+                        finally:
+                            lint_btn.enable()
                         ui.notify(
                             "Wiki lint PASSED (0 issues)."
                             if rep["ok"]
@@ -158,7 +165,9 @@ def register_docs_page() -> None:
                     export_btn = action_button(
                         ActionKind.run, do_export, label=f"Generate {TODO_FILE}", read_only=ctx.read_only
                     )
-                    action_button(ActionKind.check, do_lint, label="Lint Wiki", read_only=ctx.read_only)
+                    lint_btn = action_button(
+                        ActionKind.check, do_lint, label="Lint Wiki", read_only=ctx.read_only
+                    )
 
             dialogs = ui.element("div")
             lint_banner = ui.column().classes("w-full")
@@ -213,9 +222,13 @@ def register_docs_page() -> None:
 
                             async def download_report() -> None:
                                 view = view_sel.value
-                                fmt, content = await ng_run.io_bound(
-                                    _render_report, view, fmt_sel.value, scope_in.value
-                                )
+                                try:
+                                    fmt, content = await ng_run.io_bound(
+                                        _render_report, view, fmt_sel.value, scope_in.value
+                                    )
+                                except Exception as exc:
+                                    ui.notify(f"The report could not be created: {exc}", type="negative")
+                                    return
                                 ext_map = {
                                     "markdown": "md",
                                     "html": "html",

@@ -441,6 +441,21 @@ def use_gemini(engine):
     engine.repo.save_config(config)
 
 
+def test_undo_leaves_alone_a_value_that_someone_else_changed(engine):
+    async def scenario(user):
+        await _press(user, _named(user, "Edit Time limit"))
+        await _set(user, "Time limit", 600)
+        await _press(user, _named(user, "Save Time limit"))
+        await user.should_see("Undo changes")
+        _change(engine, "testing.timeout_seconds", 700)
+        await tick(user)
+        await user.should_see("700 seconds")
+        await user.should_not_see("Undo changes")
+        assert engine.get_config().testing.timeout_seconds == 700
+
+    _browse(engine, "/settings/verification", scenario)
+
+
 def test_the_provider_brings_its_own_model_and_both_can_be_undone(engine, started_processes):
     use_gemini(engine)
     stored = lambda: engine.get_config().embedding  # noqa: E731

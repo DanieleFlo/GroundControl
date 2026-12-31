@@ -206,10 +206,18 @@ def layout_and_theme_colors(page, base, _ro, engine):
         assert colors[0] == colors[1] and colors[2] == colors[3], (dark, colors)
 
 
+def long_words_wrap_in_search_results(page, base, _ro, engine):
+    engine.create_node(node_id="S009", kind=NodeKind.spec, title="Payments " + "verylongword" * 8)
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.goto(base + "/search?q=payments")
+    expect(page.locator(".gc-search-result").first).to_contain_text("S009", timeout=20000)
+    assert page.evaluate("document.documentElement.scrollWidth - innerWidth") <= 0
+
+
 CHECKS = (
     failed_flow_offers_no_delete, flow_selection_survives_refresh, approval_selection_and_note_stay,
     read_only_approval_writes_nothing, expansions_survive_live_refresh, todo_follows_agent_and_goes_back,
-    rejected_subtask_is_unchecked, layout_and_theme_colors,
+    rejected_subtask_is_unchecked, layout_and_theme_colors, long_words_wrap_in_search_results,
 )
 
 

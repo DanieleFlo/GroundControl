@@ -13,6 +13,7 @@ from nicegui.testing import user_simulation
 
 from groundcontrol.dashboard import app as dash_app
 from groundcontrol.dashboard.layout import ShownParts, _LiveSyncHandle, local_time
+from groundcontrol.dashboard.pages import docs
 from groundcontrol.dashboard.state import configure_context
 from groundcontrol.ir.models import (
     ApprovalAction,
@@ -22,9 +23,12 @@ from groundcontrol.ir.models import (
     ExclusionKind,
     NodeKind,
 )
+from groundcontrol.services.approvals import ApprovalService
 from groundcontrol.services.compiler import SpecCompiler
 from groundcontrol.services.engine import GroundControlEngine
-from tests.approval_ui import decide
+from groundcontrol.services.graph import GraphService
+from groundcontrol.services.wiki import WikiService
+from tests.approval_ui import decide, press
 from tests.dashboard_tick import tick
 
 
@@ -183,5 +187,147 @@ def test_live_refresh_keeps_expansions_and_the_selected_wiki_page(engine: Ground
                 assert user.find(kind=ui.expansion).elements == before
             if route == "/docs":
                 assert _shown_page(user) == "log.md"
+
+    _visit(engine, scenario)
+
+
+def test_a_decision_is_shown_while_the_notifications_are_open(engine: GroundControlEngine) -> None:
+    key = _request(engine, "Wanted")
+
+    async def scenario(user: Any) -> None:
+        await user.open("/approvals")
+        await user.should_see("Approve and apply")
+        with user.client:
+            next(iter(user.find(kind=ui.toggle, content="Pending").elements)).set_value("notifications")
+        await decide(user, "Approve and apply")
+        await user.should_see("Approved")
+        assert engine.approvals.get_request(key).status == ApprovalStatus.approved
+
+    _visit(engine, scenario)
+
+
+def test_a_decision_that_cannot_be_written_can_be_tried_again(
+    engine: GroundControlEngine, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _request(engine, "Wanted")
+
+    async def scenario(user: Any) -> None:
+        await user.open("/approvals")
+        await user.should_see("Approve and apply")
+        with monkeypatch.context() as patched:
+            patched.setattr(ApprovalService, "approve", _refuse_writing)
+            press(user, "Approve and apply")
+            await user.should_see("Nothing was changed. The disk is full")
+        await decide(user, "Approve and apply")
+        await user.should_see("Approved")
+
+    _visit(engine, scenario)
+
+
+def _refuse_writing(*_: Any, **__: Any) -> None:
+    raise OSError("The disk is full")
+
+
+def test_a_live_refresh_keeps_unchanged_search_results(engine: GroundControlEngine) -> None:
+    async def scenario(user: Any) -> None:
+        await user.open("/search?q=Rule")
+        await user.should_see("Open ->")
+
+        def links() -> set[int]:
+            with user.client:
+                return {link.id for link in user.find(kind=ui.link, content="Open ->").elements}
+
+        before = links()
+        engine.approvals.emit_notification(kind="info", severity="info", title="News", message="Elsewhere")
+        await tick(user)
+        assert links() == before
+        engine.create_node(node_id="S002", kind=NodeKind.spec, title="Second rule")
+        await tick(user)
+        await user.should_see("Second rule")
+
+    _visit(engine, scenario)
+
+
+def test_a_specification_created_during_the_reading_does_not_break_the_page(
+    engine: GroundControlEngine, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    original = GraphService.effective_policies
+
+    def earlier(self: GraphService) -> dict:
+        policies = original(self)
+        if self.repo.get_node("S002") is None:
+            engine.create_node(node_id="S002", kind=NodeKind.spec, title="Second rule")
+        return policies
+
+    async def scenario(user: Any) -> None:
+        monkeypatch.setattr(GraphService, "effective_policies", earlier)
+        await user.open("/specs")
+        await user.should_see("Specifications Explorer")
+        await user.should_not_see("Could not load this page.")
+
+    _visit(engine, scenario)
+
+
+def test_other_failed_actions_are_reported(engine: GroundControlEngine, monkeypatch: pytest.MonkeyPatch) -> None:
+    def fail(*_args: object, **_options: object) -> None:
+        raise OSError("disk full")
+
+    monkeypatch.setattr(WikiService, "lint_wiki", fail)
+    monkeypatch.setattr(GroundControlEngine, "rebuild_indexes", fail)
+
+    async def scenario(user: Any) -> None:
+        for route, button, message in (
+            ("/docs", "Lint Wiki", "The wiki could not be checked: disk full"),
+            ("/search", "Rebuild RAG Index", "The index could not be rebuilt: disk full"),
+        ):
+            await user.open(route)
+            await user.should_see(button)
+            user.find(button).click()
+            await user.should_see(message)
+            assert all(b.enabled for b in user.find(kind=ui.button, content=button).elements)
+
+    _visit(engine, scenario)
+
+
+def test_a_failed_report_download_is_reported(engine: GroundControlEngine, monkeypatch: pytest.MonkeyPatch) -> None:
+    async def scenario(user: Any) -> None:
+        await user.open("/docs")
+        await user.should_see("On-Demand Report Generator")
+        user.find("On-Demand Report Generator").click()
+        await user.should_see("Download Export")
+
+        def fail(*_args: object) -> None:
+            raise OSError("disk full")
+
+        monkeypatch.setattr(docs, "_render_report", fail)
+        user.find("Download Export").click()
+        await user.should_see("The report could not be created: disk full")
+
+    _visit(engine, scenario)
+
+
+def test_a_live_refresh_keeps_unchanged_instructions_and_updates_their_count(engine: GroundControlEngine) -> None:
+    def add(text: str) -> None:
+        engine.create_instruction(category="coding_convention", instruction=text)
+
+    add("First rule")
+
+    async def scenario(user: Any) -> None:
+        await user.open("/instructions")
+        await user.should_see("First rule")
+        count = len(engine.list_instructions())
+
+        def card() -> set[int]:
+            with user.client:
+                return {label.id for label in user.find(kind=ui.label, content="First rule").elements}
+
+        before = card()
+        engine.create_node(node_id="S002", kind=NodeKind.spec, title="Second rule")
+        await tick(user)
+        assert card() == before
+        add("Another rule")
+        await tick(user)
+        await user.should_see("Another rule")
+        await user.should_see(f"Instructions Catalog ({count + 1})")
 
     _visit(engine, scenario)

@@ -83,6 +83,8 @@ def register_search_page() -> None:
                             )
                         refresh_rag_banner()
                         run_search()
+                    except Exception as exc:
+                        ui.notify(f"The index could not be rebuilt: {exc}", type="negative")
                     finally:
                         rebuild_btn.enable()
 
@@ -149,7 +151,6 @@ def register_search_page() -> None:
 
             def run_search() -> None:
                 nonlocal waiting
-                results_box.clear()
                 eng = ctx.engine()
                 resp = eng.todos.search(
                     (q_in.value or "").strip(),
@@ -164,6 +165,9 @@ def register_search_page() -> None:
                 )
                 hits = resp["items"]
                 waiting = resp.get("fallback_reason") in (STARTING, IN_BACKGROUND)
+                if not shown.changed("results", resp):
+                    return  # The place in the list and the focus stay.
+                results_box.clear()
                 with results_box:
                     with ui.row().classes("items-center justify-between w-full"):
                         ui.label(
@@ -180,7 +184,7 @@ def register_search_page() -> None:
                     docs_dir = eng.get_config().docs_dir
                     for item in hits:
                         target_url = _route_for_result(item, docs_dir=docs_dir)
-                        with ui.card().classes("gc-card p-3 w-full"):
+                        with ui.card().classes("gc-card gc-search-result p-3 w-full"):
                             with ui.row().classes("items-center justify-between w-full gap-2"):
                                 with ui.row().classes("items-center gap-2 flex-wrap"):
                                     ui.badge(item["id"], color="indigo").classes("font-mono text-[10px]")

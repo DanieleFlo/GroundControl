@@ -76,6 +76,10 @@ class ProjectSettings:
             value = setting_value(config, key)
             if key != self.editing and self.shown.changed(key, value):
                 self._show_value(key, value)
+        # What someone else changed afterwards is theirs, so there is nothing left to undo.
+        self.changed = {
+            key: pair for key, pair in self.changed.items() if setting_value(config, key) == pair[1]
+        }
         self.need.set_visibility(bool(self.changed))
         if self.availability is not None:
             self._show_availability()

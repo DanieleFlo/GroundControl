@@ -164,6 +164,7 @@ class _ApprovalsPage:
         """Render what changed. Never move the reader to another request."""
         if self.tab == "notifications":
             self._show_notifications()
+            self._show_detail()  # The open request can still be decided beside the notifications.
             return
         rows = self._rows()
         if first and self.selected is None and rows:

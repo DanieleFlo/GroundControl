@@ -526,6 +526,8 @@ class GraphService:
             grounding = self.compute_grounding_report()["nodes"]
         if policies is None:
             policies = self.effective_policies()
+        # A node may be created or deleted between the reads.
+        nodes = {nid: node for nid, node in nodes.items() if nid in policies}
         formal_kinds = {NodeKind.formal_model, NodeKind.theorem}
 
         if kind == "formal":

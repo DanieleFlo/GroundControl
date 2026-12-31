@@ -221,6 +221,8 @@
     border-color: var(--gc-border) !important;
   }
 
+  .gc-search-result { overflow-wrap: anywhere; }
+
   .gc-card,
   .q-card.gc-card {
     background-color: var(--gc-surface) !important;

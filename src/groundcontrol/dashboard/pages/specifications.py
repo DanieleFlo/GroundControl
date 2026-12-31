@@ -414,7 +414,8 @@ def _load_specs() -> dict[str, Any]:
     policies = eng.graph.effective_policies()
     grounding = ctx.reports.get("grounding")["nodes"]
     return {
-        "nodes": eng.list_nodes(),
+        # A node may be created between the two reads.
+        "nodes": [node for node in eng.list_nodes() if node.id in policies],
         "policies": policies,
         "grounding": grounding,
         "tree": eng.graph.build_hierarchy_tree(policies=policies, grounding=grounding),
