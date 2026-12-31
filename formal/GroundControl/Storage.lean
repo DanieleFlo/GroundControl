@@ -360,4 +360,47 @@ theorem changed_clauses_need_consent (j a : Bool) :
     mayReplaceClauses true j a = true <-> j = true /\ a = true := by
   cases j <;> cases a <;> decide
 
+/-- The state of the optional C library on a computer. -/
+inductive NativeLibrary where
+  | missing
+  | outdated
+  | disabled
+  | unloadable
+  | fits
+  deriving DecidableEq
+
+/-- The digest of a folder: the sum of one hash for each file, which wraps around as in C. -/
+def folderDigest {File : Type} (hash : File → UInt64) : List File → UInt64
+  | [] => 0
+  | file :: rest => hash file + folderDigest hash rest
+
+/-- Who answers a read: C only when the library fits, Python otherwise. -/
+def answeredBy {Answer : Type} (library : NativeLibrary) (native python : Answer) : Answer :=
+  if library = .fits then native else python
+
+/-- [S081 R01] «Every native function SHALL have a Python version with the same result»
+[S081 R04] «IF the library is missing, outdated, disabled […] or cannot be loaded, THEN the system SHALL use the Python version»
+
+Reading adopted: the result of a scan is the set of files that it describes, so the order in which the
+operating system lists them must not matter.
+
+Not modelled: that two different folders never have the same digest, which a sum of 64 bits cannot
+promise, and that the C code computes this sum, which the comparison tests check. -/
+theorem native_scan_ignores_order_and_is_optional {File Answer : Type} (hash : File → UInt64) :
+    (∀ {one other : List File}, one.Perm other → folderDigest hash one = folderDigest hash other) ∧
+    (∀ (library : NativeLibrary) (native python : Answer),
+      (library ≠ .fits → answeredBy library native python = python) ∧
+      (native = python → answeredBy library native python = python)) := by
+  refine ⟨?_, ?_⟩
+  · intro one other same
+    induction same with
+    | nil => rfl
+    | cons file _ ih => simp only [folderDigest, ih]
+    | swap a b rest =>
+      simp only [folderDigest]
+      rw [← UInt64.add_assoc, ← UInt64.add_assoc, UInt64.add_comm (hash b) (hash a)]
+    | trans _ _ first second => exact first.trans second
+  · intro library native python
+    refine ⟨fun unfit => by simp [answeredBy, unfit], fun same => by simp [answeredBy, same]⟩
+
 end GroundControl.Storage

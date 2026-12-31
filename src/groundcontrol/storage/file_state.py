@@ -9,6 +9,8 @@ from contextlib import suppress
 from fnmatch import fnmatch
 from pathlib import Path
 
+from groundcontrol.native.library import scan
+
 # Two writes can receive the same date when they are closer than the clock of the file system can tell.
 _SAFE_AGE_NS = 100_000_000
 
@@ -30,15 +32,26 @@ def _files(folder: Path | str, pattern: str) -> list[tuple[str, os.stat_result]]
 
 def folder_state(folder: Path | str, pattern: str) -> str:
     """Describe the files directly inside a folder."""
+    return scan(folder, _ending(pattern), deep=False, hidden=True) or _folder_state(folder, pattern)
+
+
+def _ending(pattern: str) -> str:
+    """Return what the names end with. Every pattern here is one star and an ending."""
+    return pattern.removeprefix("*").lower()
+
+
+def _folder_state(folder: Path | str, pattern: str) -> str:
     return f"{folder}/" + "".join(_describe(*file) for file in _files(folder, pattern))
 
 
 def tree_state(folder: Path, pattern: str, *, hidden: bool = True) -> str:
     """Describe the files at any depth. Python writes its own compiled files, so they are left out."""
+    if native := scan(folder, _ending(pattern), deep=True, hidden=hidden):
+        return native
     parts = []
     for base, folders, _ in os.walk(folder):
         folders[:] = sorted(f for f in folders if f != "__pycache__" and (hidden or not f.startswith(".")))
-        parts.append(folder_state(base, pattern))
+        parts.append(_folder_state(base, pattern))
     return "".join(parts)
 
 

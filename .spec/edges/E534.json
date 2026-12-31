@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-31T09:49:36.195997Z",
+  "id": "E534",
+  "origin": "declared",
+  "reason": "S043 resolves C symbols, so the native sources can be linked to S081. It does not say how C code is built or loaded.",
+  "revision": 1,
+  "source": "S081",
+  "target": "S043",
+  "type": "depends_on"
+}

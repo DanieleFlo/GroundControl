@@ -1,0 +1,71 @@
+{
+  "created_at": "2026-12-31T09:48:14.353691Z",
+  "history": [],
+  "id": "S081",
+  "kind": "spec",
+  "payload": {
+    "acceptance_criteria": [],
+    "assumptions": [],
+    "constraints": [],
+    "intent": "Make the slowest repeated reads faster with small C functions, without making C a condition for using GroundControl and without changing any result.",
+    "notes": {},
+    "out_of_scope": [
+      "Downloading compiled libraries."
+    ],
+    "requirements": [
+      {
+        "id": "R01",
+        "pattern": "ubiquitous",
+        "statement": "Every native function SHALL have a Python version with the same result. GroundControl MUST work completely when no native library is present."
+      },
+      {
+        "id": "R02",
+        "pattern": "event_driven",
+        "statement": "WHEN the user runs `spec native build`, the system SHALL compile the C sources of the package with a compiler that is already on the computer. It MUST NOT download or install anything."
+      },
+      {
+        "id": "R03",
+        "pattern": "ubiquitous",
+        "statement": "The compiled library SHALL be kept in a folder of the user, outside every project, and MUST be loaded only when it was built from the present C sources."
+      },
+      {
+        "id": "R04",
+        "pattern": "unwanted",
+        "statement": "IF the library is missing, outdated, disabled with `GROUNDCONTROL_NATIVE=0` or cannot be loaded, THEN the system SHALL use the Python version without an error."
+      },
+      {
+        "id": "R05",
+        "pattern": "ubiquitous",
+        "statement": "A native function SHALL enter the package only when tests compare it with the Python version on the same data and its median time is at least 10% lower."
+      }
+    ],
+    "scenarios": [
+      {
+        "and_also": [],
+        "given": "a computer without a C compiler",
+        "name": "No compiler",
+        "then": "the command says that no compiler was found and the dashboard works with Python",
+        "when": "the user runs `spec native build` and then opens the dashboard"
+      },
+      {
+        "and_also": [],
+        "given": "a library built from older C sources",
+        "name": "Changed sources",
+        "then": "the library is ignored and the Python version is used",
+        "when": "GroundControl starts"
+      }
+    ],
+    "spec_schema": "sdd-v1"
+  },
+  "policy": {
+    "mode": "mutable",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "groundcontrol.native",
+  "status": "active",
+  "title": "Optional native functions with the same results as Python",
+  "updated_at": "2026-12-31T09:48:14.353699Z"
+}

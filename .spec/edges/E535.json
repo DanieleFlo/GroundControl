@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-31T09:49:36.205191Z",
+  "id": "E535",
+  "origin": "declared",
+  "reason": "Validation, policies and changes stay in the Python service layer. Native functions only read files and compute digests for the storage layer.",
+  "revision": 1,
+  "source": "S081",
+  "target": "S015",
+  "type": "depends_on"
+}

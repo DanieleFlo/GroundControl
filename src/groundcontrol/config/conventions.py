@@ -124,6 +124,7 @@ ERROR_OUTCOMES: dict[str, Outcome] = {
     "NOT_FOUND": Outcome.internal_error,
     "MISSING_OPTIONAL_DEPENDENCY": Outcome.internal_error,
     "WIKI_WRITE_FAILED": Outcome.internal_error,
+    "NATIVE_BUILD_FAILED": Outcome.internal_error,
     "BATCH_ERROR": Outcome.validation_error,
     "BIND_ERROR": Outcome.validation_error,
     "IMMUTABLE_POLICY": Outcome.validation_error,

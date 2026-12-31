@@ -32,6 +32,8 @@ To install from the source code instead, with Git:
 python -m pip install "groundcontrol[ui] @ git+https://github.com/DanieleFlo/GroundControl.git@main"
 ```
 
+On Windows, `spec native build` can make the dashboard check for changes faster with a small C library. It uses a C compiler that is already on your computer, such as the one that comes with Lean, and downloads nothing. Without it, everything works the same way in Python. Run it again after an update, and restart the dashboard.
+
 ## Initialize the target repository
 
 Run these commands at the root of the project you want to manage.

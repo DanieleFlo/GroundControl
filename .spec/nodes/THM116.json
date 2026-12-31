@@ -1,0 +1,43 @@
+{
+  "created_at": "2026-12-31T09:54:59.940233Z",
+  "history": [
+    {
+      "approval_id": null,
+      "note": "Record why the theorem shares no code with the close ones.",
+      "payload": {
+        "lean_theorem": "GroundControl.Storage.native_scan_ignores_order_and_is_optional",
+        "module": "GroundControl.Storage",
+        "path": "formal/GroundControl/Storage.lean",
+        "statement": ""
+      },
+      "policy": {
+        "mode": "inherit",
+        "reason": ""
+      },
+      "revision": 1,
+      "status": "active",
+      "timestamp": "2026-12-31T09:55:24.647963Z",
+      "title": "The native scan ignores the order of files and stays optional"
+    }
+  ],
+  "id": "THM116",
+  "kind": "theorem",
+  "payload": {
+    "lean_theorem": "GroundControl.Storage.native_scan_ignores_order_and_is_optional",
+    "module": "GroundControl.Storage",
+    "path": "formal/GroundControl/Storage.lean",
+    "separate_reason": "Policies and layers decide who may change what. This theorem is about a sum over files and about which version answers a read, so they change for different reasons.",
+    "statement": ""
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 2,
+  "schema_version": 1,
+  "scope": "",
+  "status": "active",
+  "title": "The native scan ignores the order of files and stays optional",
+  "updated_at": "2026-12-31T09:55:24.647975Z"
+}

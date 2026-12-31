@@ -1,0 +1,18 @@
+{
+  "ast_hash": "3f4d7bf00a707b65de85e1697b746c0dd0e6a29a4f381d680482b02dc88d8ce3",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B840",
+  "kind": "function",
+  "language": "c",
+  "line_end": 116,
+  "line_start": 111,
+  "path": "src/groundcontrol/native/scan.c",
+  "qualified_name": "gc_scan",
+  "signature_hash": "137d4518746d0cd54c6d426797b38374f55fcebe9870ecab7b2597aa52c78206",
+  "source_hash": "e0218f3d2d2f2b08ad4b7df2653821c1bcab825960f09296d6a7d9e98646a4bc",
+  "spec_id": "S081",
+  "status": "resolved",
+  "updated_at": "2026-12-31T09:52:37.071282Z"
+}

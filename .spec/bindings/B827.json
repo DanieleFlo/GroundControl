@@ -6,13 +6,13 @@
   "id": "B827",
   "kind": "values",
   "language": "python",
-  "line_end": 13,
-  "line_start": 13,
+  "line_end": 15,
+  "line_start": 15,
   "path": "src/groundcontrol/storage/file_state.py",
   "qualified_name": "groundcontrol.storage.file_state:values",
   "signature_hash": "35364864b00972f0fc3a29ce3959f6f61424dfea3b9525e6c048266430de48d5",
   "source_hash": "29410c493b788c24f9d9500d42421f3e2c36bdb61017646fc3e14a735f93aab7",
   "spec_id": "S018",
   "status": "resolved",
-  "updated_at": "2026-12-31T09:34:04.346155Z"
+  "updated_at": "2026-12-31T09:51:02.189194Z"
 }

@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-31T09:49:36.185647Z",
+  "id": "E533",
+  "origin": "declared",
+  "reason": "S033 asks for a shared check for changes and reports kept by state. S081 only makes the reading behind them faster.",
+  "revision": 1,
+  "source": "S081",
+  "target": "S033",
+  "type": "depends_on"
+}

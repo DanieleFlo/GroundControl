@@ -11,6 +11,7 @@ from groundcontrol import __version__
 from groundcontrol.cli.commands.approvals import approvals_app, index_app, runs_app
 from groundcontrol.cli.commands.exclusions import ignore_app
 from groundcontrol.cli.commands.flow import flow_app
+from groundcontrol.cli.commands.native import native_app
 from groundcontrol.cli.commands.reminder import reminder_app
 from groundcontrol.cli.commands.skills import skills_app
 from groundcontrol.cli.commands.specs import (
@@ -56,6 +57,7 @@ app.add_typer(skills_app, name="skills")
 app.add_typer(todo_app, name="todo")
 app.add_typer(flow_app, name="flow")
 app.add_typer(reminder_app, name="reminder")
+app.add_typer(native_app, name="native")
 
 __all__ = ["app", "main", "node_update"]
 
