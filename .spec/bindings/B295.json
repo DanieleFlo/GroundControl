@@ -6,13 +6,13 @@
   "id": "B295",
   "kind": "function",
   "language": "python",
-  "line_end": 71,
-  "line_start": 63,
+  "line_end": 85,
+  "line_start": 77,
   "path": "src/groundcontrol/cli/commands/todo.py",
   "qualified_name": "groundcontrol.cli.commands.todo.plan_tasks",
   "signature_hash": "7814a04ea0edb6da79453499b980b6d52c14b002ec7814cd25fd1b09fef9c353",
   "source_hash": "0df6267f94be616cf6945bf0b54a5ba73d7c148a8a4bea812d4b0dc24f795efd",
   "spec_id": "S044",
   "status": "resolved",
-  "updated_at": "2026-12-28T10:34:15.224258Z"
+  "updated_at": "2026-12-31T11:34:52.794331Z"
 }

@@ -45,6 +45,7 @@ htmlcov/
 formal/.lake/
 
 # Local documentation: `spec wiki compile` writes the wiki, only docs/usage.md is published
+/TODO.md
 /docs/index.md
 /docs/log.md
 /docs/index/

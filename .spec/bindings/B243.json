@@ -1,18 +1,27 @@
 {
-  "ast_hash": "e1301be8f0b5fded9e84dd4844a10fe6bfe73adc77e8685e8f350b204cdaab4d",
-  "candidates": [],
+  "ast_hash": "",
+  "candidates": [
+    "groundcontrol.storage.repository.SpecRepository.write_text",
+    "groundcontrol.storage.repository.SpecRepository._portable_text",
+    "groundcontrol.storage.repository.SpecRepository._record_texts",
+    "groundcontrol.storage.repository.SpecRepository._item_path",
+    "groundcontrol.storage.repository.SpecRepository.__init__",
+    "groundcontrol.storage.repository.SpecRepository.once",
+    "groundcontrol.storage.repository.SpecRepository.lenient_text",
+    "groundcontrol.storage.repository.SpecRepository.index"
+  ],
   "coverage": "direct",
   "dependency_mode": "conservative",
   "id": "B243",
   "kind": "method",
   "language": "python",
-  "line_end": 297,
-  "line_start": 286,
+  "line_end": null,
+  "line_start": null,
   "path": "src/groundcontrol/storage/repository.py",
   "qualified_name": "groundcontrol.storage.repository.SpecRepository._atomic_write_text",
-  "signature_hash": "c57ceca1c8ff1d29fd4af6b0233195e67374174178b890ff4a9184357c0ba23c",
-  "source_hash": "6fcbe968083186f602faab4982e0ae1b785602ad5926ed24730a612f85a9e6ad",
+  "signature_hash": "",
+  "source_hash": "",
   "spec_id": "S036",
-  "status": "resolved",
-  "updated_at": "2026-12-31T10:25:53.082382Z"
+  "status": "missing",
+  "updated_at": "2026-12-31T11:34:53.579569Z"
 }

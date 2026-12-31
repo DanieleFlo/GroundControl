@@ -1,0 +1,18 @@
+{
+  "ast_hash": "16171bb3ebb7046534138b300caa603bc99c4b15d5193297fee4a8c074fdbc8b",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B867",
+  "kind": "class",
+  "language": "python",
+  "line_end": 23,
+  "line_start": 22,
+  "path": "src/groundcontrol/services/todo_export.py",
+  "qualified_name": "groundcontrol.services.todo_export.UnmanagedTodoFile",
+  "signature_hash": "8ba1b1a3c0a472b903e0069874942863068d260c997a62d7cd4845affbeb5333",
+  "source_hash": "99295c116788f4dfdddad84cc3b1720f14660aea8586968c7b959ccc4c3f6ff3",
+  "spec_id": "S044",
+  "status": "resolved",
+  "updated_at": "2026-12-31T11:32:54.300915Z"
+}

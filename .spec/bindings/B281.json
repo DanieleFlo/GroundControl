@@ -6,13 +6,13 @@
   "id": "B281",
   "kind": "method",
   "language": "python",
-  "line_end": 284,
-  "line_start": 278,
+  "line_end": 287,
+  "line_start": 281,
   "path": "src/groundcontrol/services/wiki.py",
   "qualified_name": "groundcontrol.services.wiki.WikiService.record_compile_failure",
   "signature_hash": "94d6d6bff0e1d70a1a6c6bdcc9b43c500f3c6a5cc6e896fca4590bc73372db1c",
   "source_hash": "f44bae39298dad01d364673b21e1cf6e115dde755738046df31d2c813ba45f25",
   "spec_id": "S046",
   "status": "resolved",
-  "updated_at": "2026-12-30T08:32:46.807502Z"
+  "updated_at": "2026-12-31T11:34:53.451528Z"
 }

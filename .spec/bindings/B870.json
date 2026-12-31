@@ -1,0 +1,18 @@
+{
+  "ast_hash": "75a5e1c40ea7f7e6e18e6263269d8050e51c35987bcd493db1768b820dc8ba01",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B870",
+  "kind": "values",
+  "language": "python",
+  "line_end": 19,
+  "line_start": 15,
+  "path": "src/groundcontrol/services/todo_export.py",
+  "qualified_name": "groundcontrol.services.todo_export:values",
+  "signature_hash": "62d0f22d3bc5d2aaebf152b72d3a4b2b5ca1d0cddf7d92dbf2dc095489748ab2",
+  "source_hash": "4b00016180561c947c82286f5e40fea2af29b8dd72d324eb67ebbe34c8a88a99",
+  "spec_id": "S044",
+  "status": "resolved",
+  "updated_at": "2026-12-31T11:32:56.187332Z"
+}

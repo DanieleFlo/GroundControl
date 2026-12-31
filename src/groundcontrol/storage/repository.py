@@ -283,7 +283,8 @@ class SpecRepository:
                 time.sleep(delay)
         source.replace(target)
 
-    def _atomic_write_text(self, path: Path, content: str) -> None:
+    def write_text(self, path: Path, content: str) -> None:
+        """Replace a file completely, or leave the old one untouched if writing fails."""
         self._forget_reading()
         path.parent.mkdir(parents=True, exist_ok=True)
         fd, tmp_name = tempfile.mkstemp(dir=path.parent, prefix=".tmp_", suffix=".tmp")
@@ -323,7 +324,7 @@ class SpecRepository:
             raise ValueError(f"Invalid ID '{getattr(model, 'id', '')}': it cannot be used as a file name.")
         data = model.model_dump(mode="json")
         rendered = json.dumps(data, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
-        self._atomic_write_text(path, rendered)
+        self.write_text(path, rendered)
 
     def _load_model(self, path: Path | None, model_cls: type[ModelT]) -> ModelT | None:
         if path is None or not path.is_file():

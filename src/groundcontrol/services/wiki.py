@@ -23,6 +23,7 @@ from groundcontrol.ir.models import EdgeType, NodeKind, SpecNode
 from groundcontrol.services.activity import ActivityService
 from groundcontrol.services.graph import GraphService
 from groundcontrol.services.renderer import RenderingService
+from groundcontrol.services.todo_export import TODO_FILE, TodoExportService
 from groundcontrol.services.wiki_chapters import outdated_chapters
 from groundcontrol.services.wiki_index import WikiIndex
 from groundcontrol.services.wiki_layout import GENERATED_CATEGORIES, WIKI_CATEGORIES, WikiLayout
@@ -64,11 +65,13 @@ class WikiService(WikiLayout):
         graph: GraphService,
         renderer: RenderingService,
         activity: ActivityService,
+        todo_file: TodoExportService,
     ) -> None:
         super().__init__(repo)
         self.graph = graph
         self.renderer = renderer
         self.activity = activity
+        self.todo_file = todo_file
         self.index = WikiIndex(self)
 
     def agents_skills_outdated(self) -> bool:
@@ -549,6 +552,10 @@ class WikiService(WikiLayout):
                     "summary": "Generated root agent bootstrap protocol",
                 }
             )
+        if self.todo_file.read() is not None:
+            groups["navigation"].append(
+                {"rel_path": TODO_FILE, "title": f"Todos ({TODO_FILE})", "summary": "Todos written on request"}
+            )
         for file in self.index_files()[1:]:
             groups["navigation"].append(
                 {
@@ -617,6 +624,11 @@ class WikiService(WikiLayout):
                 "rel_path": "AGENTS.md",
                 "content": agents_file.read_text(encoding="utf-8", errors="replace"),
             }
+        if normalized == TODO_FILE:
+            text = self.todo_file.read()
+            if text is None:
+                return {"ok": False, "error": f"{TODO_FILE} not generated yet."}
+            return {"ok": True, "rel_path": TODO_FILE, "content": text}
         docs_root = self.docs_root()
         target = (docs_root / normalized).resolve()
         try:

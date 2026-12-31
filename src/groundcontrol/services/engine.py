@@ -85,6 +85,7 @@ from groundcontrol.services.skills import (
     SkillTarget,
 )
 from groundcontrol.services.specifications import SpecificationService
+from groundcontrol.services.todo_export import TodoExportService
 from groundcontrol.services.todos import TodoService
 from groundcontrol.services.wiki import WikiService
 from groundcontrol.services.wiki_chapters import ChapterService
@@ -146,7 +147,8 @@ class GroundControlEngine:
         self.skill_library = SkillLibraryService(self.skills)
         self.renderer = RenderingService(self.repo, self.graph, self.workflows, skills=self.skills)
         self.activity = ActivityService(self.project_root)
-        self.wiki = WikiService(self.repo, self.graph, self.renderer, self.activity)
+        self.todo_file = TodoExportService(self.repo)
+        self.wiki = WikiService(self.repo, self.graph, self.renderer, self.activity, self.todo_file)
         self.chapters = ChapterService(self.repo, self.wiki.publish_guides)
         self.wiki_queries = WikiQueryService(self.repo, self.wiki, self.search_advanced, self.rag)
         self.initializer = ProjectInitializer(

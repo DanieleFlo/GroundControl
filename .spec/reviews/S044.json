@@ -5,7 +5,7 @@
       "earlier_verdict": null,
       "neighbor_hash": "e2ada8fb17e0402adc7ae2f4de3cb7a2eb40b8cdba078c2bbaca2b7fab1bc569",
       "neighbor_id": "S007",
-      "note": "S007 bounds the lists and orders the Overview feed. The new text colors the pill on /todos and completes finished Todos after a run; the Overview rows only show the resulting state.",
+      "note": "S007 orders the Overview feed and disables changing controls in read-only mode. The new button follows that rule, and the file is not a page of the dashboard.",
       "verdict": "distinct"
     },
     {
@@ -13,7 +13,7 @@
       "earlier_verdict": null,
       "neighbor_hash": "c7040d6dd71fafb00aa03c16d7f10cc9288c10770b4fb9582d1eeef895437d60",
       "neighbor_id": "S079",
-      "note": "S079 is about loading the last rows of the Overview feed on scroll. Neither the pill nor the completion after a run touches that loading.",
+      "note": "S079 is about loading the last rows of the Overview feed. The export reads all Todos at once and has no scroll.",
       "verdict": "distinct"
     },
     {
@@ -21,7 +21,7 @@
       "earlier_verdict": null,
       "neighbor_hash": "b044fbe456bab726816e504b45ec7284c8ee4828ad3709af1eabc41a9340d836",
       "neighbor_id": "S015",
-      "note": "S015 asks that state changes stay in the service layer. The completion after a run is done by TodoService, so S015 is respected and unchanged.",
+      "note": "S015 asks that work stays in the service layer. The text says that the service writes the file, for the command and the button alike.",
       "verdict": "distinct"
     },
     {
@@ -29,7 +29,7 @@
       "earlier_verdict": null,
       "neighbor_hash": "075e7dd0a24c398de234ad84a55b11b36db22fd20ac275cb5a1ec96b5183ee81",
       "neighbor_id": "S021",
-      "note": "S021 rules where personal preferences are kept. The new text adds no preference.",
+      "note": "S021 stores viewing preferences in the cache. The export stores no preference and reads none, except the priority of new Todos, which S044 already owns.",
       "verdict": "distinct"
     },
     {
@@ -37,7 +37,7 @@
       "earlier_verdict": null,
       "neighbor_hash": "7351c1a2b89ad8425b5517b3ea1f705c9a8512e8c654709c0ab9a8b181ec3c52",
       "neighbor_id": "S011",
-      "note": "S011 rules the wiki. Neither the shared run nor the pill changes how the wiki is written or read.",
+      "note": "S011 lets spec wiki compile write docs/ and AGENTS.md. The new text says that the same command never writes TODO.md, so the two files keep different owners.",
       "verdict": "distinct"
     },
     {
@@ -45,7 +45,7 @@
       "earlier_verdict": null,
       "neighbor_hash": "40f298138a32790f11e1e992f877855820300f0716c61aa9e71f2a656891720d",
       "neighbor_id": "S033",
-      "note": "S033 now says how pages share reads and keep them off the event loop. S044 says when a Todo is complete and how its pill looks. The completion runs inside spec run, and the new S033 rules keep what the Todo page shows unchanged.",
+      "note": "S033 decides where slow reads run and when reports are reused. It says nothing about files written on request.",
       "verdict": "distinct"
     },
     {
@@ -53,7 +53,7 @@
       "earlier_verdict": null,
       "neighbor_hash": "a406a8f4f41b4622052cc73b6a15fc24f96f966cb49ab50be6b100eb98677767",
       "neighbor_id": "S054",
-      "note": "S054 keeps Project Flows outside the snapshot and the run. The new text concerns only Todos.",
+      "note": "S054 is about flow diagrams under .spec/flows. TODO.md contains no flow.",
       "verdict": "distinct"
     },
     {
@@ -61,7 +61,7 @@
       "earlier_verdict": null,
       "neighbor_hash": "97a2bac1413454fd482c3d19f770d39fc98308061614c6645a94caabb513a0ab",
       "neighbor_id": "S005",
-      "note": "S005 decides when approvals release blocked tasks. The new text leaves every blocked task and its Todo as they are.",
+      "note": "S005 gates changes to specifications. Replacing a file written by hand is asked to the caller directly and creates no approval request.",
       "verdict": "distinct"
     },
     {
@@ -69,15 +69,7 @@
       "earlier_verdict": null,
       "neighbor_hash": "2f606a1c1a10e68717fe479efe8c140718d1ddf8402d1b59ca70bbcc579e8eb5",
       "neighbor_id": "S051",
-      "note": "S051 gives fixed colors to the states of workflow tasks. The pill shows a percentage and not a state, uses the shared tokens and keeps the contrast that S051 asks for.",
-      "verdict": "distinct"
-    },
-    {
-      "earlier_note": "",
-      "earlier_verdict": null,
-      "neighbor_hash": "e92ac91b371229abf859f314575b67a5a1fa8688aaab9cd968fc773174d2c452",
-      "neighbor_id": "S013",
-      "note": "S013 lets a workflow gate pass only after a passed run on the exact snapshot. R32 completes Todos under the same condition and opens no other gate.",
+      "note": "S051 asks for shared controls and labels. The new button uses the shared action control, and the text sets no style of its own.",
       "verdict": "distinct"
     },
     {
@@ -85,7 +77,15 @@
       "earlier_verdict": null,
       "neighbor_hash": "23b4f6ee0ae8553daa05f6acd24c2d1a65968292fa02a584893864a881b82b00",
       "neighbor_id": "S072",
-      "note": "S072 rules the settings pages. The new text adds no setting.",
+      "note": "S072 places settings on their own pages. The button is an action on /docs and not a setting.",
+      "verdict": "distinct"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "e92ac91b371229abf859f314575b67a5a1fa8688aaab9cd968fc773174d2c452",
+      "neighbor_id": "S013",
+      "note": "S013 rules the stages of a workflow. Writing the file changes no Todo, task or stage.",
       "verdict": "distinct"
     },
     {
@@ -93,7 +93,7 @@
       "earlier_verdict": null,
       "neighbor_hash": "4b6efcdf06eb97be2a77a5b8890d27954b9266c3f2ff7d4e71b5c0a005bec864",
       "neighbor_id": "S063",
-      "note": "S063 rules the Skills page. The new text does not change how skills are managed.",
+      "note": "S063 refuses to overwrite skill folders and links. The new text has the same caution for another file, TODO.md, so both hold together.",
       "verdict": "distinct"
     },
     {
@@ -101,7 +101,7 @@
       "earlier_verdict": null,
       "neighbor_hash": "362de3519a4b2e630a1d57a15f8e513375def077109191eacf01b4fbd0174e84",
       "neighbor_id": "S022",
-      "note": "S022 rules agent suggestions and their approval. The new text does not touch them.",
+      "note": "S022 is about friction notes and their approval. The file lists Todos only.",
       "verdict": "distinct"
     }
   ],
@@ -114,7 +114,7 @@
   "id": "S044",
   "instruction": "",
   "schema_version": 1,
-  "spec_hash": "ed1215ab08ecca061efe702574d2ce5f7601818bc31889b9c16e39e4065c8591",
+  "spec_hash": "20345769c23da9c72f3f914e8c695d0a19adeed45b1ae70cc21c6553479948da",
   "text": null,
-  "updated_at": "2026-12-31T09:38:49.294863Z"
+  "updated_at": "2026-12-31T11:30:02.251730Z"
 }

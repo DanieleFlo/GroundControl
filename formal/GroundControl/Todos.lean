@@ -320,4 +320,35 @@ theorem inbox_section_loading_sound (levels : List Priority) (items : List Inbox
     exact List.mem_filter.mpr
       ⟨perm.mem_iff.mpr (List.mem_filter.mpr ⟨member, visible⟩), by simpa using same⟩
 
+/-! What stands in the place of `TODO.md` before an export (S044 R33, R34). -/
+
+inductive TodoFile where
+  | missing
+  | generated (text : String)
+  | byHand (text : String)
+  | link
+  deriving DecidableEq
+
+/-- The file after an export of `text`. A refused export returns the file as it was. -/
+def exportTodos (force : Bool) (text : String) : TodoFile → TodoFile
+  | .missing => .generated text
+  | .generated _ => .generated text
+  | .byHand old => if force then .generated text else .byHand old
+  | .link => .link
+
+/-- [S044 R34] «MUST leave it unchanged unless the caller explicitly asks to replace it»
+[S044 R34] «MUST refuse a link or junction in its place in every case»
+[S044 R33] «The file SHALL depend only on the Todos»
+
+Not modelled: how the text is made from the Todos, and a failure while the file is written. -/
+theorem export_keeps_files_of_others (force : Bool) (text : String) (file : TodoFile) :
+    (∀ old, exportTodos false text (.byHand old) = .byHand old) ∧
+    exportTodos force text .link = .link ∧
+    exportTodos force text (exportTodos force text file) = exportTodos force text file ∧
+    ((∃ old, file = .generated old) ∨ file = .missing →
+      exportTodos force text file = .generated text) := by
+  refine ⟨fun _ => rfl, rfl, ?_, ?_⟩
+  · cases file <;> cases force <;> rfl
+  · rintro (⟨_, rfl⟩ | rfl) <;> rfl
+
 end GroundControl.Todos

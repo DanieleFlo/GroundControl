@@ -6,13 +6,13 @@
   "id": "B297",
   "kind": "function",
   "language": "python",
-  "line_end": 141,
-  "line_start": 117,
+  "line_end": 155,
+  "line_start": 131,
   "path": "src/groundcontrol/cli/commands/todo.py",
   "qualified_name": "groundcontrol.cli.commands.todo.set_subtask_done",
   "signature_hash": "5dd699665964ed0deab6bb541b122079cefedb1195b09d981be12d0c15c844eb",
   "source_hash": "c115b36e681e94fb42c357226fac5828c31758abf760c871fe228232726ac795",
   "spec_id": "S044",
   "status": "resolved",
-  "updated_at": "2026-12-28T14:46:23.424842Z"
+  "updated_at": "2026-12-31T11:34:52.800171Z"
 }

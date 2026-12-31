@@ -72,6 +72,34 @@ def themes_and_narrow_screen(page, base, engine, shots):
                     page.screenshot(path=shots / f"{name}-{'dark' if dark else 'light'}-{width}.png")
 
 
+def write_the_todo_file(page, base, engine, shots):
+    target = engine.repo.project_root / "TODO.md"
+    engine.todos.create("Ship the first version")
+    target.write_text("my own list", encoding="utf-8")
+    page.goto(base + "/docs")
+    button(page, "Generate TODO.md").click()
+    expect(page.get_by_text("Replace TODO.md?")).to_be_visible()
+    expect(button(page, "Cancel")).to_be_focused()
+    if shots:
+        page.screenshot(path=shots / "todo-file-question.png")
+    page.keyboard.press("Enter")
+    expect(page.get_by_text("Replace TODO.md?")).to_have_count(0)
+    assert target.read_text(encoding="utf-8") == "my own list"
+    button(page, "Generate TODO.md").click()
+    button(page, "Replace file").click()
+    expect(page.get_by_text("Generated TODO.md (1 Todos).")).to_be_visible()
+    page.get_by_text("Todos (TODO.md)", exact=True).click()
+    expect(page.locator(".nicegui-markdown").get_by_text("Ship the first version")).to_be_visible()
+    if shots:
+        page.screenshot(path=shots / "todo-file.png")
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.goto(base + "/docs")
+    expect(button(page, "Generate TODO.md")).to_be_visible()
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+    if shots:
+        page.screenshot(path=shots / "todo-file-390.png")
+
+
 def main():
     shots = Path(sys.argv[1]) if len(sys.argv) > 1 else None
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as directory, socket.socket() as sock:
@@ -99,6 +127,7 @@ def main():
                 page.set_viewport_size({"width": 1440, "height": 1000})
                 browse_from_index_to_chapter(page, base)
                 lint_and_follow_a_new_chapter(page, base, engine)
+                write_the_todo_file(page, base, engine, shots)
                 assert not errors, errors
                 browser.close()
         finally:

@@ -244,10 +244,14 @@ spec todo plan show TD-0001
 spec todo search "keyboard" --state planned --mode hybrid
 spec todo complete TD-0001 --if-revision 2
 spec todo reopen TD-0001 --if-revision 3
+spec todo export --dry-run
+spec todo export
 ```
 
 Use the actual ID and most recent revision from the CLI. A conflict requires rereading and merging local changes. Use `spec todo plan save` for a partial draft. Publishing requires a problem, an outcome and at least one task with a workflow, acceptance criteria and verification checks. [Track a change](#track-a-change) shows a complete plan.
 
 Use **Cite in plan** or include an optional `evidence` array with objects containing a managed `path`, optional `caption`, `step`, `pin` and `seconds`. `spec todo attach TD-0001 --file photo.png --if-revision 1` copies a media file and returns its relative path. `spec todo edit` accepts a JSON object containing a title, the full ordered blocks array or both. Preserve block IDs. `spec todo plan withdraw` archives the publication and returns a planned item to new. Link work with repeatable `--task` and `--spec` flags at completion or via `spec todo link` and `spec todo unlink`. Links never advance task gates.
+
+`spec todo export`, or **Generate TODO.md** on `/docs`, writes `TODO.md` in the project root: open Todos with their tasks as checkboxes, then new and completed Todos by title. Notes, media and evidence are left out. The file changes only when you ask for it, so run the command again after an update. A `TODO.md` that you wrote yourself is never replaced unless you confirm it on the page or pass `--force`. Git does not ignore the file by itself: add `/TODO.md` to `.gitignore` if the titles of your Todos are private.
 
 Records and media live in the local, ignored `.spec/todos/` directory. Back up the entire directory while idle. No Todo content is included in the compiled wiki or verification snapshot. Search uses SQLite FTS5 and the local model, so Todo text stays on your computer. With Google Gemini, Todo text and queries are sent only if you set `GROUNDCONTROL_TODO_EMBEDDINGS=1` in the calling environment. No binary media is embedded. Without an available provider, or without that variable for Gemini, the result reports lexical fallback. Use the Todos scope of Unified Search or repeat `--state` on the CLI to narrow retrieval.

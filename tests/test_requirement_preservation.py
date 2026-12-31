@@ -95,9 +95,9 @@ def test_retry_windows_contention(tmp_path, monkeypatch, winerror, failures, att
     monkeypatch.setattr(os, "replace", busy)
     if failures >= attempts:
         with pytest.raises(PermissionError):
-            repo._atomic_write_text(target, "new")
+            repo.write_text(target, "new")
     else:
-        repo._atomic_write_text(target, "new")
+        repo.write_text(target, "new")
         assert target.read_text() == "new"
     assert len(calls) == attempts
     assert not list(tmp_path.glob(".tmp_*"))

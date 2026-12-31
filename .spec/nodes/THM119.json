@@ -1,0 +1,23 @@
+{
+  "created_at": "2026-12-31T11:32:38.351286Z",
+  "history": [],
+  "id": "THM119",
+  "kind": "theorem",
+  "payload": {
+    "lean_theorem": "GroundControl.Todos.export_keeps_files_of_others",
+    "module": "GroundControl.Todos",
+    "path": "formal/GroundControl/Todos.lean",
+    "statement": "Without an explicit request a file written by hand stays as it is, a link is never written, and a second export of the same Todos changes nothing."
+  },
+  "policy": {
+    "mode": "inherit",
+    "reason": ""
+  },
+  "provenance": "agent",
+  "revision": 1,
+  "schema_version": 1,
+  "scope": "",
+  "status": "active",
+  "title": "An export never replaces a TODO.md of somebody else",
+  "updated_at": "2026-12-31T11:32:38.351295Z"
+}
