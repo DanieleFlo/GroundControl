@@ -10,7 +10,7 @@ import sqlite3
 import tempfile
 import threading
 import time
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import closing, contextmanager
 from functools import lru_cache
 from pathlib import Path
@@ -45,6 +45,7 @@ from groundcontrol.storage.project_files import list_project_files
 SKILL_FOLDERS = {"agents": ".agents/skills", "claude": ".claude/skills"}
 
 ModelT = TypeVar("ModelT", bound=BaseModel)
+ReadT = TypeVar("ReadT")
 
 _UNSAFE_ID = re.compile(r'^$|^\.|[<>:"/\\|?*\x00-\x1f]|[. ]$')
 
@@ -102,6 +103,7 @@ class SpecRepository:
         self.cache_dir = self.spec_dir / "cache"
         self._index: SearchIndex | None = None
         self._lock = threading.local()
+        self._reading = threading.local()
 
     @property
     def is_initialized(self) -> bool:
@@ -133,6 +135,35 @@ class SpecRepository:
         path = self.cache_dir / "index.db"
         path.unlink(missing_ok=True)
         self._index = SearchIndex(path)
+
+    @contextmanager
+    def one_reading(self) -> Iterator[None]:
+        """Read each record and each file at most once until the block ends, for a report that changes nothing.
+
+        Only this thread is affected, and nothing is remembered afterwards. Nested use is allowed.
+        """
+        if getattr(self._reading, "known", None) is not None:
+            yield
+            return
+        self._reading.known = {}
+        try:
+            yield
+        finally:
+            self._reading.known = None
+
+    def once(self, key: tuple[str, ...], read: Callable[[], ReadT]) -> ReadT:
+        """Return what `read` gives, and remember it while `one_reading` lasts. Do not change the answer."""
+        known = getattr(self._reading, "known", None)
+        if known is None:
+            return read()
+        if key not in known:
+            known[key] = read()
+        return known[key]
+
+    def _forget_reading(self) -> None:
+        """A write makes what was read before it old."""
+        if getattr(self._reading, "known", None):
+            self._reading.known.clear()
 
     @contextmanager
     def exclusive(self) -> Iterator[None]:
@@ -218,6 +249,11 @@ class SpecRepository:
             digest.update(f"{path}:{stat.st_mtime_ns}:{stat.st_size};".encode())
         return digest.hexdigest()
 
+    def lenient_text(self, rel_path: str) -> str:
+        """Return the text of a project file for a search of comments. Bytes that are not text are replaced."""
+        path = self.project_root / rel_path
+        return self.once(("text", rel_path), lambda: path.read_text(encoding="utf-8-sig", errors="replace"))
+
     def relative_posix(self, path: Path) -> str:
         return resolve(path).relative_to(self.project_root).as_posix()
 
@@ -241,6 +277,7 @@ class SpecRepository:
         source.replace(target)
 
     def _atomic_write_text(self, path: Path, content: str) -> None:
+        self._forget_reading()
         path.parent.mkdir(parents=True, exist_ok=True)
         fd, tmp_name = tempfile.mkstemp(dir=path.parent, prefix=".tmp_", suffix=".tmp")
         try:
@@ -270,7 +307,8 @@ class SpecRepository:
 
     def _record_texts(self, collection: str) -> list[tuple[str, str]]:
         """Return the file name and the text of each record."""
-        texts = _RECORD_TEXTS.read(self.spec_dir / collection, self._read_record)
+        folder = self.spec_dir / collection
+        texts = self.once(("texts", collection), lambda: _RECORD_TEXTS.read(folder, self._read_record))
         return [(name, text) for name, text in texts if not name.startswith(".")]
 
     def _save_model(self, path: Path | None, model: BaseModel) -> None:
@@ -286,12 +324,14 @@ class SpecRepository:
         return model_cls.model_validate_json(self._read_record(path))
 
     def _list_collection(self, name: str, model_cls: type[ModelT]) -> list[ModelT]:
-        return [model_cls.model_validate_json(text) for _, text in self._record_texts(name)]
+        texts = self._record_texts
+        return list(self.once(("records", name), lambda: [model_cls.model_validate_json(t) for _, t in texts(name)]))
 
     def _delete_item(self, collection: str, item_id: str) -> bool:
         path = self._item_path(collection, item_id)
         if path is not None and path.is_file():
             path.unlink()
+            self._forget_reading()
             return True
         return False
 

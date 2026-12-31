@@ -22,6 +22,7 @@ from groundcontrol.services import shared_reads
 from groundcontrol.services.audits import AuditReminderService
 from groundcontrol.services.engine import GroundControlEngine
 from groundcontrol.services.shared_reads import LiveCheck, SharedReports
+from groundcontrol.storage.file_state import RecordTexts
 from groundcontrol.storage.repository import SpecRepository
 
 
@@ -348,3 +349,44 @@ def test_records_read_from_the_same_text_are_independent(tmp_path):
     path.write_text("{ damaged", encoding="utf-8")
     with pytest.raises(ValueError, match="JSON"):
         repo.get_node(node_id)
+
+
+@pytest.mark.parametrize("name", [name for name in shared_reads.REPORTS if name != "complexity"])
+def test_a_report_reads_each_record_once_and_changes_none(engine, monkeypatch, name):
+    folders = []
+    read = RecordTexts.read
+    monkeypatch.setattr(RecordTexts, "read", lambda texts, folder, how: folders.append(folder) or read(texts, folder, how))
+    make = shared_reads.REPORTS[name]
+    alone = make(engine)
+    folders.clear()
+    with engine.repo.one_reading():
+        lists = [engine.list_nodes(), engine.list_edges(), engine.list_bindings()]
+        before = [record.model_dump() for records in lists for record in records]
+        assert make(engine) == alone
+        assert [record.model_dump() for records in lists for record in records] == before
+        assert len(folders) == len(set(folders))
+
+
+def test_one_reading_ends_with_its_block_and_sees_its_own_writes(engine):
+    repo = engine.repo
+    with ThreadPoolExecutor(1) as other, repo.one_reading():
+        first = repo.list_nodes()
+        first.clear()
+        assert [node.id for node in repo.list_nodes()] == ["S001"]
+        with repo.one_reading():
+            node = repo.get_node("S001")
+            repo.save_node(node.model_copy(update={"id": "S002"}))
+        assert [node.id for node in repo.list_nodes()] == ["S001", "S002"]
+        # Another thread that uses the same repository has its own reading.
+        other.submit(repo.delete_node, "S002").result()
+        assert len(repo.list_nodes()) == 2
+        assert len(other.submit(repo.list_nodes).result()) == 1
+        repo.save_node(node)
+        repo.delete_node("S001")
+        assert repo.list_nodes() == []
+    repo.save_node(node)
+    with pytest.raises(RuntimeError), repo.one_reading():
+        repo.list_nodes()
+        raise RuntimeError
+    (repo.spec_dir / "nodes" / "S001.json").unlink()
+    assert repo.list_nodes() == []

@@ -6,13 +6,13 @@
   "id": "B820",
   "kind": "class",
   "language": "python",
-  "line_end": 68,
-  "line_start": 62,
+  "line_end": 69,
+  "line_start": 63,
   "path": "src/groundcontrol/services/shared_reads.py",
   "qualified_name": "groundcontrol.services.shared_reads.LiveState",
   "signature_hash": "9ac5379fe4786e04822f76cb806c62135e5ddd5a255453456d16f8311f650177",
   "source_hash": "e11201d066c7894aab37f7598330749d030e77c9844e6d31ba72eed9dec445f2",
   "spec_id": "S033",
   "status": "resolved",
-  "updated_at": "2026-12-31T09:34:03.468718Z"
+  "updated_at": "2026-12-31T10:19:18.136531Z"
 }

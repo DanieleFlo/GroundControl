@@ -1,5 +1,5 @@
 {
-  "ast_hash": "a91b7c9803656bc7d569b3d9820e9216f716d4dcbcf54c9c35d572ad631c4b55",
+  "ast_hash": "925c77db4fbbac6e89131af73b1f5d8990b0f0719adeb953b8f81ab22fd1ab3f",
   "candidates": [],
   "coverage": "direct",
   "dependency_mode": "conservative",
@@ -11,8 +11,8 @@
   "path": "src/groundcontrol/services/behavior.py",
   "qualified_name": "groundcontrol.services.behavior.BehaviorService",
   "signature_hash": "420896f7480475313fe44c3dbab0bf75363dc5f051d87ca6f02fa3487266c75b",
-  "source_hash": "0476bfd9d34ca28ee3b53f9ea1ec6ef4dbda98cbc3c9a5806e37c7a00c701c97",
+  "source_hash": "9f6173195874b7510e2b95d17f9c4e566af4b0464daecea4ba0dafa1e284c73c",
   "spec_id": "S076",
   "status": "resolved",
-  "updated_at": "2026-12-31T10:01:30.446398Z"
+  "updated_at": "2026-12-31T10:19:17.911126Z"
 }

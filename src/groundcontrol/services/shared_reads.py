@@ -49,7 +49,8 @@ class SharedReports:
         report = kept[1]
         if is_new:
             try:
-                report.set_result(REPORTS[name](engine))
+                with engine.repo.one_reading():
+                    report.set_result(REPORTS[name](engine))
             except BaseException as exc:
                 with self._guard:
                     if self._kept.get(name) is kept:

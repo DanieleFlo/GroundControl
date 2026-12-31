@@ -815,6 +815,10 @@ class GroundControlEngine:
         }
 
     def overview(self, *, include_grounding: bool = False) -> dict[str, Any]:
+        with self.repo.one_reading():
+            return self._overview(include_grounding)
+
+    def _overview(self, include_grounding: bool) -> dict[str, Any]:
         policies = self.graph.effective_policies()
         status = self.status()
         coverage = self._coverage_report(status) if include_grounding else None
@@ -1327,7 +1331,8 @@ class GroundControlEngine:
 
     def coverage_report(self) -> dict[str, Any]:
         """Return separate Spec-to-Code coverage, Spec-to-Formal Lean coverage, and lock sync."""
-        return self._coverage_report(self.status())
+        with self.repo.one_reading():
+            return self._coverage_report(self.status())
 
     def _coverage_report(self, st: dict[str, Any]) -> dict[str, Any]:
         cfg = self.get_config()

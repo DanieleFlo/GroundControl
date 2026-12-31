@@ -225,6 +225,9 @@ class BindingService:
 
     def discover_file_symbols(self, rel_path: str) -> list[dict[str, Any]]:
         """List the symbols of a file, without their content. A file is parsed again only if it changed."""
+        return self.repo.once(("symbols", rel_path), lambda: self._file_symbols(rel_path))
+
+    def _file_symbols(self, rel_path: str) -> list[dict[str, Any]]:
         target = self._readable_file(rel_path)
         if target is None:
             return []
@@ -429,7 +432,7 @@ class BindingService:
                 if src_file.suffix.lower() == ".py" and src_file.name.startswith("_"):
                     continue
                 rel = self.repo.relative_posix(src_file)
-                source = src_file.read_text(encoding="utf-8-sig", errors="replace")
+                source = self.repo.lenient_text(rel)
                 inline_info = (
                     parse_inline_directives(rel, source)
                     if src_file.suffix.lower() == ".py"
