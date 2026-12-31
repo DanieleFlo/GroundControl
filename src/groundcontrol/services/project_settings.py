@@ -198,6 +198,11 @@ def change_project_settings(
     repo: SpecRepository, changes: Iterable[SettingChange], *, confirmed: bool = False
 ) -> None:
     """Store all changes or none, which makes a new verification necessary (THM094)."""
+    with repo.exclusive():
+        _change_settings(repo, changes, confirmed)
+
+
+def _change_settings(repo: SpecRepository, changes: Iterable[SettingChange], confirmed: bool) -> None:
     values, weaker = _values(repo.load_config()), []
     for change in changes:
         setting = PROJECT_SETTINGS[change.key]

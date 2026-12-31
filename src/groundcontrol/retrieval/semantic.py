@@ -234,6 +234,15 @@ class VectorStore:
                 ],
             )
 
+    def update_details(self, records: Sequence[dict[str, Any]]) -> None:
+        """Store what filters and lists use of the texts that did not change. Their vectors stay."""
+        with self._session() as conn:
+            conn.executemany(
+                "UPDATE vector_chunks SET kind = :kind, scope = :scope, policy = :policy, title = :title "
+                "WHERE chunk_id = :chunk_id AND (kind, scope, policy, title) <> (:kind, :scope, :policy, :title)",
+                records,
+            )
+
     def prune_missing(self, valid_chunk_ids: set[str]) -> int:
         with self._session() as conn:
             rows = conn.execute("SELECT chunk_id FROM vector_chunks").fetchall()
@@ -274,6 +283,9 @@ class VectorStore:
         found = cosine_similarities(query_vector, [row["vector_blob"] for row in rows])
         scored = [(round(score, 4), row) for score, row in zip(found, rows, strict=True)]
         scored.sort(key=lambda item: item[0], reverse=True)
+        best: dict[str, tuple[float, sqlite3.Row]] = {}
+        for score, row in scored:
+            best.setdefault(row["entity_id"], (score, row))  # A long text counts once, with its best part.
         return [
             {
                 "id": row["entity_id"],
@@ -289,7 +301,7 @@ class VectorStore:
                 "match_engine": f"semantic:{model}",
                 "score": score,
             }
-            for score, row in scored[:limit]
+            for score, row in list(best.values())[:limit]
         ]
 
     def stats(self) -> dict[str, Any]:
@@ -492,6 +504,7 @@ class RAGService:
                 [d | {"model": model, "dimensions": dims, "vector": vec} for d, vec in zip(batch, vectors, strict=True)]
             )
 
+        self.store.update_details(docs)
         pruned = self.store.prune_missing({d["chunk_id"] for d in docs})
         self.store.mark_indexed(state)
         return {

@@ -50,6 +50,10 @@ _KIND_PREFIXES: dict[NodeKind, str] = {
 _PATCH_KEYS = ("title", "status", "scope", "policy", "payload", "replace_payload")
 
 
+def _solves(disputed_by: str) -> str:
+    return f"You asked for this change to solve the conflict with {disputed_by}"
+
+
 def _checked_patch(patch: dict[str, Any]) -> dict[str, Any]:
     """Copy a node patch, rejecting keys that would otherwise be ignored."""
     if not isinstance(patch, dict):
@@ -431,7 +435,7 @@ class SpecificationService:
                     ),
                     policy_source=disputed_by or effective_before.source,
                     reason=(
-                        f"You asked for this change to solve the conflict with {disputed_by}"
+                        _solves(disputed_by)
                         if disputed_by
                         else "Requirement changes" if review else effective_before.reason
                     ),
@@ -662,7 +666,8 @@ class SpecificationService:
 
         diff = ApprovalDiff(format="structured_fields", entries=entries)
         review = any("requirement_review" in entry.after for entry in entries)
-        needs_approval = review or (
+        disputed_by = next(filter(None, map(self.reviews.conflict_over, target_ids)), None)
+        needs_approval = review or bool(disputed_by) or (
             (bool(protected_targets) or policy_relaxed)
             and self.approvals.is_gated(ApprovalCategory.spec_modification)
         )
@@ -701,9 +706,14 @@ class SpecificationService:
                 ),
                 source=ApprovalSource(actor="agent", task_id=task_id, command="apply"),
                 trigger=ApprovalTrigger(
-                    policy="approval_required",
-                    policy_source="requirement_review" if review else (protected_targets[0] if protected_targets else "policy_relaxation"),
-                    reason="Requirement changes" if review else "Atomic batch contains protected specifications",
+                    policy=CONFLICT_CHANGE if disputed_by else "approval_required",
+                    policy_source=disputed_by
+                    or ("requirement_review" if review else (protected_targets or ["policy_relaxation"])[0]),
+                    reason=(
+                        _solves(disputed_by)
+                        if disputed_by
+                        else "Requirement changes" if review else "Atomic batch contains protected specifications"
+                    ),
                 ),
             )
             return {
@@ -713,7 +723,8 @@ class SpecificationService:
             }
 
         res = self.execute_batch_apply(operations, note=rationale)
-        return {"status": "applied", "results": res["results"]}
+        warnings = [warning for nid in staged for warning in self.reviews.refresh(nid)]
+        return {"status": "applied", "results": res["results"], "warnings": warnings}
 
     def _hold_batch(self, staged: dict[str, SpecNode], rationale: str) -> list[dict[str, Any]]:
         """Hold every new text of a batch that has unanswered neighbors, so that nothing is applied."""

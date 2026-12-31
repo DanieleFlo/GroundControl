@@ -65,7 +65,8 @@ _BINDING_OBSERVED_FIELDS = (
 @lru_cache(maxsize=8)
 def _bound_files(root: Path, folder: Path, _state: str) -> tuple[str, ...]:
     """Read which project files the bindings name, only when a binding has changed."""
-    named = {json.loads(path.read_text(encoding="utf-8")).get("path", "") for path in folder.glob("*.json")}
+    texts = _RECORD_TEXTS.read(folder, SpecRepository._read_record)
+    named = {json.loads(text).get("path", "") for _, text in texts}
     resolved = {(root / name).resolve() for name in named if name and not holds_secrets(name)}
     return tuple(sorted(str(path) for path in resolved if path.is_relative_to(root)))
 

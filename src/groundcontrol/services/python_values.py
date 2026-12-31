@@ -11,6 +11,7 @@ from groundcontrol.config.project.behavior import VALUES_UNIT
 
 _DEFINITIONS = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Import, ast.ImportFrom, ast.Pass)
 _ASSIGNMENTS = (ast.Assign, ast.AnnAssign, ast.AugAssign)
+_WITH_BLOCKS = (ast.If, ast.For, ast.AsyncFor, ast.While, ast.Try, ast.TryStar, ast.With, ast.AsyncWith, ast.Match)
 _BLOCKS = ("body", "orelse", "finalbody")
 _PARTS = ("handlers", "cases")
 
@@ -61,7 +62,7 @@ def _without_definitions(node: Any) -> tuple[Any, bool]:
 def _running(statements: list[ast.stmt]) -> list[ast.stmt]:
     kept = []
     for statement in statements:
-        if hasattr(statement, "body") and not isinstance(statement, _DEFINITIONS):
+        if isinstance(statement, _WITH_BLOCKS) and not isinstance(statement, _DEFINITIONS):
             copied, left = _without_definitions(statement)
             if left:
                 kept.append(copied)

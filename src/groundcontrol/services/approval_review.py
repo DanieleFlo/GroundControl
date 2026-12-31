@@ -88,6 +88,7 @@ class ApprovalReview:
 
 
 _FIELD_NAMES = {
+    "status": ("Status", "status", "statuses"),
     "acceptance_criteria": ("Acceptance criteria", "acceptance criterion", "acceptance criteria"),
     "and_also": ("And", "condition", "conditions"),
     "applies_to": ("Applies to", "scope", "scopes"),

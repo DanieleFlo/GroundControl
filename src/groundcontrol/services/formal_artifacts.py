@@ -43,6 +43,8 @@ class FormalArtifactService:
 
     def list_formal_artifacts(self, *, kind: str | None = None) -> dict[str, Any]:
         """List the Lean models and theorems, and the declarations that no artifact stands for."""
+        if kind and kind not in FORMAL_KINDS:
+            raise ValueError(f"Unknown formal kind '{kind}'. Use {', '.join(FORMAL_KINDS)}.")
         artifacts = self._artifacts(self.lean.lean.read())
         links = artifacts.links()
         edges = self.specs.list_edges()

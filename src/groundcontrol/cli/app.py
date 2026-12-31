@@ -202,11 +202,11 @@ def tree(
     ),
 ) -> None:
     """Inspect the tree of specifications: roles, levels (as many as needed) and grounding."""
-    emit_ok(
-        ctx,
-        "tree",
-        get_runtime(ctx).engine().tree(root_id=root, kind=kind, ungrounded_only=ungrounded_only),
-    )
+    try:
+        data = get_runtime(ctx).engine().tree(root_id=root, kind=kind, ungrounded_only=ungrounded_only)
+    except ValueError as exc:
+        fail_command(ctx, "tree", str(exc))
+    emit_ok(ctx, "tree", data)
 
 
 @app.command()
@@ -270,7 +270,8 @@ def schema(
             ctx,
             "schema",
             str(exc),
-            suggestion="Use --kind sdd|spec|contract|invariant|constraint|requirement|decision|node|approval|config|enums|commands.",
+            suggestion="Use --kind sdd|spec|contract|invariant|constraint|requirement|decision|node|approval|config|"
+            "todo|todo-plan|audit-reminder|enums|commands.",
         )
     emit_ok(ctx, "schema", data)
 
@@ -381,14 +382,12 @@ def search(
     limit: int = typer.Option(20, "--limit", "-k", help="Maximum results."),
 ) -> None:
     """Run hybrid (words and meaning), semantic, or lexical search."""
-    data = get_runtime(ctx).engine().search_advanced(
-        text,
-        mode=mode,
-        kind=kind,
-        scope=scope,
-        entity_type=entity_type,
-        limit=limit,
-    )
+    try:
+        data = get_runtime(ctx).engine().search_advanced(
+            text, mode=mode, kind=kind, scope=scope, entity_type=entity_type, limit=limit
+        )
+    except ValueError as exc:
+        fail_command(ctx, "search", str(exc))
     emit_ok(ctx, "search", data)
 
 
@@ -548,12 +547,15 @@ def render(
     """Render deterministic human-readable documentation or diagrams from the IR."""
     rendered = get_runtime(ctx).engine().renderer.render(view=view, fmt=fmt, scope=scope)
     if output is not None:
-        output.parent.mkdir(parents=True, exist_ok=True)
-        output.write_text(rendered, encoding="utf-8")
+        try:
+            output.parent.mkdir(parents=True, exist_ok=True)
+            output.write_text(rendered, encoding="utf-8")
+        except OSError as exc:
+            fail_command(ctx, "render", f"Cannot write {output}: {exc.strerror}")
         emit_ok(
             ctx,
             "render",
-            {"view": view, "format": fmt, "output": str(output), "bytes": len(rendered)},
+            {"view": view, "format": fmt, "output": str(output), "bytes": output.stat().st_size},
         )
         return
     sys.stdout.write(rendered)

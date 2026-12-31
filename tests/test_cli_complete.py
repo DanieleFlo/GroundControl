@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import builtins
+import io
 import json
 from pathlib import Path
 from types import SimpleNamespace
@@ -26,19 +27,9 @@ def test_cli_output_and_runtime_helpers(tmp_path: Path, monkeypatch: pytest.Monk
     assert rt.project_root.is_dir()
 
     # read_json_input from non-tty stdin (non-empty and empty)
-    class FakeStdin:
-        def __init__(self, text: str) -> None:
-            self._text = text
-
-        def isatty(self) -> bool:
-            return False
-
-        def read(self) -> str:
-            return self._text
-
-    monkeypatch.setattr("sys.stdin", FakeStdin('{"title": "FromStdin"}'))
+    monkeypatch.setattr("sys.stdin", io.TextIOWrapper(io.BytesIO(b'{"title": "FromStdin"}')))
     assert read_json_input(None) == {"title": "FromStdin"}
-    monkeypatch.setattr("sys.stdin", FakeStdin("   "))
+    monkeypatch.setattr("sys.stdin", io.TextIOWrapper(io.BytesIO(b"   ")))
     assert read_json_input(None) == {}
 
 

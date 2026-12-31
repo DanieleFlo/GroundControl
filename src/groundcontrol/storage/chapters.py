@@ -6,9 +6,11 @@ import sqlite3
 from collections.abc import Callable, Iterable
 from contextlib import closing
 from pathlib import Path
-from typing import Any, NamedTuple
+from typing import Any, NamedTuple, TypeVar
 
 from groundcontrol.storage.index import extract_query_terms
+
+_Answer = TypeVar("_Answer")
 
 
 class ChapterRow(NamedTuple):
@@ -47,19 +49,25 @@ class ChapterSearchIndex:
         self, question: str, version: str, load: Callable[[], Iterable[ChapterRow]], *, limit: int
     ) -> list[tuple[float, dict[str, Any]]]:
         """Return scored chapters, best first. `load` runs only when `version` is new."""
+        return self._repaired(lambda: self._search(question, version, load, limit))
+
+    def rows(self, version: str, load: Callable[[], Iterable[ChapterRow]]) -> list[ChapterRow]:
+        """Return every chapter. `load` runs only when `version` is new."""
+        return self._repaired(lambda: self._rows(version, load))
+
+    def _repaired(self, read: Callable[[], _Answer]) -> _Answer:
+        """Read the index, and build it again when its file is damaged."""
         self.path.parent.mkdir(parents=True, exist_ok=True)
         try:
-            return self._search(question, version, load, limit)
+            return read()
         except sqlite3.OperationalError:
             raise
         except sqlite3.DatabaseError:
             # A damaged file holds nothing that the wiki does not have.
             self.path.unlink(missing_ok=True)
-            return self._search(question, version, load, limit)
+            return read()
 
-    def rows(self, version: str, load: Callable[[], Iterable[ChapterRow]]) -> list[ChapterRow]:
-        """Return every chapter. `load` runs only when `version` is new."""
-        self.path.parent.mkdir(parents=True, exist_ok=True)
+    def _rows(self, version: str, load: Callable[[], Iterable[ChapterRow]]) -> list[ChapterRow]:
         with closing(sqlite3.connect(self.path, timeout=30)) as db, db:
             self._refresh(db, version, load)
             return [ChapterRow(*row) for row in db.execute("SELECT * FROM chapters")]

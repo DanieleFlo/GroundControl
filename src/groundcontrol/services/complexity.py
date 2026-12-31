@@ -146,9 +146,10 @@ def set_complexity_limit(repo: SpecRepository, value: float | None) -> int:
     """Store a new limit in the project configuration, which makes a new verification necessary."""
     if problem := limit_problem(value):
         raise ValueError(problem)
-    config = repo.load_config()
-    config.complexity_limit = int(value)
-    repo.save_config(config)
+    with repo.exclusive():
+        config = repo.load_config()
+        config.complexity_limit = int(value)
+        repo.save_config(config)
     return config.complexity_limit
 
 

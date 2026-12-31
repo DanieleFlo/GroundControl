@@ -7,7 +7,8 @@ import fnmatch
 import io
 import re
 import tokenize
-from functools import lru_cache
+from collections.abc import Callable
+from functools import lru_cache, wraps
 from pathlib import Path
 from typing import Any
 
@@ -54,7 +55,8 @@ def _matches_path_glob(rel_path: str, pattern: str) -> bool:
     norm_pat = _normalize_posix(pattern)
     if _targets_spec_meta(norm_rel):
         return False
-    if fnmatch.fnmatch(norm_rel, norm_pat):
+    # A name such as `[id]` is also a pattern, which does not match itself.
+    if norm_rel == norm_pat or fnmatch.fnmatch(norm_rel, norm_pat):
         return True
     if norm_pat.endswith("/**"):
         prefix = norm_pat[:-3].rstrip("/")
@@ -172,6 +174,17 @@ def _extract_public_symbols(rel_path: str, source: str) -> list[dict[str, Any]]:
                 }
             )
     return symbols
+
+
+def _one_at_a_time(change: Callable[..., dict[str, Any]]) -> Callable[..., dict[str, Any]]:
+    """Keep the changes that others make to the configuration at the same moment."""
+
+    @wraps(change)
+    def alone(self: ExclusionService, *args: Any, **options: Any) -> dict[str, Any]:
+        with self.repo.exclusive():
+            return change(self, *args, **options)
+
+    return alone
 
 
 class ExclusionService:
@@ -376,6 +389,7 @@ class ExclusionService:
         )
         return {"status": "pending_approval", "approval_id": req.id, "rule_id": rule_id}
 
+    @_one_at_a_time
     def execute_add_rule(self, payload: dict[str, Any]) -> dict[str, Any]:
         cfg = self.repo.load_config()
         kind = ExclusionKind(payload["kind"])
@@ -438,6 +452,7 @@ class ExclusionService:
             )
         return self.execute_add_rule(payload)
 
+    @_one_at_a_time
     def execute_toggle_rule(self, rule_id: str, *, enabled: bool) -> dict[str, Any]:
         cfg = self.repo.load_config()
         for rule in cfg.exclusions:
@@ -479,6 +494,7 @@ class ExclusionService:
             )
         return self.execute_toggle_rule(rule_id, enabled=enabled)
 
+    @_one_at_a_time
     def execute_remove_rule(self, rule_id: str) -> dict[str, Any]:
         cfg = self.repo.load_config()
         kept = [r for r in cfg.exclusions if r.id != rule_id]
@@ -591,10 +607,10 @@ class ExclusionService:
                             }
                         )
 
-        # 2. Files that are not Python: a rule can say that they do not change behavior (S076).
+        # 2. All other files: a rule can say that they do not change behavior (S076).
         for rel in list_project_files(self.repo.project_root):
             matched = self.matches_path(rel, scope=ExclusionScope.coverage, rules=rules)
-            if matched is not None and rel not in seen_files and not rel.endswith((".py", ".md")):
+            if matched is not None and rel not in seen_files and not rel.endswith(".md"):
                 seen_files.add(rel)
                 rule_counts[matched.id]["files"] += 1
                 excluded_files.append(

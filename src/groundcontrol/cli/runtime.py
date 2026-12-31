@@ -151,7 +151,7 @@ def read_text_input(file_path: Path | None) -> str:
     """Read UTF-8 text from a file, or from stdin on every platform."""
     try:
         if file_path is not None:
-            return file_path.read_text(encoding="utf-8")
+            return file_path.read_text(encoding="utf-8-sig")
         return "" if sys.stdin.isatty() else sys.stdin.buffer.read().decode("utf-8-sig")
     except (OSError, UnicodeDecodeError) as exc:
         raise ValueError(f"Failed to read text: {exc}") from exc
@@ -165,14 +165,11 @@ def read_json_input(file_path: Path | None, inline_json: str | None = None) -> A
             raise ValueError(f"Invalid inline JSON: {exc.msg}") from exc
     if file_path is not None:
         try:
-            return json.loads(file_path.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError) as exc:
+            return json.loads(file_path.read_text(encoding="utf-8-sig"))
+        except (OSError, ValueError) as exc:
             raise ValueError(f"Failed to read JSON file '{file_path}': {exc}") from exc
-    if not sys.stdin.isatty():
-        raw = sys.stdin.read().strip()
-        if raw:
-            try:
-                return json.loads(raw)
-            except json.JSONDecodeError as exc:
-                raise ValueError(f"Invalid JSON on stdin: {exc.msg}") from exc
-    return {}
+    raw = read_text_input(None).strip()
+    try:
+        return json.loads(raw) if raw else {}
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"Invalid JSON on stdin: {exc.msg}") from exc

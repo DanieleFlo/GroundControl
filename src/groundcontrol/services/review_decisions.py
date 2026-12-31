@@ -149,8 +149,14 @@ class ReviewDecisionService:
 
     def _finish(self, review: NeighborReview) -> dict[str, Any]:
         """Make the reviewed text the active one, through its approval if it needs one."""
-        self._link(review)
         held, draft = review.held, review.draft
+        if held is not None and not held.batch and self._node(review.id).revision != held.expected_revision:
+            # Nothing is stored yet, so the text that the author wrote stays available.
+            raise ValueError(
+                f"Revision conflict on {review.id}: it changed after this text was proposed. Copy what you need, "
+                f"run `{review_command(review.id)} --discard` and propose it again."
+            )
+        self._link(review)
         review.held, review.draft, review.changing_ids, review.approval_id = None, False, [], None
         review.earlier_text = None
         if held is None:

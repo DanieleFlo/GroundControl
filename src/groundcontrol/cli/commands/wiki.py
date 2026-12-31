@@ -118,9 +118,12 @@ def wiki_query(
     hops: int = typer.Option(0, "--hops", help="Optional Knowledge Graph expansion hops (0-2)."),
 ) -> None:
     """Find the chapters that answer a question, with their lines, size and gist."""
-    data = get_runtime(ctx).engine().wiki_queries.query(
-        question, mode=mode, limit=limit, hops=max(0, min(2, hops))
-    )
+    try:
+        data = get_runtime(ctx).engine().wiki_queries.query(
+            question, mode=mode, limit=limit, hops=max(0, min(2, hops))
+        )
+    except ValueError as exc:
+        fail_command(ctx, "wiki.query", str(exc))
     emit_ok(ctx, "wiki.query", data)
 
 

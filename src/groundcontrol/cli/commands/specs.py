@@ -492,7 +492,11 @@ def formal_list(
     ),
 ) -> None:
     """List registered Lean 4 formal models and theorems."""
-    emit_ok(ctx, "formal.list", get_runtime(ctx).engine().list_formal_artifacts(kind=kind))
+    try:
+        data = get_runtime(ctx).engine().list_formal_artifacts(kind=kind)
+    except ValueError as exc:
+        fail_command(ctx, "formal.list", str(exc))
+    emit_ok(ctx, "formal.list", data)
 
 
 @formal_app.command("get")

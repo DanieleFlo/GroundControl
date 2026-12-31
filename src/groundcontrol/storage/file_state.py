@@ -21,12 +21,12 @@ def _describe(name: str, stat: os.stat_result) -> str:
 
 def _files(folder: Path | str, pattern: str) -> list[tuple[str, os.stat_result]]:
     """List the files of a folder with the dates and sizes that Windows returns with the listing."""
-    try:
-        with os.scandir(folder) as entries:
-            found = [(e.name, e.stat()) for e in entries if fnmatch(e.name, pattern) and e.is_file()]
-    except FileNotFoundError:
-        # The folder does not exist, or a file was deleted meanwhile: the next check sees the final state.
-        return []
+    found = []
+    with suppress(FileNotFoundError), os.scandir(folder) as entries:
+        for entry in entries:
+            if fnmatch(entry.name, pattern) and entry.is_file():
+                with suppress(FileNotFoundError):  # Only this file was deleted meanwhile.
+                    found.append((entry.name, entry.stat()))
     return sorted(found, key=lambda file: os.path.normcase(file[0]))
 
 
@@ -78,7 +78,10 @@ class RecordTexts:
         for name, stat in _files(folder, "*.json"):
             known = before.get(name)
             if known is None or known[:2] != (stat.st_mtime_ns, stat.st_size):
-                known = (stat.st_mtime_ns, stat.st_size, read_text(folder / name))
+                try:
+                    known = (stat.st_mtime_ns, stat.st_size, read_text(folder / name))
+                except FileNotFoundError:
+                    continue  # It was deleted after the listing.
             # A file that was just written may change again with the same date and size, so it is read again.
             if stat.st_mtime_ns < now - _SAFE_AGE_NS:
                 keep[name] = known

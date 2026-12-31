@@ -95,8 +95,7 @@ class BehaviorService:
 
     def _ignored_inline(self, path: str) -> bool:
         # The list of project files holds only files inside the project.
-        source = self.repo.lenient_text(path)
-        return "groundcontrol:" in source and parse_inline_directives(path, source)["ignore_file"]
+        return parse_inline_directives(path, self.repo.lenient_text(path))["ignore_file"]
 
     def _python_file(self, path: str, bound: set[str], config: ProjectConfig, required: bool) -> FileResult:
         if self._ignored_inline(path):

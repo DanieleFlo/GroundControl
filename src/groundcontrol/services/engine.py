@@ -114,6 +114,10 @@ def _shared_run(active_todos: list[dict[str, Any]]) -> dict[str, Any] | None:
     }
 
 
+_SEARCH_MODES = ("hybrid", "semantic", "lexical")
+_TREE_KINDS = ("all", "spec", "formal")
+
+
 class GroundControlEngine:
     """Single public entry point shared by the CLI and NiceGUI dashboard."""
 
@@ -1046,6 +1050,8 @@ class GroundControlEngine:
         limit: int = 20,
     ) -> dict[str, Any]:
         """Run lexical, semantic (by meaning), or hybrid RRF search."""
+        if mode not in _SEARCH_MODES:
+            raise ValueError(f"Unknown search mode '{mode}'. Use {', '.join(_SEARCH_MODES)}.")
         cleaned = query.strip()
         if not cleaned or mode == "lexical":
             items = self.search(
@@ -1430,8 +1436,7 @@ class GroundControlEngine:
             if b.status == BindingStatus.resolved
         }
         created: list[BindingRecord] = []
-        source = target.read_text(encoding="utf-8", errors="replace")
-        inline_info = parse_inline_directives(norm_rel, source)
+        inline_info = parse_inline_directives(norm_rel, self.repo.lenient_text(norm_rel))
         rules = self.exclusions.list_rules()
         for sym in self.bindings.discover_file_symbols(norm_rel):
             if sym["name"].startswith("_") or sym["kind"] not in ("function", "class", "values"):
@@ -1566,6 +1571,10 @@ class GroundControlEngine:
         ungrounded_only: bool = False,
     ) -> dict[str, Any]:
         """Return the specification tree with roles, levels and grounding summaries (S020/S023)."""
+        if kind not in _TREE_KINDS:
+            raise ValueError(f"Unknown tree kind '{kind}'. Use {', '.join(_TREE_KINDS)}.")
+        if root_id is not None and self.get_node(root_id) is None:
+            raise ValueError(f"Specification '{root_id}' not found.")
         grounding = self.graph.compute_grounding_report()
         return {
             "kind": kind,
