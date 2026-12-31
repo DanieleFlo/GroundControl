@@ -163,6 +163,25 @@ def test_flow_comparison_colors_meet_contrast_in_both_themes() -> None:
                 assert contrast_ratio(outline, backdrop) >= 3.0, (theme, tone)
 
 
+def test_progress_pill_turns_green_with_readable_text_at_every_percentage() -> None:
+    """The text of the pill on /todos keeps 4.5:1 on both parts of its background (S044 R23)."""
+    rule = re.search(r"\.td-item-progress:not\(\.is-empty\) \{([^}]*)\}", load_stylesheet("todos.css")).group(1)
+    fill = re.search(r"--td-done-fill:[^;]+;", rule).group()
+    text = re.search(r"\n\s+color:([^;]+);", rule).group(1)
+    assert "linear-gradient(to right, var(--td-done-fill) var(--td-done), var(--gc-primary-soft) 0)" in rule
+    steps = "".join(f"--text-{pct}:{text.replace('var(--td-done)', f'{pct}%')};" for pct in range(101))
+    themes = parse_css_theme_tokens(
+        f"{load_stylesheet('tokens.css')}\n:root {{{fill}{steps}}}\nbody.body--dark {{{fill}{steps}}}"
+    )
+    for theme, tokens in themes.items():
+        for pct in range(101):
+            for backdrop in ("--td-done-fill", "--gc-primary-soft"):
+                assert contrast_ratio(tokens[f"--text-{pct}"], tokens[backdrop]) >= 4.5, (theme, pct, backdrop)
+        assert contrast_ratio(tokens["--text-0"], tokens["--gc-primary-text"]) < 1.01
+        assert contrast_ratio(tokens["--text-100"], tokens["--gc-success-text"]) < 1.01
+        assert contrast_ratio(tokens["--td-done-fill"], tokens["--gc-primary-soft"]) > 1.15, theme
+
+
 def test_derived_tokens_are_mixed_in_a_hue_safe_space() -> None:
     """Soft and border tokens keep the hue of their base color (S058)."""
     css = load_stylesheet("tokens.css")

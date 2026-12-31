@@ -1023,6 +1023,61 @@ async function longSections(page) {
   await rpc("delete", { id: lone, revision: 1 });
 }
 
+/* Progress pills: green in proportion to the percentage, readable in both themes, live and of constant size. */
+async function progressPills(page) {
+  const origin = new URL(page.url()).origin;
+  await page.setViewportSize({ width: 1370, height: 910 });
+  const rpc = await todoRpc(page, origin);
+  const tasks = (done) => ["T1", "T2", "T3", "T4"].map((id, i) => task(id, i < done ? "done" : "pending", 1));
+  const ids = [];
+  for (let done = 0; done <= 4; done += 1) {
+    const { id } = await rpc("create", { title: `Progress ${done} of 4` });
+    await rpc("publish", { id, revision: 1, plan: planOf(tasks(done)) });
+    ids.push(id);
+  }
+  const unplanned = (await rpc("create", { title: "No plan" })).id;
+  await page.goto(origin + "/todos");
+  const pill = (id) => page.locator(".td-item").filter({ hasText: id }).locator(".td-item-progress");
+  const look = (id) =>
+    pill(id).evaluate((el) => {
+      const { color, backgroundImage } = getComputedStyle(el);
+      return { color, stop: Number(/(\d+)%/.exec(backgroundImage)?.[1] ?? -1), width: el.offsetWidth };
+    });
+  await pill(ids[0]).waitFor();
+  const completed = page.locator("details.td-group").filter({ hasText: "Completed" });
+  if (!(await completed.evaluate((el) => el.open))) await completed.locator("summary").click();
+  await pill(ids[4]).waitFor();
+  const dark = await page.evaluate(() => document.body.classList.contains("body--dark"));
+  for (const theme of [true, false]) {
+    await page.evaluate((on) => document.body.classList.toggle("body--dark", on), theme);
+    const looks = [];
+    for (const id of ids) looks.push(await look(id));
+    assert.deepEqual(looks.map((l) => l.stop), [0, 25, 50, 75, 100]);
+    assert.equal(new Set(looks.map((l) => l.color)).size, 5, JSON.stringify(looks));
+    assert.equal((await look(unplanned)).stop, -1);
+    if (process.env.SHOTS)
+      await page.screenshot({ path: `${process.env.SHOTS}/pills-${theme ? "dark" : "light"}.png` });
+  }
+  await page.evaluate((on) => document.body.classList.toggle("body--dark", on), dark);
+  const { width } = await look(ids[1]);
+  await rpc("task_status", { id: ids[1], revision: 2, task_id: "T2", status: "done" });
+  await pill(ids[1]).filter({ hasText: "50%" }).waitFor({ timeout: 15000 });
+  assert.equal((await look(ids[1])).stop, 50);
+  assert(Math.abs((await look(ids[1])).width - width) <= 2);
+  await page.setViewportSize({ width: 390, height: 820 });
+  // The menu closes by itself on a narrow window, after a short movement.
+  await page.waitForFunction((id) => {
+    const row = [...document.querySelectorAll(".td-item")].find((el) => el.textContent.includes(id));
+    const box = row.querySelector(".td-item-progress").getBoundingClientRect();
+    const top = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+    return box.right <= innerWidth && row.contains(top) && document.documentElement.scrollWidth <= innerWidth;
+  }, ids[1]);
+  if (process.env.SHOTS) await page.screenshot({ path: process.env.SHOTS + "/pills-phone.png" });
+  await rpc("reopen", { id: ids[4], revision: 2 });
+  for (const [i, id] of ids.entries()) await rpc("delete", { id, revision: i === 1 || i === 4 ? 3 : 2 });
+  await rpc("delete", { id: unplanned, revision: 1 });
+}
+
 /* Dots beside a plan: number, jump, size while scrolling, keyboard, live change and narrow windows. */
 async function planDots(page) {
   const origin = new URL(page.url()).origin;
@@ -1428,6 +1483,7 @@ async function smoke() {
     await page.getByText("No Todos yet").waitFor();
     await priorities(page);
     await longSections(page);
+    await progressPills(page);
     await planDots(page);
     assert.deepEqual(errors, []);
     console.log("Todo browser test passed", page.url());

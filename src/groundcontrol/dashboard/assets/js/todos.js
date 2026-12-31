@@ -118,7 +118,7 @@ export default {
               <div class="td-item-main">
                 <div class="td-item-headline">
                   <strong>{{row.title}}</strong>
-                  <span v-if="row.has_plan" class="td-item-progress">{{row.done_tasks}}/{{row.total_tasks}} tasks · {{row.progress_pct}}%</span>
+                  <span v-if="row.has_plan" class="td-item-progress" :style="{'--td-done': row.progress_pct + '%'}">{{row.done_tasks}}/{{row.total_tasks}} tasks · {{row.progress_pct}}%</span>
                   <span v-else class="td-item-progress is-empty">Unplanned</span>
                 </div>
                 <small v-if="row.snippet">{{row.snippet}}</small>

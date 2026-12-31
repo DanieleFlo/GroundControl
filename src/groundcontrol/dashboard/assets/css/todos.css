@@ -1004,9 +1004,13 @@
     font-size: 0.75rem;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
-    background: var(--gc-primary-soft);
-    color: var(--gc-primary-text);
     white-space: nowrap;
+  }
+  .td-item-progress:not(.is-empty) {
+    --td-done: 0%;
+    --td-done-fill: color-mix(in oklab, var(--gc-success) 28%, var(--gc-surface));
+    background: linear-gradient(to right, var(--td-done-fill) var(--td-done), var(--gc-primary-soft) 0);
+    color: color-mix(in oklab, var(--gc-success-text) var(--td-done), var(--gc-primary-text));
   }
   .td-item-progress.is-empty {
     background: var(--gc-surface-subtle);
