@@ -1,105 +1,139 @@
 {
   "answers": [
     {
+      "earlier_note": "",
+      "earlier_verdict": null,
       "neighbor_hash": "7f0273bab6861c0a3fced8ec2a00373e051082ab5cf64639afbc9040fee1b1bc",
       "neighbor_id": "S009",
       "note": "S009 gives the search that finds similar texts. The change is only about shared files and does not touch the search.",
       "verdict": "depends"
     },
     {
+      "earlier_note": "",
+      "earlier_verdict": null,
       "neighbor_hash": "09c2a218f40e338e6e3f0c12f426398d84adc6063a9423d593794f7ae3c899b9",
       "neighbor_id": "S027",
       "note": "S027 sets the form of a specification, which stays the same. Only the choice of the neighbors changes.",
       "verdict": "depends"
     },
     {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "f71fa4a337a90e8d540b067f082631620e342e598988a55707c92de63a8c6787",
+      "neighbor_id": "S078",
+      "note": "S078 is below this one and says how a review is repeated when a text changes. Which specifications are neighbors stays defined here, so the rule on sections of shared files changes nothing in it.",
+      "verdict": "distinct"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "21fcc4b785e71a7f73e86c38cdb8423668a97358bcd51c8d2774e1ccc7afc4b5",
+      "neighbor_id": "S076",
+      "note": "S076 defines the sections of TOML and JSON files as things that can be linked. The rule on shared files uses the same sections, so only specifications linked to the same section, or to one that contains it, are compared.",
+      "verdict": "depends"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "f933d52aa405f9b7bfc3009d4a83e29dcfc3006cb972a24a8e4b1928d7aaf42a",
+      "neighbor_id": "S077",
+      "note": "S077 uses the neighbors of a specification to find Lean code, and its advice never holds anything. This decides when a specification may become active.",
+      "verdict": "distinct"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
       "neighbor_hash": "370b9816df06a4b24ececb4950bc6729764b9f58dc0f2e006388d8b579a28681",
       "neighbor_id": "S008",
       "note": "S008 is about commands, output and exit codes. No command changes here.",
       "verdict": "distinct"
     },
     {
+      "earlier_note": "",
+      "earlier_verdict": null,
       "neighbor_hash": "1cad35de3b0af5957c80d501b459f808c47f7c6ec2a1de4247e3f68d638802c4",
       "neighbor_id": "S020",
       "note": "S020 says when E507 is reported. It still is, only the list of close specifications can be shorter.",
       "verdict": "distinct"
     },
     {
-      "neighbor_hash": "db03bdcc677b3f1d475765b8b9f1068bd4bd21477efd3a80c519ae47a4ad1306",
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "972f081c7e07d2f87a83ab7b2483ed6a4d57ec8b46a7bc3670aa738633d4a9ba",
       "neighbor_id": "S029",
-      "note": "S029 is about Lean declarations and removing bindings, not about comparing texts.",
+      "note": "S029 decides which theorem name is accepted. It compares no specification texts.",
       "verdict": "distinct"
     },
     {
+      "earlier_note": "",
+      "earlier_verdict": null,
       "neighbor_hash": "c46b23b48a37f41cbd77a05322ead1752c5c14a9810cddfe299905156e6b9fb9",
       "neighbor_id": "S053",
       "note": "S053 repairs the difference shown for a replaced payload. It has no rule on neighbors.",
       "verdict": "distinct"
     },
     {
+      "earlier_note": "",
+      "earlier_verdict": null,
       "neighbor_hash": "405df747241ec60e21a32e34781d30a739eee91b00f68ce58923493d67226f6c",
       "neighbor_id": "S059",
       "note": "S059 sets an exit code for changes that wait for approval, which I do not touch.",
       "verdict": "distinct"
     },
     {
+      "earlier_note": "",
+      "earlier_verdict": null,
       "neighbor_hash": "97a2bac1413454fd482c3d19f770d39fc98308061614c6645a94caabb513a0ab",
       "neighbor_id": "S005",
       "note": "S005 decides what a person approves. Conflicts still arrive there in the same way.",
       "verdict": "distinct"
     },
     {
+      "earlier_note": "",
+      "earlier_verdict": null,
       "neighbor_hash": "af523f1e927658ea5c337ab4edc3333069a14523e9b60877ba9ee74d6b2b4b72",
       "neighbor_id": "S017",
       "note": "S017 is about the stored models, and the review keeps the same fields.",
       "verdict": "distinct"
     },
     {
+      "earlier_note": "",
+      "earlier_verdict": null,
       "neighbor_hash": "075e7dd0a24c398de234ad84a55b11b36db22fd20ac275cb5a1ec96b5183ee81",
       "neighbor_id": "S021",
       "note": "S021 is about personal viewing preferences, which have no role in the comparison.",
       "verdict": "distinct"
     },
     {
+      "earlier_note": "",
+      "earlier_verdict": null,
       "neighbor_hash": "5324d2a34f458ec9a7e2ec3f575438c8686bef19e43279536833f5b9011fa4c4",
       "neighbor_id": "S026",
       "note": "S026 leaves files out of coverage and search. It does not say which specifications are close.",
       "verdict": "distinct"
     },
     {
+      "earlier_note": "",
+      "earlier_verdict": null,
       "neighbor_hash": "6649857defcb414addac140eb54bac2dd928fc69ddd5f43a6b36d5624ac5acb7",
       "neighbor_id": "S047",
       "note": "S047 is about evidence for changes in the frontend, a different subject.",
       "verdict": "distinct"
     },
     {
-      "neighbor_hash": "4368e54b20e5f0eff144382bdf9d7c47be5696e3e2f1930a92676a86b135267b",
-      "neighbor_id": "S076",
-      "note": "S076 introduces links to sections of TOML and JSON files. This change makes the comparison use the same sections.",
-      "verdict": "depends"
-    },
-    {
+      "earlier_note": "",
+      "earlier_verdict": null,
       "neighbor_hash": "23b4f6ee0ae8553daa05f6acd24c2d1a65968292fa02a584893864a881b82b00",
       "neighbor_id": "S072",
       "note": "S072 organizes the settings pages. The switch for this review stays where it is.",
       "verdict": "distinct"
     },
     {
+      "earlier_note": "",
+      "earlier_verdict": null,
       "neighbor_hash": "88c23c75e0f3fde4f021ccef690bd23c97f9af4b91901ca794ecddf1258b4dd7",
       "neighbor_id": "S023",
-      "note": "S023 checks that specifications reach code, whatever the granularity of the link.",
-      "verdict": "distinct"
-    },
-    {
-      "neighbor_hash": "362de3519a4b2e630a1d57a15f8e513375def077109191eacf01b4fbd0174e84",
-      "neighbor_id": "S022",
-      "note": "S022 is about notes of agents and their approval, not about the comparison.",
-      "verdict": "distinct"
-    },
-    {
-      "neighbor_hash": "a406a8f4f41b4622052cc73b6a15fc24f96f966cb49ab50be6b100eb98677767",
-      "neighbor_id": "S054",
-      "note": "S054 compares versions of diagrams, while this compares texts of specifications.",
+      "note": "S023 decides which specifications must reach code and how. This decides whether close texts were compared before a specification becomes active.",
       "verdict": "distinct"
     }
   ],
@@ -107,10 +141,12 @@
   "changing_ids": [],
   "conflict_accepted": false,
   "draft": false,
+  "earlier_text": null,
   "held": null,
   "id": "S075",
   "instruction": "",
   "schema_version": 1,
   "spec_hash": "ddf059491a73d7dd79ce921a0afbfc8f493ce602623ca55091448390b93d2ca8",
-  "updated_at": "2026-12-30T18:53:27.073124Z"
+  "text": null,
+  "updated_at": "2026-12-31T08:31:38.041092Z"
 }
