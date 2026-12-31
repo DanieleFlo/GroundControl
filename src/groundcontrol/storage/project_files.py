@@ -9,6 +9,7 @@ import subprocess
 from pathlib import Path, PurePosixPath
 
 from groundcontrol.config.project.behavior import SKIPPED_FOLDERS
+from groundcontrol.native.library import resolve
 
 
 def _git_files(root: Path) -> list[str]:
@@ -39,10 +40,10 @@ def _is_inside(root: Path, file: Path, folders: dict[Path, bool]) -> bool:
     except (FileNotFoundError, NotADirectoryError):
         return False
     if not stat.S_ISREG(kind):
-        return file.is_file() and file.resolve().is_relative_to(root)
+        return file.is_file() and resolve(file).is_relative_to(root)
     folder = file.parent
     if folder not in folders:
-        folders[folder] = folder.resolve().is_relative_to(root)
+        folders[folder] = resolve(folder).is_relative_to(root)
     return folders[folder]
 
 

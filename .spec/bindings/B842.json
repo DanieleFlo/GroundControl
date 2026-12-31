@@ -1,0 +1,18 @@
+{
+  "ast_hash": "900c04ee1e6e5a89d8d42e7f2be85ce8d14c36a440c2b6fe4fd6fedf3d7cbe62",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B842",
+  "kind": "function",
+  "language": "c",
+  "line_end": 32,
+  "line_start": 20,
+  "path": "src/groundcontrol/native/paths.c",
+  "qualified_name": "gc_resolve",
+  "signature_hash": "d36c45aeca4d3c5c49eb656880e8708cb11e072e872e67c996542275052840ae",
+  "source_hash": "9ad5149c9a05a243c458ba21a9dcfecffebb8d2deefb5f81d8de3499d52180a3",
+  "spec_id": "S081",
+  "status": "resolved",
+  "updated_at": "2026-12-31T10:01:27.400360Z"
+}

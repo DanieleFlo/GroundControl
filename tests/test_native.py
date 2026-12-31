@@ -124,8 +124,12 @@ def test_the_library_is_used_only_when_it_fits(monkeypatch, tmp_path):
     assert library.load() is None
     monkeypatch.delenv(library.SWITCH)
     other = tmp_path / "scan.c"
-    other.write_bytes(library.SOURCE.read_bytes() + b"\n")
-    monkeypatch.setattr(library, "SOURCE", other)
+    text = library.SOURCES[0].read_bytes().replace(b"\r\n", b"\n")
+    monkeypatch.setattr(library, "SOURCES", (other, *library.SOURCES[1:]))
+    other.write_bytes(text.replace(b"\n", b"\r\n"))
+    library.load.cache_clear()
+    assert library.load() is not None
+    other.write_bytes(text + b"\n")
     library.load.cache_clear()
     assert library.load() is None
     library.library_file().write_bytes(b"not a library")
@@ -198,3 +202,24 @@ def test_thm_native_scan_ignores_order_and_is_optional(tmp_path, monkeypatch):
     monkeypatch.setenv(library.SWITCH, "0")
     library.load.cache_clear()
     assert library.scan(tmp_path, "", deep=True, hidden=True) is None
+
+
+@needs_compiler
+def test_c_resolves_paths_as_python(tree, monkeypatch):
+    native_build.build_native_library()
+    subprocess.run(["cmd", "/c", "mklink", "/J", str(tree / "link"), str(tree / "sub")], check=True, capture_output=True)
+    long = tree / ("x" * 120) / ("y" * 120)
+    os.makedirs(f"\\\\?\\{long}")
+    dotted = tree / "dotted."
+    os.mkdir(f"\\\\?\\{dotted}")
+    monkeypatch.chdir(tree)
+    paths = [
+        tree, tree / "a.json", tree / "A.JSON", tree / "b.json", tree / "è 文.json", tree / "sub" / ".." / "a.json",
+        tree / "link" / "c.json", tree / "link" / ".." / "a.json", tree / "missing" / "file", tree / "a.json" / "x",
+        long, dotted, Path("a.json"), Path("."), Path("C:/"), Path("NUL"), Path("//localhost/none/x"),
+    ]
+    assert [str(library.resolve(path)) for path in paths] == [str(path.resolve()) for path in paths]
+    # A link that changes is followed again.
+    (tree / "link").rmdir()
+    subprocess.run(["cmd", "/c", "mklink", "/J", str(tree / "link"), str(tree / "bare")], check=True, capture_output=True)
+    assert library.resolve(tree / "link") == tree / "bare"

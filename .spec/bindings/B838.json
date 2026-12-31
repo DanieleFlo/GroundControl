@@ -1,5 +1,5 @@
 {
-  "ast_hash": "12e3601377a2d529467274a410acfc5f79c9cd839984f8bf63bd2e68087cb871",
+  "ast_hash": "31aa10c41baaa7b60fc8ff64edcef4d7cdb1e5566a8213a7d639b4c2d1cd2021",
   "candidates": [],
   "coverage": "direct",
   "dependency_mode": "conservative",
@@ -11,8 +11,8 @@
   "path": "src/groundcontrol/services/native_build.py",
   "qualified_name": "groundcontrol.services.native_build.build_native_library",
   "signature_hash": "2fcd049ddcd121cca688d4f1423bd1b5be520d5152601e278537753c2806cf09",
-  "source_hash": "141ed745500b0dc052825843e9445ce56b48d3157c6bad18d9b344bec8fe3273",
+  "source_hash": "2e1bb3e4b01202df697470729a3a75c941635c92e14b427664520fb839f5481f",
   "spec_id": "S081",
   "status": "resolved",
-  "updated_at": "2026-12-31T09:51:17.623091Z"
+  "updated_at": "2026-12-31T10:01:30.755946Z"
 }

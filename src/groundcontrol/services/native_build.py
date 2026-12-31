@@ -9,7 +9,7 @@ import tempfile
 from collections.abc import Iterator
 from pathlib import Path
 
-from groundcontrol.native.library import BUILD_OPTIONS, SOURCE, library_file, load
+from groundcontrol.native.library import BUILD_OPTIONS, SOURCES, library_file, load
 from groundcontrol.services.processes import run_captured
 
 BUILD_SECONDS = 60
@@ -38,7 +38,7 @@ def build_native_library() -> dict[str, str]:
     for compiler, options in _compilers():
         with tempfile.TemporaryDirectory(dir=target.parent) as folder:
             made = Path(folder) / target.name
-            command = [str(compiler), *BUILD_OPTIONS, str(SOURCE), "-o", str(made), *options, "-lkernel32"]
+            command = [str(compiler), *BUILD_OPTIONS, *map(str, SOURCES), "-o", str(made), *options, "-lkernel32"]
             done = run_captured(command, cwd=folder, timeout=BUILD_SECONDS)
             if done.returncode == 0:
                 if not target.exists():  # A library in use cannot be replaced, and it is the same.

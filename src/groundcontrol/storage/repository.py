@@ -36,6 +36,7 @@ from groundcontrol.ir.models import (
     WorkflowDefinition,
 )
 from groundcontrol.ir.wiki import Guide
+from groundcontrol.native.library import resolve
 from groundcontrol.storage.canonical import canonical_dumps
 from groundcontrol.storage.file_state import RecordTexts, files_state, folder_state, tree_state
 from groundcontrol.storage.index import SearchIndex
@@ -143,7 +144,7 @@ class SpecRepository:
 
     def resolve_project_path(self, rel_path: str) -> Path | None:
         """Resolve a relative path strictly inside `project_root` (anti path-traversal)."""
-        candidate = (self.project_root / rel_path).resolve()
+        candidate = resolve(self.project_root / rel_path)
         try:
             candidate.relative_to(self.project_root)
         except ValueError:
@@ -209,7 +210,7 @@ class SpecRepository:
         return digest.hexdigest()
 
     def relative_posix(self, path: Path) -> str:
-        return path.resolve().relative_to(self.project_root).as_posix()
+        return resolve(path).relative_to(self.project_root).as_posix()
 
     def ensure_dirs(self) -> None:
         self.spec_dir.mkdir(parents=True, exist_ok=True)
@@ -607,7 +608,7 @@ class SpecRepository:
         for node in self.list_nodes():
             if node.kind.value == "test" and node.payload.get("path"):
                 paths.add(self.resolve_project_path(str(node.payload["path"])))
-        return sorted(p for p in paths if p and p.is_file() and p.resolve().is_relative_to(self.project_root))
+        return sorted(p for p in paths if p and p.is_file() and resolve(p).is_relative_to(self.project_root))
 
     @staticmethod
     def _portable_text(path: Path) -> bytes:

@@ -6,13 +6,13 @@
   "id": "B770",
   "kind": "function",
   "language": "python",
-  "line_end": 55,
-  "line_start": 49,
+  "line_end": 56,
+  "line_start": 50,
   "path": "src/groundcontrol/storage/project_files.py",
   "qualified_name": "groundcontrol.storage.project_files.list_project_files",
   "signature_hash": "406dd86a3800cf46fc039c83fb679f2ed6b41dc0496c6b9ec9c80fa0be6c87f6",
   "source_hash": "29cbeeb1756fb6122d870b92b001d1133e44ef84cb980c551d997d1e8013be2a",
   "spec_id": "S076",
   "status": "resolved",
-  "updated_at": "2026-12-31T09:51:02.198708Z"
+  "updated_at": "2026-12-31T10:01:31.018832Z"
 }

@@ -10,16 +10,20 @@ import sys
 from functools import lru_cache
 from pathlib import Path
 
-SOURCE = Path(__file__).with_name("scan.c")
+SOURCES = tuple(Path(__file__).with_name(name) for name in ("scan.c", "paths.c"))
 # `-nostdlib`, because the compiler that comes with Lean has no C library for Windows programs.
 BUILD_OPTIONS = ("-O2", "-Wall", "-Wextra", "-Werror", "-ffreestanding", "-nostdlib", "-shared")
 SWITCH = "GROUNDCONTROL_NATIVE"
 _LONGEST_PATH = 32_767
+_PLAIN_PATH = ctypes.c_wchar * 300
+_PREFIX = 4 * ctypes.sizeof(ctypes.c_wchar)  # The system puts four characters before a path.
 
 
 def library_file() -> Path:
     """Return where the library of the present sources belongs. Other sources give another name."""
-    parts = [SOURCE.read_bytes(), *map(str.encode, (*BUILD_OPTIONS, sys.platform, platform.machine()))]
+    # Git may write other line endings at each checkout, and they change nothing.
+    sources = (source.read_bytes().replace(b"\r\n", b"\n") for source in SOURCES)
+    parts = [*sources, *map(str.encode, (*BUILD_OPTIONS, sys.platform, platform.machine()))]
     cache = os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache"
     return Path(cache) / "groundcontrol" / "native" / f"{hashlib.sha256(b'|'.join(parts)).hexdigest()[:16]}.dll"
 
@@ -34,6 +38,7 @@ def load() -> ctypes.CDLL | None:
         library.gc_scan.argtypes = [
             ctypes.c_void_p, ctypes.c_uint32, ctypes.c_wchar_p, ctypes.c_int, ctypes.c_int, ctypes.c_void_p,
         ]
+        library.gc_resolve.argtypes = [ctypes.c_wchar_p, ctypes.c_void_p, ctypes.c_uint32]
     except (OSError, AttributeError):
         return None
     return library
@@ -50,3 +55,13 @@ def scan(folder: Path | str, ending: str, *, deep: bool, hidden: bool) -> str | 
     if library.gc_scan(path, _LONGEST_PATH, ending, deep, hidden, digest):
         return None
     return f"{name}|{digest[0]:x}:{digest[1]:x}:{digest[2]}"
+
+
+def resolve(path: Path) -> Path:
+    """Return the real place of a path, as `Path.resolve` does. Nothing is remembered, because links can change."""
+    library = load()
+    if library is not None:
+        real = _PLAIN_PATH()
+        if library.gc_resolve(str(path), real, len(real)):
+            return Path(ctypes.wstring_at(ctypes.addressof(real) + _PREFIX))
+    return path.resolve()
