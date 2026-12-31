@@ -18,9 +18,7 @@ export default {
   },
   template: `<section class="gc-activity" :aria-label="wholePage ? 'Activity Log' : 'Live Activity'">
     <div class="gc-activity-bar">
-      <span v-if="!wholePage" class="gc-activity-heading">Live Activity
-        <a class="gc-preview-link" href="/activity" aria-label="Open Activity Log" title="Open Activity Log"
-          ><span class="material-icons" aria-hidden="true">arrow_forward</span></a></span>
+      <span v-if="!wholePage" class="gc-activity-heading">Live Activity</span>
       <details ref="menu" class="gc-activity-menu" @keydown.esc="closeMenu" @focusout="leaveMenu">
         <summary><span class="material-icons" aria-hidden="true">filter_list</span><span class="sr-only">Show </span>{{menuLabel}}<span class="material-icons gc-activity-arrow" aria-hidden="true">expand_more</span></summary>
         <div class="gc-activity-choices" role="group" aria-label="Types of event to show">
@@ -30,10 +28,14 @@ export default {
             :checked="!hidden.includes(type)" @change="toggle(type)"><span class="material-icons" aria-hidden="true">{{looks[type].icon}}</span>{{looks[type].label}}</label>
         </div>
       </details>
-      <span class="gc-activity-status" :class="{'gc-activity-paused': paused}">
-        <span class="material-icons" aria-hidden="true">{{paused ? "pause" : "sensors"}}</span>{{paused ? "Paused" : "Live"}}
-      </span>
-      <action-button :kind="paused ? 'resume' : 'pause'" @click="togglePause"/>
+      <div class="gc-activity-controls">
+        <action-button :kind="paused ? 'resume' : 'pause'" @click="togglePause"/>
+        <span class="gc-activity-status" :class="{'gc-activity-paused': paused}">
+          <span class="material-icons" aria-hidden="true">{{paused ? "pause" : "sensors"}}</span>{{paused ? "Paused" : "Live"}}
+        </span>
+        <a v-if="!wholePage" class="gc-preview-link" href="/activity" aria-label="Open Activity Log" title="Open Activity Log"
+          ><span class="material-icons" aria-hidden="true">arrow_forward</span></a>
+      </div>
     </div>
     <div class="gc-activity-pane">
       <action-button v-if="waiting.length" kind="view" class="gc-activity-new" :label="newLabel" @click="showNew"/>

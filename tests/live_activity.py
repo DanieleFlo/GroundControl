@@ -91,6 +91,22 @@ def menu_fits(page, width):
     assert choices["x"] >= 0 and choices["x"] + choices["width"] <= width, (width, choices)
 
 
+def bar_is_in_order(page):
+    """Title and filter on the left; Pause, Live and the arrow on the right, the arrow under that of Project Flows."""
+    parts = [".gc-activity-heading", ".gc-activity-menu > summary", ".gc-activity-controls .gc-action",
+             ".gc-activity-status", ".gc-activity-controls .gc-preview-link"]
+    places = [page.locator(part).bounding_box() for part in parts]
+    for group in (places[:2], places[2:]):
+        for left, right in zip(group, group[1:], strict=False):
+            assert left["x"] + left["width"] <= right["x"], places
+            assert abs(left["y"] + left["height"] / 2 - right["y"] - right["height"] / 2) < 2, places
+    ends = [place["x"] + place["width"] for place in (
+        places[-1], page.locator(".gc-overview-pair .gc-preview-link").first.bounding_box())]
+    cards = [page.locator(f".gc-overview-pair > :nth-child({n})").bounding_box() for n in (2, 1)]
+    gaps = [card["x"] + card["width"] - end for card, end in zip(cards, ends, strict=True)]
+    assert abs(gaps[0] - gaps[1]) < 2, gaps
+
+
 def choose(page, label):
     """Show one type only."""
     if not page.locator(".gc-activity-choices").is_visible():
@@ -117,6 +133,7 @@ def themes_and_sizes(page, base, engine, shots):
             assert (boxes[0]["y"] == boxes[1]["y"]) == (width > 1100), (width, boxes)
             assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), width
             assert not (low := page.evaluate(LOW_CONTRAST)), (dark, width, low)
+            bar_is_in_order(page)
             if shots:
                 page.locator(".gc-activity").scroll_into_view_if_needed()
                 page.screenshot(path=shots / f"activity-{'dark' if dark else 'light'}-{width}.png")
@@ -165,7 +182,10 @@ def reading_older_events_is_not_disturbed(page, engine):
 def pause_and_filters(page, base, engine):
     page.goto(base)
     expect(rows(page).first).to_be_visible()
+    pause = button(page, "Pause").bounding_box()
     button(page, "Pause").click()
+    resume = button(page, "Resume").bounding_box()
+    assert resume["x"] <= pause["x"] and abs(resume["x"] + resume["width"] - pause["x"] - pause["width"]) < 2
     engine.update_node("D001", {"title": "Accounts and roles"})
     expect(button(page, "1 new event")).to_be_visible(timeout=8000)
     expect(rows(page).first).not_to_contain_text("Accounts and roles")
