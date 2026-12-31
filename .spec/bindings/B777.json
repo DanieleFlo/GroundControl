@@ -1,0 +1,18 @@
+{
+  "ast_hash": "9bf1e0d2e4039e035a535a5c1efd6653562d65748a5f2ea6c188c6c6794849b4",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B777",
+  "kind": "file",
+  "language": "lock",
+  "line_end": 3207,
+  "line_start": 1,
+  "path": "uv.lock",
+  "qualified_name": "uv.lock",
+  "signature_hash": "ebccefbbc2b32922e94c3c9a5958ed2cc2d2b1ce16a3a4f5c388ccf3e2efaa24",
+  "source_hash": "6e6d212e0fd7c658bb1af9304fc23cd4e37db17dafc30b353f4b77cdfd6f349e",
+  "spec_id": "S016",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:20:19.881060Z"
+}

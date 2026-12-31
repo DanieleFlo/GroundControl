@@ -35,6 +35,7 @@
   "formal_dir": "formal",
   "manage_agents_md": true,
   "project_name": "GroundControl",
+  "require_behavior_coverage": true,
   "require_lean": true,
   "require_neighbor_review": true,
   "require_sdd_schema": true,

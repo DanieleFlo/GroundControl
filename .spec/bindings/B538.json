@@ -6,13 +6,13 @@
   "id": "B538",
   "kind": "class",
   "language": "python",
-  "line_end": 42,
-  "line_start": 36,
+  "line_end": 41,
+  "line_start": 35,
   "path": "src/groundcontrol/services/neighbors.py",
   "qualified_name": "Neighbors",
   "signature_hash": "cc77730d01944b532cae13e151f3570ce1940be40052839cc9b4087ac6b4961e",
   "source_hash": "c166ee5c4f74a59ee6b62bd393c309b9345da05dffc19ed0c0e0a83268674fa4",
   "spec_id": "S075",
   "status": "resolved",
-  "updated_at": "2026-12-30T16:58:20.195954Z"
+  "updated_at": "2026-12-30T22:26:02.253524Z"
 }

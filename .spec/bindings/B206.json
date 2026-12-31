@@ -1,5 +1,5 @@
 {
-  "ast_hash": "6395ca89d7bf781589e8c1b9ab7b1ad9899a9382759095a2f5ae19d09cc5fd01",
+  "ast_hash": "ae0021df9c92a19aaddbdc5547932e77c6bec3c8006bca2024231fa4cf9366b5",
   "candidates": [],
   "coverage": "direct",
   "dependency_mode": "conservative",
@@ -11,8 +11,8 @@
   "path": "src/groundcontrol/dashboard/pages/exclusions.py",
   "qualified_name": "groundcontrol.dashboard.pages.exclusions.register_exclusions_page",
   "signature_hash": "feaaa2ffb0cb6ab30da3a178cb1b91692a3304b0351de9b38534afc6e987f26a",
-  "source_hash": "0e583bad7f03c52ae726516666533b541bff039a1095071372171f0ef365ca63",
+  "source_hash": "c5b394d2298ae8212cd9f4852143c08beadd4c8d87f1ceb8a21dc6a878beca49",
   "spec_id": "S026",
   "status": "resolved",
-  "updated_at": "2026-12-29T14:42:50.756278Z"
+  "updated_at": "2026-12-30T19:11:56.707709Z"
 }

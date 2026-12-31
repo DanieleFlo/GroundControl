@@ -1,0 +1,18 @@
+{
+  "ast_hash": "49bab14a1acc87da8511f8fa3e973b47adc8056444114f23d4982f900c71f3a4",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B801",
+  "kind": "class",
+  "language": "python",
+  "line_end": 186,
+  "line_start": 46,
+  "path": "src/groundcontrol/services/lean_project.py",
+  "qualified_name": "groundcontrol.services.lean_project.LeanProject",
+  "signature_hash": "8772caf8aace4e3f5222ce98fd2fa9bebc149a8723eddbf9cb83d6ed03c287a0",
+  "source_hash": "d61b20a041b10e7acb95b60bcced0b5a2905fc5316109fc882cb7021aacb706f",
+  "spec_id": "S077",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:54:06.956983Z"
+}

@@ -1,0 +1,18 @@
+{
+  "ast_hash": "ad341e90d5fb3350b0e931a7027f3948d4893bfc1dd676c74c10f82e515af080",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B641",
+  "kind": "value",
+  "language": "python",
+  "line_end": 9,
+  "line_start": 9,
+  "path": "src/groundcontrol/config/project/embedding.py",
+  "qualified_name": "groundcontrol.config.project.embedding.GEMINI_PROVIDER",
+  "signature_hash": "1b9af94641cfeae66f486247ec2e07dafa8c0f2998904edbbb08d6648df06433",
+  "source_hash": "ce691ef0dd7dc9a404abbb33cfd59526a4b4a2a11308c5686e53e1970fca4ed2",
+  "spec_id": "S009",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:20:19.033314Z"
+}

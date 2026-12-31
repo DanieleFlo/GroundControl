@@ -1,51 +1,67 @@
 {
   "answers": [
     {
+      "earlier_note": "",
+      "earlier_verdict": null,
       "neighbor_hash": "cebd332566b666923f3925add4ca8d1c693af1ffb75b29a7aa36644bd1e0c19e",
       "neighbor_id": "S014",
-      "note": "Says exactly which axioms and sorry S014 refuses.",
+      "note": "S014 makes sorry and custom axioms fail verification. This names every other form of the same shortcuts and reads them from the kernel.",
       "verdict": "refines"
     },
     {
-      "neighbor_hash": "db03bdcc677b3f1d475765b8b9f1068bd4bd21477efd3a80c519ae47a4ad1306",
-      "neighbor_id": "S029",
-      "note": "S068 rules axioms and incomplete proofs in Lean files; S029 rules the checks when a proof is created or a binding removed. No requirement of one changes the other.",
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "f933d52aa405f9b7bfc3009d4a83e29dcfc3006cb972a24a8e4b1928d7aaf42a",
+      "neighbor_id": "S077",
+      "note": "S077 reports theorems that Lean never compiled or that lost their meaning. This is about compiled proofs that are incomplete or rest on an axiom.",
       "verdict": "distinct"
     },
     {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "17cd65901871ebf6952308e320f3e09cf5fc4018fa4a158481fd402ff6ed52ed",
+      "neighbor_id": "S002",
+      "note": "S002 decides which checks a verified run needs. This says when two of them, required_proofs and axiom_policy, fail.",
+      "verdict": "depends"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "972f081c7e07d2f87a83ab7b2483ed6a4d57ec8b46a7bc3670aa738633d4a9ba",
+      "neighbor_id": "S029",
+      "note": "S029 checks the full name of a theorem when its artifact is created. This checks how a theorem is proved.",
+      "verdict": "distinct"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
       "neighbor_hash": "1cad35de3b0af5957c80d501b459f808c47f7c6ec2a1de4247e3f68d638802c4",
       "neighbor_id": "S020",
-      "note": "S068 rules axioms and incomplete proofs in Lean files; S020 rules what the inspection and coverage commands report. No requirement of one changes the other.",
+      "note": "S020 defines what inspect may touch. Reading the text and an earlier result keeps the lock unchanged, as it asks.",
       "verdict": "distinct"
     },
     {
+      "earlier_note": "",
+      "earlier_verdict": null,
       "neighbor_hash": "88c23c75e0f3fde4f021ccef690bd23c97f9af4b91901ca794ecddf1258b4dd7",
       "neighbor_id": "S023",
-      "note": "S068 rules axioms and incomplete proofs in Lean files; S023 rules which specifications and proofs count as grounded. No requirement of one changes the other.",
+      "note": "S023 is about links between artifacts, not about how a theorem is proved.",
       "verdict": "distinct"
     },
     {
-      "neighbor_hash": "94f004de55a9b309a6e4084f6595cb77cf0e918edf68843c15ac1d38be78fafd",
-      "neighbor_id": "S002",
-      "note": "S068 rules axioms and incomplete proofs in Lean files; S002 rules when a verification run passes and updates the lockfile. No requirement of one changes the other.",
-      "verdict": "distinct"
-    },
-    {
+      "earlier_note": "",
+      "earlier_verdict": null,
       "neighbor_hash": "5324d2a34f458ec9a7e2ec3f575438c8686bef19e43279536833f5b9011fa4c4",
       "neighbor_id": "S026",
-      "note": "S068 rules axioms and incomplete proofs in Lean files; S026 rules what can be left out of coverage and why. No requirement of one changes the other.",
+      "note": "S026 excludes Python code from coverage. No exclusion hides a Lean proof from this check.",
       "verdict": "distinct"
     },
     {
-      "neighbor_hash": "3a6a4fd8708ab228eff9567ea7af334ce5555bffd5676132b9b74ef73b4a47d8",
-      "neighbor_id": "S031",
-      "note": "S068 rules axioms and incomplete proofs in Lean files; S031 rules the evidence that a linked test was really executed. No requirement of one changes the other.",
-      "verdict": "distinct"
-    },
-    {
-      "neighbor_hash": "3fd0b0717e25f38463acc883680f6212fb4e4a8074c6d9b7cca159475e79e901",
-      "neighbor_id": "S074",
-      "note": "S068 rules axioms and incomplete proofs in Lean files; S074 rules IDs of proofs and deleting a new node. No requirement of one changes the other.",
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "fdd2d5f69b583a6efa52e5d0701b7ea2ccdf496b12154d099c55d806bf95d085",
+      "neighbor_id": "S066",
+      "note": "S066 checks the links of a new artifact before saving it. This checks the proofs in the files.",
       "verdict": "distinct"
     }
   ],
@@ -53,10 +69,12 @@
   "changing_ids": [],
   "conflict_accepted": false,
   "draft": false,
+  "earlier_text": null,
   "held": null,
   "id": "S068",
   "instruction": "",
   "schema_version": 1,
-  "spec_hash": "b7509307ec39c459ba2d944f88aa0fc2788830c68a0d88fe0312871d8178600c",
-  "updated_at": "2026-12-30T17:30:57.368667Z"
+  "spec_hash": "fdd21b3c474dc88b6617e469beb5bd38cebbf6fa2c2ae6961a65bd55dc74cd71",
+  "text": null,
+  "updated_at": "2026-12-31T08:27:35.145677Z"
 }

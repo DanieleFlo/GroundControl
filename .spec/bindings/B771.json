@@ -1,0 +1,18 @@
+{
+  "ast_hash": "87237466935a635effc776807df44869548950b988598f07a8d457e11f1b424a",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B771",
+  "kind": "function",
+  "language": "python",
+  "line_end": 72,
+  "line_start": 42,
+  "path": "src/groundcontrol/dashboard/components/behavior_files.py",
+  "qualified_name": "groundcontrol.dashboard.components.behavior_files.render_behavior_files",
+  "signature_hash": "2b4f53748b8ea29a309d85160a10e9d62ddcbf7ffd137218b75dffb32d287db9",
+  "source_hash": "df9cfc3b73674c957c0decbedaa3a025bd6c286c586ccb3f8ede55ca388453d3",
+  "spec_id": "S076",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:05:29.738538Z"
+}

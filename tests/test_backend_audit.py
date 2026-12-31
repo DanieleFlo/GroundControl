@@ -21,7 +21,7 @@ from groundcontrol.ir.models import (
     PolicyConfig,
     PolicyMode,
 )
-from groundcontrol.services import compiler, todo_preview
+from groundcontrol.services import processes, todo_preview
 from groundcontrol.services.approvals import ApprovalError
 from groundcontrol.services.engine import GroundControlEngine
 from groundcontrol.storage.index import SearchIndex
@@ -177,7 +177,7 @@ def test_stop_tree_on_each_platform(monkeypatch, posix) -> None:
     if not posix:
         monkeypatch.delattr(os, "killpg")
     monkeypatch.setattr(subprocess, "run", run)
-    compiler._stop_tree(proc)
+    processes.stop_tree(proc)
     assert (group.called, run.called) == (posix, not posix)
     proc.kill.assert_called_once()
 

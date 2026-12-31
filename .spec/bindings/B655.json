@@ -1,0 +1,18 @@
+{
+  "ast_hash": "6c9a6f075a267788630fb62ce9fc7cb916e35bcf7cc6f4f61fe931d5d34f0765",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B655",
+  "kind": "values",
+  "language": "python",
+  "line_end": 13,
+  "line_start": 7,
+  "path": "src/groundcontrol/dashboard/components/progress_ring.py",
+  "qualified_name": "groundcontrol.dashboard.components.progress_ring:values",
+  "signature_hash": "9fee9f4cef80bc3eeb5d1144424417585d015af74626f9ad1958dc956b29656d",
+  "source_hash": "16658318a9ba6ceb0e930476778e4b4d80bdd9254b191366311dba46f2996afd",
+  "spec_id": "S044",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:20:19.100719Z"
+}

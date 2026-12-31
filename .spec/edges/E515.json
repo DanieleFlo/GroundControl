@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-30T19:41:25.181347Z",
+  "id": "E515",
+  "origin": "declared",
+  "reason": "S002 decides which checks a verified run needs. This says when two of them, required_proofs and axiom_policy, fail.",
+  "revision": 1,
+  "source": "S068",
+  "target": "S002",
+  "type": "depends_on"
+}

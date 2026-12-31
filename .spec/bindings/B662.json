@@ -1,0 +1,18 @@
+{
+  "ast_hash": "a8375485ed880b2d9d2b2ef0ad0487d9a21a67d7779e3197002545870aa85942",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B662",
+  "kind": "values",
+  "language": "python",
+  "line_end": 35,
+  "line_start": 18,
+  "path": "src/groundcontrol/dashboard/pages/complexity.py",
+  "qualified_name": "groundcontrol.dashboard.pages.complexity:values",
+  "signature_hash": "0e9e5682ced928306a28f2852b59033dface8488361b3062c238d68fb370077d",
+  "source_hash": "630f9f8367548822361b13ef896626ab6e3008eb103d00ead1b2e7a7a60dc5ec",
+  "spec_id": "S067",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:20:19.145558Z"
+}

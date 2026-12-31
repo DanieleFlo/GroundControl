@@ -1,0 +1,18 @@
+{
+  "ast_hash": "446eb9f28d5709bf5d96b2ca0cc3c6cb8c9485efdf14a00595a8660c31d04387",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B816",
+  "kind": "function",
+  "language": "python",
+  "line_end": 139,
+  "line_start": 137,
+  "path": "src/groundcontrol/services/lean_source.py",
+  "qualified_name": "groundcontrol.services.lean_source.find_notes",
+  "signature_hash": "560763f9c40ce21349675387e2a04240ac2424d991dec06b8e95d97e04117523",
+  "source_hash": "f690364861013e8463d4d96926604fe9f95c4ccb990a9bb416cd048d11bb7b52",
+  "spec_id": "S077",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:54:06.981331Z"
+}

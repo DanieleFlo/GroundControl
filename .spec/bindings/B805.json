@@ -1,0 +1,18 @@
+{
+  "ast_hash": "5f67ab3ad3dbad9276e988f3689b29d1986c4b30ede6b29e8e1d66b19c6be509",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B805",
+  "kind": "function",
+  "language": "python",
+  "line_end": 27,
+  "line_start": 26,
+  "path": "src/groundcontrol/services/processes.py",
+  "qualified_name": "groundcontrol.services.processes.join_output",
+  "signature_hash": "4bc16ac44251f3c2ed22ed8e84ca15e26f672086bb9555c627173d1845119c48",
+  "source_hash": "f6564100ec1f4f8f7d8fd956603fc22a342d6dfdfc5397ca2f48c1a6c4196217",
+  "spec_id": "S002",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:43:25.251589Z"
+}

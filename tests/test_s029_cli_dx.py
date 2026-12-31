@@ -42,7 +42,7 @@ def test_formal_create_with_lean_theorem_validation(tmp_path: Path) -> None:
     lean_file = tmp_path / "formal" / "Demo.lean"
     lean_file.parent.mkdir(parents=True)
     lean_file.write_text(
-        "theorem sample_soundness : True := by trivial\n",
+        "namespace Demo\ntheorem sample_soundness : True := by trivial\nend Demo\n",
         encoding="utf-8",
     )
 

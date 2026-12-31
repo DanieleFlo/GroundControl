@@ -1,0 +1,18 @@
+{
+  "ast_hash": "15c9feb91b2e2d4475a494be697c0043ece75b2045c5d11efd2fa8b00ff9158b",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B764",
+  "kind": "class",
+  "language": "python",
+  "line_end": 186,
+  "line_start": 174,
+  "path": "src/groundcontrol/services/config_files.py",
+  "qualified_name": "groundcontrol.services.config_files.TextFileResolver",
+  "signature_hash": "b4183ce908d0988d288e332d0e29f66505c9e1e92493c3ce3eef63192f2031e1",
+  "source_hash": "68faa7faf0899abf6a6432aae68c3b5bb3558385d0e89393a72511d25f4f7458",
+  "spec_id": "S076",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:05:29.714046Z"
+}

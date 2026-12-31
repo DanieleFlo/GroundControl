@@ -393,7 +393,7 @@ def impact(
     depth: int = typer.Option(3, "--depth", help="Maximum traversal depth."),
 ) -> None:
     """Compute direct and transitive impact, protected nodes, and invalidated evidence."""
-    emit_ok(ctx, "impact", get_runtime(ctx).engine().graph.impact_analysis(entity_id, depth=depth))
+    emit_ok(ctx, "impact", get_runtime(ctx).engine().impact(entity_id, depth=depth))
 
 
 @app.command()
@@ -418,14 +418,14 @@ def context(
 def bind(
     ctx: typer.Context,
     spec_id: str,
-    path: str | None = typer.Option(None, "--path", help="Relative path to source file."),
-    symbol: str | None = typer.Option(None, "--symbol", help="Qualified symbol name."),
+    path: str | None = typer.Option(None, "--path", help="Relative path to a source, TOML, JSON or other text file."),
+    symbol: str | None = typer.Option(None, "--symbol", help="Qualified symbol name, <module>:values, a section such as project.scripts, or the path for the whole file."),
     module: str | None = typer.Option(
-        None, "--module", help="Bulk-bind all uncovered public symbols in this Python file."
+        None, "--module", help="Bulk-bind the values and all uncovered public symbols in this Python file."
     ),
-    kind: str = typer.Option("function", "--kind", help="Symbol kind: function|method|class|struct|enum."),
+    kind: str = typer.Option("function", "--kind", help="Symbol kind. It is detected when the symbol is found."),
 ) -> None:
-    """Register or refresh a single code binding or bulk-bind a module for a specification."""
+    """Link code, values, a configuration section or a file to a specification, or bulk-bind a module."""
     eng = get_runtime(ctx).engine()
     if module is not None:
         try:
@@ -469,7 +469,7 @@ def coverage(
         False, "--suggest", help="Include ready-to-run `spec bind` commands for uncovered symbols."
     ),
 ) -> None:
-    """Report Code->Spec symbol coverage, Spec->Code tree grounding, and Lean 4 formal coverage."""
+    """Report Code->Spec symbol coverage, behavior files, Spec->Code tree grounding, and Lean 4 formal coverage."""
     eng = get_runtime(ctx).engine()
     rep = eng.coverage_report()
     if suggest:

@@ -1,0 +1,18 @@
+{
+  "ast_hash": "decd59b16a13ac1b0855599c15b4e0a5f73f4efaab1c604cab45dc61f6e42f34",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B788",
+  "kind": "class",
+  "language": "python",
+  "line_end": 44,
+  "line_start": 25,
+  "path": "src/groundcontrol/services/lean_declarations.py",
+  "qualified_name": "groundcontrol.services.lean_declarations.Declaration",
+  "signature_hash": "7f2e615bce1c61682b5fe0c8df5a033c44a65b683f588e6e8f2a42e17ac4bb32",
+  "source_hash": "8b3b2edf11daca367541e2478b14f2d245b0088737397cb0b404dd3d711339e1",
+  "spec_id": "S077",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:43:16.801642Z"
+}

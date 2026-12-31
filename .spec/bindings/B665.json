@@ -1,0 +1,18 @@
+{
+  "ast_hash": "67988c3efc61a93dff120bd8099127f2bedfd36f595b26b87cfa7a509e651714",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B665",
+  "kind": "values",
+  "language": "python",
+  "line_end": 19,
+  "line_start": 17,
+  "path": "src/groundcontrol/dashboard/pages/flows.py",
+  "qualified_name": "groundcontrol.dashboard.pages.flows:values",
+  "signature_hash": "f90bdb3e306cb92381a7d856a55042a51a4621970a049d13cb962f2209fd759f",
+  "source_hash": "abcea73c9395475b6d427e6c5aa4f88c4978a4a61521207aa41f337d72a7e15c",
+  "spec_id": "S054",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:20:19.165246Z"
+}

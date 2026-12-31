@@ -41,6 +41,64 @@
       "status": "active",
       "timestamp": "2026-12-29T14:37:11.826951Z",
       "title": "Report custom Lean axioms and ignore sorry in comments"
+    },
+    {
+      "approval_id": "APR-138",
+      "note": "",
+      "payload": {
+        "acceptance_criteria": [],
+        "assumptions": [],
+        "constraints": [],
+        "intent": "Allow only the axioms built into Lean 4, report every axiom declared in formal files as E303, and skip comments and string text when searching for incomplete proofs.",
+        "notes": {
+          "category": "testing",
+          "problem": "No code emitted E303, so a declared axiom passed axiom_policy, and the word sorry in a comment was reported as an incomplete proof (audit AUD-0001).",
+          "source_approval": "APR-102"
+        },
+        "out_of_scope": [],
+        "requirements": [
+          {
+            "id": "R01",
+            "pattern": "ubiquitous",
+            "statement": "The system SHALL allow only the axioms that Lean 4 itself provides (propext, Classical.choice and Quot.sound), which no project file declares."
+          },
+          {
+            "id": "R02",
+            "pattern": "unwanted",
+            "statement": "IF a formal file declares an axiom, THEN the system SHALL report E303 with the axiom name, file and line, and fail the axiom policy in spec inspect and spec run."
+          },
+          {
+            "id": "R03",
+            "pattern": "ubiquitous",
+            "statement": "The system SHALL ignore comments and plain string text when it searches formal files for sorry and axiom."
+          }
+        ],
+        "scenarios": [
+          {
+            "and_also": [],
+            "given": "a formal file with the line axiom cheat : False",
+            "name": "Custom axiom",
+            "then": "axiom_policy fails with E303 and required_proofs still passes",
+            "when": "spec run checks it"
+          },
+          {
+            "and_also": [],
+            "given": "a formal file whose nested comment contains sorry and axiom",
+            "name": "Word in a comment",
+            "then": "lean_static passes",
+            "when": "spec inspect checks it"
+          }
+        ],
+        "spec_schema": "sdd-v1"
+      },
+      "policy": {
+        "mode": "mutable",
+        "reason": ""
+      },
+      "revision": 2,
+      "status": "active",
+      "timestamp": "2026-12-31T08:25:03.620662Z",
+      "title": "Report custom Lean axioms and ignore sorry in comments"
     }
   ],
   "id": "S068",
@@ -49,7 +107,7 @@
     "acceptance_criteria": [],
     "assumptions": [],
     "constraints": [],
-    "intent": "Allow only the axioms built into Lean 4, report every axiom declared in formal files as E303, and skip comments and string text when searching for incomplete proofs.",
+    "intent": "Allow only the axioms built into Lean 4, report every other axiom and every incomplete proof wherever it is, and skip comments and string text when searching for them.",
     "notes": {
       "category": "testing",
       "problem": "No code emitted E303, so a declared axiom passed axiom_policy, and the word sorry in a comment was reported as an incomplete proof (audit AUD-0001).",
@@ -70,7 +128,22 @@
       {
         "id": "R03",
         "pattern": "ubiquitous",
-        "statement": "The system SHALL ignore comments and plain string text when it searches formal files for sorry and axiom."
+        "statement": "The system SHALL ignore comments and plain string text when it searches formal files for sorry, admit, native_decide and axiom."
+      },
+      {
+        "id": "R04",
+        "pattern": "unwanted",
+        "statement": "IF a formal file uses sorry or admit, THEN the system SHALL report E302 with the file and line. IF it uses native_decide, which trusts the compiler and not only the kernel, THEN it SHALL report E303."
+      },
+      {
+        "id": "R05",
+        "pattern": "event_driven",
+        "statement": "WHEN spec run has built the Lean project, the system SHALL read which axioms each declaration rests on, also through a library, and report E302 for an incomplete proof and E303 for any other forbidden axiom, with the declaration, file and line."
+      },
+      {
+        "id": "R06",
+        "pattern": "ubiquitous",
+        "statement": "spec inspect SHALL check the text without starting Lean, and SHALL say whether the kernel had already checked the same files."
       }
     ],
     "scenarios": [
@@ -87,6 +160,20 @@
         "name": "Word in a comment",
         "then": "lean_static passes",
         "when": "spec inspect checks it"
+      },
+      {
+        "and_also": [],
+        "given": "a theorem proved by admit, which Lean accepts with a warning",
+        "name": "Proof closed with admit",
+        "then": "required_proofs fails with E302 and names the file and line",
+        "when": "spec run checks it"
+      },
+      {
+        "and_also": [],
+        "given": "a theorem proved by native_decide",
+        "name": "Proof that trusts the compiler",
+        "then": "axiom_policy fails with E303",
+        "when": "spec run checks it"
       }
     ],
     "spec_schema": "sdd-v1"
@@ -96,10 +183,10 @@
     "reason": ""
   },
   "provenance": "approval:APR-102",
-  "revision": 2,
+  "revision": 3,
   "schema_version": 1,
   "scope": "groundcontrol.testing",
   "status": "active",
   "title": "Report custom Lean axioms and ignore sorry in comments",
-  "updated_at": "2026-12-29T14:37:11.826964Z"
+  "updated_at": "2026-12-31T08:25:03.620670Z"
 }

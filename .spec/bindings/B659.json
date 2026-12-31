@@ -1,0 +1,18 @@
+{
+  "ast_hash": "9f25c60a910f5e943765df8acaf89f9e6fe53f4506fe484b6c9ec595b3286d27",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B659",
+  "kind": "values",
+  "language": "python",
+  "line_end": 16,
+  "line_start": 16,
+  "path": "src/groundcontrol/dashboard/pages/audits.py",
+  "qualified_name": "groundcontrol.dashboard.pages.audits:values",
+  "signature_hash": "41df96b7cc0b5c046d19ffea6b56b8b0e7afb290883f66382ef37f59f78e44c5",
+  "source_hash": "1f11f4d072fe82cc93beb09be49ede692504a0414d31eeacb75555e5a06b2f97",
+  "spec_id": "S061",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:20:19.132820Z"
+}

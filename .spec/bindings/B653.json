@@ -1,0 +1,18 @@
+{
+  "ast_hash": "e86d19da1487f7b3b47014c4ecb3667d1fbae746255ee3d7989548a47f9561f5",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B653",
+  "kind": "values",
+  "language": "python",
+  "line_end": 14,
+  "line_start": 14,
+  "path": "src/groundcontrol/dashboard/components/behavior_files.py",
+  "qualified_name": "groundcontrol.dashboard.components.behavior_files:values",
+  "signature_hash": "a73438ce53343200155ea35840ee083565418271ad5e4144b42d396a123015d8",
+  "source_hash": "042bd52f5931c55a384022e515b9bd740dab67e966275e694b2d5609f2c61c9b",
+  "spec_id": "S076",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:20:19.093506Z"
+}

@@ -1,0 +1,18 @@
+{
+  "ast_hash": "c09dceda25f1ec31a26ae6e0c8d83c6b043c6064fe588b78aa7b61562dbd8cf1",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B786",
+  "kind": "function",
+  "language": "python",
+  "line_end": 314,
+  "line_start": 309,
+  "path": "src/groundcontrol/services/lean_checks.py",
+  "qualified_name": "groundcontrol.services.lean_checks.has_quotation",
+  "signature_hash": "cbb7eab5d6a4b71acd69636303dfbf4d48dbd85dc7feb4cfe710528752fd891f",
+  "source_hash": "2f2a714ddea554ab39ad2b932f29729135ce4f50d82a24fea659556b81b6abca",
+  "spec_id": "S077",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:43:15.046424Z"
+}

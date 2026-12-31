@@ -27,6 +27,7 @@ inductive Reachable : State → Bool → Prop where
   | create : Reachable .fresh false
   | next {s v t w} : Reachable s v → Step s v t w → Reachable t w
 
+/-- [S044 R01] «Planned, failed, and completed records MUST have a published plan» -/
 theorem published_iff_planned_or_completed {s v} (h : Reachable s v) :
     v = true ↔ s = .planned ∨ s = .failed ∨ s = .completed := by
   induction h with
@@ -37,6 +38,10 @@ theorem published_iff_planned_or_completed {s v} (h : Reachable s v) :
 def afterDelete (s : State) (current submitted : Nat) : Option State :=
   if submitted = current ∧ s ≠ .completed then none else some s
 
+/-- [S044 R06] «WHEN deletion is confirmed for an editable Todo at its current revision»
+[S044 R04] «MUST reject the entire edit»
+
+Not modelled: the rest of an edit. Only the deletion of a stale revision is refused here. -/
 theorem deletion_guard (s : State) (current submitted : Nat) :
     (afterDelete s current submitted = none ↔
       submitted = current ∧ (s = .fresh ∨ s = .planned ∨ s = .failed)) ∧
@@ -55,6 +60,10 @@ def deriveTodoState (tasks : List TaskStatus) (verified : Bool) : State :=
     if !active.isEmpty && active.all (fun t => t == TaskStatus.done) && verified then .completed
     else .planned
 
+/-- [S044 R19] «WHEN any task is failed, the Todo SHALL automatically transition to failed»
+[S044 R19] «IF AND ONLY IF the current workspace snapshot is verified by `spec run`»
+
+Not modelled: subtasks, which decide when one task is done. -/
 theorem completion_and_failure_invariants
     (tasks : List TaskStatus) (verified : Bool) (hne : tasks ≠ []) :
     (deriveTodoState tasks verified = .failed ↔ TaskStatus.failed ∈ tasks) ∧
@@ -116,6 +125,7 @@ structure EvidenceBlock where
 def agentEvidence (blocks : List EvidenceBlock) :=
   blocks.map fun b => (b.rendered, b.caption, b.pins)
 
+/-- [S044 R08] «omitting coordinates, layer data, upload logs and event history» -/
 theorem evidence_independent_of_strokes (blocks : List EvidenceBlock)
     (replace : EvidenceBlock → List (List (Int × Int))) :
     agentEvidence (blocks.map fun b => { b with strokes := replace b }) =
@@ -138,6 +148,11 @@ def unblockTaskOnDecision (decision : ApprovalDecision) (resolvedId : String)
   else
     task
 
+/-- [S044 R25] «SHALL automatically unblock every blocked PlanTask […] whose approval_id matches
+APR-### by transitioning task status to in_progress, clearing approval_id»
+[S005 REQ-05] «SHALL NOT trigger approval listeners»
+
+Not modelled: conflicts between specifications, where every decision releases the task. -/
 theorem auto_unblock_on_approval_sound
     (decision : ApprovalDecision) (resolvedId : String) (task : BlockedPlanTask) :
     (decision = .approved → task.status = .blocked → task.approvalId = some resolvedId →
@@ -177,7 +192,12 @@ def commitTask (decisionOf : String → Option ApprovalDecision) (task : Blocked
     | some decision => unblockTaskOnDecision decision id task
 
 /-- `THM069` (`S044`): a task resumes whether it is blocked before or after the approval, and
-saving keeps it unchanged while its approval is pending or decided otherwise. -/
+saving keeps it unchanged while its approval is pending or decided otherwise.
+
+[S044 R28] «so that the result does not depend on whether the task was blocked before or after the
+approval»
+
+Not modelled: conflicts between specifications, where every decision releases the task. -/
 theorem approval_release_order_independent
     (decisionOf : String → Option ApprovalDecision) (id : String) :
     (decisionOf id = some .approved →
@@ -213,7 +233,9 @@ structure InboxItem where
 /-- What the CLI returns for a Todo: the priority is not part of it. -/
 def agentItem (item : InboxItem) : Nat × State := (item.key, item.state)
 
-/-- `THM071` (`S044`): choosing any priorities leaves the agent view unchanged. -/
+/-- `THM071` (`S044`): choosing any priorities leaves the agent view unchanged.
+
+[S044 R29] «MUST NOT appear in CLI output, JSON schemas, or unified search» -/
 theorem agent_view_independent_of_priority (items : List InboxItem)
     (choose : InboxItem → Priority) :
     (items.map fun item => { item with priority := choose item }).map agentItem =
@@ -237,7 +259,10 @@ def inbox (levels : List Priority) (items : List InboxItem) : List InboxItem :=
   (items.filter (inboxShows levels)).mergeSort fun a b => decide (inboxRank a ≤ inboxRank b)
 
 /-- `THM072` (`S044`): the page loses and duplicates no shown Todo, keeps the blocks in order (so
-low priority follows the other new Todos), and never filters out a Todo that is not new. -/
+low priority follows the other new Todos), and never filters out a Todo that is not new.
+
+[S044 R29] «SHALL group Low Todos after the other `new` Todos without any setting»
+[S044 R29] «MUST NOT be reordered among themselves or hidden by the priority filter» -/
 theorem inbox_order_and_filter_sound (levels : List Priority) (items : List InboxItem) :
     (inbox levels items).Perm (items.filter (inboxShows levels)) ∧
     (inbox levels items).Pairwise (fun a b => inboxRank a ≤ inboxRank b) ∧
@@ -265,7 +290,12 @@ def inboxSection (levels : List Priority) (items : List InboxItem) (state : Stat
   ((inbox levels items).filter fun item => decide (item.state = state)).take shown
 
 /-- `THM110` (`S044`): loading more of a section keeps the rows already shown as its beginning, adds
-at most 45, never mixes states, and reaches every shown Todo of that state. -/
+at most 45, never mixes states, and reaches every shown Todo of that state.
+
+[S044 R30] «SHALL append up to 45 further rows of that state without a click, a repeated row or a
+change of the scroll position»
+
+Not modelled: the scroll position and the retry after a failed load. -/
 theorem inbox_section_loading_sound (levels : List Priority) (items : List InboxItem)
     (state : State) (shown : Nat) :
     (inboxSection levels items state (shown + 45)).take shown = inboxSection levels items state shown ∧

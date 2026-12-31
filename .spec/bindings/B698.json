@@ -1,0 +1,18 @@
+{
+  "ast_hash": "a441351f18e96540e0aa8467b6355a0936be345d20f815fe8cbbe3f63db2954d",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B698",
+  "kind": "values",
+  "language": "python",
+  "line_end": 168,
+  "line_start": 24,
+  "path": "src/groundcontrol/services/embedding_server.py",
+  "qualified_name": "groundcontrol.services.embedding_server:values",
+  "signature_hash": "caaa4b653531975ef83155b60359bbd8b903fe85b225097d68ba2ab622db7f6a",
+  "source_hash": "e6805fc43eeb6b93b76f22bb39dd1efe591e991df189c98d8f1e5089686a6a0e",
+  "spec_id": "S073",
+  "status": "resolved",
+  "updated_at": "2026-12-31T08:35:15.379279Z"
+}

@@ -1,0 +1,18 @@
+{
+  "ast_hash": "bf0eec3aa8d770c8ddf36bbe41e4ed83051429c0c0def9fda7f5b18712dec1df",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B608",
+  "kind": "values",
+  "language": "python",
+  "line_end": 12,
+  "line_start": 10,
+  "path": "src/groundcontrol/cli/commands/todo.py",
+  "qualified_name": "groundcontrol.cli.commands.todo:values",
+  "signature_hash": "e53c04fe7518150fdb51b1c880e851b0630c0c6645750723b9337ce04e7a1021",
+  "source_hash": "734f7365470f69fe41b49ae00fd3c7072fb07b5424ded98060916122feede7cb",
+  "spec_id": "S044",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:20:18.945516Z"
+}

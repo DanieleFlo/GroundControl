@@ -1,0 +1,18 @@
+{
+  "ast_hash": "1976cc3bbd5bb0ef676dc5de7fd196ff7f577ff402fa06e28b25015b05dc9874",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B782",
+  "kind": "class",
+  "language": "python",
+  "line_end": 63,
+  "line_start": 15,
+  "path": "src/groundcontrol/services/lean_artifacts.py",
+  "qualified_name": "groundcontrol.services.lean_artifacts.LeanArtifacts",
+  "signature_hash": "81371ba6a27b1dff6ee49cc9a7fb4a1ef4a8295342d72652443d4a1600a451d8",
+  "source_hash": "124d48ed3a3d773e3c9a186b31a149315f9124d3d5f72e4712b78150104304bc",
+  "spec_id": "S077",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:43:13.243073Z"
+}

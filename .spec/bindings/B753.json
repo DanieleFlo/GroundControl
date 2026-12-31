@@ -1,0 +1,18 @@
+{
+  "ast_hash": "830988c10a260c6a4296c0e04d006c452bd412dfbe0161ce84922fb24e773f9c",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B753",
+  "kind": "class",
+  "language": "python",
+  "line_end": 41,
+  "line_start": 36,
+  "path": "src/groundcontrol/services/behavior.py",
+  "qualified_name": "groundcontrol.services.behavior.FileResult",
+  "signature_hash": "ab54318369f9020e8da790ab0032ec9d81af167fded2766e6272484cb357041a",
+  "source_hash": "3c80e3b670857592e025d7ec99ada6c04444a407312cfa497e528cf2a6644b72",
+  "spec_id": "S076",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:05:29.678318Z"
+}

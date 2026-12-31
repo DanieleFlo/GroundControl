@@ -1,0 +1,18 @@
+{
+  "ast_hash": "e0a92f8830e51baec09c264ae19ca4e4fd40df421f33b2a9205f583d011cfb60",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B617",
+  "kind": "values",
+  "language": "python",
+  "line_end": 24,
+  "line_start": 5,
+  "path": "src/groundcontrol/config/locales/conflicts.py",
+  "qualified_name": "groundcontrol.config.locales.conflicts:values",
+  "signature_hash": "7c45f4c3e6736742b4bb4a104e80fefd44baf39600f76090ffe6a12325004e19",
+  "source_hash": "a92892025cf05ee03e78e392c0e39b2e28ce8a8023cfd03c45864a0d2c3d7b39",
+  "spec_id": "S005",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:20:18.983417Z"
+}

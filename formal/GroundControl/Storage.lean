@@ -49,7 +49,12 @@ def RepoSurfaces.isEnglishOnly (s : RepoSurfaces) : Bool :=
   s.specs == .english
 
 /-- `THM001` (`S001`): English-only compliance holds iff every software and specification
-    surface is English; any single non-English surface invalidates compliance. -/
+    surface is English; any single non-English surface invalidates compliance.
+
+[S001 REQ-01] «All source code, identifiers, comments, and docstrings SHALL be written strictly in
+English»
+[S001 REQ-02] «All CLI output, dashboard UI labels, notifications, error messages, tests, and
+specifications MUST be written strictly in English» -/
 theorem english_only_requires_all_surfaces (s : RepoSurfaces) :
     s.isEnglishOnly = true ↔
       s.sourceCode = .english ∧
@@ -86,7 +91,9 @@ def allowedCall : Layer → Layer → Bool
     1. No presentation adapter may ever call `repository` directly;
     2. The ONLY legal direct callee of any presentation adapter is `serviceEngine`;
     3. Every legal 2-hop path from any presentation adapter to `repository` MUST pass
-       through `serviceEngine`. -/
+       through `serviceEngine`.
+
+[S015 REQ-02] «MUST NOT access `engine.repo.*` directly (Law of Demeter)» -/
 theorem adapters_mutate_only_via_service_layer :
     (∀ a : Layer, isPresentationAdapter a = true → allowedCall a .repository = false) ∧
     (∀ a tgt : Layer, isPresentationAdapter a = true →
@@ -120,7 +127,10 @@ def canonicalTuple (r : CanonicalRecord) : String × String × Nat × String :=
 
 /-- `THM017` (`S017`): Canonical IR projection is both deterministic AND semantically lossless:
     two records produce equal canonical projections if and only if they have identical
-    `(id, kind, revision, semanticBody)` regardless of timestamps. -/
+    `(id, kind, revision, semanticBody)` regardless of timestamps.
+
+[S017 REQ-02] «MUST produce identical output for semantically equal payloads regardless of key
+insertion order or volatile audit timestamps» -/
 theorem canonical_serialization_deterministic (a b : CanonicalRecord) :
     canonicalTuple a = canonicalTuple b ↔ a.sameSemanticContent b := by
   unfold canonicalTuple CanonicalRecord.sameSemanticContent
@@ -144,7 +154,10 @@ structure CompositeEntityKey where
 
 /-- `THM018` (`S018`): Rewriting `created_at`/`updated_at` timestamps across an arbitrary-size
     repository NEVER alters the canonical snapshot input, and composite primary keys prevent
-    cross-namespace ID collisions for every possible identifier `id`. -/
+    cross-namespace ID collisions for every possible identifier `id`.
+
+[S018 REQ-01] «exclude volatile timestamps from `compute_snapshot()`»
+[S018 REQ-02] «so nodes, tasks, instructions, workflows, and wiki documents never collide» -/
 theorem snapshot_ignores_transient_timestamps
     (records : List CanonicalRecord) (ts1 ts2 id : String) :
     repositorySnapshotInput (rewriteTimestamps ts1 ts2 records) =
@@ -188,7 +201,12 @@ theorem applySpecUpdates_exact (n : Nat) (s : SpecRevisionState) :
 
 /-- `THM019` (`S019`): Any non-empty sequence of `n > 0` specification mutations strictly
     increments `revision` by `n`, appends `n` immutable history entries, and preserves
-    deterministic rendering across any two states with identical canonical projections. -/
+    deterministic rendering across any two states with identical canonical projections.
+
+[S019 REQ-01] «SHALL increment `revision` by 1 and append the prior snapshot to immutable
+`history`»
+[S019 REQ-03] «MUST render deterministic Markdown, safe HTML, Mermaid, and Graphviz DOT views
+purely from authoritative IR state» -/
 theorem renderer_deterministic_and_history_monotonic
     (n : Nat) (hn : n > 0) (s : SpecRevisionState)
     (a b : CanonicalRecord) (hsame : a.sameSemanticContent b)
@@ -243,7 +261,9 @@ theorem nat_repr_all_decimal (m : Nat) :
 
 /-- `THM024` (`S024`): For ANY two natural numbers `n` and `m`, workflow task IDs (`TSK-<n>`)
     and test node IDs (`T<m>`) are strictly disjoint (`"TSK-" ++ toString n ≠ "T" ++ toString m`),
-    eliminating namespace collisions across the entire identifier space. -/
+    eliminating namespace collisions across the entire identifier space.
+
+[S024 REQ-01] «strictly disjoint from test node IDs» -/
 theorem task_prefix_disjoint_from_test_prefix (n m : Nat) :
     ("TSK-" ++ toString n) ≠ ("T" ++ toString m) := by
   intro hEq
@@ -288,7 +308,11 @@ def SpecSchemaCheck.passes (c : SpecSchemaCheck) : Bool :=
     1. Every `draft` specification is allowed to be saved incomplete (`isDraft = true -> passes = true`);
     2. An `active` specification passes schema validation if and only if it declares a non-empty
        `intent`, at least one RFC 2119 / EARS requirement, at least one complete Given/When/Then
-       scenario, and valid kind-specific contract/invariant/constraint fields. -/
+       scenario, and valid kind-specific contract/invariant/constraint fields.
+
+[S027 REQ-01] «at least one normative requirement containing an RFC 2119 keyword (SHALL, MUST,
+SHOULD, or MAY), and at least one Given/When/Then scenario»
+[S027 REQ-04] «MAY persist an incomplete payload» -/
 theorem spec_schema_enforces_sdd_structure (c : SpecSchemaCheck) :
     (c.isDraft = true → c.passes = true) ∧
     (c.isDraft = false →
@@ -310,6 +334,7 @@ theorem spec_schema_enforces_sdd_structure (c : SpecSchemaCheck) :
 /-- Unchanged evidence never triggers a binding write. -/
 def needsBindingWrite (before after : String) : Bool := before != after
 
+/-- [S036 R01] «SHALL avoid unchanged binding writes in inspect» -/
 theorem unchanged_binding_skips_write (record : String) :
     needsBindingWrite record record = false := by simp [needsBindingWrite]
 
@@ -319,6 +344,7 @@ def portableBytes : List Nat -> List Nat
   | byte :: tail => byte :: portableBytes tail
   | [] => []
 
+/-- [S037 R01] «SHALL normalize line endings for bound text and Lean files when hashing» -/
 theorem checkout_newline_invariant (tail : List Nat) :
     portableBytes (13 :: 10 :: tail) = portableBytes (10 :: tail) := by
   simp [portableBytes]
@@ -327,6 +353,9 @@ theorem checkout_newline_invariant (tail : List Nat) :
 def mayReplaceClauses (changed justified approved : Bool) :=
   !changed || (justified && approved)
 
+/-- [S038 R01] «Require an explicit rationale for unmatched clauses»
+
+Not modelled: how a removed clause is recognized. -/
 theorem changed_clauses_need_consent (j a : Bool) :
     mayReplaceClauses true j a = true <-> j = true /\ a = true := by
   cases j <;> cases a <;> decide

@@ -1,0 +1,18 @@
+{
+  "ast_hash": "b64b2c70eaad8b85cca2b6823e638a212ac084ad84b850235f56c8b366c1a89a",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B812",
+  "kind": "function",
+  "language": "python",
+  "line_end": 79,
+  "line_start": 71,
+  "path": "src/groundcontrol/services/lean_source.py",
+  "qualified_name": "groundcontrol.services.lean_source.forbidden_axiom",
+  "signature_hash": "45eb88f8baa54439ecea04767a978894c51d16dd4805d4963426f9a04ed027c0",
+  "source_hash": "1ad2a918f7b91ff3eef378b4254d082c59a124627ce6cb8f18ac65b524093f32",
+  "spec_id": "S068",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:54:06.971181Z"
+}

@@ -1,0 +1,18 @@
+{
+  "ast_hash": "5c9fead4ccbae6efd2dd4c27b53db8aceb22f3ebca31eca9227dff5aac22b58f",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B667",
+  "kind": "values",
+  "language": "python",
+  "line_end": 18,
+  "line_start": 14,
+  "path": "src/groundcontrol/dashboard/pages/overview_todos.py",
+  "qualified_name": "groundcontrol.dashboard.pages.overview_todos:values",
+  "signature_hash": "b4e6df4a64918965369a11c9f99d7c6b4231d3031188ca95e60468fa90d720c2",
+  "source_hash": "d653ba20971f2d9687103da84398a926ad0b3301bd4ad7065222609eb1b1986c",
+  "spec_id": "S044",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:20:19.186303Z"
+}

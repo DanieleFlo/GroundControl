@@ -79,7 +79,11 @@ def nextApprovalStatus (cat : ApprovalCategory) (status : ApprovalStatus)
     1. Protected specifications never apply directly without an approved fresh ticket;
     2. Revision drift (`expectedRev ≠ currentRev`) always yields `rejected_revision_conflict`;
     3. Executing a fresh pending approval transitions it to `.approved`, making any second
-       replay attempt fail with `rejected_not_pending`. -/
+       replay attempt fail with `rejected_not_pending`.
+
+[S005 REQ-01] «SHALL create a pending `ApprovalRequest` and emit a notification instead of
+mutating immediately»
+[S005 REQ-03] «SHALL mark the proposal stale and reject execution with `REVISION_CONFLICT`» -/
 theorem protected_spec_mutation_gated (p : PolicyMode) (hp : isProtected p = true)
     (cat : ApprovalCategory) (expRev curRev : Nat) (hdrift : expRev ≠ curRev) :
     evaluateSpecMutation p false = .pending_approval ∧
@@ -91,7 +95,9 @@ theorem protected_spec_mutation_gated (p : PolicyMode) (hp : isProtected p = tru
 
 /-- `THM006` (`S006`): All HITL approval categories share the exact same freshness gate
     (category-invariant behavior) and execute if and only if the ticket is `.pending` and
-    its expected revision matches the live entity revision. -/
+    its expected revision matches the live entity revision.
+
+[S006 REQ-01] «SHALL share the identical pending-only and revision-freshness gate» -/
 theorem all_hitl_categories_share_freshness_gate (cat cat2 : ApprovalCategory)
     (status : ApprovalStatus) (expRev curRev : Nat) :
     executeApproval cat status expRev curRev = executeApproval cat2 status expRev curRev ∧
@@ -130,7 +136,11 @@ def evaluateWorkflowTransition (inp : WorkflowTransitionInput) : TransitionOutco
     2. An unverified workspace cannot cross a `require_verified_run` gate;
     3. A `human_gate` stage never advances without pausing for human approval;
     4. Exact advancement biconditional: `.advanced` occurs iff the task is `.active`,
-       verification is satisfied whenever required, and no human gate is pending. -/
+       verification is satisfied whenever required, and no human gate is pending.
+
+[S013 REQ-01] «SHALL raise `ValueError` so human gates cannot be bypassed»
+[S013 REQ-02] «SHALL reject advancement unless the latest `spec run` passed on the exact current
+snapshot» -/
 theorem workflow_gates_non_bypassable (inp : WorkflowTransitionInput) :
     (inp.taskState = .blocked_on_approval →
       evaluateWorkflowTransition inp = .rejected_already_blocked) ∧
@@ -196,7 +206,13 @@ def applySuggestionDecision (c : SpecCoverageCounters) :
        `notification_drawer` (never silently dropped);
     2. Approving a suggestion with `implement` strictly increases ungrounded specs by 1
        (immediately surfacing as `< 100%` grounding in `spec coverage` / `spec audit`);
-    3. `defer` and `dismiss` leave spec coverage counters untouched. -/
+    3. `defer` and `dismiss` leave spec coverage counters untouched.
+
+[S022 REQ-01] «SHALL emit a persistent `NotificationEvent(kind='agent_suggestion')`»
+[S022 REQ-03] «SHALL automatically materialize a new active leaf `SpecNode` with 0 bindings»
+[S022 REQ-04] «create no specification»
+
+Not modelled: the option `backlog`, which the model still calls `defer`. -/
 theorem suggestion_always_reaches_frontend
     (requestApproval : Bool) (c : SpecCoverageCounters) (hvalid : c.groundedSpecs ≤ c.totalSpecs) :
     (deliverSuggestion requestApproval = .approval_queue ∨
@@ -214,6 +230,7 @@ theorem suggestion_always_reaches_frontend
 def canResume (pending recorded gatePassed : Bool) :=
   (!pending || recorded) && gatePassed
 
+/-- [S034 R01] «before resuming implementation» -/
 theorem requirement_checkpoint_preserves_gate (p r g : Bool) :
     canResume p r g = true → g = true ∧ (p = true → r = true) := by
   cases p <;> cases r <;> cases g <;> decide
@@ -222,6 +239,7 @@ theorem requirement_checkpoint_preserves_gate (p r g : Bool) :
 def canAdvanceTask (proposed activated gatePassed : Bool) :=
   (!proposed || activated) && gatePassed
 
+/-- [S035 R01] «SHALL add a proposed state and explicit activation» -/
 theorem proposal_requires_activation_and_gate (p a g : Bool) :
     canAdvanceTask p a g = true ↔ (p = true → a = true) ∧ g = true := by
   cases p <;> cases a <;> cases g <;> decide
@@ -233,6 +251,8 @@ def validBrowserRed (feature compileRed targetTestAuthoring frontendOnly nonempt
     (exitCode : Int) : Bool :=
   feature && compileRed && targetTestAuthoring && frontendOnly && nonempty && (exitCode != 0)
 
+/-- [S047 R01] «SHALL let feature tasks record a failing browser scenario as compile-red evidence for
+frontend-only changes» -/
 theorem browser_red_evidence_requires_failed_frontend_scenario
     (feature compileRed targetTestAuthoring frontendOnly nonempty : Bool) (exitCode : Int) :
     validBrowserRed feature compileRed targetTestAuthoring frontendOnly nonempty exitCode = true ↔
@@ -248,7 +268,9 @@ def readyToCommit (pytestPassed : Bool) (browserScripts : List Bool) : Bool :=
   pytestPassed && browserScripts.all id
 
 /-- `S062`: a commit is ready exactly when pytest and every browser script pass, so one
-    failing script blocks it whatever the pytest result is. -/
+    failing script blocks it whatever the pytest result is.
+
+[S062 R02] «SHALL instruct the agent to run every tests/live_*.py browser script before a commit» -/
 theorem commit_requires_every_browser_script (pytestPassed : Bool) (browserScripts : List Bool) :
     (readyToCommit pytestPassed browserScripts = true ↔
       pytestPassed = true ∧ ∀ passed ∈ browserScripts, passed = true) ∧
@@ -273,7 +295,9 @@ def reviewItems {α : Type} [DecidableEq α] (pick : α → List α → Option �
     | none => (some o, none) :: reviewItems pick old new
 
 /-- `THM092` (`S005`): the review shows every old entry once, in order, and every new entry once,
-    so no difference can be missing from the page and none can be invented, whatever `pick` does. -/
+    so no difference can be missing from the page and none can be invented, whatever `pick` does.
+
+[S005 REQ-07] «Every differing field MUST appear in that list» -/
 theorem review_shows_every_entry_once {α : Type} [DecidableEq α] (pick : α → List α → Option α)
     (old new : List α) :
     (reviewItems pick old new).filterMap Prod.fst = old ∧
@@ -310,7 +334,11 @@ def deletionAsks (verified : Option Nat) (n : DeletedNode) : Bool :=
     1. A gated deletion is unasked only for a node that an agent created after the last verified
        run, that is not protected and has no children;
     2. Before the first verified run every gated deletion asks;
-    3. A deletion that needed no approval still needs none. -/
+    3. A deletion that needed no approval still needs none.
+
+[S074 R01] «let the author delete a node that was created after the last verified run without an
+approval»
+[S074 R02] «SHALL still wait for the user» -/
 theorem only_new_unprotecting_nodes_are_deleted_unasked (verified : Option Nat) (n : DeletedNode) :
     (n.gated = true → deletionAsks verified n = false →
       (∃ time, verified = some time ∧ time < n.created) ∧
@@ -366,7 +394,10 @@ def mayActivate (text : Nat) (neighbors : List SpecText) (review : Option Review
        answers every neighbor, at the neighbor's present text, with a harmless verdict;
     2. Without a review, a specification with neighbors stays inactive;
     3. A review of another text activates nothing while there are neighbors;
-    4. A specification without neighbors needs no review. -/
+    4. A specification without neighbors needs no review.
+
+[S075 REQ-05] «A missing neighbor, an unknown verdict or an empty note MUST be refused»
+[S075 REQ-06] «MUST NOT activate anything» -/
 theorem no_activation_without_current_review (text : Nat) (neighbors : List SpecText)
     (review : Option Review) :
     (mayActivate text neighbors review = true → neighbors = [] ∨
@@ -415,7 +446,11 @@ def unanswered (neighbors : List SpecText) (r : Review) : List SpecText :=
        answer at their present text;
     2. After a change of the text it asks about every neighbor;
     3. Every answer that it keeps was given for the present text, about a present neighbor;
-    4. The kept answers alone activate a text only if they were all given for it. -/
+    4. The kept answers alone activate a text only if they were all given for it.
+
+[S078 REQ-01] «keep the verdicts about unchanged neighbors, name the changed neighbors, return their
+present full text and ask only about them»
+[S078 REQ-03] «An earlier verdict about another text MUST NOT count as an answer» -/
 theorem repeated_review_asks_only_what_changed (text : Nat) (neighbors : List SpecText)
     (r : Review) :
     (r.specText = text → ∀ n, n ∈ unanswered neighbors (repeated text neighbors r) ↔

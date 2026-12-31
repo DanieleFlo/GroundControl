@@ -1,0 +1,18 @@
+{
+  "ast_hash": "6b58ca3e703b51e4959f39e11105657eb9b7f9a9b3f73f8c161d7a9ac99508cb",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B757",
+  "kind": "method",
+  "language": "python",
+  "line_end": 221,
+  "line_start": 190,
+  "path": "src/groundcontrol/services/behavior.py",
+  "qualified_name": "groundcontrol.services.behavior.BehaviorService.diagnostics",
+  "signature_hash": "dde47bab11d2fa8d49b60e7a2ddfd32595a4c6c98d25b3e89c71dcaf9bbec1b1",
+  "source_hash": "256b9f13907de5d25518884f560ec9601577425e6d34f9c68feb3036ec42eb40",
+  "spec_id": "S076",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:18:39.717513Z"
+}

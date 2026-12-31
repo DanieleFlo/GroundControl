@@ -1,0 +1,18 @@
+{
+  "ast_hash": "ad8a315d995558011fc80cd5629fed793be40eac8f29268d8d1c9fd953be78b3",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B637",
+  "kind": "value",
+  "language": "python",
+  "line_end": 7,
+  "line_start": 7,
+  "path": "src/groundcontrol/config/project/embedding.py",
+  "qualified_name": "groundcontrol.config.project.embedding.LOCAL_DIMENSIONS",
+  "signature_hash": "db8b9e5402b9efa4360777088fc5caf1a50daa1c1fd3e29a5511f5e7c86a5526",
+  "source_hash": "ef317be42e09fb6f9d0db3d0d80887dc1e9c42ead1d1bce687c06cac74137f03",
+  "spec_id": "S073",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:20:19.026201Z"
+}

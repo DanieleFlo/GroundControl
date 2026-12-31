@@ -1,0 +1,18 @@
+{
+  "ast_hash": "48260608fee93217d4f580bd023aa707bb08c738217051fe7c4c530f4d437bf7",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B636",
+  "kind": "value",
+  "language": "python",
+  "line_end": 6,
+  "line_start": 6,
+  "path": "src/groundcontrol/config/project/embedding.py",
+  "qualified_name": "groundcontrol.config.project.embedding.LOCAL_WEIGHTS_BYTES",
+  "signature_hash": "664f72e419bd3c01a82205205e9eb3ab6366efb7b5ff3b057f12555fea9cb7a4",
+  "source_hash": "703268ce78f5777443a795922c1a79c3a091bb5829273a0fcc38ec18472e9373",
+  "spec_id": "S073",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:20:19.024490Z"
+}

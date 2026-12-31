@@ -26,6 +26,7 @@ from groundcontrol.ir.models import (
     PolicyMode,
 )
 from groundcontrol.ir.spec_schema import parse_cli_requirement, parse_cli_scenario
+from groundcontrol.services.config_files import place_of
 from groundcontrol.services.neighbors import Candidate
 
 node_app = typer.Typer(help="Create, inspect, update, and delete specification nodes.")
@@ -174,7 +175,7 @@ def node_create(
             parent_id=parent or body.get("parent"),
             strict_schema=True,
             linked_ids=[*refines, *constrains, *applies_to, *formalizes, *depends_on, *used_by],
-            paths=[path for path, _ in parsed_binds],
+            paths=[place_of(path, symbol) for path, symbol in parsed_binds],
         )
         new_id = result["node"]["id"]
         extra_edges: list[dict[str, object]] = []
@@ -217,7 +218,10 @@ def _candidate(body: object) -> Candidate:
         title=str(body.get("title") or ""),
         payload=body["payload"],
         linked_ids=frozenset(str(target) for target in linked if target),
-        paths=frozenset(str(ref).split(":", 1)[0] for ref in body.get("bind") or []),
+        paths=frozenset(
+            place_of(path, symbol or path)
+            for path, _, symbol in (str(ref).partition(":") for ref in body.get("bind") or [])
+        ),
     )
 
 
@@ -453,9 +457,7 @@ def bindings_get(
         "verified_lock": lock_entry.model_dump(mode="json") if lock_entry else None,
     }
     if preview:
-        data["source_preview"] = eng.bindings.read_source_preview(
-            binding.path, binding.line_start, binding.line_end
-        )
+        data["source_preview"] = eng.bindings.read_binding_preview(binding)
     emit_ok(ctx, "bindings.get", data)
 
 
@@ -508,6 +510,24 @@ def formal_get(ctx: typer.Context, artifact_id: str) -> None:
     emit_ok(ctx, "formal.get", detail)
 
 
+@formal_app.command("neighbors")
+def formal_neighbors(
+    ctx: typer.Context,
+    node_id: str | None = typer.Argument(None, help="A specification or a theorem."),
+    file: Path | None = typer.Option(None, "--file", help="JSON file of a specification that is not saved."),
+    limit: int | None = typer.Option(None, "--limit", min=1, help="Most declarations to return."),
+) -> None:
+    """Return the Lean code to read before writing a proof, with the reason of each choice."""
+    if (node_id is None) == (file is None):
+        fail_command(ctx, "formal.neighbors", "Give a node ID or --file, not both.")
+    try:
+        target = node_id or _candidate(read_json_input(file))
+        result = get_runtime(ctx).engine().find_lean_neighbors(target, limit=limit)
+    except ValueError as exc:
+        fail_command(ctx, "formal.neighbors", str(exc))
+    emit_ok(ctx, "formal.neighbors", result)
+
+
 @formal_app.command("create")
 def formal_create(
     ctx: typer.Context,
@@ -520,7 +540,7 @@ def formal_create(
     lean_theorem: str = typer.Option(
         "",
         "--lean-theorem",
-        help="Fully qualified or short Lean 4 theorem declaration name (validated against --path).",
+        help="Full name of the Lean 4 theorem, such as `Shop.Cart.total_nonneg`.",
     ),
     parent: str | None = typer.Option(None, "--parent", help="Optional parent node ID."),
     formalizes: list[str] = typer.Option([], "--formalizes", help="Spec IDs formalized by this artifact."),

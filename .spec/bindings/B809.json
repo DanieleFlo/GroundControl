@@ -1,0 +1,18 @@
+{
+  "ast_hash": "dbdab4d5f44948896baf02e3ef9d909d61fba02bab505c3b33abfc8a441b866a",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B809",
+  "kind": "values",
+  "language": "python",
+  "line_end": 10,
+  "line_start": 10,
+  "path": "src/groundcontrol/retrieval/ranking.py",
+  "qualified_name": "groundcontrol.retrieval.ranking:values",
+  "signature_hash": "5e8ac15383400861b017a11acdf1d583ec52d5ec402e5d3ad3c9672575b2186f",
+  "source_hash": "af2785b982cbc6ef3482bbafa8acc86fdfdcca42c4de75cfbff46c8a964d476a",
+  "spec_id": "S009",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:43:27.370628Z"
+}

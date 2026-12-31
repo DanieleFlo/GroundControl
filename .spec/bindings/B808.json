@@ -1,0 +1,18 @@
+{
+  "ast_hash": "19c5e5881f7e57c59d15c29e9a447bfeeca450d8880dca2684e628bddbde873b",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B808",
+  "kind": "function",
+  "language": "python",
+  "line_end": 32,
+  "line_start": 26,
+  "path": "src/groundcontrol/retrieval/ranking.py",
+  "qualified_name": "groundcontrol.retrieval.ranking.join_rankings",
+  "signature_hash": "6a83eb2fbad7ad61e2a07b9db398941cc80e4de2b3ae7aff3736411910be1df9",
+  "source_hash": "5be1a1b3f49150fa46fd665d9b9cf7ba33a0be064da9e320aa989da430874eea",
+  "spec_id": "S009",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:43:27.263584Z"
+}

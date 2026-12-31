@@ -38,6 +38,8 @@ theorem reached_iff (limit : Option Nat) (amount : Nat) :
     reached limit amount = true ↔ ∃ bound, limit = some bound ∧ bound ≤ amount := by
   cases limit <;> simp [reached]
 
+/-- [S061 R02] «WHILE at least one configured limit is reached since the last reset of a reminder and
+the reminder is not postponed, the reminder SHALL be due» -/
 theorem due_iff_limit_reached_and_not_postponed (r : Reminder) (now total : Nat) :
     due r now total = true ↔
       ((∃ s, r.everySeconds = some s ∧ s ≤ now - r.resetAt) ∨
@@ -54,6 +56,7 @@ theorem reached_mono {limit : Option Nat} {a b : Nat} (hab : a ≤ b)
   obtain ⟨bound, hl, hb⟩ := h
   exact ⟨bound, hl, Nat.le_trans hb hab⟩
 
+/-- [S061 R02] «Elapsed time and points SHALL count from its own last reset» -/
 theorem due_is_monotone (r : Reminder) {now later total more : Nat}
     (ht : now ≤ later) (hp : total ≤ more) (h : due r now total = true) :
     due r later more = true := by
@@ -71,6 +74,8 @@ def reset (r : Reminder) (now total : Nat) : Reminder :=
 def resetByKey (key now total : Nat) (reminders : List Reminder) : List Reminder :=
   reminders.map fun r => if r.key = key then reset r now total else r
 
+/-- [S061 R03] «SHALL restart its time and points from zero and clear its postponement without
+changing other reminders» -/
 theorem reset_zeroes_only_its_target (key now total : Nat) (reminders : List Reminder)
     (r : Reminder) (hr : r ∈ resetByKey key now total reminders) :
     (r.key = key → now - r.resetAt = 0 ∧ total - r.resetTotal = 0 ∧ r.postponedUntil = none) ∧
@@ -81,20 +86,15 @@ theorem reset_zeroes_only_its_target (key now total : Nat) (reminders : List Rem
   · simp [h, reset]
   · simp [h, hold]
 
-/-- Local reminder data is stored next to the authoritative repository state. -/
-structure Workspace where
-  authoritativeDigest : Nat
-  reminders : List Reminder
-  deriving Repr
+/-- Reminders are local data. -/
+def changeReminders (w : Workspace (List Reminder)) (change : List Reminder → List Reminder) :
+    Workspace (List Reminder) :=
+  { w with localData := change w.localData }
 
-def snapshot (w : Workspace) : Nat := w.authoritativeDigest
-
-def changeReminders (w : Workspace) (change : List Reminder → List Reminder) : Workspace :=
-  { w with reminders := change w.reminders }
-
-theorem reminders_leave_snapshot_unchanged (w : Workspace)
+/-- [S061 R10] «Changing them MUST NOT change the semantic snapshot» -/
+theorem reminders_leave_snapshot_unchanged (w : Workspace (List Reminder))
     (change : List Reminder → List Reminder) :
-    snapshot (changeReminders w change) = snapshot w := by
+    (changeReminders w change).snapshot = w.snapshot := by
   rfl
 
 end GroundControl.Audits

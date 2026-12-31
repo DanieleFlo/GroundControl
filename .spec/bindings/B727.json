@@ -1,0 +1,18 @@
+{
+  "ast_hash": "fae366d56cb3605d6582dbc9879ed246dbb25aada06c8cadc2f8bd8c702a9376",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B727",
+  "kind": "values",
+  "language": "python",
+  "line_end": 10,
+  "line_start": 9,
+  "path": "src/groundcontrol/services/wiki_layout.py",
+  "qualified_name": "groundcontrol.services.wiki_layout:values",
+  "signature_hash": "aa06cfb3d020d7c64cc297b724e6a040c821935b0b8ac9c0c72906efb5d39a4a",
+  "source_hash": "6e4a2ac54d79fdeca84e19bbd254d3aa212a1b5b80b6ba257a9cb0958ef93cc5",
+  "spec_id": "S011",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:20:19.765683Z"
+}

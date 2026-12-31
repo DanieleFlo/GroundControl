@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-30T19:41:43.281048Z",
+  "id": "E517",
+  "origin": "declared",
+  "reason": "S003 resolves the effective policy. Removal of a binding follows the policy it returns.",
+  "revision": 1,
+  "source": "S029",
+  "target": "S003",
+  "type": "depends_on"
+}

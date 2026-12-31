@@ -1,0 +1,18 @@
+{
+  "ast_hash": "fb1ffa8c2fe0553e450e45020e60debbea778465ed30330277ca9b2ddda0f0c5",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B615",
+  "kind": "value",
+  "language": "python",
+  "line_end": 120,
+  "line_start": 114,
+  "path": "src/groundcontrol/config/conventions.py",
+  "qualified_name": "groundcontrol.config.conventions.NOTIFICATION_TYPES",
+  "signature_hash": "9cf0e571b0a03c795f40205b0ff4cfb226d347bc2b6275aac89e23a35caa8cda",
+  "source_hash": "d2f70e0813474d1f6659bea27f1ac9c39b14a98bb5ad8a8789813e5366b1201d",
+  "spec_id": "S065",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:20:18.979596Z"
+}

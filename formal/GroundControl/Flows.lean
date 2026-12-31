@@ -98,7 +98,11 @@ mutual
             simpa [hcd] using ihr
 end
 
-/-- THM059: Determinism & Well-Formedness of cluster leaf extraction. -/
+/-- THM059: Determinism & Well-Formedness of cluster leaf extraction.
+
+[S054 REQ-02] «SHALL deterministically group base-level flow nodes»
+
+Not modelled: the clustering. The theorem only says that the leaves are a function of the tree. -/
 theorem cluster_tree_deterministic_well_formed (t : ClusterTree) (hw : isWellFormed t = true) :
     collectLeaves t = collectLeaves t ∧
     (∀ (t' : ClusterTree), t = t' → collectLeaves t = collectLeaves t' ∧ isWellFormed t' = true) := by
@@ -107,7 +111,10 @@ theorem cluster_tree_deterministic_well_formed (t : ClusterTree) (hw : isWellFor
   subst heq
   exact ⟨rfl, hw⟩
 
-/-- THM060: Bottom-up sync propagation is sound and complete; clean baseline is always inSync. -/
+/-- THM060: Bottom-up sync propagation is sound and complete; clean baseline is always inSync.
+
+[S054 REQ-03] «propagating out-of-sync state upward to containing nodes, clusters, and the flow
+border» -/
 theorem out_of_sync_iff_descendant_drift (t : ClusterTree) :
     (treeSync t = .outOfSync ↔ hasAnyDrift t = true) ∧
     (hasAnyDrift t = false → treeSync t = .inSync) := by
@@ -155,7 +162,10 @@ def evaluatePropose (actor : FlowActor) (readOnly : Bool) : ProposeOutcome :=
     | .human => .pendingApproval
     | .agent => .pendingApproval
 
-/-- THM061: Agent deletes and proposals require HITL approval; human deletes directly when writable. -/
+/-- THM061: Agent deletes and proposals require HITL approval; human deletes directly when writable.
+
+[S054 REQ-05] «WHEN a human deletes a flow from the writable dashboard, the system SHALL delete it
+directly» -/
 theorem flow_governance_asymmetric_delete (actor : FlowActor) (readOnly : Bool) :
     (evaluateDelete .agent false = .pendingApproval) ∧
     (evaluateDelete .human false = .deleted) ∧
@@ -167,30 +177,25 @@ theorem flow_governance_asymmetric_delete (actor : FlowActor) (readOnly : Bool) 
   subst hr
   rfl
 
-/-- Abstract repository state separating authoritative snapshot inputs from flows & UI prefs. -/
-structure FlowWorkspace where
-  authoritativeDigest : Nat
+/-- The flows and preferences of a project, which are local data. -/
+structure FlowData where
   flowsCount : Nat
   favoriteCount : Nat
   promptHash : Nat
   deriving DecidableEq, Repr
 
-/-- Compute the verification snapshot digest (depends strictly on authoritative specs/code). -/
-def computeFlowSnapshot (w : FlowWorkspace) : Nat :=
-  w.authoritativeDigest
-
 /-- Mutating flows, favorites, or prompt templates touches only non-snapshot fields. -/
-def mutateFlows (w : FlowWorkspace) (newFlowsCount newFavoriteCount newPromptHash : Nat) :
-    FlowWorkspace :=
-  { w with
-    flowsCount := newFlowsCount
-    favoriteCount := newFavoriteCount
-    promptHash := newPromptHash }
+def mutateFlows (w : Workspace FlowData) (newFlowsCount newFavoriteCount newPromptHash : Nat) :
+    Workspace FlowData :=
+  { w with localData := ⟨newFlowsCount, newFavoriteCount, newPromptHash⟩ }
 
-/-- THM062: Project Flows, favorites, and prompt templates never invalidate the workspace snapshot. -/
+/-- THM062: Project Flows, favorites, and prompt templates never invalidate the workspace snapshot.
+
+[S054 REQ-01] «SHALL NOT alter `compute_snapshot()`»
+[S054 REQ-08] «without mutating `compute_snapshot()`» -/
 theorem flow_and_preferences_snapshot_invariant
-    (w : FlowWorkspace) (f p t : Nat) :
-    computeFlowSnapshot (mutateFlows w f p t) = computeFlowSnapshot w := by
+    (w : Workspace FlowData) (f p t : Nat) :
+    (mutateFlows w f p t).snapshot = w.snapshot := by
   rfl
 
 /-- Side of a version comparison on which a flow element exists. -/
@@ -226,7 +231,10 @@ def beforeView (entries : List ComparisonEntry) : List FlowElement :=
 def nowView (entries : List ComparisonEntry) : List FlowElement :=
   (entries.filter (fun c => c.presence != .before)).map (·.element)
 
-/-- THM065: The Before and Now views recover exactly the two compared versions. -/
+/-- THM065: The Before and Now views recover exactly the two compared versions.
+
+[S054 REQ-04] «SHALL order them chronologically (lower version is before, higher version is now)
+and render one comparison graph» -/
 theorem comparison_recovers_both_versions (earlier later : List FlowElement) :
     (∀ e, e ∈ beforeView (compareVersions earlier later) ↔ e ∈ earlier) ∧
     (∀ e, e ∈ nowView (compareVersions earlier later) ↔ e ∈ later) := by
@@ -265,7 +273,10 @@ def favoriteStrip (isFavorite : Nat → Bool) (flows : List Nat) : List Nat :=
 def flowTable (isFavorite : Nat → Bool) (flows : List Nat) : List Nat :=
   flows.filter (fun f => !isFavorite f)
 
-/-- THM066: Every flow is listed in exactly one of the favorites strip and the table. -/
+/-- THM066: Every flow is listed in exactly one of the favorites strip and the table.
+
+[S054 REQ-06] «non-favorite flows»
+[S054 REQ-06] «containing every favorite» -/
 theorem favorites_split_disjoint_complete (isFavorite : Nat → Bool) (flows : List Nat) (f : Nat) :
     (f ∈ flows ↔ f ∈ favoriteStrip isFavorite flows ∨ f ∈ flowTable isFavorite flows) ∧
     ¬ (f ∈ favoriteStrip isFavorite flows ∧ f ∈ flowTable isFavorite flows) := by
@@ -286,7 +297,9 @@ def growFlowTable (batch : Nat) (loaded ordered : List Nat) : List Nat :=
     keptFlow batch loaded ordered f || decide (f ∈ nextFlows batch loaded ordered))
 
 /-- THM070: Growing the table keeps the priority order, never duplicates a flow, keeps every
-loaded flow that still exists, and adds at most one batch of new flows. -/
+loaded flow that still exists, and adds at most one batch of new flows.
+
+[S054 REQ-07] «loaded in batches while scrolling and ordered by priority» -/
 theorem flow_table_growth_sound (batch : Nat) (loaded ordered : List Nat) :
     (growFlowTable batch loaded ordered).Sublist ordered ∧
     (ordered.Nodup → (growFlowTable batch loaded ordered).Nodup) ∧

@@ -204,6 +204,12 @@ _VERIFICATION = (
                 SettingKind.extensions, weaker="Files of a removed type can stay without a specification.",
                 note="Separate types with a comma.",
             ),
+            ProjectSetting(
+                "require_behavior_coverage", "Everything that changes behavior",
+                "Values, settings files and templates also need a specification, and unknown files an answer.",
+                SettingKind.switch, _REQUIRED,
+                weaker="A changed limit or setting can stay without a specification and go unnoticed.",
+            ),
         ),
     ),
 )

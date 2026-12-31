@@ -1,0 +1,18 @@
+{
+  "ast_hash": "668df64bcf9d9038906ca66ff12ae36abffbcf0569984a1744d8daf127e7790a",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B632",
+  "kind": "value",
+  "language": "python",
+  "line_end": 20,
+  "line_start": 20,
+  "path": "src/groundcontrol/config/project/defaults.py",
+  "qualified_name": "groundcontrol.config.project.defaults.TEST_RUNNER",
+  "signature_hash": "4c50a092f22306b6b63305dacb5b7cd231839433fd2b9ce2ca12e51ffc72a695",
+  "source_hash": "f30dfa06e35b024e659ac99e96b4af73900f866454b5405e2b3d4e4976af757b",
+  "spec_id": "S002",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:20:19.017095Z"
+}

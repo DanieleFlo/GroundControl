@@ -1,0 +1,18 @@
+{
+  "ast_hash": "5ae8ebfb7534f6b305ee998ff48ed46818ad823eaea1d9e1f3d607bdf8bc558b",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B607",
+  "kind": "values",
+  "language": "python",
+  "line_end": 36,
+  "line_start": 32,
+  "path": "src/groundcontrol/cli/commands/specs.py",
+  "qualified_name": "groundcontrol.cli.commands.specs:values",
+  "signature_hash": "8ac19793004486447cdceaeca8a11a7a3b8710dd0fbb9077b6e6db2c201acdcd",
+  "source_hash": "1c1ed5f47c525c34e4e94b95cc4bf4a40db0c537ae2269f89ba656d46ed027bb",
+  "spec_id": "S008",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:20:18.935529Z"
+}

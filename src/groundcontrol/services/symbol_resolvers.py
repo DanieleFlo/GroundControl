@@ -60,7 +60,7 @@ _FUNC_NAME_RE = re.compile(r"([A-Za-z_~][\w:]*)\s*$")
 _ACCESS_LABEL_RE = re.compile(r"(?:public|private|protected)\s*:\s*")
 
 
-def _sha256_prefixed(text: str, *, prefix: str) -> str:
+def sha256_prefixed(text: str, *, prefix: str) -> str:
     return hashlib.sha256(f"{prefix}\0{text}".encode()).hexdigest()
 
 
@@ -329,9 +329,9 @@ class CFamilySymbolResolver:
         normalized_body = " ".join(_mask_c_source(snippet, mask_strings=False).split())
         normalized_sig = " ".join(str(symbol.get("signature", "")).split())
         return (
-            _sha256_prefixed(snippet, prefix="source-v1"),
-            _sha256_prefixed(normalized_body, prefix="c-ast-v1"),
-            _sha256_prefixed(normalized_sig, prefix="c-sig-v1"),
+            sha256_prefixed(snippet, prefix="source-v1"),
+            sha256_prefixed(normalized_body, prefix="c-ast-v1"),
+            sha256_prefixed(normalized_sig, prefix="c-sig-v1"),
         )
 
 
@@ -359,9 +359,9 @@ class WebAssetSymbolResolver:
     def fingerprint(self, snippet: str, symbol: dict[str, Any]) -> tuple[str, str, str]:
         normalized = "\n".join(line.strip() for line in snippet.splitlines() if line.strip())
         return (
-            _sha256_prefixed(snippet, prefix="source-v1"),
-            _sha256_prefixed(normalized, prefix="web-ast-v1"),
-            _sha256_prefixed(str(symbol.get("signature", "")), prefix="web-sig-v1"),
+            sha256_prefixed(snippet, prefix="source-v1"),
+            sha256_prefixed(normalized, prefix="web-ast-v1"),
+            sha256_prefixed(str(symbol.get("signature", "")), prefix="web-sig-v1"),
         )
 
 

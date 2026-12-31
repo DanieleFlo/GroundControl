@@ -1,0 +1,18 @@
+{
+  "ast_hash": "872ef29adad278014bda42b8729b4580a44de426efe0429b426f7d99ba9ef1ab",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B646",
+  "kind": "values",
+  "language": "python",
+  "line_end": 39,
+  "line_start": 3,
+  "path": "src/groundcontrol/config/ui/preferences.py",
+  "qualified_name": "groundcontrol.config.ui.preferences:values",
+  "signature_hash": "929d0ae7888e6eccbc03d798605a701022d9646f48910f2068101a2bc59914ac",
+  "source_hash": "0424e141ff1ed4117b4dce6aee7286d3b931da6cbe8957a71df898c39adcddae",
+  "spec_id": "S021",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:20:19.042631Z"
+}

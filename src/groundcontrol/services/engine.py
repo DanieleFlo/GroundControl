@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import importlib.util
-import re
 import shutil
 import sys
 from collections.abc import Iterable
@@ -55,6 +54,7 @@ from groundcontrol.retrieval.semantic import EmbeddingProvider, RAGService
 from groundcontrol.services.activity import ActivityService
 from groundcontrol.services.approvals import CONFLICT, ApprovalService
 from groundcontrol.services.audits import AuditReminderService
+from groundcontrol.services.behavior import BehaviorService
 from groundcontrol.services.binding import BindingService
 from groundcontrol.services.compiler import SpecCompiler
 from groundcontrol.services.complexity import complexity_report, set_complexity_limit
@@ -63,6 +63,9 @@ from groundcontrol.services.flows import ProjectFlowService
 from groundcontrol.services.formal_artifacts import FormalArtifactService
 from groundcontrol.services.graph import GraphService
 from groundcontrol.services.instructions import InstructionService
+from groundcontrol.services.lean_checks import LeanVerifier
+from groundcontrol.services.lean_neighbors import LeanNeighborService
+from groundcontrol.services.lean_project import LeanProject
 from groundcontrol.services.neighbors import Candidate, NeighborService
 from groundcontrol.services.preferences import prompt_problem
 from groundcontrol.services.project_init import ProjectInitializer
@@ -102,18 +105,24 @@ class GroundControlEngine:
     ) -> None:
         self.project_root = Path(project_root or Path.cwd()).resolve()
         self.repo = SpecRepository(self.project_root)
-        self.graph = GraphService(self.repo)
+        self.lean_project = LeanProject(self.repo)
+        self.lean = LeanVerifier(self.repo, self.lean_project)
+        self.graph = GraphService(self.repo, lean_links=self.lean.links)
         self.bindings = BindingService(self.repo)
         self.approvals = ApprovalService(self.repo)
         self.exclusions = ExclusionService(self.repo, self.approvals)
+        self.behavior = BehaviorService(self.repo, self.bindings, self.exclusions)
         self.rag = RAGService(self.repo, provider=embedding_provider, wait_for_model=wait_for_model)
         self.neighbors = NeighborService(self.repo, self.rag)
+        self.lean_neighbors = LeanNeighborService(self.repo, self.lean_project, self.neighbors, self.rag)
         self.reviews = ReviewService(self.repo, self.neighbors)
         self.specs = SpecificationService(
             self.repo, self.graph, self.bindings, self.approvals, self.reviews
         )
         self.review_decisions = ReviewDecisionService(self.repo, self.reviews, self.specs, self.approvals)
-        self.formal_artifacts = FormalArtifactService(self.repo, self.specs, self.graph)
+        self.formal_artifacts = FormalArtifactService(
+            self.repo, self.specs, self.graph, self.lean, self.lean_neighbors
+        )
         self.instructions = InstructionService(self.repo, self.approvals)
         self.workflows = WorkflowService(self.repo, self.approvals)
         self.skills = SkillService(self.project_root)
@@ -133,9 +142,11 @@ class GroundControlEngine:
             self.graph,
             self.bindings,
             self.approvals,
+            lean=self.lean,
             tracked_specs_provider=self.todos.tracked_spec_ids,
             run_listener=self.audits.after_run,
             review_diagnostics=self.reviews.diagnostics,
+            behavior_diagnostics=self.behavior.diagnostics,
         )
         self.flows = ProjectFlowService(self.repo, self.graph, self.bindings, self.approvals)
         self._wire_approval_handlers()
@@ -581,6 +592,7 @@ class GroundControlEngine:
         self.todos.update_vectors()
         self.wiki_queries.update_vectors()
         self.neighbors.update_vectors()
+        self.lean_neighbors.update_vectors()
 
     def index_status(self) -> dict[str, Any]:
         return {
@@ -710,6 +722,7 @@ class GroundControlEngine:
                 "inspect": "spec inspect",
                 "formal_list": "spec formal list",
                 "formal_get": "spec formal get",
+                "formal_neighbors": "spec formal neighbors <ID>",
                 "context": "spec context",
                 "query": "spec query",
                 "search": "spec search",
@@ -847,13 +860,16 @@ class GroundControlEngine:
     def get_node_detail(self, node_id: str) -> dict[str, Any] | None:
         return self.specs.get_node_detail(node_id)
 
+    def _node(self, node_id: str) -> SpecNode:
+        node = self.specs.get_node(node_id)
+        if node is None:
+            raise ValueError(f"Specification '{node_id}' not found.")
+        return node
+
     def find_neighbors(self, target: str | Candidate, *, limit: int | None = None) -> dict[str, Any]:
         """Return the full text of the specifications close to a saved or a proposed one (S075)."""
         if isinstance(target, str):
-            node = self.specs.get_node(target)
-            if node is None:
-                raise ValueError(f"Specification '{target}' not found.")
-            target = self.neighbors.candidate(node)
+            target = self.neighbors.candidate(self._node(target))
         return self.neighbors.describe(self.neighbors.find(target, limit=limit))
 
     def update_node(
@@ -1104,6 +1120,8 @@ class GroundControlEngine:
                 )
 
         estimated = max(1, len(str(required)) // 4)
+        lean_code = self.lean_neighbors.for_context(target_ids, room=(max_tokens - estimated) * 4)
+        estimated += len(str(lean_code)) // 4
         runs = self.list_runs()
         latest_diags = (
             [d.model_dump(mode="json") for d in runs[0].diagnostics[:5]] if runs else []
@@ -1112,6 +1130,7 @@ class GroundControlEngine:
             "stage": stage,
             "snapshot": self.repo.compute_snapshot(),
             "required": required,
+            "lean_code": lean_code,
             "latest_diagnostics": latest_diags,
             "budget": {"limit": max_tokens, "estimated_tokens": estimated},
             "truncated": estimated > max_tokens,
@@ -1290,6 +1309,7 @@ class GroundControlEngine:
     def _coverage_report(self, st: dict[str, Any]) -> dict[str, Any]:
         cfg = self.get_config()
         code_cov = self.bindings.coverage_summary()
+        behavior = self.behavior.summary()
         nodes = self.list_nodes()
         edges = self.list_edges()
 
@@ -1320,12 +1340,14 @@ class GroundControlEngine:
             and code_cov["missing_bindings"] == 0
             and not spec_g["ungrounded_specs"]
             and not formal_g["ungrounded_formal"]
+            and not (behavior["required"] and (behavior["missing"] or behavior["undecided"]))
         )
         return {
             "snapshot": st["current_snapshot"],
             "is_verified": st["is_verified"],
             "overall_ok": overall_ok,
             "code": code_cov,
+            "behavior": behavior,
             "spec_grounding": spec_g,
             "formal": {
                 "lean_configured": self.repo.has_lakefile(),
@@ -1355,10 +1377,10 @@ class GroundControlEngine:
                 ),
             }
             for sym in cov["uncovered_symbols"]
-        ]
+        ] + self.behavior.summary()["missing_links"]
 
     def bind_module(self, spec_id: str, rel_path: str) -> list[BindingRecord]:
-        """Bulk-bind all uncovered public Python symbols in `rel_path` to `spec_id` (APR-003)."""
+        """Bulk-bind the uncovered public Python symbols and the values in `rel_path` to `spec_id` (APR-003)."""
         if self.get_node(spec_id) is None:
             raise ValueError(f"Specification '{spec_id}' not found.")
         target = self.repo.resolve_project_path(rel_path)
@@ -1375,7 +1397,7 @@ class GroundControlEngine:
         inline_info = parse_inline_directives(norm_rel, source)
         rules = self.exclusions.list_rules()
         for sym in self.bindings.discover_file_symbols(norm_rel):
-            if sym["name"].startswith("_") or sym["kind"] not in ("function", "class"):
+            if sym["name"].startswith("_") or sym["kind"] not in ("function", "class", "values"):
                 continue
             if (
                 self.exclusions.match_symbol_exclusion(
@@ -1487,66 +1509,17 @@ class GroundControlEngine:
 
         return self.execute_binding_remove(binding_id)
 
-    def create_formal_artifact(
-        self,
-        *,
-        kind: str,
-        title: str,
-        node_id: str | None = None,
-        path: str = "",
-        module: str = "",
-        statement: str = "",
-        lean_theorem: str = "",
-        parent_id: str | None = None,
-        formalizes: list[str] | None = None,
-        depends_on: list[str] | None = None,
-        used_by: list[str] | None = None,
-        status: NodeStatus = NodeStatus.active,
-    ) -> dict[str, Any]:
-        """Create a Lean 4 formal_model or theorem with optional `--lean-theorem` declaration validation (S029)."""
-        if kind not in ("formal_model", "theorem"):
-            raise ValueError(f"Invalid formal kind '{kind}'. Expected formal_model|theorem.")
-        clean_thm = lean_theorem.strip()
-        if clean_thm:
-            short_name = clean_thm.rsplit(".", 1)[-1].strip()
-            if path.strip():
-                target = self.repo.resolve_project_path(path.strip())
-                if target is None or not target.is_file():
-                    raise ValueError(
-                        f"Lean file '{path}' not found while validating --lean-theorem '{clean_thm}'."
-                    )
-                content = target.read_text(encoding="utf-8")
-                if not re.search(rf"\btheorem\s+{re.escape(short_name)}\b", content):
-                    raise ValueError(
-                        f"Lean theorem '{short_name}' not found in '{path}'."
-                    )
+    def create_formal_artifact(self, **fields: Any) -> dict[str, Any]:
+        """Create a Lean model or theorem (S029). See `FormalArtifactService.create` for the fields."""
+        return self.formal_artifacts.create(**fields)
 
-        payload: dict[str, Any] = {
-            "path": path,
-            "module": module,
-            "statement": statement,
-        }
-        if clean_thm:
-            payload["lean_theorem"] = clean_thm
+    def find_lean_neighbors(self, target: str | Candidate, *, limit: int | None = None) -> dict[str, Any]:
+        """Return the Lean code to read before writing some about a specification or a theorem (S077)."""
+        found = self._node(target) if isinstance(target, str) else target
+        return self.lean_neighbors.describe(self.lean_neighbors.find(found, limit=limit))
 
-        res = self.create_node(
-            kind=NodeKind(kind),
-            title=title,
-            node_id=node_id,
-            status=status,
-            parent_id=parent_id,
-            payload=payload,
-            linked_ids=[*(formalizes or []), *(depends_on or []), *(used_by or [])],
-        )
-        fid = res["node"]["id"]
-        for sid in formalizes or []:
-            self.add_edge(source=fid, target=sid, edge_type=EdgeType.formalizes)
-        for dep in depends_on or []:
-            self.add_edge(source=fid, target=dep, edge_type=EdgeType.depends_on)
-        for consumer in used_by or []:
-            self.add_edge(source=consumer, target=fid, edge_type=EdgeType.depends_on)
-        res["grounding"] = self.graph.node_grounding(fid)
-        return res
+    def impact(self, entity_id: str, *, depth: int = 3) -> dict[str, Any]:
+        return self.formal_artifacts.impact(entity_id, depth=depth)
 
     def tree(
         self,

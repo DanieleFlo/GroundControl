@@ -1,0 +1,18 @@
+{
+  "ast_hash": "7e815626f953244857ca0e72235d7975bd41632b96ddd9d4012dcfc5b024dde6",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B760",
+  "kind": "function",
+  "language": "python",
+  "line_end": 40,
+  "line_start": 37,
+  "path": "src/groundcontrol/services/config_files.py",
+  "qualified_name": "groundcontrol.services.config_files.share_place",
+  "signature_hash": "7d36a932c8599113b913efecab36a712789c0c4ec3926c3e63987d91dc4c165f",
+  "source_hash": "b0bf473ec4142ce0635c22e6e3510b6adaa769e16bf4f4d66bec6ffa4ffa43cc",
+  "spec_id": "S076",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:05:29.702288Z"
+}

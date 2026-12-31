@@ -1,0 +1,18 @@
+{
+  "ast_hash": "99732722b674a6459c0ed01b96cdc0d709894a55584d66dd6c2c0550c9dc02c8",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B813",
+  "kind": "class",
+  "language": "python",
+  "line_end": 111,
+  "line_start": 104,
+  "path": "src/groundcontrol/services/lean_source.py",
+  "qualified_name": "groundcontrol.services.lean_source.Quotation",
+  "signature_hash": "7f1695183d91b2247283727f837eb494fd5438ba755c0cb86ddcd95c46658a8a",
+  "source_hash": "feb7da81a5a8ccb1beebdc4745be5a7b26002c9e406742c7a4868edf5d7dba1d",
+  "spec_id": "S077",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:54:06.973649Z"
+}

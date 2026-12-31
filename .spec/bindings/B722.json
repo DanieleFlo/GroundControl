@@ -1,0 +1,18 @@
+{
+  "ast_hash": "646a59685abb5a769b6a24f3d5fc009beb71b820215db94babbfd6e4f288f21f",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B722",
+  "kind": "values",
+  "language": "python",
+  "line_end": 13,
+  "line_start": 12,
+  "path": "src/groundcontrol/services/todo_preview.py",
+  "qualified_name": "groundcontrol.services.todo_preview:values",
+  "signature_hash": "48de4a9fad0fca5c599a02da31f7d35775cdf3ca7cc8aaeb40ccc17e4d093359",
+  "source_hash": "dbac6a154eddb150d9a136a93ca5360733bfff480957a112da0d67d762e02efd",
+  "spec_id": "S044",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:20:19.699954Z"
+}

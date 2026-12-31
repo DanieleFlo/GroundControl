@@ -1,0 +1,18 @@
+{
+  "ast_hash": "ff3adb68207ac18627e9d4f32ac8f6d92d560eeba0113f011035b8e42594f2c1",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B806",
+  "kind": "function",
+  "language": "python",
+  "line_end": 45,
+  "line_start": 30,
+  "path": "src/groundcontrol/services/processes.py",
+  "qualified_name": "groundcontrol.services.processes.run_captured",
+  "signature_hash": "c3665c516225412d01ffddce41bf05f79084f0bb2cd96391b3e7f2372f2a63b1",
+  "source_hash": "83eebd833eea0a7609509d0b7f4f3a0af5ae1246074cb7e6234d83eca2e3479b",
+  "spec_id": "S002",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:43:25.359153Z"
+}

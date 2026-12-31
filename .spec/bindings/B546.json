@@ -6,13 +6,13 @@
   "id": "B546",
   "kind": "class",
   "language": "python",
-  "line_end": 498,
-  "line_start": 473,
+  "line_end": 500,
+  "line_start": 475,
   "path": "src/groundcontrol/ir/models.py",
   "qualified_name": "NeighborReview",
   "signature_hash": "a84dd575d1b3df448b32ffe14232a59490c9013479be2ec28359d610802acdf9",
   "source_hash": "5d51567af58ce09122c85bb91046fe60889860037e16011af5f387c55c0bb235",
   "spec_id": "S075",
   "status": "resolved",
-  "updated_at": "2026-12-30T21:32:20.984586Z"
+  "updated_at": "2026-12-30T22:23:23.025719Z"
 }

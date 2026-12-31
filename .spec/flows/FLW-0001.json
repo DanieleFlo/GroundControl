@@ -1,12 +1,12 @@
 {
   "created_at": "2026-12-28T16:55:33.896524Z",
-  "current_version": 10,
+  "current_version": 11,
   "description": "spec run tests the application, checks specifications, bindings and Lean proofs, then evaluates conformance. Only a stable, passing run updates spec.lock and counts changes for audit reminders.",
   "id": "FLW-0001",
-  "revision": 10,
+  "revision": 11,
   "schema_version": 1,
   "title": "Unified Verification Pipeline (spec run)",
-  "updated_at": "2026-12-30T10:08:58.556957Z",
+  "updated_at": "2026-12-30T19:57:12.100633Z",
   "versions": [
     {
       "actor": "agent",
@@ -6289,6 +6289,831 @@
         "DOM001"
       ],
       "version": 10
+    },
+    {
+      "actor": "agent",
+      "baseline": {
+        "known_scope_spec_ids": [
+          "DEC001",
+          "DEC002",
+          "DOM004",
+          "FM001",
+          "FM002",
+          "FM003",
+          "FM004",
+          "FM005",
+          "FM006",
+          "FM007",
+          "FM008",
+          "FM009",
+          "FM010",
+          "FM011",
+          "FM014",
+          "S001",
+          "S002",
+          "S003",
+          "S004",
+          "S005",
+          "S006",
+          "S008",
+          "S009",
+          "S011",
+          "S014",
+          "S015",
+          "S016",
+          "S017",
+          "S018",
+          "S019",
+          "S020",
+          "S023",
+          "S024",
+          "S026",
+          "S027",
+          "S029",
+          "S030",
+          "S031",
+          "S033",
+          "S034",
+          "S035",
+          "S036",
+          "S037",
+          "S038",
+          "S040",
+          "S041",
+          "S042",
+          "S043",
+          "S044",
+          "S045",
+          "S046",
+          "S047",
+          "S048",
+          "S049",
+          "S050",
+          "S052",
+          "S053",
+          "S055",
+          "S056",
+          "S057",
+          "S058",
+          "S059",
+          "S060",
+          "S061",
+          "S062",
+          "S065",
+          "S066",
+          "S067",
+          "S068",
+          "S069",
+          "S070",
+          "S071",
+          "S073",
+          "S074",
+          "S075",
+          "S076",
+          "S077",
+          "THM001",
+          "THM002",
+          "THM003",
+          "THM004",
+          "THM005",
+          "THM006",
+          "THM007",
+          "THM008",
+          "THM009",
+          "THM010",
+          "THM011",
+          "THM012",
+          "THM013",
+          "THM014",
+          "THM015",
+          "THM016",
+          "THM017",
+          "THM018",
+          "THM019",
+          "THM020",
+          "THM021",
+          "THM022",
+          "THM023",
+          "THM024",
+          "THM025",
+          "THM026",
+          "THM027",
+          "THM028",
+          "THM029",
+          "THM030",
+          "THM031",
+          "THM032",
+          "THM033",
+          "THM034",
+          "THM035",
+          "THM036",
+          "THM037",
+          "THM038",
+          "THM040",
+          "THM041",
+          "THM042",
+          "THM043",
+          "THM044",
+          "THM045",
+          "THM046",
+          "THM047",
+          "THM048",
+          "THM049",
+          "THM050",
+          "THM051",
+          "THM052",
+          "THM053",
+          "THM054",
+          "THM055",
+          "THM056",
+          "THM057",
+          "THM058",
+          "THM059",
+          "THM060",
+          "THM061",
+          "THM062",
+          "THM063",
+          "THM064",
+          "THM065",
+          "THM066",
+          "THM067",
+          "THM068",
+          "THM069",
+          "THM070",
+          "THM071",
+          "THM072",
+          "THM073",
+          "THM074",
+          "THM075",
+          "THM076",
+          "THM077",
+          "THM078",
+          "THM079",
+          "THM080",
+          "THM081",
+          "THM082",
+          "THM083",
+          "THM084",
+          "THM085",
+          "THM095",
+          "THM096"
+        ],
+        "snapshot": "33fc4444b66e",
+        "spec_fingerprints": {
+          "S002": {
+            "bindings_hash": "9061f79047dbb8bf",
+            "content_hash": "969b9ae180966c04",
+            "edge_hash": "725bb215a22d7892",
+            "revision": 4,
+            "spec_id": "S002",
+            "status": "active"
+          },
+          "S003": {
+            "bindings_hash": "450658b438eb7ace",
+            "content_hash": "7d7d274236a21fa6",
+            "edge_hash": "530501c89422ce97",
+            "revision": 4,
+            "spec_id": "S003",
+            "status": "active"
+          },
+          "S004": {
+            "bindings_hash": "7735c03690d3bf8b",
+            "content_hash": "a6c30cfcae3dc071",
+            "edge_hash": "0690a9681549c44a",
+            "revision": 5,
+            "spec_id": "S004",
+            "status": "active"
+          },
+          "S005": {
+            "bindings_hash": "08a5671d9cf543af",
+            "content_hash": "9d67937d5d75ad31",
+            "edge_hash": "290f5b900c83a946",
+            "revision": 6,
+            "spec_id": "S005",
+            "status": "active"
+          },
+          "S008": {
+            "bindings_hash": "41348d5458b3ff38",
+            "content_hash": "6e8e6ae931368a0d",
+            "edge_hash": "3d34b2ecc4bf7183",
+            "revision": 6,
+            "spec_id": "S008",
+            "status": "active"
+          },
+          "S014": {
+            "bindings_hash": "9dbbb40c443c71a1",
+            "content_hash": "b49840d7c30b1ef2",
+            "edge_hash": "2d9a30c175064cf6",
+            "revision": 4,
+            "spec_id": "S014",
+            "status": "active"
+          },
+          "S016": {
+            "bindings_hash": "51258bfb889b68f0",
+            "content_hash": "df8300cf90528116",
+            "edge_hash": "93edb90d1dfb90e9",
+            "revision": 3,
+            "spec_id": "S016",
+            "status": "active"
+          },
+          "S017": {
+            "bindings_hash": "45bcbc711268aabe",
+            "content_hash": "6bbd9cbf5801585d",
+            "edge_hash": "57de86aa783c6a80",
+            "revision": 2,
+            "spec_id": "S017",
+            "status": "active"
+          },
+          "S018": {
+            "bindings_hash": "f567fecfdda15f41",
+            "content_hash": "b635bc439d734f9b",
+            "edge_hash": "cdaaa095c88fc37b",
+            "revision": 5,
+            "spec_id": "S018",
+            "status": "active"
+          },
+          "S020": {
+            "bindings_hash": "2b30522ef0673d73",
+            "content_hash": "f1901a68c145a97f",
+            "edge_hash": "f024985c542b8bce",
+            "revision": 5,
+            "spec_id": "S020",
+            "status": "active"
+          },
+          "S023": {
+            "bindings_hash": "33212e070f30311e",
+            "content_hash": "0be5e87033d9cf63",
+            "edge_hash": "f714a227cf42af0b",
+            "revision": 5,
+            "spec_id": "S023",
+            "status": "active"
+          },
+          "S026": {
+            "bindings_hash": "b7596821e2c8d0ca",
+            "content_hash": "56227dcfa7b1a3a5",
+            "edge_hash": "f31b66ad20dbb1f5",
+            "revision": 3,
+            "spec_id": "S026",
+            "status": "active"
+          },
+          "S027": {
+            "bindings_hash": "176fca3c0b3a96a9",
+            "content_hash": "12ca1460c9004ad7",
+            "edge_hash": "181b4ccce0c18dcb",
+            "revision": 2,
+            "spec_id": "S027",
+            "status": "active"
+          },
+          "S030": {
+            "bindings_hash": "55aee9d8b1e6006d",
+            "content_hash": "e37190fa59701ca8",
+            "edge_hash": "dc441a4766df066f",
+            "revision": 1,
+            "spec_id": "S030",
+            "status": "active"
+          },
+          "S031": {
+            "bindings_hash": "9c67c0891bd35991",
+            "content_hash": "faad64e37871b0b7",
+            "edge_hash": "ae100f972e15af63",
+            "revision": 1,
+            "spec_id": "S031",
+            "status": "active"
+          },
+          "S037": {
+            "bindings_hash": "bb4a29ae80d68462",
+            "content_hash": "7bf9e02a94c79a96",
+            "edge_hash": "3655e582efa7643a",
+            "revision": 1,
+            "spec_id": "S037",
+            "status": "active"
+          },
+          "S041": {
+            "bindings_hash": "50090ed619b49b08",
+            "content_hash": "7b82e4ed4b83cdac",
+            "edge_hash": "e4f024892e42ea9a",
+            "revision": 1,
+            "spec_id": "S041",
+            "status": "active"
+          },
+          "S043": {
+            "bindings_hash": "690c27db8158cc8f",
+            "content_hash": "a5de48c9455a5adc",
+            "edge_hash": "edcffbbd2c790df1",
+            "revision": 2,
+            "spec_id": "S043",
+            "status": "active"
+          },
+          "S044": {
+            "bindings_hash": "ac06512f32d710d4",
+            "content_hash": "0049f54b6b69dabd",
+            "edge_hash": "a29f15672b33bb5e",
+            "revision": 23,
+            "spec_id": "S044",
+            "status": "active"
+          },
+          "S055": {
+            "bindings_hash": "ed188bb89fe22a62",
+            "content_hash": "a36a1fe7a0818628",
+            "edge_hash": "98743de7d4658647",
+            "revision": 1,
+            "spec_id": "S055",
+            "status": "active"
+          },
+          "S056": {
+            "bindings_hash": "aca194e6a060ea77",
+            "content_hash": "cce9aa5b5d3fe88a",
+            "edge_hash": "6910330f6f94a1c7",
+            "revision": 1,
+            "spec_id": "S056",
+            "status": "active"
+          },
+          "S057": {
+            "bindings_hash": "211c3ec0a6eb5de8",
+            "content_hash": "d5a1b3158672b199",
+            "edge_hash": "d0e6f3702865f6d6",
+            "revision": 1,
+            "spec_id": "S057",
+            "status": "active"
+          },
+          "S061": {
+            "bindings_hash": "ae837ae0590ba30c",
+            "content_hash": "c29566321d94e9c4",
+            "edge_hash": "2f5daaeeca1acb62",
+            "revision": 2,
+            "spec_id": "S061",
+            "status": "active"
+          },
+          "S065": {
+            "bindings_hash": "c7c3e417cf92ae2f",
+            "content_hash": "893f5888420a2995",
+            "edge_hash": "d2483d9b720c2443",
+            "revision": 2,
+            "spec_id": "S065",
+            "status": "active"
+          },
+          "S067": {
+            "bindings_hash": "6ba2243dbbcc87bb",
+            "content_hash": "08fb7d1c687aff25",
+            "edge_hash": "96dd60622f0d8a14",
+            "revision": 1,
+            "spec_id": "S067",
+            "status": "active"
+          },
+          "S068": {
+            "bindings_hash": "3f3a461bbc714410",
+            "content_hash": "4dbf85b84f75098e",
+            "edge_hash": "f5ac98f47ca8fdbb",
+            "revision": 2,
+            "spec_id": "S068",
+            "status": "active"
+          },
+          "S070": {
+            "bindings_hash": "69cc5b75b90aed02",
+            "content_hash": "5ad81b3138f38eba",
+            "edge_hash": "8855ea24106e6bc5",
+            "revision": 1,
+            "spec_id": "S070",
+            "status": "active"
+          },
+          "S076": {
+            "bindings_hash": "a985b990036ff53e",
+            "content_hash": "6dba7d0a894af8ed",
+            "edge_hash": "b00f1c8cc0b93d1a",
+            "revision": 1,
+            "spec_id": "S076",
+            "status": "active"
+          },
+          "S077": {
+            "bindings_hash": "6f4093f89979ed79",
+            "content_hash": "b597c9dddc63e676",
+            "edge_hash": "2169307fcbed1642",
+            "revision": 1,
+            "spec_id": "S077",
+            "status": "active"
+          }
+        },
+        "tracked_roots": [
+          "DOM001"
+        ],
+        "tracked_scopes": [
+          "groundcontrol.approvals",
+          "groundcontrol.audits",
+          "groundcontrol.behavior",
+          "groundcontrol.binding",
+          "groundcontrol.bindings",
+          "groundcontrol.cli",
+          "groundcontrol.cli.coverage",
+          "groundcontrol.compiler",
+          "groundcontrol.dashboard.complexity",
+          "groundcontrol.dx",
+          "groundcontrol.exclusions",
+          "groundcontrol.formal",
+          "groundcontrol.graph",
+          "groundcontrol.graph.grounding",
+          "groundcontrol.ir",
+          "groundcontrol.ir.spec_schema",
+          "groundcontrol.outcomes",
+          "groundcontrol.quality",
+          "groundcontrol.storage",
+          "groundcontrol.testing",
+          "groundcontrol.todos"
+        ]
+      },
+      "created_at": "2026-12-30T19:57:12.100633Z",
+      "edges": [
+        {
+          "id": "e1",
+          "kind": "flow",
+          "label": "start",
+          "source": "start",
+          "target": "snap"
+        },
+        {
+          "id": "e2",
+          "kind": "flow",
+          "label": "",
+          "source": "snap",
+          "target": "pytest"
+        },
+        {
+          "id": "e3",
+          "kind": "flow",
+          "label": "",
+          "source": "pytest",
+          "target": "struct"
+        },
+        {
+          "id": "e4",
+          "kind": "flow",
+          "label": "",
+          "source": "struct",
+          "target": "bind"
+        },
+        {
+          "id": "e5",
+          "kind": "flow",
+          "label": "",
+          "source": "bind",
+          "target": "complexity"
+        },
+        {
+          "id": "e6",
+          "kind": "flow",
+          "label": "yes",
+          "source": "lean_gate",
+          "target": "lean_build"
+        },
+        {
+          "id": "e7",
+          "kind": "flow",
+          "label": "skip",
+          "source": "lean_gate",
+          "target": "conf"
+        },
+        {
+          "id": "e8",
+          "kind": "flow",
+          "label": "failed or unconfigured",
+          "source": "lean_build",
+          "target": "conf"
+        },
+        {
+          "id": "e9",
+          "kind": "flow",
+          "label": "",
+          "source": "stable",
+          "target": "decision"
+        },
+        {
+          "id": "e10",
+          "kind": "flow",
+          "label": "pass",
+          "source": "decision",
+          "target": "lock"
+        },
+        {
+          "id": "e11",
+          "kind": "error",
+          "label": "fail",
+          "source": "decision",
+          "target": "fail"
+        },
+        {
+          "id": "e12",
+          "kind": "flow",
+          "label": "",
+          "source": "lock",
+          "target": "record"
+        },
+        {
+          "id": "e13",
+          "kind": "error",
+          "label": "",
+          "source": "fail",
+          "target": "record"
+        },
+        {
+          "id": "e14",
+          "kind": "flow",
+          "label": "",
+          "source": "trace",
+          "target": "lean_gate"
+        },
+        {
+          "id": "e15",
+          "kind": "flow",
+          "label": "",
+          "source": "conf",
+          "target": "stable"
+        },
+        {
+          "id": "e16",
+          "kind": "flow",
+          "label": "",
+          "source": "notify",
+          "target": "done"
+        },
+        {
+          "id": "e_complexity_trace",
+          "kind": "flow",
+          "label": "",
+          "source": "complexity",
+          "target": "trace"
+        },
+        {
+          "id": "e_build_scan",
+          "kind": "flow",
+          "label": "passed",
+          "source": "lean_build",
+          "target": "scan"
+        },
+        {
+          "id": "e_scan_conf",
+          "kind": "flow",
+          "label": "",
+          "source": "lean_links",
+          "target": "conf"
+        },
+        {
+          "id": "e_record_count",
+          "kind": "flow",
+          "label": "",
+          "source": "record",
+          "target": "count"
+        },
+        {
+          "id": "e_count_notify",
+          "kind": "flow",
+          "label": "",
+          "source": "count",
+          "target": "notify"
+        },
+        {
+          "id": "e_scan_links",
+          "kind": "flow",
+          "label": "",
+          "source": "scan",
+          "target": "lean_links"
+        }
+      ],
+      "nodes": [
+        {
+          "description": "CLI or engine triggers unified verification.",
+          "id": "start",
+          "kind": "start",
+          "label": "Invoke spec run",
+          "spec_ids": [
+            "S002",
+            "S008",
+            "S055",
+            "S057"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Record run-start snapshot and verification digest of tests, runner config, and dependency locks.",
+          "id": "snap",
+          "kind": "process",
+          "label": "Compute Snapshot",
+          "spec_ids": [
+            "S018",
+            "S030",
+            "S037"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Always run the application tests before checking the IR, bindings or Lean. Collect JUnit evidence for conformance.",
+          "id": "pytest",
+          "kind": "process",
+          "label": "Run Application Tests",
+          "spec_ids": [
+            "S002",
+            "S031",
+            "S041"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Check references, acyclic hierarchy, SDD v1 schema, and trunk-branch-leaf grounding (E502/E503).",
+          "id": "struct",
+          "kind": "process",
+          "label": "Audit IR & Grounding",
+          "spec_ids": [
+            "S003",
+            "S023",
+            "S027"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Resolve Python, C, C++, CUDA, Metal and web assets, values and configuration. Apply exclusions and report missing coverage (E501) and undecided files (E510).",
+          "id": "bind",
+          "kind": "process",
+          "label": "Check Code Bindings",
+          "spec_ids": [
+            "S004",
+            "S020",
+            "S026",
+            "S043",
+            "S076"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Measure each Python file against the configured limit. Report E506 above the limit or E505 for unreadable or invalid source. Keep scores for audits.",
+          "id": "complexity",
+          "kind": "process",
+          "label": "Measure File Complexity",
+          "spec_ids": [
+            "S020",
+            "S067",
+            "S070"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "With a verified baseline and tracking enabled, report E504 for changes missing from in_progress or done tasks in open Todos.",
+          "id": "trace",
+          "kind": "process",
+          "label": "Enforce Todo Traceability",
+          "spec_ids": [
+            "S002",
+            "S044",
+            "S070"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Check Lean when required, when formal nodes exist or when a Lake project is present.",
+          "id": "lean_gate",
+          "kind": "decision",
+          "label": "Check Lean?",
+          "spec_ids": [
+            "S014"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Run lake build and build every Lean file that states a theorem. A failed build fails the check. A theorem that no target contains, or an artifact without one theorem, fails with E304.",
+          "id": "lean_build",
+          "kind": "decision",
+          "label": "Lake Build Passed?",
+          "spec_ids": [
+            "S014",
+            "S016",
+            "S077"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Read from the compiled files what each theorem rests on. `sorry` and `admit` fail with E302, and `native_decide` or another axiom with E303. Comments and plain text are ignored.",
+          "id": "scan",
+          "kind": "process",
+          "label": "Check Proofs and Axioms",
+          "spec_ids": [
+            "S014",
+            "S068"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Evaluate JUnit evidence separately from Lean proofs. Without active differential or exhaustive tests, conformance is marked not configured.",
+          "id": "conf",
+          "kind": "process",
+          "label": "Evaluate Conformance",
+          "spec_ids": [
+            "S031",
+            "S041"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Emit E702 when the snapshot or verification digest changed during the run.",
+          "id": "stable",
+          "kind": "process",
+          "label": "Recheck Snapshot Stability",
+          "spec_ids": [
+            "S002",
+            "S030"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Require passing mandatory checks, no error diagnostics, and a stable snapshot.",
+          "id": "decision",
+          "kind": "decision",
+          "label": "All Checks Pass?",
+          "spec_ids": [
+            "S002",
+            "S016"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Replace the verified baseline with snapshot, digest, binding, and spec hashes.",
+          "id": "lock",
+          "kind": "store",
+          "label": "Update spec.lock",
+          "spec_ids": [
+            "S002",
+            "S017",
+            "S018"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Keep structured error diagnostics and leave spec.lock unchanged.",
+          "id": "fail",
+          "kind": "io",
+          "label": "Record Diagnostics",
+          "spec_ids": [
+            "S008",
+            "S020"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Allocate the run ID and store results under the repository lock before calling the audit service.",
+          "id": "record",
+          "kind": "store",
+          "label": "Save Run Record",
+          "spec_ids": [
+            "S017",
+            "S018"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Count changes only on success. Check due reminders after either outcome. A listener failure adds W701 and preserves the result.",
+          "id": "count",
+          "kind": "process",
+          "label": "Check Audit Reminders",
+          "spec_ids": [
+            "S061"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Send the run_finished notification with the snapshot, test counts and number of diagnostics.",
+          "id": "notify",
+          "kind": "io",
+          "label": "Notify Run Result",
+          "spec_ids": [
+            "S005",
+            "S018"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Return JSON with exit code 0 on success or 4 on verification failure.",
+          "id": "done",
+          "kind": "end",
+          "label": "Verification Complete",
+          "spec_ids": [
+            "S008",
+            "S056",
+            "S065"
+          ],
+          "symbol_refs": []
+        },
+        {
+          "description": "Compare each quotation with its requirement (E305), the recorded links with the code (W302) and the meaning of each theorem with the last verified run (W301). Only a wrong quotation fails.",
+          "id": "lean_links",
+          "kind": "process",
+          "label": "Compare Code and Quotations",
+          "spec_ids": [
+            "S077"
+          ],
+          "symbol_refs": []
+        }
+      ],
+      "summary": "Show how the Lean check reads compiled proofs, quotations and changes of meaning",
+      "tracked_roots": [
+        "DOM001"
+      ],
+      "version": 11
     }
   ]
 }

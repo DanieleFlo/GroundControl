@@ -8,7 +8,7 @@ from typer.testing import CliRunner
 
 from groundcontrol.cli.app import app
 from groundcontrol.ir.models import CheckStatus, EdgeType, NodeKind, PolicyConfig, PolicyMode
-from groundcontrol.services import compiler
+from groundcontrol.services import lean_project
 from groundcontrol.services.approvals import ApprovalError
 from groundcontrol.services.engine import GroundControlEngine
 from groundcontrol.services.lean_source import lean_code, scan_lean_files
@@ -71,6 +71,9 @@ def test_approving_the_removal_of_a_missing_edge_is_reported(engine) -> None:
         ("def s := \"sorry -- \\\" axiom x\"\ndef c := '\"'\ndef t := '\\''\n", []),
         ("def c := '\"'\ntheorem t' : True := by sorry\n", ["E302"]),
         ("def s := s!\"{(sorry : Nat)}\"\n", ["E302"]),
+        ("theorem t : False := by admit\n", ["E302"]),
+        ("theorem t : 2 = 2 := by native_decide\n", ["E303"]),
+        ("-- admit native_decide\ndef admitted := 1\ndef x.admit := \"admit\"\n", []),
         ("#print axioms t\n/- open sorry", []),
     ],
 )
@@ -88,9 +91,10 @@ def test_custom_axiom_fails_only_the_axiom_policy(engine, monkeypatch) -> None:
     folder.mkdir(exist_ok=True)
     (folder / "lakefile.toml").write_text('name = "x"\n', encoding="utf-8")
     (folder / "A.lean").write_text("-- note\naxiom cheat : False\n", encoding="utf-8")
-    done = compiler.subprocess.CompletedProcess([], 0, "", "")
-    monkeypatch.setattr(compiler.shutil, "which", lambda _: "lake")
-    monkeypatch.setattr(compiler, "_run_captured", lambda *_, **__: done)
+    read = json.dumps({"modules": {"A": []}, "constants": [], "axioms": []})
+    done = lean_project.subprocess.CompletedProcess([], 0, read, "")
+    monkeypatch.setattr(lean_project.shutil, "which", lambda _: "lake")
+    monkeypatch.setattr(lean_project, "run_captured", lambda *_, **__: done)
     build, proofs, axioms, diagnostics = engine.compiler._check_lean(engine.get_config())
     assert (build, proofs, axioms) == (CheckStatus.passed, CheckStatus.passed, CheckStatus.failed)
     assert [d.message for d in diagnostics] == ["Custom axiom 'cheat' declared in 'formal/A.lean', line 2."]

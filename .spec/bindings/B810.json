@@ -1,0 +1,18 @@
+{
+  "ast_hash": "bcf496b8eec3b9d34ee7006d6fc3b3648ac4896126c21c2a009a30abeca5729f",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B810",
+  "kind": "file",
+  "language": "lean",
+  "line_end": 91,
+  "line_start": 1,
+  "path": "src/groundcontrol/services/templates/lean/read_project.lean",
+  "qualified_name": "src/groundcontrol/services/templates/lean/read_project.lean",
+  "signature_hash": "74244df08d0273a2183266282728605a763d4619d918bd841f89f59843918a5f",
+  "source_hash": "761bcfb2f1fa4fbfb0ab46a1f8c22d4277109b5685710427da87158cbaf3db6e",
+  "spec_id": "S077",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:43:29.020597Z"
+}

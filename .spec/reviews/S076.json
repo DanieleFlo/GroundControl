@@ -1,0 +1,80 @@
+{
+  "answers": [
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "b15dfd67ced6c3a8a3af4873139779172d690c8734f1d237158ab93aaa567ee7",
+      "neighbor_id": "S004",
+      "note": "S004 reads Python statically and reports missing or ambiguous symbols. I keep those rules and the project boundary, and add values as one more kind of symbol.",
+      "verdict": "depends"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "6d1d8096fb3044f057f0086cd212c192e8b7eed0fddaf2330a4efd936ba08833",
+      "neighbor_id": "S043",
+      "note": "S043 has one reader for each file type, and coverage of other types only on request. I add readers to it and leave its opt-in list of types as it is; mine is a separate setting.",
+      "verdict": "depends"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "5324d2a34f458ec9a7e2ec3f575438c8686bef19e43279536833f5b9011fa4c4",
+      "neighbor_id": "S026",
+      "note": "S026 decides how something is left out and why. I use its rules and reasons to say that a file is not behavior, without changing how they are written or approved.",
+      "verdict": "depends"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "ddf059491a73d7dd79ce921a0afbfc8f493ce602623ca55091448390b93d2ca8",
+      "neighbor_id": "S075",
+      "note": "S075 compares texts of specifications. Its rule on shared files now uses the sections of TOML and JSON files that I define, so it builds on mine and nothing in mine depends on it.",
+      "verdict": "distinct"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "23b4f6ee0ae8553daa05f6acd24c2d1a65968292fa02a584893864a881b82b00",
+      "neighbor_id": "S072",
+      "note": "S072 says where settings are shown and how they are changed. The new setting follows those rules on the verification page.",
+      "verdict": "distinct"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "1cad35de3b0af5957c80d501b459f808c47f7c6ec2a1de4247e3f68d638802c4",
+      "neighbor_id": "S020",
+      "note": "S020 defines the commands and the three existing measures. Mine is a fourth number shown apart, so none of the three changes meaning.",
+      "verdict": "distinct"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "e2ada8fb17e0402adc7ae2f4de3cb7a2eb40b8cdba078c2bbaca2b7fab1bc569",
+      "neighbor_id": "S007",
+      "note": "S007 describes the pages and the live refresh for Python files. I ask for the same refresh for more files, which does not take anything away.",
+      "verdict": "distinct"
+    },
+    {
+      "earlier_note": "",
+      "earlier_verdict": null,
+      "neighbor_hash": "88c23c75e0f3fde4f021ccef690bd23c97f9af4b91901ca794ecddf1258b4dd7",
+      "neighbor_id": "S023",
+      "note": "S023 asks that each specification reaches code. I ask the opposite direction, that each behavior file reaches a specification.",
+      "verdict": "distinct"
+    }
+  ],
+  "approval_id": null,
+  "changing_ids": [],
+  "conflict_accepted": false,
+  "draft": false,
+  "earlier_text": null,
+  "held": null,
+  "id": "S076",
+  "instruction": "",
+  "schema_version": 1,
+  "spec_hash": "21fcc4b785e71a7f73e86c38cdb8423668a97358bcd51c8d2774e1ccc7afc4b5",
+  "text": null,
+  "updated_at": "2026-12-31T08:23:35.454405Z"
+}

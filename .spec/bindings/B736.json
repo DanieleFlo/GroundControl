@@ -1,0 +1,18 @@
+{
+  "ast_hash": "e520a85b8523514856c494059cf9b849b088a0a3f7c432d9c652a5cf2378cf01",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B736",
+  "kind": "file",
+  "language": "md",
+  "line_end": 78,
+  "line_start": 1,
+  "path": "src/groundcontrol/services/templates/skills/groundcontrol-coverage-exclusions/SKILL.md",
+  "qualified_name": "src/groundcontrol/services/templates/skills/groundcontrol-coverage-exclusions/SKILL.md",
+  "signature_hash": "619f9789530e00e00c066cd9f0435dac888376b25de3cc520822f075139ab413",
+  "source_hash": "50eb176bf8adc244bdb0ab519e16980dd070543bbb2e03f3d166f377ed2b684d",
+  "spec_id": "S028",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:20:19.681985Z"
+}

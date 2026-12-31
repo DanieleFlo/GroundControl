@@ -75,7 +75,11 @@ def buildCliResponse (outcome : CliOutcome) : CliResponse :=
 
 /-- `THM008` (`S008`): Every machine-first CLI envelope emits `schema_version = 1`, maps
     `exitCode = 0` strictly iff `ok = true`, maps `approvalPending` to exit code `3`, and maps
-    `verificationFailed` to exit code `4` (`S056`). -/
+    `verificationFailed` to exit code `4` (`S056`).
+
+[S008 REQ-01] «SHALL emit a structured JSON envelope with `schema_version = 1`»
+[S008 REQ-02] «SHALL map `ok = true` strictly to exit code 0»
+[S056 R01] «SHALL exit with code 4 when RunRecord.ok is false» -/
 theorem cli_envelope_well_formed (outcome : CliOutcome) :
     (buildCliResponse outcome).schemaVersion = 1 ∧
     ((buildCliResponse outcome).exitCode = 0 ↔ (buildCliResponse outcome).ok = true) ∧
@@ -89,7 +93,9 @@ def nodeUpdateOutcome (pending : Bool) : CliOutcome :=
   if pending then .approvalPending else .success
 
 /-- `THM068` (`S059`): `spec node update` exits with code `3` exactly while its change is pending
-    approval, and with code `0` once it is applied. -/
+    approval, and with code `0` once it is applied.
+
+[S059 R01] «SHALL exit with code 3 from node update whenever the change is queued for approval» -/
 theorem node_update_exit_code_reports_pending (pending : Bool) :
     ((nodeUpdateOutcome pending).toExitCode = 3 ↔ pending = true) ∧
     ((nodeUpdateOutcome pending).toExitCode = 0 ↔ pending = false) := by
@@ -104,7 +110,10 @@ def nodeUpdate {Node : Type} [DecidableEq Node] (accepted keys : List String)
     (.validationError, revision)
 
 /-- `THM073` (`S060`): a patch with an unknown key fails and keeps the revision; an accepted patch
-    adds a revision exactly when it changes the node. -/
+    adds a revision exactly when it changes the node.
+
+[S060 R01] «SHALL fail with a clear error when a patch has unknown top-level keys, and do not
+create a revision when the diff is empty» -/
 theorem node_update_checks_keys_and_changes {Node : Type} [DecidableEq Node]
     (accepted keys : List String) (before after : Node) (revision : Nat) :
     ((∃ key ∈ keys, key ∉ accepted) →
@@ -150,7 +159,11 @@ structure ThreeDimensionCoverage where
     1. Any number `n` of `spec inspect` runs leaves `spec.lock` completely unchanged and
        never replaces `spec run` (`replacesSpecRun = false`);
     2. Code symbol coverage, Spec->Code grounding, and Lean formalization coverage are
-       tracked as three independent dimensions (100% code coverage never masks 0% Lean coverage). -/
+       tracked as three independent dimensions (100% code coverage never masks 0% Lean coverage).
+
+[S020 REQ-01] «MUST NOT mutate `.spec/spec.lock`»
+[S020 REQ-02] «SHALL separately report Code->Spec symbol coverage, Spec->Code tree grounding, and
+Lean->Spec formal coverage» -/
 theorem inspect_preserves_lock_and_separates_coverage (n : Nat) (w : WorkspaceLock) :
     repeatStaticInspect n w = w ∧
     (runStaticInspect w).2 = false ∧
@@ -201,7 +214,12 @@ def listWorkflowTasks (lock : WorkspaceLock) (tasks : List TaskSummary) (flt : T
 
 /-- `THM025` (`S025`): `spec workflow tasks` is strictly read-only (preserves `spec.lock`),
     returns a subset of the repository's tasks whose length never exceeds the input list,
-    and every returned task satisfies both optional filters. -/
+    and every returned task satisfies both optional filters.
+
+[S025 REQ-01] «without mutating `.spec/spec.lock` or any task state»
+
+Not modelled: the command itself, which was retired. The property holds for the service that still
+lists the records. -/
 theorem workflow_tasks_listing_read_only
     (lock : WorkspaceLock) (tasks : List TaskSummary) (flt : TaskFilter) :
     (listWorkflowTasks lock tasks flt).1 = lock ∧
@@ -300,7 +318,10 @@ def resolveInitFile (mode : ConflictMode) (entry : InitFileEntry) : InitFileResu
     2. Under `ConflictMode.append`, pre-existing file content is preserved verbatim as a prefix;
     3. Missing files are always materialized with `generatedContent` and zero warnings;
     4. Custom non-managed user skills (`managedByGroundControl = false`) are never overwritten
-       under any `ConflictMode`, including `replace`. -/
+       under any `ConflictMode`, including `replace`.
+
+[S028 R03] «SHALL NOT overwrite that file and SHALL emit a per-file structured warning containing
+explicit remediation commands» -/
 theorem init_non_destructive_conflict_safety (entry : InitFileEntry) :
     (entry.existsOnDisk = true →
       let r := resolveInitFile .warn entry
@@ -345,18 +366,21 @@ def validateLeanTheoremDecl (leanTheorem : Option String) (declPresent : Bool) :
   | some _ => declPresent
 
 /-- Policy gate for `spec bindings remove`: respects conservative effective policy inheritance. -/
-def evaluateBindingRemove : PolicyMode → BindingRemoveDecision
-  | .mutable           => .removed
-  | .inherit           => .removed
-  | .approval_required => .pendingApproval
-  | .immutable         => .forbiddenImmutable
+def evaluateBindingRemove (policy : PolicyMode) : BindingRemoveDecision :=
+  if policy = .immutable then .forbiddenImmutable
+  else if isProtected policy then .pendingApproval
+  else .removed
 
 /-- `THM029` (`S029`):
     1. When `--lean-theorem` is supplied to `spec formal create`, validation succeeds strictly iff
        the corresponding Lean `theorem` declaration exists in the target file;
     2. `spec bindings remove` strictly forbids removal on `immutable` specs, strictly gates
        `approval_required` specs behind HITL approval, and allows direct removal only when
-       effective policy is unprotected (`mutable` or `inherit`). -/
+       effective policy is unprotected (`mutable` or `inherit`).
+
+[S029 R01] «SHALL accept only the full name of a theorem that the Lean files contain»
+[S029 R02] «queue HITL approval (exit code 3) for approval_required specs, and reject removal on
+immutable specs» -/
 theorem formal_create_and_binding_remove_policy_soundness
     (thmName : String) (declPresent : Bool) (pol : PolicyMode) :
     (validateLeanTheoremDecl (some thmName) declPresent = true ↔ declPresent = true) ∧
@@ -365,11 +389,12 @@ theorem formal_create_and_binding_remove_policy_soundness
     (evaluateBindingRemove pol = .removed ↔ (pol = .mutable ∨ pol = .inherit)) := by
   refine ⟨?_, rfl, rfl, ?_⟩
   · simp [validateLeanTheoremDecl]
-  · cases pol <;> simp [evaluateBindingRemove]
+  · cases pol <;> simp [evaluateBindingRemove, isProtected]
 
 
 /-! ## Windows output and verification fallback (`S045`, `S050`) -/
 
+/-- [S045 R01] «preserve valid non-ASCII text in redirected output» -/
 theorem utf8_json_wire_roundtrip (rendered : String) :
     String.fromUTF8? rendered.toUTF8 = some rendered := by
   cases rendered with
@@ -382,6 +407,7 @@ inductive VerificationRoute where
 def verificationRoute (cacheWritable venvAvailable : Bool) : Option VerificationRoute :=
   if cacheWritable then some .uv else if venvAvailable then some .venv else none
 
+/-- [S050 R01] «running the project .venv executables directly or setting a writable UV_CACHE_DIR» -/
 theorem verification_fallback_avoids_unwritable_cache (venvAvailable : Bool) :
     verificationRoute false venvAvailable ≠ some .uv ∧
     (verificationRoute false venvAvailable = some .venv ↔ venvAvailable = true) := by
@@ -423,7 +449,10 @@ def applySkillWrite (digest : String → String) (library : SkillLibrary) : Skil
     if (library key).map digest = some seen then setSkill library key none else library
 
 /-- `THM078` (`S063`): adding to an occupied key, or editing and deleting with an outdated digest,
-    leaves the whole library unchanged. -/
+    leaves the whole library unchanged.
+
+[S063 R03] «SHALL fail and leave it unchanged»
+[S063 R04] «SHALL write nothing and ask to reload» -/
 theorem rejected_skill_writes_change_nothing
     (digest : String → String) (library : SkillLibrary) (key : SkillKey) (seen content : String) :
     ((library key).isSome = true → applySkillWrite digest library (.add key content) = library) ∧
@@ -437,7 +466,9 @@ theorem rejected_skill_writes_change_nothing
     exact ⟨ite_eq_right stale, ite_eq_right stale⟩
 
 /-- `THM079` (`S063`): every write, accepted or rejected, leaves all the other skills unchanged,
-    including the copy with the same name in the other destination. -/
+    including the copy with the same name in the other destination.
+
+[S063 R06] «SHALL remove its whole folder in that destination only» -/
 theorem skill_write_preserves_other_skills
     (digest : String → String) (library : SkillLibrary) (write : SkillWrite) (other : SkillKey)
     (different : other ≠ write.key) :
@@ -462,7 +493,10 @@ def LinkedNodes.WellLinked (g : LinkedNodes) : Prop :=
   ∀ edge ∈ g.edges, edge.1 ∈ g.nodes ∧ edge.2 ∈ g.nodes
 
 /-- `THM085` (`S066`): a missing link target leaves everything unchanged, and no create command
-    ever produces an edge to a node that does not exist. -/
+    ever produces an edge to a node that does not exist.
+
+[S066 R01] «SHALL check the parent, --formalizes and --depends-on targets before saving, so that a
+failed command leaves no node» -/
 theorem create_checks_links_first (g : LinkedNodes) (id : String) (links : List String) :
     ((∃ link ∈ links, link ∉ id :: g.nodes) → createLinked g id links = g) ∧
     (g.WellLinked → (createLinked g id links).WellLinked) := by

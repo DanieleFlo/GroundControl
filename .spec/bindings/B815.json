@@ -1,0 +1,18 @@
+{
+  "ast_hash": "153d82e505b80c26feefb43d0d9128797475dd645e2da514775dd190418d877b",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B815",
+  "kind": "function",
+  "language": "python",
+  "line_end": 134,
+  "line_start": 125,
+  "path": "src/groundcontrol/services/lean_source.py",
+  "qualified_name": "groundcontrol.services.lean_source.is_quoted",
+  "signature_hash": "741bccb621ab590e7b8832431d1e896233baec607e90448e769f19b26fef4234",
+  "source_hash": "e7e669c83a684bed515db54e61cca8506656eb040f6dc8908fe4eebe0b130a65",
+  "spec_id": "S077",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:54:06.978582Z"
+}

@@ -1,0 +1,18 @@
+{
+  "ast_hash": "753593a6382bed954d4ebb8fefafcc0c42021b1478791da734b3edcde7b60b62",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B769",
+  "kind": "function",
+  "language": "python",
+  "line_end": 75,
+  "line_start": 71,
+  "path": "src/groundcontrol/config/project/behavior.py",
+  "qualified_name": "groundcontrol.config.project.behavior.holds_secrets",
+  "signature_hash": "9c1766fbd529b0e3cb7fda9f0650f8890bcbaa43027e3f7ca0a3e18881a2ee69",
+  "source_hash": "16ad0eb3ed83a5fca5274bb8db03015ae6f944be4951be9212afb49259ca97c8",
+  "spec_id": "S076",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:06:24.073584Z"
+}

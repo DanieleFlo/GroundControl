@@ -1,0 +1,18 @@
+{
+  "ast_hash": "f650112d304ac2519dd964c6512cf3be790e2ecf48a06a7b5c8c0726fd7a5903",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B781",
+  "kind": "values",
+  "language": "python",
+  "line_end": 15,
+  "line_start": 15,
+  "path": "src/groundcontrol/services/lean_advice.py",
+  "qualified_name": "groundcontrol.services.lean_advice:values",
+  "signature_hash": "2bff7d3967512ab879e3d13976ebb20de5f85844f011df7ab0105ef7ca22e599",
+  "source_hash": "ea1ff65a86adcccc03e9fa8fdb68b44f9c99b49f3eec0df678c49f267cf81c11",
+  "spec_id": "S077",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:54:06.926047Z"
+}

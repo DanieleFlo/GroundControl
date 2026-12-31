@@ -1,0 +1,18 @@
+{
+  "ast_hash": "5dc7b095e629c163af932afc0bc7c591fe8a7bc0841c12d52e15ab5e7f916e53",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B605",
+  "kind": "values",
+  "language": "python",
+  "line_end": 30,
+  "line_start": 15,
+  "path": "src/groundcontrol/cli/commands/reminder.py",
+  "qualified_name": "groundcontrol.cli.commands.reminder:values",
+  "signature_hash": "9c69d52b03739ac3e72b9eab040a47882723e4152cbea9a7d164d2d3c7955787",
+  "source_hash": "7acb6a9be53b02cf2342f673c8d71106ddf556571dd828801d809cdf03cfc8a4",
+  "spec_id": "S061",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:20:18.912576Z"
+}

@@ -36,7 +36,7 @@ inductive Setting where
   | projectName | description | docsDir | formalDir | manageAgentsMd | schemaVersion
   | requireLean | requireSddSchema | requireTodoTraceability | requireNeighborReview
   | complexityLimit | testing
-  | requiredCoveragePaths | requiredCoverageExtensions
+  | requiredCoveragePaths | requiredCoverageExtensions | requireBehaviorCoverage
   | defaultPolicy | approvalModes | exclusions
   | embedding
   deriving DecidableEq, Repr
@@ -49,7 +49,8 @@ def Page.settings : Page → List Setting
                  .flowPromptSync, .flowPromptCreate, .flowPromptModify]
   | .general => [.projectName, .description, .docsDir, .formalDir, .manageAgentsMd, .schemaVersion]
   | .verification => [.requireLean, .requireSddSchema, .requireTodoTraceability, .requireNeighborReview,
-                      .complexityLimit, .testing, .requiredCoveragePaths, .requiredCoverageExtensions]
+                      .complexityLimit, .testing, .requiredCoveragePaths, .requiredCoverageExtensions,
+                      .requireBehaviorCoverage]
   | .governance => [.defaultPolicy, .approvalModes, .exclusions]
   | .semantic => [.embedding]
 
@@ -67,14 +68,17 @@ def Setting.page : Setting → Page
   | .projectName | .description | .docsDir | .formalDir | .manageAgentsMd | .schemaVersion => .general
   | .requireLean | .requireSddSchema | .requireTodoTraceability | .requireNeighborReview
   | .complexityLimit => .verification
-  | .testing | .requiredCoveragePaths | .requiredCoverageExtensions => .verification
+  | .testing | .requiredCoveragePaths | .requiredCoverageExtensions
+  | .requireBehaviorCoverage => .verification
   | .defaultPolicy | .approvalModes | .exclusions => .governance
   | .embedding => .semantic
 
 theorem shown_iff (s : Setting) (p : Page) : s ∈ p.settings ↔ s.page = p := by
   cases s <;> cases p <;> decide
 
-/-- `THM093` (`S072`): every setting is on exactly one page, once, and every page has a setting. -/
+/-- `THM093` (`S072`): every setting is on exactly one page, once, and every page has a setting.
+
+[S072 R04] «MUST be on exactly one settings page» -/
 theorem setting_has_exactly_one_page (s : Setting) (p q : Page) :
     (∃ r : Page, s ∈ r.settings) ∧ (s ∈ p.settings → s ∈ q.settings → p = q) ∧
     p.settings.Nodup ∧ p.settings ≠ [] := by
@@ -144,7 +148,10 @@ theorem step_unconfirmed (readOnly : Bool) (st : State) (c : Change)
     · exact Nat.le_refl _
 
 /-- `THM094` (`S072`): over any sequence of changes, personal changes and a read-only dashboard leave
-    the project configuration as it was, and without a confirmation no protection becomes weaker. -/
+    the project configuration as it was, and without a confirmation no protection becomes weaker.
+
+[S072 R12] «MUST NOT store it without a confirmation»
+[S072 R14] «project settings SHALL be readable and their controls disabled» -/
 theorem changes_respect_the_project (readOnly : Bool) (changes : List Change) (st : State) :
     ((∀ c ∈ changes, c.personal = true ∨ readOnly = true) →
       (run readOnly st changes).config = st.config) ∧

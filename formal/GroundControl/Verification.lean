@@ -93,7 +93,11 @@ theorem snapshot_drift_invalidates_verified (lock : LockState) (r : Verification
     2. Zero error diagnostics were emitted;
     3. The workspace snapshot stayed identical before and after the run;
     4. When `requireLean = true`, Lean build, required proofs, and axiom policy all passed;
-    5. Applying the run locks `snapshotAfter` as verified. -/
+    5. Applying the run locks `snapshotAfter` as verified.
+
+[S002 REQ-02] «MUST NOT update `.spec/spec.lock`»
+[S002 REQ-03] «SHALL require `lean_build`, `required_proofs`, and `axiom_policy` to pass before
+updating `.spec/spec.lock`» -/
 theorem verified_run_requires_passing_tests (lock : LockState) (r : VerificationRun)
     (hok : r.overallOk = true) :
     r.applicationTests = .passed ∧
@@ -146,7 +150,10 @@ def QualityGate.passes (q : QualityGate) : Bool :=
     (assuming `coveredSymbols ≤ totalSymbols`): the gate passes if and only if there is at
     least one required symbol, zero symbols are uncovered, statement coverage is `100.00%`,
     zero `ResourceWarning`s and zero Ruff issues exist, and both EU accessibility and E2E
-    UX suites pass. -/
+    UX suites pass.
+
+[S016 REQ-01] «MUST achieve 100.00% pytest statement coverage»
+[S016 REQ-03] «MUST all pass with zero errors» -/
 theorem full_coverage_iff_zero_uncovered (q : QualityGate)
     (hbound : q.coveredSymbols ≤ q.totalSymbols) :
     q.passes = true ↔
@@ -170,6 +177,7 @@ theorem full_coverage_iff_zero_uncovered (q : QualityGate)
 def verificationCurrent (saved current : Nat × Nat) : Bool :=
   saved.1 == current.1 && saved.2 == current.2
 
+/-- [S030 R01] «Mark verification stale when it changes» -/
 theorem changed_inputs_invalidate (s t a b : Nat) (changed : a ≠ b) :
     verificationCurrent (s, a) (t, b) = false := by
   simp [verificationCurrent, changed]
@@ -178,6 +186,7 @@ theorem changed_inputs_invalidate (s t a b : Nat) (changed : a ≠ b) :
 def evidenceAccepted (passed skipped failed : Nat) : Bool :=
   decide (passed > 0) && skipped == 0 && failed == 0
 
+/-- [S031 R01] «report missing or skipped evidence separately» -/
 theorem incomplete_evidence_rejected (p s f : Nat)
     (incomplete : p = 0 ∨ s > 0 ∨ f > 0) : evidenceAccepted p s f = false := by
   simp [evidenceAccepted]
@@ -186,6 +195,7 @@ theorem incomplete_evidence_rejected (p s f : Nat)
 /-- THM032: score in sixtieths of a point. Equality is allowed. -/
 def fileCost (lines specs complexity : Nat) := 3 * lines + 180 * specs + 10 * complexity
 
+/-- [S020 R9] «SHALL reject scores above the configured limit» -/
 theorem complexity_gate_monotone (l s c l' s' c' limit : Nat)
     (hl : l ≤ l') (hs : s ≤ s') (hc : c ≤ c')
     (blocked : fileCost l s c > limit * 60) : fileCost l' s' c' > limit * 60 := by
@@ -197,7 +207,9 @@ def filesAbove (limit : Nat) (costs : List Nat) : Nat :=
   costs.countP (fun cost => decide (cost > limit * 60))
 
 /-- `THM086` (`S067`): the count of a folder is the sum over its parts, and a higher limit
-    never puts more files above it. -/
+    never puts more files above it.
+
+[S067 R01] «number of files above the limit» -/
 theorem files_above_additive_antitone (limit limit' : Nat) (inner outer : List Nat)
     (raised : limit ≤ limit') :
     filesAbove limit (inner ++ outer) = filesAbove limit inner + filesAbove limit outer ∧
@@ -210,7 +222,11 @@ theorem files_above_additive_antitone (limit limit' : Nat) (inner outer : List N
   omega
 
 /-- `THM087` (`S067`): the mean of a folder lies between its minimum and its maximum,
-    stated without division. -/
+    stated without division.
+
+[S067 R01] «count, mean, population standard deviation, median, minimum, maximum»
+
+Not modelled: the median and the deviation. -/
 theorem folder_mean_bounded (low high : Nat) (costs : List Nat)
     (bounded : ∀ cost ∈ costs, low ≤ cost ∧ cost ≤ high) :
     low * costs.length ≤ costs.sum ∧ costs.sum ≤ high * costs.length := by
@@ -231,6 +247,8 @@ def pytestEvidenceAttached (runnerIsPytest hasPytestToken : Bool) : Bool :=
 def shouldAppendJunitFlag (runnerIsPytest hasPytestToken hasExistingJunit : Bool) : Bool :=
   pytestEvidenceAttached runnerIsPytest hasPytestToken && !hasExistingJunit
 
+/-- [S041 R01] «without duplicating existing --junitxml or junit_family options»
+[S041 R02] «testing.command is not recognized as pytest» -/
 theorem pytest_junit_attachment_sound (runnerIsPytest hasPytestToken hasExistingJunit : Bool) :
     (runnerIsPytest = true → hasPytestToken = true →
       pytestEvidenceAttached runnerIsPytest hasPytestToken = true) ∧
@@ -311,7 +329,11 @@ def traceabilityGatePasses
     2. When enabled with a verified baseline, E504 passes iff every impacted spec is
        covered by an `in_progress` or `done` task in an open (`planned`/`failed`) Todo.
     3. `new` and `completed` Todos never satisfy active E504 coverage.
-    4. `pending`, `blocked`, `failed`, and `cancelled` tasks never satisfy active coverage. -/
+    4. `pending`, `blocked`, `failed`, and `cancelled` tasks never satisfy active coverage.
+
+[S002 REQ-04] «for every impacted specification not declared in spec_ids of at least one
+in_progress or done PlanTask within an open (planned or failed) Todo»
+[S044 R24] «consumed by the E504 backward-chaining traceability gate» -/
 theorem backward_chaining_traceability_sound
     (requireTraceability hasVerifiedBaseline : Bool)
     (impactedSpecs : List String)
@@ -363,7 +385,10 @@ def reports (word : String) (tokens : List LeanToken) : Bool :=
   (codeWords tokens).contains word
 
 /-- `THM089` (`S068`): a comment never changes what is reported, whatever it contains, while
-    the same word in code is always reported. -/
+    the same word in code is always reported.
+
+[S068 R03] «SHALL ignore comments and plain string text when it searches formal files for sorry,
+admit, native_decide and axiom» -/
 theorem lean_scan_ignores_only_comments
     (word content : String) (before after : List LeanToken) :
     reports word (before ++ .ignored content :: after) = reports word (before ++ after) ∧
@@ -375,7 +400,10 @@ def verificationCodes (limit : Nat) (costs : List Nat) (untracked : List String)
   (costs.filter (fun cost => decide (cost > limit * 60))).map (fun _ => "E506") ++
   untracked.map (fun _ => "E504")
 
-/-- THM091 (S070): each code identifies its own failure, even when both checks fail. -/
+/-- THM091 (S070): each code identifies its own failure, even when both checks fail.
+
+[S070 R01] «SHALL keep E504 for Todo traceability, assign file complexity a distinct unused
+diagnostic code» -/
 theorem independent_verification_diagnostics
     (limit : Nat) (costs : List Nat) (untracked : List String) :
     ("E506" ∈ verificationCodes limit costs untracked ↔ ∃ cost ∈ costs, cost > limit * 60) ∧

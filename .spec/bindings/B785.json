@@ -1,0 +1,18 @@
+{
+  "ast_hash": "51ee84b3dc3a436b8b0095dbcc98567b0a5fed70b86f88955f5e6a3482126d02",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B785",
+  "kind": "class",
+  "language": "python",
+  "line_end": 306,
+  "line_start": 55,
+  "path": "src/groundcontrol/services/lean_checks.py",
+  "qualified_name": "groundcontrol.services.lean_checks.LeanVerifier",
+  "signature_hash": "32cb491e1ae635d5e1ec49594672577e8bcca704f62a1c5ae2ad0e9cfb74e5c8",
+  "source_hash": "7ebcf026a2b54569c57a98f79bca4f0620d71fa2b04f57848f3efca23a9503ff",
+  "spec_id": "S077",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:43:14.959382Z"
+}

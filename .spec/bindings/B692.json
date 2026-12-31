@@ -1,0 +1,18 @@
+{
+  "ast_hash": "f9688e45951589bdf70d704564f55f8f44e79712ab0dfe6061dab5a0f834af57",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B692",
+  "kind": "values",
+  "language": "python",
+  "line_end": 23,
+  "line_start": 21,
+  "path": "src/groundcontrol/services/behavior.py",
+  "qualified_name": "groundcontrol.services.behavior:values",
+  "signature_hash": "1616420a659cbdb7c95dd4d3fa1f8d5ef7b774ed5f110a2e7f8d7d63f3ab5ea7",
+  "source_hash": "bf9eb4502d27436f69f15b69819828ddbab56b3ab755110a713f50f2a9423503",
+  "spec_id": "S076",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:20:19.380460Z"
+}

@@ -1,0 +1,18 @@
+{
+  "ast_hash": "b0f362cda80c0635cd911a1a4b88a10ec1abbaa66956d6be20afdf3615bcc435",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B695",
+  "kind": "values",
+  "language": "python",
+  "line_end": 46,
+  "line_start": 43,
+  "path": "src/groundcontrol/services/compiler.py",
+  "qualified_name": "groundcontrol.services.compiler:values",
+  "signature_hash": "c4fb5fecb9fefa849e4e5debaafe5d34074880e0689bc60bb0468f1d4bc5ee10",
+  "source_hash": "bc66f985864f29b79d98f729903ffd3488f958256150ebbc2318636a2f33df25",
+  "spec_id": "S002",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:20:19.423780Z"
+}

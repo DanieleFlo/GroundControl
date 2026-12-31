@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-30T19:41:08.918315Z",
+  "id": "E512",
+  "origin": "declared",
+  "reason": "S068 says which axioms and shortcuts are forbidden in the text of a file. This adds theorems that Lean never checked at all.",
+  "revision": 1,
+  "source": "S077",
+  "target": "S068",
+  "type": "depends_on"
+}

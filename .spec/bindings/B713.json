@@ -1,0 +1,18 @@
+{
+  "ast_hash": "a518e66a4388884f7b8cae0fc4621ea95f66f4367df0c9d56a474fcfdc2c6b2b",
+  "candidates": [],
+  "coverage": "direct",
+  "dependency_mode": "conservative",
+  "id": "B713",
+  "kind": "values",
+  "language": "python",
+  "line_end": 31,
+  "line_start": 31,
+  "path": "src/groundcontrol/services/review_decisions.py",
+  "qualified_name": "groundcontrol.services.review_decisions:values",
+  "signature_hash": "cf394bdb1e2e598dfa4376a2d47e0766dba235c8dca50596fc426bfce31871e3",
+  "source_hash": "9d1eecb20f051f1cadfd71158e6fcdad565df81fa2490685fd8d5071d40dd37d",
+  "spec_id": "S075",
+  "status": "resolved",
+  "updated_at": "2026-12-30T19:20:19.614086Z"
+}
